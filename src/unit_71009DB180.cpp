@@ -114,7 +114,7 @@ AkUInt16 fn_71009DC100() { return 0x10; }
 AkUInt16 fn_71009DC110() { return 0x28; }
 
 TUnk_1CA618::TUnk_1CA618()
-    : m_uBufferTick(0), m_uPerformCount(0), m_iLastTick(0), m_iThisTick(0), m_uCounter(0), m_iPendingWriters(0),
+    : m_uBufferTick(0), m_uPerformCount(0), m_iLastTick(0), m_iThisTick(0), m_uCallsWithoutBuffers(0), m_iPendingWriters(0),
       m_fFractionalBuffers(0), m_bState(false), m_handlers() {}
 
 TUnk_1CA618::~TUnk_1CA618() {
@@ -150,4 +150,74 @@ void TUnk_1CA618::fn_71009E3800() {
     } else {
         fn_7100A22850();
     }
+}
+
+// Inlined into the BeginPerform job only (no copy of its own).
+inline AkJobResult TUnk_1CA618::BeginPerform(bool in_bFlag) {
+    if (in_bFlag) {
+        m_frame.m_uNumBuffers = 0;
+        m_frame.m_uDone = 0;
+        m_frame.m_bRender = false;
+    } else {
+        AkInt32 iNumBuffers = fn_71009DED20();
+        m_frame.m_uNumBuffers = iNumBuffers;
+        m_frame.m_uDone = 0;
+        m_frame.m_bRender = iNumBuffers > 0;
+    }
+    if (m_frame.m_bRender) {
+        if (m_iLastTick < m_iThisTick) {
+            m_iLastTick = m_iThisTick;
+        }
+        m_uCallsWithoutBuffers = 0;
+    } else if (++m_uCallsWithoutBuffers > g_initSettings.uMaxHardwareTimeoutMs / g_iAudioWaitTimeMs) {
+        bool bOutputLive = g_uOutputState != 2 || g_bOutputSignaled;
+        if (bOutputLive && (m_iThisTick - m_iLastTick) / g_fFreqRatio > g_initSettings.uMaxHardwareTimeoutMs) {
+            // The hardware timed out: reset the output and start counting again.
+            fn_7100A40360(true, true);
+            AkPerformanceCounter(&m_iLastTick);
+            m_uCallsWithoutBuffers = 0;
+        }
+    }
+    return fn_71009DEEF0();
+}
+
+void TUnk_1CA618::fn_71009DCE90(bool in_bFlag) {
+    fn_7100A1F520();
+    AkJobResult()
+        .AkMakeJobAfter(
+            [pMgr = this] {
+                fn_7100A1F4B0();
+                AkPerformanceCounter(&pMgr->m_iThisTick);
+                AkJobResult result = fn_71009D1060(2);
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::PerformPrologue")
+        .AkMakeJobAfter(
+            [pMgr = this, in_bFlag] {
+                fn_7100A1F4B0();
+                AkJobResult result = pMgr->BeginPerform(in_bFlag);
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::BeginPerform")
+        .AkMakeJobAfter(
+            [] {
+                fn_7100A1F4B0();
+                AkJobResult result = fn_71009D1060(0x40);
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::EndPerform")
+        .AkMakeJobAfter(
+            [pMgr = this] {
+                fn_7100A1F4B0();
+                pMgr->m_frame = TUnk_1CA618Frame();
+                AkJobResult result;
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::PerformEpilogue")
+        .fn_7100A219C0();
+    fn_7100A1F530();
 }

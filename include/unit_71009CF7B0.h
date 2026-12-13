@@ -37,7 +37,11 @@ struct TUnk_1CA690 {
     // +0xC: the bytes of the audio manager's message queue (fn_71009DC1E0 allocates them; inferred uCommandQueueSize)
     AkUInt32 uMsgQueueSize;
     bool bBankMgrFlag;  // +0x10: what the bank manager's game-sync member keeps (role unproven)
-    AkUInt8 pad_11[0x54];
+    AkUInt8 pad_11[0x4F];
+    // +0x60: how long the audio manager waits without buffers before resetting the output (its starvation check
+    // compares the elapsed milliseconds; inferred uMaxHardwareTimeoutMs)
+    AkUInt32 uMaxHardwareTimeoutMs;
+    AkUInt8 pad_64[0x1];
     // +0x65: the engine performs on its own audio thread (fn_71009DCA00 wakes it, else performs in the caller;
     // fn_71009E3800 stops it; inferred bUseLEngineThread)
     bool bUseAudioThread;
@@ -179,6 +183,11 @@ public:
     TUnk_A1F540();   // fn_7100A1F540
     ~TUnk_A1F540();  // fn_7100A1F590
 };
+
+// Calls the plug-ins' global callbacks registered for in_eLocation (2 at the perform prologue, 0x40 at its end;
+// inferred the SDK's global-callback dispatch); answers a job result.
+class AkJobResult;  // AkAudiolib/Common/AkHashTable.h
+AkJobResult fn_71009D1060(AkUInt32 in_eLocation);
 
 // Callees in other units (placeholders; the classes they belong to are not known yet).
 // unit_7100A02D00: registers a plug-in's factories (type, company, id, create, create params, device list).

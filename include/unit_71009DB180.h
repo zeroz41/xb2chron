@@ -7,6 +7,10 @@
 #include "unit_7100A227E0.h"
 #include "unit_7100ACD620.h"
 #include "unit_7100B49580.h"  // SpatialArray
+#include "AkAudiolib/Common/AkHashTable.h"
+#include "unit_7100A02D00.h"  // fn_7100A1F4B0
+#include "unit_7100A3BD60.h"  // fn_7100A40360
+#include "AK/SoundEngine/unit_7100B66060.h"  // g_fFreqRatio
 #include "unit_71009743E0.h"
 #include "unit_7100A48490.h"
 
@@ -154,8 +158,13 @@ public:
     // queue, 0x34 without a list (inferred Init).
     AKRESULT fn_71009DC1E0();
     void fn_71009DC2F0();  // takes the system tick into m_iLastTick (role unproven)
-    // Performs once (inferred Perform: builds and waits for the jobs "CAkAudioMgr::PerformPrologue", "BeginPerform"
-    // (with in_bFlag), "EndPerform" and "PerformEpilogue"; not written: see the lane notes).
+    AkUInt32 fn_71009DED20();     // the buffers due since m_iLastTick (inferred)
+    AkJobResult fn_71009DEEF0();  // the BeginPerform job's work after the buffer count (not written)
+    // Counts the buffers due (none when in_bFlag is set; role unproven) into m_frame, resets the output when no buffer
+    // came for longer than the hardware timeout, then makes the iteration jobs (fn_71009DEEF0). Named after its job
+    // "CAkAudioMgr::BeginPerform" (it has no symbol: inlined into the job only).
+    AkJobResult BeginPerform(bool in_bFlag);
+    // Performs once (inferred Perform); in_bFlag role unproven.
     void fn_71009DCE90(bool in_bFlag);
     void fn_71009DEED0();  // performs, unless rendering offline (the audio thread's loop calls it)
     void fn_71009E3800();  // stops the audio thread, or else ends the performing in this thread (inferred StopThread)
@@ -187,7 +196,9 @@ private:
     TUnk_ACFFA0 m_audioThread;                // +0x90
     AkInt64 m_iLastTick;                      // +0xC0: the system tick of the last buffer (role inferred)
     AkInt64 m_iThisTick;                      // +0xC8: fn_71009DED20 counts the buffers due since m_iLastTick
-    AkUInt32 m_uCounter;                      // +0xD0: not used in this unit (role unproven)
+    // +0xD0: the performs that found no buffer due; BeginPerform resets the output once they pass the hardware
+    // timeout (inferred m_uCallsWithoutTicks)
+    AkUInt32 m_uCallsWithoutBuffers;
     // +0xD4: fn_71009DCA00 waits for it to drop to 0 (role inferred). Volatile (the SDK's AkAtomic32 role).
     volatile AkInt32 m_iPendingWriters;
     AkReal32 m_fFractionalBuffers;            // +0xD8: the part of a buffer fn_71009DED20 carries over

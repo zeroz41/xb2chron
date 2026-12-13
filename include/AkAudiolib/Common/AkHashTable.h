@@ -3,6 +3,8 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 
+#include <new>
+
 // Wwise (Audiokinetic) sound engine code with no symbols, RTTI or donor; the unit is named after the
 // "D:/wwise/SDK/source/SoundEngine/AkAudiolib/Common/AkHashTable.cpp" string it holds. The functions here belong
 // to a lock-free job pool: 0x38-byte slots in a table of 0x1000 (pointer lbl_71011CAE10) addressed by 64-bit
@@ -52,6 +54,13 @@ public:
     AkJobResult(AkJob job, unsigned int result, unsigned long long dependency);
     AkJobResult(AkJobResult&& other);            // fn_7100A21960
     AkJobResult& operator=(AkJobResult&& other);  // fn_7100A21990
+    // Waits until the job is done (takes a pool slot named "AK JobMgr Signal WorkUntilDone").
+    void fn_7100A219C0();
+    // Makes a job of in_func named in_pszName that waits for this one, and kicks it (defined below).
+    template <typename F>
+    AkJobResult AkMakeJobAfter(F in_func, const char* in_pszName) const;
+    template <typename F>
+    static AkJob AkMakeJob(F in_func, const char* in_pszName);
 
     unsigned int m_result;
     unsigned long long m_handle;
@@ -199,5 +208,51 @@ public:
 // Placeholder; inferred: the SDK's lower-engine command queue.
 class TUnk_E5BE80;
 AKRESULT fn_7100A21EE0(AkUInt32 in_eAction, TUnk_E5BE80* in_pVoice);
+
+// Takes a pool slot for a job whose work object takes in_uSize bytes aligned to in_uAlign: the slot keeps the block
+// (out_ppMem) and in_pszName, out_pJob gets its handle (callers name the jobs "CAkAudioMgr::BeginPerform" etc.).
+void fn_7100A208C0(void** out_ppMem, AkJob* out_pJob, AkUInt32 in_uSize, AkUInt32 in_uAlign, const char* in_pszName,
+                   AkUInt32 in_uArg, AkUInt32 in_uType);
+
+// A job's work object (no RTTI; its tables lbl_7100E58298.. hold the run slot, the destructor fn_71009E44C0 every
+// work object shares, and a deleting destructor). The slot is named after the first table's overrider; the names are
+// not the original's.
+class TUnk_9E44C0 {
+public:
+    virtual AkJobResult fn_71009E3EF0() = 0;  // does the work, answers its result
+    virtual ~TUnk_9E44C0() {}
+};
+
+// The work object around a callable (a lambda): fn_71009E3EF0 calls it. Named after the base; the name is not the
+// original's.
+template <typename F>
+class TUnk_9E44C0Job : public TUnk_9E44C0 {
+public:
+    explicit TUnk_9E44C0Job(const F& in_func) : m_func(in_func) {}
+    AkJobResult fn_71009E3EF0() override { return m_func(); }
+
+private:
+    F m_func;
+};
+
+// Makes a job of in_func named in_pszName: its work object goes in the block the slot keeps (type 1). The name is
+// not the original's.
+template <typename F>
+AkJob AkJobResult::AkMakeJob(F in_func, const char* in_pszName) {
+    AkJob job;
+    void* pMem;
+    fn_7100A208C0(&pMem, &job, sizeof(TUnk_9E44C0Job<F>), alignof(TUnk_9E44C0Job<F>), in_pszName, 0, 1);
+    if (pMem) {
+        new (pMem) TUnk_9E44C0Job<F>(in_func);
+    }
+    return job;
+}
+
+// The name is not the original's.
+template <typename F>
+AkJobResult AkJobResult::AkMakeJobAfter(F in_func, const char* in_pszName) const {
+    AkJob job = AkMakeJob(in_func, in_pszName);
+    return AkJobResult(static_cast<AkJob&&>(job), 1, m_handle);
+}
 
 #endif
