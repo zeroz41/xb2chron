@@ -161,7 +161,7 @@ void TUnk_E54EE0::fn_710097BC80() {}
 
 TUnk_E55A28::~TUnk_E55A28() {}
 
-void TUnk_E55A28::fn_710097EE70() {
+void TUnk_E55A28::fn_7100973B40() {
     ++m_uCount;
     if (m_bPending) {
         m_bPending = false;

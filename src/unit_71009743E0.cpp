@@ -1,0 +1,167 @@
+#include "unit_71009743E0.h"
+#include "unit_7100979E10.h"
+
+// Wwise (Audiokinetic) 2024.1 interactive music: the child/music context bases and the music node base
+// (TUnk_E54108), plus the out-of-line copies of the node bases' inline members this unit emits. No symbols, RTTI or
+// donor: names are placeholders.
+
+TUnk_E54098::TUnk_E54098(TUnk_E565A0* in_pParent) : m_pParent(in_pParent) {}
+
+TUnk_E54098::~TUnk_E54098() {}
+
+void TUnk_E54098::fn_7100974420() {
+    m_pParent->fn_7100973690(this);
+}
+
+void TUnk_E54098::fn_7100974430() {
+    m_pParent->fn_71009736E0(this);
+}
+
+TUnk_E54108::TUnk_E54108()
+    : m_fTempo(0), m_uBeatSamples(0), m_uBarSamples(0), m_uGridSamples(0), m_uGridOffsetSamples(0), m_bOwnProp48(0),
+      m_bOwnProp49(0), m_bOwnTiming(0), m_bProp49Extra(0), m_pEntries(0) {}
+
+TUnk_E54108::~TUnk_E54108() {
+    releaseEntries();
+}
+
+void TUnk_E54108::fn_7100A4CC40() {}
+
+void TUnk_E54108::fn_7100A4CC50() {}
+
+void TUnk_E54108::fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) {
+    TUnk_E5C258::fn_7100A48740(in_id, in_value);
+}
+
+void TUnk_E54108::fn_7100A4F200(AkUInt32 in_id) {
+    if (in_id == 0x21) {
+        fn_7100970940(false);
+        return;
+    }
+    TUnk_E5C258::fn_7100A4F200(in_id);
+}
+
+void TUnk_E54108::fn_71009772E0(AkUInt32 in_id) {
+    if (in_id == 0x21) {
+        fn_7100970940(false);
+    }
+}
+
+void TUnk_E54108::fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB) {
+    fn_71009772F0(in_uA, in_uB);
+}
+
+void TUnk_E54108::fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB) {
+    fn_7100977300(in_uA, in_uB);
+}
+
+AkUInt32 TUnk_E54108::fn_710097AF50() const {
+    return 3;
+}
+
+// The node bases' inline members, emitted in this unit.
+
+AkUInt32 TUnk_E54528::fn_71009771A0() {
+    return m_children.m_length;
+}
+
+TUnk_E54428* TUnk_E54470::fn_71009771E0() const {
+    return m_pLinkedNode;
+}
+
+TUnk_E54428* TUnk_E54470::fn_7100977200() const {
+    return m_pLinkedNode;
+}
+
+bool TUnk_E54470::fn_7100977220() const {
+    return m_pLinkedNode != 0;
+}
+
+TUnk_E5C258* TUnk_E54470::fn_7100977230() const {
+    return m_pLinkedNode;
+}
+
+TUnk_E5C258* TUnk_E54470::fn_7100977240() const {
+    return m_pLinkedNode;
+}
+
+void TUnk_E5C258::fn_71009772E0(AkUInt32 in_id) {}
+
+void TUnk_E5C258::fn_71009772F0(AkUInt32 in_uA, AkUInt32 in_uB) {}
+
+void TUnk_E5C258::fn_7100977300(AkUInt32 in_uA, AkUInt32 in_uB) {}
+
+void TUnk_E5C258::fn_7100977320() {}
+
+void TUnk_E5C258::fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) {}
+
+TUnk_E54930::TUnk_E54930(TUnk_E565A0* in_pParent) : TUnk_E53FC0(in_pParent), m_pShared(0), m_uOffset(0) {}
+
+TUnk_E54930::~TUnk_E54930() {}
+
+void TUnk_E54930::fn_7100973B40() {
+    TUnk_E53FC0::fn_7100973B40();
+    if (!m_pParent && m_pShared) {
+        m_pShared->fn_71009723C0();
+    }
+}
+
+void TUnk_E54930::fn_71009785A0(TUnk_971F40* in_pShared) {
+    m_pShared = in_pShared;
+}
+
+void TUnk_E54930::fn_71009785B0() {}
+
+AkInt32 TUnk_E54930::fn_71009785C0() {
+    AkUInt64 uFirst;
+    AkUInt64 uSecond;
+    fn_710098B800(&uFirst, &uSecond);
+    return static_cast<AkInt32>(uSecond - uFirst);
+}
+
+AkUInt32 TUnk_E54930::fn_7100978600() {
+    return 2;
+}
+
+AkUInt32 TUnk_E54930::fn_7100978610() {
+    return 2;
+}
+
+void TUnk_E54930::fn_71009787F0() {
+    if (!m_pParent) {
+        m_pShared->fn_7100972460();
+    }
+    fn_7100973740();
+}
+
+AkUInt32 TUnk_E54930::fn_7100978830() {
+    return 0;
+}
+
+AkUInt32 TUnk_E54930::fn_7100978840() {
+    return 0;
+}
+
+AkUInt32 TUnk_E54930::fn_7100978850() {
+    return 0;
+}
+
+void* TUnk_E54930::fn_7100978860() {
+    return 0;
+}
+
+void TUnk_E5C258::fn_7100975E90() {
+    fn_7100977340(0, 0);
+}
+
+AkUInt32 TUnk_E5C258::fn_7100976490() {
+    return 1;
+}
+
+AkUInt32 TUnk_E5C258::fn_7100977330() {
+    return 0;
+}
+
+AkUInt32 TUnk_E5C258::fn_71009772D0() {
+    return 0;
+}

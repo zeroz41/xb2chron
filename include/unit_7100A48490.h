@@ -65,6 +65,8 @@ private:
 };
 
 // The node's base at +0x28 (sub-table lbl_7100E54470 of TUnk_E54108): destructors and 19 slots the bases implement.
+class TUnk_E5C258;
+
 class TUnk_E54470 {
 public:
     virtual ~TUnk_E54470() {}
@@ -75,8 +77,8 @@ public:
     virtual void fn_7100A46900();
     virtual void fn_7100A46940();
     virtual void fn_7100A87160();
-    virtual void fn_71009771E0();
-    virtual void fn_7100977200();
+    virtual TUnk_E54428* fn_71009771E0() const;
+    virtual TUnk_E54428* fn_7100977200() const;
     virtual void fn_7100A46C30();
     virtual void fn_7100A46B00();
     virtual void fn_7100A46C40();
@@ -84,9 +86,17 @@ public:
     virtual void fn_7100A468A0();
     virtual void fn_7100A469E0();
     virtual void fn_7100A46840();
-    virtual void fn_7100977220();
-    virtual void fn_7100977230();
-    virtual void fn_7100977240();
+    virtual bool fn_7100977220() const;  // the node at +0x10 is set
+    virtual TUnk_E5C258* fn_7100977230() const;
+    virtual TUnk_E5C258* fn_7100977240() const;
+
+private:
+    unsigned char pad_8[0x8];
+
+protected:
+    // +0x10 (node +0x38): slots 8/9 give its +0x10 base or null, slots 17..19 test and give it (fn_71009771E0..
+    // fn_7100977240, defined in unit_71009743E0); the name is not the original's.
+    TUnk_E5C258* m_pLinkedNode;
 };
 
 // A growable array with room for N bytes inside the object, used before the first allocation (role name, not the
@@ -140,16 +150,16 @@ public:
     virtual void fn_7100A4CC60();
     virtual void fn_7100A4CC80();
     virtual void fn_7100A4B310();
-    virtual void fn_7100976490();
-    virtual void fn_7100977330();
-    virtual void fn_71009772D0();
+    virtual AkUInt32 fn_7100976490();  // 1 (fn_7100976490)
+    virtual AkUInt32 fn_7100977330();  // 0
+    virtual AkUInt32 fn_71009772D0();  // 0
     virtual void fn_71009764A0() = 0;  // slot 23
     virtual void fn_7100975180() = 0;  // slot 24
     virtual void fn_7100A4CD80();
     virtual void fn_7100976540() = 0;  // slot 26
     virtual void fn_7100976700() = 0;  // slot 27
     virtual void fn_7100976840() = 0;  // slot 28
-    virtual void fn_71009772E0();
+    virtual void fn_71009772E0(AkUInt32 in_id);  // empty; TUnk_E54108 reacts to id 0x21
     virtual void fn_7100976980() = 0;  // slot 30
     virtual void fn_7100976A80() = 0;  // slot 31
     virtual void fn_7100976BA0() = 0;  // slot 32
@@ -174,9 +184,9 @@ public:
     virtual void fn_7100A492F0();
     virtual void fn_7100A51460();
     virtual void fn_7100A49450();
-    virtual void fn_7100977340();
-    virtual void fn_71009772F0();
-    virtual void fn_7100977300();
+    virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (fn_7100975E90 passes 0, 0)
+    virtual void fn_71009772F0(AkUInt32 in_uA, AkUInt32 in_uB);
+    virtual void fn_7100977300(AkUInt32 in_uA, AkUInt32 in_uB);
     virtual void fn_7100A4AF80();
     virtual void fn_7100A485C0();
     virtual void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value);  // slot 59: TUnk_E55600 handles id 0x3D
@@ -203,16 +213,16 @@ public:
     virtual void fn_7100A51EC0();
     virtual void fn_7100A47D00();
     virtual void fn_7100A4F0C0();
-    virtual void fn_7100A4F200();
-    virtual void fn_7100A4F2E0();
-    virtual void fn_7100A4F380();
+    virtual void fn_7100A4F200(AkUInt32 in_id);  // TUnk_E54108 reacts to id 0x21 first
+    virtual void fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB);
+    virtual void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB);
     virtual void fn_7100A53120();
     virtual AkUInt32 fn_71009F7400() = 0;  // slot 87
     virtual void fn_7100A49360();
     virtual void fn_7100977160();
 
 private:
-    unsigned char pad_30[0xB0];
+    unsigned char pad_40[0xA0];
 };
 
 // table 0x7100E54528 (in unit_71009743E0's data; no out-of-line constructor, its destructor is inline: the node
@@ -223,7 +233,7 @@ class TUnk_E54528 : public TUnk_E5C258 {
 public:
     TUnk_E54528() {}
     virtual ~TUnk_E54528() {}
-    virtual void fn_71009771A0();
+    virtual AkUInt32 fn_71009771A0();  // the number of children (m_children's length)
     virtual AKRESULT fn_71009F7340(TUnk_A4BE10* child) = 0;
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_children;  // +0xE0 (role name)

@@ -5,12 +5,38 @@
 #include "unit_710096A780.h"
 #include "unit_71009F6DB0.h"
 #include "unit_7100A48490.h"
+#include "unit_71009743E0.h"
 
 // Wwise (Audiokinetic) sound-engine node classes with no symbols, RTTI or donor (neither Switch 1 nor the 2.0.0
 // dump holds them). The classes are known by their tables only (TUnk_<table>, or TUnk_<constructor> where no table
 // of the class itself is seen). Lead (inferred, not applied): the interactive-music library; the three node classes
 // report 11, 10 and 12 from their second type slot, the bank (HIRC) type ids of the music track, segment and switch.
 
+
+// An entry of TUnk_E54108's list at +0x110: 0x18 bytes; fn_7100974600 looks the id at +4 up in the node index
+// (lbl_71011CA610). Role names, not the original's.
+struct AkNodeListEntry {
+    AkUInt32 m_uKey;
+    AkUInt32 m_uNodeId;
+    AkUInt8 pad_8[0x10];
+};
+
+// TUnk_E54108's list at +0x110 (0x10 bytes; it and its items are given back to pool 2). Role names, not the
+// original's.
+struct AkNodeEntryList {
+    AkNodeListEntry* m_items;
+    AkUInt32 m_length;
+    AkUInt32 m_reserved;
+
+    void term() {
+        if (m_items) {
+            m_length = 0;
+            fn_710096C3B0(2, m_items);
+            m_items = 0;
+            m_reserved = 0;
+        }
+    }
+};
 
 // table 0x7100E54108: the node base the classes below derive from (constructor fn_7100974440, destructor
 // fn_71009744B0, which restores lbl_7100E54528 and empties its m_children inline); 0x118 bytes. It implements the pure
@@ -21,6 +47,12 @@ class TUnk_E54108 : public TUnk_E54528 {
 public:
     TUnk_E54108();
     virtual ~TUnk_E54108();
+    void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
+    void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
+    void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
+    void fn_7100A4F200(AkUInt32 in_id) override;  // slot 83: fn_7100975650
+    void fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 84: fn_7100977140 (forwards to slot 55)
+    void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 85: fn_7100977150 (forwards to slot 56)
     void fn_7100975C60() override;
     void fn_71009764A0() override;
     void fn_7100975180() override;
@@ -35,15 +67,41 @@ public:
     void fn_7100A4CE60() override;  // slot 41: fn_7100974600
     void fn_7100A485C0() override;  // slot 58: fn_7100975680
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: fn_7100975860
-    AkUInt32 fn_71009F7400() override;
-    AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
+    // Slots 87 and 91 stay pure here (the node classes below implement them; the deleting destructors fn_71009745B0..
+    // fn_71009745D0 trap), and so does the +0x10 base's type-id slot (the classes below add it as slot 95).
     virtual void fn_710097A540();             // slot 92 (named after lbl_7100E54A90's entry)
-    AkUInt32 fn_710097AF50() const override;  // slot 93 (the +0x10 base's slot)
+    AkUInt32 fn_710097AF50() const override;  // slot 93 (the +0x10 base's slot): 3 (fn_71009771B0, thunk fn_71009771C0)
     virtual void fn_71009758A0();             // slot 94
-    AkUInt32 fn_710097AF60() const override;  // slot 95 (the +0x10 base's slot)
+
+    // Gives the list at +0x110 back (inline in the destructor and two members).
+    void releaseEntries() {
+        if (m_pEntries) {
+            m_pEntries->term();
+            if (m_pEntries) {
+                fn_710096C3B0(2, m_pEntries);
+            }
+            m_pEntries = 0;
+        }
+    }
 
 private:
-    unsigned char pad_F8[0x20];
+    // +0xF8..+0x10B: the timing fn_7100974800 reads from the bank data: a tempo (beats per minute), then the beat and
+    // bar lengths it computes in samples (240 * sample rate / (tempo * beat value), times the beats per bar) and two
+    // millisecond values in samples. Role names, not the original's.
+    AkReal32 m_fTempo;
+    AkUInt32 m_uBeatSamples;
+    AkUInt32 m_uBarSamples;
+    AkUInt32 m_uGridSamples;
+    AkUInt32 m_uGridOffsetSamples;
+    // +0x10C: four flags read from the bank data's flag byte (bit 2 is set when the timing above is the node's own)
+    // (role names, not the original's).
+    AkUInt8 m_bOwnProp48 : 1;  // given with property 0x48 (fn_7100975B80)
+    AkUInt8 m_bOwnProp49 : 1;  // given with property 0x49 (fn_7100975AE0)
+    AkUInt8 m_bOwnTiming : 1;
+    AkUInt8 m_bProp49Extra : 1;  // given after property 0x49 (fn_7100975AE0)
+    AkUInt8 pad_10C_4 : 4;
+    AkUInt8 pad_10D[0x3];
+    AkNodeEntryList* m_pEntries;  // +0x110 (the name is not the original's)
 };
 
 // table 0x7100E56158 (constructor fn_71009850D0, destructor fn_7100985120); 0x128 bytes.
@@ -83,6 +141,8 @@ public:
 
     virtual AkUInt32 fn_710097AF50() const;
     virtual AkUInt32 fn_710097AF60() const;
+    AkUInt32 fn_71009F7400() override;
+    AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
 
 private:
     AkNodeArray<AkNodeOwnedBlockItem> m_items;  // the name is not the original's
@@ -119,6 +179,8 @@ public:
 
     virtual AkUInt32 fn_710097AF50() const;
     virtual AkUInt32 fn_710097AF60() const;
+    AkUInt32 fn_71009F7400() override;
+    AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
 
 private:
     AkNodeArray<AkUInt32> m_ids;  // the name is not the original's
@@ -138,75 +200,22 @@ private:
     unsigned char pad_8[0x20];
 };
 
-class TUnk_E565A0;
-
-// The primary base of TUnk_E565A0: ten slots before its destructor (entries of lbl_7100E55A28, all in
-// unit_71009743E0), 0x18 bytes; TUnk_E565A0's destructor ends with its destructor fn_71009784F0.
-class TUnk_9784F0 {
-public:
-    virtual void fn_71009743D0();
-    virtual void fn_7100973C60();
-    virtual void fn_7100973A20();
-    virtual void fn_7100973B60();
-    virtual void fn_7100973BE0();
-    virtual void fn_71009742C0();
-    virtual void fn_7100974320();
-    virtual void fn_7100974380();
-    virtual void fn_7100973D50();
-    virtual void fn_7100973D60();
-    virtual ~TUnk_9784F0();
-
-    void fn_7100973740();  // called twice by TUnk_E55A28's slot 15 (unit_71009743E0)
-
-private:
-    unsigned char pad_8[0x8];
-
-protected:
-    TUnk_E565A0* m_pParent;  // +0x10: TUnk_E55A28's slot 13 forwards to it (the name is not the original's)
-};
-
-// TUnk_E565A0's base at +0x18 (sub-table lbl_7100E566F8): one slot (fn_7100974290; lead: the +0x18 thunk of primary
-// slot 16, fn_7100974280) before the destructors.
-class TUnk_E566F8 {
-public:
-    virtual void fn_7100974290();
-    virtual ~TUnk_E566F8();
-
-private:
-    unsigned char pad_8[0x8];
-};
-
-// TUnk_E565A0's base at +0x28 (sub-table lbl_7100E56720): one slot.
-class TUnk_E56720 {
-public:
-    virtual void fn_71009738F0();
-};
-
-// table 0x7100E565A0 (destructor fn_710098ADE0, unit_710098AC20); only the slots used here are declared after the
-// destructor (lbl_7100E565A0 could not be read with `zkit data`).
-class TUnk_E54098;
+// table 0x7100E565A0 (constructor fn_710098AD80 -> fn_71009784A0, destructor fn_710098ADE0 -> fn_71009784F0;
+// unit_710098AC20); 0x90 bytes. It implements TUnk_E54930's pure slots 22..30 (named after lbl_7100E55A28's entries);
+// lbl_7100E565A0 could not be read with `zkit data`.
 class TUnk_E5BE80;
 
-class TUnk_E565A0 : public TUnk_9784F0, public TUnk_E566F8, public TUnk_E56720 {
+class TUnk_E565A0 : public TUnk_E54930 {
 public:
     virtual ~TUnk_E565A0();
-    // Slots 12..27, named after the entries of lbl_7100E55A28.
-    virtual void fn_71009737F0();
-    virtual AkUInt32 fn_710097EEE0(AkUInt32 in_uValue);  // slot 13
-    virtual void fn_71009739F0();
-    virtual void fn_710097EE70();  // slot 15
-    virtual void fn_7100974280();
-    virtual void fn_71009785B0();
-    virtual void fn_7100978830();
-    virtual void fn_7100978840();
-    virtual void fn_7100978850();
-    virtual void fn_7100978860();
-    virtual void fn_710098B140();
-    virtual void fn_710098B500();
-    virtual void fn_710098B2E0();
-    virtual void fn_710098B430();
-    virtual void fn_710098B800();
-    virtual void* fn_710097EED0();  // slot 27
+    void fn_710098B140() override;
+    void fn_710098B500() override;
+    void fn_710098B2E0() override;
+    void fn_710098B430() override;
+    void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;
+    void fn_710098B880() override;
+    void fn_710098B8C0() override;
+    void fn_710098B4D0() override;
 
     // Called for a child context (TUnk_E54098) that leaves (unit_710098CF00).
     void fn_710098FE80(TUnk_E54098* in_pChild);
@@ -215,15 +224,7 @@ public:
     void fn_710098AFA0();  // called by TUnk_E55A28's slot 15 (unit_710098AC20)
 
 private:
-    unsigned char pad_30[0x18];
-
-protected:
-    // +0x48: counted up by TUnk_E55A28's slot 15 and by each child that links in (fn_7100974420) (the name is not the
-    // original's).
-    AkUInt32 m_uCount;
-
-private:
-    unsigned char pad_4C[0x40];
+    unsigned char pad_70[0x1C];
 
 protected:
     bool m_bPending;  // +0x8C: TUnk_E55A28's slot 15 clears it before fn_710098AFA0 (the name is not the original's)
@@ -237,42 +238,13 @@ class TUnk_E55A28 : public TUnk_E565A0 {
 public:
     ~TUnk_E55A28() override;
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;
-    void fn_710097EE70() override;
+    void fn_7100973B40() override;  // slot 15: fn_710097EE70
     void* fn_710097EED0() override;
 };
 
 // A free function of the unit at 0x7100970940 (AkMeterManager by address): sets lbl_71011CA2D4 to 1 and
 // lbl_71011CA2D5 to in_bFlag.
 void fn_7100970940(bool in_bFlag);
-
-// table 0x7100E54098: a child context of a TUnk_E565A0 (constructor fn_71009743E0 stores the parent at +0x10,
-// destructor fn_7100974400; unit_71009743E0); ten pure slots, then the destructors; 0x18 bytes. The parent's fields
-// it uses (+0x30 list head, +0x48 count: fn_7100974420) are TUnk_E565A0's first own fields. Slots are named after
-// TUnk_E54EE0's entries.
-class TUnk_E54098 {
-public:
-    explicit TUnk_E54098(TUnk_E565A0* in_pParent);
-    virtual void fn_710097B7C0(AkUInt32 in_uTime) = 0;
-    virtual void fn_710097BC70() = 0;
-    virtual void fn_710097B590(AkUInt32 in_uTime) = 0;
-    virtual void fn_710097B6B0() = 0;
-    virtual void fn_710097B6E0() = 0;
-    virtual void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) = 0;
-    virtual void fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) = 0;
-    virtual void fn_710097BC80() = 0;
-    virtual void fn_710097B780() = 0;
-    virtual void fn_710097B7A0() = 0;
-    virtual ~TUnk_E54098();
-
-    void fn_7100974420();  // links the context into its parent's list (+0x30) and counts it (+0x48)
-    void fn_7100974430();
-
-private:
-    AkUInt8 pad_8[0x8];
-
-protected:
-    TUnk_E565A0* m_pParent;  // +0x10
-};
 
 // The voice's base at +0 (table lbl_7100E5C0B0, set by fn_7100A41ED0): one slot before the destructors.
 class TUnk_E5C0B0 {
