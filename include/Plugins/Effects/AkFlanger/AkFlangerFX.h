@@ -20,6 +20,12 @@ struct AkFlangerLFO {
         uNumChannels = 0;
     }
 
+    // Allocates the per-channel state ("../../Common\LFOMultiChannel.h" line 67: the SDK's multi-channel LFO template
+    // is inferred) and sets it up from the parameters.
+    AKRESULT fn_710094A000(AK::IAkPluginMemAlloc* in_pAllocator, AK::IAkGlobalPluginContext* in_pGlobalContext,
+                           AkChannelConfig in_channelConfig, AkUInt32 in_uSampleRate,
+                           const AkFlangerModParams& in_params);
+
     void* pChannels;
     AkUInt32 uNumChannels;
 };
@@ -51,6 +57,12 @@ public:
                           AK::IAkPluginParam* in_pParams, AkAudioFormat& io_rFormat);
     virtual void Execute(AkAudioBuffer* io_pBuffer);
     virtual AKRESULT fn_710094B810();  // slot after Execute, returns 45 (AK_DataReady); inferred TimeSkip
+
+    // Allocates one UniComb per processed channel (Malloc at line 104) and sets them up; Init and fn_710094A2C0
+    // call it.
+    AKRESULT fn_7100949E80(AkChannelConfig in_channelConfig);
+    // Init's modulator setup, inlined (the channel count is tested on the by-value config); the name is a role.
+    AKRESULT InitLFO(AkChannelConfig in_channelConfig);
 
     UniComb* m_pUniCombs;              // 0x08: one per processed channel
     AkFlangerLFO* m_pLFO;              // 0x10: only when the parameters enable the modulator

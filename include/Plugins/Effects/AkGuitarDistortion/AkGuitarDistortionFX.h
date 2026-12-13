@@ -22,6 +22,9 @@ public:
     virtual void Execute(AkAudioBuffer* io_pBuffer);
     virtual AKRESULT fn_710094DC50();  // slot after Execute, returns 45 (AK_DataReady); inferred TimeSkip
 
+    // Sets the coefficients and the on/off state of every pre- and post-EQ band whose parameters changed.
+    void fn_710094D530(const AkGuitarDistortionFXParams& in_rParams);
+
     CAkGuitarDistortionFXParams* m_pSharedParams;  // 0x08
     AK::IAkPluginMemAlloc* m_pAllocator;           // 0x10
     AkDCBlocker* m_pDCBlockers;                    // 0x18: one per channel

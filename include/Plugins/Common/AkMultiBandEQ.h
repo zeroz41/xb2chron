@@ -114,6 +114,10 @@ public:
 // range): y = x - x1 + R * y1. Names are roles.
 class AkDCBlocker {
 public:
+    // The guitar distortion's Init constructs one per channel in the block it allocates (all three fields zeroed:
+    // the stores of fX1 and fY1 merge).
+    AkDCBlocker() : fX1(0.0f), fY1(0.0f), fR(0.0f) {}
+
     void Reset() {
         fX1 = 0.0f;
         fY1 = 0.0f;

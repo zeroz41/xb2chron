@@ -8,11 +8,9 @@
 // The class name is the SDK's (the IAkPluginParam slot shape and the plug-in id match); the field names are roles
 // read from SetParamsBlock's block order and Init's defaults (not the original's).
 
-struct AkFlangerRTPCParams {
-    AkReal32 fDryLevel;     // default 0
-    AkReal32 fFfwdLevel;    // default 0
-    AkReal32 fFbackLevel;   // default 0
-    AkReal32 fModDepth;     // 0..1 (percent in the block), default 0.5
+// The modulator's parameters: the effect's Init hands their address to the modulator's setup (fn_710094A000).
+// Inferred SDK name DSP::ModulatorParams; the name is not the original's.
+struct AkFlangerModParams {
     AkUInt32 eWaveform;     // default 0
     AkReal32 fFrequency;    // default 1
     AkReal32 fPWM;          // 0..1 (percent in the block)
@@ -20,6 +18,14 @@ struct AkFlangerRTPCParams {
     AkReal32 fPhaseOffset;  // default 0
     AkReal32 fPhaseSpread;  // default 0
     AkUInt32 ePhaseMode;    // default 0
+};
+
+struct AkFlangerRTPCParams {
+    AkReal32 fDryLevel;     // default 0
+    AkReal32 fFfwdLevel;    // default 0
+    AkReal32 fFbackLevel;   // default 0
+    AkReal32 fModDepth;     // 0..1 (percent in the block), default 0.5
+    AkFlangerModParams modParams;
     AkReal32 fOutputLevel;  // linear gain (dB in the block), default 1
     AkReal32 fWetDryMix;    // 0..1 (percent in the block), default 1
     bool bHasChanged;

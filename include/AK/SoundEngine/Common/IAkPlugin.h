@@ -68,6 +68,18 @@ struct AkChannelConfig {
         uNumChannels -= uNumLFEChannel;
         uChannelMask = uNewChannelMask;
     }
+    // The front center speaker is bit 2 (AK_SPEAKER_FRONT_CENTER); same branch-free form (the flanger's Init drops it).
+    void RemoveCenter() {
+        AkUInt32 uNewChannelMask = uChannelMask & ~0x4u;
+        AkUInt32 uNumCenterChannel = (uChannelMask - uNewChannelMask) >> 2;
+        uNumChannels -= uNumCenterChannel;
+        uChannelMask = uNewChannelMask;
+    }
+
+    bool operator==(const AkChannelConfig& in_other) const {
+        return uNumChannels == in_other.uNumChannels && eConfigType == in_other.eConfigType &&
+               uChannelMask == in_other.uChannelMask;
+    }
 
     AkUInt32 Serialize() const { return uNumChannels | (eConfigType << 8) | (uChannelMask << 12); }
     void Deserialize(AkUInt32 in_uChannelConfig) {
@@ -119,6 +131,8 @@ public:
     AkUInt16 uMaxFrames;
     AkUInt16 uValidFrames;
 };
+
+class TUnk_A58590;  // the plug-in services' shared base (AkPluginServices.h)
 
 namespace AK {
 
@@ -184,7 +198,24 @@ public:
     virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
 };
 
-class IAkEffectPluginContext;
+class IAkGlobalPluginContext;
+
+// Context a plug-in instance gets in Init. Slot +0x10 (after the destructors) hands out the global plug-in context:
+// the flanger, guitar distortion and harmonizer Init call it on their effect context and call the global context's
+// service entry (+0xD0) on the result. SDK name GlobalContext (inferred from that role).
+class IAkPluginContextBase {
+protected:
+    virtual ~IAkPluginContextBase() {}
+
+public:
+    virtual IAkGlobalPluginContext* GlobalContext() const = 0;
+};
+
+// Context of an effect plug-in instance (the second Init argument).
+class IAkEffectPluginContext : public IAkPluginContextBase {
+protected:
+    virtual ~IAkEffectPluginContext() {}
+};
 
 // Effect plug-in: Init (allocator, context, parameters, format) after the IAkPlugin slots.
 class IAkEffectPlugin : public IAkPlugin {
@@ -202,7 +233,41 @@ public:
     virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
 };
 
-class IAkGlobalPluginContext;
+// Global plug-in context. Three implementations share every slot but the deleting destructor (tables
+// lbl_7100E57D28, lbl_7100E57E70, lbl_7100E57FB8 in unit_71009CF7B0); the slots are named after table E57D28's
+// entries. fn_71009CF6E0 returns the stream manager (inferred SDK GetStreamMgr); fn_71009D0EA0 hands out the plug-in
+// service with the given id (AkPluginServices.h lists the ids and their getters).
+class IAkGlobalPluginContext {
+protected:
+    virtual ~IAkGlobalPluginContext() {}
+
+public:
+    virtual void fn_71009CF6E0() = 0;
+    virtual void fn_71009CF710() = 0;
+    virtual void fn_71009CF730() = 0;
+    virtual void fn_71009CF720() = 0;
+    virtual void fn_71009CF740() = 0;
+    virtual void fn_71009CF750() = 0;
+    virtual void fn_71009CF770() = 0;
+    virtual void fn_71009CF7B0() = 0;
+    virtual void fn_71009CF820() = 0;
+    virtual void fn_71009CF970() = 0;
+    virtual void fn_71009CF980() = 0;
+    virtual void fn_71009CFBA0() = 0;
+    virtual void fn_71009D0A10() = 0;
+    virtual void fn_71009D0A20() = 0;
+    virtual void fn_71009D0CD0() = 0;
+    virtual void fn_71009D0CE0() = 0;
+    virtual void fn_71009CF6F0() = 0;
+    virtual void fn_71009CF700() = 0;
+    virtual void fn_71009CFCD0() = 0;
+    virtual void fn_71009CFD20() = 0;
+    virtual void fn_71009CFDE0() = 0;
+    virtual void fn_71009D0380() = 0;
+    virtual void fn_71009D0700() = 0;
+    virtual void fn_71009D0E90() = 0;
+    virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID) = 0;
+};
 
 }  // namespace AK
 
