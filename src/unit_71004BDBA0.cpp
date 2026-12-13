@@ -1,6 +1,7 @@
 #include "classes/gf/unit_71004BDBA0.h"
 #include "classes/gf/unit_71003B8920.h"
 #include "classes/gf/unit_71003B8BF0.h"
+#include "classes/gf/unit_71003B8DB0.h"
 #include "classes/gf/GfMenuWaveBattleAdapter.h"
 #include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuCallContext.h"
@@ -356,15 +357,15 @@ void GfMenuObjMnu314PcGauge::initialize() {
     for (int i = 0; i < 6; i++) {
         GF_OBJ_HANDLE* none = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
         PcParts& parts = m_pcs[i];
-        GfMenuAdapter** adapters = m_adapters[i];
+        TUnk_E31EA8** adapters = m_adapters[i];
         int no = i + 1;
         mm::mtl::FixStr<32> name;
         int count = 0;
-        if (GfMenuAdapter* adapter = fn_71003B8DB0(acc.searchChild(name.format("LAY_empty@%02d", no).m_str), 1, none, true)) {
+        if (TUnk_E31EA8* adapter = fn_71003B8DB0(acc.searchChild(name.format("LAY_empty@%02d", no).m_str), 1, none, true)) {
             adapters[count++] = adapter;
         }
         unsigned int pcHandle = acc.searchChild(name.format("LAY_pc@%02d", no).m_str);
-        if (GfMenuAdapter* adapter = fn_71003B8DB0(pcHandle, 0, none, true)) {
+        if (TUnk_E31EA8* adapter = fn_71003B8DB0(pcHandle, 0, none, true)) {
             adapters[count++] = adapter;
         }
         ui::UIObjectAcc pc(pcHandle);
@@ -411,23 +412,23 @@ void GfMenuObjMnu314PcGauge::initialize() {
             return false;
         });
         ui::UIObjectAcc status(statusHandle);
-        if (GfMenuAdapter* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_face_icon@%02d", no).m_str), 4, none, true)) {
+        if (TUnk_E31EA8* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_face_icon@%02d", no).m_str), 4, none, true)) {
             adapters[count++] = adapter;
         }
-        if (GfMenuAdapter* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_elem_icon@%02d", no).m_str), 3, none, true)) {
+        if (TUnk_E31EA8* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_elem_icon@%02d", no).m_str), 3, none, true)) {
             adapters[count++] = adapter;
         }
-        if (GfMenuAdapter* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_role_icon@%02d", no).m_str), 5, none, true)) {
+        if (TUnk_E31EA8* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_role_icon@%02d", no).m_str), 5, none, true)) {
             adapters[count++] = adapter;
         }
         unsigned int gauge = status.searchChild(name.format("IMG_role_gauge@%02d", no).m_str);
-        if (GfMenuAdapter* adapter = fn_71003B8DB0(gauge, 6, none, true)) {
+        if (TUnk_E31EA8* adapter = fn_71003B8DB0(gauge, 6, none, true)) {
             ui::UIObjectAcc anim(gauge);
             anim.startAnimation("progress_ctrl", true);
             adapters[count++] = adapter;
         }
         gauge = status.searchChild(name.format("IMG_special_gauge@%02d", no).m_str);
-        if (GfMenuAdapter* adapter = fn_71003B8DB0(gauge, 7, none, true)) {
+        if (TUnk_E31EA8* adapter = fn_71003B8DB0(gauge, 7, none, true)) {
             ui::UIObjectAcc anim(gauge);
             anim.startAnimation("progress_ctrl", true);
             adapters[count++] = adapter;
@@ -442,9 +443,7 @@ void GfMenuObjMnu314PcGauge::finalize() {
 
 // GfMenuObjMnu314PcGauge::update (fn_71004BFD40) is not written: its closest candidate (the four parts' update in a
 // loop over m_pcs) differs only in where the last part's erase of its first job is placed (the original stores the
-// size 0 at the loop latch). DispItem's jobs fn_71004C09B0 and fn_71004C0A90 are not written either (the 0.1 s time
-// is stored after the 0x80000 methods in the original). fn_71004C0380 and fn_71004C0570 call slot 3 of an adapter
-// class (table lbl_7100E31EA8) that no header declares yet.
+// size 0 at the loop latch).
 void GfMenuObjMnu314PcGauge::reloadParam() {
     GfMenuObject::reloadParam();
 }
@@ -484,9 +483,35 @@ void GfMenuObjMnu314PcGauge::MainListener::reciveEvent(const ui::EventData& even
     }
 }
 
+void GfMenuObjMnu314PcGauge::fn_71004C0570() {
+    GF_OBJ_HANDLE* none = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    for (auto& adapters : m_adapters) {
+        for (TUnk_E31EA8* adapter : adapters) {
+            adapter->changeGfObj(none);
+        }
+    }
+    for (int i = 0; i < 6; i++) {
+        PcParts& parts = m_pcs[i];
+        parts.m_status.m_obj = none;
+        parts.m_roleButton.m_obj = none;
+        parts.m_special.m_obj = none;
+        parts.m_specialButton.m_obj = none;
+    }
+}
+
 GfMenuObjMnu314PcGauge::DispItem::DispItem() : m_seq(this) {}
 
 GfMenuObjMnu314PcGauge::DispItem::~DispItem() {}
+
+bool GfMenuObjMnu314PcGauge::DispItem::fn_71004C09B0(float deltaTime) {
+    GfMenuObjUtil::CtrlParam param;
+    param.m_methods = 0x80000;
+    param.m_time = 0.1f;
+    param.m_scale = 1.3f;
+    param.m_setDefault = true;
+    m_ctrl = GfMenuObjUtil::startCtrl(m_handle, param, nullptr);
+    return true;
+}
 
 bool GfMenuObjMnu314PcGauge::DispItem::fn_71004C0A40(float deltaTime) {
     if (m_ctrl != -1) {
@@ -495,6 +520,15 @@ bool GfMenuObjMnu314PcGauge::DispItem::fn_71004C0A40(float deltaTime) {
         }
         m_ctrl = -1;
     }
+    return true;
+}
+
+bool GfMenuObjMnu314PcGauge::DispItem::fn_71004C0A90(float deltaTime) {
+    GfMenuObjUtil::CtrlParam param;
+    param.m_methods = 0x80000;
+    param.m_time = 0.1f;
+    param.m_scale = 1.0f;
+    m_ctrl = GfMenuObjUtil::startCtrl(m_handle, param, nullptr);
     return true;
 }
 

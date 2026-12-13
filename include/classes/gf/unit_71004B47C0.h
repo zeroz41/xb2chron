@@ -127,6 +127,12 @@ public:
     void fn_71004B7800();
     void fn_71004BCF60();
     void fn_71004BD060();
+    // Placeholder names (no symbol), Switch 2 only. fn_71004B88C0: operation 0xC (the favourite) of handle enabled
+    // for a valid blade and its text by the blade's lock, disabled without a blade (the twin repeats this inline in
+    // its listeners). fn_71004B9B00: the team refilled with the blades fn_7100562260 picks from m_pairList for the
+    // referenced mission, then updateBladeCount(false, apply) and refreshBladeList (ListListener calls it).
+    static void fn_71004B88C0(unsigned int handle, unsigned int blade);
+    void fn_71004B9B00(bool apply);
 
     unsigned int m_teamId;                    // 0x24: GfMenuReference::getReferenceTeamID's
     GfMenuBladeList* m_unitBlades;            // 0x28: the team's blades (initialize)

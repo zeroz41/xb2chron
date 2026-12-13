@@ -2,6 +2,7 @@
 // GfMenuObjMnu314PcGauge's unit, unit_71004BDBA0)
 #include "classes/gf/unit_71004BDBA0.h"
 #include "classes/gf/unit_71003B8BF0.h"
+#include "classes/gf/unit_71003B8DB0.h"
 #include "classes/gf/GfMenuWaveSlotAdapter.h"
 #include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuCallContext.h"

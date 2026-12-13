@@ -7,12 +7,14 @@ namespace fw { class UpdateInfo; }
 namespace ui { class UIObjectPlugin; }
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfMenuAdapter; }
+namespace gf { class TUnk_E31EA8; }
 
 namespace gf {
 // Switch 2 adapter factory of unit_71003B8BF0 (no RTTI, no symbol, no Switch 1 counterpart), shaped like
 // fn_71003B8920: the display plugin of its type's entry on handle's object and an adapter over it for obj, nullptr when
-// either is missing. Its class is not known yet, so it stays a placeholder free function.
-GfMenuAdapter* fn_71003B8DB0(unsigned int handle, unsigned int type, GF_OBJ_HANDLE* obj, bool changed);
+// either is missing. It makes a TUnk_E31EA8 (GfMenuObjMnu314PcGauge's fn_71004C0380 calls that class's changeGfObj,
+// slot 3, on what it returns). Its class is not known yet, so it stays a placeholder free function.
+TUnk_E31EA8* fn_71003B8DB0(unsigned int handle, unsigned int type, GF_OBJ_HANDLE* obj, bool changed);
 
 // Switch 2 adapter class of unit_71003B8BF0 (no RTTI, no symbol, no Switch 1 counterpart; table lbl_7100E31D60,
 // 0x60 bytes): GfMenuGfObjAdapter's shape without the converters. fn_71003B8920 news one for its type's entry and
