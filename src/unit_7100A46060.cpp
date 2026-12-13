@@ -142,6 +142,10 @@ void TUnk_E5BF98::fn_7100A47A00(TUnk_A6AAE0Item* in_pItem) {
     }
 }
 
+void fn_7100A47AE0() {
+    g_akNodeContexts.Term();
+}
+
 void TUnk_A4BE10::fn_7100A47B80() {
     if (!m_pAuxData) {
         return;

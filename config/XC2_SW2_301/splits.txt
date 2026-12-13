@@ -10633,7 +10633,7 @@ unit_7100A46060.cpp:
 	.text        start:0x00A46060 end:0x00A48484
 	.init_array  start:0x00E16FA8 end:0x00E16FB0
 	.data        start:0x00E5C0F0 end:0x00E5C258
-	.bss         start:0x011CB4A0 end:0x011CB4B4
+	.bss         start:0x011CB4A0 end:0x011CB4C0
 
 unit_7100A48490.cpp:
 	.text        start:0x00A48490 end:0x00A4BE04
@@ -10868,7 +10868,7 @@ AkAudiolib/Ounce/AkSink.cpp:
 	.rodata      start:0x00C0F664 end:0x00C0F6A0
 	.rodata      start:0x00C48014 end:0x00C48140
 	.data        start:0x00E602F0 end:0x00E60378
-	.bss         start:0x011CE670 end:0x011CE698
+	.bss         start:0x011CE670 end:0x011CE680
 
 unit_7100AD1A60.cpp:
 	.text        start:0x00AD1A60 end:0x00AD42E8
@@ -10879,7 +10879,7 @@ unit_7100AD1A60.cpp:
 unit_7100AD42F0.cpp:
 	.text        start:0x00AD42F0 end:0x00ADFE38
 	.data        start:0x00E60408 end:0x00E604B8
-	.bss         start:0x011CE698 end:0x011CE730
+	.bss         start:0x011CE680 end:0x011CE730
 	.init_array  start:0x00E16FE8 end:0x00E17000
 
 unit_7100ADFE40.cpp:
@@ -10907,7 +10907,6 @@ source/SpatialAudio/Common/AkGeometrySet.cpp:
 
 unit_7100B28E90.cpp:
 	.text        start:0x00B28E90 end:0x00B2A638
-	.data        start:0x00E60678 end:0x00E606A0
 
 unit_7100B2A640.cpp:
 	.text        start:0x00B2A640 end:0x00B2E08C
@@ -10925,7 +10924,7 @@ unit_7100B36E50.cpp:
 
 unit_7100B37200.cpp:
 	.text        start:0x00B37200 end:0x00B3E0B4
-	.data        start:0x00E606A0 end:0x00E60718
+	.data        start:0x00E60678 end:0x00E60718
 	.bss         start:0x011CE8C0 end:0x011CE8F0
 
 unit_7100B3E0C0.cpp:
