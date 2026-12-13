@@ -195,6 +195,9 @@ extern TUnk_1CBB40 g_lengineVoiceJobs;                  // lbl_71011CBB40
 extern CAkLock g_lengineLock;                           // lbl_71011CBB50
 extern LEngineArray<void*> g_lengineDeferred;           // lbl_71011CBB78 (element type not recovered)
 
+// Initializes the lower engine's software side (the platform output, the stream manager's checks, ...): AK_Fail
+// (2) stops fn_7100AD0310 before the hardware voices' init (role inferred; not written).
+AKRESULT fn_7100A98850();
 // Terms the lower engine: frees its node, voice and deferred lists, then deletes the platform output (fn_7100AD0480;
 // fn_7100AD0460 calls it; role inferred from the body, the SDK's CAkLEngine::Term).
 void fn_7100A988F0();

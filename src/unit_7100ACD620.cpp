@@ -7,6 +7,7 @@
 #include "unit_7100A06DD0.h"
 #include "unit_7100A54B80.h"
 #include "unit_7100AD1A60.h"
+#include "unit_7100A6C1C0.h"  // fn_7100A6D590
 
 TUnk_E5FE50::TUnk_E5FE50(TUnk_E5BE80* in_pCtx) : TUnk_E5FD28(in_pCtx), m_pOutput(0) {}
 
@@ -264,6 +265,14 @@ void TUnk_E60248::fn_7100AAE5B0(AkUInt32 in_eBehavior) {
     }
 }
 
+bool fn_7100ACFF60(const TUnk_WaveFormatEx* in_pFormat) {
+    if (in_pFormat->wFormatTag != 0x8311)
+        return false;
+    if (in_pFormat->nChannels == 0)
+        return false;
+    return in_pFormat->nBlockAlign == in_pFormat->nChannels * 36;
+}
+
 void TUnk_ACFFA0::fn_7100ACFFC0() {
     if (m_event._state == 1) {
         nn::os::SignalEvent(&m_event);
@@ -274,10 +283,22 @@ void fn_7100AD01F0() {
     nn::os::SleepThread(nn::TimeSpan::FromMicroSeconds(100));
 }
 
+AKRESULT fn_7100AD0210(const char* in_pszDllName, const char* in_pszDllPath) {
+    return AK_NotImplemented;
+}
+
 nn::os::SystemEvent g_outputDeviceEvent;
 
 void fn_7100AD0300(TUnk_A22960& out_settings) {
     fn_7100A22960(out_settings);
+}
+
+AKRESULT fn_7100AD0310() {
+    fn_7100A6D590(g_platformInitSettings.uSampleRate, g_initSettings.uNumSamplesPerFrame);
+    AKRESULT eResult = fn_7100A98850();
+    if (eResult == AK_Fail)
+        return AK_Fail;
+    return fn_7100AD2160(&g_initSettings, &g_platformInitSettings);
 }
 
 bool g_bOutputDeviceEventAcquired;
@@ -317,6 +338,14 @@ void fn_7100AD05E0(AkUInt32 in_uPostProcess) {
     if (g_platformInitSettings.bHwSourcesInPreProcess == !in_uPostProcess) {
         fn_7100AD2810();
     }
+}
+
+bool fn_7100AD0610(TUnk_1CBB20Item** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg) {
+    fn_7100AD3FE0();
+    AkUInt32 uCount = g_lengineVoices.m_uLength - in_uArg;
+    *io_puCount = uCount;
+    AKPLATFORM::AkMemCpy(in_ppVoices, g_lengineVoices.m_pItems + in_uArg, uCount * sizeof(TUnk_1CBB20Item*));
+    return false;
 }
 
 AKRESULT fn_7100AD0670(AkUInt32 in_pluginID, AkUInt32& io_maxNumDevices, AkDeviceDescription* out_deviceDescriptions) {

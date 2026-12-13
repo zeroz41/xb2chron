@@ -162,4 +162,14 @@ private:
     unsigned char pad_18[0x10];
 };
 
+// table 0x7100E56D40 (0x28 bytes: its deleting destructor fn_71009902B0 frees 0x28; its complete destructor is the
+// base's fn_710098CCD0): kind 1. Made by fn_710098EEE0 (not written). The name is not the original's.
+class TUnk_E56D40 : public TUnk_CtxRuleBase {
+public:
+    AkUInt32 fn_710098CCC0() override;  // slot 2: 1
+
+private:
+    unsigned char pad_8[0x20];
+};
+
 #endif

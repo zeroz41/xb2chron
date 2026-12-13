@@ -8,6 +8,7 @@
 #include "AK/SoundEngine/Common/AkIndexable.h"
 #include "AK/Tools/Common/AkLock.h"
 #include "unit_7100A5A300.h"  // TUnk_A5B150
+#include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_ThreadProperties
 
 // Wwise (Audiokinetic) data of unit_71009CF7B0 with no symbols.
 
@@ -18,6 +19,9 @@ extern AkUInt64 g_akRandomSeed;  // lbl_71011CA678 (the name is not the original
 // The sound engine's settings in unsplit .data (proposed names; the SDK keeps them in AkAudioLibSettings).
 extern AkUInt32 g_uSampleRate;          // lbl_7100E900F4, 48000 (the name is not the original's)
 extern AkUInt32 g_uNumSamplesPerFrame;  // lbl_7100E90100, 512 (the name is not the original's)
+// A quarter of the buffer tick in milliseconds (fn_7100A6D590 sets it from the frame size and the sample rate; the audio
+// thread's loop fn_7100ACFFE0 waits four of them). Proposed name, lbl_7100E900FC; the name is not the original's.
+extern AkUInt32 g_uQuarterBufferTickMs;
 // Set while the engine renders offline (lbl_71011CA60C; the name is not the original's).
 extern bool g_bOfflineRendering;
 // The state manager (lbl_71011CA620; the sound engine's init fn_71009D1520 makes it, unit_7100A89490.h; the name is not
@@ -38,7 +42,11 @@ struct TUnk_1CA690 {
     // +0xC: the bytes of the audio manager's message queue (fn_71009DC1E0 allocates them; inferred uCommandQueueSize)
     AkUInt32 uMsgQueueSize;
     bool bBankMgrFlag;  // +0x10: what the bank manager's game-sync member keeps (role unproven)
-    AkUInt8 pad_11[0x1F];
+    AkUInt8 pad_11[0x7];
+    // +0x18: the samples of one audio frame (fn_7100AD0310 hands it to the buffer settings fn_7100A6D590; inferred
+    // uNumSamplesPerFrame)
+    AkUInt32 uNumSamplesPerFrame;
+    AkUInt8 pad_1C[0x14];
     // +0x30: the main output's speaker setup (fn_7100AD0370 acquires device notifications for a configuration type
     // above 3 or an invalid one; inferred settingsMainOutput.channelConfig)
     AkChannelConfig mainOutputChannelConfig;
@@ -59,7 +67,13 @@ struct TUnk_1CA690 {
 
 // The engine's platform init settings (0xF8 bytes; inferred AkPlatformInitSettings): only the fields read so far.
 struct TUnk_1CB120 {
-    AkUInt8 pad_0[0xE8];
+    // +0x0: the settings of the audio thread "AK::EventManager" (fn_7100AD0070 creates it with them; inferred
+    // threadLEngine, the name is not the original's)
+    TUnk_ThreadProperties threadLEngine;
+    AkUInt8 pad_20[0xC4];
+    // +0xE4: the output's sample rate (48000 by default; fn_7100AD0310 hands it to the buffer settings fn_7100A6D590;
+    // inferred uSampleRate)
+    AkUInt32 uSampleRate;
     // +0xE8: the most buffers one perform renders unless rendering offline (the ProcessPlayCmds job compares the
     // buffers done with it; role inferred, the name is not the original's)
     AkUInt16 uMaxBuffersPerPerform;

@@ -1,5 +1,6 @@
 // The end of the Opus decoder unit: the two Opus codecs' descriptors and registrations (ids 19 and 20).
 #include "AK/SoundEngine/unit_710098CF00.h"
+#include "ogg/ogg.h"
 
 // lbl_7100E8FFA8 / lbl_7100E8FFC8; lbl_71011CA338 / lbl_71011CA3A8 (the names are not the original's).
 AkCodecDescriptor AkOpusCodecDescriptor = {fn_7100990860, fn_7100990860, fn_71009908A0, NULL};
@@ -98,6 +99,10 @@ AkUInt32 TUnk_E56D18::fn_710098CCC0() {
     return 3;
 }
 
+AkUInt32 TUnk_E56D40::fn_710098CCC0() {
+    return 1;
+}
+
 TUnk_E56D68* TUnk_E56D68::fn_71009902D0(TUnk_E56738* in_pCtx, TUnk_E55D50* in_pTrack) {
     return AkNew(0, TUnk_E56D68(in_pCtx, in_pTrack));
 }
@@ -141,4 +146,17 @@ void TUnk_E56D68::fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkU
     m_uSwitch = *in_pValue;
     fn_7100990400();
     m_pCtx->fn_710098C400(this);
+}
+
+void* fn_7100990970(size_t size) {
+    return fn_710096C370(5, size);
+}
+
+void* fn_7100990980(void* ptr, size_t size) {
+    return fn_710096C390(5, ptr, size);
+}
+
+void fn_7100990990(void* ptr) {
+    if (ptr)
+        fn_710096C3B0(5, ptr);
 }

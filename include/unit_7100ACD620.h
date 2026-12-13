@@ -10,6 +10,7 @@
 #include "unit_7100A987D0.h"
 #include "unit_7100A227E0.h"
 #include "unit_7100ACC4D0.h"
+#include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_ThreadHandle
 
 // Wwise (Audiokinetic) code of unit_7100ACD620 with no symbols, no RTTI. The names are not the original's.
 
@@ -143,18 +144,53 @@ private:
 };
 
 // The sound engine's audio thread (0x30 bytes, held at +0x90 of the audio manager; inferred the SDK's CAkAudioThread):
-// the event that wakes it and a stop request; the nn::os thread itself is the static at lbl_71011CBDC0 (its +0x40 is
-// the started flag the constructor clears). The names are not the original's.
+// the event that wakes it and a stop request; the nn::os thread itself is the static s_thread. The names are not the
+// original's.
 class TUnk_ACFFA0 {
 public:
     TUnk_ACFFA0();         // fn_7100ACFFA0
+    // initializes m_event, creates the thread "AK::EventManager" running fn_7100ACFFE0 with the platform settings'
+    // thread settings; AK_Fail when it could not be created (inferred Start)
+    AKRESULT fn_7100AD0070();
     void fn_7100ACFFC0();  // signals m_event when it is initialized (inferred WakeupEventsConsumer)
     void fn_7100AD0150();  // requests the stop, joins and frees the thread, finalizes m_event (inferred Stop)
+    // the thread's routine: performs the audio manager, then waits on m_event for four quarter buffer ticks, until
+    // the stop is requested (inferred EventMgrThreadFunc)
+    static void fn_7100ACFFE0(TUnk_ACFFA0* in_pThis);
+
+    // the audio thread (lbl_71011CBDC0, proposed name; inferred m_hEventMgrThread, the name is not the original's)
+    static TUnk_ThreadHandle s_thread;
+    // the audio thread's id: set by its routine, cleared by fn_7100AD0150 (lbl_71011CBF98, proposed name; inferred
+    // m_hEventMgrThreadID, the name is not the original's)
+    static nn::os::ThreadType* s_pThreadID;
 
 private:
     nn::os::EventType m_event;  // +0x0 (fn_7100ACFFC0 tests its _state)
     bool m_bStopRequested;      // +0x28: set by fn_7100AD0150, tested by the thread's loop fn_7100ACFFE0
 };
+
+// The head of a 'fmt ' chunk (the WAVEFORMATEX fields; inferred the SDK's WaveFormatEx; the names are not the
+// original's).
+struct TUnk_WaveFormatEx {
+    AkUInt16 wFormatTag;
+    AkUInt16 nChannels;
+    AkUInt32 nSamplesPerSec;
+    AkUInt32 nAvgBytesPerSec;
+    AkUInt16 nBlockAlign;  // +0xC
+    AkUInt16 wBitsPerSample;
+    AkUInt16 cbSize;
+};
+// Whether a format is this platform's ADPCM: format tag 0x8311, channels and 36 bytes a channel in a block (the
+// ADPCM codec's slot 2 fn_7100AB7400 asks it next to the standard ADPCM check fn_7100AB7B60; role inferred).
+bool fn_7100ACFF60(const TUnk_WaveFormatEx* in_pFormat);
+
+// Answers AK_NotImplemented: the bank loader fn_71009ED660 calls it with a plug-in's library name and no path for a
+// plug-in it does not know (inferred AK::SoundEngine::RegisterPluginDLL, which this platform does not implement).
+AKRESULT fn_7100AD0210(const char* in_pszDllName, const char* in_pszDllPath);
+
+// The lower engine's init (fn_7100A92540 tail-calls it): the buffer settings from the init settings, the software
+// init fn_7100A98850, then the hardware Opus pool fn_7100AD2160 unless the first answered AK_Fail (role inferred).
+AKRESULT fn_7100AD0310();
 
 // The ProcessAllCommands job's result (polls the platform output g_pPlatformContext; role unproven).
 class AkJobResult;

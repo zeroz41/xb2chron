@@ -126,6 +126,11 @@ void fn_7100AD2810();
 void fn_7100AD26C0();
 // Runs fn_7100AD3360 on every codec when the pool is initialized.
 void fn_7100AD3FE0();
+// Sets up the hardware Opus pool from the init and platform init settings (the platform settings' +0xEA flag; the
+// last step of fn_7100AD0310): AK_Success, AK_Fail or AK_InsufficientMemory (role inferred; not written).
+struct TUnk_1CA690;  // unit_71009CF7B0.h
+struct TUnk_1CB120;  // unit_71009CF7B0.h
+AKRESULT fn_7100AD2160(TUnk_1CA690* in_pSettings, TUnk_1CB120* in_pPlatformSettings);
 
 // table 0x7100E60378 (no RTTI): the hardware Opus codec, 0xE0 bytes from pool 5 (fn_7100AD4050 makes it for standard
 // channel configurations, TUnk_E56D98 otherwise). It keeps itself in g_hwOpusPool.m_codecs. Slot names follow

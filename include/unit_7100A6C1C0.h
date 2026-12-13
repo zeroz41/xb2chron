@@ -37,4 +37,8 @@ public:
     void* m_pAux;            // +0x10 (role unproven; the name is not the original's)
 };
 
+// Sets the sound engine's buffer settings: g_uSampleRate, g_uNumSamplesPerFrame, the buffer tick and its quarter
+// g_uQuarterBufferTickMs and two derived counts (inferred AkAudioLibSettings::SetAudioBufferSettings; not written).
+void fn_7100A6D590(AkUInt32 in_uSampleRate, AkUInt32 in_uNumSamplesPerFrame);
+
 #endif
