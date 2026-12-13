@@ -227,6 +227,17 @@ struct AkNodeSortedKeyArray : AkNodeGrowArray<T> {
     }
 };
 
+// A value with a random range around it (role name, not the original's; inferred the SDK's RANGED_PARAMETER: base, then
+// the modifiers' minimum and maximum, all 0 on construction).
+template <typename T>
+struct AkNodeRanged {
+    AkNodeRanged() : m_base(0), m_min(0), m_max(0) {}
+
+    T m_base;
+    T m_min;
+    T m_max;
+};
+
 // A play-list state of the container per game object, kept sorted by the key (role names, not the original's;
 // inferred SDK CAkRanSeqCntr's object map entry).
 struct TUnk_RanSeqInfoEntry {
@@ -242,6 +253,10 @@ class TUnk_E5CEB0 : public TUnk_E5B198 {
 public:
     TUnk_E5CEB0();           // fn_7100A61220
     virtual ~TUnk_E5CEB0();  // fn_7100A61980
+    // A new container from pool 2 (fn_71009F4340 calls it; inferred the SDK's Create, which takes the id).
+    static TUnk_E5CEB0* fn_7100A61CA0();
+    // Slot 10: the base's, then destroys and drops the game object's play-list state (fn_7100A61CE0).
+    void fn_7100A4CA80(TUnk_A70410* in_pGameObj) override;
     AkUInt32 fn_7100A083C0() override;  // 1
     AkUInt32 fn_7100A083D0() override;  // 5
     AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A638F0 (not written)
@@ -260,16 +275,25 @@ public:
     TUnk_PlayList* m_pPlayList;                  // +0xF8
     AkNodeSortedKeyArray<TUnk_RanSeqInfoEntry, TUnk_A70410*> m_infos;  // +0x100: sorted by m_key
     TUnk_PlaylistInfo* m_pGlobalInfo;            // +0x110 (role unproven)
-    AkReal32 m_fTransitionTime;                  // +0x118 (role unproven)
-    AkReal32 m_fTransitionModMin;                // +0x11C (role unproven)
-    AkReal32 m_fTransitionModMax;                // +0x120 (role unproven)
-    AkUInt16 m_uAvoidRepeatCount;                // +0x124: 1 from the constructor (role unproven)
-    AkUInt32 m_uLoopCount;                       // +0x128 (role unproven)
+    // +0x118: three floats fn_7100A612A0 reads in a row (role unproven).
+    AkNodeRanged<AkReal32> m_transitionTime;
+    // +0x124: fn_7100A612A0 reads three shorts and keeps the last two only when the first is not 0; the first is 1
+    // from the constructor, and slot 86 answers true when it is 0 with bit 14 set (inferred the SDK's loop count, 0
+    // looping forever; role unproven).
+    AkNodeRanged<AkInt16> m_loopCount;
+    // +0x12A: fn_7100A612A0 resets the play-list states when it changes (role unproven).
+    AkUInt16 m_uAvoidRepeatCount;
     AkUInt16 m_uMode : 4;                        // +0x12C bits 0..3: fn_7100A63620 gives them
-    AkUInt16 : 10;
+    AkUInt16 m_uRandomMode : 2;                  // bits 4-5: fn_7100A612A0 resets the states on a change (role unproven)
+    AkUInt16 : 2;                                // bits 6-7: kept by the constructor
+    AkUInt16 m_uPlayType : 3;                    // bits 8-10: 1 from the constructor (role unproven)
+    // bit 11: the destructor clears it after emptying the play list (role unproven).
+    AkUInt16 m_bListFilled : 1;
+    AkUInt16 m_bFlag12 : 1;                      // bit 12: 1 from the constructor (role unproven)
+    AkUInt16 m_bFlag13 : 1;                      // bit 13 (role unproven)
     AkUInt16 m_bInfosLocked : 1;                 // bit 14: slots 86 and fn_7100A63760 test it (role unproven)
     AkUInt16 m_bGlobal : 1;                      // bit 15: fn_7100A63760 keeps the per-object states when set (role unproven)
-    // +0x12E: a bit the constructor clears (no reader seen).
+    AkUInt8 m_bExtraFlag : 1;                    // +0x12E bit 0: the constructor clears it (no reader seen; role unproven)
 };
 
 

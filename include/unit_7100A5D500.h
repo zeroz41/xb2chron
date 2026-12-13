@@ -2,6 +2,7 @@
 #define UNIT_7100A5D500_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/Common/IBytes.h"  // the play-list states' history slots
 #include "unit_710096A780.h"
 #include "unit_7100A48490.h"
 
@@ -110,6 +111,12 @@ public:
     virtual void fn_7100A60260() = 0;
     // The play mode: 0 random (TUnk_E5CE20), 1 sequence (TUnk_E5CE68).
     virtual AkUInt32 fn_7100A60A50() = 0;
+    // A copy from pool 0 for in_uCount items (inferred the SDK's Clone).
+    virtual TUnk_PlaylistInfo* fn_7100A610B0(AkUInt16 in_uCount) = 0;
+    // Writes / reads the play history (inferred the SDK's SerializeHistory / DeserializeHistory, in that order: the two
+    // byte interfaces have the same one slot).
+    virtual AKRESULT fn_7100A61100(AK::IWriteBytes* in_pBytes, AkUInt16 in_uCount) = 0;
+    virtual AKRESULT fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCount) = 0;
 };
 
 // table 0x7100E5CE20 (0x38 bytes): random play-list state (inferred SDK CAkRandomInfo: weights 50000 per item, the
@@ -121,6 +128,9 @@ public:
     virtual ~TUnk_E5CE20();
     virtual void fn_7100A60260() { AkDelete(0, this); }
     virtual AkUInt32 fn_7100A60A50() { return 0; }
+    virtual TUnk_PlaylistInfo* fn_7100A610B0(AkUInt16 in_uCount);                 // fn_7100A60560 (not written)
+    virtual AKRESULT fn_7100A61100(AK::IWriteBytes* in_pBytes, AkUInt16 in_uCount);  // fn_7100A60AA0 (not written)
+    virtual AKRESULT fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCount);   // fn_7100A60C40 (not written)
 
     void fn_7100A60940(AkUInt16 in_uIndex);  // sets played bit in_uIndex
     bool fn_7100A60970(AkUInt16 in_uIndex);  // tests played bit in_uIndex
@@ -147,6 +157,9 @@ public:
     virtual ~TUnk_E5CE68();  // fn_7100A61020 (D0 fn_7100A61030)
     virtual void fn_7100A60260();
     virtual AkUInt32 fn_7100A60A50();
+    virtual TUnk_PlaylistInfo* fn_7100A610B0(AkUInt16 in_uCount);
+    virtual AKRESULT fn_7100A61100(AK::IWriteBytes* in_pBytes, AkUInt16 in_uCount);
+    virtual AKRESULT fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCount);
 
     bool m_bForward;        // +0x8
     AkInt16 m_iLastIndex;   // +0xA

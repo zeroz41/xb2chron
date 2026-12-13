@@ -267,11 +267,28 @@ private:
     AkUInt8 pad_0[0x58];
 };
 
+// What a bank command reports to (16 bytes the bank manager's slot 0 copies): a callback and its cookie. The callback
+// takes the bank id, the in-memory bank data, the result and the cookie (TUnk_9F6DB0::fn_71009F6DF0 calls it so;
+// inferred the SDK's AkBankCallbackFunc). The names are not the original's.
+typedef void (*TUnk_9F0040NotifyFunc)(AkUInt32 in_uBankID, const void* in_pInMemoryBank, AKRESULT in_eResult,
+                                      void* in_pCookie);
+struct TUnk_9F0040Notify {
+    TUnk_9F0040NotifyFunc m_pFunc;  // +0x0
+    void* m_pCookie;                // +0x8
+};
+
 // The bank manager's member at +0xE0 (8 bytes; unit_71009F6DB0: constructor fn_71009F6DB0, destructor fn_71009F6DC0).
 class TUnk_9F6DB0 {
 public:
     TUnk_9F6DB0();
     ~TUnk_9F6DB0();
+    // unit_71009F6DD0: registers a callback cookie (fn_71009F6FA0 with 16; role inferred from the bank manager's
+    // slot 8, which stops on a result other than AK_Success).
+    AKRESULT fn_71009F6DD0(void* in_pCookie);
+    // unit_71009F6DD0: calls a bank callback with its arguments when the cookie is still registered (fn_71009F7120),
+    // then drops the cookie (fn_71009F7060).
+    void fn_71009F6DF0(TUnk_9F0040NotifyFunc in_pFunc, AkUInt32 in_uBankID, AkUInt64 in_uInMemoryBank,
+                       AKRESULT in_eResult, void* in_pCookie);
 
 private:
     AkUInt64 pad_0;  // 8-byte aligned: the bank manager keeps it at +0xE0 after a 32-bit field at +0xD8
@@ -318,9 +335,12 @@ public:
     TUnk_9EB7D0* m_pNextItem;          // +0x10: the next slot of the chain
     AkUInt8* m_pData;                  // +0x18: the bank's data (pool 0x20000003)
     TUnk_9F6480Media* m_pMedia;        // +0x20: the bank's media list
-    AkUInt8 pad_28[8];
+    AkUInt8 pad_28[4];
+    bool m_bUnloadQueued;              // +0x2C: set by fn_71009F3BA0 before it queues the slot (role unproven)
+    AkUInt8 pad_2D[3];
     AkUInt32 m_uNumMedia;              // +0x30
-    AkUInt8 pad_34[0x14];
+    AkUInt8 pad_34[4];
+    TUnk_9F0040Notify m_unloadCallback;  // +0x38: fn_71009F3BA0 keeps the unload's callback here
     AkNodeArray<TUnk_A1F340*> m_loadedItems;  // +0x48: the objects the bank loaded (one reference each)
     AkInt32 m_iLoadCount;              // +0x58: (role unproven) the slot stays while it is above 0
     AkInt32 m_iRefCount;               // +0x5C (atomic)
@@ -387,13 +407,6 @@ struct AkIdHashList {
     AkUInt32 m_uCount;             // +0x10
 };
 
-// What a bank command reports to (16 bytes the bank manager's slot 0 copies; inferred a callback and its cookie). The
-// names are not the original's.
-struct TUnk_9F0040Notify {
-    AkUInt64 m_uFunc;    // +0x0 (role unproven)
-    AkUInt64 m_uCookie;  // +0x8 (role unproven)
-};
-
 // A bank command (0x50 bytes: slot 0's frame; built on the stack by fn_71009F0040; fn_71009EFBA0 keys the bank list with its id and
 // type). The names are not the original's.
 struct TUnk_9EFBA0Item {
@@ -418,6 +431,8 @@ private:
 // The bank manager (lbl_71011CA630 holds it; vtable lbl_7100E58F28, 0x178 bytes, constructor fn_71009EBD10;
 // inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table (+0x88) keyed by source id. Slots 8..14 are
 // defined in unit_71009F3A30; TUnk_E5E8A0 (fn_7100A902A0) derives from it. The name is not the original's.
+struct TUnk_9F3A70Source;  // unit_71009F3A30.h
+
 class TUnk_9F3320 {
 public:
     TUnk_9F3320();
@@ -432,13 +447,32 @@ public:
     virtual AKRESULT fn_71009EBE60();
     // Tear-down.
     virtual void fn_71009EBEC0();
-    virtual void fn_71009F3D20();
-    virtual void fn_71009F3DA0();
-    virtual void fn_71009F3DB0();
-    virtual void fn_71009F3DC0();
-    virtual void fn_71009F3DD0();
-    virtual void fn_71009F3DE0();
-    virtual void fn_71009F3DF0();
+    // Runs a bank command: registers its callback's cookie (when it has a callback), loads (fn_71009EC270), then
+    // frees an owned name.
+    virtual AKRESULT fn_71009F3D20(TUnk_9EFBA0Item* in_pItem);
+    virtual AKRESULT fn_71009F3DA0();  // AK_Success (parameters unproven)
+    // The last result kept at +0xD8 when in_eResult is AK_Success, else in_eResult (the first parameter's type is
+    // unproven).
+    virtual AKRESULT fn_71009F3DB0(TUnk_9EB7D0* in_pSlot, AKRESULT in_eResult);
+    virtual bool fn_71009F3DC0();  // false (types unproven)
+    virtual void fn_71009F3DD0();  // empty
+    virtual void fn_71009F3DE0();  // empty
+    // Unloads a slot (fn_71009EFAE0); with a callback, keeps the result at +0xD8 and reports it with the slot's
+    // bank id and in-memory data.
+    virtual AKRESULT fn_71009F3DF0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie);
+
+    // Reads a source description from bank data (the cursor moves; the size drops by a plug-in source's parameter
+    // block only): AK_BankReadError for an unknown plug-in type or a codec's unknown stream type (inferred the SDK's
+    // CAkBankMgr::LoadSource; callers fn_7100982C00, fn_7100A6E8E0).
+    static AKRESULT fn_71009F3A70(AkUInt8*& io_pData, AkUInt32& io_uDataSize, TUnk_9F3A70Source& out_source);
+    // Releases a slot's loaded objects (255 at a time under the engine's lock, TUnk_A1F540), keeps the callback, and
+    // queues the slot to the audio manager (message type 26), which it then wakes. Does not read the bank manager:
+    // fn_71009EFAE0 (same translation unit) passes no object.
+    AKRESULT fn_71009F3BA0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie);
+    // unit_71009EBA20: unloads a slot and waits for it (a stack cookie registered in m_aux; role inferred).
+    AKRESULT fn_71009EFAE0(TUnk_9EB7D0* in_pSlot);
+    // unit_71009EBA20: loads the bank of a command (AK_InsufficientMemory or AK_Success; role inferred).
+    AKRESULT fn_71009EC270(TUnk_9EFBA0Item* in_pItem);
 
     void fn_71009F35C0(AkUInt32* in_pArg);
     void fn_71009F3240(AkUInt32 in_uID);

@@ -70,15 +70,16 @@ public:
 // (16 slots).
 class TUnk_E5BD60 : public AK::IAkPluginContextBase {
 public:
+    TUnk_E5BD60(TUnk_A3FA40* in_pDevice);  // fn_7100A3AE50 (unit_7100A3AE50): output id 0, device id ~0 (not written: store order)
 
     AK::IAkGlobalPluginContext* GlobalContext() const override;  // fn_7100A40670
     virtual TUnk_E60148* fn_7100A40680();
     virtual AKRESULT fn_7100A40690(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
     virtual void fn_7100A406B0(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize);
     virtual void fn_7100A406C0(void*& out_rpData, AkUInt32& out_rDataSize);
-    virtual AKRESULT fn_7100A3AE70(void* in_pData, AkUInt32 in_uDataSize);  // 7 (unit_7100A3AE50; not written)
+    virtual AKRESULT fn_7100A3AE70(void* in_pData, AkUInt32 in_uDataSize);  // 7 (unit_7100A3AE50): AK_Fail
     virtual bool fn_7100A406D0();
-    virtual AKRESULT fn_7100A3AE80(const char* in_pszError, AkUInt32 in_eErrorLevel);  // 9 (unit_7100A3AE50)
+    virtual AKRESULT fn_7100A3AE80(const char* in_pszError, AkUInt32 in_eErrorLevel);  // 9 (unit_7100A3AE50): AK_Fail
     virtual AkReal32 fn_7100A406E0();
     virtual AKRESULT fn_7100A406F0(AkUInt32& out_uValue);
     virtual TUnk_A6C1C0* fn_7100A40710();

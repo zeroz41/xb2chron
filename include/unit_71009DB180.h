@@ -222,6 +222,10 @@ struct TUnk_1CA618MsgExternalOutput {
     AkUInt64 outputDeviceID;  // +0x4
     bool bExternalOutput;     // +0xC
 };
+// Type 26: a bank slot to unload (TUnk_9F3320::fn_71009F3BA0 queues it; inferred the SDK's KillBank message).
+struct TUnk_1CA618MsgUnloadSlot {
+    TUnk_9EB7D0* pSlot;  // +0x4
+};
 struct TUnk_1CA618Msg {
     AkUInt16 uSize;  // +0x0
     AkUInt16 uType;  // +0x2
@@ -236,6 +240,7 @@ struct TUnk_1CA618Msg {
         TUnk_1CA618MsgOutputVolume outputVolume;
         TUnk_1CA618MsgRtpc rtpc;
         TUnk_1CA618MsgRtpcTransition rtpcTransition;
+        TUnk_1CA618MsgUnloadSlot unloadSlot;
     };
 };
 #pragma pack(pop)

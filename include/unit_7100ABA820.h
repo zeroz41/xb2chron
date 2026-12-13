@@ -105,7 +105,9 @@ struct TUnk_A3FA40 {
         return m_uDevicePluginID == in_pluginID && uKey == in_id;
     }
 
-    AkUInt8 pad_0[0x10];
+    AkUInt8 pad_0[8];
+    bool m_bFlag;  // +0x8: fn_7100A3B730 sets it (fn_7100A9A7A0's flag for the matching devices; role unproven)
+    AkUInt8 pad_9[7];
     // +0x10: the next device of the list g_outputDevices (inferred the SDK's AkListBareNextItem; the name is not the
     // original's)
     TUnk_A3FA40* m_pNextItem;
