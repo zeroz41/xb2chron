@@ -32,6 +32,9 @@ public:
     bool isCamCheckResl() const;
     void createAfterImage(const DrMdlAfterImageParams& params);
     void releaseAfterImage();
+    // Switch 2 (0x71007AF2D0): the draw model's clip test of its bound sphere (DrMdoSetup::fn_7100816340), true
+    // without a model; gf::GfComModel::fn_71005C76C0 asks it
+    bool fn_71007AF2D0();
     // Switch 2: when the draw model's byte 0x1c is clear, passes on to its fn_71007D3ED0 (as ScnObjAccResNode's
     // fn_71007AF3D0 does); fw::ModelObject::fn_7100186DD0 calls it (0x71007AF2F0)
     void fn_71007AF2F0(bool on);

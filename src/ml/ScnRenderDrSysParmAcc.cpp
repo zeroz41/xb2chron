@@ -110,6 +110,13 @@ void ScnObjAccResMdlInfo::releaseAfterImage() {
     static_cast<DrMdoCtlNom*>(m_drMdl)->releaseAfterImage();
 }
 
+bool ScnObjAccResMdlInfo::fn_71007AF2D0() {
+    if (m_drMdl == nullptr) {
+        return true;
+    }
+    return m_drMdl->fn_7100816340();
+}
+
 ScnObjAccResNode::ScnObjAccResNode() : m_drMdl(nullptr) {}
 
 ScnObjAccResNode::ScnObjAccResNode(ScnObjModel* model) : m_drMdl(static_cast<ScnObjModelDrSys*>(model)->m_pMdlObj) {}

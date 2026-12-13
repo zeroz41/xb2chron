@@ -1350,13 +1350,8 @@ void DrMdoMat::matCall_CalcPrjAlpha(const MdsMatInfoHeader* info, int slot, int 
     mm::Vec3 up(mtx.m[0][0] * 0.0f + mtx.m[1][0] + mtx.m[2][0] * 0.0f,
                 mtx.m[0][1] * 0.0f + mtx.m[1][1] + mtx.m[2][1] * 0.0f,
                 mtx.m[0][2] * 0.0f + mtx.m[1][2] + mtx.m[2][2] * 0.0f);
-    float length = up.length();
-    if (length <= 1e-6f) {
-        up = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / length;
-        up.y = up.y * scale;
-    }
+    // Switch 2 normalizes by the estimate (frsqrte, facge/bic) where Switch 1 divided by the length
+    up.normalizeEst();
     float alpha = (1.0f - ::fabsf(up.y)) * 6.0f;
     if (alpha > 1.0f) {
         alpha = 1.0f;
@@ -3929,6 +3924,19 @@ void DrMdoCtlNom::releaseAfterImage() {
         delete m_afterImageStock[DrMan::s_nDblStockIdx];
         m_afterImageStock[DrMan::s_nDblStockIdx] = nullptr;
     }
+}
+
+bool DrMdoSetup::fn_7100816340() {
+    DrCalcMan* calcMan = m_pDrMan->m_calcMan;
+    if (calcMan == nullptr) {
+        return true;
+    }
+    DrCalcClipMan* clipMan = calcMan->m_pClipMan;
+    if (clipMan == nullptr) {
+        return true;
+    }
+    clipMan->testObjectClip(m_center, m_length);
+    return clipMan->testObjectClip(m_center, m_length);
 }
 
 void DrMdoCtlPos::releasePos() {
