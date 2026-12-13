@@ -7,4 +7,11 @@
 void* fn_710096C370(int pool, unsigned long size);
 void fn_710096C3B0(int pool, void* block);
 
+// Two plug-in memory allocator objects of one class (vtable lbl_7100E53E80: two destructors and five entries, as
+// AK::IAkPluginMemAlloc implementations have), set up by fn_710096C400 with a second word of 0 and of 1 << 32; the
+// plug-in services' memory entries hand them out.
+class TUnk_E53E80;
+extern TUnk_E53E80 g_pluginServiceAllocA;  // lbl_71011CA190 (the name is not the original's)
+extern TUnk_E53E80 g_pluginServiceAllocB;  // lbl_71011CA1A0 (the name is not the original's)
+
 #endif

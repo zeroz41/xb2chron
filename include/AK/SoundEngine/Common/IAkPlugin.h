@@ -58,6 +58,17 @@ struct AkChannelConfig {
     AkChannelConfig(AkUInt32 in_uNumChannels, AkUInt32 in_uChannelMask)
         : uNumChannels(in_uNumChannels), eConfigType(1), uChannelMask(in_uChannelMask) {}
 
+    // The low-frequency speaker is bit 3 of the mask (AK_SPEAKER_LOW_FREQUENCY): the services' mixer entry
+    // (fn_7100A58600) and the flanger's Init drop it from the channel count and the mask.
+    bool HasLFE() const { return (uChannelMask & 0x8) != 0; }
+    // Branch-free in the binary: the mask always loses the bit and the count loses (old - new mask) >> 3.
+    void RemoveLFE() {
+        AkUInt32 uNewChannelMask = uChannelMask & ~0x8u;
+        AkUInt32 uNumLFEChannel = (uChannelMask - uNewChannelMask) >> 3;
+        uNumChannels -= uNumLFEChannel;
+        uChannelMask = uNewChannelMask;
+    }
+
     AkUInt32 Serialize() const { return uNumChannels | (eConfigType << 8) | (uChannelMask << 12); }
     void Deserialize(AkUInt32 in_uChannelConfig) {
         uNumChannels = in_uChannelConfig & 0xFF;

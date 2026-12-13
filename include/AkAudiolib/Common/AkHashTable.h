@@ -78,6 +78,30 @@ public:
 
 void fn_7100A20A00(AkJob* jobs, unsigned int count, bool flag);
 void fn_7100A21020(AkJob* job, unsigned long long dependency);
+
+// The 0x78-byte object the plug-in services' entry fn_7100A58F80 allocates from pool 6 and wraps
+// (TUnk_E5CCD0 in AkPluginServices.h): constructor fn_7100A40B70, set-up fn_7100A40BA0 (AK_Success = 1 when
+// ready), tear-down fn_7100A40C20, which the destructor runs again. Named after its constructor (no vtable).
+class TUnk_A40B70 {
+public:
+    TUnk_A40B70();
+    ~TUnk_A40B70() { fn_7100A40C20(); }
+
+    unsigned int fn_7100A40BA0();
+    void fn_7100A40C20();
+    void fn_7100A40F40();
+
+    unsigned char pad_0[0x78];
+};
+
+// The entries the plug-in services' hash-table service (TUnk_E5CC08 in AkPluginServices.h) forwards to; the
+// pointee types are not recovered (void*), the parameter names are roles.
+void fn_7100A2B210(void* io_pTable, void* in_pArg1, unsigned int in_uArg2, unsigned int in_uArg3, unsigned int in_uArg4);
+void fn_7100A2B310(void* io_pTable, void* in_pArg1);
+void fn_7100A2B360(void* io_pTable);
+void fn_7100A2B3B0(void* io_pTable, void* in_pArg1, void* in_pArg2);
+void fn_7100A2B760(void* io_pTable, unsigned int in_uArg1);
+void fn_7100A2B920(void* io_pTable, void* in_pArg1);
 // Takes a pool slot for a job that waits for every job of deps and kicks it (a caller names it "CallGlobalExt WhenAll").
 AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* name, unsigned int type);
 
