@@ -20,6 +20,9 @@ class TUnk_A70410;
 void fn_7100A9A040(AkUInt32 in_busID, bool in_bFlag, TUnk_A70410* in_pGameObj);
 void fn_7100A9A140(AkUInt32 in_busID, AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj);
 void fn_7100A9A240(AkUInt32 in_busID, TUnk_A70410* in_pGameObj);
+// The bus node's slot 28 (TUnk_E59980) hands it its id, the property id and the value: fn_71009FA770 on the contexts
+// of the lower engine's nodes of bus in_busID (roles unproven).
+void fn_7100A9A340(AkUInt32 in_busID, AkUInt32 in_id, AkReal32 in_fValue);
 
 // The ProcessPlayCmds job calls it every iteration (walks lbl_71011CBB10 when lbl_71011CBB70 is set; role unproven).
 void fn_7100A9C300();

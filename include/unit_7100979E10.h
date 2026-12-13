@@ -71,7 +71,8 @@ public:
     void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
                        AkReal32 in_fDelta) override;  // slot 83: fn_7100975650
     void fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) override;  // slot 84: fn_7100977140 (forwards to slot 55)
-    void fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) override;  // slot 85: fn_7100977150 (forwards to slot 56)
+    // slot 85: fn_7100977150 (forwards to slot 56)
+    void fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) override;
     void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
     void fn_71009764A0() override;
     // Empty (4 bytes, unit_71009743E0): a context calls the first on its node when it takes it and the second before
@@ -81,7 +82,7 @@ public:
     void fn_7100975180() override;
     void fn_7100976540() override;
     void fn_7100976700() override;
-    void fn_7100976840() override;
+    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
     void fn_7100976980() override;
     void fn_7100976A80() override;
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;

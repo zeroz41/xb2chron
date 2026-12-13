@@ -52,8 +52,8 @@ void TUnk_E54108::fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) {
     fn_71009772F0(in_bFlag, in_uValue);
 }
 
-void TUnk_E54108::fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) {
-    fn_7100977300(in_bFlag, in_uValue);
+void TUnk_E54108::fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) {
+    fn_7100977300(in_bFlag, in_uMask);
 }
 
 AkUInt32 TUnk_E54108::fn_7100A083C0() {
@@ -94,7 +94,7 @@ void TUnk_A4BE10::fn_71009772E0(AkUInt32 in_id) {}
 
 void TUnk_A4BE10::fn_71009772F0(bool in_bFlag, AkUInt32 in_uValue) {}
 
-void TUnk_A4BE10::fn_7100977300(bool in_bFlag, AkUInt64 in_uValue) {}
+void TUnk_A4BE10::fn_7100977300(bool in_bFlag, const AkUInt64& in_uMask) {}
 
 void TUnk_A4BE10::fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) {}
 

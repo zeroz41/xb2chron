@@ -6,8 +6,8 @@
 
 TUnk_A4BE10::TUnk_A4BE10()
     : m_pAuxData(0), m_pAuxList(0), m_pSubscriber(0), m_pChildData(0), m_pParent(0), m_pOutputBus(0),
-      m_pPositioning(0), m_childList(this), m_childIndex(&m_childList), m_uNodeFlags(0), m_bOverrideParent(0),
-      m_bActive(1), m_bPending(0), m_bStateBit0(0), m_bStateBit1(0), m_uStateBits2(0),
+      m_pPositioning(0), m_childList(this), m_childIndex(&m_childList), m_uMaxInstances(0), m_uNodeFlags(0),
+      m_bOverrideParent(0), m_bActive(1), m_bPending(0), m_bStateBit0(0), m_bStateBit1(0), m_uStateBits2(0),
       m_bOverrideInherited(0), m_bOverrideProp41(0), m_bProp41Flag(0), m_bInherited(0), m_bStateBit9(0), m_bDestroying(0) {}
 
 TUnk_A4BE10::~TUnk_A4BE10() {}

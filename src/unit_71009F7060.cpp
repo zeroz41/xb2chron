@@ -127,7 +127,7 @@ void TUnk_9FA300::fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) {
     m_bCacheValid = false;
 }
 
-void TUnk_9FA300::fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) {
+void TUnk_9FA300::fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) {
     m_bCacheValid = false;
 }
 
@@ -181,6 +181,78 @@ void TUnk_E59980::fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve
 
 void TUnk_E59980::fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
     fn_7100A51460(NULL, in_eFadeCurve, in_transitionTime);
+}
+
+TUnk_E59980* TUnk_E59980::fn_71009FE520() {
+    return AkNew(2, TUnk_E59980());
+}
+
+void TUnk_E59980::fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) {
+    if (m_pOutputBus) {
+        fn_7100A9A340(m_key, in_id, in_fValue);
+    }
+}
+
+void TUnk_E59980::fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
+                                AkReal32 in_fDelta) {
+    if (in_id == 0x1D) {
+        m_bBit4 = 1;
+    } else if (in_id == 0x1B || in_id == 0x1C) {
+        m_bBit5 = 1;
+    } else {
+        TUnk_A4BE10::fn_7100A4F200(in_id, io_pTarget, in_fValue, in_fDelta);
+    }
+}
+
+void TUnk_E59980::fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) {
+    if (in_uValue == 0x1D) {
+        m_bBit4 = 1;
+    } else if (in_uValue == 0x1B || in_uValue == 0x1C) {
+        m_bBit5 = 1;
+    }
+    TUnk_A4BE10::fn_7100A4F2E0(in_bFlag, in_uValue);
+}
+
+void TUnk_E59980::fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) {
+    if (in_uMask & (1ull << 0x1D)) {
+        m_bBit4 = 1;
+    }
+    if (in_uMask & ((1ull << 0x1B) | (1ull << 0x1C))) {
+        m_bBit5 = 1;
+    }
+    TUnk_A4BE10::fn_7100A4F380(in_bFlag, in_uMask);
+}
+
+void TUnk_E59980::fn_7100A4AF80(AkUInt16 in_uMax) {
+    if (m_pChildData) {
+        m_pChildData->m_uMaxInstances = in_uMax;
+    }
+    m_uMaxInstances = in_uMax;
+}
+
+bool TUnk_E59980::fn_71009FE770() const {
+    return !m_pOutputBus;
+}
+
+bool TUnk_E59980::fn_7100A52050(AkUInt16 in_uForwardFlags) {
+    bool bResult = fn_7100A520F0(true);
+    if (m_pOutputBus) {
+        bResult &= m_pOutputBus->fn_7100A52050(1);
+    }
+    return bResult;
+}
+
+void TUnk_E59980::fn_7100A52140(bool in_bBoth) {
+    fn_7100A52220(true);
+    if (m_pOutputBus) {
+        m_pOutputBus->fn_7100A52140(true);
+    }
+}
+
+AKRESULT TUnk_E59980::fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) {
+    AKRESULT eResult = m_childList.fn_7100A0B320(io_pData, io_ulDataSize);
+    m_props.m_uMask |= 0x0003000000000000ull;
+    return eResult;
 }
 
 AkUInt32 TUnk_E59408::fn_7100A083C0() {

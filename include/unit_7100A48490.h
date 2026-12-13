@@ -333,7 +333,9 @@ struct AkNodeChildData {
     AkUInt32 m_uPending;         // +0x8: fn_7100A52470 keeps the block while non-zero (role unproven)
     AkUInt8 pad_C[4];
     void* m_pPendingList;        // +0x10: same (role unproven)
-    AkUInt8 pad_18[0x90];
+    AkUInt8 pad_18[0x78];
+    AkUInt16 m_uMaxInstances;    // +0x90: slot 57's value (the bus's fn_7100A00B90; role unproven)
+    AkUInt8 pad_92[0x16];
     AkUInt16 m_uPendingA;        // +0xA8: same (role unproven)
     AkUInt16 m_uPendingB;        // +0xAA: same (role unproven)
     AkUInt8 pad_AC[0x14];
@@ -400,7 +402,10 @@ public:
     virtual void fn_7100A4CD80();
     virtual void fn_7100976540() = 0;  // slot 26
     virtual void fn_7100976700() = 0;  // slot 27
-    virtual void fn_7100976840() = 0;  // slot 28
+    // Slot 28: a value change of property in_id for in_pGameObj (null: all): the node version hands it to its child
+    // data's entries (fn_7100976840), the bus version (TUnk_E59980) to fn_7100A9A340, the contexts' (fn_7100A6F3A0) to
+    // fn_71009FA770 (roles unproven).
+    virtual void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) = 0;
     virtual void fn_71009772E0(AkUInt32 in_id);  // empty; TUnk_E54108 reacts to id 0x21
     virtual void fn_7100976980() = 0;  // slot 30
     virtual void fn_7100976A80() = 0;  // slot 31
@@ -417,7 +422,7 @@ public:
     // Slot 39: fn_7100A520F0's counting (both kinds when bit 0 of in_uForwardFlags is set), then the same on the output
     // bus (flags 1) and the parent (bit 0 taken off when the bus had it); true when every fn_7100A4D000 succeeded.
     virtual bool fn_7100A52050(AkUInt16 in_uForwardFlags);
-    virtual void fn_7100A52140();
+    virtual void fn_7100A52140(bool in_bBoth);  // slot 40: slot 39's reverse (fn_7100A52220, then the output bus)
     virtual void fn_7100A4CE60();  // forwards to the +0xA0 member
     virtual AkUInt32 fn_7100A4CE70();  // 1
     virtual AkUInt32 fn_7100A4CE80();  // 2
@@ -436,8 +441,9 @@ public:
     virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (slot 4 passes 0, 0)
     // Slots 55/56: TUnk_E54108's slots 84/85 forward their arguments to them (types as those slots').
     virtual void fn_71009772F0(bool in_bFlag, AkUInt32 in_uValue);
-    virtual void fn_7100977300(bool in_bFlag, AkUInt64 in_uValue);
-    virtual void fn_7100A4AF80() = 0;
+    virtual void fn_7100977300(bool in_bFlag, const AkUInt64& in_uMask);
+    // Slot 57: sets m_uMaxInstances (and the child data's limit; lead, inferred: the SDK's SetMaxNumInstances).
+    virtual void fn_7100A4AF80(AkUInt16 in_uMax) = 0;
     virtual void fn_7100A485C0();
     virtual void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value);  // slot 59: TUnk_E55600 handles id 0x3D
     // Slots 60/61: the value of property in_id from m_props, 0 when the node has none (identical bodies; the value types
@@ -456,11 +462,15 @@ public:
     // Slot 68: takes the owned entry with in_id out of m_ownedEntries, hands it to slot 69, resets it and gives it back.
     virtual void fn_7100A51820(AkUInt32 in_id);
     virtual void fn_7100A518C0(TUnk_A6AAE0Item* in_pItem);  // slot 69 (slot 68 hands it the entry it took out)
-    virtual void fn_7100976FC0();
-    virtual void fn_7100977080();
-    virtual void fn_7100977110();
+    // Slots 70/71: whether property in_id applies to the node (TUnk_E5C258's answer from its flags and parent). Inline:
+    // the root's copies (fn_71009F8A80 / fn_71009F8A90) come out with the bus tables of unit_71009F7060.
+    virtual bool fn_7100976FC0(AkUInt32 in_id) { return false; }
+    virtual bool fn_7100977080(AkUInt32 in_id) { return true; }
+    // Slot 72: slot 28 when the node's mask has one of the bits (fn_7100977110); the bus runs it always.
+    virtual void fn_7100977110(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue);
     virtual void fn_7100A4A3E0() = 0;
-    virtual void fn_7100A4A540() = 0;
+    // Slot 74: reads the child list from the bank data (fn_7100A0B320 for the bus; in_bFlag is the node's).
+    virtual AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) = 0;
     virtual void fn_7100A4A720() = 0;
     virtual void fn_7100A50760();
     // Slot 77: reads node settings from the bank data (TUnk_E5C258's override answers AK_Success); the root answers
@@ -484,7 +494,9 @@ public:
                                AkReal32 in_fDelta);
     // Slots 84/85: hand both arguments to slot 5 / slot 6 of every listed context.
     virtual void fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue);
-    virtual void fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue);
+    // Slot 85 takes a mask of property ids by reference (the bus override, fn_71009FF3B0, reads it: bit 0x1D, bits
+    // 0x1B/0x1C). Lead (inferred): the SDK's NotifyParamChanged / NotifyParamsChanged(bool, const AkRTPCBitArray&).
+    virtual void fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask);
     // Slot 86 (fn_7100A53120): false when in_pNode is this node's indexable base, else the parent's answer (false at
     // the top); overriders answer otherwise.
     virtual bool fn_7100A53120(TUnk_E54428* in_pNode);
@@ -555,7 +567,9 @@ public:
     AkUInt16 m_uSlotFlags;        // +0xC8: not set by the constructor (role unproven)
     // +0xCA: bit fields read and written as one 32-bit word; the constructor zeroes bits 0..14 and 16..26 and sets bit
     // 13 (role names unproven).
-    AkUInt32 m_uNodeFlags : 12;
+    // Bits 0..9: slot 57's value (inferred: the SDK's maximum instance count); the bus copies it to m_pChildData too.
+    AkUInt32 m_uMaxInstances : 10;
+    AkUInt32 m_uNodeFlags : 2;  // bits 10..11 (role unproven)
     AkUInt32 m_bOverrideParent : 1;  // fn_7100A4A820 stops walking up the parents when set
     AkUInt32 m_bActive : 1;          // 1 from the constructor
     AkUInt32 m_bPending : 1;
@@ -586,16 +600,16 @@ public:
     // slot 51
     void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53
-    void fn_7100A4AF80() override;  // slot 57
+    void fn_7100A4AF80(AkUInt16 in_uMax) override;  // slot 57
     void fn_7100A485C0() override;
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: TUnk_E55600 handles id 0x3D
     void fn_7100A4AA70() override;  // slot 64
     void fn_7100A4A9F0() override;
     void fn_7100A4ABE0() override;
-    void fn_7100976FC0() override;  // slot 70
-    void fn_7100977080() override;
+    bool fn_7100976FC0(AkUInt32 in_id) override;  // slot 70
+    bool fn_7100977080(AkUInt32 in_id) override;
     void fn_7100A4A3E0() override;  // slot 73
-    void fn_7100A4A540() override;
+    AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
     void fn_7100A4A720() override;
     AKRESULT fn_7100A4A890(AkUInt8*& io_pData) override;  // slot 77
     virtual AkUInt32 fn_71009F7400() = 0;  // slot 87

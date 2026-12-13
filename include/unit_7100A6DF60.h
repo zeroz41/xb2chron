@@ -25,7 +25,8 @@ public:
     void fn_7100975180() override;  // slot 24: fn_7100A6F100
     void fn_7100976540() override;  // slot 26: fn_7100A6F160
     void fn_7100976700() override;  // slot 27: fn_7100A6F1C0
-    void fn_7100976840() override;  // slot 28: fn_7100A6F3A0
+    // slot 28: fn_7100A6F3A0
+    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
     void fn_7100976980() override;  // slot 30: fn_7100A6F4C0
     void fn_7100976A80() override;  // slot 31: fn_7100A6F280
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32: fn_7100A6F5E0

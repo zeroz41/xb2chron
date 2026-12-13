@@ -43,7 +43,7 @@ public:
         fn_7100970940(false);
     }
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override {}
-    void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override {}
+    void fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) override {}
     AkUInt64 fn_71009FD660() const override { return 0x200000000; }
 
     void fn_710097BC70() override {}

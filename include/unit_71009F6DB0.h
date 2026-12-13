@@ -212,10 +212,10 @@ public:
     // Slot 4: the node root's slots 82/83 call it for a listed context; forwards to slot 10 (the id becomes 13 when it
     // is 4 and io_pTarget's node key is not that of the node at +0x50).
     virtual void fn_7100A47350(AkNodeParamTarget* io_pTarget, AkUInt32 in_id, AkReal32 in_fValue, AkReal32 in_fDelta);
-    // Slots 5/6: the node root's slots 84/85 hand both of their arguments on (the second is in w2 / x2). Empty in the
+    // Slots 5/6: the node root's slots 84/85 hand both of their arguments on (an id / a mask of ids). Empty in the
     // base (fn_7100A47E30, fn_7100A47E40).
     virtual void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue);  // slot 5
-    virtual void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue);  // slot 6
+    virtual void fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask);  // slot 6
     // slot 7: a 64-bit mask (0x0103FFFA47FFFFFF in TUnk_9FA300's fn_71009FD660); pure in the base
     virtual AkUInt64 fn_71009FD660() const = 0;
     virtual bool fn_71009CAE10() { return true; }  // slot 8 (the one copy is in unit_71009C9530)
@@ -279,7 +279,7 @@ public:
 
     // Slots 5/6 (fn_71009FD640, fn_71009FD650): clear m_bCacheValid.
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override;
-    void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override;
+    void fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) override;
     AkUInt64 fn_71009FD660() const override;      // slot 7
     bool fn_71009CAE10() override { return true; }  // slot 8: fn_710097BCE0
 
@@ -350,7 +350,7 @@ public:
 class TUnk_A44420 : public TUnk_9FA300 {
 public:
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override { fn_71009FAA50(in_bFlag, false); }  // slot 5
-    void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override { fn_71009FAA50(in_bFlag, false); }  // slot 6
+    void fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) override { fn_71009FAA50(in_bFlag, false); }  // slot 6
     // The voice this level is part of (it is only ever the +0x18 base of TUnk_E5BE80; defined after it, in
     // unit_7100979E10.h). Role name, not the original's.
     TUnk_E5BE80* GetVoice();
@@ -376,7 +376,7 @@ public:
     void fn_7100975180() override;
     void fn_7100976540() override;
     void fn_7100976700() override;
-    void fn_7100976840() override;
+    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
     void fn_7100976980() override;
     void fn_7100976A80() override;
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;

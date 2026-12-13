@@ -13,7 +13,7 @@
 // table 0x7100E59D90 (D2 fn_7100A02710, D0 fn_7100A029B0 traps: abstract; 0xE8 bytes): a node level directly under the
 // node root, beside TUnk_E5C258, with a child array at +0xD0. Adds slots 87 (the child count) and 88 (pure). Its
 // destructor is inline (TUnk_E59980's has it inlined; its own copy comes out with the table at the end of the unit).
-// It overrides the root's slots 11..14, 16, 18, 19, 42, 70 and 71 (bodies not written, not declared).
+// It overrides the root's slots 11..14, 16, 18, 19 and 42 (bodies not written, not declared); 70 and 71 are the root's.
 class TUnk_E59D90 : public TUnk_A4BE10 {
 public:
     TUnk_E59D90() {}
@@ -52,7 +52,8 @@ public:
     void fn_7100975180() override;  // slot 24
     void fn_7100976540() override;  // slot 26
     void fn_7100976700() override;  // slot 27
-    void fn_7100976840() override;  // slot 28
+    // slot 28 (fn_71009FE750): fn_7100A9A340 while the bus has an output bus
+    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
     void fn_7100976980() override;  // slot 30
     void fn_7100976A80() override;  // slot 31
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32 (fn_71009FFFB0)
@@ -60,6 +61,9 @@ public:
     void fn_7100976E20(TUnk_A70410* in_pGameObj) override;  // slot 34 (fn_71009FFFD0)
     void fn_7100A4ACF0() override;  // slot 37
     void fn_7100A4AE90() override;  // slot 38
+    // Slot 39: counts the bus's users (both kinds), then the output bus's; never the parent's (fn_7100A010C0).
+    bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;
+    void fn_7100A52140(bool in_bBoth) override;  // slot 40 (fn_7100A01110): the reverse
     void fn_7100A488A0() override;  // slot 48
     void fn_7100A49250() override;  // slot 49
     // slot 51
@@ -67,15 +71,26 @@ public:
     // slot 52 (fn_7100A02030): the node root's
     void fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53 (fn_7100A02040)
-    void fn_7100A4AF80() override;  // slot 57
+    void fn_7100A4AF80(AkUInt16 in_uMax) override;  // slot 57 (fn_7100A00B90)
     void fn_7100A4AA70() override;  // slot 64
     void fn_7100A4A9F0() override;  // slot 65
     void fn_7100A4ABE0() override;  // slot 66
     void fn_7100A4A3E0() override;  // slot 73
-    void fn_7100A4A540() override;  // slot 74
+    // slot 74 (fn_7100A01BF0): the child list, then the mask bits 48/49
+    AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
     void fn_7100A4A720() override;  // slot 75
     AkUInt32 fn_7100A029A0() override;  // slot 87 (fn_71009F8AB0): both child arrays' counts
     void fn_71009FFFE0() override;  // slot 88
+    // Slots 83..85 (fn_71009FF330 / F370 / F3B0): property 0x1D sets m_bBit4, 0x1B/0x1C m_bBit5 (85 takes a mask of
+    // ids); 84/85 then run the root's, 83 only for the other ids.
+    void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
+                       AkReal32 in_fDelta) override;
+    void fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) override;
+    void fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) override;
+    // Slot 72 (fn_71009F8AA0, inline): slot 28 without the root's mask test.
+    void fn_7100977110(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override {
+        fn_7100976840(in_id, in_pGameObj, in_fValue);
+    }
     AkUInt32 fn_7100A083C0() override { return 4; }  // slot 89
     AkUInt32 fn_7100A083D0() override { return 1; }  // slot 90
     virtual void fn_7100A01780();  // slot 91 (not written)
@@ -84,6 +99,9 @@ public:
     // Under s_lock: takes the bus out of s_pendingBuses when bit 6 of +0x18C says it is listed there and runs slot
     // 26 on it, then terms the array once it is empty (not written).
     void fn_71009FE0A0();
+    static TUnk_E59980* fn_71009FE520();  // a new one from pool 2 (fn_71009F5EA0 calls it)
+    // Whether the bus has no output bus (a top bus; TUnk_1CA618::fn_71009DD060 calls it; role unproven).
+    bool fn_71009FE770() const;
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_busChildren;  // +0xE8: walked with m_children (fn_71009FE680) (role name)
     void* m_pReserved;          // +0x100: the constructor zeroes it; no reader seen (role unproven)

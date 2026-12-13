@@ -83,10 +83,10 @@ void TUnk_A4BE10::fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) {
     }
 }
 
-void TUnk_A4BE10::fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) {
+void TUnk_A4BE10::fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) {
     if (m_pAuxData) {
         for (AkNodeAuxEntry* it = m_pAuxData->m_entries.Begin(); it != m_pAuxData->m_entries.End(); ++it) {
-            it->m_pContext->fn_710097BCB0(in_bFlag, in_uValue);
+            it->m_pContext->fn_710097BCB0(in_bFlag, in_uMask);
         }
     }
 }

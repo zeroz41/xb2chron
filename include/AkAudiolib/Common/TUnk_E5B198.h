@@ -21,7 +21,7 @@ public:
     void fn_7100975180() override;
     void fn_7100976540() override;
     void fn_7100976700() override;
-    void fn_7100976840() override;
+    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
     void fn_7100976980() override;
     void fn_7100976A80() override;
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;
