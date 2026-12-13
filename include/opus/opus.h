@@ -127,6 +127,14 @@ int fn_7100995EA0(OpusDecoder* st, opus_int32 Fs, int channels);   // inferred o
 int fn_7100997550(const unsigned char packet[], opus_int32 len);   // inferred opus_packet_get_nb_frames
 int fn_71009975A0(const unsigned char packet[], opus_int32 len, opus_int32 Fs);  // inferred opus_packet_get_nb_samples
 
+// opus.c (unit_71009AF7A0)
+void fn_71009B2F40(float* _x, int N, int C, float* declip_mem);  // inferred opus_pcm_soft_clip
+
+// opus_multistream.c (unit_71009AF7A0)
+int fn_71009B35A0(const ChannelLayout* layout, int stream_id, int prev);  // inferred get_left_channel
+int fn_71009B3600(const ChannelLayout* layout, int stream_id, int prev);  // inferred get_right_channel
+int fn_71009B3660(const ChannelLayout* layout, int stream_id, int prev);  // inferred get_mono_channel
+
 #ifdef __cplusplus
 }
 #endif
