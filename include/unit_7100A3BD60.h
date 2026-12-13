@@ -105,4 +105,8 @@ extern TUnk_1CB458 g_outputDevices;  // lbl_71011CB458 (proposed name)
 // Called by the "CAkLEngine::SoftwarePerformEpilogue" job after its starvation check (not written; role unproven).
 void fn_7100A404E0();
 
+// Ends the engine's performing on the output (not written; fn_7100A22850 tail-calls it when the audio thread stops or
+// the engine has none, fn_71009D1AC0 calls it; role unproven).
+void fn_7100A3E540();
+
 #endif

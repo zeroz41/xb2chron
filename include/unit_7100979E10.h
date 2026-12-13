@@ -706,7 +706,10 @@ class TUnk_E5A360 : public TUnk_E5BE80 {
 public:
     TUnk_E5A360(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
                 const AkNodeVoicePriority& in_rPriority);
-    // slot 13 (fn_7100A0A460): the voice's fn_7100A43720 once fn_7100A0A360 answers true.
+    bool fn_710097BC00() override;  // slot 5 (fn_7100A0B040): true here
+    // slot 10 (fn_7100A0A300): the voice's fn_7100A436B0 once fn_7100A0A360 answers true.
+    void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) override;
+    // slot 11 (fn_7100A0A460): the voice's fn_7100A43720 once fn_7100A0A360 answers true.
     void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) override;
 
     // fn_7100A0A360 (0xF8 bytes, not written; reads TUnk_E5CEB0::fn_7100A63620): gates slot 13 (role unproven).
