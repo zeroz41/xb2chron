@@ -1,6 +1,7 @@
 #include "unit_7100B49580.h"
 
 #include "AK/SoundEngine/unit_7100B28E90.h"
+#include "unit_71009F6DB0.h"
 
 AkUInt32 TUnk_E60BB0::fn_7100B49580() {
     if (m_uHash != 0)
@@ -63,6 +64,22 @@ void SpatialItemProcessor::fn_7100B50A00(bool in_bValue) { m_bOption = in_bValue
 void SpatialItemProcessor::fn_7100B50A10(AkUInt32 in_uValue) { m_uMaxDistance = in_uValue; }
 
 void SpatialItemProcessor::fn_7100B50A20(AkUInt32 in_uValue) { m_uLimit = in_uValue; }
+
+SpatialQueueItem::~SpatialQueueItem() {
+    if (m_pSource)
+        m_pSource->release();
+}
+
+void SpatialQueueItem::operator=(const SpatialQueueItem& in_rOther) {
+    m_path.fn_7100B49F20(in_rOther.m_path.m_pPath, true);
+    m_fKey = in_rOther.m_fKey;
+    if (m_pSource)
+        m_pSource->release();
+    m_pSource = in_rOther.m_pSource;
+    if (m_pSource)
+        m_pSource->addRef();
+    m_uValue = in_rOther.m_uValue;
+}
 
 AkReal32 SpatialItemProcessor::fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78* in_pSampler) {
     // Copied field by field (the original moves the doubles through d registers, not as a block).

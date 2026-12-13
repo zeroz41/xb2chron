@@ -176,7 +176,19 @@ class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type n
 // when none) and what slot 66 gets beside it (+0x10). Named after its accessor; the names are not the original's.
 class TUnk_A2AB10 {
 public:
+    // fn_7100A2A6E0: all null (out of line; fn_7100A2A8B0 tail-calls it for its by-value result. The splits put it
+    // in unit_7100A2A600, next to this TU's code: a split lead).
+    TUnk_A2AB10();
+    // fn_7100A2A6F0: a device and an object (counted; fn_7100A2A8B0 tail-calls it for its by-value result).
+    TUnk_A2AB10(TUnk_A2AB10OutDevice* in_pDevice, TUnk_A70410* in_pGameObj);
+    // fn_7100A2A730: a key with only the id set (fn_7100A9B3A0's lookups; role inferred).
+    explicit TUnk_A2AB10(AkUInt64 in_idDevice);
+    // fn_7100A2A740: takes io_other's device, id and object and leaves io_other empty (a move).
+    TUnk_A2AB10(TUnk_A2AB10& io_other);
     ~TUnk_A2AB10();  // fn_7100A2A770 (out of line: the node's destructor calls it)
+    // fn_7100A2A800: a handle on in_pDevice for the object with id in_id: in_pGameObj when it has that id, else the
+    // registry's (g_pObjectRegistry) object for it. Static: the first argument is the object, not a handle.
+    static TUnk_A2AB10 fn_7100A2A800(TUnk_A70410* in_pGameObj, TUnk_A2AB10OutDevice* in_pDevice, AkUInt64 in_id);
     // The device's m_uValue (0 without a device; the mixing node's fn_7100AC1520 keeps it beside the game object id).
     AkUInt32 fn_7100A2A920();
     // The game object id of the attached object (+0x10, its +0x58), -1 without one (the mixing node's slot 2).

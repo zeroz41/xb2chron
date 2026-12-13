@@ -41,7 +41,8 @@ class SpatialQueueItem {
 public:
     SpatialQueueItem() : m_pSource(0) {}
     ~SpatialQueueItem();                                             // fn_7100B498D0
-    SpatialQueueItem& operator=(const SpatialQueueItem& in_rOther);  // fn_7100B49AE0
+    // fn_7100B49AE0: returns nothing (the original leaves x0 unset after the copy).
+    void operator=(const SpatialQueueItem& in_rOther);
 
     double m_fKey;                  // the heap's order (role unproven; not the original's name)
     TUnk_B49970 m_path;          // +0x8 (the name is not the original's)

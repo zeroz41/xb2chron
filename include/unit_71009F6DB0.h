@@ -83,16 +83,20 @@ public:
     // Reference counting on m_lRef (the SDK's CAkRegisteredObj::AddRef/Release roles, inferred; inline: the MIDI
     // context's constructor and destructor run them on its game object). A count back at 1 with m_bInRegistry set
     // means only the registry holds the object. Role names, not the original's.
+    bool isOnlyInRegistry() const { return m_lRef < 2 && m_bInRegistry; }
+    // Both directions test the same state before and after the count changes (the original reads the flag after
+    // the add: the old-state test folds into cmp old,#1 and a tbz on the flag).
     void addRef() {
-        if (m_lRef++ != 1 || !m_bInRegistry) {
-            return;
-        }
-        fn_7100A138A0();
+        bool bWasOnlyInRegistry = isOnlyInRegistry();
+        ++m_lRef;
+        if (bWasOnlyInRegistry && !isOnlyInRegistry())
+            fn_7100A138A0();
     }
+    // The test before the decrement is what the original evaluates (cmp old,#2; cset lo; and; ccmp): the object
+    // leaves when its count reaches 0 or when this release leaves only the registry's reference.
     void release() {
-        bool bInRegistry = m_bInRegistry;
-        AkInt32 lRef = --m_lRef;
-        if (lRef == 0 || (lRef == 1 && bInRegistry)) {
+        bool bWasOnlyInRegistry = isOnlyInRegistry();
+        if (--m_lRef == 0 || (!bWasOnlyInRegistry && isOnlyInRegistry())) {
             fn_7100A138C0();
             if (m_lRef == 0) {
                 this->~TUnk_A70410();
@@ -110,8 +114,10 @@ public:
     AkUInt8 pad_40[0x10];
     TUnk_A70860* m_pTracked;  // +0x50
     AkUInt64 m_id;            // +0x58
-    AkInt32 m_lRef;           // +0x60: the reference count (the name is not the original's)
-    AkUInt8 m_bInRegistry : 1;  // +0x64 bit 0 (role unproven; the name is not the original's)
+    AkUInt32 m_lRef;          // +0x60: the reference count (unsigned: release compares the old count with
+                              // cmp #2; cset lo) (the name is not the original's)
+    bool m_bInRegistry;       // +0x64 (a bool, not a bit: release ands it with the compare's cset unmasked; role
+                              // unproven; the name is not the original's)
 };
 
 // What TUnk_9FA300::fn_71009DA4A0 hands out (inferred: the context's attenuation, the SDK's CAkAttenuation): table
