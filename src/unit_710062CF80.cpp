@@ -6,6 +6,9 @@
 
 namespace gf {
 
+// out of line: TUnk_E43D70's destructor and constructor call it
+TUnk_E43D70::Group::~Group() {}
+
 void TUnk_E43D70::fn_710062D820() {
     new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E43D70(getAllocator(ALLOCATOR(0)));
 }

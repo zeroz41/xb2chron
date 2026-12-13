@@ -2705,21 +2705,21 @@ void GmkDmgPhantom::dispose() {
     AGmkBase::dispose();
 }
 
-GmkDmgPhantomManager::GmkDmgPhantomManager() : pad_38(false) {
+// Switch 2 takes the allocator in the member's constructor; create only empties the vector before reserving
+GmkDmgPhantomManager::GmkDmgPhantomManager() : m_targets(gf::getAllocator(gf::ALLOCATOR(0))), pad_38(false) {
     gf::GfObjManager::addListener(this, gf::IGfObjListener::OBJEVT(0));
     gf::GfEvent::addEventCallback(this);
     create();
 }
 
 void GmkDmgPhantomManager::create() {
-    m_targets.destroy();
-    m_targets.setAllocator(gf::getAllocator(gf::ALLOCATOR(0)));
+    m_targets.clear();
     int capacity = gf::GfObjManager::getGfObjCapacity(5);
     m_targets.reserve(capacity > 0 ? static_cast<unsigned int>(capacity + 3) : 3u);
 }
 
 GmkDmgPhantomManager::~GmkDmgPhantomManager() {
-    m_targets.destroy();
+    m_targets.clear();
     gf::GfEvent::removeEventCallback(this);
     gf::GfObjManager::removeListener(this);
 }

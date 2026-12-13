@@ -35,6 +35,11 @@ bool GfComEvtAnim::recieveMessage(fw::MessageObject*, fw::Message& msg) {
     return msg.m_id == MsgDebugActivateComponentWindow::ID;
 }
 
+GfComEvtAnim::Asm::Asm() : m_flags(0), m_model(nullptr), m_control(nullptr), m_caches(getAllocator(ALLOCATOR(0))), m_pViewer(nullptr) {
+    m_asmListener.m_owner = this;
+    m_viewerListener.m_pOwner = this;
+}
+
 void GfComEvtAnim::Asm::cleanup(unsigned int layer) {
     if (m_control == nullptr) {
         return;
@@ -105,6 +110,9 @@ void GfComEvtAnim::Asm::executeCallback(GfComEvtAnim* owner) {
     }
     m_caches.clear();
 }
+
+GfComEvtAnim::Mot::Mot()
+    : m_flags(0), m_model(nullptr), m_res(nullptr), m_blender(nullptr), m_count(0), m_current(0), m_speed(1.0f) {}
 
 void GfComEvtAnim::Mot::stop(unsigned int layer) {
     if (m_blender == nullptr) {

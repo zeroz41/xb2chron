@@ -119,7 +119,8 @@ namespace gf {
 
 namespace gf { namespace pc {
 
-PadField::PadField() : m_property(nullptr) {}
+// Switch 2 gives the relay its allocator here, as PadBattle does
+PadField::PadField() : m_relay(getAllocator(ALLOCATOR(0))), m_property(nullptr) {}
 
 void PadField::setup(int padNo, GfComPropertyPc& property) {
     m_relay.bind(padNo, 0);

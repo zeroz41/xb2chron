@@ -78,6 +78,8 @@ bool GfGameRide::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
     return false;
 }
 
+GfGameRide::GfGameRide() { resetHandles(); }
+
 void GfGameRide::procMsgGameRideEvent(fw::MessageObject* sender, MsgGameRideEvent& msg) {
     if (!isRideOnPair()) {
         return;

@@ -86,6 +86,14 @@ void StateMove::seqWaitMoveEnd(GfComBehaviorMob& owner, const fw::UpdateInfo& in
     }
 }
 
+void StateMove::seqWaitTurnEnd(GfComBehaviorMob& owner, const fw::UpdateInfo&) {
+    if (owner.m_turnCmd.m_turnEnd) {
+        owner.init(true);
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
+        m_seq = &StateMove::seqUpdateMove;
+    }
+}
+
 void StateMove::leave(GfComBehaviorMob*, ai::State*) {}
 
 void StateMove::update(GfComBehaviorMob* owner, const fw::UpdateInfo& info) {

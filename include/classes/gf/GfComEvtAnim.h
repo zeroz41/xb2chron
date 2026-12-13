@@ -65,10 +65,7 @@ public:
             Asm* m_pOwner;  // (the name is not the original's)
         };
 
-        Asm() : m_flags(0), m_model(nullptr), m_control(nullptr), m_caches(getAllocator(ALLOCATOR(0))), m_pViewer(nullptr) {
-            m_asmListener.m_owner = this;
-            m_viewerListener.m_pOwner = this;
-        }
+        Asm();  // out of line on Switch 2 (0x710057CF80)
         void cleanup(unsigned int layer);
         void setup(unsigned int layer, GfComModel* model, anm::ResASM* res, const char* state, bool sampleFlag);
         // hands every queued event to its callback, then empties the queue
@@ -99,7 +96,7 @@ public:
     // the motion half: up to eight motions on one blender (the field names are not the original's)
     class Mot {
     public:
-        Mot() : m_flags(0), m_model(nullptr), m_res(nullptr), m_blender(nullptr), m_count(0), m_current(0), m_speed(1.0f) {}
+        Mot();  // out of line on Switch 2 (0x710057D410)
         void cleanup(unsigned int layer);
         // binds a blender of the model's skeleton to its pose (GfComEvtAnim::updateSetup's)
         inline void setup(GfComModel* model, anm::ResASM* res, bool sampleFlag);

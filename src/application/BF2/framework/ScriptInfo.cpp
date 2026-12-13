@@ -154,22 +154,20 @@ ScriptInfo::~ScriptInfo() {
     memset(&m_handle, 0, 0x10);
 }
 
-// destroy (0x710019CCB0) is not written yet: the same steps as the destructor above, but the original zeroes the
-// handle and the state/flags word with two stores where this text gives one 16-byte block (19 words apart)
-// void ScriptInfo::destroy() {
-//     if ((m_flags & FLAG_LINKED) && m_buffer != nullptr) {
-//         m_flags &= ~FLAG_LINKED;
-//         vmUnlink(m_buffer);
-//     } else if (m_handle != nullptr) {
-//         ml::DevFileTh::cancel(m_handle, false);
-//         m_handle = nullptr;
-//     }
-//     m_path.clear();
-//     m_fileName.clear();
-//     // the handle, state and flags zeroed as one 16-byte block (the original's destructor stores them with one stp
-//     // through the handle's address)
-//     memset(&m_handle, 0, 0x10);
-// }
+// the same steps as the destructor
+void ScriptInfo::destroy() {
+    if ((m_flags & FLAG_LINKED) && m_buffer != nullptr) {
+        m_flags &= ~FLAG_LINKED;
+        vmUnlink(m_buffer);
+    } else if (m_handle != nullptr) {
+        ml::DevFileTh::cancel(m_handle, false);
+        m_handle = nullptr;
+    }
+    m_path.clear();
+    m_fileName.clear();
+    // the handle, state and flags zeroed as one 16-byte block, as in the destructor
+    memset(&m_handle, 0, 0x10);
+}
 
 void ScriptInfo::initialize(ScriptManager* manager, int id, void* buffer, unsigned int size) {
     m_path.clear();

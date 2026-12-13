@@ -11,7 +11,11 @@ namespace gf {
 
 GfMenuScriptManager::~GfMenuScriptManager() {}
 
-inline void GfMenuScriptManager::initialize(const GfSetupParam& param) {
+GfMenuScriptManager::GfMenuScriptManager(const GfSetupParam& param) : m_initialized(false), m_listener(nullptr) {
+    initialize(param);
+}
+
+void GfMenuScriptManager::initialize(const GfSetupParam& param) {
     for (unsigned int i = 0; i < 32; i++) {
         m_slots[i].m_handle = i + 4;
         m_slots[i].m_used = false;

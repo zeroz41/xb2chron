@@ -102,12 +102,10 @@ void ResourceManager::addResource(ResourceObject* resource) {
 }
 
 void ResourceManager::removeResource(ResourceObject* resource) {
-    mm::mtl::Vector<ResourceObject*>& list = m_resources[resource->m_type];
-    ResourceObject** it = list.begin();
-    ResourceObject** last = list.end();
-    while (it != last && *it != resource) {
-        ++it;
-    }
+    // std::vector's own iterators, as AssetManager::removeAsset
+    std::vector<ResourceObject*, mm::mtl::StlAllocator<ResourceObject*> >& list = m_resources[resource->m_type];
+    std::vector<ResourceObject*, mm::mtl::StlAllocator<ResourceObject*> >::iterator it =
+        std::find(list.begin(), list.end(), resource);
     if (it != list.end()) {
         list.erase(it);
     }

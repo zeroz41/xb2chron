@@ -34,11 +34,9 @@ public:
         bool m_used;
     };
 
-    GfMenuScriptManager(const GfSetupParam& param) : m_initialized(false), m_listener(nullptr) {
-        initialize(param);
-    }
+    GfMenuScriptManager(const GfSetupParam& param);  // out of line on Switch 2
     virtual ~GfMenuScriptManager();  // slot 0
-    // inline in 3.0.1 (1.0.0 has both out of line)
+    // out of line on Switch 2 (the constructor tail-calls it); finalize stays inline
     void initialize(const GfSetupParam& param);
     void finalize();
     static void build(const GfSetupParam& param);
