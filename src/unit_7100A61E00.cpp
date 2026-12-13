@@ -6,7 +6,7 @@ AkUInt32 TUnk_E5CEB0::fn_7100A63620() const {
     return m_uMode;
 }
 
-void TUnk_E5CEB0::fn_7100A63760(AkNodeGameObject* in_pGameObj) {
+void TUnk_E5CEB0::fn_7100A63760(TUnk_A70410* in_pGameObj) {
     if (m_bInfosLocked) {
         return;
     }

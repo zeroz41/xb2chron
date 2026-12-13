@@ -30,9 +30,9 @@ public:
     AKRESULT fn_7100A02DD0(AkActionPending* in_pAction) override;                    // fn_71009E9D50
     AKRESULT fn_71009E6520(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize) override;  // fn_71009E9CE0
     // Seeks the target node for one object (fn_71009E9DB0; AK_IDNotFound without a node).
-    AKRESULT fn_71009E9DB0(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
+    AKRESULT fn_71009E9DB0(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     // Seeks every playing object but the excepted ones (fn_71009E9F60, through the renderer).
-    void fn_71009E9F60(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
+    void fn_71009E9F60(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
 
     // Role names, not the original's.
     AkReal32 m_fSeekValue;  // +0x48

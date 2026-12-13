@@ -296,14 +296,15 @@ struct AkNodeAndBus {
     TUnk_A4BE10* m_pBus;
 };
 
-// The game object an action targets (opaque here; role name, not the original's).
-struct AkNodeGameObject;
+// The game object an action targets: the same type as the voice context's game object (unit_71009F6DB0.h; the switch
+// / RTPC actions store the action's game object into TUnk_SwitchRtpcKey::m_pGameObj).
+class TUnk_A70410;
 
 // What slot 21 (fn_7100977330) runs: built on the stack by fn_7100A4CC90 / fn_7100A4CCE0 / fn_7100A4CD30, which differ
 // only in the kind (0, 1, 2). It reads like the SDK's ActionParams (stop / pause / resume); inferred, role names.
 struct AkNodeActionParams {
     AkUInt32 m_eType;               // +0x0
-    AkNodeGameObject* m_pGameObj;   // +0x8
+    TUnk_A70410* m_pGameObj;        // +0x8
     AkUInt32 m_playingID;           // +0x10
     AkInt32 m_transitionTime;       // +0x14
     AkUInt32 m_eFadeCurve;          // +0x18
@@ -320,7 +321,6 @@ struct AkNodeActionParams {
 
 struct TUnk_A1EFB0;
 struct TUnk_A1EFB0Ref;
-class TUnk_A70410;
 class TUnk_E5BF98;
 struct AkNodeParamTarget;
 struct AkNodeAuxData;
@@ -404,9 +404,12 @@ public:
     virtual void fn_71009772E0(AkUInt32 in_id);  // empty; TUnk_E54108 reacts to id 0x21
     virtual void fn_7100976980() = 0;  // slot 30
     virtual void fn_7100976A80() = 0;  // slot 31
-    virtual void fn_7100976BA0() = 0;  // slot 32
-    virtual void fn_7100976CE0() = 0;  // slot 33
-    virtual void fn_7100976E20() = 0;  // slot 34
+    // Slots 32..34: the node versions (fn_7100976BA0 / CE0 / E20) pass their arguments on to the entries of their +0x68
+    // block's +0xB0 list (the flag masked to bit 0); the bus versions (TUnk_E59980) hand them to fn_7100A9A040 / A140 / A240, which
+    // take a game object or null for all (they compare its +0x58, TUnk_A70410::m_id). Roles unproven.
+    virtual void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) = 0;                         // slot 32
+    virtual void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) = 0;  // slot 33
+    virtual void fn_7100976E20(TUnk_A70410* in_pGameObj) = 0;                                      // slot 34
     virtual void fn_7100A53C40();
     virtual void fn_7100A4CDF0();
     virtual void fn_7100A4ACF0() = 0;
@@ -427,8 +430,8 @@ public:
     virtual void fn_7100A512A0();
     // Slots 51..53 (the mute action TUnk_E58808 calls them; lead, inferred: the SDK's Mute / Unmute / UnmuteAll): with
     // the fade curve and the transition time, for in_pGameObj's entry (fn_7100A4E110) or the node's own when null.
-    virtual void fn_7100A492F0(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
-    virtual void fn_7100A51460(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);
+    virtual void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
+    virtual void fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);
     virtual void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
     virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (slot 4 passes 0, 0)
     // Slots 55/56: TUnk_E54108's slots 84/85 forward their arguments to them (types as those slots').
@@ -487,11 +490,11 @@ public:
     virtual bool fn_7100A53120(TUnk_E54428* in_pNode);
 
     // Slot 21 with a kind-0/1/2 action for the game object (stop / pause / resume by the inferred SDK roles).
-    bool fn_7100A4CC90(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+    bool fn_7100A4CC90(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                        AkUInt32 in_eFadeCurve);
-    bool fn_7100A4CCE0(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+    bool fn_7100A4CCE0(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                        AkUInt32 in_eFadeCurve);
-    bool fn_7100A4CD30(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+    bool fn_7100A4CD30(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                        AkUInt32 in_eFadeCurve);
     AkNodeAndBus fn_7100A4CE20();  // walks up the parents to the first output bus
     // m_childIndex's entry for the key and this node (made when in_bCreate is set).
@@ -581,7 +584,7 @@ public:
     void fn_7100A488A0() override;  // slot 48
     void fn_7100A49250() override;
     // slot 51
-    void fn_7100A492F0(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
+    void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53
     void fn_7100A4AF80() override;  // slot 57
     void fn_7100A485C0() override;

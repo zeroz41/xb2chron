@@ -28,9 +28,9 @@ public:
     void fn_7100976840() override;  // slot 28: fn_7100A6F3A0
     void fn_7100976980() override;  // slot 30: fn_7100A6F4C0
     void fn_7100976A80() override;  // slot 31: fn_7100A6F280
-    void fn_7100976BA0() override;  // slot 32: fn_7100A6F5E0
-    void fn_7100976CE0() override;  // slot 33: fn_7100A6F680
-    void fn_7100976E20() override;  // slot 34: fn_7100A6F720
+    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32: fn_7100A6F5E0
+    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 33: fn_7100A6F680
+    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;  // slot 34: fn_7100A6F720
     void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 54: fn_7100A6F460
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;                              // slot 86: fn_7100A6F7A0
 };

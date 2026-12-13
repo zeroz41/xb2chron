@@ -22,10 +22,10 @@ public:
 
     // Runs the action's kind on a node for one object (fn_71009E9890; the stop, pause and resume actions call it
     // before the audio manager's own call).
-    AKRESULT fn_71009E9890(AkUInt32 in_eType, AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
+    AKRESULT fn_71009E9890(AkUInt32 in_eType, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     // The same on every object but the excepted ones (fn_71009E9B80: it sits in unit_71009E9980's range, after this
     // unit's; a placement lead for this unit).
-    void fn_71009E9B80(AkUInt32 in_eType, AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
+    void fn_71009E9B80(AkUInt32 in_eType, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     // Runs the parameters on the objects the engine's registry lists when their dynamic-sequence flag is set
     // (fn_71009E9980, unit_71009E9980; not written).
     static void fn_71009E9980(AkNodeActionParams in_params);

@@ -13,6 +13,12 @@ void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, AkUIn
 // The bus node's slot 2 (TUnk_E59980, unit_71009F7060) hands it its id and both slot arguments: it walks the lower
 // engine's nodes (g_lengineNodes) whose bus id is in_busID (role unproven).
 void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const void* in_pData);
+// The bus node's slots 32..34 (TUnk_E59980) hand them its id and their arguments: each walks the lower engine's nodes
+// of bus in_busID, all of them or those of in_pGameObj (its m_id against the node's; roles unproven).
+class TUnk_A70410;
+void fn_7100A9A040(AkUInt32 in_busID, bool in_bFlag, TUnk_A70410* in_pGameObj);
+void fn_7100A9A140(AkUInt32 in_busID, AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj);
+void fn_7100A9A240(AkUInt32 in_busID, TUnk_A70410* in_pGameObj);
 
 // The ProcessPlayCmds job calls it every iteration (walks lbl_71011CBB10 when lbl_71011CBB70 is set; role unproven).
 void fn_7100A9C300();

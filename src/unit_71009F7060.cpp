@@ -163,7 +163,19 @@ void TUnk_E59980::fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) {
 
 void TUnk_E59980::fn_7100A4C490() {}
 
-void TUnk_E59980::fn_7100A51460(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
+void TUnk_E59980::fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) {
+    fn_7100A9A040(m_key, in_bFlag, in_pGameObj);
+}
+
+void TUnk_E59980::fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) {
+    fn_7100A9A140(m_key, in_uValue, in_bFlag, in_pGameObj);
+}
+
+void TUnk_E59980::fn_7100976E20(TUnk_A70410* in_pGameObj) {
+    fn_7100A9A240(m_key, in_pGameObj);
+}
+
+void TUnk_E59980::fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
     TUnk_A4BE10::fn_7100A51460(in_pGameObj, in_eFadeCurve, in_transitionTime);
 }
 

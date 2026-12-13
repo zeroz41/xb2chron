@@ -57,7 +57,10 @@ public:
 };
 
 // The game object a voice context plays on (TUnk_9FA300::m_pGameObj). Its tracker (TUnk_E5E048) is made from pool 4
-// on first use and given the object's id (m_id).
+// on first use and given the object's id (m_id). It is also the game object an action is posted on
+// (AkActionPending::m_pGameObj): the switch / RTPC actions store that pointer into TUnk_SwitchRtpcKey::m_pGameObj.
+// Inferred: the SDK's CAkRegisteredObj (reference count, registry, positions, listeners); not proven, so the
+// placeholder name stays.
 class TUnk_A70410 {
 public:
     // The number of the object's emitter-listener pairs (unit_7100A64F90; role from the source plug-in node's +0x30
@@ -376,9 +379,9 @@ public:
     void fn_7100976840() override;
     void fn_7100976980() override;
     void fn_7100976A80() override;
-    void fn_7100976BA0() override;
-    void fn_7100976CE0() override;
-    void fn_7100976E20() override;
+    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;
     AkUInt32 fn_71009F7400() override;  // slot 87: 0
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
     AkUInt32 fn_7100A083C0() override;

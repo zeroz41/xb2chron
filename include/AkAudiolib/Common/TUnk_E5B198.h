@@ -24,9 +24,9 @@ public:
     void fn_7100976840() override;
     void fn_7100976980() override;
     void fn_7100976A80() override;
-    void fn_7100976BA0() override;
-    void fn_7100976CE0() override;
-    void fn_7100976E20() override;
+    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;  // slot 91: fn_7100A289E0
 };
 

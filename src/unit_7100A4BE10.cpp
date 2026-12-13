@@ -45,7 +45,7 @@ void TUnk_A4BE10::fn_7100A4CC60() {
 
 void TUnk_A4BE10::fn_7100A4CC80() {}
 
-bool TUnk_A4BE10::fn_7100A4CC90(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+bool TUnk_A4BE10::fn_7100A4CC90(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                                 AkUInt32 in_eFadeCurve) {
     AkNodeActionParams params;
     params.m_pGameObj = in_pGameObj;
@@ -63,7 +63,7 @@ bool TUnk_A4BE10::fn_7100A4CC90(AkNodeGameObject* in_pGameObj, AkUInt32 in_playi
     return fn_7100977330(params);
 }
 
-bool TUnk_A4BE10::fn_7100A4CCE0(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+bool TUnk_A4BE10::fn_7100A4CCE0(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                                 AkUInt32 in_eFadeCurve) {
     AkNodeActionParams params;
     params.m_pGameObj = in_pGameObj;
@@ -80,7 +80,7 @@ bool TUnk_A4BE10::fn_7100A4CCE0(AkNodeGameObject* in_pGameObj, AkUInt32 in_playi
     return fn_7100977330(params);
 }
 
-bool TUnk_A4BE10::fn_7100A4CD30(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+bool TUnk_A4BE10::fn_7100A4CD30(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                                 AkUInt32 in_eFadeCurve) {
     AkNodeActionParams params;
     params.m_pGameObj = in_pGameObj;

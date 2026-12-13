@@ -53,7 +53,7 @@ TUnk_E58BF8* TUnk_E58BF8::fn_71009EA2F0(AkUInt16 in_eActionType) {
 }
 
 AKRESULT TUnk_E58BF8::fn_7100A02DD0(AkActionPending* in_pAction) {
-    AkNodeGameObject* pGameObj = in_pAction->m_pGameObj;
+    TUnk_A70410* pGameObj = in_pAction->m_pGameObj;
     switch (m_eActionType) {
     case 0x0102:
     case 0x0103: {
@@ -96,7 +96,7 @@ TUnk_E58C70* TUnk_E58C70::fn_71009EA500(AkUInt16 in_eActionType) {
 }
 
 AKRESULT TUnk_E58C70::fn_7100A02DD0(AkActionPending* in_pAction) {
-    AkNodeGameObject* pGameObj = in_pAction->m_pGameObj;
+    TUnk_A70410* pGameObj = in_pAction->m_pGameObj;
     switch (m_eActionType) {
     case 0x0302:
     case 0x0303: {
@@ -143,7 +143,7 @@ TUnk_E58CE8* TUnk_E58CE8::fn_71009EA730(AkUInt16 in_eActionType) {
 }
 
 AKRESULT TUnk_E58CE8::fn_7100A02DD0(AkActionPending* in_pAction) {
-    AkNodeGameObject* pGameObj = in_pAction->m_pGameObj;
+    TUnk_A70410* pGameObj = in_pAction->m_pGameObj;
     AKRESULT eResult = AK_Success;
     switch (m_eActionType) {
     case 0x0202:
@@ -214,7 +214,7 @@ TUnk_E58E40* TUnk_E58E40::fn_71009EACB0(AkUInt16 in_eActionType) {
 }
 
 AKRESULT TUnk_E58E40::fn_7100A02DD0(AkActionPending* in_pAction) {
-    AkNodeGameObject* pGameObj;
+    TUnk_A70410* pGameObj;
     switch (m_eActionType) {
     case 0x2202:
         pGameObj = 0;

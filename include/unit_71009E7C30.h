@@ -24,11 +24,11 @@ public:
     // objects or for one, reset it for all or for one, and reset it on every node but the excepted ones, for all or
     // for one (leads: SetValue / ResetValue / ResetAllValues, inferred).
     virtual void fn_71009E8BC0(TUnk_A4BE10* in_pNode) = 0;
-    virtual void fn_71009E8C10(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) = 0;
+    virtual void fn_71009E8C10(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) = 0;
     virtual void fn_71009E8C60(TUnk_A4BE10* in_pNode) = 0;
-    virtual void fn_71009E8CB0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) = 0;
+    virtual void fn_71009E8CB0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) = 0;
     virtual void fn_71009E8D00(TUnk_A4BE10* in_pNode) = 0;
-    virtual void fn_71009E8DC0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) = 0;
+    virtual void fn_71009E8DC0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) = 0;
 };
 
 #endif

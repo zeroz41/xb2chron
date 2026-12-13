@@ -31,7 +31,7 @@ void TUnk_E58808::fn_71009E8BC0(TUnk_A4BE10* in_pNode) {
     in_pNode->fn_7100A492F0(NULL, m_eFadeCurve, fn_71009E6000());
 }
 
-void TUnk_E58808::fn_71009E8C10(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) {
+void TUnk_E58808::fn_71009E8C10(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) {
     in_pNode->fn_7100A492F0(in_pGameObj, m_eFadeCurve, fn_71009E6000());
 }
 
@@ -39,7 +39,7 @@ void TUnk_E58808::fn_71009E8C60(TUnk_A4BE10* in_pNode) {
     in_pNode->fn_7100A51460(NULL, m_eFadeCurve, fn_71009E6000());
 }
 
-void TUnk_E58808::fn_71009E8CB0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) {
+void TUnk_E58808::fn_71009E8CB0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) {
     in_pNode->fn_7100A51460(in_pGameObj, m_eFadeCurve, fn_71009E6000());
 }
 
@@ -56,7 +56,7 @@ void TUnk_E58808::fn_71009E8D00(TUnk_A4BE10* in_pNode) {
     in_pNode->fn_7100A49450(m_eFadeCurve, fn_71009E6000());
 }
 
-void TUnk_E58808::fn_71009E8DC0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) {
+void TUnk_E58808::fn_71009E8DC0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) {
     for (AkNodeObjectKey* it = m_exceptList.Begin(); it != m_exceptList.End(); ++it) {
         AkNodeObjectKey key;
         key.m_id = in_pNode->m_key;
@@ -80,7 +80,7 @@ TUnk_E588A8* TUnk_E588A8::fn_71009E8F60(AkUInt16 in_eActionType) {
 
 void TUnk_E588A8::fn_71009E8D00(TUnk_A4BE10* in_pNode) {}
 
-void TUnk_E588A8::fn_71009E8DC0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) {}
+void TUnk_E588A8::fn_71009E8DC0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) {}
 
 AKRESULT TUnk_E588A8::fn_71009E6530(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize) {
     m_bBypassTransition = AK::ReadBankData<AkUInt8>(io_rpData) != 0;
@@ -137,7 +137,7 @@ AKRESULT TUnk_E58A28::fn_7100A02DD0(AkActionPending* in_pAction) {
     if ((m_eActionType & 0xFFFE) != 0x1F02) {
         return AK_Fail;
     }
-    AkNodeGameObject* pGameObj = in_pAction->m_pGameObj;
+    TUnk_A70410* pGameObj = in_pAction->m_pGameObj;
     TUnk_A4BE10* pNode = fn_71009E6540();
     if (!pNode) {
         return AK_Fail;

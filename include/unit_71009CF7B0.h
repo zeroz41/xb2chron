@@ -490,7 +490,7 @@ extern TUnk_1CA640* g_pTickedArray;
 class TUnk_1CA668;
 extern TUnk_1CA668* g_pRenderHook;
 
-struct AkNodeGameObject;
+class TUnk_A70410;
 class TUnk_A4BE10;
 
 // What an action's slot 9 runs on (lead: the SDK's AkPendingAction; inferred): the playing id and the game object the
@@ -498,7 +498,7 @@ class TUnk_A4BE10;
 struct AkActionPending {
     AkUInt8 pad_0[0x38];
     AkUInt32 m_playingID;         // +0x38
-    AkNodeGameObject* m_pGameObj;  // +0x40: null for a global action
+    TUnk_A70410* m_pGameObj;  // +0x40: null for a global action
 };
 
 // An indexed object of index 3 (vtable lbl_7100E58508, 0x38 bytes, type number 16; constructor fn_71009E59C0 out of

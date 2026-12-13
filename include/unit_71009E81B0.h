@@ -37,11 +37,11 @@ public:
     static TUnk_E58808* fn_71009E8EA0(AkUInt16 in_eActionType);
 
     void fn_71009E8BC0(TUnk_A4BE10* in_pNode) override;
-    void fn_71009E8C10(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) override;
+    void fn_71009E8C10(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;
     void fn_71009E8C60(TUnk_A4BE10* in_pNode) override;
-    void fn_71009E8CB0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) override;
+    void fn_71009E8CB0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;
     void fn_71009E8D00(TUnk_A4BE10* in_pNode) override;
-    void fn_71009E8DC0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) override;
+    void fn_71009E8DC0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;
 };
 
 // table lbl_7100E588A8 (0x60 bytes; lead: CAkActionSetGameParameter): a game parameter of the switch manager, with a
@@ -54,11 +54,11 @@ public:
 
     AKRESULT fn_71009E6530(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize) override;  // fn_71009E92F0
     void fn_71009E8BC0(TUnk_A4BE10* in_pNode) override;                               // fn_71009E8FA0
-    void fn_71009E8C10(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) override;  // fn_71009E90A0
+    void fn_71009E8C10(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;     // fn_71009E90A0
     void fn_71009E8C60(TUnk_A4BE10* in_pNode) override;                               // fn_71009E91B0
-    void fn_71009E8CB0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) override;  // fn_71009E9240
+    void fn_71009E8CB0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;     // fn_71009E9240
     void fn_71009E8D00(TUnk_A4BE10* in_pNode) override;                               // fn_71009E92D0: empty
-    void fn_71009E8DC0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj) override;  // fn_71009E92E0: empty
+    void fn_71009E8DC0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;     // fn_71009E92E0: empty
 
     // Role names, not the original's.
     AkReal32 m_fValue;     // +0x48

@@ -67,9 +67,9 @@ public:
     void fn_7100976840() override;
     void fn_7100976980() override;
     void fn_7100976A80() override;
-    void fn_7100976BA0() override;
-    void fn_7100976CE0() override;
-    void fn_7100976E20() override;
+    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;
     void fn_7100A4CE60() override;  // slot 41: fn_7100974600
     void fn_7100A485C0() override;  // slot 58: fn_7100975680
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: fn_7100975860

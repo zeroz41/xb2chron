@@ -55,17 +55,17 @@ public:
     void fn_7100976840() override;  // slot 28
     void fn_7100976980() override;  // slot 30
     void fn_7100976A80() override;  // slot 31
-    void fn_7100976BA0() override;  // slot 32
-    void fn_7100976CE0() override;  // slot 33
-    void fn_7100976E20() override;  // slot 34
+    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32 (fn_71009FFFB0)
+    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 33 (fn_71009FFFC0)
+    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;  // slot 34 (fn_71009FFFD0)
     void fn_7100A4ACF0() override;  // slot 37
     void fn_7100A4AE90() override;  // slot 38
     void fn_7100A488A0() override;  // slot 48
     void fn_7100A49250() override;  // slot 49
     // slot 51
-    void fn_7100A492F0(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
+    void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     // slot 52 (fn_7100A02030): the node root's
-    void fn_7100A51460(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
+    void fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53 (fn_7100A02040)
     void fn_7100A4AF80() override;  // slot 57
     void fn_7100A4AA70() override;  // slot 64

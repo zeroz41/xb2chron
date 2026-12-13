@@ -370,7 +370,7 @@ struct TUnk_RegisteredSwitch {
 struct TUnk_RegisteredTrigger {
     TUnk_TriggerAware* m_pTrigger;
     AkUInt32 m_triggerID;
-    AkNodeGameObject* m_pGameObj;
+    TUnk_A70410* m_pGameObj;
 };
 
 // The state manager (0x68 bytes; see above). The name is not the original's.
@@ -396,11 +396,11 @@ public:
     AkUInt32 fn_7100A8A520(AkUInt32 in_groupID);  // GetState
     AKRESULT fn_7100A8A580(TUnk_SwitchAware* in_pSwitch, AkUInt32 in_groupID);  // RegisterSwitch
     AKRESULT fn_7100A8A660(TUnk_SwitchAware* in_pSwitch);  // UnregisterSwitch
-    AKRESULT fn_7100A8A790(TUnk_TriggerAware* in_pTrigger, AkNodeGameObject* in_pGameObj);  // RegisterTrigger
+    AKRESULT fn_7100A8A790(TUnk_TriggerAware* in_pTrigger, TUnk_A70410* in_pGameObj);  // RegisterTrigger
     AKRESULT fn_7100A8A860(TUnk_TriggerAware* in_pTrigger);  // UnregisterTrigger
     // Trigger: the game object is a pointer (the trigger action passes its pending action's m_pGameObj, the message
     // queue a registry lookup or null for the invalid id).
-    void fn_7100A8A960(AkUInt32 in_triggerID, AkNodeGameObject* in_pGameObj);
+    void fn_7100A8A960(AkUInt32 in_triggerID, TUnk_A70410* in_pGameObj);
 
     AkStateMap<AkUInt32, TUnk_StateGroupInfo*> m_stateGroups;  // +0x0
     AkStatePoolList<TUnk_RegisteredSwitch> m_switches;         // +0x10

@@ -193,17 +193,17 @@ public:
     void fn_71009E3800();  // stops the audio thread, or else ends the performing in this thread (inferred StopThread)
     // On the pending actions of a node (fn_71009E1280 stop, fn_71009E1560 pause, fn_71009E18C0 resume,
     // fn_71009E1BE0 break).
-    void fn_71009E1280(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
-    void fn_71009E1560(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
-    void fn_71009E18C0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
-    void fn_71009E1BE0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
+    void fn_71009E1280(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
+    void fn_71009E1560(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
+    void fn_71009E18C0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
+    void fn_71009E1BE0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     // On all pending actions but the excepted objects' (fn_71009E2760 pause, fn_71009E2BA0 stop, fn_71009E3240
     // resume).
-    void fn_71009E2760(AkNodeGameObject* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+    void fn_71009E2760(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
                        AkUInt32 in_playingID);
-    void fn_71009E2BA0(AkNodeGameObject* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList,
+    void fn_71009E2BA0(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList,
                        AkUInt32 in_playingID);
-    void fn_71009E3240(AkNodeGameObject* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+    void fn_71009E3240(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
                        AkUInt32 in_playingID);
 
 private:
