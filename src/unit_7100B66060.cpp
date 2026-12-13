@@ -481,7 +481,7 @@ void TUnk_E61558::fn_7100B66D00(const TUnk_FileOpenData* openData, AKRESULT resu
     if (openData->m_flags)
         m_cacheId = openData->m_flags->m_cacheId;
     m_bufferAlignment = m_blockSize;
-    m_openState = 0;
+    m_operation = 0;
     m_loopStart = m_loopStart / m_blockSize * m_blockSize;
     if ((AkInt64)m_loopEnd > m_fileDesc->m_fileSize)
         m_loopEnd = m_fileDesc->m_fileSize;

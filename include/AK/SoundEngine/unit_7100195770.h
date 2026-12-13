@@ -9,6 +9,9 @@
 // looked for in, and the file system calls on Switch (nn::fs). Read like the SDK samples' CAkMultipleFileLocation
 // and its NX file helpers; an inference from the code, not a name from a symbol.
 
+// The SDK's signed byte (AkInt8: a stream priority, AkPriority).
+typedef signed char AkInt8;
+
 // The longest path, its terminator included (inferred AK_MAX_PATH: the path buffers are 0x104 bytes).
 #define AK_MAX_PATH 260
 // The id of no file (inferred AK_INVALID_FILE_ID).
@@ -67,23 +70,33 @@ struct TUnk_AsyncFileOpenData : TUnk_FileOpenData {
     char* m_streamFileName;  // +0x38: the stream's own copy of the file name (inferred pszStreamFileName)
 };
 
-// One read or write: file position, buffer size, the bytes asked for, the buffer, the callback that gets the result
-// (inferred AkAsyncIOTransferInfo).
+// One read or write: file position, buffer size, the bytes asked for, the buffer, the callback that gets the result,
+// the caller's cookie and user data (inferred AkAsyncIOTransferInfo; the queuing device's fn_7100B62F00 fills all of
+// it, its cookie the transfer itself).
 struct TUnk_IOTransferInfo {
     AkUInt64 m_filePosition;
     AkUInt32 m_bufferSize;
     AkUInt32 m_requestedSize;
     void* m_buffer;
     void (*m_callback)(TUnk_IOTransferInfo* transferInfo, AKRESULT result);
+    void* m_cookie;
+    void* m_userData;
 };
 
 #pragma pack(pop)
+
+// What a transfer's urgency is: its deadline in ms and its priority (inferred AkIoHeuristics; the queuing device's
+// fn_7100B62BE0 fills both from the task). The names are not the original's.
+struct TUnk_IoHeuristics {
+    AkReal32 m_deadline;
+    AkInt8 m_priority;
+};
 
 // One transfer of a batch: the file, its heuristics (deadline, priority), the transfer (inferred
 // BatchIoTransferItem).
 struct TUnk_BatchIoTransferItem {
     TUnk_FileDesc* m_fileDesc;
-    AkUInt8 pad_8[8];
+    TUnk_IoHeuristics m_heuristics;
     TUnk_IOTransferInfo* m_transferInfo;
 };
 

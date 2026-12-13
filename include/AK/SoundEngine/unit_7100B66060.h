@@ -12,8 +12,6 @@
 // Destroy, GetInfo, GetFileDescriptor, SetStreamName, GetBlockSize, Read, Write, GetPosition, SetPosition, Cancel,
 // GetData, GetStatus, WaitForPendingOperation. These are inferences from the code; the names below are placeholders.
 
-typedef signed char AkInt8;
-
 // A stream's state (inferred AkStmStatus: idle, completed, pending, cancelled, error).
 enum TUnk_StmStatus {
     TUnk_StmStatusIdle = 0,
@@ -52,12 +50,22 @@ public:
 
     // gives a block back (its last user is gone) (inferred ReleaseBlock)
     void fn_7100B6A1B0(TUnk_MemBlock* block);
+    // a new block (pool 7, 0x30 bytes) over the data of a block whose transfer is still running; null when out of
+    // memory (inferred CloneTempBlock)
+    void fn_7100B6ADC0(TUnk_MemBlock* block, TUnk_MemBlock*& clone);
 
     AkUInt8 pad_8[0x360];
 };
 
 struct TUnk_DeviceSettings;
 class TUnk_DeferredTransfer;
+struct TUnk_LowLevelTransfer;
+
+// A device's tasks of one kind, linked through their m_nextTask (inferred AkListBareLight). The name is not the
+// original's.
+struct TUnk_StmTaskList {
+    TUnk_E61378* m_first = nullptr;
+};
 
 // A streaming device (base vtable lbl_7100E61320, set by its constructor fn_7100B64F90; 0x630 bytes: the one device
 // AK::StreamMgr::CreateDevice (fn_7100B60F60) makes, TUnk_E60C78, adds its fields from +0x630; inferred
@@ -106,8 +114,22 @@ public:
     void fn_7100B6BDD0(TUnk_E61378* task);
     // gives a view's block back to the I/O memory and frees the view
     void destroyView(TUnk_StmMemView* view);
+    // the count at +0x21C, read under m_lockScheduling (inferred GetNumConcurrentIO: the I/O in flight)
+    AkUInt32 fn_7100B6BD40();
+    // sets the flag at +0x218 (fn_7100B62BE0 calls it when a cached stream waits for I/O it cannot get a buffer
+    // for; role unproven)
+    void fn_7100B6BCA0();
+    // the task to serve next and its deadline (ms), under m_lockTaskLists; null for none (inferred
+    // SchedulerFindNextTask)
+    TUnk_E61378* fn_7100B65AE0(AkReal32& deadline);
+    // walks one task list, freeing its tasks that may be destroyed (pool 7) (inferred the SDK's cleanup of
+    // destroyed streams)
+    void fn_7100B65620(TUnk_StmTaskList& tasks);
 
-    AkUInt8 pad_8[0x1E0];
+    // +0x8: the most I/O in flight (settings.m_maxConcurrentIO, stored by fn_7100B65070; inferred
+    // m_uMaxConcurrentIO)
+    AkUInt32 m_maxConcurrentIO;
+    AkUInt8 pad_C[0x1DC];
     CAkLock m_lockScheduling;  // +0x1E8: guards the waiting-stream counts and the automatic streams' buffers
     AkUInt8 pad_208[0x18];
     // +0x220: guards the task list the I/O thread works on (the name is not the original's)
@@ -117,7 +139,10 @@ public:
     nn::os::ConditionVariableType m_taskDone;
     AkUInt8 pad_248[0x28];
     AkInt64 m_time;  // the I/O thread's current tick (+0x270)
-    AkUInt8 pad_278[0x30];
+    TUnk_StmTaskList m_stdTasks;   // +0x278: the standard streams (fn_7100B65700 by the task's m_streamType)
+    TUnk_StmTaskList m_autoTasks;  // +0x280: the automatic streams
+    // +0x288: guards the task lists (the name is not the original's)
+    CAkLock m_lockTaskLists;
     TUnk_E617B8 m_ioMemory;  // +0x2A8
     TUnk_E1FBC8* m_lowLevelHook;  // the low-level IO hook that opened the device's files (+0x610)
     AkUInt32 m_granularity;       // the device's transfer size (+0x618)
@@ -157,12 +182,16 @@ public:
     virtual bool fn_7100B66500();
     // slot 3: fails the task (status error, result AK_Fail) (inferred Kill)
     virtual void fn_7100B67770() = 0;
-    // slot 4 (overriders in the device units, e.g. fn_7100B636E0)
-    virtual void fn_7100B636E0() = 0;
+    // slot 4: readies the task's next transfer: its record (null when there is none), the file, the device's
+    // low-level transfer (null when an existing one already covers it: existing true), cacheOnly (inferred
+    // PrepareTransfer; overriders in the device units, e.g. fn_7100B636E0)
+    virtual TUnk_DeferredTransfer* fn_7100B636E0(TUnk_FileDesc*& fileDesc, TUnk_LowLevelTransfer*& lowLevelTransfer,
+                                                 bool& existing, bool cacheOnly) = 0;
     // slot 5: the deferred open's end: the open request, its result (TUnk_E61558's override reads the request's flags)
     virtual void fn_7100B66D00(const TUnk_FileOpenData* openData, AKRESULT result) = 0;
-    // slot 6 (overriders in the device units, e.g. fn_7100B64700)
-    virtual void fn_7100B64700() = 0;
+    // slot 6: a transfer's end: its record (null for none), the I/O result, whether it went through a low-level
+    // transfer (inferred Update; overriders in the device units, e.g. fn_7100B64700)
+    virtual bool fn_7100B64700(TUnk_DeferredTransfer* transfer, AKRESULT result, bool requiredLowLevelTransfer) = 0;
     // slot 7: the deadline of the next transfer, in ms (inferred EffectiveDeadline)
     virtual AkReal32 fn_7100B674C0() = 0;
     // slots 8-13: defaults that do nothing (kept copies in unit_7100B62F00)
@@ -178,6 +207,9 @@ public:
 
     // copies the stream's name (at most 64 bytes: a longer one keeps its end behind "...") (inferred SetStreamName)
     AKRESULT fn_7100B66100(const char* name);
+    // hands the deferred open's request out for a batch open, uncounting the task in the device (m_destroyState 1
+    // meanwhile): AK_Success when there is one, else AK_Fail (m_destroyState 2)
+    AKRESULT fn_7100B66760(TUnk_AsyncFileOpenData*& openData);
 
     TUnk_E61378* m_nextTask = nullptr;  // the device's task list link
     TUnk_DeferredOpenData* m_deferredOpenData = nullptr;
@@ -190,7 +222,9 @@ public:
     AkUInt64 m_requestedSize = 0;  // +0x68 (role unproven: only cleared in this unit)
     AkInt8 m_priority = 50;
     AkUInt32 m_streamType;        // +0x74: 0 standard, 1 automatic, 2 cached
-    AkUInt32 m_openState = 2;     // +0x78
+    // +0x78: what the next I/O is: 0 read, 1 write (the standard stream's fn_7100B66EC0 stores its flag), 2 a
+    // deferred open (fn_7100B62BE0 batches each kind apart); the name is not the original's
+    AkUInt32 m_operation = 2;
     AkUInt32 m_destroyState = 0;  // +0x7C: 1 while a deferred open is being torn down
     bool m_isEndOfStream = false;   // +0x80
     bool m_isToBeScheduled = false; // +0x81
@@ -291,17 +325,22 @@ struct TUnk_AutoStmBufSettings {
 // Only what the streams read is laid out; the names are not the original's.
 struct TUnk_MemBlock {
     AkUInt64 m_position;
-    AkUInt8 pad_8[0x10];
+    void* m_data;
+    TUnk_LowLevelTransfer* m_transfer;  // +0x10: the transfer filling it, null when none
     AkUInt32 m_availableSize;
 };
 
 // A view of an automatic stream's buffered data (inferred CAkStmMemView; freed to pool 7). The names are not the
 // original's.
 struct TUnk_StmMemView {
+    // the state the queuing device's fn_7100B64640 makes one in
+    TUnk_StmMemView() : m_next(nullptr), m_block(nullptr), m_offset(0), m_status(3), m_fromPool(true) {}
+
     TUnk_StmMemView* m_next;
     TUnk_MemBlock* m_block;
     AkUInt32 m_offset;  // where the view starts in its block
-    AkUInt8 m_status : 3;  // 3 once the stream holds it in its list (role inferred)
+    AkUInt8 m_status : 3;  // 3 once the stream holds it in its list, 0 while its transfer runs (role inferred)
+    AkUInt8 m_fromPool : 1;  // set by the constructor (role unproven)
 
     AkUInt64 startPosition() const { return m_block->m_position + m_offset; }
     AkUInt64 endPosition() const { return m_block->m_position + m_block->m_availableSize; }
