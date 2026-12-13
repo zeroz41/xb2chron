@@ -2,6 +2,7 @@
 // (TUnk_E54428, unit_7100A48490.h). The names are not the original's.
 #include "unit_7100A48490.h"
 #include "unit_7100979E10.h"  // TUnk_E5BE80
+#include "unit_71009F6DB0.h"  // TUnk_E5BF98, TUnk_NodeContextTable
 
 TUnk_E5BE80* TUnk_E54428::fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
                                        AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority) {
@@ -49,3 +50,44 @@ void TUnk_E54470::fn_7100A135E0() {
         GetNode()->fn_7100A4F380(false, m_pBlock->m_uMask);
     }
 }
+
+// The node -> listed contexts table (lbl_71011CB4A0; the name is not the original's): internal, the code reaches it
+// by adrp/add, not through the GOT. Its static constructor is this unit's _GLOBAL__sub_I_.
+static TUnk_NodeContextTable g_akNodeContexts;
+
+TUnk_E5BF98::TUnk_E5BF98(const TUnk_SwitchRtpcKey& in_key) : TUnk_E5ACA8(), m_pNode(0) {
+    m_rtpcKey = in_key;
+}
+
+TUnk_E5BF98::~TUnk_E5BF98() {
+    AkUInt64 uMask = ~0ULL;
+    fn_7100A47790(&uMask, true);
+    m_entries.term();
+}
+
+void TUnk_E5BF98::fn_7100A47160(TUnk_A4BE10* in_pNode) {
+    if (m_pNode) {
+        return;
+    }
+    m_pNode = in_pNode;
+    g_akNodeContexts.fn_7100A471A0(this);
+}
+
+void TUnk_E5BF98::fn_7100A47620(TUnk_A4BE10* in_pNode, const AkUInt64* in_pMask, bool in_bFlag) {
+    if (in_pNode) {
+        in_pNode->fn_7100A519C0(this, in_pMask, in_bFlag);
+        fn_7100A47160(in_pNode);
+    }
+}
+
+void TUnk_E5BF98::fn_7100A47790(const AkUInt64* in_pMask, bool in_bFlag) {
+    if (m_pNode) {
+        g_akNodeContexts.fn_7100A47800(this);
+        m_pNode->fn_7100A51D60(this, in_pMask, in_bFlag);
+        m_pNode = 0;
+    }
+}
+
+void TUnk_E5BF98::fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) {}
+
+void TUnk_E5BF98::fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) {}

@@ -186,11 +186,11 @@ AkUInt32 TUnk_E5FE50::fn_7100ACE110() {
 }
 
 AkUInt64 TUnk_E5FE50::fn_7100ACEA20() {
-    return m_pCtx->m_pGameObj->m_id;
+    return m_pCtx->m_rtpcKey.m_pGameObj->m_id;
 }
 
 AkUInt32 TUnk_E5FE50::fn_7100ACEA30() {
-    return m_pCtx->m_pGameObj->fn_7100A65650();
+    return m_pCtx->m_rtpcKey.m_pGameObj->fn_7100A65650();
 }
 
 AKRESULT TUnk_E5FE50::fn_7100ACEA40(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord) {
@@ -198,15 +198,15 @@ AKRESULT TUnk_E5FE50::fn_7100ACEA40(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRec
 }
 
 AkUInt16 TUnk_E5FE50::fn_7100ACEA50() {
-    return m_pCtx->m_pGameObj->m_pPositions->m_set.m_uNumPositions;
+    return m_pCtx->m_rtpcKey.m_pGameObj->m_pPositions->m_set.m_uNumPositions;
 }
 
 AkUInt32 TUnk_E5FE50::fn_7100ACEA70() {
-    return m_pCtx->m_pGameObj->m_pPositions->m_set.m_eMultiPositionType;
+    return m_pCtx->m_rtpcKey.m_pGameObj->m_pPositions->m_set.m_eMultiPositionType;
 }
 
 AkReal32 TUnk_E5FE50::fn_7100ACEA90() {
-    return m_pCtx->m_pGameObj->m_pPositions->m_fScaling;
+    return m_pCtx->m_rtpcKey.m_pGameObj->m_pPositions->m_fScaling;
 }
 
 AKRESULT TUnk_E5FE50::fn_7100ACEAB0(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord) {
@@ -214,7 +214,7 @@ AKRESULT TUnk_E5FE50::fn_7100ACEAB0(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRec
 }
 
 bool TUnk_E5FE50::fn_7100ACEAC0(AkUInt64* out_aListenerIDs, AkUInt32& io_uSize) {
-    TUnk_A65590* pSet = m_pCtx->m_pGameObj->fn_7100A65590();
+    TUnk_A65590* pSet = m_pCtx->m_rtpcKey.m_pGameObj->fn_7100A65590();
     AkUInt32 uNumListeners = pSet->m_listeners.m_length;
     if (!out_aListenerIDs) {
         io_uSize = uNumListeners;

@@ -2,11 +2,31 @@
 #define UNIT_7100A13620_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
-#include "unit_710097EF80.h"
 #include "unit_7100A48490.h"
 
 // Wwise (Audiokinetic) 2024.1 switch watchers, no symbols or RTTI: known by their tables only, the names are not the
 // original's.
+
+class TUnk_A70410;
+struct TUnk_SwitchArg;  // unit_7100979E10.h (passed by value; complete where the calls are made)
+
+// The game-object key a monitor registers with (0x30 bytes: object, playing id, then three fields that start at 0,
+// 0xFF, 0xFF and a pointer; lead: the SDK's AkRTPCKey). Role names, not the original's.
+struct TUnk_SwitchRtpcKey {
+    // Each field sits on its own 8 bytes (the monitor's deleting destructor frees 0x50 bytes; fn_710097F5A0 writes
+    // +0x18/+0x20/+0x28/+0x30/+0x38/+0x40 of the monitor).
+    // The defaults (0, 0, 0, 0xFF, 0xFF, null) are the key's own: TUnk_E5ACA8's implicit constructor sets them.
+    TUnk_A70410* m_pGameObj = 0;  // reference counted by the switch watchers (the name is not the original's)
+    AkUInt32 m_playingID = 0;
+    unsigned char pad_C[0x4];
+    AkUInt32 m_uTarget = 0;
+    unsigned char pad_14[0x4];
+    AkUInt8 m_uChannel = 0xFF;
+    unsigned char pad_19[0x7];
+    AkUInt8 m_uNote = 0xFF;
+    unsigned char pad_21[0x7];
+    void* m_pVoice = 0;  // the name is not the original's
+};
 
 // table 0x7100E5ACA8: an object that watches switch groups for one key (0x48 bytes; lead, inferred: the SDK's
 // CAkSwitchAware). Two slots and no destructor slot: its destructor (fn_7100A16A60) is not virtual. It registers each
@@ -14,14 +34,10 @@
 // destructor, which then frees the array). Its only derived class seen is TUnk_E56D68 (unit_710098CF00).
 class TUnk_E5ACA8 {
 public:
-    TUnk_E5ACA8() {
-        m_rtpcKey.m_pGameObj = 0;
-        m_rtpcKey.m_playingID = 0;
-        m_rtpcKey.m_uTarget = 0;
-        m_rtpcKey.m_uChannel = 0xFF;
-        m_rtpcKey.m_uNote = 0xFF;
-        m_rtpcKey.m_pVoice = 0;
-    }
+    // The constructor is the implicit one (the key's defaults, the empty array): TUnk_E5BF98's constructor
+    // value-initializes this base, which zeroes +0x8..+0x48 before those stores (fn_7100A47060); TUnk_E56D68's
+    // default-initializes it (the field stores only).
+    TUnk_E5ACA8() = default;
     ~TUnk_E5ACA8();  // fn_7100A16A60: restores its table, unregisters the groups, frees the array
 
     // slot 0: the key it registers with (the linker kept one copy of this body: TUnk_E5BF98's slot 0, fn_710097BC90)
@@ -34,7 +50,7 @@ public:
     void fn_7100A16B00(TUnk_SwitchArg in_arg);  // registers one group (adds it to m_args)
     void fn_7100A16EE0();                       // unregisters every group of m_args and empties it
 
-protected:
+public:  // the node root and the voice code read the key of a listed context (unit_7100A4D340, unit_7100ACD620)
     TUnk_SwitchRtpcKey m_rtpcKey;         // +0x8
     AkNodeArray<TUnk_SwitchArg> m_args;  // +0x38: the groups it registered
 };

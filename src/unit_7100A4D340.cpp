@@ -48,7 +48,7 @@ void TUnk_A4BE10::fn_7100A4F0C0(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, T
     AkNodeAuxEntry* it = m_pAuxData->m_entries.fn_7100A46E00(in_pGameObj);
     AkNodeAuxEntry* end = m_pAuxData->m_entries.End();
     if (in_pGameObj) {
-        for (; it != end && it->m_pContext->m_pGameObj == in_pGameObj; ++it) {
+        for (; it != end && it->m_pContext->m_rtpcKey.m_pGameObj == in_pGameObj; ++it) {
             if (it->m_uIdMask & uBit) {
                 it->m_pContext->fn_7100A47350(io_pTarget, in_id, in_fValue, in_fDelta);
             }

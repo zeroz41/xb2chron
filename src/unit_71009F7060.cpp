@@ -188,7 +188,7 @@ void TUnk_9FA300::fn_7100A46000(TUnk_A55350* io_pTarget) {
 }
 
 void TUnk_9FA300::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
-    io_pRecord->m_pGameObj = m_pGameObj;
+    io_pRecord->m_pGameObj = m_rtpcKey.m_pGameObj;
     io_pRecord->m_eKind = in_bFlag ? 1 : 2;
 }
 
@@ -221,7 +221,7 @@ AkUInt32 TUnk_9FA300::fn_71009FAC50() {
     if (m_pVoiceTracker && m_pVoiceTracker->fn_7100A702F0()) {
         return 2;
     }
-    return m_pGameObj->m_pPositions->m_set.m_eMultiPositionType;
+    return m_rtpcKey.m_pGameObj->m_pPositions->m_set.m_eMultiPositionType;
 }
 
 bool TUnk_9FA300::fn_71009FACB0() {
@@ -246,7 +246,7 @@ bool TUnk_9FA300::fn_71009FACF0() {
 }
 
 AKRESULT TUnk_9FA300::fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord) {
-    TUnk_A66440& positions = m_pGameObj->m_pPositions->m_set;
+    TUnk_A66440& positions = m_rtpcKey.m_pGameObj->m_pPositions->m_set;
     if (in_uIndex < positions.m_uNumPositions) {
         out_rRecord = positions.m_pEmitters[in_uIndex].m_transform;
         return AK_Success;

@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_7100A48490.h"
+#include "unit_7100A13620.h"  // TUnk_E5ACA8 (base of TUnk_E5BF98)
 #include "AK/SoundEngine/Common/AkIndexable.h"
 
 // Wwise (Audiokinetic) 2024.1 code of unit_71009F6DB0 with no symbols, no RTTI. The class and field names are not
@@ -53,7 +54,7 @@ public:
     AkNodeArray<AkUInt64> m_listeners;  // +0x10
 };
 
-// The game object a voice context plays on (TUnk_9FA300::m_pGameObj). Its tracker (TUnk_E5E048) is made from pool 4
+// The game object a voice context plays on (TUnk_9FA300::m_rtpcKey.m_pGameObj). Its tracker (TUnk_E5E048) is made from pool 4
 // on first use and given the object's id (m_id). It is also the game object an action is posted on
 // (AkActionPending::m_pGameObj): the switch / RTPC actions store that pointer into TUnk_SwitchRtpcKey::m_pGameObj.
 // Inferred: the SDK's CAkRegisteredObj (reference count, registry, positions, listeners); not proven, so the
@@ -194,7 +195,7 @@ struct TUnk_9FA500Record {
     TUnk_A70410* m_pGameObj;   // +0x0
     TUnk_E5BE80Event m_event;  // +0x8: the voice's m_event
     TUnk_9CD6A0* m_pNote;      // +0x18: the voice's m_pNote
-    AkUInt32 m_uTargetKey;     // +0x20: the context's m_uTargetKey
+    AkUInt32 m_uTargetKey;     // +0x20: the context's m_rtpcKey.m_uTarget
     AkUInt8 pad_24[0x4];
     AkUInt32 m_playingID;      // +0x28: the voice's m_playingID
     AkUInt32 m_uSeekPosition;  // +0x2C: the voice's m_uSeekPosition
@@ -206,11 +207,22 @@ struct TUnk_9FA500Record {
 // fn_7100A470C0, deleting destructor fn_7100A47150 a trap: abstract; code in unit_7100A46060); 0x68 bytes. Derived:
 // the voice context TUnk_9FA300 (tables E59818, E5EE00, TUnk_E5BE80's +0x18), the MIDI clip context's +0x70 base
 // (table E57AD0) and table E5C650 (constructor fn_7100A4B600). Slots 0..10 are the same in all of them; slots
-// 11..23 are TUnk_9FA300's own.
-class TUnk_E5BF98 {
+// 11..23 are TUnk_9FA300's own. It derives from TUnk_E5ACA8: the constructor runs that one's inline constructor (the
+// key's 0/0xFF defaults and the empty array, stored before the key is copied over them) and the destructor ends in
+// ~TUnk_E5ACA8 (fn_7100A16A60); slot 0 is the base's (the one body fn_710097BC90).
+// An entry of TUnk_E5BF98::m_entries (0x18 bytes; fn_7100A47680 reads +0 and the u32 at +0x10 of what +0x10 points
+// to). Layout unproven; the name is not the original's.
+struct TUnk_E5BF98Entry {
+    AkUInt8 pad_0[0x18];
+};
+
+class TUnk_E5BF98 : public TUnk_E5ACA8 {
 public:
-    virtual TUnk_A70410** fn_710097BC90() { return &m_pGameObj; }  // slot 0
-    virtual void fn_7100A473A0();
+    TUnk_E5BF98(const TUnk_SwitchRtpcKey& in_key);  // fn_7100A47060
+    // Slot 1 (fn_7100A473A0, not written): overrides the base's slot 1; the body reads the 2nd argument as a 40-bit
+    // group by value and the 4th/5th as float pointers (TUnk_SwitchAware's slot-1 shape; the base's types unproven).
+    void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+                       const AkUInt32* in_pValue) override;
     virtual ~TUnk_E5BF98();
     // Slot 4: the node root's slots 82/83 call it for a listed context; forwards to slot 10 (the id becomes 13 when it
     // is 4 and io_pTarget's node key is not that of the node at +0x50).
@@ -230,18 +242,44 @@ public:
     // Hands slot 7's mask and slot 8's answer on (unit_7100A46060; callers pass a pointer to the mask).
     void fn_7100A47790(const AkUInt64* in_pMask, bool in_bFlag);
 
-    TUnk_A70410* m_pGameObj;  // +0x8
+    // Lists the context with in_pNode (once: sets m_pNode and adds it to g_akNodeContexts; fn_7100A47160).
+    void fn_7100A47160(TUnk_A4BE10* in_pNode);
+    // Hands the mask and flag to in_pNode's fn_7100A519C0, then lists the context with it (fn_7100A47620).
+    void fn_7100A47620(TUnk_A4BE10* in_pNode, const AkUInt64* in_pMask, bool in_bFlag);
+
+    // +0x48: the next context listed under the same node (g_akNodeContexts's bucket lists; role from
+    // fn_7100A471A0 / fn_7100A47800).
+    TUnk_E5BF98* m_pNextListed;
+    TUnk_A4BE10* m_pNode;  // +0x50: the node it is listed with (null when not listed)
+    // +0x58: what fn_7100A47680 walks backwards (0x18-byte entries; the destructor frees it). Role unproven.
+    AkNodeArray<TUnk_E5BF98Entry> m_entries;
+};
+
+// The node -> listed contexts table at lbl_71011CB4A0 (unit_7100A46060; its static constructor zeroes +0x8..+0x1C and
+// registers the destructor with atexit). Buckets are chosen by an FNV-1 hash of the 8 bytes of the context's m_pNode;
+// each bucket entry heads a list of the contexts listed with that node (through m_pNextListed). Role names, the names
+// are not the original's (lead: an SDK AkHashList of the parameter-node targets).
+struct TUnk_NodeContextBucket {
+    TUnk_NodeContextBucket* m_pNext;
+    AkUInt32 m_uHash;
+    TUnk_E5BF98* m_pFirst;
+};
+
+class TUnk_NodeContextTable {
+public:
+    TUnk_NodeContextTable() : m_uCount(0) {}
+    ~TUnk_NodeContextTable() { m_buckets.term(); }  // fn_7100A46C60
+
+    bool fn_7100A471A0(TUnk_E5BF98* in_pContext);  // adds the context under its node (rehashes past 0.9 load)
+    bool fn_7100A47800(TUnk_E5BF98* in_pContext);  // takes the context out of its node's list
+    void fn_7100A47E60();                          // grows and rehashes the buckets
 
 private:
-    AkUInt8 pad_10[0x8];
+    AkUInt8 pad_0[0x8];  // not set by the static constructor; no reader seen
 
 public:
-    // +0x18: a key the voice hands out with its record (TUnk_9FA500Record::m_uTargetKey; role unproven, the name is not
-    // the original's).
-    AkUInt32 m_uTargetKey;
-
-private:
-    AkUInt8 pad_1C[0x4C];
+    AkNodeArray<TUnk_NodeContextBucket*> m_buckets;  // +0x8
+    AkUInt32 m_uCount;                               // +0x18: entries in the buckets
 };
 
 // table 0x7100E5C650 (in unit_7100A48490's data; destructor fn_7100A4B600, deleting destructor fn_7100A4B650 with 0x98

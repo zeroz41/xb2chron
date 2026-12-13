@@ -91,6 +91,10 @@ public:
     TUnk_A70410* fn_7100A67720(AkUInt64 in_id);
     // fn_7100A67720 on g_pObjectRegistry (the callers pass the registry as this; the body reads the global again).
     TUnk_A70410* fn_7100A69EB0(AkUInt64 in_id);
+    // What a game object's first reference past the registry's / its last one hands the registry (TUnk_A70410's
+    // fn_7100A138A0 / fn_7100A138C0 tail-call them with the object; bodies in unit_7100A66EA0, not written).
+    void fn_7100A67C20(TUnk_A70410* in_pObj);
+    void fn_7100A67D20(TUnk_A70410* in_pObj);
 };
 
 #endif

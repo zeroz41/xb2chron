@@ -47,7 +47,7 @@ void TUnk_E5DA90::fn_7100977320() {
 void TUnk_E5DA90::fn_7100976E20(TUnk_A70410* in_pGameObj) {
     if (m_pChildData) {
         for (TUnk_A44420* pVoice = m_pChildData->m_pPendingList; pVoice; pVoice = pVoice->m_pNextVoice) {
-            if (!in_pGameObj || pVoice->m_pGameObj == in_pGameObj) {
+            if (!in_pGameObj || pVoice->m_rtpcKey.m_pGameObj == in_pGameObj) {
                 pVoice->GetVoice()->fn_7100A43E70();
             }
         }
@@ -58,7 +58,7 @@ void TUnk_E5DA90::fn_7100976E20(TUnk_A70410* in_pGameObj) {
 void TUnk_E5DA90::fn_7100A10380(AkUInt8 in_index, const void* in_pGameObj) {
     if (m_pChildData) {
         for (TUnk_A44420* pVoice = m_pChildData->m_pPendingList; pVoice; pVoice = pVoice->m_pNextVoice) {
-            if (!in_pGameObj || pVoice->m_pGameObj == in_pGameObj) {
+            if (!in_pGameObj || pVoice->m_rtpcKey.m_pGameObj == in_pGameObj) {
                 pVoice->GetVoice()->fn_7100A45820(in_index);
             }
         }
@@ -69,7 +69,7 @@ void TUnk_E5DA90::fn_7100A10380(AkUInt8 in_index, const void* in_pGameObj) {
 void TUnk_E5DA90::fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) {
     if (m_pChildData) {
         for (TUnk_A44420* pVoice = m_pChildData->m_pPendingList; pVoice; pVoice = pVoice->m_pNextVoice) {
-            if (!in_pGameObj || pVoice->m_pGameObj == in_pGameObj) {
+            if (!in_pGameObj || pVoice->m_rtpcKey.m_pGameObj == in_pGameObj) {
                 pVoice->GetVoice()->fn_7100A43E40(in_bFlag);
             }
         }
@@ -80,7 +80,7 @@ void TUnk_E5DA90::fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) {
 void TUnk_E5DA90::fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) {
     if (m_pChildData) {
         for (TUnk_A44420* pVoice = m_pChildData->m_pPendingList; pVoice; pVoice = pVoice->m_pNextVoice) {
-            if (!in_pGameObj || pVoice->m_pGameObj == in_pGameObj) {
+            if (!in_pGameObj || pVoice->m_rtpcKey.m_pGameObj == in_pGameObj) {
                 pVoice->GetVoice()->fn_7100A43E50(in_uValue, in_bFlag);
             }
         }

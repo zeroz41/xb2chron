@@ -545,6 +545,10 @@ public:
     bool fn_7100A4CD30(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                        AkUInt32 in_eFadeCurve);
     AkNodeAndBus fn_7100A4CE20();  // walks up the parents to the first output bus
+    // unit_7100A4F7A0 (not written): what a listed context hands the node when it is listed (fn_7100A519C0) and
+    // unlisted (fn_7100A51D60), with a mask of ids and a flag (callers: TUnk_E5BF98's fn_7100A47620 / fn_7100A47790).
+    void fn_7100A519C0(TUnk_E5BF98* in_pContext, const AkUInt64* in_pMask, bool in_bFlag);
+    void fn_7100A51D60(TUnk_E5BF98* in_pContext, const AkUInt64* in_pMask, bool in_bFlag);
     // m_childIndex's entry for the key and this node (made when in_bCreate is set).
     TUnk_A6C680* fn_7100A4E110(const void* in_pKey, bool in_bCreate);
     // Members of unit_7100A4D340 (a42d; placeholders, roles from the bodies, names not the original's):

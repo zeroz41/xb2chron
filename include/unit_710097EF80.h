@@ -6,6 +6,7 @@
 #include "unit_710096A780.h"
 #include "unit_71009743E0.h"
 #include "unit_7100979E10.h"
+#include "unit_7100A13620.h"  // TUnk_SwitchRtpcKey
 
 // Wwise (Audiokinetic) 2024.1 interactive-music switch context, no symbols or RTTI: known by its tables only, the names
 // are not the original's. Lead (inferred, not applied): TUnk_E55BC0 reads like CAkMusicSwitchCtx (TUnk_E55600, the
@@ -15,22 +16,7 @@
 class TUnk_A70410;
 class TUnk_E55BC0;
 
-// The game-object key a monitor registers with (0x30 bytes: object, playing id, then three fields that start at 0,
-// 0xFF, 0xFF and a pointer; lead: the SDK's AkRTPCKey). Role names, not the original's.
-struct TUnk_SwitchRtpcKey {
-    // Each field sits on its own 8 bytes (the monitor's deleting destructor frees 0x50 bytes; fn_710097F5A0 writes
-    // +0x18/+0x20/+0x28/+0x30/+0x38/+0x40 of the monitor).
-    TUnk_A70410* m_pGameObj;  // reference counted by the switch watchers (the name is not the original's)
-    AkUInt32 m_playingID;
-    unsigned char pad_C[0x4];
-    AkUInt32 m_uTarget;
-    unsigned char pad_14[0x4];
-    AkUInt8 m_uChannel;
-    unsigned char pad_19[0x7];
-    AkUInt8 m_uNote;
-    unsigned char pad_21[0x7];
-    void* m_pVoice;  // the name is not the original's
-};
+// TUnk_SwitchRtpcKey moved to unit_7100A13620.h (TUnk_E5ACA8 holds one; that header cannot include this one).
 
 // An object that follows a switch group (lead: the SDK's CAkSwitchAware). TUnk_E55D20, the switch watcher of
 // unit_7100A89490 (table lbl_7100E5E3F8) and TUnk_E5ACA8 (unit_7100A13620.h, declared apart) implement it; the switch
