@@ -2,6 +2,7 @@
 #define UNIT_71009CF7B0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/Common/IAkStreamMgr.h"  // g_pStreamMgr
 #include "AK/SoundEngine/unit_71009CF7B0.h"
 #include "unit_710096A780.h"
 #include "AK/SoundEngine/Common/AkIndexable.h"
@@ -23,8 +24,6 @@ extern bool g_bOfflineRendering;
 // the original's).
 class TUnk_A89490;
 extern TUnk_A89490* g_pStateMgr;
-// The stream manager instance (lbl_71011CE960, unsplit .bss; inferred AK::IAkStreamMgr::m_pStreamMgr).
-extern AK::IAkStreamMgr* g_pStreamMgr;
 // Set once the engine is initialized (lbl_71011CA688; inferred AK::SoundEngine::IsInitialized's flag; the name is not
 // the original's).
 extern bool g_bInitialized;

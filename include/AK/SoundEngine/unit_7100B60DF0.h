@@ -2,28 +2,201 @@
 #define AK_SOUNDENGINE_UNIT_7100B60DF0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/Common/IAkStreamMgr.h"
+#include "AK/SoundEngine/unit_7100195770.h"
+#include "AK/SoundEngine/Common/IAkStreamMgr.h"  // g_pStreamMgr
+#include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "unit_710096A780.h"
 
-// The stream manager's public calls (split unit unit_7100B60DF0) that Switch 2's low-level IO hook
-// (AK/SoundEngine/unit_7100195770.h, TUnk_E1FAA0) makes. Placeholders: they read like the Wwise SDK's
-// AK::StreamMgr functions named in each comment, an inference from their bodies and callers, not a name from a symbol.
+// Wwise 2024.1 default stream manager (split unit unit_7100B60DF0), no symbols, no RTTI: the manager object (vtable
+// lbl_7100E60C08), its static device and language-observer arrays and the free calls the game makes. The bodies read
+// like the SDK's AkStreamMgr.cpp (AK::StreamMgr::Create, CreateDevice, SetCurrentLanguage, CAkStreamMgr); each
+// SDK name is an inference from the code and its callers, not a name from a symbol.
 
 class TUnk_E1FBA0;
 class TUnk_E1FBC8;
-struct TUnk_DeviceSettings;
+class TUnk_E61678;
 
+// The stream manager's settings (inferred AkStreamMgrSettings: empty, its defaults set nothing).
+struct TUnk_StreamMgrSettings {};
+
+// A thread's settings on this platform (inferred AkThreadProperties; the names are not the original's).
+struct TUnk_ThreadProperties {
+    int m_priority;            // 15 by default
+    size_t m_stackSize;        // 0x20000 by default
+    int m_idealCore;           // -1 by default (any core)
+    AkUInt64 m_affinityMask;   // 0x3F by default
+};
+
+// A streaming device's settings (0x48 bytes; inferred AkDeviceSettings, the defaults from fn_7100B60EE0). The names
+// are not the original's.
+struct TUnk_DeviceSettings {
+    void* m_ioMemory;
+    AkUInt32 m_ioMemorySize;
+    AkUInt32 m_ioMemoryAlignment;
+    AkUInt32 m_poolAttributes;
+    AkUInt32 m_granularity;
+    TUnk_ThreadProperties m_threadProperties;  // +0x18
+    AkReal32 m_targetAutoStmBufferLength;     // +0x38, in ms
+    AkUInt32 m_maxConcurrentIO;
+    bool m_useStreamCache;                     // +0x40
+    AkUInt32 m_maxCachePinnedBytes;
+};
+
+// What a language change calls: the new language and the observer's cookie (inferred AkLanguageChangeHandler).
+typedef void (*TUnk_LanguageChangeHandler)(const char* language, void* cookie);
+
+// One language observer: 0x10 bytes (inferred the SDK's LangChgObserver). The names are not the original's.
+struct TUnk_LanguageObserver {
+    TUnk_LanguageChangeHandler m_handler;
+    void* m_cookie;
+};
+
+// The stream manager's growable arrays (pool 7, the streaming pool; inferred AkArray over the streaming allocator).
+// No constructor: the static ones are zero data (the unit has no static initializer). The names are not the
+// original's.
+template <typename T>
+struct TUnk_StmArray {
+    T* m_pItems;
+    AkUInt32 m_uLength;
+    AkUInt32 m_uReserved;
+
+    // Empties the array and gives its block back (the SDK's AkArray::Term role).
+    void Term() {
+        if (m_pItems) {
+            m_uLength = 0;
+            fn_710096C3B0(7, m_pItems);
+            m_pItems = 0;
+            m_uReserved = 0;
+        }
+    }
+    // Grows the reserve by half (at least one item): reallocates a block it has, else allocates one and moves the
+    // items over (the SDK's AkArray::GrowArray with the proportional policy, as AkPoolArray's in unit_7100A70AE0.h).
+    bool GrowArray() {
+        AkUInt32 uNewReserve = m_uReserved + (m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1));
+        T* pNewItems;
+        size_t cItems = m_uLength;
+        if (m_pItems) {
+            pNewItems = static_cast<T*>(fn_710096C390(7, m_pItems, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            pNewItems = static_cast<T*>(fn_710096C370(7, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_pItems && m_pItems != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) T;
+                    pNewItems[i] = m_pItems[i];
+                }
+                fn_710096C3B0(7, m_pItems);
+            }
+        }
+        m_pItems = pNewItems;
+        m_uReserved = uNewReserve;
+        return true;
+    }
+    // A new item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role).
+    T* AddLast() {
+        size_t cItems = m_uLength;
+        if (cItems >= m_uReserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_uReserved) {
+            T* pEnd = m_pItems + m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // Removes an item, the later ones move down; the next item's place (the SDK's AkArray::Erase role).
+    T* Erase(T* pItem) {
+        T* pLastItem = m_pItems + (m_uLength - 1);
+        if (pLastItem > pItem) {
+            AKPLATFORM::AkMemMove(pItem, pItem + 1, (AkUInt32)(pLastItem - pItem) * sizeof(T));
+        }
+        m_uLength--;
+        return pItem;
+    }
+};
+
+// A streaming device (its tables are made in unit_7100B62A20 and the device units; inferred CAkDeviceBase). Only the
+// slots the manager calls are known: the deleting destroy at +0x30.
+class TUnk_StmDevice;
+
+// A cached-file entry of the manager (0x18 bytes; inferred the SDK's cached file stream map item). The names are not
+// the original's.
+struct TUnk_CachedFileEntry;
+
+// The stream manager (vtable lbl_7100E60C08; 0x18 bytes, pool 7; constructor fn_7100B61890, its D0 frees 0x18;
+// inferred CAkStreamMgr). The names are not the original's.
+class TUnk_E60C08 : public AK::IAkStreamMgr {
+public:
+    // stores itself in g_pStreamMgr
+    TUnk_E60C08();
+    virtual ~TUnk_E60C08();
+
+    void fn_7100B617A0() override;
+    TUnk_StreamMgrProfile* fn_7100B62680() override;
+    void fn_7100B61A40() override;
+    void fn_7100B61B10() override;
+    void fn_7100B61BF0() override;
+    AKRESULT fn_7100B61CA0(AkUInt32 in_fileID, void* in_pFlags, AkUInt8 in_uPriority) override;
+    AKRESULT fn_7100B62100(AkUInt32 in_fileID, AkUInt8 in_uPriority) override;
+    AKRESULT fn_7100B62320(AkUInt32 in_fileID, AkUInt8 in_uPriority, AkUInt8 in_uOldPriority) override;
+    void fn_7100B624C0() override;
+    AKRESULT fn_7100B62670(TUnk_E61678* stream, AkUInt8* newStart) override;
+
+    // destroys a device and the cached files it holds; AK_InvalidParameter for no such device (inferred
+    // CAkStreamMgr::DestroyDevice)
+    AKRESULT fn_7100B61220(AkDeviceID deviceId);
+    // creates a device in the first free id (or a new one), the id out; AK_Fail when it cannot (inferred
+    // CAkStreamMgr::CreateDevice). Uses no member: the callers pass no object (the argument is dead).
+    AKRESULT fn_7100B60F60(const TUnk_DeviceSettings& settings, TUnk_E1FBC8* hook, AkDeviceID& deviceId);
+    // appends an observer to the static array (inferred CAkStreamMgr::AddLanguageChangeObserver). Uses no member.
+    AKRESULT fn_7100B61500(TUnk_LanguageChangeHandler handler, void* cookie);
+
+    // the file location resolver (lbl_71011CE968)
+    static TUnk_E1FBA0* s_fileLocationResolver;
+    // the devices by id; null where one was destroyed (lbl_71011CE970)
+    static TUnk_StmArray<TUnk_StmDevice*> s_devices;
+    // the language observers (lbl_71011CE980)
+    static TUnk_StmArray<TUnk_LanguageObserver> s_languageObservers;
+
+private:
+    TUnk_StmArray<TUnk_CachedFileEntry> m_cachedFiles;  // +0x8 (role unproven)
+};
+
+// Two empty functions at the start of the unit (no callers, no table references; roles unknown).
+void fn_7100B60DF0();
+void fn_7100B60E00();
 // the file location resolver the stream manager asks (a global, 0x71011CE968) (inferred
 // AK::StreamMgr::GetFileLocationResolver)
 TUnk_E1FBA0* fn_7100B60E10();
+// creates the stream manager once, if the memory manager is up; the manager, null without memory (inferred
+// AK::StreamMgr::Create; fw's sound start-up fn_710072EA60 calls it)
+AK::IAkStreamMgr* fn_7100B60E60(const TUnk_StreamMgrSettings& settings);
+// the stream manager's default settings: none (inferred AK::StreamMgr::GetDefaultSettings)
+void fn_7100B60ED0(TUnk_StreamMgrSettings& settings);
+// a device's default settings (inferred AK::StreamMgr::GetDefaultDeviceSettings)
+void fn_7100B60EE0(TUnk_DeviceSettings& settings);
 // sets that resolver (inferred AK::StreamMgr::SetFileLocationResolver)
 void fn_7100B60F30(TUnk_E1FBA0* resolver);
 // creates a streaming device over a low-level IO hook, its id out (inferred AK::StreamMgr::CreateDevice)
 AKRESULT fn_7100B60F40(const TUnk_DeviceSettings& settings, TUnk_E1FBC8* hook, AkDeviceID& deviceId);
 // destroys a streaming device (inferred AK::StreamMgr::DestroyDevice)
-void fn_7100B61200(AkDeviceID deviceId);
+AKRESULT fn_7100B61200(AkDeviceID deviceId);
 // sets the current language's name (at most 31 characters, no trailing '/'; 2 (AK_Fail) for none) (inferred
 // AK::StreamMgr::SetCurrentLanguage; fw::fn_7100728A80 passes "jp" or "en")
 AKRESULT fn_7100B613C0(const char* language);
 // the current language's name (a buffer at 0x71011CE990) (inferred AK::StreamMgr::GetCurrentLanguage)
 const char* fn_7100B614B0();
+// adds a language observer when the manager exists (AK_Success otherwise) (inferred
+// AK::StreamMgr::AddLanguageChangeObserver)
+AKRESULT fn_7100B614C0(TUnk_LanguageChangeHandler handler, void* cookie);
+// removes every observer with this cookie (inferred AK::StreamMgr::RemoveLanguageChangeObserver)
+void fn_7100B616E0(void* cookie);
 
 #endif

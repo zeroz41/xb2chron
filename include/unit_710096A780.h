@@ -5,6 +5,9 @@
 // table at lbl_71011C9F38: fn_710096C370 through its +0x18 entry (allocation; the spatial-audio code passes it a
 // pool id 0 and a size), fn_710096C3B0 through its +0x38 entry (gives a block back: pool id 0 and the block).
 void* fn_710096C370(int pool, unsigned long size);
+// Whether the memory manager is set up (its flag byte lbl_71011CA100; inferred AK::MemoryMgr::IsInitialized: the
+// stream manager's create returns null without it).
+bool fn_710096C310();
 void fn_710096C3B0(int pool, void* block);
 // Resizes a block through the hook table's +0x28 entry (pool id, block, new size; inferred AkRealloc: unit_7100A02D00's
 // growing write buffer keeps the old size when it returns null).

@@ -49,11 +49,16 @@ struct TUnk_FileOpenData {
 };
 
 // An open request of a batch: the request, then the callback that gets its result and the descriptor it made
-// (inferred AkAsyncFileOpenData).
+// (inferred AkAsyncFileOpenData). Its destructor (fn_7100B60E20, unit_7100B60DF0) gives back the copy of the file
+// name at +0x38 (pool 7); the deferred open data's destructor (fn_7100B64E50) ends with it.
 struct TUnk_AsyncFileOpenData : TUnk_FileOpenData {
+    ~TUnk_AsyncFileOpenData();
+
     void (*m_callback)(TUnk_AsyncFileOpenData* openData, AKRESULT result);
     void* m_cookie;
     TUnk_FileDesc* m_fileDesc;
+    void* m_customData;      // +0x30 (role unproven; inferred pCustomData)
+    char* m_streamFileName;  // +0x38: the stream's own copy of the file name (inferred pszStreamFileName)
 };
 
 // One read or write: file position, buffer size, the bytes asked for, the buffer, the callback that gets the result
