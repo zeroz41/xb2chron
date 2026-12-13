@@ -32,6 +32,10 @@ public:
 
     void fn_71009CB540(TUnk_E57C70* in_pCtx);  // adds the context first in the list
     void fn_71009CB560(TUnk_E57C70* in_pCtx);  // unlinks the context
+    // Called when a MIDI clip context pauses / resumes (TUnk_E57AD0's E54098 slots 3 and 4); not written.
+    void fn_71009CC8C0(TUnk_E57C70* in_pCtx);
+    void fn_71009CBE00(TUnk_E57C70* in_pCtx);  // TUnk_E57C70::fn_71009CB300 calls it; not written
+    void fn_71009CC9E0(TUnk_E57C70* in_pCtx);
 
     TUnk_E57C70* m_pFirstCtx;                // +0x8 (the name is not the original's)
     AkNodeArray<TUnk_E57CC8Entry> m_entries;  // +0x10 (the name is not the original's)

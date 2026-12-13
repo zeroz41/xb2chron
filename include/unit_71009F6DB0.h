@@ -123,6 +123,11 @@ struct TUnk_9FAD10Out;
 struct TUnk_9FAD60Out;
 struct TUnk_9FAE20Out;
 
+// table 0x7100E5C1F0: the base of every context the node root lists (11 slots, constructor fn_7100A47060, destructor
+// fn_7100A470C0, deleting destructor fn_7100A47150 a trap: abstract; code in unit_7100A46060); 0x68 bytes. Derived:
+// the voice context TUnk_9FA300 (tables E59818, E5EE00, TUnk_E5BE80's +0x18), the MIDI clip context's +0x70 base
+// (table E57AD0) and table E5C650 (constructor fn_7100A4B600). Slots 0..10 are the same in all of them; slots
+// 11..23 are TUnk_9FA300's own.
 class TUnk_E5BF98 {
 public:
     virtual TUnk_A70410** fn_710097BC90() { return &m_pGameObj; }  // slot 0
@@ -131,28 +136,20 @@ public:
     // Slot 4: the node root's slots 82/83 call it for a listed context; forwards to slot 10 (the id becomes 13 when it
     // is 4 and io_pTarget's node key is not that of the node at +0x50).
     virtual void fn_7100A47350(AkNodeParamTarget* io_pTarget, AkUInt32 in_id, AkReal32 in_fValue, AkReal32 in_fDelta);
-    // Slots 5/6: the node root's slots 84/85 hand both of their arguments on (the second is in w2 / x2).
-    virtual void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) = 0;  // slot 5: TUnk_9FA300 implements it
-    virtual void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) = 0;  // slot 6: TUnk_9FA300 implements it
-    // slot 7: a 64-bit mask (0x0103FFFA47FFFFFF in TUnk_9FA300's fn_71009FD660)
-    virtual AkUInt64 fn_71009FD660() const;
-    virtual AkUInt32 fn_710097BCE0() { return 1; }  // slot 8
+    // Slots 5/6: the node root's slots 84/85 hand both of their arguments on (the second is in w2 / x2). Empty in the
+    // base (fn_7100A47E30, fn_7100A47E40).
+    virtual void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue);  // slot 5
+    virtual void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue);  // slot 6
+    // slot 7: a 64-bit mask (0x0103FFFA47FFFFFF in TUnk_9FA300's fn_71009FD660); pure in the base
+    virtual AkUInt64 fn_71009FD660() const = 0;
+    virtual bool fn_71009CAE10() { return true; }  // slot 8 (the one copy is in unit_71009C9530)
     virtual void fn_7100A47680();
+    // slot 10: pure in the base (named after TUnk_E5BE80's entry)
     virtual void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
-                               AkReal32 in_fArg);  // slot 10
-    virtual AKRESULT fn_7100A422C0();             // slot 11
-    virtual void fn_7100A425A0(bool in_bFlag);     // slot 12
-    virtual void fn_7100A44420();
-    virtual void fn_7100A445A0();  // slot 14
-    virtual void fn_7100A45020();
-    virtual void fn_7100A43D40();
-    virtual void fn_7100A46000();
-    virtual void fn_7100A45200();
-    virtual void* fn_710097BCF0() { return 0; }          // slot 19
-    virtual AKRESULT fn_710097BD00() { return AK_Fail; }  // slot 20
-    virtual AKRESULT fn_710097BD10() { return AK_Fail; }
-    virtual AKRESULT fn_710097BD20() { return AK_Fail; }
-    virtual AKRESULT fn_710097BD30() { return AK_Fail; }  // slot 23
+                               AkReal32 in_fArg) = 0;
+
+    // Hands slot 7's mask and slot 8's answer on (unit_7100A46060; callers pass a pointer to the mask).
+    void fn_7100A47790(const AkUInt64* in_pMask, bool in_bFlag);
 
     TUnk_A70410* m_pGameObj;  // +0x8
 
@@ -189,6 +186,24 @@ public:
 
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
     void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
+    AkUInt64 fn_71009FD660() const override;      // slot 7
+    bool fn_71009CAE10() override { return true; }  // slot 8: fn_710097BCE0
+
+    // Its own slots 11..23 (tables E59818, E5EE00 and TUnk_E5BE80's +0x18 sub-table; named after TUnk_E5BE80's
+    // entries; table E59818 has its own entries at 11..13 and 16..18 and pure slots 14 and 15).
+    virtual AKRESULT fn_7100A422C0();             // slot 11
+    virtual void fn_7100A425A0(bool in_bFlag);     // slot 12
+    virtual void fn_7100A44420();
+    virtual void fn_7100A445A0();  // slot 14
+    virtual void fn_7100A45020();
+    virtual void fn_7100A43D40();
+    virtual void fn_7100A46000();
+    virtual void fn_7100A45200();
+    virtual void* fn_710097BCF0() { return 0; }          // slot 19
+    virtual AKRESULT fn_710097BD00() { return AK_Fail; }  // slot 20
+    virtual AKRESULT fn_710097BD10() { return AK_Fail; }
+    virtual AKRESULT fn_710097BD20() { return AK_Fail; }
+    virtual AKRESULT fn_710097BD30() { return AK_Fail; }  // slot 23
 
     AkUInt8 pad_70[0x78];
     AkReal32 m_fVolumeDB;  // +0xE8

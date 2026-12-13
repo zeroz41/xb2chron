@@ -55,8 +55,9 @@ public:
                 AkUInt32 in_uArg);
     virtual ~TUnk_E57C70();
     virtual AkUInt32 fn_71009CB140();  // 1 when slot 7 answers true, else 2
-    virtual bool fn_71009CB3D0();      // false
-    virtual void fn_71009CACB0() = 0;
+    virtual AkUInt32 fn_71009CB3D0();  // 0 (TUnk_E57AD0 answers its node's key)
+    // Slot 4: TUnk_E57AD0 asks its parent context (TUnk_E53FC0 slot 13) and hands the value back without one.
+    virtual AkUInt32 fn_71009CACB0(AkUInt32 in_uValue) = 0;
     virtual bool fn_71009CB3E0();      // false
     virtual bool fn_71009CACE0() { return true; }  // slot 6 (the one copy is in unit_71009C9530)
     virtual bool fn_71009CA980() = 0;
@@ -64,6 +65,7 @@ public:
 
     AkUInt32 fn_71009CB350();  // adds a reference; the new count
     AkUInt32 fn_71009CB370();  // drops a reference: at 0 destroys the context and gives it back to pool 0
+    void fn_71009CB300();      // hands the context to its manager's fn_71009CBE00 when it has a manager and a node
 
     TUnk_E57C70* m_pNextCtx;      // +0x8: the manager's list (TUnk_E57CC8::fn_71009CB540) (the name is not the original's)
     TUnk_A70410* m_pGameObj;      // +0x10: a reference is held (the name is not the original's)
