@@ -523,6 +523,79 @@ void DrMdoMat::setupMpfResource() {
     }
 }
 
+// Points a seam material set up by initBaseMapMaterial at the data its stream moved to. It does not use this, so
+// its callers in this file pass none.
+void DrMdoMat::resetBaseMapMaterial(MdoWrkMatRes* res, const unsigned char* mat, const unsigned char* mdl,
+                                    const unsigned char* vtx, const unsigned char* shd, const unsigned char* tex,
+                                    int keepTex) {
+    const MdsMatDataHeader* matHead = reinterpret_cast<const MdsMatDataHeader*>(mat);
+    const MdoMdlData* mdlData = reinterpret_cast<const MdoMdlData*>(mdl);
+    const MdsMatTechnique* tech = reinterpret_cast<const MdsMatTechnique*>(mat + matHead->m_techniqueOfs);
+    res->m_pMdlInfo = mdl;
+    res->m_pMdlData = mdlData;
+    res->m_mdlTopNum = mdlData->m_mdlTopNum;
+    res->m_pMdlTop = reinterpret_cast<const MdsMdlTopHeader*>(mdl + mdlData->m_mdlTopOfs);
+    if (mdlData->m_subDataNum != 0) {
+        res->m_pMdlSubData = mdl + mdlData->m_subDataOfs;
+    }
+    res->m_pTexData = tex;
+    res->m_pMatData = mat;
+    res->m_pVertexData = vtx;
+    res->m_pTechnique = tech;
+    res->m_pTechData = mat;
+    const MdsMatInfoHeader* info = reinterpret_cast<const MdsMatInfoHeader*>(mat + matHead->m_matInfoOfs);
+    res->m_pMatInfo = info;
+    if (matHead->m_callBackTblOfs != 0) {
+        res->m_pCallBackTbl = reinterpret_cast<const MdsMatCallBackTbl*>(mat + matHead->m_callBackTblOfs);
+    }
+    DrResMdoMat* resMat = res->m_pResMat;
+    for (int i = 0; i < res->m_matNum; i++, info++, resMat++) {
+        resMat->setName(reinterpret_cast<const char*>(res->m_pMatData + info->m_nameOfs));
+    }
+    if (matHead->m_mpfParamNum != 0) {
+        res->m_pMatVal = reinterpret_cast<float*>(const_cast<unsigned char*>(res->m_pMatData + matHead->m_mpfParamOfs));
+    }
+    if (matHead->m_extDataOfs != 0) {
+        res->m_pExtData->m_pData = mat + matHead->m_extDataOfs;
+    }
+    if (matHead->m_flags & 2) {
+        const MdsMatListTbl* list = reinterpret_cast<const MdsMatListTbl*>(mat + matHead->m_listTblOfs);
+        res->m_pListTbl->m_pData = mat + list->m_dataOfs;
+    }
+    if (matHead->m_flags & 4) {
+        const MdsMatPairTbl* pair = reinterpret_cast<const MdsMatPairTbl*>(mat + matHead->m_pairTblOfs);
+        res->m_pPairTbl->m_pData[1] = mat + pair->m_dataOfs[1];
+        res->m_pPairTbl->m_pData[0] = mat + pair->m_dataOfs[0];
+    }
+    if (mdlData->m_flags & 8) {
+        const unsigned char* etc = mdl + mdlData->m_etcOfs;
+        res->m_pEtcRef->m_pData = etc;
+        res->m_pEtcRef->m_pBase = etc;
+        res->m_pEtcRef->m_pSubData = etc + reinterpret_cast<const unsigned int*>(etc)[1];
+    }
+    if (mdlData->m_flags & 6) {
+        const MdsMdlExtEntry* ext = reinterpret_cast<const MdsMdlExtEntry*>(mdl + mdlData->m_extEntryOfs);
+        if (mdlData->m_flags & 2) {
+            res->m_pExtUniform->m_pData[0] = mdl + ext[0].m_ofs;
+            res->m_pExtUniform->m_pData[1] = mdl + ext[1].m_ofs;
+        }
+        if (mdlData->m_flags & 4) {
+            res->m_pInstOcc->m_pData = mdl + ext[2].m_ofs;
+        }
+    }
+    if (keepTex == 0 && res->m_texNum != 0) {
+        res->m_pTexList->changeMemTexList(res->m_pTexData);
+    }
+    if (res->m_pVertexData != nullptr && res->m_pVertex != nullptr) {
+        res->m_pVertex->changeMemVertex(res->m_pVertexData);
+    }
+    if (matHead->m_flags & 8) {
+        res->m_pAvatarMap = reinterpret_cast<const MdsMatAvatarMap*>(
+            mat + *reinterpret_cast<const unsigned int*>(mat + matHead->m_avatarOfs));
+    }
+    res->m_pDecShdObj->changeMemShader(shd, mat, tech);
+}
+
 void DrMdoCtlSeamBaseMap::releaseFreeSeamBase(DrResMdoSeamWrkBase* wrk) {
     DrResMdoSeamMemObj* memObj;
     if (wrk->m_matRes == nullptr) {
