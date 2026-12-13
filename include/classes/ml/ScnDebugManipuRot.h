@@ -5,6 +5,7 @@
 
 namespace ml { class DebDraw; }
 namespace ml { class EventView; }
+namespace ml { class ScnObjCam; }
 
 namespace ml {
 // table 0x7100B77C98
@@ -19,6 +20,9 @@ public:
     virtual void setRadius(float);  // slot 5
     virtual void update();  // slot 6
     virtual void render(ml::DebDraw*);  // slot 7
+    virtual bool fn_7100BB6FF0(const mm::Pnt<int>& pos);  // slot 8: picks with the scene's current camera
+    // slot 8's test against a camera: non-zero when a ring is under the position (0x7100BB7040, not written)
+    int fn_7100BB7040(ScnObjCam* cam, const mm::Pnt<int>& pos);
 
     unsigned char pad_360[0x610];
     int pad_970;  // the constructor zeroes it

@@ -600,6 +600,22 @@ const ScnObjModel::FLAGS* ScnObjModel::fn_7100BBD9C0(bool cpu) const {
     return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_flags;
 }
 
+void ScnObjModel::fn_7100BBDA00(bool on) {
+    if (on) {
+        m_info.m_state.m_flags |= 2;
+    } else {
+        m_info.m_state.m_flags &= ~2;
+    }
+}
+
+void ScnObjModel::tail() {
+    FLAGS& flags = m_info.m_cpu->m_value.m_flags;
+    const FLAGS& render = m_info.m_render->m_value.m_flags;
+    if (flags.m_disp != render.m_dispReq) {
+        flags.m_disp = render.m_dispReq;
+    }
+}
+
 mm::Vec3& ScnObjModel::getOffsetInfo(bool cpu) {
     return (cpu ? m_offsetInfo.m_cpu : m_offsetInfo.m_render)->m_value.m_ofs;
 }
@@ -899,6 +915,10 @@ void ScnDebugManipuRot::setRadius(float radius) {
         m_radius = 70.0f;
         m_radiusOuter = 80.0f;
     }
+}
+
+bool ScnDebugManipuRot::fn_7100BB6FF0(const mm::Pnt<int>& pos) {
+    return fn_7100BB7040(m_scn->getCam(-1), pos) != 0;
 }
 
 ScnDebugManipuTrans::ScnDebugManipuTrans(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos)
