@@ -126,7 +126,7 @@ void setupItemLists(ItemBox& box, unsigned int index, ::mm::mtl::FixedArray<Item
 // destructors)
 class GfItemBox : public ::mm::mtl::PtrSingleton< ::gf::GfItemBox>, public GfItemBoxBase {
 public:
-    virtual ~GfItemBox();  // slot 0
+    virtual ~GfItemBox() {}  // slot 0
     static bool addItem(unsigned int item, unsigned int count);
     static bool decItem(unsigned int item, unsigned int count);
     static bool decItemForNewGame(unsigned int item, unsigned int count);

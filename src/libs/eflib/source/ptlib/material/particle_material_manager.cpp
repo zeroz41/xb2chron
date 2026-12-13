@@ -210,6 +210,4 @@ void MaterialManager::destroyMateriaByKey(const int& key, void* owner) {
     }
 }
 
-MaterialTexture::~MaterialTexture() {}
-
 }}  // namespace ptlib::material

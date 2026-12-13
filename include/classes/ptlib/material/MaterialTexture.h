@@ -13,7 +13,7 @@ public:
         m_type = 0;
         m_is3D = false;
     }
-    virtual ~MaterialTexture();  // slot 0
+    virtual ~MaterialTexture() {}  // slot 0
 
     bool m_is3D;  // MaterialManager::createTexture's: the image is a 3D texture
     grlib::CGLibTextureBuffer m_texture;  // ScreenRenderManager::RenderScreenDebug draws with it

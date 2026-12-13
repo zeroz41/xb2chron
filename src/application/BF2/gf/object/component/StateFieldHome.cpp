@@ -158,8 +158,6 @@ void StateFieldHome::seqMoveToHomePos(GfComBehaviorEnemy& owner, const fw::Updat
 
 bool StateFieldHome::isCondMatch(const GfComBehaviorEnemy&) { return gmk::isPlayerExist(); }
 
-StateFieldHome::~StateFieldHome() {}
-
 const char* StateFieldHome::getName() const { return "StateFieldHome"; }
 
 void StateFieldHome::onEnter(void* owner, ai::State* prev) { enter(static_cast<GfComBehaviorEnemy*>(owner), prev); }

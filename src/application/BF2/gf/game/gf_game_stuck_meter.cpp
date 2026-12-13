@@ -209,8 +209,6 @@ void GfFieldPitchRollController::update(const gmk::GmkRouteNavi& navi) {
     }
 }
 
-GfGameDepopMeterManager::~GfGameDepopMeterManager() {}
-
 void GfGameDepopMeterManager::dispose() {
     if (GfGameDepopMeterManager* manager = sys()) {
         delete manager;

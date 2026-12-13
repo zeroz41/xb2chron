@@ -8850,10 +8850,6 @@ void GmkLandmarkManager::dispose() {
     m_list.clear();
 }
 
-GmkSquadManager::~GmkSquadManager() {
-    clearGmkSquads();
-}
-
 // releases every squad's reference, then empties the list (clear(): the explicit erase loop lays the size check out
 // the other way)
 void GmkSquadManager::clearGmkSquads() {

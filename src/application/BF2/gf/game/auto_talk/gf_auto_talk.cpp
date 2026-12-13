@@ -287,8 +287,4 @@ void GfAutoTalkManager::seqUpdate(float dt) {
     }
 }
 
-GfAutoTalkList::~GfAutoTalkList() {
-    dispose();
-}
-
 }  // namespace gf

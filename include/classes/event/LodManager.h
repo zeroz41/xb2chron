@@ -14,7 +14,7 @@ public:
     // out of line on Switch 2 (0x71000FE950; Singleton<LodManager>::getPtr calls it; 2.0.0's LodManager::LodManager):
     // zeroes the list
     LodManager();
-    virtual ~LodManager();  // slot 0
+    virtual ~LodManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
 
     // 1.0.0's LodManager::Obj (Obj(unsigned int), clear, exec(bool, bool)); playAnm news 0x10-byte ones: flags at

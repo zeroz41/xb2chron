@@ -695,6 +695,4 @@ void CameraManager::Listener::onWkStandbyLogout() {
     m_owner->m_pViewer = nullptr;
 }
 
-TransformManager::~TransformManager() {}
-
 }  // namespace fw

@@ -26,7 +26,7 @@ public:
     };
     // out of line (before create, which calls it); it keeps its own copy of listener
     GfMenuWaveBattleAdapter(ui::UIObjectPlugin* plugin, bool changed, std::function<void(int)> listener);
-    virtual ~GfMenuWaveBattleAdapter();  // slot 0
+    virtual ~GfMenuWaveBattleAdapter() {}  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     // makes its type's plugin on handle's object and an adapter over it (the GfMenuMercenariesAdapter::create form);
     // none when the object or plugin is missing. listener may be empty.

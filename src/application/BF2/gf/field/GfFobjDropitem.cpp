@@ -314,8 +314,6 @@ GfFobjDropitem::GfFobjDropitem(GF_OBJ_HANDLE* handle) {
     m_reserved14 = 0;
 }
 
-GfFobjDropitem::~GfFobjDropitem() {}
-
 void GfFobjDropitem::destroy() {
     if (m_effect != 0) {
         fw::EffectManager::sys()->dead(m_effect);
