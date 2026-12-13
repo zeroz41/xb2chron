@@ -393,6 +393,10 @@ class TUnk_A39640;  // what fn_7100A39640 (unit_7100A35800) reads (layout not re
 
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
+    // fn_71009F93A0 (not written: the near-miss is in lane w40's wip): the context of in_pNode played on in_pGameObj.
+    // The voice passes its parameters' +0x10 and its node, fn_7100ABF370 the same two; the body stores in_pNode at
+    // m_pNode, counts it (+0x24: its TUnk_A1F340 count) and m_rtpcKey's game object (TUnk_A70410::addRef).
+    TUnk_9FA300(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode);
     // The key of the context's entry (reads +0x20 of the object at +0x1C0).
     AkUInt32 fn_71009FAC30();
     // The attenuation when m_bScaleDistance is set (cached at +0x188, else looked up by the id at +0x16C under the
@@ -412,6 +416,8 @@ public:
     void fn_71009FA300();  // m_pVoiceTracker = TUnk_E5DE88's factory result for this context
     void fn_71009FAA30();  // m_pVoiceTracker's slot 4 (fn_7100A702C0) when there is one
     void fn_71009FAC40();  // m_pNode's slot 36 (fn_7100A4CDF0)
+    // Slot 11's second half (fn_7100A422C0 and TUnk_E5EE00's run it last and answer its result; not written).
+    AKRESULT fn_71009FA140();
     // m_pVoiceTracker's slot 7 answer (2), else m_pGameObj's multi-position type.
     AkUInt32 fn_71009FAC50();
     bool fn_71009FACB0();  // m_pVoiceTracker's slot 7 (fn_7100A702F0), false without one

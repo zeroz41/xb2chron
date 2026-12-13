@@ -4,6 +4,7 @@
 
 #include "unit_710096A780.h"
 #include "unit_71009F6DB0.h"
+#include "unit_71009F7060.h"  // TUnk_E59980 (TUnk_E5EE00::GetBus)
 #include "AK/Tools/Common/AkMath.h"
 
 // Wwise (Audiokinetic) code of unit_7100A9FDC0 with no symbols, no RTTI: a bit matrix, the plug-in contexts of the
@@ -179,6 +180,44 @@ TUnk_AA0A00* TUnk_E5ED38::fn_7100AA0D00() {
 
 void TUnk_E5ED38::fn_7100AA0D20(AkUInt32& out_uValue) {
     m_pOwner->fn_7100ABDE80(m_uID, out_uValue);
+}
+
+TUnk_E5EE00::TUnk_E5EE00(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode)
+    : TUnk_9FA300(in_pGameObj, in_pNode), m_pLinked(0), m_pPrev(0) {
+    m_pNextVoice = 0;
+}
+
+inline TUnk_E59980* TUnk_E5EE00::GetBus() const {
+    return static_cast<TUnk_E59980*>(m_pNode);
+}
+
+AKRESULT TUnk_E5EE00::fn_7100A422C0() {
+    if (!m_pNode->fn_7100A52050(1)) {
+        return AK_Fail;
+    }
+    TUnk_A4BE10* pNode = m_pNode;
+    AkUInt64 uMask = fn_71009FD660();
+    fn_7100A47620(pNode, &uMask, fn_71009CAE10());
+    fn_71009FA300();
+    return fn_71009FA140();
+}
+
+AkUInt64 TUnk_E5EE00::fn_71009FD660() const {
+    return 0x0103FFF82FFFFF90ull;
+}
+
+void TUnk_E5EE00::fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) {
+    m_bCacheValid = false;
+    TUnk_E59980* pBus = GetBus();
+    pBus->m_bBit4 = true;
+    pBus->m_bBit5 = true;
+}
+
+void TUnk_E5EE00::fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) {
+    m_bCacheValid = false;
+    TUnk_E59980* pBus = GetBus();
+    pBus->m_bBit4 = true;
+    pBus->m_bBit5 = true;
 }
 
 AKRESULT TUnk_E5ED38::fn_7100AA06E0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) {

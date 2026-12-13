@@ -5,6 +5,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A48490.h"
 #include "unit_7100A66EA0.h"
+#include "unit_71009F6DB0.h"  // TUnk_9FA300 (base of TUnk_E5EE00)
 
 // The mixing nodes' header comes last (below): their TUnk_E5F358 holds a TUnk_AA0020 by value.
 class TUnk_A2AB10;     // AkAudiolib/Common/AkHashTable.h
@@ -234,6 +235,40 @@ public:
 };
 
 #include "unit_7100ABA820.h"
+
+class TUnk_E59980;  // unit_71009F7060.h
+
+// table 0x7100E5EE00 (this unit's .data): a voice context (TUnk_9FA300) for a bus node, 0x218 bytes from pool 5
+// (fn_7100ABF370 makes it; constructor fn_7100AA0D70). The contexts are listed at lbl_71011CBB88: the next one
+// through the base's +0x70, the previous at m_pPrev (slot 12 unlinks it). Named after its table; the names are not the
+// original's.
+class TUnk_E5EE00 : public TUnk_9FA300 {
+public:
+    TUnk_E5EE00(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode);  // fn_7100AA0D70
+    // fn_7100AA0DC0 (D0 fn_7100AA0DE0; thunks fn_7100AA0DD0 / fn_7100AA0E10 from the +0x68 base). Not defined yet:
+    // its D2 tail-calls an out-of-line ~TUnk_9FA300 (fn_71009F95A0), which the base does not declare yet; defining it
+    // here would inline the base's. It is the key function, so the table is not emitted until then.
+    ~TUnk_E5EE00() override;
+    // Slots 5/6 (fn_7100AA0FF0 / fn_7100AA1010): clear m_bCacheValid and set bits 4 and 5 of the bus's +0x18C.
+    void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override;
+    void fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) override;
+    AkUInt64 fn_71009FD660() const override;  // slot 7 (fn_7100AA0FD0): the mask of ids it follows
+    // Slot 10 (fn_7100AA1400, not written).
+    void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+                       AkReal32 in_fArg) override;
+    // Slot 11 (fn_7100AA0E50): the bus's slot 39 (flags 1) first; AK_Fail when it fails.
+    AKRESULT fn_7100A422C0() override;
+    void fn_7100A425A0(bool in_bFlag) override;  // slot 12 (fn_7100AA0EF0, not written): unlinks, then the base's
+    void fn_7100A445A0() override;  // slot 14 (fn_7100AA1030, not written)
+    void fn_7100A45020() override;  // slot 15 (fn_7100AA1360, not written)
+
+    // The node as the bus it is (fn_7100ABF370 makes the context for a bus; slots 5/6 write the bus's +0x18C).
+    TUnk_E59980* GetBus() const;
+
+    void* m_pLinked;         // +0x208: 0 from the constructor; slot 10 reads it (role unproven, type not recovered)
+    TUnk_E5EE00* m_pPrev;    // +0x210: the previous context of the list at lbl_71011CBB88 (role name)
+};
+
 
 // The lower engine's init (fn_7100A98850) calls it second: fills the routine table at lbl_71011CBB90
 // (fn_7100AA2500, fn_7100AA1EA0, ...; not written; role unproven).
