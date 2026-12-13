@@ -2,11 +2,178 @@
 #define UNIT_71009CF7B0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/unit_71009CF7B0.h"
+#include "unit_710096A780.h"
 
 // Wwise (Audiokinetic) data of unit_71009CF7B0 with no symbols.
 
 // State of the 64-bit linear congruential generator (x * 6364136223846793005 + 1) the plug-in services' random entries
 // (TUnk_E5CB50 in AkPluginServices.h) advance; the sound engine's code uses it widely.
 extern AkUInt64 g_akRandomSeed;  // lbl_71011CA678 (the name is not the original's)
+
+// The sound engine's settings in unsplit .data (proposed names; the SDK keeps them in AkAudioLibSettings).
+extern AkUInt32 g_uSampleRate;          // lbl_7100E900F4, 48000 (the name is not the original's)
+extern AkUInt32 g_uNumSamplesPerFrame;  // lbl_7100E90100, 512 (the name is not the original's)
+// Set while the engine renders offline (lbl_71011CA60C; the name is not the original's).
+extern bool g_bOfflineRendering;
+// The stream manager instance (lbl_71011CE960, unsplit .bss; inferred AK::IAkStreamMgr::m_pStreamMgr).
+extern AK::IAkStreamMgr* g_pStreamMgr;
+// Set once the engine is initialized (lbl_71011CA688; inferred AK::SoundEngine::IsInitialized's flag; the name is not
+// the original's).
+extern bool g_bInitialized;
+// The job worker manager (lbl_71011CBFA0, unit_7100ACD620's .bss; the name is not the original's).
+extern AK::IAkJobWorkerMgr* g_pJobWorkerMgr;
+
+// The engine's init settings as Init copied them (layouts not written yet; inferred AkInitSettings and
+// AkPlatformInitSettings). The names are not the original's.
+extern TUnk_1CA690 g_initSettings;          // lbl_71011CA690 (0xB0 bytes)
+extern TUnk_1CB120 g_platformInitSettings;  // lbl_71011CB120 (0xF8 bytes, in AkHashTable.cpp's .bss range)
+
+// Registers a global callback on the plug-ins' lists (inferred AK::SoundEngine::RegisterGlobalCallback).
+AKRESULT fn_71009CF7F0(AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation, void* in_pCookie, AkPluginType in_eType,
+                       AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID);
+
+// The global plug-in context (vtable lbl_7100E57D28, 8 bytes: the vtable pointer only). fn_71009D2040 hands out its
+// one function-local static instance (inferred AK::SoundEngine::GetGlobalPluginContext). The name is not the
+// original's (inferred SDK role: the sound engine's AkGlobalPluginContextImpl).
+class TUnk_E57D28 : public AK::IAkGlobalPluginContext {
+public:
+    // Not constexpr: fn_71009D2040 stores the vtable pointer under the guard.
+    TUnk_E57D28() {}
+
+    virtual AK::IAkStreamMgr* fn_71009CF6E0() const;
+    virtual AkUInt16 fn_71009CF710() const;
+    virtual bool fn_71009CF730() const;
+    virtual AkUInt32 fn_71009CF720() const;
+    virtual AKRESULT fn_71009CF740(const char* in_pszError, AkUInt32 in_eErrorLevel);
+    virtual AKRESULT fn_71009CF750(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkCreatePluginCallback in_pCreateFunc, AkCreateParamCallback in_pCreateParamFunc);
+    virtual AKRESULT fn_71009CF770(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkCreateFileSourceCallback in_pFileCreateFunc,
+                                   AkCreateBankSourceCallback in_pBankCreateFunc);
+    virtual AKRESULT fn_71009CF7B0(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation, void* in_pCookie);
+    virtual AKRESULT fn_71009CF820(AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation);
+    virtual AK::IAkPluginMemAlloc* fn_71009CF970();
+    virtual AKRESULT fn_71009CF980(AkUInt32 in_rtpcID, AkReal32 in_value, AkUInt64 in_gameObjectID,
+                                   AkInt32 in_uValueChangeDuration, AkInt32 in_eFadeCurve,
+                                   bool in_bBypassInternalValueInterpolation);
+    virtual AKRESULT fn_71009CFBA0(AkUInt32 in_busID, AkUInt64 in_busObjectID, AkPluginType in_eType,
+                                   AkUInt32 in_uCompanyID, AkUInt32 in_uPluginID, const void* in_pData,
+                                   AkUInt32 in_uSizeInBytes);
+    virtual void fn_71009D0A10(AkReal32 in_fAzimuth, AkReal32 in_fElevation, AkChannelConfig in_cfgAmbisonics,
+                               AkReal32* out_pVolumes);
+    virtual AKRESULT fn_71009D0A20(void* in_pArg1, AkUInt64 in_uArg2, AkUInt64 in_uArg3, void* in_pArg4);
+    virtual AKRESULT fn_71009D0CD0(AkUInt32 in_uArg1);
+    virtual AKRESULT fn_71009D0CE0(void* in_pArg1, void* in_pArg2, void* in_pArg3);
+    virtual const TUnk_1CB120* fn_71009CF6F0() const;
+    virtual const TUnk_1CA690* fn_71009CF700() const;
+    virtual AKRESULT fn_71009CFCD0(TUnk_9CFCD0& out_audioSettings) const;
+    virtual AkUInt32 fn_71009CFD20(const char* in_pszString) const;
+    virtual AkUInt32 fn_71009CFDE0(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, AkUInt32 in_uFlags,
+                                   void* in_pCallback, void* in_pCookie);
+    virtual AkUInt32 fn_71009D0380(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, void* in_pPosts,
+                                   AkUInt16 in_uNumPosts, bool in_bAbsoluteOffsets, AkUInt32 in_uFlags,
+                                   void* in_pCallback, void* in_pCookie);
+    virtual AKRESULT fn_71009D0700(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, AkUInt32 in_playingID);
+    virtual AK::IAkJobWorkerMgr* fn_71009D0E90();
+    virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID);
+    virtual AkUInt32 fn_71009D0F20() const;
+    virtual AkUInt32 fn_71009D0900();
+    virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3);
+    virtual void fn_71009D0940(void* in_pArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, AkUInt32 in_uArg4,
+                               AkUInt32 in_uArg5);
+    virtual void fn_71009D09B0(void** io_ppArg1);
+    virtual AkUInt32 fn_71009D09E0() const;
+    virtual AkUInt32 fn_71009D09F0() const;
+    virtual AkUInt32 fn_71009D0A00() const;
+    virtual void fn_71009D0D50(AkUInt32 in_uArg1, AkUInt32 in_uArg2);
+    virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4);
+    virtual void* fn_71009D0F40();
+    virtual void fn_71009D0F50();
+};
+
+// A registered global callback (vtable lbl_7100E57E70, 0x20 bytes): the context the callback gets, holding the
+// callback, its cookie and the next item of its location's list. fn_71009D39E0 allocates them (pool 0x10) into
+// g_aGlobalCallbacks; fn_71009D0F60 calls each through a stack copy. The name is not the original's.
+class TUnk_E57E70 : public TUnk_E57D28 {
+public:
+    TUnk_E57E70(AkGlobalCallbackFunc in_pCallback, void* in_pCookie)
+        : m_pCallback(in_pCallback), m_pCookie(in_pCookie), m_pNextItem(NULL) {}
+
+    AkGlobalCallbackFunc m_pCallback;
+    void* m_pCookie;
+    TUnk_E57E70* m_pNextItem;
+};
+
+// The same for the engine's own callback lists g_aEngineCallbacks (vtable lbl_7100E57FB8, 0x20 bytes, items made by
+// fn_71009D3B80). The name is not the original's.
+class TUnk_E57FB8 : public TUnk_E57D28 {
+public:
+    AkGlobalCallbackFunc m_pCallback;
+    void* m_pCookie;
+    TUnk_E57FB8* m_pNextItem;
+};
+
+// One location's callback list (0x18 bytes): count, last, first (inferred SDK AkListBare with count and last
+// policies). The name is not the original's.
+struct TUnk_1CA740 {
+    void AddLast(TUnk_E57E70* in_pItem) {
+        if (m_pFirst == NULL) {
+            m_pFirst = in_pItem;
+        } else {
+            m_pLast->m_pNextItem = in_pItem;
+        }
+        m_pLast = in_pItem;
+        ++m_ulNumListItems;
+    }
+
+    AkUInt32 m_ulNumListItems;
+    TUnk_E57E70* m_pLast;
+    TUnk_E57E70* m_pFirst;
+};
+
+// The plug-ins' global callbacks, one list per location bit (lbl_71011CA740, 15 lists; the name is not the
+// original's).
+extern TUnk_1CA740 g_aGlobalCallbacks[15];
+
+// Adds a callback to every location of the mask (allocations from pool 0x10); calls it at once for the register
+// location (bit 0). 31 for no callback or a mask past bit 14, 52 when an allocation fails.
+AKRESULT fn_71009D39E0(TUnk_1CA740* io_pLists, AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation,
+                       void* in_pCookie, AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID);
+// Removes a callback from every location of the mask (inferred AK::SoundEngine::UnregisterGlobalCallback).
+AKRESULT fn_71009CF840(AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation);
+// The global context (inferred AK::SoundEngine::GetGlobalPluginContext).
+AK::IAkGlobalPluginContext* fn_71009D2040();
+
+// The SDK's pool new (inferred AkNew): a non-throwing allocation from a memory pool id (fn_710096C370), so the
+// result is tested before the constructor runs.
+inline void* operator new(size_t in_uSize, int in_poolId) throw() {
+    return fn_710096C370(in_poolId, in_uSize);
+}
+
+// The sound engine's scoped lock (an empty object on the stack: fn_7100A1F540 takes the engine's lock, fn_7100A1F590
+// gives it back; unit_7100A02D00). The name is not the original's.
+class TUnk_A1F540 {
+public:
+    TUnk_A1F540();   // fn_7100A1F540
+    ~TUnk_A1F540();  // fn_7100A1F590
+};
+
+// Callees in other units (placeholders; the classes they belong to are not known yet).
+// unit_7100A02D00: registers a plug-in's factories (type, company, id, create, create params, device list).
+AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                       AkCreatePluginCallback in_pCreateFunc, AkCreateParamCallback in_pCreateParamFunc,
+                       AkGetDeviceListCallback in_pGetDeviceListFunc);
+// unit_7100A02D00: registers a codec's descriptor.
+AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const AkCodecDescriptor& in_rDescriptor);
+// unit_7100A70AE0: ambisonic encoding gains of a direction for a channel count (order from table lbl_7100C44B88).
+void fn_7100A777C0(AkReal32* out_pVolumes, AkUInt32 in_uNumChannels, AkReal32 in_fAzimuth, AkReal32 in_fElevation);
+// unit_7100A96280
+AKRESULT fn_7100A96BA0(AkUInt32 in_uArg0);
+// unit_7100A02D00
+void fn_7100A03DB0(void* in_pArg0);
+// unit_7100A02D00: frees *io_ppArg1's block (the caller then clears the pointer).
+void fn_7100A039A0(void* in_pArg0);
 
 #endif
