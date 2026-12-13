@@ -297,6 +297,20 @@ void fn_71009D3E50(AkUInt32 in_playingID, AkInt32 in_uTransitionDuration, AkInt3
     g_pAudioMgr->FinishQueueWrite();
 }
 
+void fn_71009D3ED0(int action, unsigned int playingId, int transitionMs, int curve) {
+    // the engine test first, as in fn_71009D3E50
+    if (!g_bInitialized || playingId == 0) {
+        return;
+    }
+    AkUInt16 uSize = fn_71009DC0E0();  // the size first: the original loads g_pAudioMgr after this call
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(57, uSize);
+    pItem->playingIDAction.eActionType = action;
+    pItem->playingIDAction.playingID = playingId;
+    pItem->playingIDAction.uTransitionDuration = transitionMs;
+    pItem->playingIDAction.eFadeCurve = curve;
+    g_pAudioMgr->FinishQueueWrite();
+}
+
 AKRESULT fn_71009D4340(const char* in_pszError, AkUInt32 in_eErrorLevel, AkUInt32 in_playingID, AkUInt64 in_gameObjID,
                        AkUInt32 in_nodeID, bool in_bIsBus) {
     return AK_NotCompatible;

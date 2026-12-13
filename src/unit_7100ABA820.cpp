@@ -178,6 +178,13 @@ void TUnk_E5F870::fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue) {
     }
 }
 
+void TUnk_E5F870::fn_7100AC93A0(AkUInt32 in_uID, AkUInt16 in_uDelta) {
+    OutputEntry* pEntry = m_outputs.Exists((AkUInt8)in_uID);
+    if (pEntry && pEntry->m_pOutput) {
+        pEntry->m_pOutput->m_uValue += in_uDelta;
+    }
+}
+
 TUnk_E5F870::~TUnk_E5F870() {
     m_outputs.Term();
 }
@@ -191,6 +198,8 @@ void TUnk_E5F870::fn_7100AC86C0() {
 void TUnk_E5F870::fn_7100AC86D0() {
     fn_7100AB8000();
 }
+
+TUnk_E5FB18::TUnk_E5FB18() : m_uState(0) {}
 
 void TUnk_E5F870::fn_7100ACA320(TUnk_E5F870State* in_pState) {
     m_pCtx->m_fStoppedValue = 101.0f;

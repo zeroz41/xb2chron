@@ -65,6 +65,8 @@ public:
 // Built inline by fn_7100AC8F80, which sets m_uID to -1. The name is not the original's.
 class TUnk_E5F930 : public TUnk_E5AA88 {
 public:
+    TUnk_E5F930() : m_uID(-1) {}
+
     AkUInt32 m_uID;  // +0x98: -1 when built (role unproven; the name is not the original's)
 
 private:
@@ -102,6 +104,7 @@ public:
 // original's.
 class TUnk_E5FB18 : public TUnk_E5FA68 {
 public:
+    TUnk_E5FB18();  // fn_7100AC8F80 (out of line; fn_7100AC89C0 calls it)
     void fn_7100AAE5A0() override;                          // slot 3: fn_7100ACBE90
     AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // slot 4: fn_7100ACC0D0
     void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // slot 5: fn_7100ACBF40
@@ -238,6 +241,8 @@ public:
     // the entry of in_uID's output.
     void fn_7100AC88A0(AkUInt32 in_uID);
     void fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue);
+    // fn_7100AC93A0: adds in_uDelta to that value instead (no caller found; role unproven).
+    void fn_7100AC93A0(AkUInt32 in_uID, AkUInt16 in_uDelta);
     void fn_7100AC9420();
     void fn_7100AC9B20();
 

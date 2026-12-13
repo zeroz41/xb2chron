@@ -26,6 +26,34 @@ struct SpatialHashEntry {
     AkInt32 m_iLimit;  // +0x114: set by the same message as TUnk_E60678::m_iLimit (fn_7100ADA550; role unproven)
 };
 
+// What fn_7100B13DA0 takes (message 9, fn_7100AD7B70): three arrays with 16-bit counts; fn_7100B13DA0 takes them
+// over and clears the fields (it frees each +0x20 entry's +0x8 pointer). The layout reads like Wwise's
+// AkGeometryParams (triangles, vertices, surfaces; inferred). The names are not the original's.
+struct TUnk_B13DA0 {
+    void* m_pTriangles;        // +0x0
+    AkUInt16 m_uNumTriangles;  // +0x8
+    void* m_pVertices;         // +0x10
+    AkUInt16 m_uNumVertices;   // +0x18
+    void* m_pSurfaces;         // +0x20: 0x10-byte entries
+    AkUInt16 m_uNumSurfaces;   // +0x28
+};
+// What fn_7100B142C0 takes (message 11, fn_7100AD7CD0): the set id it looks up at +0x40 (-1: none). The layout reads
+// like Wwise's AkGeometryInstanceParams (a transform and scale, then the geometry set id; inferred). The names are not
+// the original's.
+struct TUnk_B142C0 {
+    AkUInt8 pad_0[0x40];
+    AkUInt64 m_geometrySetID;  // +0x40
+};
+// Messages 9 and 11 (fn_7100AD6D00): an id, then the parameters handed on by address.
+struct TUnk_AD7B70 {
+    AkUInt64 m_id;
+    TUnk_B13DA0 m_params;  // +0x8
+};
+struct TUnk_AD7CD0 {
+    AkUInt64 m_id;
+    TUnk_B142C0 m_params;  // +0x8
+};
+
 // The spatial-audio manager behind lbl_71011CE678 (AkSink.cpp's unit .bss): 0x2F0 bytes from pool 9, built by
 // fn_7100AD6D00 (its first 0xD0 bytes by fn_7100B15AA0). Role name, not the original's.
 class SpatialManager {
@@ -37,6 +65,11 @@ public:
     void fn_7100B198E0(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);  // message 8: finds both ids
     void fn_7100B14680(AkUInt64 in_id);  // message 10: looks in_id up in the hash at +0x30
     void fn_7100B14780(AkUInt64 in_id);  // message 12
+    AKRESULT fn_7100B13DA0(AkUInt64 in_id, TUnk_B13DA0* in_pParams);  // message 9 (fn_7100AD7B70)
+    AKRESULT fn_7100B142C0(AkUInt64 in_id, TUnk_B142C0* in_pParams);  // message 11 (fn_7100AD7CD0)
+    void fn_7100B15950(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);  // message 25 (fn_7100AD8120)
+    void fn_7100B15A20(AkUInt64 in_id);  // message 16 (fn_7100AD8170)
+    void fn_7100B18B00(AkUInt64 in_id);  // message 18 (fn_7100AD8290)
 
     SpatialHashEntry** m_ppBuckets;  // +0x0
     AkUInt32 m_uNumBuckets;          // +0x8
@@ -80,8 +113,14 @@ struct TUnk_AD7B20 {
 // Handlers of messages 8, 10 and 12 (fn_7100AD6D00): each marks the manager dirty (8, 2, 2), posts it
 // (fn_7100ADAB70) and hands it the message.
 void fn_7100AD7B20(const TUnk_AD7B20* in_pMsg);
+void fn_7100AD7B70(TUnk_AD7B70* in_pMsg);
 void fn_7100AD7C80(const AkUInt64* in_pID);
+void fn_7100AD7CD0(TUnk_AD7CD0* in_pMsg);
 void fn_7100AD7D20(const AkUInt64* in_pID);
+// Handlers of messages 25, 16 and 18 (fn_7100AD6D00), the same form: dirty flag 2, post, hand over.
+void fn_7100AD8120(const TUnk_AD7B20* in_pMsg);
+void fn_7100AD8170(const AkUInt64* in_pID);
+void fn_7100AD8290(const AkUInt64* in_pID);
 // Handlers fn_7100AD6D00 registers (by address): the setting with the message's value.
 void fn_7100ADA550(const SpatialLimitMsg* in_pMsg);  // the default limit or one object's limit
 void fn_7100ADA610(const AkUInt32* in_pValue);       // g_spatialSettings.m_uBudget

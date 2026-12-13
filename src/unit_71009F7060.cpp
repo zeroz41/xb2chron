@@ -327,6 +327,15 @@ void TUnk_E59980::fn_7100976E20(TUnk_A70410* in_pGameObj) {
     fn_7100A9A240(m_key, in_pGameObj);
 }
 
+// As TUnk_E5C258's slot 49, but the bus keeps a game object's entry for property 4 only (the global one otherwise).
+void TUnk_E59980::fn_7100A49250(AkUInt32 in_propID, TUnk_A70410* in_pGameObj, AkUInt32 in_eValueMeaning,
+                                AkReal32 in_fTargetValue, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
+    TUnk_A6C680* pEntry = fn_7100A4E110(in_propID == 4 ? in_pGameObj : NULL, true);
+    if (pEntry) {
+        fn_7100A4D400(pEntry, in_propID, in_fTargetValue, in_eValueMeaning, in_eFadeCurve, in_transitionTime);
+    }
+}
+
 void TUnk_E59980::fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
     TUnk_A4BE10::fn_7100A51460(in_pGameObj, in_eFadeCurve, in_transitionTime);
 }

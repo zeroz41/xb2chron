@@ -34,14 +34,36 @@ void fn_7100AD7B20(const TUnk_AD7B20* in_pMsg) {
     fn_7100ADAB70(8)->fn_7100B198E0(in_pMsg->m_idA, in_pMsg->m_idB, in_pMsg->m_fValue);
 }
 
+void fn_7100AD7B70(TUnk_AD7B70* in_pMsg) {
+    fn_7100ADAB70(2)->fn_7100B13DA0(in_pMsg->m_id, &in_pMsg->m_params);
+}
+
 void fn_7100AD7C80(const AkUInt64* in_pID) {
     AkUInt64 id = *in_pID;  // read before the manager is posted
     fn_7100ADAB70(2)->fn_7100B14680(id);
 }
 
+void fn_7100AD7CD0(TUnk_AD7CD0* in_pMsg) {
+    fn_7100ADAB70(1)->fn_7100B142C0(in_pMsg->m_id, &in_pMsg->m_params);
+}
+
 void fn_7100AD7D20(const AkUInt64* in_pID) {
     AkUInt64 id = *in_pID;  // read before the manager is posted
     fn_7100ADAB70(2)->fn_7100B14780(id);
+}
+
+void fn_7100AD8120(const TUnk_AD7B20* in_pMsg) {
+    fn_7100ADAB70(2)->fn_7100B15950(in_pMsg->m_idA, in_pMsg->m_idB, in_pMsg->m_fValue);
+}
+
+void fn_7100AD8170(const AkUInt64* in_pID) {
+    AkUInt64 id = *in_pID;  // read before the manager is posted
+    fn_7100ADAB70(2)->fn_7100B15A20(id);
+}
+
+void fn_7100AD8290(const AkUInt64* in_pID) {
+    AkUInt64 id = *in_pID;  // read before the manager is posted
+    fn_7100ADAB70(2)->fn_7100B18B00(id);
 }
 
 void fn_7100ADA550(const SpatialLimitMsg* in_pMsg) {

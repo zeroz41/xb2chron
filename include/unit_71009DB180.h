@@ -218,6 +218,13 @@ struct TUnk_1CA618MsgStopPlayingID {
     AkInt32 uTransitionDuration;     // +0x8
     AkInt32 eFadeCurve;              // +0xC
 };
+// Type 57: an action on a playing id (fn_71009D3ED0; inferred ExecuteActionOnPlayingID: 1 pause, 2 resume).
+struct TUnk_1CA618MsgPlayingIDAction {
+    AkInt32 eActionType;          // +0x4
+    AkUInt32 playingID;           // +0x8
+    AkInt32 uTransitionDuration;  // +0xC
+    AkInt32 eFadeCurve;           // +0x10
+};
 // Type 47: whether the system's audio output is the TV / external one (role inferred from fn_7100AD06C0).
 struct TUnk_1CA618MsgExternalOutput {
     AkUInt64 outputDeviceID;  // +0x4
@@ -238,6 +245,7 @@ struct TUnk_1CA618Msg {
     union {
         TUnk_1CA618MsgPosition position;
         TUnk_1CA618MsgStopPlayingID stopPlayingID;
+        TUnk_1CA618MsgPlayingIDAction playingIDAction;
         TUnk_1CA618MsgExternalOutput externalOutput;
         TUnk_1CA618MsgState state;
         TUnk_1CA618MsgSwitch switchState;

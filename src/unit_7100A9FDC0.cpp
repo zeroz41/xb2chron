@@ -148,6 +148,10 @@ void TUnk_E5EC78::fn_7100AA07D0(void*& out_rpData, AkUInt32& out_rDataSize) {
     out_rDataSize = 0;
 }
 
+AkReal32 TUnk_E5EC78::fn_7100AA07E0() {
+    return AK::FastdBToLin(m_pOwner->m_fVolumeDB);
+}
+
 AKRESULT TUnk_E5EC78::fn_7100AA0890(AkChannelConfig& out_channelConfig) {
     out_channelConfig = AkChannelConfig();
     TUnk_A29DC0* pInput = m_pOwner->fn_7100AB81A0();
@@ -282,6 +286,10 @@ void TUnk_E5ED38::fn_7100AA0720(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt
 
 void TUnk_E5ED38::fn_7100AA07D0(void*& out_rpData, AkUInt32& out_rDataSize) {
     m_pOwner->fn_7100ABD220(m_uID, out_rpData, out_rDataSize);
+}
+
+AkReal32 TUnk_E5ED38::fn_7100AA07E0() {
+    return AK::FastdBToLin(m_pOwner->m_fVolumeDB);
 }
 
 AKRESULT TUnk_E5ED38::fn_7100AA0890(AkChannelConfig& out_channelConfig) {

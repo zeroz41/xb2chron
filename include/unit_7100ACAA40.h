@@ -19,6 +19,8 @@ typedef AkUInt8 (*TUnk_ChannelIndexFunc)(const AkChannelConfig& in_config, AkUIn
 // fn_7100ACAE10 (7), fn_7100ACAE30 (8) and fn_7100ACADC0 (11). Roles are inferred from the bodies.
 class TUnk_ACADC0 {
 public:
+    // Clears the input (fn_7100AC8F80 stores it with the table, before its members are built).
+    TUnk_ACADC0() : m_pInput(0) {}
     virtual ~TUnk_ACADC0() {}
     virtual void fn_7100993B50() {}
     virtual void fn_7100AAE5A0() = 0;  // releases the buffer it handed out (inferred ReleaseBuffer)

@@ -8,6 +8,11 @@
 // original's.
 
 class TUnk_A70410;
+class SpatialComponentBase;  // unit_7100A70AE0.h
+
+// Deletes the component in a game object's slot (pool 4) and empties the slot (fn_7100A13660; the spatial-audio code
+// calls it with the slots at +0x40 / +0x48 of TUnk_A70410; role inferred).
+void fn_7100A13660(SpatialComponentBase*& io_pComponent);
 // One switch argument of TUnk_E55600 (8 bytes): a group id and its kind (8 when the node has none at that depth).
 // Role names, not the original's (lead: the SDK's AkSwitchGroupKey / AkGroupType pair). Defined here (not with
 // TUnk_E55600 in unit_7100979E10.h) because TUnk_E5BF98's entries hold one by value.

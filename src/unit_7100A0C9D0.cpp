@@ -8,6 +8,22 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A987D0.h"
 
+// Registers a codec's descriptor under its class id (inferred SDK CAkEffectsMgr::RegisterCodec): a known id is kept,
+// both source factories are required.
+AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const AkCodecDescriptor& in_rDescriptor) {
+    AkUInt32 ulPluginID = AkPluginTypeCodec + (in_ulCompanyID << 4) + (in_ulPluginID << 16);
+    if (g_registeredCodecs.Exists(ulPluginID)) {
+        return AK_Success;
+    }
+    if (!in_rDescriptor.pFileSrcCreateFunc || !in_rDescriptor.pBankSrcCreateFunc) {
+        return AK_InvalidParameter;
+    }
+    if (!g_registeredCodecs.Set(ulPluginID, in_rDescriptor)) {
+        return AK_InsufficientMemory;
+    }
+    return AK_Success;
+}
+
 IAkSoftwareCodec* fn_7100A0D700(void* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in_codecKey) {
     AkCodecDescriptor* pDesc = g_registeredCodecs.Exists(in_codecKey);
     if (pDesc) {

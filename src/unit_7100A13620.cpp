@@ -4,6 +4,8 @@
 #include "unit_71009F6DB0.h"  // TUnk_A70410
 #include "unit_7100A66EA0.h"  // TUnk_1CA628
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
+#include "unit_710096A780.h"  // AkDelete
+#include "unit_7100A70AE0.h"  // SpatialComponentBase
 
 // The component slots are cleared in the body: the original stores the count and the flag first.
 TUnk_A70410::TUnk_A70410(AkUInt64 in_id) : m_id(in_id), m_lRef(1), m_bInRegistry(true) {
@@ -17,6 +19,13 @@ TUnk_A70410::TUnk_A70410(AkUInt64 in_id) : m_id(in_id), m_lRef(1), m_bInRegistry
     m_pLateComponents[0] = 0;
     m_pLateComponents[1] = 0;
     m_pTracked = 0;
+}
+
+void fn_7100A13660(SpatialComponentBase*& io_pComponent) {
+    if (io_pComponent) {
+        AkDelete(4, io_pComponent);
+    }
+    io_pComponent = 0;
 }
 
 void TUnk_A70410::fn_7100A138A0() {
