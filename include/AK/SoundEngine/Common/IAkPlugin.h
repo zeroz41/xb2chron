@@ -157,6 +157,12 @@ protected:
 public:
     virtual void* Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) = 0;
     virtual void Free(void* in_pMemAddress) = 0;
+    // The SDK's three later entries (checked against unit_7100A02D00's pool allocator, table lbl_7100E5A5D8: slots 4-6
+    // pass a caller's alignment, resize, and resize with a caller's alignment).
+    virtual void* Malign(size_t in_uSize, size_t in_uAlignment, const char* in_pszFile, AkUInt32 in_uLine) = 0;
+    virtual void* Realloc(void* in_pMemAddress, size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) = 0;
+    virtual void* ReallocAligned(void* in_pMemAddress, size_t in_uSize, size_t in_uAlignment, const char* in_pszFile,
+                                 AkUInt32 in_uLine) = 0;
 };
 
 class IAkRTPCSubscriber {

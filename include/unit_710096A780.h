@@ -6,6 +6,13 @@
 // pool id 0 and a size), fn_710096C3B0 through its +0x38 entry (gives a block back: pool id 0 and the block).
 void* fn_710096C370(int pool, unsigned long size);
 void fn_710096C3B0(int pool, void* block);
+// Resizes a block through the hook table's +0x28 entry (pool id, block, new size; inferred AkRealloc: unit_7100A02D00's
+// growing write buffer keeps the old size when it returns null).
+void* fn_710096C390(int pool, void* block, unsigned long size);
+// Aligned allocation through the hook table's +0x20 entry (pool id, size, alignment; inferred AkMalign).
+void* fn_710096C380(int pool, unsigned long size, unsigned long align);
+// Aligned resize through the hook table's +0x30 entry (pool id, block, size, alignment; inferred AkReallocAligned).
+void* fn_710096C3A0(int pool, void* block, unsigned long size, unsigned long align);
 
 // The SDK's AkNew / AkDelete over them (inferred: a non-throwing placement form, so the block is tested for null
 // before the object is built; the delete runs the virtual destructor, then gives the block back).
