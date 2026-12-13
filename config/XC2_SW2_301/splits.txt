@@ -10724,11 +10724,12 @@ AkAudiolib/Common/AkSinkPluginParams.cpp:
 	.data        start:0x00E5D5B0 end:0x00E5D688
 
 unit_7100A6DF60.cpp:
-	.text        start:0x00A6DF60 end:0x00A6F26C
-	.data        start:0x00E5D688 end:0x00E5DE88
+	.text        start:0x00A6DF60 end:0x00A6EE78
+	.data        start:0x00E5D688 end:0x00E5DA90
 
-unit_7100A6F280.cpp:
-	.text        start:0x00A6F280 end:0x00A6FA08
+unit_7100A6DF60_7100A6EE80.cpp:
+	.text        start:0x00A6EE80 end:0x00A6FA08
+	.data        start:0x00E5DA90 end:0x00E5DE88
 
 unit_7100A6FA10.cpp:
 	.text        start:0x00A6FA10 end:0x00A70AD8

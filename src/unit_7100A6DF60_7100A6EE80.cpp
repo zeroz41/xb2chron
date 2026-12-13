@@ -2,8 +2,14 @@
 #include "unit_7100A6DF60.h"
 #include "unit_7100979E10.h"
 
-// Wwise (Audiokinetic) 2024.1 code of unit_7100A6F280 (no symbols, no RTTI): sound-node slots shared by three tables
+// Wwise (Audiokinetic) 2024.1 code of TUnk_E5DA90's file (no symbols, no RTTI;
+// 0x7100A6EE80.., .data 0x7100E5DA90..): its constructor and destructor, sound-node slots shared by three tables
 // (not written yet) and the source description's constructor.
+
+// Its own file: TUnk_E5D688's constructor and destructor (unit_7100A6DF60) call these out of line.
+TUnk_E5DA90::TUnk_E5DA90() {}
+
+TUnk_E5DA90::~TUnk_E5DA90() {}
 
 TUnk_A6F9E0::TUnk_A6F9E0() : m_pData(NULL), m_uKey(~0u) {
     m_media.m_uId = 0;
