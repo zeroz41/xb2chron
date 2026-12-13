@@ -28,9 +28,236 @@
 #include "unit_710055FFC0.h"
 #include "unit_710056D720.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#include "classes/gf/unit_71003B8DB0.h"
+#include "classes/gf/TUnk_E31EF0.h"
+#include "classes/gf/unit_71005BA290.h"
+#include "classes/gf/GfObj.h"
+#include "classes/gf/GfComSlot.h"
+#include "gf/GfObjUtil.h"
 
 namespace gf {
 
+// TUnk_E31EA8's last callbacks, virtuals, constructor and destructor: they lie in this unit's split range (the class's
+// table and fn_71003B8DB0 are unit_71003B8DB0's)
+bool TUnk_E31EA8::fn_71003B90A0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return false;
+    }
+    TUnk_E3FD40* property = obj->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    if (property == nullptr) {
+        return false;
+    }
+    switch (property->fn_71005BBFB0()) {
+    case 1:
+        setNumber(1);
+        break;
+    case 2:
+        setNumber(0);
+        break;
+    case 3:
+        setNumber(2);
+        break;
+    }
+    return true;
+}
+
+bool TUnk_E31EA8::fn_71003B9140(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return false;
+    }
+    TUnk_E3FD40* property = obj->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    if (property == nullptr) {
+        return false;
+    }
+    setNumber(property->fn_71005BC950());
+    return true;
+}
+
+bool TUnk_E31EA8::fn_71003B91C0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return false;
+    }
+    TUnk_E3FD40* property = obj->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    if (property == nullptr) {
+        return false;
+    }
+    setNumber(property->fn_71005BC990());
+    return true;
+}
+
+void TUnk_E31EA8::update(const fw::UpdateInfo& info) {
+    if ((m_flags & 3) != 0 && m_update.isValid()) {
+        setDisp(m_update(m_handle));
+        m_flags &= ~1;
+    }
+}
+
+void TUnk_E31EA8::changeGfObj(GF_OBJ_HANDLE* handle) {
+    if (m_handle != handle) {
+        m_handle = handle;
+        setChange();
+    }
+}
+
+TUnk_E31EA8::TUnk_E31EA8(ui::UIObjectPlugin* plugin, bool changed, GF_OBJ_HANDLE* handle,
+                         bool (TUnk_E31EA8::*func)(GF_OBJ_HANDLE*))
+    : GfMenuAdapter(plugin, false, changed), m_handle(handle) {
+    m_update.set(this, func);
+}
+
+TUnk_E31EA8::~TUnk_E31EA8() {}
+
+// TUnk_E31EF0's types: title, message, page, thumbnail (the plugins: text, text, text, image index)
+static TUnk_E31EF0::TypeSetup s_tipsTypeSetups[] = {
+    {&TUnk_E31EF0::fn_71003B95A0, {2, 0, 0}},
+    {&TUnk_E31EF0::fn_71003B9660, {2, 0, 0}},
+    {&TUnk_E31EF0::fn_71003B9730, {2, 0, 0}},
+    {&TUnk_E31EF0::fn_71003B97B0, {1, 0, 0}},
+};
+
+TUnk_E31EF0::TUnk_E31EF0(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_update(), m_id(0), m_page(0), m_pages(0), m_pageText(),
+      m_idReference(nullptr), m_pageReference(nullptr) {}
+
+TUnk_E31EF0::~TUnk_E31EF0() {
+    if (m_idReference != nullptr) {
+        delete m_idReference;
+        m_idReference = nullptr;
+    }
+    if (m_pageReference != nullptr) {
+        delete m_pageReference;
+        m_pageReference = nullptr;
+    }
+}
+
+TUnk_E31EF0* TUnk_E31EF0::create(unsigned int handle, unsigned int type, bool changed) {
+    ui::UIObjectAcc acc(handle);
+    if (acc.m_object == nullptr) {
+        return nullptr;
+    }
+    const TypeSetup& setup = s_tipsTypeSetups[type];
+    ui::UIObjectPlugin* plugin = createPlugin(handle, setup.plugin);
+    if (plugin == nullptr) {
+        return nullptr;
+    }
+    TUnk_E31EF0* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+        TUnk_E31EF0(plugin, changed);
+    adapter->m_update.set(adapter, setup.func);
+    plugin->release();
+    return adapter;
+}
+
+bool TUnk_E31EF0::fn_71003B95A0(int id, int page, int pages) {
+    if (id < 1) {
+        return false;
+    }
+    unsigned char* tips = GfDataBdat::getFP(0x206);
+    if (tips == nullptr) {
+        return false;
+    }
+    unsigned char* texts = GfDataBdat::getFP(0x207);
+    if (texts == nullptr) {
+        return false;
+    }
+    unsigned short title = Bdat::getVal(tips, "title", id);
+    if (title == 0) {
+        return false;
+    }
+    ui::UIStr text(texts, title);
+    setText(text);
+    return true;
+}
+
+bool TUnk_E31EF0::fn_71003B9660(int id, int page, int pages) {
+    if (id < 1 || page < 0) {
+        return false;
+    }
+    unsigned char* tips = GfDataBdat::getFP(0x206);
+    if (tips == nullptr) {
+        return false;
+    }
+    unsigned char* texts = GfDataBdat::getFP(0x207);
+    if (texts == nullptr) {
+        return false;
+    }
+    mm::mtl::FixStr<32> column;
+    column.format("text%d", page + 1);
+    unsigned short message = Bdat::getVal(tips, column.m_str, id);
+    if (message != 0) {
+        ui::UIStr text(texts, message);
+        setText(text);
+    }
+    return message != 0;
+}
+
+bool TUnk_E31EF0::fn_71003B9730(int id, int page, int pages) {
+    bool shown = page >= 0 && pages > 1;
+    if (shown) {
+        m_pageText.format("%d/%d", page + 1, pages);
+        ui::UIStr text;
+        text.setupAllocated(m_pageText.m_str);
+        setText(text);
+    }
+    return shown;
+}
+
+bool TUnk_E31EF0::fn_71003B97B0(int id, int page, int pages) {
+    if (id < 1 || page < 0) {
+        return false;
+    }
+    unsigned char* tips = GfDataBdat::getFP(0x206);
+    if (tips == nullptr) {
+        return false;
+    }
+    mm::mtl::FixStr<32> column;
+    column.format("image%d", page + 1);
+    unsigned short image = Bdat::getVal(tips, column.m_str, id);
+    if (image != 0) {
+        setNumber(image);
+    }
+    return image != 0;
+}
+
+void fn_71003B9850(unsigned int handle, unsigned int type, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> first,
+                   mm::mtl::IntrusivePtr<GfMenuReferenceNumber> second, bool flag) {
+    TUnk_E31F18* idReference = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E31F18(first);
+    TUnk_E31F18* pageReference = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E31F18(second);
+    TUnk_E31EF0* adapter = TUnk_E31EF0::create(handle, type, flag);
+    if (adapter != nullptr) {
+        adapter->m_idReference = idReference;
+        adapter->m_pageReference = pageReference;
+    }
+}
+
+void TUnk_E31EF0::update(const fw::UpdateInfo& info) {
+    if (m_idReference != nullptr) {
+        int id = m_idReference->m_reference ? m_idReference->m_reference->m_value : 0;
+        if (m_id != id) {
+            m_id = id;
+            setChange();
+        }
+    }
+    if (m_pageReference != nullptr) {
+        int page = 0;
+        int pages = 0;
+        if (m_pageReference->m_reference) {
+            page = m_pageReference->m_reference->m_value;
+            pages = m_pageReference->m_reference->m_max;
+        }
+        if (m_page != page || m_pages != pages) {
+            m_page = page;
+            m_pages = pages;
+            setChange();
+        }
+    }
+    if (m_update.isValid() && (m_flags & 3) != 0) {
+        setDisp(m_update(m_id, m_page, m_pages));
+        m_flags &= ~1;
+    }
+}
 
 GfMenuMissionAdapter::GfMenuMissionAdapter(ui::UIObjectPlugin* plugin, bool changed)
     : GfMenuAdapter(plugin, false, changed), m_update(), m_converter(nullptr), m_missionId(0), m_missionRow(0),

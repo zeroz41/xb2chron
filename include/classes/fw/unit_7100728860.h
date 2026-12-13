@@ -175,8 +175,9 @@ public:
     // the engine's bank callbacks (bank id, the bank's memory, the result, the library as the cookie): fn_710072E080
     // marks the bank of that id loaded (fn_710072D640's loads), fn_710072E100 queues the result in m_bankResults
     // (fn_710072CC40's loads), fn_710072E180 does nothing (fn_710072D040's unloads)
-    static void fn_710072E080(unsigned int bankId, const void* memory, int result, void* cookie);
-    static void fn_710072E100(unsigned int bankId, const void* memory, int result, void* cookie);
+    // (the cookie is typed as the library each passes; fn_710072E180 reads none)
+    static void fn_710072E080(unsigned int bankId, const void* memory, int result, SoundLibrary* library);
+    static void fn_710072E100(unsigned int bankId, const void* memory, int result, SoundLibrary* library);
     static void fn_710072E180(unsigned int bankId, const void* memory, int result, void* cookie);
     // whether the sound of that handle exists, under m_instanceLock (fn_710072C660 asks first; the name is not the
     // original's)

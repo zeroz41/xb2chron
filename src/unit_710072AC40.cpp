@@ -361,6 +361,29 @@ bool SoundLibrary::fn_710072D4C0(const mm::mtl::FixStr<128>& bank) {
     return loaded;
 }
 
+void SoundLibrary::fn_710072E080(unsigned int bankId, const void* memory, int result, SoundLibrary* library) {
+    if (library == nullptr) {
+        return;
+    }
+    library->m_bankResultLock.lock(0.0f);
+    for (BankMap::iterator it = library->m_banks.begin(); it != library->m_banks.end(); ++it) {
+        if (it->second.m_bankId == bankId) {
+            it->second.m_flags |= 1;
+            break;
+        }
+    }
+    library->m_bankResultLock.unlock();
+}
+
+void SoundLibrary::fn_710072E100(unsigned int bankId, const void* memory, int result, SoundLibrary* library) {
+    if (library == nullptr) {
+        return;
+    }
+    library->m_bankResultLock.lock(0.0f);
+    library->m_bankResults.push_back(SoundBankResult(bankId, result));
+    library->m_bankResultLock.unlock();
+}
+
 void SoundLibrary::fn_710072E180(unsigned int bankId, const void* memory, int result, void* cookie) {}
 
 void fn_710072E190(bool flag) {
