@@ -441,7 +441,8 @@ public:
     AkUInt8 pad_303_0 : 8;
     AkUInt8 pad_304_0 : 8;
     AkUInt8 pad_305_0 : 5;
-    AkUInt8 pad_305_5 : 1;
+    // +0x305 bit 5: copied to the streamed source's m_bWaitBuffering (TUnk_E5F058::fn_7100AAF5D0; role unproven).
+    AkUInt8 m_bWaitBuffering : 1;
     AkUInt8 m_eOffsetState : 2;   // 1 once the offsets are set (the name is not the original's)
     AkUInt8 m_bOffsetsStale : 1;  // +0x306 bit 0: cleared when the offsets are set (the name is not the original's)
     AkUInt8 pad_306_1 : 7;

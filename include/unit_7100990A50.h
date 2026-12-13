@@ -26,9 +26,11 @@ public:
     AKRESULT fn_7100AAF6A0() override { return fn_7100AAF170(); }
     AKRESULT fn_7100AAE600(bool in_bEnd) override;  // fn_71009932C0
     virtual void fn_7100992F80();
-    virtual bool fn_7100993200() { return false; }
-    virtual void fn_7100AAEE20();  // fn_7100992F10
-    virtual void fn_7100AAF4C0();  // fn_71009933A0
+    AKRESULT fn_7100993200(AkUInt32 in_uSourceOffset, AkUInt32& io_uOffset, AkUInt64& out_uStreamOffset) override {
+        return AK_NotImplemented;
+    }
+    AKRESULT fn_7100AAEE20(AkUInt8* in_pBuffer, bool in_bPrefetch) override;  // fn_7100992F10
+    AKRESULT fn_7100AAF4C0(AkUInt32 in_uSourceOffset, AkUInt32& out_uOffset) override;  // fn_71009933A0
 
     // The handle's tell and close callbacks.
     static AkUInt64 fn_7100992030(TUnk_E56E60* in_pStream);

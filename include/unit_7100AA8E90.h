@@ -5,6 +5,9 @@
 #include "AkAudiolib/Common/TUnk_A28B20.h"
 #include "AK/SoundEngine/unit_7100B66060.h"
 #include "unit_7100979E10.h"
+#include "unit_710096A780.h"
+
+#include <string.h>
 
 // Wwise (Audiokinetic) code of unit_7100AA8E90 with no symbols, no RTTI. The names are not the original's.
 
@@ -38,6 +41,11 @@ public:
         return in_bEnd ? AK_NoMoreData : AK_DataReady;
     }
 
+    // The voice's source offset in samples of this source (from its frame offset or its time fraction, folded into
+    // the loop when it lies past the loop's end; sets the loop count). Inferred SDK GetSourceOffset; called by the
+    // streamed sources' seeks.
+    AkUInt32 fn_7100AAE370();
+
     AkUInt32 m_uTotalSamples;  // +0x24 (the name is not the original's)
     AkUInt32 m_uCurSample;     // +0x28 (the name is not the original's)
     // +0x30/+0x38: size and offset of the data (TUnk_E56E60 compares stream offsets with their sum; the names are
@@ -51,6 +59,13 @@ public:
     // +0x5C: the voice context's 16-bit value at +0x300, 1 without a context; slot 35 clears it. Inferred: the loop
     // count (the name is not the original's).
     AkUInt16 m_uLoopCount;
+};
+
+// The analysis data a file parser finds in a source's media (inferred SDK AkFileParser::AnalysisDataChunk; the names
+// are not the original's).
+struct TUnk_AnalysisDataChunk {
+    AkUInt32 m_uDataSize;
+    TUnk_AnalysisData* m_pData;
 };
 
 // A streamed source base (vtable lbl_7100E5F058, constructor fn_7100AAE630, D2 fn_7100AAE690, D0 fn_7100AAE700).
@@ -70,12 +85,42 @@ public:
     bool fn_7100AAE5F0() override;  // fn_7100AAEB70: analysis data set and not owned
     AKRESULT fn_7100AAF6A0() override;
     virtual void fn_7100992F80() = 0;
-    virtual bool fn_7100993200() = 0;
-    virtual void fn_7100AAEE20();
-    virtual void fn_7100AAF4C0();
-    virtual void fn_7100AAEF60();
+    // Slot 39: the stream offset of a source offset (out_uStreamOffset), adjusting io_uOffset to the sample it
+    // lands on (fn_7100AAF4C0's seek).
+    virtual AKRESULT fn_7100993200(AkUInt32 in_uSourceOffset, AkUInt32& io_uOffset, AkUInt64& out_uStreamOffset) = 0;
+    // Slot 40: takes a stream buffer (in_bPrefetch: prefetched media): the cursor and offsets move to it, the bytes past
+    // the data's or loop's end are dropped; at the loop's end the stream goes back to the loop start.
+    virtual AKRESULT fn_7100AAEE20(AkUInt8* in_pBuffer, bool in_bPrefetch);
+    // Slot 41: places the stream for a source offset (in samples); out_uOffset gets the sample the stream starts at
+    // (TUnk_E56E60's: the smaller of the offset and the total).
+    virtual AKRESULT fn_7100AAF4C0(AkUInt32 in_uSourceOffset, AkUInt32& out_uOffset);
+    // Slot 42: run once the stream is set up and started (fn_7100AAE710).
+    virtual AKRESULT fn_7100AAEF60();
 
+    // Moves the stream to the voice's source offset (fn_7100AAE370 through slot 41), keeps what is left of the offset
+    // in the voice and marks the voice's offsets as used; AK_Fail if slot 41 fails.
     AKRESULT fn_7100AAF170();
+    // Sets up and starts the stream once (in_settings: buffer constraints), then slot 42 and fn_7100992BB0
+    // (inferred SDK StartStream).
+    AKRESULT fn_7100AAE710(const TUnk_AutoStmBufSettings& in_settings);
+    // Creates the stream (from the voice's source, or over in-memory media when the source is one); in_bSyncOpen
+    // unproven.
+    AKRESULT fn_7100AAE800(const TUnk_AutoStmBufSettings& in_settings, bool in_bSyncOpen);
+    // Takes the voice's prefetched media when there is one (out_bPrefetched set); AK_Success unless a slot fails.
+    AKRESULT fn_7100AAE990(bool& out_bPrefetched);
+    // Answers whether enough is buffered (AK_FormatNotReady while the stream is filling) and reports the
+    // buffering. Its one copy is in unit_7100990A50 (a placeholder; called by fn_7100AAE710 and
+    // TUnk_E56E60::fn_7100AAEAD0).
+    AKRESULT fn_7100992BB0();
+    // Keeps the media's analysis data: in place when the media is not this object's (bit 4 of +0x9A), else a pool-5
+    // copy; AK_InsufficientMemory without memory.
+    AKRESULT fn_7100AAF760(const TUnk_AnalysisDataChunk& in_chunk);
+    // Gets the stream's next buffer (with the voice's priority set in its heuristics) and hands it to slot 40;
+    // AK_DataReady, the stream's answer, or AK_Fail for an empty buffer.
+    AKRESULT fn_7100AAED30();
+    // Sets the stream's heuristics loop range for the voice's loop count, clears the end and looped flags and takes
+    // the voice's buffering wait flag.
+    void fn_7100AAF5D0();
     // Moves the stream to in_uOffset (from its start) and keeps it as the block offset; AK_Fail if the stream refuses.
     AKRESULT fn_7100AAEB90(AkUInt64 in_uOffset);
     // Fills the loop range of the stream's heuristics: the loop offsets when looping, else none.
@@ -102,16 +147,80 @@ public:
     AkUInt8 m_bFlag7 : 1;         // bit 7
 };
 
-// A 0x28-byte state the node lbl_7100E5F988 keeps at +0x10 (empty out-of-line destructor fn_7100AAF810). The name is
-// not the original's.
+// One channel's memory of a TUnk_BiquadPair table (16 bytes; inferred: a biquad's two inputs and two outputs; the name
+// is not the original's).
+struct TUnk_BiquadMemories {
+    AkReal32 m_fMem[4];  // role unproven
+};
+
+// The pool-6 block of a TUnk_AAF810 (0x38 bytes, then 32 bytes per channel): two coefficient sets, then the two
+// per-channel memory tables that follow the block. Inferred: an LPF/HPF biquad pair (the name is not the original's).
+struct TUnk_BiquadPair {
+    // A cleared block from pool 6 (16-aligned) for in_uNumChannels channels with its two tables set up, or NULL.
+    static TUnk_BiquadPair* Create(AkUInt32 in_uNumChannels) {
+        size_t uTableSize = in_uNumChannels * sizeof(TUnk_BiquadMemories);
+        size_t uSize = sizeof(TUnk_BiquadPair) + in_uNumChannels * 2 * sizeof(TUnk_BiquadMemories);
+        TUnk_BiquadPair* pFilter = static_cast<TUnk_BiquadPair*>(fn_710096C380(6, uSize, 16));
+        if (pFilter) {
+            memset(pFilter, 0, uSize);
+            pFilter->m_pMemoriesA = reinterpret_cast<TUnk_BiquadMemories*>(pFilter + 1);
+            pFilter->m_pMemoriesB =
+                reinterpret_cast<TUnk_BiquadMemories*>(reinterpret_cast<AkUInt8*>(pFilter->m_pMemoriesA) + uTableSize);
+        }
+        return pFilter;
+    }
+
+    AkReal32 m_fCoefs[10];                  // +0x0 (role unproven; the name is not the original's)
+    TUnk_BiquadMemories* m_pMemoriesA;      // +0x28: the first table, right after the block (the name is not the original's)
+    TUnk_BiquadMemories* m_pMemoriesB;      // +0x30: the second table (the name is not the original's)
+};
+
+// One filter's parameters of a TUnk_AAF810 (12 bytes; the names are not the original's, roles unproven).
+struct TUnk_FilterParams {
+    // Assignments copy 10 bytes (no tail padding): the type has a constructor (not a POD).
+    TUnk_FilterParams() { Reset(); }
+    void Reset() {
+        m_fCurrent = 0;
+        m_fTarget = 0;
+        m_uSteps = 0;
+        m_bBypass = true;
+        m_bReset = true;
+        m_bFlag2 = true;
+        m_bFlag3 = true;
+    }
+
+    AkReal32 m_fCurrent;
+    AkReal32 m_fTarget;
+    AkUInt8 m_uSteps;
+    AkUInt8 m_bBypass : 1;  // bits 0..3 set by the constructor and fn_7100AAF820
+    AkUInt8 m_bReset : 1;   // bit 1: set by fn_7100AAFA60
+    AkUInt8 m_bFlag2 : 1;
+    AkUInt8 m_bFlag3 : 1;
+};
+
+// A 0x28-byte filter state the node lbl_7100E5F988 keeps at +0x10 (constructor fn_7100AAF7E0, called by node
+// constructors on their members; empty out-of-line destructor fn_7100AAF810). Inferred: the SDK's LPF/HPF source
+// filter state. The name is not the original's.
 class TUnk_AAF810 {
 public:
+    TUnk_AAF810();
     ~TUnk_AAF810();
-    // Sets bit 1 of the bytes +0xD and +0x19 and clears the two tables of the object at +0x20 (16 bytes per count in
-    // byte +0x0).
+    // Sets up for a channel configuration: both parameter sets reset, a cleared block from pool 6 (16-aligned);
+    // AK_Success, or AK_Fail without memory.
+    AKRESULT fn_7100AAF820(AkChannelConfig in_config);
+    // Gives the block back to pool 6.
+    void fn_7100AAF8E0();
+    // Takes over in_other's block and parameters (in_other loses its block).
+    void fn_7100AAF910(TUnk_AAF810& in_other);
+    // Gives the block back, then fn_7100AAF820.
+    AKRESULT fn_7100AAF980(AkChannelConfig in_config);
+    // Sets bit 1 of both parameter sets' flags and clears both memory tables.
     void fn_7100AAFA60();
 
-    AkUInt8 pad_0[0x28];
+    AkChannelConfig m_config;        // +0x0 (the name is not the original's)
+    TUnk_FilterParams m_paramsA;     // +0x4 (the name is not the original's)
+    TUnk_FilterParams m_paramsB;     // +0x10 (the name is not the original's)
+    TUnk_BiquadPair* m_pFilter;      // +0x20: from pool 6 (the name is not the original's)
 };
 
 // A 0x70-byte resampler state the node lbl_7100E5F9F8 keeps at +0x10 (constructor fn_7100AA8F40, called by the node's

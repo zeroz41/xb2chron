@@ -85,7 +85,12 @@ public:
     // +0x18: the voice the node plays (the constructor's argument; the source plug-in node reads its playing id at
     // +0x270, loop count at +0x300 and priority at +0x308) (the name is not the original's)
     TUnk_E5BE80* m_pCtx;
-    AkUInt8 pad_20;
+    // +0x20 flags (the names are not the original's).
+    AkUInt8 pad_20_0 : 1;
+    // Bit 1: wait for the stream's buffering before playing (the streamed sources copy the voice's
+    // m_bWaitBuffering when they place their stream, fn_7100992BB0 tests it; role unproven).
+    AkUInt8 m_bWaitBuffering : 1;
+    AkUInt8 pad_20_2 : 6;
 };
 
 #endif
