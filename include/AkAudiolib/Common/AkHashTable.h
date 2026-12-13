@@ -169,6 +169,23 @@ public:
     AkUInt32 m_uState;  // +0x1A4 (role unproven; the name is not the original's)
 };
 
+// Two float matrices of in_uNumOut rows of in_uNumIn values (rows padded to 4 floats) in one pool-5 block: m_pFirst
+// is the block, m_pSecond its second half (inferred a previous/next speaker-volume matrix pair; fn_7100A2A600's
+// callers fn_7100AB9020/AB9360/AB9860/AB9A80, fn_7100A2A6A0's fn_7100A29700/A29980/A29CC0/A2A3C0/A2A4A0 hold
+// it as a member). The names are not the original's.
+class TUnk_A2A600 {
+public:
+    // Reallocates for in_uNumOut x in_uNumIn when the size changes: AK_Success, or AK_Fail when the pool has no room.
+    AKRESULT fn_7100A2A600(AkUInt32 in_uNumOut, AkUInt32 in_uNumIn);
+    // Frees the block; everything null.
+    void fn_7100A2A6A0();
+
+    void* m_pBuffer;      // +0x0 (pool 5)
+    AkUInt32 m_uSize;     // +0x8: bytes of both matrices
+    float* m_pFirst;      // +0x10 (== m_pBuffer)
+    float* m_pSecond;     // +0x18 (the block's second half)
+};
+
 class TUnk_A70410;  // unit_71009F6DB0.h
 class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type not recovered)
 
@@ -176,8 +193,7 @@ class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type n
 // when none) and what slot 66 gets beside it (+0x10). Named after its accessor; the names are not the original's.
 class TUnk_A2AB10 {
 public:
-    // fn_7100A2A6E0: all null (out of line; fn_7100A2A8B0 tail-calls it for its by-value result. The splits put it
-    // in unit_7100A2A600, next to this TU's code: a split lead).
+    // fn_7100A2A6E0: all null (out of line; fn_7100A2A8B0 tail-calls it for its by-value result).
     TUnk_A2AB10();
     // fn_7100A2A6F0: a device and an object (counted; fn_7100A2A8B0 tail-calls it for its by-value result).
     TUnk_A2AB10(TUnk_A2AB10OutDevice* in_pDevice, TUnk_A70410* in_pGameObj);

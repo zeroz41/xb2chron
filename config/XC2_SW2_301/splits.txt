@@ -10584,10 +10584,7 @@ unit_7100A276B0.cpp:
 	.bss         start:0x011CB228 end:0x011CB230
 
 unit_7100A2A600.cpp:
-	.text        start:0x00A2A600 end:0x00A2A6EC
-
-unit_7100A2A6F0.cpp:
-	.text        start:0x00A2A6F0 end:0x00A2A8A8
+	.text        start:0x00A2A600 end:0x00A2A8A8
 
 unit_7100A2A8B0.cpp:
 	.text        start:0x00A2A8B0 end:0x00A2AB44
