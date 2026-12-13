@@ -68,8 +68,16 @@ public:
     virtual void fn_71009738F0();
 };
 
-// The fade a context starts or stops with (12 bytes: time, curve kind 4 by default, offset; lead, inferred: the SDK's
-// TransParams). Role names, not the original's.
+// A transition (8 bytes: time in milliseconds, curve kind 4 by default; lead, inferred: the SDK's TransParams): what
+// fn_7100973EC0 stops a context with (it reads both words only; the chain item builds one on its stack). Role names,
+// not the original's.
+struct TUnk_CtxTransition {
+    AkInt32 m_iTime;
+    AkUInt32 m_eCurve;
+};
+
+// The fade a context starts with (12 bytes: time, curve kind, offset; fn_7100973D70 reads all three). Role names, not
+// the original's.
 struct TUnk_CtxFade {
     AkInt32 m_iTime;
     AkUInt32 m_eCurve;
@@ -107,7 +115,13 @@ public:
     void fn_7100974260(AkUInt32 in_paramID, AkReal32 in_fValue);  // forwards to slot 6
     void fn_7100974270();                                          // forwards to slot 7
     void fn_7100973D70(TUnk_CtxFade* in_pFade);  // starts the context with a fade (unit_7100972DB0)
-    void fn_7100973EC0(TUnk_CtxFade* in_pFade, AkInt32 in_iOffset);  // stops it with a fade (unit_7100972DB0)
+    void fn_7100973EC0(TUnk_CtxTransition* in_pTrans, AkInt32 in_iOffset);  // stops it with a fade (unit_7100972DB0)
+    // Inline (no copy): counts the context up, as slot 8 (fn_710097B780) does; the chain item's constructor runs it
+    // (inferred the SDK's AddRef; the name is not the original's).
+    void AddRef() { ++m_uCount; }
+    // Inline readers of the state bits at +0x5A for the chain item (role names, not the original's).
+    AkUInt8 state() const { return m_uState; }
+    bool isPaused() const { return m_bPaused; }
 
 protected:
     TUnk_E54098* m_pFirstChild;  // +0x30 (the name is not the original's)

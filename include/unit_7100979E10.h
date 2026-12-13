@@ -7,6 +7,7 @@
 #include "unit_7100A48490.h"
 #include "unit_71009743E0.h"
 #include "unit_7100A5D500.h"
+#include "unit_7100A54B80.h"
 
 // Wwise (Audiokinetic) sound-engine node classes with no symbols, RTTI or donor (neither Switch 1 nor the 2.0.0
 // dump holds them). The classes are known by their tables only (TUnk_<table>, or TUnk_<constructor> where no table
@@ -39,6 +40,19 @@ struct AkNodeEntryList {
     }
 };
 
+// A music node's timing (0x14 bytes at +0xF8 of TUnk_E54108): a tempo (beats per minute), then the beat and bar
+// lengths fn_7100974800 computes in samples (240 * sample rate / (tempo * beat value), times the beats per bar) and two
+// millisecond values in samples (the chain item reports them as grid length and offset). Role names, not the original's.
+struct TUnk_NodeTiming {
+    TUnk_NodeTiming() : m_fTempo(0), m_uBeatSamples(0), m_uBarSamples(0), m_uGridSamples(0), m_uGridOffsetSamples(0) {}
+
+    AkReal32 m_fTempo;
+    AkUInt32 m_uBeatSamples;
+    AkUInt32 m_uBarSamples;
+    AkUInt32 m_uGridSamples;
+    AkUInt32 m_uGridOffsetSamples;
+};
+
 // table 0x7100E54108: the node base the classes below derive from (constructor fn_7100974440, destructor
 // fn_71009744B0, which restores lbl_7100E54528 and empties its m_children inline); 0x118 bytes. It implements the pure
 // slots of TUnk_E5C258/TUnk_E54528 and adds slots 92..95; slots 93 and 95 are the +0x10 base's type slots. Slots it
@@ -48,6 +62,9 @@ class TUnk_E54108 : public TUnk_E54528 {
 public:
     TUnk_E54108();
     virtual ~TUnk_E54108();
+    // The timing of the first node up the parents (slot 8) that has its own (m_bOwnTiming), else the top node's
+    // (unit_71009743E0, not written; the chain item reads it for the segment info).
+    const TUnk_NodeTiming* fn_7100974E80();
     void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
     void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
     void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
@@ -91,14 +108,8 @@ public:
     }
 
 private:
-    // +0xF8..+0x10B: the timing fn_7100974800 reads from the bank data: a tempo (beats per minute), then the beat and
-    // bar lengths it computes in samples (240 * sample rate / (tempo * beat value), times the beats per bar) and two
-    // millisecond values in samples. Role names, not the original's.
-    AkReal32 m_fTempo;
-    AkUInt32 m_uBeatSamples;
-    AkUInt32 m_uBarSamples;
-    AkUInt32 m_uGridSamples;
-    AkUInt32 m_uGridOffsetSamples;
+    // +0xF8..+0x10B: the timing fn_7100974800 reads from the bank data (TUnk_NodeTiming).
+    TUnk_NodeTiming m_timing;
     // +0x10C: four flags read from the bank data's flag byte (bit 2 is set when the timing above is the node's own)
     // (role names, not the original's).
     AkUInt8 m_bOwnProp48 : 1;  // given with property 0x48 (fn_7100975B80)
@@ -282,28 +293,67 @@ class TUnk_AC88A0;  // what TUnk_E5BE80::m_pSourceNode points to (members in uni
 // context up and stores itself in the context's m_pItem). Lead (inferred): the SDK's scheduled item of a chain. Role
 // names, not the original's.
 class TUnk_E56738;
+
+// What fn_7100970C80 (the unit at 0x7100970940, AkMeterManager by address) looks up: the word pair at +8 of an entry
+// of its list lbl_71011CA2A8 (a state group and a state it passes to fn_71009D2830, inferred SetState: lead, a pending
+// state change of the music renderer). Not mapped (the name is not the original's).
+struct TUnk_970C80Key;
+void fn_7100970C80(TUnk_970C80Key* in_pKey);
+
+// A command queued on a chain item (m_pFirstCmd, linked through m_pNext; pool 0, destroyed through slot 0, the
+// complete destructor): its time in the item and a kind; kind 1 holds a key for fn_7100970C80 at +0x20 (TUnk_ChainCmd1).
+// No table or constructor seen yet; role names, not the original's.
+class TUnk_ChainCmd {
+public:
+    virtual ~TUnk_ChainCmd();
+
+    AkInt64 m_iTime;         // +0x8
+    TUnk_ChainCmd* m_pNext;  // +0x10
+    AkUInt32 m_eKind;        // +0x18
+};
+
+// A kind-1 chain command (the name is not the original's).
+class TUnk_ChainCmd1 : public TUnk_ChainCmd {
+public:
+    TUnk_970C80Key* m_pKey;  // +0x20: handed to fn_7100970C80 before the command goes
+};
+
 class TUnk_ChainItem {
 public:
     TUnk_ChainItem(AkInt64 in_iTime, TUnk_E56738* in_pCtx);  // fn_7100971350
+    ~TUnk_ChainItem();                                        // fn_71009713B0
     // Stops the item's work before it leaves the chain (unit_7100971350).
     void fn_7100971820();
-    void fn_7100971900();  // called by the track context's slot 3 (unit_7100971350)
+    void fn_7100971900();  // called by the track context's slot 3: drops the kind-1 commands (unit_7100971350)
     // Destroys the item and gives it back to pool 0 (fn_71009713B0, then fn_710096C3B0; unit_7100971C80).
     void fn_7100971D40();
+    // Runs the item over a frame (chain time, frame length, flag, speed): pending start and stop, the context's own
+    // frame, then the commands due before the frame's end (unit_7100971350).
+    void fn_7100971400(AkInt64 in_iTime, AkUInt32 in_uFrames, bool in_bFlag, AkReal32 in_fSpeed);
+    // The segment timing at in_iPosition in milliseconds (zeroed without a context; inferred AkSegmentInfo); 1.
+    AKRESULT fn_7100971620(AkInt32 in_iPosition, AkReal32 in_fSpeed, TUnk_A56450::SegmentInfo* out_pInfo);
+    void fn_71009719A0(AkInt32 in_iOffset, AkInt32 in_iValue);  // sets the start offset through the context
+    void fn_7100971A00(AkInt32 in_iTime, AkUInt32 in_eCurve, AkInt32 in_iOffset);  // sets the start fade
+    void fn_7100971A20(AkInt32 in_iTime, AkUInt32 in_eCurve, AkInt32 in_iOffset);  // sets the stop
+    void fn_7100971AA0(bool in_bFlag);  // without a stop fade: the stop offset from the node's item positions
+    void fn_7100971B20(AkInt64 in_iTime);  // stops the context with a fade when it plays, else fn_7100971820
 
-    TUnk_ChainItem* m_pNext;  // +0x0
-    AkInt64 m_iTime;          // +0x8: the item's start in the chain
-    void* m_pFirstCmd;        // +0x10: cleared by the destructor (role unproven)
-    TUnk_E56738* m_pCtx;      // +0x18
-    AkUInt32 m_uNodeValue;    // +0x20: copied from the context's node at +0x20 (role unproven)
-    AkInt32 m_iStartOffset;   // +0x24: added to m_iTime for slot 26's first value (role unproven)
+    TUnk_ChainItem* m_pNext;     // +0x0
+    AkInt64 m_iTime;             // +0x8: the item's start in the chain
+    TUnk_ChainCmd* m_pFirstCmd;  // +0x10: the queued commands (cleared by the destructor)
+    TUnk_E56738* m_pCtx;         // +0x18
+    AkUInt32 m_uNodeValue;       // +0x20: the context's node's m_key (role unproven)
+    AkInt32 m_iStartOffset;      // +0x24: added to m_iTime for slot 26's first value (role unproven)
+    // +0x28: the fade fn_7100971400 starts the context with once m_iStartOffset is reached (fn_7100971A00 sets it).
+    TUnk_CtxFade m_startFade;
+    // +0x34/+0x38: where and how fn_7100971400 stops the context (fn_7100971A20 sets both, fn_7100971AA0 the offset).
+    AkInt32 m_iStopOffset;
+    TUnk_CtxTransition m_stopTransition;
 
-private:
-    unsigned char pad_28[0x18];
-
-public:
-    AkUInt8 m_bBit0 : 1;      // +0x40 bits 0..2: cleared by the constructor (roles unproven)
-    AkUInt8 m_bBit1 : 1;
+    // +0x40 bits 0..2 (cleared by the constructor): a start and a stop wait for fn_7100971400; bit 2 is set once the
+    // context was told to stop (or skipped its start).
+    AkUInt8 m_bStartPending : 1;
+    AkUInt8 m_bStopPending : 1;
     AkUInt8 m_bBlocking : 1;  // bit 2: any item with it makes slot 28 answer false (role unproven)
 
 private:
@@ -707,6 +757,11 @@ public:
     void fn_710098C400(TUnk_E56D68* in_pWatcher);
     void fn_710098C000();      // slot 14's work (not written)
     AkInt32 fn_710098CB30();   // the item's place in the parent's chain plus the node's first item position
+    // The context's own frame work (in_iTime relative to its item; unit_710098AC20, not written): the chain item
+    // runs it while the context plays and is not paused.
+    void fn_710098BC40(AkInt32 in_iTime, AkUInt32 in_uFrames, AkReal32 in_fSpeed);
+    // A position for in_iValue (unit_710098AC20, not written); the chain item's fn_71009719A0 uses it.
+    AkInt32 fn_710098BF20(AkInt32 in_iValue);
 
 private:
     unsigned char pad_60[0x18];  // +0x60: a member object with table lbl_7100E56810 (fn_710098CD00/fn_710098CD20)

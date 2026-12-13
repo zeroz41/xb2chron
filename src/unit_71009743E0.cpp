@@ -19,8 +19,7 @@ void TUnk_E54098::fn_7100974430() {
 }
 
 TUnk_E54108::TUnk_E54108()
-    : m_fTempo(0), m_uBeatSamples(0), m_uBarSamples(0), m_uGridSamples(0), m_uGridOffsetSamples(0), m_bOwnProp48(0),
-      m_bOwnProp49(0), m_bOwnTiming(0), m_bProp49Extra(0), m_pEntries(0) {}
+    : m_bOwnProp48(0), m_bOwnProp49(0), m_bOwnTiming(0), m_bProp49Extra(0), m_pEntries(0) {}
 
 TUnk_E54108::~TUnk_E54108() {
     releaseEntries();
