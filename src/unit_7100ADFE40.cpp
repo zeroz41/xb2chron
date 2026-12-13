@@ -1,5 +1,107 @@
 #include "unit_7100ADFE40.h"
 
+SpatialVec3d TUnk_AE00C0::fn_7100AE00C0(SpatialVec3d in_point) const {
+    SpatialVec3d center = m_center;
+    double dX = in_point.X - center.X;
+    double dY = in_point.Y - center.Y;
+    double dZ = in_point.Z - center.Z;
+    double x = dX * m_axisX.X;
+    x += dY * m_axisX.Y;
+    x += dZ * m_axisX.Z;
+    double cx;
+    if (x < -m_fHalfX) {
+        cx = -m_fHalfX;
+    } else {
+        cx = m_fHalfX;
+        if (x <= m_fHalfX) {
+            cx = x;
+        }
+    }
+    double y = dX * m_axisY.X;
+    y += dY * m_axisY.Y;
+    y += dZ * m_axisY.Z;
+    double cy;
+    if (y < -m_fHalfY) {
+        cy = -m_fHalfY;
+    } else {
+        cy = m_fHalfY;
+        if (y <= m_fHalfY) {
+            cy = y;
+        }
+    }
+    // Z first: this order gives the original's fmadd order on the first axis
+    SpatialVec3d closest;
+    closest.Z = center.Z + cx * m_axisX.Z;
+    closest.Y = center.Y + cx * m_axisX.Y;
+    closest.X = center.X + cx * m_axisX.X;
+    closest.X += cy * m_axisY.X;
+    closest.Y += cy * m_axisY.Y;
+    closest.Z += cy * m_axisY.Z;
+    return closest;
+}
+
+SpatialBox TUnk_E605B8_Item::fn_7100AE0530() const {
+    return m_bounds;
+}
+
+bool SpatialNodeShape::fn_7100AEB7E0() {
+    if (m_bOpen) {
+        return true;
+    }
+    for (SpatialNodeOwner** it = m_owners.m_items; it != m_owners.m_items + m_owners.m_length; ++it) {
+        if ((*it)->fn_7100B01110()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+SpatialVec3d SpatialNodeShape::fn_7100AEBC30(const SpatialVec3d& in_point) const {
+    const SpatialOrientedBox& box = m_openingBox;
+    double dX = in_point.X - box.m_center.X;
+    double dY = in_point.Y - box.m_center.Y;
+    double dZ = in_point.Z - box.m_center.Z;
+    double uX = box.m_axes[0].X;
+    double uY = box.m_axes[0].Y;
+    double uZ = box.m_axes[0].Z;
+    double u = dX * uX;
+    u += dY * uY;
+    u += dZ * uZ;
+    double cu;
+    if (u < -box.m_halfExtents.X) {
+        cu = -box.m_halfExtents.X;
+    } else {
+        cu = box.m_halfExtents.X;
+        if (u <= box.m_halfExtents.X) {
+            cu = u;
+        }
+    }
+    double vX = box.m_axes[1].X;
+    double vY = box.m_axes[1].Y;
+    double vZ = box.m_axes[1].Z;
+    double v = dX * vX;
+    v += dY * vY;
+    v += dZ * vZ;
+    double cv;
+    if (v < -box.m_halfExtents.Y) {
+        cv = -box.m_halfExtents.Y;
+    } else {
+        cv = box.m_halfExtents.Y;
+        if (v <= box.m_halfExtents.Y) {
+            cv = v;
+        }
+    }
+    // Z first: this order gives the original's fmadd order on the first axis
+    SpatialVec3d closest;
+    closest.Z = box.m_center.Z + cu * uZ;
+    closest.Y = box.m_center.Y + cu * uY;
+    closest.X = box.m_center.X + cu * uX;
+    closest.X += cv * vX;
+    closest.Y += cv * vY;
+    closest.Z += cv * vZ;
+    return closest;
+}
+
 bool SpatialNodeShape::fn_7100AEC640(unsigned long long in_key) {
     SpatialNodeOwner* pFound = NULL;
     for (SpatialNodeOwner** it = m_owners.m_items; it != m_owners.m_items + m_owners.m_length; ++it) {
@@ -71,4 +173,20 @@ bool SpatialNodeShape::fn_7100AECC00(SpatialNodeOwner* in_pOwner) {
         }
     }
     return false;
+}
+
+bool SpatialNodeShape::fn_7100AED600(SpatialVec3d in_point) const {
+    double dX = in_point.X - m_center.X;
+    double dY = in_point.Y - m_center.Y;
+    double dZ = in_point.Z - m_center.Z;
+    float fX = (float)dX;
+    float fY = (float)dY;
+    float fZ = (float)dZ;
+    if (fabsf(m_axes[0].X * fX + m_axes[0].Y * fY + m_axes[0].Z * fZ) > m_halfExtents.X) {
+        return false;
+    }
+    if (fabsf(m_axes[1].X * fX + m_axes[1].Y * fY + m_axes[1].Z * fZ) > m_halfExtents.Y) {
+        return false;
+    }
+    return fabsf(m_axes[2].X * fX + m_axes[2].Y * fY + m_axes[2].Z * fZ) <= m_halfExtents.Z;
 }

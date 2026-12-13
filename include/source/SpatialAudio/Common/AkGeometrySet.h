@@ -129,6 +129,23 @@ struct SpatialOrientedBox {
     SpatialVec3f m_halfExtents;
 };
 
+// A 0x60-byte item of the arrays fn_7100B18460 walks (TUnk_<function>: no table; role name, not the original's):
+// a rectangle given by its centre, two axes (doubles) and a half extent along each, used while m_bActive is 1.
+// Roles read from fn_7100AE00C0 and fn_7100B18460; the names are not the original's.
+struct TUnk_AE00C0 {
+    // The point of the rectangle closest to in_point (clamped along m_axisX, then m_axisY; unit_7100ADFE40).
+    SpatialVec3d fn_7100AE00C0(SpatialVec3d in_point) const;
+
+    void* m_pOwner;          // +0x0: handed to fn_7100AEEB90 by fn_7100B18460 (role unproven)
+    SpatialVec3d m_center;   // +0x8
+    SpatialVec3d m_axisY;    // +0x20 (role unproven)
+    SpatialVec3d m_axisX;    // +0x38 (role unproven)
+    float m_fHalfX;          // +0x50: the half extent along m_axisX (role unproven)
+    float m_fHalfY;          // +0x54: the half extent along m_axisY (role unproven)
+    bool m_bActive;          // +0x58: fn_7100B18460 skips the item unless it is 1 (role unproven)
+    unsigned char pad_59[0x7];
+};
+
 // An axis-aligned box of doubles: m_min / m_max per axis; the constructor zeroes it (role name, not the original's;
 // inferred: the superliminal RTree's Rect).
 struct SpatialBox {
@@ -599,8 +616,16 @@ void SpatialBoxTree<DATATYPE>::fn_7100B138C0(PartitionVars* a_parVars) {
     Classify(seed1, 1, a_parVars);
 }
 
-// The items of the 0x7100E605B8 / 0x7100E605D8 tree instances (not read yet; placeholder names after the tables).
-struct TUnk_E605B8_Item;
+// The items of the 0x7100E605B8 / 0x7100E605D8 tree instances (placeholder names after the tables).
+// TUnk_E605B8_Item: SpatialItemB8's m_treeA / m_treeB items (fn_7100B2BB30 inserts one with the box fn_7100AE0530
+// hands out, when the flag at +0x128 / +0x12B is 1). Only the fields read so far are laid out.
+struct TUnk_E605B8_Item {
+    // A copy of m_bounds (unit_7100ADFE40).
+    SpatialBox fn_7100AE0530() const;
+
+    unsigned char pad_0[0xE8];
+    SpatialBox m_bounds;  // +0xE8: the box the item is kept under (role read from fn_7100B2BB30; not the original's name)
+};
 struct TUnk_E605D8_Item;
 
 // A SpatialPodArray of pointers kept sorted by the pointer value (role name, not the original's; inferred: the SDK's
@@ -697,10 +722,28 @@ struct SpatialNodeShape {
     // The closest point moved 0.01 along m_openingBox's normal: back when in_key is the first owner's m_key
     // (-1 without owners), else forward.
     SpatialVec3d fn_7100AECD00(SpatialVec3d in_point, unsigned long long in_key) const;
-    // The closest point moved 0.01 towards in_point (the closest point itself when in_point is on it).
+    // in_point moved 0.01 further from the closest point (in_point itself when it is on the face).
     SpatialVec3d fn_7100AECDB0(SpatialVec3d in_point) const;
+    // Whether in_a and in_b are on the same side of m_openingBox's plane (its m_axes[2] normal; roles read from the
+    // code).
+    bool fn_7100AED570(const SpatialVec3d& in_a, const SpatialVec3d& in_b) const;
+    // Whether in_point is inside the box (|offset . m_axes[i]| within each half extent).
+    bool fn_7100AED600(SpatialVec3d in_point) const;
+    // The angle (acosf) between m_axes[2] and the way from in_point to its closest point, the normal flipped unless
+    // in_pOwner is in the second owner's tree; 0 when in_point is on the face (roles read from the code).
+    float fn_7100AEC8D0(const SpatialVec3d& in_point, SpatialNodeOwner* in_pOwner) const;
+    // With two owners: whether in_point is within the box grown by twice its depth half extent (false without);
+    // out_bInside tells whether it is also within the face's own extents.
+    bool fn_7100AED090(const SpatialVec3d& in_point, bool& out_bInside) const;
+    // m_bOpen, else whether any owner is active (SpatialNodeOwner::fn_7100B01110).
+    bool fn_7100AEB7E0();
     // in_point in the box's frame: its offset from m_center projected on each of m_axes.
     SpatialVec3f fn_7100AECC90(const SpatialVec3d& in_point) const;
+    // The angle the box's face (as a disc of its area: radius sqrt(4 * hx * hy / pi)) spans seen from in_point,
+    // scaled by how squarely m_axes[2] faces it: pi when in_point is on the face (roles read from the code).
+    float fn_7100AEC800(const SpatialVec3d& in_point) const;
+    // 0.5 - 0.5 * cos of half that angle (0.5 when in_point is on the face).
+    float fn_7100AEC730(const SpatialVec3d& in_point) const;
 
     // The first and second owners (null where there is none; inline helpers, roles read from the callers).
     SpatialNodeOwner* GetFirstOwner() const { return m_owners.m_length != 0 ? m_owners.m_items[0] : NULL; }
@@ -713,7 +756,8 @@ struct SpatialNodeShape {
     SpatialVec3f m_halfExtents;
     unsigned char pad_48[0x10];
     SpatialPodArray<SpatialNodeOwner*> m_owners;  // +0x58 (the name is not the original's)
-    unsigned char pad_68[0x8];
+    bool m_bOpen;  // +0x68: fn_7100AEB7E0 answers true when it is set (role unproven; not the original's name)
+    unsigned char pad_69[0x7];
     unsigned long long m_id;  // +0x70: the id fn_7100B044A0 looks shapes up by (role unproven; not the original's name)
     unsigned char pad_78[0x8];
     // +0x80: the paths through the shape (SpatialNodeOwner::fn_7100B01E20 picks the shortest; the name is not the
