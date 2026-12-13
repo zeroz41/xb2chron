@@ -81,13 +81,14 @@ class SpatialListedComponent : public SpatialComponentBase {
 public:
     SpatialListedComponent() : m_pPrev(0) {
         m_pGameObj = 0;
-        ++s_list.m_uCount;
         m_pNext = s_list.m_pFirst;
         s_list.m_pFirst = this;
         if (s_list.m_pLast)
             m_pNext->m_pPrev = this;
         else
             s_list.m_pLast = this;
+        // counted last: fn_7100ADA8B0 loads the count after the links (fn_7100ADAA20 schedules alike either way)
+        ++s_list.m_uCount;
     }
     virtual ~SpatialListedComponent() { s_list.Remove(this); }
 
@@ -97,6 +98,9 @@ public:
     static SpatialComponentList<SpatialListedComponent> s_list;
 };
 
+// Every user sees the definition: unit_7100B37200's destructors reach s_list directly and drop the table store only
+// as a defined 0x18-byte object. Each user's guarded initializer is in the list's comdat group, and the link kept the
+// first unit's (A70AE0, AD42F0), so the original unit_7100B37200 shows no .init_array.
 template <typename T>
 SpatialComponentList<SpatialListedComponent<T> > SpatialListedComponent<T>::s_list;
 

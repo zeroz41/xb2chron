@@ -85,14 +85,21 @@ public:
 // schedules them through the slots at +0x188 / +0x198. Two SpatialItemQueue at +0x120 are used in turn.
 class TUnk_E606A0 : public SpatialListedComponent<TUnk_E606A0> {
 public:
+    // Inline in fn_7100ADA8B0 (AkSink.cpp's unit), the one place that builds it.
+    TUnk_E606A0() : m_uLinkCount(0), m_uBuiltA(0), m_uBuiltB(0), m_paths(&m_poolRef), m_uCurrent(0) {}
     virtual ~TUnk_E606A0();
     void fn_7100B3D700(AkUInt32 in_uFrames);  // counts a frame; every in_uFrames empties the queue in use and switches
     TUnk_B3D790* fn_7100B3D790();      // returns null (what the listener's trace in fn_7100B4E150 also passes)
+    // Sets in_id in the queue in use's m_taken, else (already there) in the other's; the queue it went into, null when
+    // both had it (fn_7100B41320 passes its game object's id).
+    SpatialItemQueue* fn_7100B3D650(const AkUInt64& in_id);
 
     // The names below are not the original's (roles unproven unless said).
     TUnk_B3D500 m_objects;         // +0x20
     AkUInt32 m_uLinkCount;  // +0x40: how many TUnk_E60678::m_pLinked point here (fn_7100B3D1E0, fn_7100B3C200; role unproven)
-    AkUInt8 pad_44[0xC];
+    AkUInt32 m_uBuiltA;     // +0x44: 0 when built (fn_7100ADA8B0; role unknown)
+    AkUInt32 m_uBuiltB;     // +0x48: 0 when built (fn_7100ADA8B0; role unknown)
+    AkUInt8 pad_4C[0x4];
     SpatialPathPoolRef m_poolRef;  // +0x50: what m_paths.m_pPoolRef points at (fn_7100ADA8B0)
     SpatialPathSet m_paths;        // +0x58: traced by SpatialItemProcessor::fn_7100B4DBA0 (the name is not the original's)
     SpatialVec3d m_position;       // +0xF8: where its traces start (fn_7100B4DBA0; role unproven, not the original's name)

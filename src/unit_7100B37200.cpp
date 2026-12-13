@@ -80,6 +80,17 @@ TUnk_E606A0::~TUnk_E606A0() {
     m_slots[0].fn_7100B3E0C0();
 }
 
+SpatialItemQueue* TUnk_E606A0::fn_7100B3D650(const AkUInt64& in_id) {
+    bool bExists = false;
+    m_queues[m_uCurrent].m_taken.Set(in_id, bExists);
+    if (!bExists)
+        return &m_queues[m_uCurrent];
+    m_queues[m_uCurrent ^ 1].m_taken.Set(in_id, bExists);
+    if (!bExists)
+        return &m_queues[m_uCurrent ^ 1];
+    return 0;
+}
+
 void TUnk_E606A0::fn_7100B3D700(AkUInt32 in_uFrames) {
     SpatialItemQueue& rQueue = m_queues[m_uCurrent];
     if (++rQueue.m_uFrames >= in_uFrames) {

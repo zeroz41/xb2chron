@@ -30,6 +30,20 @@ AkJobResult fn_7100AD4390() {
     return fn_7100AD43A0(g_pSpatialManager);
 }
 
+void fn_7100AD7B20(const TUnk_AD7B20* in_pMsg) {
+    fn_7100ADAB70(8)->fn_7100B198E0(in_pMsg->m_idA, in_pMsg->m_idB, in_pMsg->m_fValue);
+}
+
+void fn_7100AD7C80(const AkUInt64* in_pID) {
+    AkUInt64 id = *in_pID;  // read before the manager is posted
+    fn_7100ADAB70(2)->fn_7100B14680(id);
+}
+
+void fn_7100AD7D20(const AkUInt64* in_pID) {
+    AkUInt64 id = *in_pID;  // read before the manager is posted
+    fn_7100ADAB70(2)->fn_7100B14780(id);
+}
+
 void fn_7100ADA550(const SpatialLimitMsg* in_pMsg) {
     if (in_pMsg->m_gameObjID == (AkUInt64)-1) {
         g_spatialSettings.m_uDefaultLimit = in_pMsg->m_iValue;
@@ -69,6 +83,22 @@ AKRESULT fn_7100ADA840() {
         }
     }
     return AK_Fail;
+}
+
+TUnk_E606A0* fn_7100ADA8B0(TUnk_A70410* in_pGameObj) {
+    if (in_pGameObj->m_pLateComponents[1])
+        return static_cast<TUnk_E606A0*>(in_pGameObj->m_pLateComponents[1]);
+    TUnk_E606A0* pComp = AkNew(4, TUnk_E606A0);
+    if (!pComp)
+        return 0;
+    in_pGameObj->m_pLateComponents[1] = pComp;
+    pComp->m_pGameObj = in_pGameObj;
+    if (pComp->fn_71009DA480(in_pGameObj->m_id) != AK_Success) {
+        AkDelete(4, pComp);
+        in_pGameObj->m_pLateComponents[1] = 0;
+        return 0;
+    }
+    return pComp;
 }
 
 TUnk_E60678* fn_7100ADAA20(TUnk_A70410* in_pGameObj) {

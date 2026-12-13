@@ -33,6 +33,10 @@ public:
     // The entry keyed in_key in the hash at +0x0, or null (fn_7100B15380, AkGeometrySet.cpp's unit; its class there
     // is not known: declared here).
     SpatialHashEntry* fn_7100B15380(AkUInt64 in_key);
+    // AkGeometrySet.cpp's unit, called by the message handlers fn_7100AD6D00 registers (roles unproven):
+    void fn_7100B198E0(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);  // message 8: finds both ids
+    void fn_7100B14680(AkUInt64 in_id);  // message 10: looks in_id up in the hash at +0x30
+    void fn_7100B14780(AkUInt64 in_id);  // message 12
 
     SpatialHashEntry** m_ppBuckets;  // +0x0
     AkUInt32 m_uNumBuckets;          // +0x8
@@ -56,6 +60,9 @@ bool fn_7100ADACD0();
 // The component of in_pGameObj, built (pool 9, TUnk_E60678) when it has none; null without a game object
 // (fn_7100ADAA20; role inferred from fn_7100ADA550 / fn_7100ADA630).
 TUnk_E60678* fn_7100ADAA20(TUnk_A70410* in_pGameObj);
+// The same for the second late slot (+0x48, TUnk_E606A0; built in pool 4), written first in this file: its list's
+// guarded initializer is the unit's first (fn_7100ADC7C0 before fn_7100ADC800 in .init_array).
+TUnk_E606A0* fn_7100ADA8B0(TUnk_A70410* in_pGameObj);
 
 // The message fn_7100ADA550 handles (registered by fn_7100AD6D00): a game object id (-1: the default, -4 stands for
 // the hash's -1) and a value. Role name, not the original's.
@@ -63,6 +70,18 @@ struct SpatialLimitMsg {
     AkUInt64 m_gameObjID;
     AkInt32 m_iValue;
 };
+// Message 8 (fn_7100AD6D00 registers fn_7100AD7B20 for it): two ids and a value, handed to the manager's
+// fn_7100B198E0 (TUnk_<handler>; role unknown, the names are not the original's).
+struct TUnk_AD7B20 {
+    AkUInt64 m_idA;
+    AkUInt64 m_idB;
+    AkReal32 m_fValue;
+};
+// Handlers of messages 8, 10 and 12 (fn_7100AD6D00): each marks the manager dirty (8, 2, 2), posts it
+// (fn_7100ADAB70) and hands it the message.
+void fn_7100AD7B20(const TUnk_AD7B20* in_pMsg);
+void fn_7100AD7C80(const AkUInt64* in_pID);
+void fn_7100AD7D20(const AkUInt64* in_pID);
 // Handlers fn_7100AD6D00 registers (by address): the setting with the message's value.
 void fn_7100ADA550(const SpatialLimitMsg* in_pMsg);  // the default limit or one object's limit
 void fn_7100ADA610(const AkUInt32* in_pValue);       // g_spatialSettings.m_uBudget
