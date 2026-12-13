@@ -1569,8 +1569,8 @@ GfPlayComHoodHomuraBattou::GfPlayComHoodHomuraBattou() : GfPlayCom(43, true) {
                 GfObjSetupBlade* blade = static_cast<GfObjSetupBlade*>(setup);
                 blade->m_isCondBladeModel = false;
                 GfObjUtil::rebuild(acc.getHandle());
-                blade->pad_50 = 1.0f;
-                blade->pad_60 = true;
+                blade->m_alphaNormal = 1.0f;
+                blade->m_fadeIn = true;
                 blade->pad_64 = -1;
             }
         }

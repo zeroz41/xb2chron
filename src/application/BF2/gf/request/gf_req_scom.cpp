@@ -345,7 +345,7 @@ bool SCOM_CREATE_PARTY_OBJ::exec(fw::UpdateInfo const&) {
                 const mm::Vec3* rot = GfDataParty::getSaveRot(i, true);
                 mm::Vec3 rad(rot->x * 0.017453292f, rot->y * 0.017453292f, rot->z * 0.017453292f);
                 setup->m_initialPos = *pos;
-                setup->pad_30 = rad;
+                setup->m_initialRot = rad;
             }
             if (GF_OBJ_HANDLE* handle = GfGameParty::getHandleBlade(i, -1);
                 handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
@@ -362,7 +362,7 @@ bool SCOM_CREATE_PARTY_OBJ::exec(fw::UpdateInfo const&) {
                 const mm::Vec3* rot = GfDataParty::getSaveRot(i, false);
                 mm::Vec3 rad(rot->x * 0.017453292f, rot->y * 0.017453292f, rot->z * 0.017453292f);
                 setup->m_initialPos = *pos;
-                setup->pad_30 = rad;
+                setup->m_initialRot = rad;
             }
         }
     } else if (m_info.m_posInfo.m_pos[0].m_isValid) {

@@ -90,10 +90,10 @@ void GfObjSetup::setInitialTransform(const mm::Mat44& mtx) {
     rot.m[2][0] = mtx.m[2][0] / sz;
     rot.m[2][1] = mtx.m[2][1] / sz;
     rot.m[2][2] = mtx.m[2][2] / sz;
-    rot.getRotXYZ(pad_30);
-    pad_30.x = -pad_30.x;
-    pad_30.y = -pad_30.y;
-    pad_30.z = -pad_30.z;
+    rot.getRotXYZ(m_initialRot);
+    m_initialRot.x = -m_initialRot.x;
+    m_initialRot.y = -m_initialRot.y;
+    m_initialRot.z = -m_initialRot.z;
 }
 
 void GfObjSetup::setInitialTransform(const fw::Transform& transform) {
@@ -118,18 +118,18 @@ void GfObjSetup::setInitialTransform(const fw::Transform& transform) {
     float m20 = xz + wy;
     float m21 = yz - wx;
     float m22 = 1.0f - (xx + yy);
-    pad_30.x = mm::asin(-m21);
-    if (pad_30.x < 1.57079637f) {
-        if (pad_30.x > -1.57079637f) {
-            pad_30.z = ::atan2f(m01, m11);
-            pad_30.y = ::atan2f(m20, m22);
+    m_initialRot.x = mm::asin(-m21);
+    if (m_initialRot.x < 1.57079637f) {
+        if (m_initialRot.x > -1.57079637f) {
+            m_initialRot.z = ::atan2f(m01, m11);
+            m_initialRot.y = ::atan2f(m20, m22);
         } else {
-            pad_30.z = -::atan2f(m02, m00);
-            pad_30.y = 0.0f;
+            m_initialRot.z = -::atan2f(m02, m00);
+            m_initialRot.y = 0.0f;
         }
     } else {
-        pad_30.z = ::atan2f(m02, m00);
-        pad_30.y = 0.0f;
+        m_initialRot.z = ::atan2f(m02, m00);
+        m_initialRot.y = 0.0f;
     }
 }
 
@@ -164,7 +164,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     setup->pad_6c = param.pad_1a0;
     if (param.m_hasTransform) {
         setup->m_initialPos = param.m_initialPos;
-        setup->pad_30 = param.pad_70;
+        setup->m_initialRot = param.pad_70;
     }
     return setup;
 }
@@ -321,7 +321,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
 }
 
 GfObjSetupWeapon::GfObjSetupWeapon(const GfInitParamWeapon& param)
-    : GfObjSetup(10, param), m_bladeSet(-1), pad_70(0), m_mountIndex(-1), m_secondList(false) {
+    : GfObjSetup(10, param), m_bladeSet(-1), m_battle(false), m_mountIndex(-1), m_secondList(false) {
     m_param = param;
 }
 
@@ -342,7 +342,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GfObjSetupBelonging* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupBelonging(param);
     info->m_setup = setup;
     setup->m_mountIndex = param.m_append.getMountIndex();
-    setup->pad_50 = param.pad_130 ? 1.0f : 0.0f;
+    setup->m_alphaNormal = param.pad_130 ? 1.0f : 0.0f;
     return setup;
 }
 

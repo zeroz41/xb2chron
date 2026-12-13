@@ -1789,7 +1789,7 @@ void GmkNpcIdInfo::createGobInst() {
     mm::Vec3 rot;
     m_gmk->findPopPosRot(pos, rot);
     setup->m_initialPos = pos;
-    setup->pad_30 = rot;
+    setup->m_initialRot = rot;
 }
 
 void GmkNpcIdInfo::removeGmkNpc(AGmkNpc* npc) {
@@ -3980,7 +3980,7 @@ void GmkGrave::createGobInst() {
     gf::GfObjSetupGimmick* setup = getSetupOf<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob), 8);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
     // the first byte of the gimmick's data: its scale in tenths
     setup->setInitialScale(m_createInfo.m_data[0] * 0.1f);
 }
@@ -4607,7 +4607,7 @@ void GmkSalvage::createGfObjHandle() {
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
 }
 void GmkRoutedMapObj::create(const CreateInfo& info) { GmkRoute::create(info); }
 void GmkLandmark::create(const CreateInfo& info) { AGmkBase::create(info); }
@@ -4704,7 +4704,7 @@ void GmkRoutedMapObj::createGobInst() {
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gobInst)->m_setup);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
 }
 
 void GmkRoutedMapObj::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
@@ -4968,7 +4968,7 @@ void GmkSalvageLocator::createTboxGobInst() {
     gf::GfObjSetupGimmick* setup = getSetupOf<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob), 8);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
     setup->m_stateName = "S_drop";
     setTargetable(true);
 }
@@ -5468,9 +5468,9 @@ void GmkEnemyWave::createGfObjHandle() {
     setup->m_initialPos.x = xform[0].x;
     setup->m_initialPos.y = xform[0].y;
     setup->m_initialPos.z = xform[0].z;
-    setup->pad_30.x = xform[1].x;
-    setup->pad_30.y = xform[1].y;
-    setup->pad_30.z = xform[1].z;
+    setup->m_initialRot.x = xform[1].x;
+    setup->m_initialRot.y = xform[1].y;
+    setup->m_initialRot.z = xform[1].z;
 }
 
 void GmkEnemyWave::debugDraw() const {}
@@ -6040,7 +6040,7 @@ void GmkBattleChallengeReward::createTboxGobInst() {
     gf::GfObjSetupGimmick* setup = getSetupOf<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob), 8);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
     setup->m_stateName = "S_drop";
     setTargetable(true);
 }
@@ -6242,9 +6242,9 @@ void GmkBattleChallengePortal::createGobInst() {
     setup->m_initialPos.x = xform[0].x;
     setup->m_initialPos.y = xform[0].y;
     setup->m_initialPos.z = xform[0].z;
-    setup->pad_30.x = 0.0f;
-    setup->pad_30.y = rotY;
-    setup->pad_30.z = 0.0f;
+    setup->m_initialRot.x = 0.0f;
+    setup->m_initialRot.y = rotY;
+    setup->m_initialRot.z = 0.0f;
     createEffect(0);
 }
 
@@ -6446,7 +6446,7 @@ void GmkCamp::createGfObjHandle() {
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
 }
 
 void GmkCamp::debugDraw() const { AGmkBase::debugDraw(); }
@@ -6600,7 +6600,7 @@ void GmkSealedStone::createGobInst() {
     gf::GfObjSetupGimmick* setup = getSetupOf<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob), 8);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
     setup->setInitialScale(m_pos[2].x);
 }
 
@@ -7093,9 +7093,9 @@ void GmkMplusEnemyWave::fn_71006AD4E0() {
     setup->m_initialPos.x = xform[0].x;
     setup->m_initialPos.y = xform[0].y;
     setup->m_initialPos.z = xform[0].z;
-    setup->pad_30.x = xform[1].x;
-    setup->pad_30.y = xform[1].y;
-    setup->pad_30.z = xform[1].z;
+    setup->m_initialRot.x = xform[1].x;
+    setup->m_initialRot.y = xform[1].y;
+    setup->m_initialRot.z = xform[1].z;
 }
 
 void GmkMplusEnemyWave::debugDraw() const {}
@@ -7364,7 +7364,7 @@ void GmkKizunaTalk::createGfObjHandle() {
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
     gf::GfGameFlag::setLocal(2, m_createInfo.m_bdatId, 1);
 }
 
@@ -7890,7 +7890,7 @@ void GmkMapObj::createGobInst() {
     gf::GfObjSetupGimmick* setup = getSetupOf<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gobInst), 8);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
     setup->setInitialScale(m_pos[2].x);
 }
 
@@ -10188,9 +10188,9 @@ void GmkDoor::createGfObjHandle() {
     setup->m_initialPos.x = xform[0].x;
     setup->m_initialPos.y = xform[0].y;
     setup->m_initialPos.z = xform[0].z;
-    setup->pad_30.x = xform[1].x;
-    setup->pad_30.y = xform[1].y;
-    setup->pad_30.z = xform[1].z;
+    setup->m_initialRot.x = xform[1].x;
+    setup->m_initialRot.y = xform[1].y;
+    setup->m_initialRot.z = xform[1].z;
     bool closed = mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->isAnimReverse(getBdatInfo()->m_lodModel);
     fn_7100682930(m_gob, closed);
 }
@@ -10856,9 +10856,9 @@ void GmkBlade::createGobInst() {
     setup->m_initialPos.x = xform[0].x;
     setup->m_initialPos.y = xform[0].y;
     setup->m_initialPos.z = xform[0].z;
-    setup->pad_30.x = xform[1].x;
-    setup->pad_30.y = xform[1].y;
-    setup->pad_30.z = xform[1].z;
+    setup->m_initialRot.x = xform[1].x;
+    setup->m_initialRot.y = xform[1].y;
+    setup->m_initialRot.z = xform[1].z;
 }
 
 void GmkBlade::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
@@ -12001,7 +12001,7 @@ void GmkCollection::createGfObjHandle() {
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
     setup->m_initialPos = xform[0];
-    setup->pad_30 = xform[1];
+    setup->m_initialRot = xform[1];
     setTargetable(!isWaitRepop());
 }
 

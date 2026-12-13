@@ -278,7 +278,7 @@ void GfGameObj::checkEnableGameObj(INOUT& inout, GfObjAcc& acc) {
         GfObjSetupEnemy* setup =
             _gfgob::getEnemySetup(GfMountManager::getHandle(acc.getHandle(), GFATTACH(0), OPTMNT(2)));
         mm::Vec3 pos;
-        mm::Vec3 rot = setup->pad_30;
+        mm::Vec3 rot = setup->m_initialRot;
         if (!fn_71002B5A34(2.09439516f, pos, setup) && !fn_71002B5A34(-2.09439516f, pos, setup)) {
             pos = setup->m_initialPos + mm::Vec3(0.1f, 0.01f, 0.1f);
         }
@@ -423,7 +423,7 @@ void GfGameObj::setupLeaveGameObj(GF_OBJ_HANDLE* handle, float fadeTime) {
             if (acc.getType() == 4) {
                 mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup)->pad_70 = true;
             } else if (acc.getType() == 10) {
-                mm::mtl::rttiCast<GfObjSetupWeapon>(GfObjManager::getObjInfo(handle)->m_setup)->pad_70 = true;
+                mm::mtl::rttiCast<GfObjSetupWeapon>(GfObjManager::getObjInfo(handle)->m_setup)->m_battle = true;
             }
         }
     }
@@ -489,8 +489,8 @@ void GfGameObj::enterStayObjectMount(GF_OBJ_HANDLE* handle, GFATTACH attach) {
 void GfGameObj::enterStayObjectWithVolumeFade(GF_OBJ_HANDLE* handle) {
     GfObjSetup* setup = GfObjUtil::getObjSetup(handle);
     if (setup != nullptr) {
-        setup->pad_50 = 1.0f;
-        setup->pad_60 = false;
+        setup->m_alphaNormal = 1.0f;
+        setup->m_fadeIn = false;
         setup->pad_64 = 4;
     }
     GfObjManager::enterStayObject(handle);
@@ -774,7 +774,7 @@ void GfGameObjEnemy::calcGenusLink(Pair& pair) {
 }
 
 static bool fn_71002B5A34(float angle, mm::Vec3& pos, const GfObjSetupEnemy* setup) {
-    float r = mm::normalizeRadian(setup->pad_30.y + angle);
+    float r = mm::normalizeRadian(setup->m_initialRot.y + angle);
     float dist = 3.0f;
     do {
         mm::Vec3 hit;

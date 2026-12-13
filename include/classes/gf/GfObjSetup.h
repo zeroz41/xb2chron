@@ -75,14 +75,16 @@ public:
     int m_createType;
     // the object's initial position: setInitialTransform's (the name is not the original's)
     mm::Vec3 m_initialPos;
-    // the parameter's pad_70 (the constructor copies it with the position); setInitialTransform writes the
-    // initial rotation's euler angles into it
-    mm::Vec3 pad_30;
+    // the object's initial rotation as euler angles: the constructor copies the parameter's pad_70 with the
+    // position, setInitialTransform writes them, the create helpers turn them into the transform's quaternion (the
+    // name is not the original's)
+    mm::Vec3 m_initialRot;
     // the object's scale: 1.0.0's setInitialScale(float) and setInitialScale(const mm::Vec3&) set it (the name is
     // not the original's)
     mm::Vec3 m_initialScale;
-    // the parameter's pad_50; a belonging's createSetupParam sets it to 1.0f or 0.0f (a float)
-    float pad_50;
+    // the object's normal alpha: the parameter's pad_50, a belonging's createSetupParam sets it to 1.0f or 0.0f, the
+    // weapon create helpers pass it to GfObjAcc::setAlphaNormal (the name is not the original's)
+    float m_alphaNormal;
     // the parameter's isAllWeapon() (the constructor stores it; the name is not the original's)
     bool m_isAllWeapon;
     // the blade an all-weapon setup carries: GfObjFactory stores a blade id in it (the party's or the Ira
@@ -91,7 +93,9 @@ public:
     // the parameter's m_gimmickType: for a gimmick its type, DataObjGmk(GF_OBJ_HANDLE*) copies it (the name is
     // not the original's)
     GimmickType m_gimmickType;
-    bool pad_60;
+    // the parameter's m_fadeIn: the create helpers start the object's life alpha (and the product) at 0 when set
+    // (the name is not the original's)
+    bool m_fadeIn;
     int pad_64;
     int pad_68;
 
@@ -101,16 +105,16 @@ protected:
         : m_type(type), pad_c(param.m_layer), m_bdatId(param.m_objId), m_partyId(param.pad_20),
           pad_18(param.m_viewCam), m_createType(param.m_createType), m_isAllWeapon(param.isAllWeapon()),
           m_allWeaponBlade(0),
-          m_gimmickType(param.m_gimmickType), pad_60(param.m_fadeIn), pad_64(-1), pad_68(-1) {
+          m_gimmickType(param.m_gimmickType), m_fadeIn(param.m_fadeIn), pad_64(-1), pad_68(-1) {
         if (param.m_hasTransform) {
             m_initialPos = param.m_initialPos;
-            pad_30 = param.pad_70;
+            m_initialRot = param.pad_70;
         } else {
             m_initialPos = mm::Vec3::zero;
-            pad_30 = mm::Vec3::zero;
+            m_initialRot = mm::Vec3::zero;
         }
         setInitialScale(param.m_scale);
-        pad_50 = param.pad_50;
+        m_alphaNormal = param.pad_50;
     }
 };
 
