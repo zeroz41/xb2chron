@@ -274,6 +274,14 @@ struct TUnk_A43A80Arg {
     AkUInt8 m_eKind;  // 0x76 at every call in this unit
 };
 
+// A 12-byte record the voice keeps at +0x34C; the source plug-in node's +0x28 slot 15 returns it by value (in x0/x1).
+// The names are not the original's.
+struct TUnk_E5BE80Event {
+    AkUInt32 m_uA;
+    AkUInt32 m_uB;
+    AkUInt32 m_uC;
+};
+
 // table 0x7100E5BE80: a voice (constructor fn_7100A41ED0, destructor fn_7100A423F0; unit AkHashTable by address);
 // 0x388 bytes. Bases: TUnk_E5C0B0 at +0, TUnk_E5C0D8 at +0x10, the voice context TUnk_9FA300 at +0x18. Its own
 // primary slots 3..29 are declared in order (named after its table's entries); slots 3, 4, 12 and 22 implement the
@@ -314,9 +322,24 @@ public:
     // Calls TUnk_9FA300::fn_71009FAA50 through +0x2FC checks (unit AkHashTable).
     void fn_7100A42E70(const TUnk_A42E70Arg* in_pArg, bool in_bFlag);
     void fn_7100A43A80(const TUnk_A43A80Arg* in_pArg, AkReal32 in_fValue);
+    // The priority for a distance (the source plug-in node's +0x38 slot 2 forwards to it; unit AkHashTable).
+    AkInt32 fn_7100A45320(AkReal32 in_fDistance);
 
 private:
-    AkUInt8 pad_220[0x8C];
+    AkUInt8 pad_220[0x50];
+
+public:
+    // +0x270: the id the playing-id registry (TUnk_A56450::fn_7100A57E20) files the voice under (the name is not the
+    // original's).
+    AkUInt32 m_playingID;
+
+private:
+    AkUInt8 pad_274[0x2C];
+
+public:
+    // +0x2A0: the media's format (the source plug-in node's Init fills it; its seek reads the sample rate) (the name
+    // is not the original's).
+    AkAudioFormat m_mediaFormat;
 
 protected:
     AkReal32 m_fRate;  // +0x2AC: 1.0 by default; a time over it gives the pending offset (the name is not the original's)
@@ -330,13 +353,18 @@ protected:
 private:
     AkUInt8 pad_2B8[0x44];
 
-protected:
-    AkUInt32 m_uFrameOffset;  // +0x2FC: the constructor's last argument (the name is not the original's)
+public:
+    union {
+        AkUInt32 m_uFrameOffset;  // +0x2FC: the constructor's last argument (the name is not the original's)
+        // The same field read as a fraction of the source's duration when bit 1 of m_eOffsetState is set (the
+        // source plug-in node's seek) (the name is not the original's).
+        AkReal32 m_fOffsetRatio;
+    };
 
-private:
-    AkUInt8 pad_300[0x2];
+public:
+    AkUInt16 m_uLoopCount;  // +0x300: the source nodes read it as their loop count (the name is not the original's)
 
-protected:
+public:
     // +0x302..+0x306: one run of bit fields (read and written as 32 bits at +0x302 and 8 bits at +0x306);
     // fn_7100A433C0 and fn_7100A42E70 test bits 20 and 22 of +0x302.
     AkUInt8 pad_302_0 : 8;
@@ -349,13 +377,25 @@ protected:
     AkUInt8 pad_306_1 : 7;
 
 private:
-    AkUInt8 pad_307[0x19];
+    AkUInt8 pad_307[0x1];
+
+public:
+    AkReal32 m_fPriority;  // +0x308: the source plug-in node hands it out as an integer (the name is not the original's)
+
+private:
+    AkUInt8 pad_30C[0x14];
 
 protected:
     AkUInt32 m_uSeekPosition;  // +0x320 (the name is not the original's)
 
 private:
-    AkUInt8 pad_324[0x5C];
+    AkUInt8 pad_324[0x28];
+
+public:
+    TUnk_E5BE80Event m_event;  // +0x34C: handed out by value by the source plug-in node (the name is not the original's)
+
+private:
+    AkUInt8 pad_358[0x28];
 
 protected:
     AkUInt32 m_uPendingOffset;  // +0x380: -1 when none (the name is not the original's)

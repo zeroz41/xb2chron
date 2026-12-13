@@ -18,11 +18,39 @@ public:
     AkUInt32 m_uRefCount;  // +0x2C
 };
 
+// What TUnk_A70410::m_pPositions points to: the game object's positions (the source plug-in node's +0x30 slots read
+// the count, the kind bits and the scaling). The names are not the original's.
+class TUnk_A70410Positions {
+public:
+    AkUInt8 pad_0[0x38];
+    AkUInt16 m_uNumPositions;  // +0x38
+    AkUInt8 m_eMultiPositionType : 3;  // +0x3A bits 0-2
+    AkUInt8 pad_3A_3 : 5;
+    AkUInt8 pad_3B[0x3D];
+    AkReal32 m_fScaling;  // +0x78
+};
+
+// What TUnk_A70410::fn_7100A65590 hands out: a set whose +0x10 array holds 64-bit listener ids (the source plug-in
+// node's +0x30 slot 7 copies them out). The names are not the original's.
+class TUnk_A65590 {
+public:
+    AkUInt8 pad_0[0x10];
+    AkNodeArray<AkUInt64> m_listeners;  // +0x10
+};
+
 // The game object a voice context plays on (TUnk_9FA300::m_pGameObj). Its tracker (TUnk_E5E048) is made from pool 4
 // on first use and given the object's id (m_id).
 class TUnk_A70410 {
 public:
-    AkUInt8 pad_0[0x38];
+    // The number of the object's emitter-listener pairs (unit_7100A64F90; role from the source plug-in node's +0x30
+    // slot 1).
+    AkUInt32 fn_7100A65650();
+    // The object's listener set (unit_7100A64F90).
+    TUnk_A65590* fn_7100A65590();
+
+    AkUInt8 pad_0[0x8];
+    TUnk_A70410Positions* m_pPositions;  // +0x8 (the name is not the original's)
+    AkUInt8 pad_10[0x28];
     TUnk_E5E048* m_pTracker;  // +0x38
     AkUInt8 pad_40[0x10];
     TUnk_A70860* m_pTracked;  // +0x50
@@ -61,6 +89,12 @@ public:
 // a second table at its +0x68 (sub-table lbl_7100E5C068, 7 slots). The slots are known from TUnk_E5BE80's tables
 // only; each is named after the entry there. Slots 0, 5, 6, 8 and 19-23 and the +0x68 base's slots 2-6 are inline
 // (their one copy is in unit_7100979E10).
+// Out records of TUnk_9FA300's lookups (types not read here).
+struct TUnk_9FAEF0Out;
+struct TUnk_9FAD10Out;
+struct TUnk_9FAD60Out;
+struct TUnk_9FAE20Out;
+
 class TUnk_E5BF98 {
 public:
     virtual TUnk_A70410** fn_710097BC90() { return &m_pGameObj; }  // slot 0
@@ -116,6 +150,11 @@ public:
     TUnk_9DA4A0* fn_71009DA4A0();
     // Clears m_bCacheValid and sets m_bHeld to in_bFlag (in_bUnused is passed, never read).
     void fn_71009FAA50(bool in_bFlag, bool in_bUnused);
+    // Lookups the source plug-in node's +0x30 slots 2, 4, 8 and 9 forward to (out records of unknown types).
+    AKRESULT fn_71009FAEF0(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord);
+    AKRESULT fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord);
+    AKRESULT fn_71009FAD60(AkUInt64 in_id, TUnk_9FAD60Out& out_rRecord);
+    AKRESULT fn_71009FAE20(AkUInt64 in_id, TUnk_9FAE20Out& out_rRecord);
 
     void fn_710097BCA0(bool in_bFlag) override { fn_71009FAA50(in_bFlag, false); }
     void fn_710097BCB0(bool in_bFlag) override { fn_71009FAA50(in_bFlag, false); }

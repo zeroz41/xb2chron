@@ -207,4 +207,9 @@ public:
 // The bank manager (lbl_71011CA630; inferred the SDK's g_pBankManager).
 extern TUnk_9F3320* g_pBankManager;
 
+class TUnk_A56450;
+// lbl_71011CA658: the playing-id registry (TUnk_A56450, unit_7100A54B80); the source plug-in node looks voices up in
+// it by playing id (the name is not the original's).
+extern TUnk_A56450* g_pPlayingIdRegistry;
+
 #endif

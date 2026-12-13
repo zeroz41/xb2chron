@@ -259,6 +259,45 @@ public:
 
 }  // namespace AK
 
+class TUnk_E60148;
+class TUnk_E601B8;
+class TUnk_A6C1C0;
+struct TUnk_E5BE80Event;
+struct TUnk_ACE5D0Out;
+
+namespace AK {
+
+// Context of a source plug-in instance: the source plug-in node (unit_7100ACD620) passes its +0x28 base as Init's
+// second argument (fn_7100ACD8C0). Its first slot is GlobalContext; the others are named after that node's
+// overriders (lead, not applied: slots 1..12 are the SDK's IAkPluginContextBase slots that follow GlobalContext).
+class IAkSourcePluginContext : public IAkPluginContextBase {
+protected:
+    virtual ~IAkSourcePluginContext() {}
+
+public:
+    virtual TUnk_E60148* fn_7100ACE9E0() = 0;  // 1: the node's game-object information
+    virtual AkUInt32 fn_7100ACE9C0() = 0;      // 2
+    virtual void fn_7100ACE300(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) = 0;  // 3
+    virtual void fn_7100ACE470(void*& out_rpData, AkUInt32& out_rDataSize) = 0;                       // 4
+    virtual AKRESULT fn_7100ACE530(void* in_pData, AkUInt32 in_uDataSize) = 0;                        // 5
+    virtual bool fn_7100ACE550() = 0;                                                                   // 6
+    virtual AKRESULT fn_7100ACE570(const char* in_pszMessage, AkUInt32 in_eLevel) = 0;                  // 7
+    virtual AkReal32 fn_7100ACE590() = 0;                                                               // 8
+    virtual AKRESULT fn_7100ACE5B0(AkUInt32& out_uValue) = 0;                                          // 9
+    virtual TUnk_A6C1C0* fn_7100ACE670() = 0;                                                           // 10
+    virtual AkUInt32 fn_7100ACE110() = 0;                                                               // 11
+    virtual AKRESULT fn_7100ACE5D0(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) = 0;             // 12
+    virtual AkUInt16 fn_7100ACE970() = 0;                                                               // 13
+    virtual TUnk_E601B8* fn_7100ACE9D0() = 0;  // 14: the node's voice information
+    virtual TUnk_E5BE80Event fn_7100ACE980() = 0;                                                       // 15
+    virtual void* fn_7100ACE610() = 0;                                                                  // 16
+    virtual void* fn_7100ACDF20() = 0;                                                                  // 17
+    virtual void* fn_7100ACDFE0() = 0;                                                                  // 18
+    virtual void* fn_7100ACE000(void* in_pArg) = 0;                                                     // 19
+};
+
+}  // namespace AK
+
 typedef AK::IAkPlugin* (*AkCreatePluginCallback)(AK::IAkPluginMemAlloc* in_pAllocator);
 typedef AK::IAkPluginParam* (*AkCreateParamCallback)(AK::IAkPluginMemAlloc* in_pAllocator);
 // Where the sound engine calls a global callback (bits of the mask a plug-in registers for).

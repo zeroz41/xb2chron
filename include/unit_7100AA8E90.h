@@ -15,9 +15,9 @@ public:
     virtual AKRESULT fn_7100ACD470();  // fn_7100AADFD0
     virtual void fn_7100AADEB0();
     virtual void fn_7100ACD4A0();  // fn_7100AADED0
-    virtual void fn_7100AAE050();
-    virtual void fn_7100AADEC0();
-    virtual void fn_7100ACD610();  // fn_7100AAE0E0
+    virtual AkReal32 fn_7100AAE050();
+    virtual AKRESULT fn_7100AADEC0();
+    virtual AkReal32 fn_7100ACD610();  // fn_7100AAE0E0
     virtual void fn_7100AAE550();
     virtual void fn_7100993C80() { m_uLoopCount = 0; }
     virtual void fn_7100AAE040();
@@ -39,18 +39,18 @@ public:
     virtual AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset);  // fn_7100AAF350
     virtual void fn_7100AAEAD0();
     virtual void fn_7100AADEB0();   // fn_7100AAEBF0
-    virtual void fn_7100AADEC0();   // fn_7100AAEC40
+    virtual AKRESULT fn_7100AADEC0();  // fn_7100AAEC40
     virtual void fn_7100AAE5D0();   // fn_7100AAEB00
     virtual void fn_7100AAE5E0();   // fn_7100AAEB10
     virtual void fn_7100AAE5F0();   // fn_7100AAEB70
-    virtual void fn_7100AAF6A0();
+    virtual AKRESULT fn_7100AAF6A0();
     virtual void fn_7100992F80() = 0;
     virtual bool fn_7100993200() = 0;
     virtual void fn_7100AAEE20();
     virtual void fn_7100AAF4C0();
     virtual void fn_7100AAEF60();
 
-    void fn_7100AAF170();
+    AKRESULT fn_7100AAF170();
 
     AkUInt64 pad_60;
     AkUInt8* m_pReadCursor;   // +0x68: advanced by what a read takes (the name is not the original's)

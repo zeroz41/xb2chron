@@ -23,7 +23,7 @@ public:
     virtual void fn_7100AAEAD0();  // fn_7100992A90
     virtual void fn_7100AADEB0();  // fn_7100992A40: frees the handle and the buffer
     virtual void fn_7100992120();
-    virtual void fn_7100AAF6A0() { fn_7100AAF170(); }
+    AKRESULT fn_7100AAF6A0() override { return fn_7100AAF170(); }
     virtual void fn_7100AAE600();  // fn_71009932C0
     virtual void fn_7100992F80();
     virtual bool fn_7100993200() { return false; }
