@@ -1,0 +1,203 @@
+#ifndef UNIT_7100A2B760_H
+#define UNIT_7100A2B760_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/Common/AkIndexable.h"
+#include "unit_710096A780.h"   // fn_710096C370 / fn_710096C3B0, AkNew
+#include "unit_7100A48490.h"   // AkNodeArray
+#include "unit_7100A66EA0.h"   // TUnk_A6AAE0
+
+// Wwise (Audiokinetic) 2024.1 code with no symbols or RTTI; the names are placeholders and roles, not the original's.
+// The index-6 objects of types 20, 21 and 22 made by fn_7100A2B9B0 (lead, inferred: the SDK's LFO, envelope and time
+// modulators; their contexts are unit_7100A31FE0's TUnk_E5B720 family, made from kinds 0, 1 and 2 the same way).
+
+class TUnk_E5B720;
+
+// A value kept per game-object key (the +0x58 tree of TUnk_E5B5A0): five levels keyed by the key's object (64 bits),
+// playing id, target id, channel and note, then leaves keyed by a pointer (the fields of TUnk_SwitchRtpcKey; lead: the
+// SDK's AkRTPCNestedSearchTree). Every node is 0x28 bytes: key, value, whether the value is set, the next level's
+// nodes sorted by key. Role names, not the original's.
+template <typename TKey, typename TValue>
+struct TUnk_E5B5A0Leaf {
+    TKey m_key;
+    TValue m_value;
+};
+
+// The last node level (its children are leaves): its term clears the flag before it gives the leaves back.
+template <typename TKey, typename TValue, typename TLeafKey>
+struct TUnk_E5B5A0LastNode {
+    void Term() {
+        m_bValueSet = false;
+        m_children.term();
+    }
+
+    TKey m_key;
+    TValue m_value;
+    bool m_bValueSet;
+    AkNodeArray<TUnk_E5B5A0Leaf<TLeafKey, TValue> > m_children;
+};
+
+template <typename TKey, typename TValue, typename TChild>
+struct TUnk_E5B5A0Node {
+    // Terms the children from the last one, gives their block back and clears the value.
+    void Term() {
+        for (AkInt32 i = (AkInt32)m_children.m_length - 1; i >= 0; --i) {
+            m_children.m_items[i].Term();
+        }
+        m_children.term();
+        m_bValueSet = false;
+    }
+
+    TKey m_key;
+    TValue m_value;
+    bool m_bValueSet;
+    AkNodeArray<TChild> m_children;
+};
+
+typedef TUnk_E5B5A0LastNode<AkUInt8, TUnk_E5B720*, void*> TUnk_E5B5A0NoteNode;
+typedef TUnk_E5B5A0Node<AkUInt8, TUnk_E5B720*, TUnk_E5B5A0NoteNode> TUnk_E5B5A0ChannelNode;
+typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0ChannelNode> TUnk_E5B5A0TargetNode;
+typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0TargetNode> TUnk_E5B5A0PlayingNode;
+typedef TUnk_E5B5A0Node<AkUInt64, TUnk_E5B720*, TUnk_E5B5A0PlayingNode> TUnk_E5B5A0ObjectNode;
+typedef TUnk_E5B5A0Node<AkUInt64, TUnk_E5B720*, TUnk_E5B5A0ObjectNode> TUnk_E5B5A0Tree;
+
+// What slot 9 is given (lead, inferred: the SDK's modulator trigger parameters; +0x8 reads like a MIDI event's type
+// byte: 0, 0x80 note off, 0x90 note on). Only the fields read here are declared; role names, not the original's.
+struct TUnk_E5B5A0Trigger {
+    AkUInt8 pad_0[0x8];
+    AkUInt8 m_uMidiType;   // +0x8: 0 (none), 0x80, 0x90 (role unproven)
+    AkUInt8 pad_9[0x4];
+    AkUInt8 m_uMidiParam;  // +0xD: a note on with 0 here counts as a note off (role unproven)
+    AkUInt8 pad_E[0x22];
+    AkInt32 m_eMode;       // +0x30: 3 (role unproven)
+};
+
+// A property block (pool 0): a count byte, that many property ids, then (from the next 4-byte boundary) one value of
+// type T per id (lead: the SDK's AkPropBundle). Role names, not the original's.
+template <class T>
+struct TUnk_E5B5A0Props {
+    TUnk_E5B5A0Props() : m_pProps(0) {}
+    ~TUnk_E5B5A0Props() {
+        if (m_pProps) {
+            fn_710096C3B0(0, m_pProps);
+        }
+        m_pProps = 0;
+    }
+    // The value of in_id, or null (the same do-while as AkNodePropBlock::FindProp: the first id is compared even when
+    // the count is 0).
+    T* FindProp(AkUInt8 in_id) const {
+        if (m_pProps) {
+            AkUInt8 cProps = m_pProps[0];
+            AkUInt32 i = 0;
+            do {
+                if (m_pProps[i + 1] == in_id)
+                    return (T*)(m_pProps + ((cProps & ~3) + 4) + i * sizeof(T));
+            } while (++i < cProps);
+        }
+        return 0;
+    }
+    // The value of in_id, in_default when it has none.
+    T GetPropValue(AkUInt8 in_id, T in_default) const {
+        T* pValue = FindProp(in_id);
+        return pValue ? *pValue : in_default;
+    }
+
+    AkUInt8* m_pProps;
+};
+
+// A range value of the +0x88 block (8 bytes). Role names.
+struct TUnk_E5B5A0Range {
+    AkReal32 m_fMin;
+    AkReal32 m_fMax;
+};
+
+// One entry of TUnk_E5B5A0's +0x18 and +0x30 lists (0x10 bytes: an object called through its slot 0, then a state
+// byte; fn_7100A2C380). Not recovered.
+struct TUnk_E5B5A0ListItem {
+    AkUInt8 pad_0[0x10];
+};
+
+// A list with a flag byte (0x18 bytes; fn_7100A2C380 counts in the flag byte's upper bits). Role names.
+struct TUnk_E5B5A0List {
+    TUnk_E5B5A0List() : m_uFlags(0) {}
+    ~TUnk_E5B5A0List() { m_items.term(); }
+
+    AkNodeArray<TUnk_E5B5A0ListItem> m_items;  // +0x0
+    AkUInt8 m_uFlags;                          // +0x10 (role unproven)
+};
+
+// table lbl_7100E5B5A0 (abstract: D0 fn_7100A2BB20 traps; destructor fn_7100A2EDE0): an index-6 object of 0x98 bytes
+// from pool 2, made by fn_7100A2B9B0 as one of its three derived classes. Named after its table; the name is not the
+// original's.
+class TUnk_E5B5A0 : public TUnk_E5AB90 {
+public:
+    // The tree is value-initialized (zeroed, padding included, before its arrays' constructors).
+    // The derived constructors pass everything: their table store is the last one, which the factory's three cases
+    // share.
+    TUnk_E5B5A0(AkUInt32 in_eKind, bool in_bFlagA, bool in_bFlagB) : m_ctxs(), m_eKind(in_eKind) {
+        m_bFlagA = in_bFlagA;
+        m_bFlagB = in_bFlagB;
+    }
+    // Declared first: the key function (its table and the trapping D0 come out with it).
+    ~TUnk_E5B5A0() override;
+    // Makes the object of kind in_eKind (0, 1 or 2; null for any other kind or when pool 2 is out of memory). Not
+    // handed back (wip): the original reaches the derived tables directly (adrp + add, the +0x10 added in the shared
+    // tail), so they are file-local there; ours fold the +0x10 into the reference (19 words).
+    static TUnk_E5B5A0* fn_7100A2B9B0(AkUInt32 in_eKind);
+
+    AkUInt32 fn_7100A083C0() override { return 6; }               // fn_7100A2ED40
+    void fn_7100A08420() override { fn_7100A1F340(this, 6); }     // fn_7100A2ED60: index 6
+
+    // Slot 6 (fn_7100A2BB30): takes two property blocks from bank data, then the rest (fn_7100A2BC80). Not written.
+    virtual AKRESULT fn_7100A2BB30();
+    virtual void fn_7100A2D160() = 0;  // slot 7 (fn_7100A2D160, fn_7100A2DD40, fn_7100A2E740); not written
+    // Slot 8: whether in_uValue is valid for the class (true / below 2 / below 2).
+    virtual bool fn_7100A2ED70(AkInt32 in_uValue) = 0;
+    // Slot 9: whether in_pTrigger starts the modulation for the class's scope (property 0x10, 1 by default).
+    virtual bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) = 0;
+
+    TUnk_E5B5A0List m_listA;                      // +0x18 (role unproven)
+    TUnk_E5B5A0List m_listB;                      // +0x30 (role unproven)
+    TUnk_A6AAE0 m_rtpcs;                          // +0x48 (role unproven)
+    TUnk_E5B5A0Tree m_ctxs;                       // +0x58: a value per game-object key (role unproven)
+    TUnk_E5B5A0Props<AkInt32> m_props;            // +0x80 (role unproven)
+    TUnk_E5B5A0Props<TUnk_E5B5A0Range> m_ranges;  // +0x88 (role unproven)
+    AkUInt32 m_eKind;                             // +0x90: the factory's kind
+    bool m_bFlagA : 1;                            // +0x94 bit 0 (role unproven)
+    bool m_bFlagB : 1;                            // +0x94 bit 1 (role unproven)
+};
+
+// table lbl_7100E5B600: kind 0, type 20 (bits 1, 0).
+class TUnk_E5B600 : public TUnk_E5B5A0 {
+public:
+    TUnk_E5B600() : TUnk_E5B5A0(0, true, false) {}
+    // Declared first: the key function (the table, the D0 and the inline slots come out with it).
+    bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;
+    AkUInt32 fn_7100A083D0() override { return 20; }  // fn_7100A2ED50
+    void fn_7100A2D160() override;                    // not written
+    bool fn_7100A2ED70(AkInt32 in_uValue) override { return true; }  // fn_7100A2ED70
+};
+
+// table lbl_7100E5B660: kind 1, type 21 (bits 1, 1).
+class TUnk_E5B660 : public TUnk_E5B5A0 {
+public:
+    TUnk_E5B660() : TUnk_E5B5A0(1, true, true) {}
+    // Declared first: the key function (the table, the D0 and the inline slots come out with it).
+    bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2E680
+    AkUInt32 fn_7100A083D0() override { return 21; }  // fn_7100A2EDB0
+    void fn_7100A2D160() override;                    // fn_7100A2DD40; not written
+    bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EDC0
+};
+
+// table lbl_7100E5B6C0: kind 2, type 22 (bits 0, 0).
+class TUnk_E5B6C0 : public TUnk_E5B5A0 {
+public:
+    TUnk_E5B6C0() : TUnk_E5B5A0(2, false, false) {}
+    // Declared first: the key function (the table, the D0 and the inline slots come out with it).
+    bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2EC60
+    AkUInt32 fn_7100A083D0() override { return 22; }  // fn_7100A2EF10
+    void fn_7100A2D160() override;                    // fn_7100A2E740; not written
+    bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EF20
+};
+
+#endif

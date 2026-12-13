@@ -1,0 +1,56 @@
+#include "unit_7100A2B760.h"
+
+bool TUnk_E5B600::fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) {
+    // Both bytes read up front: the parameter is tested before the type (tst, then ccmp with 0x90).
+    AkUInt8 uType = in_trigger.m_uMidiType;
+    AkUInt8 uParam = in_trigger.m_uMidiParam;
+    if (uType == 0) {
+        return true;
+    }
+    return uType == 0x90 && uParam != 0;
+}
+
+bool TUnk_E5B660::fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) {
+    AkInt32 eScope = m_props.GetPropValue(0x10, 1);
+    AkUInt8 uType = in_trigger.m_uMidiType;
+    if (uType == 0) {
+        return eScope == 1;
+    }
+    if (in_trigger.m_eMode != 3 && eScope == 1 && uType != 0x80) {
+        return true;
+    }
+    if (eScope == 2) {
+        if (uType == 0x80) {
+            return true;
+        }
+        if (uType == 0x90) {
+            return in_trigger.m_uMidiParam == 0;
+        }
+    }
+    return false;
+}
+
+bool TUnk_E5B6C0::fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) {
+    AkInt32 eScope = m_props.GetPropValue(0x10, 1);
+    AkUInt8 uType = in_trigger.m_uMidiType;
+    if (uType == 0) {
+        return eScope == 1;
+    }
+    if (in_trigger.m_eMode != 3 && eScope == 1 && uType != 0x80) {
+        return true;
+    }
+    if (eScope == 2) {
+        if (uType == 0x80) {
+            return true;
+        }
+        if (uType == 0x90) {
+            return in_trigger.m_uMidiParam == 0;
+        }
+    }
+    return false;
+}
+
+TUnk_E5B5A0::~TUnk_E5B5A0() {
+    m_rtpcs.fn_7100A6ABC0();
+    m_ctxs.Term();
+}
