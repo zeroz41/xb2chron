@@ -8,6 +8,7 @@
 #include "unit_7100A61E00.h"  // AkNodeGrowArray
 #include "unit_7100A54B80.h"  // TUnk_A56450::SegmentInfo
 #include "AK/Tools/Common/AkLock.h"
+#include "unit_7100A39CA0.h"  // TUnk_A39CA0
 
 // The Opus decoder unit (codec ids 19 and 20, AKCODECID_AKOPUS / AKCODECID_AKOPUS_WEM in the SDK's AkTypes.h). Its
 // two codec descriptors hold these factories; each allocates (pool 5) and constructs one object.
@@ -201,6 +202,64 @@ public:
 
 private:
     unsigned char pad_18[0x10];
+};
+
+// table 0x7100E56CD0: the rule list a TUnk_E56BF8 holds at +0x60 (its constructor stores the table over
+// TUnk_CtxRuleList's; nothing but the destructors: the complete one is TUnk_CtxRuleList's, the deleting one is
+// fn_7100990180). The name is not the original's.
+class TUnk_E56CD0 : public TUnk_CtxRuleList {
+public:
+    // Removes and destroys (pool 0) the kind-1 entries that hold in_pChild (+0x18): TUnk_E56BF8::fn_710098FE80's
+    // first step (not written).
+    void fn_710098CFE0(TUnk_E54098* in_pChild);
+};
+
+// An entry of TUnk_E56BF8's voice list (pool 0, given back without a destructor; next at +0x18). Role names, not the
+// original's.
+struct TUnk_E56BF8Item {
+    unsigned char pad_0[0x8];
+    TUnk_E54EE0* m_pVoice;  // +0x8: compared as a child context (fn_710098FE80)
+    unsigned char pad_10[0x8];
+    TUnk_E56BF8Item* m_pNext;  // +0x18
+};
+
+// table 0x7100E56BF8 (made by fn_710098EBF0 for a kind-0 rule of a TUnk_E56738, pool 0, 0xB0 bytes; constructor
+// fn_710098EC50, destructor fn_710098ECF0): a child context of a track context that plays one of its track nodes
+// (TUnk_E55D50, referenced while it lives) at one switch list index. Its voices (TUnk_E54EE0) are its children: they
+// call fn_710098FE80 when they leave. Lead (inferred): the SDK's CAkSubTrackCtx. Role names, not the original's.
+class TUnk_E56BF8 : public TUnk_E53FC0 {
+public:
+    TUnk_E56BF8(TUnk_E56738* in_pParent, TUnk_E55D50* in_pTrack, AkUInt32 in_uIndex);  // fn_710098EC50
+    ~TUnk_E56BF8() override;                                                         // fn_710098ECF0
+    void fn_710097B6B0() override;                                // slot 3: the base's (fn_710098F5F0)
+    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's (fn_7100990150)
+    AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the parent's answer (fn_7100990160)
+    void fn_7100973B40() override;                        // slot 15 (fn_710098F560)
+
+    // pool 0; null when out of memory (the track context's fn_710098BD00)
+    static TUnk_E56BF8* fn_710098EBF0(TUnk_E56738* in_pParent, TUnk_E55D50* in_pTrack, AkUInt32 in_uIndex);
+    void fn_710098EE00();                       // links the context into its parent's list (fn_7100973680)
+    void fn_710098EE10(AkInt32 in_iOffset);     // sets m_iOffset
+    void fn_710098FE80(TUnk_E54098* in_pChild);  // a child voice leaves: its rules and list entries go
+    // Gives two offsets for a child voice (out_uA, out_uB); false when there are none (not written).
+    bool fn_710098FF20(TUnk_E5BE80* in_pVoice, AkUInt32* out_uA, AkUInt32* out_uB);
+
+    // The parent as the track context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
+    // original's).
+    TUnk_E56738* parentCtx() const { return static_cast<TUnk_E56738*>(m_pParent); }
+
+    TUnk_E56CD0 m_rules;             // +0x60 (role name)
+    TUnk_E56BF8Item* m_pFirstItem;   // +0x78: the voice list (role name)
+    TUnk_E55D50* m_pTrack;           // +0x80: referenced while the context lives
+    AkUInt32 m_uIndex;               // +0x88: the rule's switch list index (role unproven)
+    TUnk_A39CA0 m_trackArg;          // +0x90: passed to the track's slot 46 (role unproven)
+    AkInt32 m_iOffset;               // +0xA8: the node's first item position plus the rule's end offset (role unproven)
+    AkUInt8 m_bStarted : 1;          // +0xAC bit 0: slot 14 set it once fn_710098EEE0 ran (role unproven)
+    AkUInt8 m_bStopped : 1;          // +0xAC bit 1: slot 15 set it before its last count release (role unproven)
+    AkUInt8 pad_AC_2 : 6;
+
+private:
+    unsigned char pad_AD[0x3];
 };
 
 // An entry of an TUnk_98D3E0: the key, then its item (role names, not the original's; inferred SDK

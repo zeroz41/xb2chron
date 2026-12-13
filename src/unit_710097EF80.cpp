@@ -74,7 +74,7 @@ TUnk_E55BC0::~TUnk_E55BC0() {
 
 
 bool TUnk_E55BC0::fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB) {
-    TUnk_E565A0* pParent = m_pParent;
+    TUnk_E565A0* pParent = parentCtx();
     if (pParent && pParent->fn_7100978830()) {
         return pParent->fn_7100978840(in_key, in_uA, in_uB);
     }
@@ -88,7 +88,7 @@ bool TUnk_E55BC0::fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB)
 }
 
 TUnk_CtxValue* TUnk_E55BC0::fn_7100978860(AkUInt32 in_key) {
-    TUnk_E565A0* pParent = m_pParent;
+    TUnk_E565A0* pParent = parentCtx();
     if (pParent && pParent->fn_7100978830()) {
         return pParent->fn_7100978860(in_key);
     }

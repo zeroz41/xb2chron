@@ -121,6 +121,9 @@ public:
     AkUInt32 fn_7100978600() override;  // slot 31: fn_7100981E90 (not written)
     AkUInt32 fn_7100978610() override;  // slot 32: fn_7100981F90 (not written)
 
+    // The parent as the chain context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
+    // original's).
+    TUnk_E565A0* parentCtx() const { return static_cast<TUnk_E565A0*>(m_pParent); }
     // The entry for in_key, else the end (inline; the SDK's AkKeyArray::FindEx role, inferred).
     AkNodeArray<TUnk_CtxValueEntry>::Iterator findEntry(AkUInt32 in_key) const {
         AkNodeArray<TUnk_CtxValueEntry>::Iterator it = m_values.BeginIt();

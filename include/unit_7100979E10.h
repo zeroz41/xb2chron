@@ -403,10 +403,6 @@ public:
     virtual void fn_7100982550();                                             // slot 39: empty
     virtual void fn_7100982560(TUnk_ChainItem* in_pItem);                    // slot 40: empty (an item leaves)
 
-    // Called for a child context (TUnk_E54098) that leaves (unit_710098CF00).
-    void fn_710098FE80(TUnk_E54098* in_pChild);
-    // Gives two offsets for a child voice (out_uA, out_uB); false when there are none (unit_710098CF00).
-    bool fn_710098FF20(TUnk_E5BE80* in_pVoice, AkUInt32* out_uA, AkUInt32* out_uB);
     void fn_7100973B40() override;  // slot 15 (fn_710098AFA0): counted up, empties the chain, then the base's
     // The time left before in_pItem in the chain, read through a playing window (fn_7100989F80; not written).
     AkInt32 fn_710098AEA0(TUnk_ChainItem* in_pItem);
@@ -837,6 +833,9 @@ public:
     void fn_710098CD80(TUnk_CtxRuleBase* in_pRule);  // adds an entry (unit_710098CD80, not written)
     // Removes and destroys (pool 0) the kind-1 entries that hold in_pChild (unit_710098CF00, not written).
     void fn_710098CF00(TUnk_E54098* in_pChild);
+    // Destroys (pool 0) every entry and empties the list (unit_710098CD80, not written; TUnk_E56738::fn_710098C400 and
+    // TUnk_E56BF8's slot 15 call it).
+    void fn_710098CE80();
 };
 
 // table 0x7100E56810: the rule list a track context holds at +0x60 (its constructor stores the table over
@@ -867,6 +866,17 @@ public:
     void fn_710098BC40(AkInt32 in_iTime, AkUInt32 in_uFrames, AkReal32 in_fSpeed);
     // A position for in_iValue (unit_710098AC20, not written); the chain item's fn_71009719A0 uses it.
     AkInt32 fn_710098BF20(AkInt32 in_iValue);
+    // The game object, play parameters, playing id and shared value of the tree's shared object, read through the
+    // parent chain context's (m_pShared +0x30 / m_params / m_params.m_uC / +0x40). Members of this class, not of
+    // TUnk_E54098: their callers pass a track context (TUnk_E56D68's m_pCtx, TUnk_E56BF8's parent).
+    TUnk_A70410* fn_710098BC20();
+    const TUnk_E57C70Source* fn_710098BC30();
+    AkUInt32 fn_710098CB20();
+    AkUInt32 fn_710098CB70();
+
+    // The parent as the chain context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
+    // original's).
+    TUnk_E565A0* parentCtx() const { return static_cast<TUnk_E565A0*>(m_pParent); }
 
     TUnk_E56810 m_rules;               // +0x60: the context's rules (fn_710098C000 / fn_710098C760 add them; role name)
     TUnk_E551D8* m_pNode;              // +0x78: referenced while the context lives (the name is not the original's)

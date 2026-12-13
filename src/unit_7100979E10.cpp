@@ -1,4 +1,5 @@
 #include "unit_7100979E10.h"
+#include "AK/SoundEngine/unit_710098CF00.h"  // TUnk_E56BF8
 
 #include <new>
 
@@ -112,7 +113,9 @@ TUnk_E54EE0::~TUnk_E54EE0() {
 
 void TUnk_E54EE0::fn_7100A425A0(bool in_bFlag) {
     if (m_pParent) {
-        m_pParent->fn_710098FE80(this);
+        // A voice's parent is the track context that plays it (TUnk_E56BF8: fn_710098FE80 drops its rules and list
+        // entries for the voice).
+        static_cast<TUnk_E56BF8*>(m_pParent)->fn_710098FE80(this);
     }
     fn_7100974430();
     TUnk_E5BE80::fn_7100A425A0(in_bFlag);

@@ -106,12 +106,12 @@ TUnk_E56738::~TUnk_E56738() {
     }
 }
 
-TUnk_A70410* TUnk_E54098::fn_710098BC20() {
-    return m_pParent->m_pShared->m_pGameObj;
+TUnk_A70410* TUnk_E56738::fn_710098BC20() {
+    return parentCtx()->m_pShared->m_pGameObj;
 }
 
-const TUnk_E57C70Source* TUnk_E54098::fn_710098BC30() {
-    return &m_pParent->m_pShared->m_params;
+const TUnk_E57C70Source* TUnk_E56738::fn_710098BC30() {
+    return &parentCtx()->m_pShared->m_params;
 }
 
 void TUnk_E56738::fn_71009739F0() {
@@ -130,16 +130,16 @@ void TUnk_E56738::fn_710098C270(TUnk_E54098* in_pChild) {
     m_rules.fn_710098CF00(in_pChild);
 }
 
-AkUInt32 TUnk_E54098::fn_710098CB20() {
-    return m_pParent->m_pShared->m_params.m_uC;
+AkUInt32 TUnk_E56738::fn_710098CB20() {
+    return parentCtx()->m_pShared->m_params.m_uC;
 }
 
 AkInt32 TUnk_E56738::fn_710098CB30() {
-    return m_pParent->fn_710098AEA0(m_pItem) + m_pNode->fn_710097D390();
+    return parentCtx()->fn_710098AEA0(m_pItem) + m_pNode->fn_710097D390();
 }
 
-AkUInt32 TUnk_E54098::fn_710098CB70() {
-    return m_pParent->m_pShared->m_uSharedValue;
+AkUInt32 TUnk_E56738::fn_710098CB70() {
+    return parentCtx()->m_pShared->m_uSharedValue;
 }
 
 void TUnk_E56738::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {

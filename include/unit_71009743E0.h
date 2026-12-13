@@ -15,13 +15,16 @@ class TUnk_E53FC0;
 class TUnk_A90F80;
 class TUnk_A70410;
 
-// table 0x7100E54098: a child context of a TUnk_E565A0 (constructor fn_71009743E0 stores the parent at +0x10,
-// destructor fn_7100974400); ten pure slots, then the destructors; 0x18 bytes. The parent links it into its child
+// table 0x7100E54098: a child context of a music context (constructor fn_71009743E0 stores the parent at +0x10,
+// destructor fn_7100974400); ten pure slots, then the destructors; 0x18 bytes. The parent is any TUnk_E53FC0: a
+// chain context (TUnk_E565A0) for the switch and track contexts, a track context (TUnk_E56738) for TUnk_E56BF8
+// (fn_710098F560 calls TUnk_E56738::fn_710098C270 on it), and the parent's own slots 7/8/13 and child list are all the
+// base's; derived classes read it through a typed accessor named after their constructor's parent type. The parent links it into its child
 // list (fn_7100974420 -> fn_7100973690: list head +0x30, link +8, count +0x48). Slots are named after TUnk_E54EE0's
 // entries.
 class TUnk_E54098 {
 public:
-    explicit TUnk_E54098(TUnk_E565A0* in_pParent);
+    explicit TUnk_E54098(TUnk_E53FC0* in_pParent);
     virtual void fn_710097B7C0(AkUInt32 in_uTime) = 0;
     virtual void fn_710097BC70() = 0;
     virtual void fn_710097B590(AkUInt32 in_uTime) = 0;
@@ -35,13 +38,6 @@ public:
     virtual ~TUnk_E54098();
 
     void fn_7100974420();  // links the context into its parent's list (+0x30) and counts it (+0x48)
-    // The game object and playing id of the tree's shared object, read through the parent's (m_pParent->m_pShared
-    // +0x30 / +0x2C; fn_710098BC20 / fn_710098CB20, unit_710098AC20; called for TUnk_E56BF8's parent and for
-    // TUnk_E56738 contexts: owner class unproven, this one or a derived one).
-    TUnk_A70410* fn_710098BC20();
-    const TUnk_E57C70Source* fn_710098BC30();  // the shared object's play parameters (m_params)
-    AkUInt32 fn_710098CB20();
-    AkUInt32 fn_710098CB70();  // the shared object's m_uSharedValue (+0x40)
     void fn_7100974430();  // unlinks it (fn_71009736E0)
 
 public:
@@ -50,7 +46,7 @@ public:
     TUnk_E54098* m_pNextSibling;
 
 protected:
-    TUnk_E565A0* m_pParent;  // +0x10
+    TUnk_E53FC0* m_pParent;  // +0x10
 };
 
 // The music context's base at +0x18 (sub-table lbl_7100E54058 of TUnk_E53FC0): one slot (TUnk_E53FC0 overrides it
@@ -97,7 +93,7 @@ struct TUnk_CtxFade {
 // slots 12..16. Its child contexts hang in a list at +0x30 (fn_7100973690 links one in front and counts it).
 class TUnk_E53FC0 : public TUnk_E54098, public TUnk_E566F8, public TUnk_E56720 {
 public:
-    explicit TUnk_E53FC0(TUnk_E565A0* in_pParent);
+    explicit TUnk_E53FC0(TUnk_E53FC0* in_pParent);
     ~TUnk_E53FC0() override;
     void fn_710097B7C0(AkUInt32 in_uTime) override;
     void fn_710097BC70() override;
@@ -257,7 +253,7 @@ public:
     void fn_71009787F0();
 
 public:
-    TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's; read by TUnk_E54098's accessors)
+    TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's; read by TUnk_E56738's accessors)
 
 public:
     // +0x68: fn_7100978620 sums it up the parent chain; the switch context resets its first item's (the name is not

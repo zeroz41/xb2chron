@@ -7,7 +7,7 @@
 
 TUnk_E53FA0::~TUnk_E53FA0() {}
 
-TUnk_E53FC0::TUnk_E53FC0(TUnk_E565A0* in_pParent)
+TUnk_E53FC0::TUnk_E53FC0(TUnk_E53FC0* in_pParent)
     : TUnk_E54098(in_pParent), m_pFirstChild(0), m_pStopTransition(0), m_pPauseTransition(0), m_uCount(0),
       m_fStopValue(0), m_fPauseValue(1.0f), m_uMinTime(0xFFFFFFFF), m_uAux(0), m_uState(0), m_bPaused(0) {}
 

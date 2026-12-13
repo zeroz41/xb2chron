@@ -6,7 +6,7 @@
 // (TUnk_E54108), plus the out-of-line copies of the node bases' inline members this unit emits. No symbols, RTTI or
 // donor: names are placeholders.
 
-TUnk_E54098::TUnk_E54098(TUnk_E565A0* in_pParent) : m_pParent(in_pParent) {}
+TUnk_E54098::TUnk_E54098(TUnk_E53FC0* in_pParent) : m_pParent(in_pParent) {}
 
 TUnk_E54098::~TUnk_E54098() {}
 

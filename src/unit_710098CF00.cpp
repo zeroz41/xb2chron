@@ -126,6 +126,86 @@ TUnk_ChainItem* TUnk_E56A60::fn_710098B960() {
 
 void TUnk_E56A60::fn_7100982560(TUnk_ChainItem* in_pItem) {}
 
+TUnk_E56BF8* TUnk_E56BF8::fn_710098EBF0(TUnk_E56738* in_pParent, TUnk_E55D50* in_pTrack, AkUInt32 in_uIndex) {
+    return AkNew(0, TUnk_E56BF8(in_pParent, in_pTrack, in_uIndex));
+}
+
+TUnk_E56BF8::TUnk_E56BF8(TUnk_E56738* in_pParent, TUnk_E55D50* in_pTrack, AkUInt32 in_uIndex)
+    : TUnk_E53FC0(in_pParent), m_pFirstItem(0), m_pTrack(in_pTrack), m_uIndex(in_uIndex) {
+    m_iOffset = 0;
+    m_bStarted = false;
+    m_bStopped = false;
+    if (m_pTrack) {
+        m_pTrack->AddRef();
+    }
+}
+
+TUnk_E56BF8::~TUnk_E56BF8() {
+    m_rules.m_pFirst = 0;
+    m_rules.m_pLast = 0;
+    if (m_pTrack) {
+        m_pTrack->Release();
+    }
+}
+
+void TUnk_E56BF8::fn_710098EE00() {
+    fn_7100973680();
+}
+
+void TUnk_E56BF8::fn_710098EE10(AkInt32 in_iOffset) {
+    m_iOffset = in_iOffset;
+}
+
+void TUnk_E56BF8::fn_7100973B40() {
+    while (TUnk_E56BF8Item* pItem = m_pFirstItem) {
+        m_pFirstItem = pItem->m_pNext;
+        pItem->m_pNext = 0;
+        fn_710096C3B0(0, pItem);
+    }
+    m_rules.fn_710098CE80();
+    TUnk_E53FC0::fn_7100973B40();
+    parentCtx()->fn_710098C270(this);
+    if (!m_bStopped) {
+        m_bStopped = true;
+        fn_7100973740();
+    }
+}
+
+void TUnk_E56BF8::fn_710097B6B0() {
+    TUnk_E53FC0::fn_710097B6B0();
+}
+
+void TUnk_E56BF8::fn_710098FE80(TUnk_E54098* in_pChild) {
+    m_rules.fn_710098CFE0(in_pChild);
+    TUnk_E56BF8Item* pPrev = 0;
+    TUnk_E56BF8Item* pItem = m_pFirstItem;
+    while (pItem) {
+        TUnk_E56BF8Item* pNext = pItem->m_pNext;
+        if (pItem->m_pVoice == in_pChild) {
+            if (m_pFirstItem == pItem) {
+                m_pFirstItem = pNext;
+            } else {
+                pPrev->m_pNext = pNext;
+            }
+            fn_710096C3B0(0, pItem);
+        } else {
+            pPrev = pItem;
+        }
+        pItem = pNext;
+    }
+}
+
+void TUnk_E56BF8::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
+    TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+}
+
+AkUInt32 TUnk_E56BF8::fn_710097EEE0(AkUInt32 in_uValue) {
+    if (m_pParent) {
+        return m_pParent->fn_710097EEE0(in_uValue);
+    }
+    return in_uValue;
+}
+
 AkUInt32 TUnk_E56CF0::fn_710098CCC0() {
     return 0;
 }
