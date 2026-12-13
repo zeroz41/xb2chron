@@ -78,6 +78,10 @@
 #include "classes/gf/GfWeapon.h"
 #include "classes/gf/SCOM_REFRESH_COMPASS.h"
 #include "classes/gf/SCOM_BATTLE_TASK_RESET.h"
+#include "classes/gf/TUnk_E45698.h"
+#include "classes/gf/TUnk_E456C8.h"
+#include "classes/gf/unit_710056B020.h"
+#include "classes/gf/unit_710054C580.h"
 #include "gf/ParamObj.h"
 #include "gf/GfFieldVoice.h"
 #include "classes/gf/SCOM_FIELD_VOICE.h"
@@ -3940,6 +3944,31 @@ bool GfReqSmallCom::updateParallel(const fw::UpdateInfo& info) {
         ++it;
     }
     return true;
+}
+
+GF_SCOM_HANDLE* TUnk_E45698::fn_710065A2A0(const GfMapjumpInfo& info) {
+    TUnk_E45698* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E45698(SCOM_TYPE(22));
+    request->m_info = info;
+    return GfReqSmallCom::addRequest(request);
+}
+
+bool TUnk_E456C8::exec(fw::UpdateInfo const&) {
+    if (!m_isDestroyed) {
+        m_isDestroyed = true;
+        GfGameWaveBattle::sys()->fn_710054D6A0()->fn_710056BB90(&m_handles);
+    }
+    for (GF_OBJ_HANDLE** it = m_handles.begin(); it != m_handles.end(); ++it) {
+        if (GfObjUtil::getObj(*it) != nullptr) {
+            return false;
+        }
+    }
+    GfEvent::callPartyChange();
+    return true;
+}
+
+GF_SCOM_HANDLE* TUnk_E456C8::fn_710065A6D0() {
+    TUnk_E456C8* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E456C8(SCOM_TYPE(23));
+    return GfReqSmallCom::addRequest(request);
 }
 }  // namespace gf
 

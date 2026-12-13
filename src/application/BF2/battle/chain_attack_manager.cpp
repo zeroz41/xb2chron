@@ -108,7 +108,9 @@ int ChainAttackManager::GetIraChainAttackSlotByBdatID(int index, unsigned int bd
     const SP_ATTACK_DATA& data = m_spAttacks[index];
     for (int i = 0; i < 3; i++) {
         const SP_ATTACK_DATA::ENTRY& entry = data.entries[i];
-        if (entry.IsValid() && entry.id == bdatId) {
+        // the original tests the id before the validity it reads first: held in a local, the order matches
+        bool valid = entry.IsValid();
+        if (entry.id == bdatId && valid) {
             return i;
         }
     }

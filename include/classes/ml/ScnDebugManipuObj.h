@@ -52,6 +52,11 @@ public:
     unsigned char pad_21[0x8F];
     threadval<RENDER_INFO> m_info;  // its destructor's (the name is not the original's)
 };
+
+// mask 1: the out-of-line constructor (fn_7100BBECB0, after ScnRender::tail in Scn's unit; ScnDebugManipuObj's
+// constructor calls it) takes no argument and stores the 1 itself, as Scn's ScnObjLight copy stores its 4
+template <>
+threadval<ScnDebugManipuObj::RENDER_INFO>::threadval();
 }  // namespace ml
 
 #endif

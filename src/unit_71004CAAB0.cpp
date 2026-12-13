@@ -16,6 +16,8 @@
 #include "classes/ui/UIObjectAcc.h"
 #include "gf/GfMenuObjUtil.h"
 #include "ui/EventData.h"
+#include "ui/UIStr.h"
+#include "mm/mtl/FixStr.h"
 
 namespace gf {
 
@@ -534,6 +536,18 @@ bool GfMenuObjMnu307Telop::Channel::fn_71004CC830(float deltaTime) {
     return m_waitTime <= 0.0f;
 }
 
+bool GfMenuObjMnu307Telop::Channel::fn_71004CC850(float deltaTime) {
+    ui::UIObjectAcc text(m_handle, "LAY_excellent_text");
+    GfMenuObjUtil::CtrlParam param;
+    param.m_methods = 0x10000000;
+    param.m_motionLib = "cmn_fade_motion_zoom";
+    param.m_motion = "fade_out";
+    param.m_setDefault = true;
+    param.m_startFlags = 10;
+    m_ctrl = GfMenuObjUtil::startCtrl(text.m_handle, param, nullptr);
+    return true;
+}
+
 bool GfMenuObjMnu307Telop::Channel::fn_71004CC900(float deltaTime) {
     ui::UIObjectAcc(m_handle, "LAY_excellent").setDisp(false);
     return true;
@@ -561,6 +575,18 @@ bool GfMenuObjMnu307Telop::Channel::fn_71004CC950(float deltaTime) {
         m_ctrl = GfMenuObjUtil::startCtrl(text.m_handle, param, nullptr);
     }
     ui::UIObjectAcc(fevertime.m_handle, "IMG_fevertime_eff").startAnimation("start", false);
+    return true;
+}
+
+bool GfMenuObjMnu307Telop::Channel::fn_71004CCAD0(float deltaTime) {
+    ui::UIObjectAcc text(m_handle, "LAY_fevertime_text");
+    GfMenuObjUtil::CtrlParam param;
+    param.m_methods = 0x10000000;
+    param.m_motionLib = "cmn_fade_motion_zoom";
+    param.m_motion = "fade_out";
+    param.m_setDefault = true;
+    param.m_startFlags = 10;
+    m_ctrl = GfMenuObjUtil::startCtrl(text.m_handle, param, nullptr);
     return true;
 }
 
@@ -785,6 +811,34 @@ void GfMenuObjMnu323Tips::finalize() {
 
 void GfMenuObjMnu323Tips::update(const fw::UpdateInfo& info) {
     GfMenuObject::update(info);
+}
+
+void GfMenuObjMnu323Tips::fn_71004CE3A0() {
+    ui::UIObjectAcc list(m_handle, "LAY_list");
+    mm::mtl::FixStr<32> name;
+    for (unsigned int i = 0; i < m_idList->getPageRowSize(); i++) {
+        unsigned int id = m_idList->getContents(m_idList->getPageIndex(i)).m_id;
+        bool exists = id != 0;
+        name.format("LAY_list_item@%02d", i + 1);
+        ui::UIObjectAcc item(list.m_handle, name.m_str);
+        item.setDisp(exists);
+        if (exists) {
+            unsigned char* fp = GfDataBdat::getFP(BDAT_mnu_tutorial_ug);
+            if (fp == nullptr) {
+                break;
+            }
+            unsigned char* message = GfDataBdat::getFP(BDAT_menu_tutorial_ug_ms);
+            if (message == nullptr) {
+                break;
+            }
+            name.format("TXT_list_item_text@%02d", i + 1);
+            ui::UIObjectAcc text(item.m_handle, name.m_str);
+            ui::UIStr str(message, (unsigned short)Bdat::getVal(fp, "title", id));
+            text.setText(str);
+        }
+        name.format("IMG_list_item_cursor@%02d", i + 1);
+        item.setDispChild(i == m_idList->getIndex(false) - m_idList->getRowOffset(), name.m_str);
+    }
 }
 
 void GfMenuObjMnu323Tips::fn_71004CE5A0(GfMenuCallContext* context, unsigned int id) {

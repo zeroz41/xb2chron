@@ -78,6 +78,7 @@
 #include "gf/GfGameUtil.h"
 #include "gf/SDataGame.h"
 #include "classes/gf/GfBdatChrDr.h"
+#include "classes/gf/GfBdatMP.h"
 #include "gf/GfDataDriverArts.h"
 #include "btl/Utility.h"
 #include "classes/btl/DataManager.h"
@@ -2128,6 +2129,19 @@ unsigned int GfMenuObjUtil::getFavoriteStat(unsigned int type, unsigned int id, 
         return !GfDataBlade::isUsedFavorite(id, favorite);
     }
     return 2;
+}
+
+unsigned int GfMenuObjUtil::fn_710052F800(unsigned int mission) {
+    GfBdatMP* bdat = GfBdatMP::sys();
+    unsigned int row = bdat->fn_71002389B0();
+    unsigned int end = bdat->fn_71002389C0();
+    for (; row < end; row++) {
+        unsigned int id = bdat->fn_7100238A00(row);
+        if (id == mission) {
+            return row;
+        }
+    }
+    return 1;
 }
 
 bool GfMenuObjUtil::setPointSpeedRate(ui::UIObjectAcc acc, float rate) {

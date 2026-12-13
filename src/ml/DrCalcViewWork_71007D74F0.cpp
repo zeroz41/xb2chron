@@ -362,6 +362,47 @@ bool DrCalcTexStreamMan::fn_71007DB180(DrCalcStmShareTex* tex, DevFileParamTh& p
     return handle != nullptr;
 }
 
+void DrCalcTexStreamMan::fn_71007DB280(DrCalcStmShareTex* tex) {
+    CS cs(getReadCriticalSection());
+    for (FileRead* read = m_texReads.begin(); read != m_texReads.end();) {
+        if (read->m_target == tex) {
+            if (read->m_handle != nullptr) {
+                DevFileTh::cancel(read->m_handle, false);
+            }
+            m_texReads.erase(read);
+        } else {
+            read++;
+        }
+    }
+}
+
+bool DrCalcTexStreamMan::fn_71007DB4A0(DrCalcStmShareTex* tex, DevFileParamTh& param) {
+    CS cs(getReadCriticalSection());
+    param.m_listener = this;
+    FileHandleTh* handle = DevFileTh::readFile(param);
+    if (handle != nullptr) {
+        FileRead read;
+        read.m_handle = handle;
+        read.m_target = tex;
+        m_subReads.push_back(read);
+    }
+    return handle != nullptr;
+}
+
+void DrCalcTexStreamMan::fn_71007DB5A0(DrCalcStmShareTex* tex) {
+    CS cs(getReadCriticalSection());
+    for (FileRead* read = m_subReads.begin(); read != m_subReads.end();) {
+        if (read->m_target == tex) {
+            if (read->m_handle != nullptr) {
+                DevFileTh::cancel(read->m_handle, false);
+            }
+            m_subReads.erase(read);
+        } else {
+            read++;
+        }
+    }
+}
+
 template <class T>
 void DrResChankList<T>::changeList(T* obj, T* other) {
     T* prev = obj->m_prev;

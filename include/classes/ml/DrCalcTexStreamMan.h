@@ -98,7 +98,7 @@ public:
     // callers did the null test and the clear around clearMemObj themselves)
     void fn_71007DA420(DrCalcTexStmObj*& obj);
     // tex taken out of the manager's lists (DrCalcStmShareTex's destructor calls both before it gives its memory
-    // back)
+    // back): its pending reads canceled and taken out of m_texReads, then of m_subReads
     void fn_71007DB280(DrCalcStmShareTex* tex);
     void fn_71007DB5A0(DrCalcStmShareTex* tex);
     // the pending list reads of obj canceled and taken out (under the read lock; ~DrCalcStmListObj's call)
@@ -111,6 +111,8 @@ public:
     // fn_71007DAD70 and fn_71007DAE50 for the shared textures' reads (m_texReads)
     bool fn_71007DB0A0(bool fast);
     bool fn_71007DB180(DrCalcStmShareTex* tex, DevFileParamTh& param);
+    // the same for the third list (m_subReads; DrCalcStmShareTex::fn_71007DF930's read)
+    bool fn_71007DB4A0(DrCalcStmShareTex* tex, DevFileParamTh& param);
     // the shared texture of key found in m_shareLists[key & 0xF], else made with the sizes; its users counted
     // (not written yet)
     DrCalcStmShareTex* fn_71007DA6C0(unsigned int key, unsigned int size, unsigned int size2);
