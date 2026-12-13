@@ -287,7 +287,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
 }
 
 GfObjSetupGimmick::GfObjSetupGimmick(const GfInitParamGimmick& param)
-    : GfObjSetup(8, param), pad_6c(0), m_stateName("S_idle"), m_name(nullptr), m_noMapObjCol(true), pad_a1(true),
+    : GfObjSetup(8, param), pad_6c(0), m_stateName("S_idle"), m_name(nullptr), m_noMapObjCol(true), m_hasMenuObj(true),
       m_isGimmickType2Or3(false) {}
 
 #line 320

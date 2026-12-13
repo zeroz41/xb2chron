@@ -53,6 +53,8 @@
 #include "classes/gmk/GmkSquad.h"
 #include "classes/gmk/GmkTargetPoint.h"
 #include "classes/gmk/GmkJump.h"
+#include "classes/gmk/GmkMplusFieldGimmick.h"
+#include "classes/gmk/GmkMplusEscortGimmick.h"
 #include "classes/gf/GfGameCond.h"
 #include "classes/gf/GfDataBdat.h"
 #include "classes/gf/GfMenuObjFieldIcon.h"
@@ -2018,6 +2020,10 @@ void GmkSet::createGmkLists(int id) {
         new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkCamp, GmkCamp::BdatInfo, 1347240259u, 4u, GmkCampGob>(1) : nullptr;
     m_gmkLists[63] = gf::GfGameManager::isGameTypeIra() ? 
         new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkSealedStoneList(1) : nullptr;
+    m_gmkLists[64] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkMplusFieldGimmick, GmkMplusFieldGimmick::BdatInfo, 1195790413u, 1u, GmkMplusFieldGimmickGob>(10);
+    m_gmkLists[65] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkMplusEscortGimmick, GmkMplusEscortGimmick::BdatInfo, 1397051469u, 1u, GmkMplusEscortGimmickGob>(1);
+    m_gmkLists[66] = nullptr;
+    m_gmkLists[67] = nullptr;
     for (int i = 0; i < GMK_LIST_NUM; ++i) {
         IGmkList* list = m_gmkLists[i];
         if (list == nullptr) {
@@ -6729,6 +6735,349 @@ void GmkSealedStoneList::update(float dt) {
 }
 
 GmkSealedStoneList::~GmkSealedStoneList() { dispose(); }
+
+// ---- GmkMplusFieldGimmick, GmkMplusEscortGimmick (Switch 2 only; kinds 0x40 and 0x41 of GmkSet::createGmkLists)
+void GmkMplusFieldGimmick::BdatInfo::create(unsigned char* fp, int row, const AGmkBase& gmk) {
+    m_condition = (unsigned short)Bdat::getValCheck(fp, "Condition", row, 2);
+    m_distThreshold = (unsigned char)Bdat::getValCheck(fp, "distThreshold", row, 1);
+    m_waveNo = (unsigned char)Bdat::getValCheck(fp, "waveNo", row, 1);
+    unsigned short rscId = Bdat::getValCheck(fp, "RSC_ID", row, 2);
+    unsigned char* rscFp = gf::GfDataBdat::getFP(gf::BDAT_RSC_MPlusGmkList);
+    unsigned short visibleR = Bdat::getValCheck(rscFp, "visible_Radius", rscId, 2);
+    m_visibleRadiusSq = (float)visibleR * (float)visibleR;
+    unsigned short invisibleR = Bdat::getValCheck(rscFp, "invisible_Radius", rscId, 2);
+    m_invisibleRadiusSq = (float)invisibleR * (float)invisibleR;
+    Bdat::uVal waitTime;
+    waitTime.ulong = Bdat::getValCheck(rscFp, "spawnWaitTime", rscId, 8);
+    m_spawnWaitTime = waitTime.real;
+    if (Bdat::getMember(fp, "MissionID") != nullptr) {
+        m_missionId = (unsigned short)Bdat::getValCheck(fp, "MissionID", row, 2);
+    }
+}
+
+GmkMplusFieldGimmick::GmkMplusFieldGimmick() {}
+
+void GmkMplusFieldGimmick::fn_71006AA560() {
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        fn_7100682930(m_gob, false);
+    }
+    m_isTaken = true;
+}
+
+void GmkMplusFieldGimmick::create(const CreateInfo& info) { AGmkBase::create(info); }
+
+void GmkMplusFieldGimmick::dispose() {
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(m_gob);
+        if (acc.m_obj != nullptr) {
+            acc.setUserData(gf::GfObjUserData(0), 0);
+        }
+        gf::GfObjUtil::destroy(m_gob);
+        m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+    AGmkBase::dispose();
+}
+
+void GmkMplusFieldGimmick::update(float dt) {
+    AGmkBase::update(dt);
+    if (!isValid()) {
+        return;
+    }
+    if (!(getBdatInfo()->m_visibleRadiusSq > 0.0f) || !(getBdatInfo()->m_invisibleRadiusSq > 0.0f)) {
+        return;
+    }
+    if (isInterestPosExist()) {
+        if (canPopGobInst()) {
+            m_timer += dt;
+            if (getBdatInfo()->m_spawnWaitTime <= m_timer) {
+                createGobInst();
+            }
+        } else if (canDepopGobInst() && m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            gmk::disposeGobInst(m_gob, 1.0f);
+        }
+    }
+    if (m_isTaken && m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        if (m_timer < m_takenWait) {
+            m_timer += dt;
+            if (m_takenWait <= m_timer) {
+                gmk::disposeGobInst(m_gob, 1.0f);
+            }
+        }
+    }
+}
+
+// isInterestPosExist, where Ira (Torna) also counts the player as there without a control mover (the field gimmick's
+// tests inline it; the name is not the original's)
+static inline bool isInterestPosExistOrIra() {
+    GmkManager* manager = GmkManager::sys();
+    if (manager != nullptr && manager->m_interestMode != 1) {
+        if (manager->m_interestMode == 0) {
+            return gf::GfGameManager::isGameTypeIra() || isPlayerExist();
+        }
+        return false;
+    }
+    ml::Scn* scn = ml::Scn::sys();
+    if (scn == nullptr) {
+        return false;
+    }
+    return scn->getCam(-1) != nullptr;
+}
+
+// whether the running mplus wave is the row's (wave 0, before the first, counts as wave 1; the name is not the
+// original's)
+static inline bool isMplusWaveOf(unsigned char waveNo) {
+    unsigned int wave = gf::GfGameWaveBattle::sys()->fn_710054D590()->m_clock->m_waveIndex;
+    return (wave == 0 && waveNo == 1) || wave == waveNo;
+}
+
+bool GmkMplusFieldGimmick::canPopGobInst() const {
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) || m_isTaken) {
+        return false;
+    }
+    const BdatInfo* info = getBdatInfo();
+    const mm::Vec3* pos = m_pos;
+    if (info->m_condition != 0 && !gf::GfGameCond::isGameCond(info->m_condition)) {
+        return false;
+    }
+    float radiusSq = info->m_visibleRadiusSq;
+    if (!isInterestPosExistOrIra()) {
+        return false;
+    }
+    mm::Vec3 d = getInterestPos() - *pos;
+    if (radiusSq < d.dot(d)) {
+        return false;
+    }
+    if (info->m_missionId == 0 || GmkMplus::sm_targetGmkBdatId != info->m_missionId) {
+        return false;
+    }
+    return isMplusWaveOf(info->m_waveNo);
+}
+
+void GmkMplusFieldGimmick::createGobInst() {
+    const GmkSet* set = getSet();
+    if (set != nullptr && set->m_createInfo.m_flag) {
+        return;
+    }
+    m_timer = 0.0f;
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(m_gob);
+        if (acc.m_obj != nullptr) {
+            acc.setUserData(gf::GfObjUserData(0), 0);
+        }
+        gf::GfObjUtil::destroy(m_gob);
+        m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+    CBdatWrapper bdat(m_list->getBindedBdatFp());
+    int row = m_createInfo.m_bdatId;
+    m_gob = gf::GfObjFactory::fn_7100607A80(bdat, row);
+    setGobUserData(m_gob, this);
+    gf::GF_OBJ_HANDLE* handle = m_gob;
+    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        bool disp = m_isDisp;
+        if (disp) {
+            getGmkType();
+        }
+        gf::GfObjAcc acc(handle);
+        if (acc.m_obj != nullptr) {
+            acc.setDisp(gf::OBJDISP(8), disp);
+        }
+    }
+    gf::GfObjSetupGimmick* setup = getSetupOf<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob), 8);
+    unsigned char* rscFp = gf::GfDataBdat::getFP(gf::BDAT_RSC_MPlusGmkList);
+    unsigned short rscId = Bdat::getValCheck(bdat.m_fp, "RSC_ID", row, 2);
+    setup->m_stateName = reinterpret_cast<const char*>(Bdat::getValCheck(rscFp, "InitState", rscId, 7));
+    const mm::Vec3* xform = m_pos;
+    setup->m_initialPos = xform[0];
+    setup->m_initialRot = xform[1];
+    setup->setInitialScale((float)getData()->m_scale * 0.1f);
+    setup->m_hasMenuObj = true;
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        fn_7100682930(m_gob, true);
+    }
+}
+
+bool GmkMplusFieldGimmick::canDepopGobInst() const {
+    if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return false;
+    }
+    const BdatInfo* info = getBdatInfo();
+    const mm::Vec3* pos = m_pos;
+    if (info->m_condition != 0 && !gf::GfGameCond::isGameCond(info->m_condition)) {
+        return true;
+    }
+    float radiusSq = info->m_invisibleRadiusSq;
+    if (!isInterestPosExistOrIra()) {
+        return true;
+    }
+    mm::Vec3 d = getInterestPos() - *pos;
+    if (radiusSq < d.dot(d)) {
+        return true;
+    }
+    return !isMplusWaveOf(info->m_waveNo);
+}
+
+void GmkMplusFieldGimmick::debugDraw() const {
+    AGmkBase::debugDraw();
+    isValid();
+}
+
+void GmkMplusFieldGimmick::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
+    AGmkBase::onGobEvent(evt, handle);
+    if (evt == gf::IGfObjListener::OBJEVT(3) && m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(m_gob);
+        if (acc.m_obj != nullptr) {
+            acc.setUserData(gf::GfObjUserData(0), 0);
+        }
+        gf::GfObjUtil::destroy(m_gob);
+        m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+}
+
+void GmkMplusFieldGimmick::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {}
+
+void GmkMplusEscortGimmick::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
+    m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
+    unsigned short visibleXZ = Bdat::getValCheck(bdat.m_fp, "Visible_XZ", row, 2);
+    unsigned short visibleY = Bdat::getValCheck(bdat.m_fp, "Visible_Y", row, 2);
+    m_visibleXZSq = (float)visibleXZ * (float)visibleXZ;
+    m_visibleYSq = (float)visibleY * (float)visibleY;
+    unsigned short invisibleXZ = Bdat::getValCheck(bdat.m_fp, "Invisible_XZ", row, 2);
+    unsigned short invisibleY = Bdat::getValCheck(bdat.m_fp, "Invisible_Y", row, 2);
+    m_invisibleXZSq = (float)invisibleXZ * (float)invisibleXZ;
+    m_invisibleYSq = (float)invisibleY * (float)invisibleY;
+    m_distThreshold = (unsigned char)Bdat::getValCheck(bdat.m_fp, "distThreshold", row, 1);
+    if (Bdat::getMember(bdat.m_fp, "Priority") != nullptr) {
+        m_priority = (unsigned char)Bdat::getValCheck(bdat.m_fp, "Priority", row, 1);
+    }
+    if (Bdat::getMember(bdat.m_fp, "MissionID") != nullptr) {
+        m_missionId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "MissionID", row, 2);
+    }
+}
+
+bool GmkMplusEscortGimmick::BdatInfo::isPopCondMatched(const mm::Vec3& pos) const {
+    if (!isInsideVisibleDist(pos, this)) {
+        return false;
+    }
+    if (m_condition != 0 && !gf::GfGameCond::isGameCond(m_condition)) {
+        return false;
+    }
+    return m_missionId != 0 && GmkMplus::sm_targetGmkBdatId == m_missionId;
+}
+
+bool GmkMplusEscortGimmick::BdatInfo::isDepopCondMatched(const mm::Vec3& pos) const {
+    if (isOutsideInvisibleDist(pos, this)) {
+        return true;
+    }
+    if (m_condition != 0 && !gf::GfGameCond::isGameCond(m_condition)) {
+        return true;
+    }
+    return false;
+}
+
+GmkMplusEscortGimmick::GmkMplusEscortGimmick() {}
+
+void GmkMplusEscortGimmick::dispose() {
+    disposeGobInst(false);
+    AGmkBase::dispose();
+}
+
+void GmkMplusEscortGimmick::disposeGobInst(bool req) {
+    gf::GF_OBJ_HANDLE* gob = m_gobInst;
+    if (gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return;
+    }
+    if (req && m_disposeWait > 0.0f) {
+        float wait = m_disposeWait;
+        gf::GfObjAcc acc(gob);
+        if (acc.getObj() != nullptr && !acc.isDestroy() && !acc.testFlag(0x11)) {
+            gf::SCOM_DESTROY_GAME_OBJ::create(gob, wait, 0);
+        }
+        m_disposeWait = 0.0f;
+    } else {
+        {
+            gf::GfObjAcc acc(gob);
+            if (acc.m_obj != nullptr) {
+                acc.setUserData(gf::GfObjUserData(0), 0);
+            }
+        }
+        gmk::disposeGobInst(m_gobInst, 0.0f);
+        m_gobInst = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+}
+
+void GmkMplusEscortGimmick::update(float dt) {
+    AGmkBase::update(dt);
+    if (!isValid()) {
+        return;
+    }
+    const BdatInfo* info = getBdatInfo();
+    if (!(info->m_visibleXZSq > 0.0f) || !(info->m_visibleYSq > 0.0f) || !(info->m_invisibleXZSq > 0.0f) ||
+        !(info->m_invisibleYSq > 0.0f)) {
+        return;
+    }
+    if (!isInterestPosExist()) {
+        return;
+    }
+    if (canPopGobInst()) {
+        createGobInst();
+    } else if (canDepopGobInst()) {
+        disposeGobInst(true);
+    }
+}
+
+bool GmkMplusEscortGimmick::canPopGobInst() const {
+    return m_gobInst == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && getBdatInfo()->isPopCondMatched(*m_pos) &&
+           (!m_gimmickLinked || m_gimmickUnsolved);
+}
+
+void GmkMplusEscortGimmick::createGobInst() {
+    const GmkSet* set = getSet();
+    if (set != nullptr && set->m_createInfo.m_flag) {
+        return;
+    }
+    disposeGobInst(false);
+    {
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gobInst = gf::GfObjFactory::fn_7100607BC0(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gobInst, this);
+        gf::GF_OBJ_HANDLE* handle = m_gobInst;
+        if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            bool disp = m_isDisp;
+            if (disp) {
+                getGmkType();
+            }
+            gf::GfObjAcc acc(handle);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), disp);
+            }
+        }
+    }
+    gf::GfObjSetupGimmick* setup = getSetupOf<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gobInst), 8);
+    const mm::Vec3* xform = m_pos;
+    setup->m_initialPos = xform[0];
+    setup->m_initialRot = xform[1];
+    setup->setInitialScale(m_pos[2].x);
+}
+
+bool GmkMplusEscortGimmick::canDepopGobInst() const {
+    if (m_gobInst == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return false;
+    }
+    if (getBdatInfo()->isDepopCondMatched(*m_pos)) {
+        return true;
+    }
+    if (m_gimmickLinked && !m_gimmickUnsolved) {
+        return true;
+    }
+    return false;
+}
+
+void GmkMplusEscortGimmick::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
+    AGmkBase::onGobEvent(evt, handle);
+    if (evt == gf::IGfObjListener::OBJEVT(3)) {
+        disposeGobInst(false);
+    }
+}
 
 // ---- GmkMplus, GmkMplusEnemyWave (Switch 2 only; GmkMplusEnemyWaveList's elements)
 GmkMplus::GmkMplus() : m_phantom(nullptr), m_seq(nullptr), m_timer(0.0f), m_waveCount(0), m_isAccCounted(false), m_isPaused(false), m_result(0) {}

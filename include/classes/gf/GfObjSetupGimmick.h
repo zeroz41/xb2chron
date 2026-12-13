@@ -26,7 +26,9 @@ public:
     // true unless the gimmick's row has the "mapobjcol" bit of its "flag" column (GfObjFactory::createGmkMapObj
     // stores the bit cleared; the constructor sets it; the name is not the original's)
     bool m_noMapObjCol;
-    bool pad_a1;
+    // whether the object gets a target menu (GfComBehaviorGmk::createMenuObj returns early without it; the constructor
+    // sets it, GmkMplusFieldGimmick::createGobInst sets it again; the name is not the original's)
+    bool m_hasMenuObj;
     // Switch 2 only: whether the parameter's m_gimmickType is 2 or 3 (createSetupParam sets it, the constructor
     // clears it; the name is not the original's)
     bool m_isGimmickType2Or3;
