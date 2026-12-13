@@ -5535,6 +5535,70 @@ namespace ml {
 // out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
 // release inlined; 2.0.0 names it)
 DevGraphQue::~DevGraphQue() {}
+void DevGraph::grInitContextSys() {
+    mm::Rect<int> rect(0, 0, getRootWidth(), getRootHeight());
+    setViewport(&rect, &rect, &rect);
+    grSetDoubleSide(true);
+    grSetZMode(true, true);
+    grSetAlphaBlend(false);
+}
+
+void DevGraphQue::flushViewport() {
+    if (!m_viewports.empty()) {
+        DevGraph::setViewport(&m_viewports.back(), &m_scissors.back(), &m_renderRects.back());
+    }
+}
+
+void DevGraphQue::pushRect(const mm::Rect<int>& viewport, const mm::Rect<int>& scissor,
+                           const mm::Rect<int>& renderRect, bool set) {
+    m_viewports.push_back(viewport);
+    m_scissors.push_back(scissor);
+    m_renderRects.push_back(renderRect);
+    if (set) {
+        DevGraph::setViewport(&viewport, &scissor, &renderRect);
+    }
+}
+
+void DevGraphQue::popRect() {
+    if (!m_viewports.empty()) {
+        m_viewports.pop_back();
+    }
+    if (!m_renderRects.empty()) {
+        m_renderRects.pop_back();
+    }
+    if (!m_scissors.empty()) {
+        m_scissors.pop_back();
+    }
+    if (m_viewports.empty() || m_scissors.empty() || m_renderRects.empty()) {
+        return;
+    }
+    // the last ones left are the whole screen's: put them back
+    if (m_viewports.size() == 1) {
+        m_viewports.pop_back();
+        m_renderRects.pop_back();
+        m_scissors.pop_back();
+        int width = static_cast<short>(DevGraph::getRootWidth());
+        int height = static_cast<short>(DevGraph::getRootHeight());
+        mm::Rect<int> renderRect(0, 0, width, height);
+        mm::Rect<int> rect(0, 0, width, height);
+        pushRect(rect, rect, renderRect, true);
+    }
+    DevGraph::setViewport(&m_viewports.back(), &m_scissors.back(), &m_renderRects.back());
+}
+
+// the queues start with the whole screen on each, and the list room for 256 queues
+DevGraphQue::DevGraphQue() {
+    m_side = WorkCpu::getEven();
+    m_enable = false;
+    m_far = 100.0f;
+    m_near = 0.1f;
+    m_fovy = 30.0f;
+    int width = static_cast<short>(DevGraph::getRootWidth());
+    int height = static_cast<short>(DevGraph::getRootHeight());
+    mm::Rect<int> rect(0, 0, width, height);
+    pushRect(rect, rect, mm::Rect<int>(0, 0, width, height), false);
+    m_ques.create(0x100, WorkUtil::getWorkMem());
+}
 
 int DevFileTh::getFileSize(const char* path, mm::VAL64* timestamp) {
     DevFileTh* dev = mm::mtl::PtrSingleton<DevFileTh>::get();

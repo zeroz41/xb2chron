@@ -622,31 +622,53 @@ void WinView::initializeClientScreen(bool skip) {
     draw->end();
 }
 
+// Switch 2: none while the view is full screen, and the view's own client offset added at the end (each offset
+// written out, as getClientRect does)
 mm::Pnt<int> WinView::getFrameAbsPos(bool cpu) const {
+    if (m_fullScreen) {
+        return mm::Pnt<int>(0, 0);
+    }
     const RENDER_INFO* info = &(cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render)->m_value;
     mm::Pnt<int> pos = info->m_frame.m_pos;
     WinViewRoot* root = WinViewRoot::get();
-    WorkObj* parent = m_parent;
-    if (root != parent && parent != nullptr) {
-        do {
-            const WinView* view = static_cast<const WinView*>(parent);
-            int y;
-            int x;
-            if (!view->m_fullScreen) {
-                const RENDER_INFO* parentInfo = &(cpu ? view->m_renderInfo.m_cpu : view->m_renderInfo.m_render)->m_value;
-                mm::Pnt<int> ofs = parentInfo->m_frame.getClientOfs();
-                x = parentInfo->m_frame.m_pos.x + ofs.x;
-                y = parentInfo->m_frame.m_pos.y + ofs.y;
-            } else {
-                x = 0;
-                y = 0;
+    const WorkObj* parent = m_parent;
+    while (root != parent && parent != nullptr) {
+        const WinView* view = static_cast<const WinView*>(parent);
+        int y = 0;
+        int x = 0;
+        if (!view->m_fullScreen) {
+            const RENDER_INFO* parentInfo =
+                &(cpu ? view->m_renderInfo.m_cpu : view->m_renderInfo.m_render)->m_value;
+            const WinView* framed = parentInfo->m_frame.m_view;
+            int ofsY = 0;
+            int ofsX = 0;
+            if (framed->m_framed && !framed->m_fullScreen && !framed->m_frameOff) {
+                ofsX = parentInfo->m_frame.m_frameWidth;
+                if (framed->m_titleBar) {
+                    ofsY = ofsX * 2 + 22;
+                } else {
+                    ofsY = ofsX;
+                }
             }
-            pos.x += x;
-            pos.y += y;
-            parent = root != view->m_parent ? view->m_parent : nullptr;
-        } while (parent != nullptr);
+            x = parentInfo->m_frame.m_pos.x + ofsX;
+            y = parentInfo->m_frame.m_pos.y + ofsY;
+        }
+        pos.x += x;
+        pos.y += y;
+        parent = view->m_parent;
     }
-    return pos;
+    const WinView* framed = info->m_frame.m_view;
+    int ofsY = 0;
+    int ofsX = 0;
+    if (framed->m_framed && !framed->m_fullScreen && !framed->m_frameOff) {
+        ofsX = info->m_frame.m_frameWidth;
+        if (framed->m_titleBar) {
+            ofsY = ofsX * 2 + 22;
+        } else {
+            ofsY = ofsX;
+        }
+    }
+    return mm::Pnt<int>(pos.x + ofsX, pos.y + ofsY);
 }
 
 void WinView::wkTail() {

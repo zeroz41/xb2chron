@@ -7,6 +7,7 @@
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "mm/Col4.h"
 #include "mm/Rect.h"
+#include "grlib/CGLibCtl.h"
 
 #include "mtl/AllocHandle.h"
 
@@ -97,6 +98,70 @@ public:
     static void grSetClearCol(const mm::Col4& col);
     // named by the symbols: the object's grInitContextSys, then its queue's flushViewport (WinView::renderView)
     static void grInitContext();
+    // stores the viewport and the render port given (a null one stays), the render port's size, then sets the
+    // device's viewport (the viewport less the render port's origin, the render size) and the scissor (the viewport
+    // when none is given) when all of them are not empty (inline in Switch 2; 2.0.0 names it, 0x7100828BD8; the
+    // queue's flushViewport/pushRect/popRect and grInitContextSys)
+    static void setViewport(const mm::Rect<int>* viewport, const mm::Rect<int>* scissor,
+                            const mm::Rect<int>* renderPort) {
+        DevGraph* dev = get();
+        if (viewport != nullptr) {
+            dev->m_viewport = *viewport;
+        }
+        if (renderPort != nullptr) {
+            dev->m_renderPort = *renderPort;
+        }
+        if (scissor == nullptr) {
+            scissor = &dev->m_viewport;
+        }
+        dev->m_renderRect.w = dev->m_renderPort.w;
+        dev->m_renderRect.h = dev->m_renderPort.h;
+        if (dev->m_viewport.w > 0 && dev->m_viewport.h > 0 && dev->m_renderRect.w > 0 && dev->m_renderRect.h > 0 &&
+            scissor->w > 0 && scissor->h > 0) {
+            mm::Rect<int> rect(dev->m_viewport.x - dev->m_renderPort.x, dev->m_viewport.y - dev->m_renderPort.y,
+                               dev->m_renderRect.w, dev->m_renderRect.h);
+            dev->grSetViewportSys(rect, 0);
+            grSetScissor(*scissor);
+        }
+    }
+    // the object's grSetScissorSys, nothing with no object (inline in Switch 2; 2.0.0 names it, 0x7100828D00)
+    static void grSetScissor(const mm::Rect<int>& rect) {
+        DevGraph* dev = get();
+        if (dev != nullptr) {
+            dev->grSetScissorSys(rect);
+        }
+    }
+    // culling off for double-sided, else back faces culled (inline in Switch 2; 2.0.0 names it, 0x7100828D70)
+    static void grSetDoubleSide(bool doubleSide) {
+        if (get() != nullptr) {
+            if (doubleSide) {
+                grlib::CGLibPolygon::setCullingOff();
+            } else {
+                grlib::CGLibPolygon::setCullingBack();
+            }
+        }
+    }
+    // depth test (and write) on or off (inline in Switch 2; 2.0.0 names it, 0x7100828D90)
+    static void grSetZMode(bool compare, bool write) {
+        if (get() != nullptr) {
+            if (compare) {
+                grlib::CGLibDepthCtl::setDepthControl(1, write, GrlCompare(3));
+            } else {
+                grlib::CGLibDepthCtl::setDepthControl(0, 0, GrlCompare(7));
+            }
+        }
+    }
+    // alpha blending on or off (inline in Switch 2; 2.0.0 names it, 0x7100828DC8)
+    static void grSetAlphaBlend(bool blend) {
+        if (get() != nullptr) {
+            if (blend) {
+                grlib::CGLibColorCtl::setBlendControl(GrlBlendFunc(5), GrlBlendFunc(6), GrlBlendCombine(1),
+                                                      GrlLogicType(3));
+            } else {
+                grlib::CGLibColorCtl::setBlendOffControl(GrlLogicType(3));
+            }
+        }
+    }
     static void* cmdOpenDisplayList(unsigned int size);
     static bool cmdCloseDisplayList();
     static void cmdExecDisplayList();
