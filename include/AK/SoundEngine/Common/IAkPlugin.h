@@ -33,6 +33,7 @@ enum AKRESULT {
     // allocation, a missing file, any other file system failure, a full path longer than AK_MAX_PATH. The values are
     // the code's; the names are the SDK's as inferred from those uses.
     AK_PathNotFound = 36,
+    AK_DataNeeded = 43,  // a cleared pipeline buffer's state (TUnk_A04380::Clear)
     AK_DataReady = 45,
     AK_InsufficientMemory = 52,
     AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
@@ -125,6 +126,8 @@ struct AkAudioFormat {
 };
 
 // The buffer a source's Execute fills: data at 0, state at 0xC, maximum and valid frame counts at 0x10/0x12.
+// The maximum is protected as in the SDK: that makes the class non-POD for layout, so a derived class's first field
+// sits in its tail padding at 0x14 (the pipeline buffer TUnk_A04380 writes there).
 class AkAudioBuffer {
 public:
     void* GetInterleavedData() { return pData; }
@@ -133,7 +136,11 @@ public:
     void* pData;
     AkChannelConfig channelConfig;
     AKRESULT eState;
+
+protected:
     AkUInt16 uMaxFrames;
+
+public:
     AkUInt16 uValidFrames;
 };
 

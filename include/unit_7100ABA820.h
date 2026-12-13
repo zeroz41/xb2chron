@@ -14,7 +14,7 @@ class TUnk_9FA300;  // the voice context (unit_71009F6DB0.h); inferred: the same
 // its state before going virtual.
 class TUnk_E5F988 : public TUnk_ACADC0 {
 public:
-    virtual ~TUnk_E5F988();  // fn_7100ACAEE0 (D0 fn_7100ACAF00)
+    virtual ~TUnk_E5F988() {}  // fn_7100ACAEE0 (D0 fn_7100ACAF00)
     virtual void fn_7100993B50() override;  // fn_7100ACAE50: does nothing
     virtual void fn_7100AAE5A0() override;  // fn_7100ACAE60
     virtual AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACAE80
@@ -27,7 +27,7 @@ public:
 // its input's buffer into m_inputBuffer and resamples it into m_outputBuffer.
 class TUnk_E5F9F8 : public TUnk_ACADC0 {
 public:
-    virtual ~TUnk_E5F9F8();  // fn_7100ACBA10 (D0 fn_7100ACBA30)
+    virtual ~TUnk_E5F9F8() {}  // fn_7100ACBA10 (D0 fn_7100ACBA30)
     virtual void fn_7100AAE5A0() override;  // fn_7100ACB4D0
     virtual AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACB540
     virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;  // fn_7100ACB710

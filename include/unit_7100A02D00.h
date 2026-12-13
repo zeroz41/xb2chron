@@ -17,13 +17,37 @@
 
 // A pipeline buffer (0x30 bytes): an AkAudioBuffer, then the position information a source's constructor sets to
 // -1 / 1.0f / -1 / 1 (inferred SDK AkPipelineBuffer with AkBufferPosInformation).
+// Its own fields start at 0x14, in AkAudioBuffer's tail padding (AkAudioBuffer is non-POD for layout).
 class TUnk_A04380 : public AkAudioBuffer {
 public:
     // Gives the data back: to the per-channel-count cache lbl_71011CABB0 when it holds a frame of
     // g_uNumSamplesPerFrame samples for at most 36 channels, else to pool 5; then clears the data and maximum.
     void fn_7100A04380();
 
-    AkUInt32 pad_18[6];
+    // Empties the buffer: no data, AK_DataNeeded, no frames, offset cleared, position unknown (inferred SDK
+    // AkPipelineBuffer::Clear; inline in every node that resets a buffer).
+    void Clear() {
+        pData = nullptr;
+        uValidFrames = 0;
+        uMaxFrames = 0;
+        eState = AK_DataNeeded;
+        m_uFrameOffset = 0;
+        m_bHasFrameOffset = 0;
+        m_uStartPos = 0xFFFFFFFF;
+        m_fLastRate = 1.0f;
+        m_uFileEnd = 0xFFFFFFFF;
+        m_uSampleRate = 1;
+    }
+
+    // +0x14: lowered by the frames a node consumes while m_bHasFrameOffset is set (TUnk_E5F9F8::fn_7100993B70)
+    AkUInt32 m_uFrameOffset;
+    AkUInt32 m_bHasFrameOffset;  // +0x18: tested as a 32-bit value (the names are not the original's)
+    // +0x1C..+0x2B: the position information a source's constructor sets to -1 / 1.0f / -1 / 1 (inferred SDK
+    // AkBufferPosInformation: uStartPos, fLastRate, uFileEnd, uSampleRate).
+    AkUInt32 m_uStartPos;
+    AkReal32 m_fLastRate;
+    AkUInt32 m_uFileEnd;
+    AkUInt32 m_uSampleRate;
 };
 
 // A byte reader over a block that only moves its cursor (vtable lbl_7100E5A1F0, 0x20 bytes; ReadBytes copies nothing).

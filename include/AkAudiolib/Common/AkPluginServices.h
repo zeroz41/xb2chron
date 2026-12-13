@@ -40,7 +40,7 @@ public:
         AkChannelConfig channelConfig = in_pOutput->channelConfig;
         channelConfig.RemoveLFE();
         fn_7100AA1940(in_pInput, in_pOutput, channelConfig, in_gain, in_pArg4, in_pArg5,
-                      1.0f / in_pOutput->uMaxFrames);
+                      1.0f / in_pOutput->MaxFrames());
     }
     virtual void fn_7100A58670(void* in_pSrc, void* io_pDst, AkReal32 in_fStartGain, AkReal32 in_fEndGain,
                                AkUInt16 in_uNumFrames) {

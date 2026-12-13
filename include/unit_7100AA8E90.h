@@ -120,8 +120,16 @@ public:
     AKRESULT fn_7100AA9520(const AkAudioFormat& in_format, AkUInt32 in_uSampleRate);
     // Refills the channel index table with in_pfnIndex for each channel of in_config.
     void fn_7100AA9820(const AkChannelConfig& in_config, TUnk_ChannelIndexFunc in_pfnIndex);
+    // Clears both frame offsets (inferred SDK CAkResampler::ResetOffsets); called by the resampling node when it
+    // drops its input buffer.
+    void fn_7100AA9960();
 
-    AkUInt8 pad_0[0x70];
+    AkUInt8 pad_0[0x28];
+    // +0x28/+0x2C: the input and output frame offsets; the node clears the output one when it releases its output
+    // buffer (inferred SDK uInFrameOffset/uOutFrameOffset; the names are not the original's).
+    AkUInt32 m_uInFrameOffset;
+    AkUInt32 m_uOutFrameOffset;
+    AkUInt8 pad_30[0x40];
 };
 
 #endif
