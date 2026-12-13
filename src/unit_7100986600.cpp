@@ -21,3 +21,7 @@ void TUnk_E56578::fn_71009866E0() {
 AkUInt32 TUnk_E56578::fn_710097AFB0() {
     return 0;
 }
+
+TUnk_986F70::~TUnk_986F70() {}
+
+void TUnk_986F70::fn_71009878C0() {}

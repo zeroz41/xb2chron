@@ -112,7 +112,7 @@ public:
     AkUInt32 fn_710098CCC0() override;  // slot 2: 0
 
 private:
-    unsigned char pad_8[0x38];
+    unsigned char pad_18[0x28];
     TUnk_E56CF0Item* m_pFirstItem;  // +0x40
 };
 
@@ -120,9 +120,46 @@ private:
 class TUnk_E56D18 : public TUnk_CtxRuleBase {
 public:
     AkUInt32 fn_710098CCC0() override;  // slot 2: 3
+};
+
+// The rules of a track context (TUnk_E56738::m_rules; their tables are in unit_710098AC20).
+// table 0x7100E56830 (made by TUnk_E56738::fn_710098C000, pool 0, 0x38 bytes): a kind-0 rule on one of the node's
+// tracks, counted while it lives. Role names, not the original's.
+class TUnk_E56830 : public TUnk_CtxRuleBase {
+public:
+    // Inline: the deleting destructor (fn_710098CC30) repeats the body instead of calling fn_710098CBF0.
+    ~TUnk_E56830() override { m_pTrack->Release(); }
+    AkUInt32 fn_710098CCC0() override;  // slot 2: 0 (fn_710098CCA0)
+
+    TUnk_E55D50* m_pTrack;  // +0x18
+    AkUInt32 m_uIndex;      // +0x20: the switch list index, else the track's fn_71009841E0 (role unproven)
 
 private:
-    unsigned char pad_8[0x10];
+    unsigned char pad_24[0xC];  // +0x24: 0 from fn_710098C000
+
+public:
+    AkInt32 m_iEndOffset;  // +0x30: the context's m_iEndOffset (role unproven)
+};
+
+// table 0x7100E56858 (made by fn_710098C760, pool 0, 0x30 bytes): a kind-1 rule on one child context (+0x18; with
+// a 12-byte value copied to +0x20). The name is not the original's.
+class TUnk_E56858 : public TUnk_CtxRuleBase {
+public:
+    AkUInt32 fn_710098CCC0() override;  // slot 2: 1 (fn_710098CCC0)
+
+    TUnk_E54098* m_pChild;  // +0x18 (role name)
+
+private:
+    unsigned char pad_20[0x10];
+};
+
+// table 0x7100E56880 (0x28 bytes): a kind-2 rule; its fields are not mapped. The name is not the original's.
+class TUnk_E56880 : public TUnk_CtxRuleBase {
+public:
+    AkUInt32 fn_710098CCC0() override;  // slot 2: 2 (fn_710098CCF0)
+
+private:
+    unsigned char pad_18[0x10];
 };
 
 #endif

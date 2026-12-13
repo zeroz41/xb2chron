@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
 #include "unit_7100A90F00.h"
+#include "unit_71009CAE20.h"  // TUnk_E57C70Source (TUnk_971F40::m_params)
 
 // Wwise (Audiokinetic) 2024.1 interactive-music context classes, no symbols or RTTI: known by their tables only, the
 // names are not the original's. Lead (inferred, not applied): TUnk_E54098 reads like CAkChildCtx, TUnk_E53FC0 like
@@ -12,6 +13,7 @@
 class TUnk_E565A0;
 class TUnk_E53FC0;
 class TUnk_A90F80;
+class TUnk_A70410;
 
 // table 0x7100E54098: a child context of a TUnk_E565A0 (constructor fn_71009743E0 stores the parent at +0x10,
 // destructor fn_7100974400); ten pure slots, then the destructors; 0x18 bytes. The parent links it into its child
@@ -36,8 +38,10 @@ public:
     // The game object and playing id of the tree's shared object, read through the parent's (m_pParent->m_pShared
     // +0x30 / +0x2C; fn_710098BC20 / fn_710098CB20, unit_710098AC20; called for TUnk_E56BF8's parent and for
     // TUnk_E56738 contexts: owner class unproven, this one or a derived one).
-    void* fn_710098BC20();
+    TUnk_A70410* fn_710098BC20();
+    const TUnk_E57C70Source* fn_710098BC30();  // the shared object's play parameters (m_params)
     AkUInt32 fn_710098CB20();
+    AkUInt32 fn_710098CB70();  // the shared object's m_uSharedValue (+0x40)
     void fn_7100974430();  // unlinks it (fn_71009736E0)
 
 public:
@@ -152,14 +156,31 @@ protected:
 };
 
 // The object a context tree shares (constructor fn_7100971F40, unit_7100971C80; 0x80 bytes): the root context
-// creates it (fn_7100970940's unit, fn_7100970960), the children copy their parent's (fn_7100978530).
+// creates it (fn_7100970940's unit, fn_7100970960), the children copy their parent's (fn_7100978530). The constructor
+// stores table lbl_7100E53F68, copies the play parameters (+0x18, counting the block up), counts the game object up
+// (+0x30) and sets +0x40 to 0 and +0x44 to 1.0f. Role names, not the original's.
 class TUnk_971F40 {
 public:
     void fn_71009723C0();  // called by a root context's slot 15
     void fn_7100972460();  // called by a root context before its release (fn_71009787F0)
 
 private:
-    unsigned char pad_0[0x80];
+    unsigned char pad_0[0x18];  // +0x0: the table, +0x8, +0x10 (the constructor's second argument): not mapped
+
+public:
+    // +0x18: the play parameters (the same 0x18-byte counted record a MIDI context is made from; its m_uC, +0x2C, is
+    // what the children read as the playing id: inferred, the SDK's UserParams).
+    TUnk_E57C70Source m_params;
+    TUnk_A70410* m_pGameObj;  // +0x30: counted up by the constructor (+0x60 of the game object)
+
+private:
+    unsigned char pad_38[0x8];
+
+public:
+    AkUInt32 m_uSharedValue;  // +0x40: 0 from the constructor (role unproven)
+
+private:
+    unsigned char pad_44[0x3C];  // +0x44: 1.0f from the constructor; +0x48 u16; +0x50 a TUnk_E57CE8
 };
 
 // A shared, reference-counted block (the first word of the block is its count; given back to pool m_pool at 0):
@@ -235,8 +256,8 @@ public:
     void fn_71009787E0(AkUInt32 in_uValue);  // sets TUnk_E566F8::m_uValue (+0x20)
     void fn_71009787F0();
 
-protected:
-    TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's)
+public:
+    TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's; read by TUnk_E54098's accessors)
 
 public:
     // +0x68: fn_7100978620 sums it up the parent chain; the switch context resets its first item's (the name is not

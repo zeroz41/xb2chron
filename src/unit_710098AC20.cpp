@@ -1,4 +1,5 @@
 #include "unit_7100979E10.h"
+#include "AK/SoundEngine/unit_710098CF00.h"  // TUnk_E56D68 (the watchers), TUnk_E55D50 (TUnk_E56830::m_pTrack)
 
 // Wwise (Audiokinetic) 2024.1 interactive music: TUnk_E565A0 (a chain context of a shared tree; lead, inferred: the
 // SDK's CAkChainCtx) and its chain's position helpers. No symbols, RTTI or donor: names are placeholders.
@@ -83,6 +84,36 @@ TUnk_ChainItem* TUnk_E565A0::fn_710098B960() {
     return m_pLastItem;
 }
 
+TUnk_E56738::TUnk_E56738(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent)
+    : TUnk_E53FC0(in_pParent), m_pNode(in_pNode), m_pItem(0), m_pFirstWatcher(0), m_iEndOffset(0), m_bRulesSet(false) {
+    if (m_pNode) {
+        m_pNode->AddRef();
+        m_pNode->fn_7100975C20();
+    }
+}
+
+TUnk_E56738::~TUnk_E56738() {
+    m_rules.m_pFirst = 0;
+    m_rules.m_pLast = 0;
+    while (TUnk_E56D68* pWatcher = m_pFirstWatcher) {
+        m_pFirstWatcher = pWatcher->m_pNext;
+        pWatcher->m_pNext = 0;
+        TUnk_E56D68::fn_7100990350(pWatcher);
+    }
+    if (m_pNode) {
+        m_pNode->fn_7100975C30();
+        m_pNode->Release();
+    }
+}
+
+TUnk_A70410* TUnk_E54098::fn_710098BC20() {
+    return m_pParent->m_pShared->m_pGameObj;
+}
+
+const TUnk_E57C70Source* TUnk_E54098::fn_710098BC30() {
+    return &m_pParent->m_pShared->m_params;
+}
+
 void TUnk_E56738::fn_71009739F0() {
     TUnk_E53FC0::fn_71009739F0();
     fn_710098C000();
@@ -95,8 +126,20 @@ void TUnk_E56738::fn_710097B6B0() {
     }
 }
 
+void TUnk_E56738::fn_710098C270(TUnk_E54098* in_pChild) {
+    m_rules.fn_710098CF00(in_pChild);
+}
+
+AkUInt32 TUnk_E54098::fn_710098CB20() {
+    return m_pParent->m_pShared->m_params.m_uC;
+}
+
 AkInt32 TUnk_E56738::fn_710098CB30() {
     return m_pParent->fn_710098AEA0(m_pItem) + m_pNode->fn_710097D390();
+}
+
+AkUInt32 TUnk_E54098::fn_710098CB70() {
+    return m_pParent->m_pShared->m_uSharedValue;
 }
 
 void TUnk_E56738::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
@@ -111,4 +154,16 @@ AkUInt32 TUnk_E56738::fn_710097EEE0(AkUInt32 in_uValue) {
         return m_pParent->fn_710097EEE0(in_uValue);
     }
     return in_uValue;
+}
+
+AkUInt32 TUnk_E56830::fn_710098CCC0() {
+    return 0;
+}
+
+AkUInt32 TUnk_E56858::fn_710098CCC0() {
+    return 1;
+}
+
+AkUInt32 TUnk_E56880::fn_710098CCC0() {
+    return 2;
 }

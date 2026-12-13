@@ -802,14 +802,56 @@ private:
     AkUInt8 pad_3C9[0x7];
 };
 
+// The base of small polymorphic objects of the music contexts (tables lbl_7100E56830, lbl_7100E56858, lbl_7100E56880,
+// lbl_7100E56D40 and TUnk_E56D18, 0x18 bytes, and TUnk_E56CF0): an empty inline destructor (its one copy fn_710098CCD0
+// is slot 0 of the tables without a destructor of their own) and a kind slot (TUnk_E56D18 answers 3, TUnk_E56CF0 0).
+// A track context keeps them in its TUnk_CtxRuleList, linked through m_pNext (fn_710098CF00 walks it). No table of
+// its own was seen (abstract, inline constructor). The name is not the original's.
+class TUnk_CtxRuleBase {
+public:
+    virtual ~TUnk_CtxRuleBase() {}
+    virtual AkUInt32 fn_710098CCC0() = 0;  // slot 2: the kind (named after lbl_7100E56858's entry)
+
+    TUnk_CtxRuleBase* m_pNext;  // +0x8: the next one in the list (role name)
+    // +0x10: a chain position (TUnk_E565A0::fn_710098AEA0 of the item, or fn_710098C760's argument); fn_710098C760
+    // replaces the kind-1 entries at or after its own (role unproven).
+    AkInt32 m_iPosition;
+};
+
+// table 0x7100E568A8 (constructor fn_710098CD00, destructor fn_710098CD20, deleting destructor fn_710098CD40;
+// unit_710098CD00; 0x18 bytes): a list of TUnk_CtxRuleBase entries (+0x8 the last, +0x10 the first, the same order
+// as TUnk_E565A0's chain). The name is not the original's.
+// Its list part is a base without a table: the constructor clears +0x10 before it stores the table (inferred: the
+// SDK's AkListBare with a last policy, the policy's m_pLast first). The name is not the original's.
+struct TUnk_CtxRuleChain {
+    TUnk_CtxRuleChain() : m_pLast(0), m_pFirst(0) {}
+
+    TUnk_CtxRuleBase* m_pLast;   // +0x8 of the list
+    TUnk_CtxRuleBase* m_pFirst;  // +0x10 of the list
+};
+
+class TUnk_CtxRuleList : public TUnk_CtxRuleChain {
+public:
+    TUnk_CtxRuleList();
+    virtual ~TUnk_CtxRuleList();
+    void fn_710098CD80(TUnk_CtxRuleBase* in_pRule);  // adds an entry (unit_710098CD80, not written)
+    // Removes and destroys (pool 0) the kind-1 entries that hold in_pChild (unit_710098CF00, not written).
+    void fn_710098CF00(TUnk_E54098* in_pChild);
+};
+
+// table 0x7100E56810: the rule list a track context holds at +0x60 (its constructor stores the table over
+// TUnk_CtxRuleList's; nothing but the destructors: the complete one is TUnk_CtxRuleList's, the deleting one is
+// fn_710098CBC0). The name is not the original's.
+class TUnk_E56810 : public TUnk_CtxRuleList {};
+
 // table 0x7100E56738 (constructor fn_710098B970 over TUnk_E53FC0's, destructor fn_710098BA20; unit_710098AC20): a
 // context of a music track node (fn_710097CA50 creates it, pool 0, 0xA0 bytes; node at +0x78), played by one item of
 // its parent's chain (m_pItem). Lead (inferred): the SDK's CAkSubTrackCtx-like track context.
 class TUnk_E56D68;
 class TUnk_E56738 : public TUnk_E53FC0 {
 public:
-    TUnk_E56738(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent);  // fn_710098B970 (not written)
-    ~TUnk_E56738() override;                                      // fn_710098BA20 (not written)
+    TUnk_E56738(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent);  // fn_710098B970
+    ~TUnk_E56738() override;                                      // fn_710098BA20
     void fn_710097B6B0() override;                                // slot 3: the base's, then the item's
     void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
@@ -819,33 +861,22 @@ public:
     void fn_710098C400(TUnk_E56D68* in_pWatcher);
     void fn_710098C000();      // slot 14's work (not written)
     AkInt32 fn_710098CB30();   // the item's place in the parent's chain plus the node's first item position
+    void fn_710098C270(TUnk_E54098* in_pChild);  // drops the kind-1 rules on in_pChild (m_rules.fn_710098CF00)
     // The context's own frame work (in_iTime relative to its item; unit_710098AC20, not written): the chain item
     // runs it while the context plays and is not paused.
     void fn_710098BC40(AkInt32 in_iTime, AkUInt32 in_uFrames, AkReal32 in_fSpeed);
     // A position for in_iValue (unit_710098AC20, not written); the chain item's fn_71009719A0 uses it.
     AkInt32 fn_710098BF20(AkInt32 in_iValue);
 
-private:
-    unsigned char pad_60[0x18];  // +0x60: a member object with table lbl_7100E56810 (fn_710098CD00/fn_710098CD20)
-
-public:
+    TUnk_E56810 m_rules;               // +0x60: the context's rules (fn_710098C000 / fn_710098C760 add them; role name)
     TUnk_E551D8* m_pNode;              // +0x78: referenced while the context lives (the name is not the original's)
     TUnk_ChainItem* m_pItem;           // +0x80: the chain item that plays the context (set by the item's constructor)
     TUnk_E56D68* m_pFirstWatcher;      // +0x88: the switch watchers (destructor: fn_7100990350 each; role name)
     AkInt32 m_iEndOffset;              // +0x90: added to the item's time for slot 26's second value (role unproven)
+    bool m_bRulesSet;                  // +0x94: fn_710098C000 sets it first (role unproven)
 
 private:
-    unsigned char pad_94[0xC];
-};
-
-// The base of small polymorphic objects of the music contexts (tables lbl_7100E56858, lbl_7100E56880, lbl_7100E56D40
-// and TUnk_E56D18, 0x18 bytes, and TUnk_E56CF0): an empty inline destructor (its one copy fn_710098CCD0 is slot 0 of
-// all four tables) and a kind slot (TUnk_E56D18 answers 3, TUnk_E56CF0 0). No table of its own was seen (abstract,
-// inline constructor). The name is not the original's.
-class TUnk_CtxRuleBase {
-public:
-    virtual ~TUnk_CtxRuleBase() {}
-    virtual AkUInt32 fn_710098CCC0() = 0;  // slot 2: the kind (named after lbl_7100E56858's entry)
+    unsigned char pad_95[0xB];
 };
 
 #endif
