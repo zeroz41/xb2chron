@@ -62,7 +62,27 @@ struct AkNodeArray {
     // destructor of TUnk_E59980 compares the bounds the other way round (cmp last, item).
     struct Iterator {
         T* pItem;
+
+        // The SDK's AkArray::Iterator operators (inferred): a search through them compares the item with the end
+        // (cmp item, end), a bare pointer compare the other way round.
+        Iterator& operator++() {
+            ++pItem;
+            return *this;
+        }
+        T& operator*() { return *pItem; }
+        bool operator==(const Iterator& in_rOp) const { return pItem == in_rOp.pItem; }
+        bool operator!=(const Iterator& in_rOp) const { return pItem != in_rOp.pItem; }
     };
+    Iterator BeginIt() const {
+        Iterator it;
+        it.pItem = m_items;
+        return it;
+    }
+    Iterator EndIt() const {
+        Iterator it;
+        it.pItem = m_items + m_length;
+        return it;
+    }
     // Removes the item, the later ones move down (the SDK's AkArray::Erase role: memmove).
     Iterator Erase(Iterator& in_rIter) {
         T* pItem = in_rIter.pItem;

@@ -119,9 +119,9 @@ public:
     void fn_71009739F0() override;  // slot 14: fn_71009816D0 (not written)
     void fn_7100973B40() override;  // slot 15: fn_7100981760 (not written)
     void fn_71009785B0() override;                         // slot 17: forwarded to every chained context
-    AkUInt32 fn_7100978830() override;                     // slot 18: 1 (keeps the per-key values)
+    bool fn_7100978830() override;                         // slot 18: true (keeps the per-key values)
     bool fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 19
-    bool fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock) override;  // slot 20
+    bool fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock) override;  // slot 20 (fn_7100982220, not written)
     TUnk_CtxValue* fn_7100978860(AkUInt32 in_key) override;                        // slot 21
     void fn_710098B140() override;  // slot 22: fn_7100980FE0 (not written)
     void fn_710098B500() override;  // slot 23: forwarded to the first chained context
@@ -135,17 +135,28 @@ public:
     AkUInt32 fn_7100978600() override;  // slot 31: fn_7100981E90 (not written)
     AkUInt32 fn_7100978610() override;  // slot 32: fn_7100981F90 (not written)
 
-    // The value for in_key, added (zeroed) when missing; null when the array cannot grow (inline in the slots).
-    TUnk_CtxValue* setValue(AkUInt32 in_key) {
-        TUnk_CtxValueEntry* it = m_values.m_items;
-        TUnk_CtxValueEntry* end = it + m_values.m_length;
-        for (; it != end; ++it) {
-            if (it->m_key == in_key) {
+    // The entry for in_key, else the end (inline; the SDK's AkKeyArray::FindEx role, inferred).
+    AkNodeArray<TUnk_CtxValueEntry>::Iterator findEntry(AkUInt32 in_key) const {
+        AkNodeArray<TUnk_CtxValueEntry>::Iterator it = m_values.BeginIt();
+        AkNodeArray<TUnk_CtxValueEntry>::Iterator itEnd = m_values.EndIt();
+        for (; it != itEnd; ++it) {
+            if ((*it).m_key == in_key) {
                 break;
             }
         }
-        if (it != end) {
-            return &it->m_value;
+        return it;
+    }
+    // The value for in_key, else null (inline; the SDK's AkKeyArray::Exists role, inferred).
+    TUnk_CtxValue* findValue(AkUInt32 in_key) const {
+        AkNodeArray<TUnk_CtxValueEntry>::Iterator it = findEntry(in_key);
+        return it != m_values.EndIt() ? &(*it).m_value : 0;
+    }
+    // The value for in_key, added (zeroed) when missing; null when the array cannot grow (inline in the slots; the
+    // SDK's AkKeyArray::Set role, inferred).
+    TUnk_CtxValue* setValue(AkUInt32 in_key) {
+        AkNodeArray<TUnk_CtxValueEntry>::Iterator it = findEntry(in_key);
+        if (it != m_values.EndIt()) {
+            return &(*it).m_value;
         }
         AkUInt32 uLength = m_values.m_length;
         if (uLength >= m_values.m_reserved &&
@@ -155,7 +166,8 @@ public:
         if (uLength >= m_values.m_reserved) {
             return 0;
         }
-        TUnk_CtxValueEntry* pEntry = m_values.m_items + m_values.m_length++;
+        AkUInt32 uIndex = m_values.m_length++;
+        TUnk_CtxValueEntry* pEntry = m_values.m_items + uIndex;
         pEntry = AkPlacementNew(pEntry) TUnk_CtxValueEntry;
         if (!pEntry) {
             return 0;

@@ -171,8 +171,8 @@ struct TUnk_CtxBlock {
 };
 
 // A value TUnk_E55BC0 keeps per key (slots 19..21 of TUnk_E54930): two numbers and a shared block; 0x18 bytes. The
-// destructor and assignment are emitted out of line in unit_710097EF80 (fn_71009827E0, fn_7100982840). Role names,
-// not the original's.
+// destructor and assignment are defined in unit_710097EF80 (fn_71009827E0, fn_7100982840; the callers there call
+// them, they are not inlined). Role names, not the original's.
 struct TUnk_CtxValue {
     AkUInt32 m_uA;
     AkUInt32 m_uB;
@@ -183,7 +183,7 @@ struct TUnk_CtxValue {
         m_block.m_uSize = 0;
         m_block.m_pool = -1;
     }
-    ~TUnk_CtxValue() { releaseBlock(); }
+    ~TUnk_CtxValue();  // fn_71009827E0 (unit_710097EF80): releaseBlock()
     void releaseBlock() {
         if (m_block.m_pBlock && --*m_block.m_pBlock == 0) {
             fn_710096C3B0(m_block.m_pool, m_block.m_pBlock);
@@ -193,17 +193,15 @@ struct TUnk_CtxValue {
     }
     void setBlock(const TUnk_CtxBlock& in_block) {
         releaseBlock();
-        m_block = in_block;
+        // field by field (a struct copy merges the pointer and size loads into one ldp)
+        m_block.m_pBlock = in_block.m_pBlock;
+        m_block.m_uSize = in_block.m_uSize;
+        m_block.m_pool = in_block.m_pool;
         if (m_block.m_pBlock) {
             ++*m_block.m_pBlock;
         }
     }
-    TUnk_CtxValue& operator=(const TUnk_CtxValue& in_other) {
-        m_uA = in_other.m_uA;
-        m_uB = in_other.m_uB;
-        setBlock(in_other.m_block);
-        return *this;
-    }
+    TUnk_CtxValue& operator=(const TUnk_CtxValue& in_other);  // fn_7100982840 (unit_710097EF80)
 };
 
 // table 0x7100E54930: a music context in a tree that shares one TUnk_971F40 (constructor fn_71009784A0, destructor
@@ -214,7 +212,7 @@ public:
     ~TUnk_E54930() override;
     void fn_7100973B40() override;  // slot 15: fn_7100978710
     virtual void fn_71009785B0();     // slot 17
-    virtual AkUInt32 fn_7100978830();  // slot 18
+    virtual bool fn_7100978830();  // slot 18: whether it keeps the per-key values (false here)
     // Slots 19..21 keep a TUnk_CtxValue per key (TUnk_E55BC0 implements them; the base answers false / null).
     virtual bool fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB);  // slot 19
     virtual bool fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock);  // slot 20

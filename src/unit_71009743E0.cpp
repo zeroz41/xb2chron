@@ -151,8 +151,8 @@ void TUnk_E54930::fn_71009787F0() {
     fn_7100973740();
 }
 
-AkUInt32 TUnk_E54930::fn_7100978830() {
-    return 0;
+bool TUnk_E54930::fn_7100978830() {
+    return false;
 }
 
 bool TUnk_E54930::fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB) {
