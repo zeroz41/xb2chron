@@ -149,10 +149,10 @@ void ChainAttackManager::ModifyPositionBackward(gf::GF_OBJ_HANDLE* driver, gf::G
         return;
     }
     mm::Vec3 driverPos;
-    if (!driverChr->pad_F00_5) {
+    if (!driverChr->m_hasWarpPos) {
         driverPos = driverChr->m_pos;
     } else {
-        driverPos = driverChr->pad_20;
+        driverPos = driverChr->m_warpPos;
     }
     BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(m_targetHandle);
     if (target == nullptr) {

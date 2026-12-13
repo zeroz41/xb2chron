@@ -921,9 +921,9 @@ void BattleCharacter::StopSE(BTL_SE se, int no) {
 }
 
 void BattleCharacter::SetPosition(const mm::Vec3& pos, bool flag) {
-    pad_20 = pos;
-    pad_F00_5 = true;
-    pad_F00_6 = flag;
+    m_warpPos = pos;
+    m_hasWarpPos = true;
+    m_warpPosFlag = flag;
     m_knockBackVel[0] = mm::Vec3::zero.x;
     m_knockBackVel[1] = mm::Vec3::zero.y;
     m_knockBackVel[2] = mm::Vec3::zero.z;
@@ -959,21 +959,21 @@ void BattleCharacter::NotifyBuddyWarp() {
             return;
         }
     }
-    pad_F01_0 = 1;
+    m_buddyWarp = 1;
 }
 
 void BattleCharacter::SetWarpPostureByDir(const mm::Vec3& dir) {
     const mm::Vec3& from = mm::Vec3::unitZ;
     float d = from.dot(dir);
     if (d < -0.9999f) {
-        pad_A0 = mm::Quat(0.0f, 1.0f, 0.0f, 0.0f);
+        m_warpPosture = mm::Quat(0.0f, 1.0f, 0.0f, 0.0f);
     } else {
         mm::Vec3 axis = from.cross(dir);
         float s = sqrtf((d + 1.0f) * 2.0f);
         float inv = 1.0f / s;
-        pad_A0 = mm::Quat(axis.x * inv, axis.y * inv, axis.z * inv, s * 0.5f);
+        m_warpPosture = mm::Quat(axis.x * inv, axis.y * inv, axis.z * inv, s * 0.5f);
     }
-    pad_F00_7 = true;
+    m_hasWarpPosture = true;
 }
 
 // Switch 2 has no symbols for the two GetObjectNearPosition overloads (Switch 1 and 2.0.0 have them out of line):
@@ -1064,7 +1064,7 @@ void BattleCharacter::CreateDeadEffect() {
 }
 
 void BattleCharacter::ManagerUpdate_Attack() {
-    float time = pad_F07_0 ? 0.0f : pad_CE0 * pad_EC8;
+    float time = m_isTimeStop ? 0.0f : m_deltaTime * m_timeScale;
     if (pad_108C > 0.0f) {
         float rest = pad_108C - time;
         rest = rest > 0.0f ? rest : 0.0f;
@@ -1940,10 +1940,10 @@ void BattleCharacter::SetWarpDirect(const mm::Vec3& pos) {
         Misc::CalcDirectionXZ(pos, chr->m_pos, dir);
         SetWarpPostureByDir(dir);
     }
-    pad_11A0 = 0;
-    pad_11AC = 0;
-    pad_F01_0 = false;
-    pad_11B3_6 = false;
+    m_warpCheckTime = 0;
+    m_warpCheckCount = 0;
+    m_buddyWarp = false;
+    m_warpCheckFlag = false;
     pad_11B3_7 = false;
     pad_1150 = 0;
     pad_1160 = 0;
@@ -1960,7 +1960,7 @@ void BattleCharacter::RegisterWarp(const mm::Vec3* pos) {
         position = *pos;
     }
     SetPosition(position, true);
-    SetWarpPostureByDir(driver->pad_60);
+    SetWarpPostureByDir(driver->m_turnDir);
 }
 
 void BattleCharacter::WarpMirrorCoppy() {
@@ -3094,7 +3094,7 @@ void BattleCharacter::NotifyMindEyeEnd(bool blow) {
         float horizontal;
         float vertical;
         if (GetReactionBlowParam(2, 1, horizontal, vertical)) {
-            mm::Vec3 dir = pad_60;
+            mm::Vec3 dir = m_turnDir;
             dir.x = -dir.x;
             dir.z = -dir.z;
             SetBlow(dir, horizontal, vertical, -1.0f);
@@ -4281,7 +4281,7 @@ void BattleCharacter::ActionKnockBack() {
 }
 
 bool BattleCharacter::ModifyMoveData() {
-    if (pad_F00_5) {
+    if (m_hasWarpPos) {
         return false;
     }
     if (m_animKind != 2) {
