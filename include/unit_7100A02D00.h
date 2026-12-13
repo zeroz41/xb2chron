@@ -14,6 +14,7 @@
 #include "unit_7100A6C1C0.h"  // TUnk_A6C5A0
 #include "unit_7100A89490.h"  // AkStateMap
 #include "unit_7100A03900.h"  // TUnk_CachedBuffer
+#include "unit_7100A54B80.h"  // TUnk_A56450::EventInfo
 
 // Wwise (Audiokinetic) code of unit_7100A02D00 with no symbols, no RTTI (several SDK source files). Class names are
 // placeholders after their vtables or functions; the SDK roles in the comments are inferred, not the original's names.
@@ -56,6 +57,55 @@ public:
     AkReal32 m_fLastRate;
     AkUInt32 m_uFileEnd;
     AkUInt32 m_uSampleRate;
+};
+
+class TUnk_AC23E0;  // unit_7100ABA820: the bus meter the lower engine's fn_7100AC23E0 returns (lead: AK::IAkMetering)
+
+// The client's bus callbacks by bus id, under one lock (0x50 bytes; a member at +0x68 of the playing-id registry
+// TUnk_A56450, whose set-up fn_7100A56450 stores its address in lbl_71011CA670; the sound engine's init
+// fn_71009D1520 constructs it, its term fn_71009D1AC0 destroys it). Inferred the SDK's CAkBusCallbackMgr; named after
+// its constructor, the name is not the original's.
+class TUnk_A02E30 {
+public:
+    // What a bus volume callback is given (the voice's fn_71009D9390 fills the event part; lead: the SDK's
+    // AkSpeakerVolumeMatrixCallbackInfo).
+    typedef void (*VolumeCallback)(TUnk_A56450::EventInfo* in_pInfo);
+    // What a bus metering callback is given (lead: the SDK's AkBusMeteringCallbackInfo).
+    struct MeteringInfo {
+        void* pCookie;
+        AkUInt64 gameObjID;
+        TUnk_AC23E0* pMetering;
+        AkChannelConfig channelConfig;
+        AkUInt8 eMeteringFlags;
+    };
+    typedef void (*MeteringCallback)(MeteringInfo* in_pInfo);
+    struct VolumeRecord {
+        VolumeCallback pCallback;
+        void* pCookie;
+    };
+    struct MeteringRecord {
+        MeteringCallback pCallback;
+        AkUInt8 eMeteringFlags;
+        void* pCookie;
+    };
+
+    TUnk_A02E30();   // fn_7100A02E30
+    ~TUnk_A02E30();  // fn_7100A02E60: terms the three arrays
+    // Calls the bus's volume callback, if any, with its cookie (lead: DoVolumeCallback).
+    bool fn_7100A02EE0(AkUInt32 in_busID, TUnk_A56450::EventInfo* io_pInfo);
+    // Calls the bus's metering callback, if any (the lower engine's TUnk_E5F2D0::fn_7100AC1520; lead:
+    // DoMeteringCallback).
+    bool fn_7100A02FA0(AkUInt32 in_busID, AkUInt64 in_gameObjID, TUnk_AC23E0* in_pMetering,
+                       AkChannelConfig in_channelConfig);
+    // Whether the bus has a volume callback (lead: IsVolumeCallbackEnabled).
+    bool fn_7100A03080(AkUInt32 in_busID);
+    // The bus's metering flags, 0 without a callback (lead: IsMeteringCallbackEnabled).
+    AkUInt8 fn_7100A03100(AkUInt32 in_busID);
+
+    AkStateMap<AkUInt32, VolumeRecord> m_volumeCallbacks;      // +0x0 (role name)
+    AkStateMap<AkUInt32, MeteringRecord> m_meteringCallbacks;  // +0x10 (role name)
+    AkStateMap<AkUInt32, VolumeRecord> m_otherCallbacks;       // +0x20: item type unproven (role unproven)
+    CAkLock m_lock;                                            // +0x30
 };
 
 // A byte reader over a block that only moves its cursor (vtable lbl_7100E5A1F0, 0x20 bytes; ReadBytes copies nothing).
@@ -116,6 +166,10 @@ public:
     virtual void Clear();                    // fn_7100A03600
     virtual AkUInt8* Detach();               // fn_7100A035E0
     virtual ~TUnk_E5A298();                  // fn_7100A03430, D0 fn_7100A03460
+
+    // Gives a block held in a set pool back, then takes in_pool for the next ones (fn_7100988EF0 calls it after the
+    // constructor; lead: the SDK's SetMemPool).
+    void fn_7100A03610(int in_pool);
 
     AkInt32 m_cBytes;  // +0x8: the block's size
     AkUInt8* m_pBytes;  // +0x10

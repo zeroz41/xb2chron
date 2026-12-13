@@ -11,6 +11,56 @@ TUnk_E5A180::TUnk_E5A180(AkUInt16 in_uArg) : TUnk_E58508(in_uArg) {}
 
 TUnk_E5A180::~TUnk_E5A180() {}
 
+TUnk_A02E30::TUnk_A02E30() {}
+
+TUnk_A02E30::~TUnk_A02E30() {
+    m_volumeCallbacks.Term();
+    m_meteringCallbacks.Term();
+    m_otherCallbacks.Term();
+}
+
+bool TUnk_A02E30::fn_7100A02EE0(AkUInt32 in_busID, TUnk_A56450::EventInfo* io_pInfo) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    VolumeRecord* pRecord = m_volumeCallbacks.Exists(in_busID);
+    if (pRecord) {
+        io_pInfo->pCookie = pRecord->pCookie;
+        pRecord->pCallback(io_pInfo);
+        return true;
+    }
+    return false;
+}
+
+bool TUnk_A02E30::fn_7100A02FA0(AkUInt32 in_busID, AkUInt64 in_gameObjID, TUnk_AC23E0* in_pMetering,
+                                AkChannelConfig in_channelConfig) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    MeteringRecord* pRecord = m_meteringCallbacks.Exists(in_busID);
+    if (pRecord) {
+        MeteringInfo info;
+        info.pCookie = pRecord->pCookie;
+        info.gameObjID = in_gameObjID;
+        info.channelConfig = in_channelConfig;
+        info.eMeteringFlags = pRecord->eMeteringFlags;
+        info.pMetering = in_pMetering;
+        pRecord->pCallback(&info);
+        return true;
+    }
+    return false;
+}
+
+bool TUnk_A02E30::fn_7100A03080(AkUInt32 in_busID) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    return m_volumeCallbacks.Exists(in_busID) != 0;
+}
+
+AkUInt8 TUnk_A02E30::fn_7100A03100(AkUInt32 in_busID) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    MeteringRecord* pRecord = m_meteringCallbacks.Exists(in_busID);
+    if (pRecord) {
+        return pRecord->eMeteringFlags;
+    }
+    return 0;
+}
+
 TUnk_E5A1F0::TUnk_E5A1F0(const void* in_pBytes, AkInt32 in_cBytes)
     : m_cBytes(in_cBytes), m_pBytes(static_cast<const AkUInt8*>(in_pBytes)), m_cPos(0) {}
 
@@ -144,6 +194,14 @@ AkUInt8* TUnk_E5A298::Detach() {
 
 void TUnk_E5A298::Clear() {
     m_cPos = 0;
+}
+
+void TUnk_E5A298::fn_7100A03610(int in_pool) {
+    if (m_pool != -1 && m_pBytes) {
+        fn_710096C3B0(m_pool, m_pBytes);
+        m_pBytes = 0;
+    }
+    m_pool = in_pool;
 }
 
 TUnk_E5A2F0* TUnk_E5A2F0::fn_7100A03660() {
