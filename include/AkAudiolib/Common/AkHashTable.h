@@ -98,7 +98,9 @@ public:
 
 // The entries the plug-in services' hash-table service (TUnk_E5CC08 in AkPluginServices.h) forwards to; the
 // pointee types are not recovered (void*), the parameter names are roles.
-void fn_7100A2B210(void* io_pTable, void* in_pArg1, unsigned int in_uArg2, unsigned int in_uArg3, unsigned int in_uArg4);
+// fn_7100A2B210 sets a table of 64-bit keys up (as fn_7100A2AB50: allocator, reserve, value size and alignment; the
+// bank manager's game-sync member returns its result).
+AKRESULT fn_7100A2B210(void* io_pTable, void* in_pArg1, unsigned int in_uArg2, unsigned int in_uArg3, unsigned int in_uArg4);
 void fn_7100A2B310(void* io_pTable, void* in_pArg1);
 void fn_7100A2B360(void* io_pTable);
 void fn_7100A2B3B0(void* io_pTable, void* in_pArg1, void* in_pArg2);
@@ -159,5 +161,32 @@ public:
 private:
     AkUInt8 pad_8[0x10];
 };
+
+// An open-addressing hash table of AkHashTable.cpp (fn_7100A2AB50 passes that file's path to the allocator): one block
+// from an allocator holds the keys, the occupied flags (one byte per slot) and the values (m_uValueSize bytes each,
+// m_uValueAlign aligned); m_uNumSlots is a power of two, m_uNumUsed counts the occupied slots. The bank manager's
+// game-sync member (TUnk_A5B150, unit_7100A5A300.h) keeps three. Inferred: the SDK's AkHashTableBase; the names are
+// not the original's.
+template <typename TKey>
+struct AkHashTableBase {
+    AkHashTableBase() : m_pKeys(0), m_pbOccupied(0), m_pValues(0), m_uNumSlots(0), m_uNumUsed(0), m_uMemTag(0x1C) {}
+
+    TKey* m_pKeys;           // +0x0: the block
+    bool* m_pbOccupied;      // +0x8
+    AkUInt8* m_pValues;      // +0x10
+    AkUInt32 m_uNumSlots;    // +0x18
+    AkUInt32 m_uNumUsed;     // +0x1C
+    AkUInt16 m_uValueSize;   // +0x20
+    AkUInt16 m_uValueAlign;  // +0x22
+    AkUInt32 m_uMemTag;      // +0x24: 28 on construction and set-up (role unproven)
+};
+
+// Sets a table up (no block for a reserve of 0): AK_Success, AK_InsufficientMemory without a block.
+AKRESULT fn_7100A2AB50(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc, AkUInt32 in_uReserve,
+                       AkUInt32 in_uValueSize, AkUInt32 in_uValueAlign);
+// Gives the block back to the allocator (nothing for a table without one).
+void fn_7100A2AC60(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+// Empties slot in_uIndex and moves the following entries of its run back (backward-shift deletion).
+bool fn_7100A2B060(AkHashTableBase<AkUInt32>* io_pTable, AkUInt32 in_uIndex);
 
 #endif

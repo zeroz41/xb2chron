@@ -182,6 +182,9 @@ public:
 // The plug-in allocator over pool 2 (an instance of TUnk_E5A5D8 in .data: table, pool id 2): the parameter sets of
 // TUnk_E5A620 are made and released with it. lbl_7100E90078; the name is not the original's.
 extern TUnk_E5A5D8 g_pool2PluginAlloc;
+// The plug-in allocator over pool 6 (lbl_7100E90088: table, pool id 6): the sound engine's hash tables
+// (AkHashTable.cpp) are set up and given back with it. The name is not the original's.
+extern TUnk_E5A5D8 g_pool6PluginAlloc;
 
 // The abstract base of the index-10 objects (vtable lbl_7100E5AB90, 0x18 bytes; its constructor and destructor are
 // inline: the derived constructors store its table first). Named after its table; the name is not the original's.

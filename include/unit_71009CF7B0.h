@@ -5,6 +5,8 @@
 #include "AK/SoundEngine/unit_71009CF7B0.h"
 #include "unit_710096A780.h"
 #include "AK/SoundEngine/Common/AkIndexable.h"
+#include "AK/Tools/Common/AkLock.h"
+#include "unit_7100A5A300.h"  // TUnk_A5B150
 
 // Wwise (Audiokinetic) data of unit_71009CF7B0 with no symbols.
 
@@ -24,6 +26,13 @@ extern AK::IAkStreamMgr* g_pStreamMgr;
 extern bool g_bInitialized;
 // The job worker manager (lbl_71011CBFA0, unit_7100ACD620's .bss; the name is not the original's).
 extern AK::IAkJobWorkerMgr* g_pJobWorkerMgr;
+
+// The engine's init settings (0xB0 bytes; inferred AkInitSettings): only the fields read so far.
+struct TUnk_1CA690 {
+    AkUInt8 pad_0[0x10];
+    bool bBankMgrFlag;  // +0x10: what the bank manager's game-sync member keeps (role unproven)
+    AkUInt8 pad_11[0x9F];
+};
 
 // The engine's init settings as Init copied them (layouts not written yet; inferred AkInitSettings and
 // AkPlatformInitSettings). The names are not the original's.
@@ -203,16 +212,117 @@ public:
     AkUInt32 m_uSize;  // +0x18: its size (the name is not the original's)
 };
 
-// The bank manager (lbl_71011CA630 holds it; inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table
-// (+0x88 buckets, +0x90 count) keyed by source id. The name is not the original's.
+// The bank manager's bank reader at +0x8 (0x58 bytes; unit_71009F7060: constructor fn_71009F8B00, tear-down
+// fn_71009F8B30, destructor fn_71009F8B90). Inferred the SDK's CAkBankReader (its defaults: throughput 1048.576
+// kB/ms, priority 50); the names are not the original's.
+class TUnk_9F8B00 {
+public:
+    TUnk_9F8B00();
+    ~TUnk_9F8B00();
+    void fn_71009F8B30();
+
+private:
+    AkUInt8 pad_0[0x58];
+};
+
+// The bank manager's member at +0xE0 (8 bytes; unit_71009F6DB0: constructor fn_71009F6DB0, destructor fn_71009F6DC0).
+class TUnk_9F6DB0 {
+public:
+    TUnk_9F6DB0();
+    ~TUnk_9F6DB0();
+
+private:
+    AkUInt64 pad_0;  // 8-byte aligned: the bank manager keeps it at +0xE0 after a 32-bit field at +0xD8
+};
+
+// The bank manager's member at +0x80 (8 bytes, no constructor; fn_71009F3E60 in unit_71009F3E60 tears it down).
+class TUnk_9F3E60 {
+public:
+    void fn_71009F3E60();
+    void fn_71009F3900(AkUInt32 in_uID);
+
+private:
+    AkUInt8 pad_0[8];
+};
+
+// The bank manager's bank list at +0xA0 (0x20 bytes; unit_71009F3E60: set-up fn_71009F6480 -> bool, tear-down
+// fn_71009F6650).
+class TUnk_9F6480Node;  // its items (type not recovered)
+class TUnk_9F6480 {
+public:
+    TUnk_9F6480() : m_pFirst(0), m_pSecond(0), m_uCount(0) {}
+    bool fn_71009F6480();
+    void fn_71009F6650();
+
+    TUnk_9F6480Node* m_pFirst;   // +0x0 (role unproven)
+    TUnk_9F6480Node* m_pSecond;  // +0x8 (role unproven)
+    AkUInt32 m_uCount;   // +0x10 (role unproven)
+
+private:
+    AkUInt8 pad_14[0xC];
+};
+
+// A chained hash list keyed by 32-bit ids (the buckets in a pool-0 array; inferred the SDK's AkHashList). The names
+// are not the original's.
+template <typename TNode>
+struct AkIdHashList {
+    AkIdHashList() : m_uCount(0) {}
+    ~AkIdHashList() { Term(); }
+    void Term() { m_buckets.term(); }
+
+    AkNodeArray<TNode*> m_buckets;  // +0x0
+    AkUInt32 m_uCount;              // +0x10
+};
+
+class TUnk_9F0040Node;  // the nodes of the bank manager's +0xC0 list (an id at +0x8, a bank name at +0x10)
+
+// The bank manager (lbl_71011CA630 holds it; vtable lbl_7100E58F28, 0x178 bytes, constructor fn_71009EBD10;
+// inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table (+0x88) keyed by source id. Slots 8..14 are
+// defined in unit_71009F3A30; TUnk_E5E8A0 (fn_7100A902A0) derives from it. The name is not the original's.
 class TUnk_9F3320 {
 public:
+    TUnk_9F3320();
+    virtual void fn_71009F0040(AkUInt32 in_uBankID, AkUInt32 in_uArg, const AkUInt64* in_pCookie);
+    virtual void fn_71009F0220(AkUInt32 in_uBankID, AkUInt32 in_uArg);
+    virtual void fn_71009F35A0(AkUInt32* in_pArg) { fn_71009F35C0(in_pArg); }
+    virtual void fn_71009F38E0(AkUInt32 in_uID) { fn_71009F3240(in_uID); }
+    virtual ~TUnk_9F3320();
+    // Set-up: the bank list, then the game-sync member (AK_InsufficientMemory when the list fails).
+    virtual AKRESULT fn_71009EBE60();
+    // Tear-down.
+    virtual void fn_71009EBEC0();
+    virtual void fn_71009F3D20();
+    virtual void fn_71009F3DA0();
+    virtual void fn_71009F3DB0();
+    virtual void fn_71009F3DC0();
+    virtual void fn_71009F3DD0();
+    virtual void fn_71009F3DE0();
+    virtual void fn_71009F3DF0();
+
+    void fn_71009F35C0(AkUInt32* in_pArg);
+    void fn_71009F3240(AkUInt32 in_uID);
+    void fn_71009EBF40();
+    void fn_71009EC140();
+
     // Fills a handle with the media of a source id under the lock (nothing for id ~0 or type 2); the two flags are
     // not read in this build.
     void fn_71009F3320(AkUInt32 in_uSourceId, AkUInt32 in_eType, TUnk_9EB340* io_pHandle, bool in_bFlag4,
                        bool in_bFlag5);
     // Whether the media of a source id is loaded (or flagged at +0x27 bit 6).
     bool fn_71009F3540(AkUInt32 in_uSourceId);
+
+    TUnk_9F8B00 m_reader;                      // +0x8
+    CAkLock m_lock;                            // +0x60
+    TUnk_9F3E60 m_mediaRelease;                // +0x80: takes the ids of media whose count drops to 0 (role unproven)
+    AkIdHashList<TUnk_9F33E0> m_media;         // +0x88
+    TUnk_9F6480 m_bankList;                    // +0xA0
+    AkIdHashList<TUnk_9F0040Node> m_banks;     // +0xC0 (role unproven)
+    AkUInt32 m_uState;                         // +0xD8: 1 on construction (role unproven)
+    TUnk_9F6DB0 m_aux;                         // +0xE0 (role unproven)
+    TUnk_A5B150 m_gameSync;                    // +0xE8
+
+private:
+    AkUInt8 pad_170[8];
 };
 
 // The bank manager (lbl_71011CA630; inferred the SDK's g_pBankManager).
