@@ -9,6 +9,18 @@
 
 class TUnk_E57CC8;
 
+// A MIDI event as a context queues it (12 bytes, 4-aligned: copied with one 8-byte and one 4-byte move; fn_71009CB180
+// tests the status byte at +0). The names are not the original's.
+struct TUnk_9CB180Event {
+    AkUInt8 m_uStatus;   // +0x0: the status byte
+    AkUInt8 m_data[7];   // +0x1 (roles unproven)
+    AkUInt32 m_uValue;   // +0x8 (role unproven)
+};
+
+// The event list fn_71009CB180 adds to (its 0x28-byte entries come from pool 0, sorted by frame); its layout is not
+// recovered. The name is not the original's.
+class TUnk_9CB180List;
+
 // A counted block a MIDI context shares (fn_71009D02E0, unit_71009CF7B0, drops a reference: at 0 it gives the block of
 // each 0x20-byte entry from +0x10 back to pool 0, then the block itself). The names are not the original's.
 struct TUnk_9D02E0 {
@@ -66,6 +78,11 @@ public:
     AkUInt32 fn_71009CB350();  // adds a reference; the new count
     AkUInt32 fn_71009CB370();  // drops a reference: at 0 destroys the context and gives it back to pool 0
     void fn_71009CB300();      // hands the context to its manager's fn_71009CBE00 when it has a manager and a node
+    // Adds in_event at in_uFrame to io_pList (a 0x28-byte entry from pool 0; in_uOffset keeps 30 bits, the two flags
+    // are its bits 30 and 31) for a channel message (status 0x80..0xEF) or 0xFE, unless m_bDisabled is set; raises
+    // m_iRef. Not written (unit_71009CAE20).
+    void fn_71009CB180(TUnk_9CB180List* io_pList, const TUnk_9CB180Event* in_pEvent, AkUInt32 in_uFrame,
+                       AkUInt32 in_uOffset, bool in_bFlagA, bool in_bFlagB);
 
     TUnk_E57C70* m_pNextCtx;      // +0x8: the manager's list (TUnk_E57CC8::fn_71009CB540) (the name is not the original's)
     TUnk_A70410* m_pGameObj;      // +0x10: a reference is held (the name is not the original's)
