@@ -5,12 +5,24 @@
 
 // The game-object tracker (0x7100A70AE0..).
 
+TUnk_E5E048::~TUnk_E5E048() {
+    fn_7100A71280(0);
+    m_keyRefs.Term();
+    m_keyFlags.Term();
+    m_pending.Term();
+    m_extra.Term();
+    m_groups.Term();
+    m_ids.Term();
+}
+
 void TUnk_E5E048::fn_7100A71400(AkReal32 in_fLevel) {
     if (m_fLevel != in_fLevel) {
         m_fLevel = in_fLevel;
         m_bLevelChanged = true;
     }
 }
+
+TUnk_A71420::~TUnk_A71420() { Term(); }
 
 bool TUnk_E5E048::fn_7100A71D30() {
     if (m_fLevel > 0.0f) {
@@ -33,7 +45,21 @@ bool TUnk_E5E048::fn_7100A71D90() {
     return fn_7100A71DC0();
 }
 
-bool TUnk_E5E048::fn_7100A746C0() { return m_uPendingCount != 0; }
+bool TUnk_E5E048::fn_7100A74440(AkUInt32 in_uKey) {
+    for (TUnk_TrackerKeyFlag *it = m_keyFlags.m_pItems, *end = it + m_keyFlags.m_uLength; it != end; ++it) {
+        if (it->m_uKey == in_uKey) {
+            return true;
+        }
+    }
+    for (TUnk_TrackerKeyRef *it = m_keyRefs.m_pItems, *end = it + m_keyRefs.m_uLength; it != end; ++it) {
+        if (it->m_uKey == in_uKey) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool TUnk_E5E048::fn_7100A746C0() { return m_pending.m_uLength != 0; }
 
 // The tracker's components (0x7100A74700..).
 
