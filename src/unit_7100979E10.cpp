@@ -16,6 +16,18 @@ TUnk_E551D8* TUnk_E551D8::fn_710097C3A0() {
     return new (block) TUnk_E551D8;
 }
 
+AkUInt32 TUnk_E551D8::fn_710097D390() {
+    return m_items.m_items[0].m_uPosition;
+}
+
+AkUInt32 TUnk_E551D8::fn_710097D3A0() {
+    return m_count - m_items.Last().m_uPosition;
+}
+
+AkUInt32 TUnk_E551D8::fn_710097D3C0() {
+    return m_items.Last().m_uPosition - m_items.m_items[0].m_uPosition;
+}
+
 AkUInt32 TUnk_E551D8::fn_710097AF50() const {
     return 3;
 }
@@ -44,16 +56,16 @@ TUnk_E55600* TUnk_E55600::fn_710097DB10() {
 }
 
 // Slot 58: forwards to the base slot unchanged.
-void TUnk_E55600::fn_7100975680() {
-    TUnk_E56158::fn_7100975680();
+void TUnk_E55600::fn_7100A485C0() {
+    TUnk_E56158::fn_7100A485C0();
 }
 
-void TUnk_E55600::fn_7100975860(AkUInt32 in_id, AkUInt8 in_value) {
+void TUnk_E55600::fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) {
     if (in_id == 0x3D) {
         m_aux.m_value = in_value;
         return;
     }
-    TUnk_E56158::fn_7100975860(in_id, in_value);
+    TUnk_E56158::fn_7100A48740(in_id, in_value);
 }
 
 AkUInt32 TUnk_E55600::fn_710097AF50() const {
@@ -68,8 +80,104 @@ AkUInt32 TUnk_E54EB8::fn_710097AFB0() {
     return 1;
 }
 
+// A body that compiles to nothing: the original keeps the table stores an empty body would drop.
+TUnk_E54EE0::~TUnk_E54EE0() {
+    ;
+}
+
+void TUnk_E54EE0::fn_7100A425A0(bool in_bFlag) {
+    if (m_pParent) {
+        m_pParent->fn_710098FE80(this);
+    }
+    fn_7100974430();
+    TUnk_E5BE80::fn_7100A425A0(in_bFlag);
+}
+
+AKRESULT TUnk_E54EE0::fn_7100A422C0() {
+    fn_7100974420();
+    return TUnk_E5BE80::fn_7100A422C0();
+}
+
+void TUnk_E54EE0::fn_7100A436B0() {}
+
+void TUnk_E54EE0::fn_7100A43720() {}
+
+void TUnk_E54EE0::fn_710097B6B0() {
+    fn_7100A434F0(true);
+}
+
+void TUnk_E54EE0::fn_710097B6E0() {
+    fn_7100A435C0();
+    m_fLevel = 1.0f;
+    fn_7100A43C40();
+}
+
+void TUnk_E54EE0::fn_710097B780() {}
+
+void TUnk_E54EE0::fn_710097B7A0() {}
+
+void TUnk_E54EE0::fn_710097B7C0(AkUInt32 in_uTime) {
+    fn_710097B590(in_uTime);
+}
+
+void TUnk_E54EE0::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
+    // The key's value is read and not used (kept: the call stays in the original).
+    fn_71009FAC30();
+    TUnk_A43A80Arg arg;
+    arg.m_uKey = in_uKey;
+    arg.m_eKind = 0x76;
+    fn_7100A43A80(&arg, in_fValue);
+}
+
+void TUnk_E54EE0::fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) {
+    if (in_paramID == 0x21) {
+        m_fRate = in_fValue;
+        m_bCacheValid = false;
+    }
+}
+
+void TUnk_E54EE0::fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+                                AkReal32 in_fArg) {
+    if (in_paramID == 0x21) {
+        fn_7100970940(false);
+        return;
+    }
+    TUnk_E5BE80::fn_7100A43800(in_uArg, in_paramID, in_uArg2, in_fValue, in_fArg);
+}
+
+AkUInt32 TUnk_E54EE0::fn_7100A099C0() {
+    AkUInt32 uOffset = m_uPendingOffset;
+    m_uPendingOffset = (AkUInt32)-1;
+    return m_bNoPendingOffset ? (AkUInt32)-1 : uOffset;
+}
+
+AkUInt64 TUnk_E54EE0::fn_71009FD660() const {
+    return 0x0103FFFA47FFFFFDull;
+}
+
+void TUnk_E54EE0::fn_710097BC70() {}
+
+void TUnk_E54EE0::fn_710097BC80() {}
+
 TUnk_E55A28::~TUnk_E55A28() {}
+
+void TUnk_E55A28::fn_710097EE70() {
+    ++m_uCount;
+    if (m_bPending) {
+        m_bPending = false;
+        fn_7100973740();
+    }
+    fn_710098AFA0();
+    fn_7100973740();
+}
 
 void* TUnk_E55A28::fn_710097EED0() {
     return 0;
+}
+
+AkUInt32 TUnk_E55A28::fn_710097EEE0(AkUInt32 in_uValue) {
+    if (m_pParent) {
+        return m_pParent->fn_710097EEE0(in_uValue);
+    }
+    return in_uValue;
 }

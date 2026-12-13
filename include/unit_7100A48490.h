@@ -1,10 +1,93 @@
 #ifndef UNIT_7100A48490_H
 #define UNIT_7100A48490_H
 
-#include "unit_7100979E10.h"
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_710096A780.h"
 
 // Wwise (Audiokinetic) 2024.1 sound-engine node classes, no symbols or RTTI: known by their tables only, the names are
 // not the original's.
+
+// Growable array of the sound engine (role name, not the original's): items from pool 0, m_length in use of
+// m_reserved. term() destroys the items, empties it and gives the block back.
+template <typename T>
+struct AkNodeArray {
+    T* m_items;
+    AkUInt32 m_length;
+    AkUInt32 m_reserved;
+
+    AkNodeArray() : m_items(0), m_length(0), m_reserved(0) {}
+
+    T& Last() { return *(m_items + m_length - 1); }
+
+    void removeAll() {
+        for (T *it = m_items, *end = m_items + m_length; it != end; ++it) {
+            it->~T();
+        }
+        m_length = 0;
+    }
+    void term() {
+        if (m_items) {
+            removeAll();
+            fn_710096C3B0(0, m_items);
+            m_items = 0;
+            m_reserved = 0;
+        }
+    }
+};
+
+// The node hierarchy's root at +0: its constructor fn_7100A4BE10, its destructor fn_7100A4BEE0 (the one call that
+// ends the node classes' destructors: the secondary bases' destructors are inline and empty). Deeper bases (constructor
+// fn_7100A46750) are not split out.
+class TUnk_A4BE10 {
+public:
+    virtual ~TUnk_A4BE10();
+};
+
+// The node's base at +8: one slot and no destructor (sub-table lbl_7100E54410 of TUnk_E54108).
+class TUnk_E54410 {
+public:
+    virtual void fn_7100A4CFD0();
+};
+
+// The node's base at +0x10 (sub-table lbl_7100E54428 of TUnk_E54108): destructors, then the two type slots every
+// node class answers (3 and its own type id), then three slots the bases implement.
+class TUnk_E54428 {
+public:
+    virtual ~TUnk_E54428() {}
+    virtual AkUInt32 fn_710097AF50() const;  // 3 in every class of this unit (role unknown)
+    virtual AkUInt32 fn_710097AF60() const;  // the class's own type id
+    virtual void fn_7100A4C430();
+    virtual void fn_71009771D0();
+    virtual void fn_7100A466E0();
+
+private:
+    unsigned char pad_8[0x10];
+};
+
+// The node's base at +0x28 (sub-table lbl_7100E54470 of TUnk_E54108): destructors and 19 slots the bases implement.
+class TUnk_E54470 {
+public:
+    virtual ~TUnk_E54470() {}
+    virtual void fn_7100A46A60();
+    virtual void fn_7100A46AC0();
+    virtual void fn_7100A87630();
+    virtual void fn_7100A87670();
+    virtual void fn_7100A46900();
+    virtual void fn_7100A46940();
+    virtual void fn_7100A87160();
+    virtual void fn_71009771E0();
+    virtual void fn_7100977200();
+    virtual void fn_7100A46C30();
+    virtual void fn_7100A46B00();
+    virtual void fn_7100A46C40();
+    virtual void fn_7100A87BA0();
+    virtual void fn_7100A468A0();
+    virtual void fn_7100A469E0();
+    virtual void fn_7100A46840();
+    virtual void fn_7100977220();
+    virtual void fn_7100977230();
+    virtual void fn_7100977240();
+};
 
 // A growable array with room for N bytes inside the object, used before the first allocation (role name, not the
 // original's; it reads like the SDK's AkArray over AkHybridAllocator: the buffer first, then items, length, reserved).
@@ -96,7 +179,7 @@ public:
     virtual void fn_7100977300();
     virtual void fn_7100A4AF80();
     virtual void fn_7100A485C0();
-    virtual void fn_7100A48740();
+    virtual void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value);  // slot 59: TUnk_E55600 handles id 0x3D
     virtual void fn_7100A4FFA0();
     virtual void fn_7100A50000();
     virtual void fn_7100A50220();

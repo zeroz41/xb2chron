@@ -56,17 +56,71 @@ public:
 // m_pVoiceTracker). Fields: m_fVolumeDB is a level in dB (TUnk_E5DFD8 turns it into a gain the SDK's fast 10^(x/20)
 // way and compares it with the -96.3 dB threshold); m_uTrackKey is the key TUnk_E5E048 files the tracked object
 // under.
-class TUnk_9FA300 {
+//
+// The voice context is polymorphic: TUnk_E5BE80 holds it at +0x18 (its sub-table lbl_7100E5BF98 there, 24 slots) with
+// a second table at its +0x68 (sub-table lbl_7100E5C068, 7 slots). The slots are known from TUnk_E5BE80's tables
+// only; each is named after the entry there. Slots 0, 5, 6, 8 and 19-23 and the +0x68 base's slots 2-6 are inline
+// (their one copy is in unit_7100979E10).
+class TUnk_E5BF98 {
+public:
+    virtual TUnk_A70410** fn_710097BC90() { return &m_pGameObj; }  // slot 0
+    virtual void fn_7100A473A0();
+    virtual ~TUnk_E5BF98();
+    virtual void fn_7100A47350();
+    virtual void fn_710097BCA0(bool in_bFlag) = 0;  // slot 5: TUnk_9FA300 implements it
+    virtual void fn_710097BCB0(bool in_bFlag) = 0;  // slot 6: TUnk_9FA300 implements it
+    // slot 7: a 64-bit mask (0x0103FFFA47FFFFFF in TUnk_9FA300's fn_71009FD660)
+    virtual AkUInt64 fn_71009FD660() const;
+    virtual AkUInt32 fn_710097BCE0() { return 1; }  // slot 8
+    virtual void fn_7100A47680();
+    virtual void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+                               AkReal32 in_fArg);  // slot 10
+    virtual AKRESULT fn_7100A422C0();             // slot 11
+    virtual void fn_7100A425A0(bool in_bFlag);     // slot 12
+    virtual void fn_7100A44420();
+    virtual void fn_7100A445A0();  // slot 14
+    virtual void fn_7100A45020();
+    virtual void fn_7100A43D40();
+    virtual void fn_7100A46000();
+    virtual void fn_7100A45200();
+    virtual void* fn_710097BCF0() { return 0; }          // slot 19
+    virtual AKRESULT fn_710097BD00() { return AK_Fail; }  // slot 20
+    virtual AKRESULT fn_710097BD10() { return AK_Fail; }
+    virtual AKRESULT fn_710097BD20() { return AK_Fail; }
+    virtual AKRESULT fn_710097BD30() { return AK_Fail; }  // slot 23
+
+    TUnk_A70410* m_pGameObj;  // +0x8
+
+private:
+    AkUInt8 pad_10[0x58];
+};
+
+// The voice context's second base, at its +0x68 (sub-table lbl_7100E5C068 of TUnk_E5BE80): destructors and five
+// inline slots.
+class TUnk_E5C068 {
+public:
+    virtual ~TUnk_E5C068();
+    virtual AKRESULT fn_710097BD40() { return AK_Fail; }
+    virtual void* fn_710097BD50() { return 0; }
+    virtual AKRESULT fn_710097BD60() { return AK_Fail; }
+    virtual AKRESULT fn_710097BD70() { return AK_Fail; }
+    virtual AKRESULT fn_710097BD80() { return AK_Fail; }
+};
+
+class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
     // The key of the context's entry (reads +0x20 of the object at +0x1C0).
     AkUInt32 fn_71009FAC30();
     // The attenuation when m_bScaleDistance is set (cached at +0x188, else looked up by the id at +0x16C under the
     // engine's lock; unit_71009CF7B0), else NULL.
     TUnk_9DA4A0* fn_71009DA4A0();
+    // Clears m_bCacheValid and sets m_bHeld to in_bFlag (in_bUnused is passed, never read).
+    void fn_71009FAA50(bool in_bFlag, bool in_bUnused);
 
-    AkUInt8 pad_0[0x8];
-    TUnk_A70410* m_pGameObj;  // +0x8
-    AkUInt8 pad_10[0xD8];
+    void fn_710097BCA0(bool in_bFlag) override { fn_71009FAA50(in_bFlag, false); }
+    void fn_710097BCB0(bool in_bFlag) override { fn_71009FAA50(in_bFlag, false); }
+
+    AkUInt8 pad_70[0x78];
     AkReal32 m_fVolumeDB;  // +0xE8
     AkUInt8 pad_EC[0x28];
     AkUInt32 m_uTrackKey;  // +0x114
@@ -88,6 +142,14 @@ public:
     AkUInt16 pad_180_10 : 6;
     AkUInt8 pad_182[0x46];
     TUnk_E5DE88* m_pVoiceTracker;  // +0x1C8
+    AkUInt8 pad_1D0[0x28];
+    // +0x1F8: bit 0 is cleared whenever a setting it depends on changes (fn_71009FAA50, TUnk_E54EE0's id-0x21 slot);
+    // bit 2 is fn_71009FAA50's flag (the names are not the original's).
+    AkUInt8 m_bCacheValid : 1;
+    AkUInt8 pad_1F8_1 : 1;
+    AkUInt8 m_bHeld : 1;
+    AkUInt8 pad_1F8_3 : 5;
+    AkUInt8 pad_1F9[0xF];
 };
 
 // table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot
