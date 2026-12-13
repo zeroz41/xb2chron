@@ -73,4 +73,64 @@ public:
     void fn_7100B63610() override;
 };
 
+// One low-level transfer the queuing device hands its hook (0x50 bytes; the device makes settings.m_maxConcurrentIO
+// of them in one block; fn_7100B62F00 fills the hook's transfer info at +0x8..+0x30 with the callback fn_7100B6B5D0;
+// inferred the SDK's CAkLowLevelTransferDeferred). Only what the device's own code sets is laid out; the names are
+// not the original's.
+struct TUnk_LowLevelTransfer {
+    TUnk_LowLevelTransfer* m_next = nullptr;
+    AkUInt8 pad_8[0x30];
+    // the streams' transfer records that wait on this one, linked through their +0x18 (fn_7100B62F00)
+    TUnk_DeferredTransfer* m_waiting = nullptr;
+    AkUInt8 pad_40[0x10];
+};
+
+// The device's free low-level transfers: count, last, first (inferred AkListBare with count and last policies; the
+// policies' members come first). The names are not the original's.
+struct TUnk_LowLevelTransferList {
+    AkUInt32 m_count = 0;
+    TUnk_LowLevelTransfer* m_last = nullptr;
+    TUnk_LowLevelTransfer* m_first = nullptr;
+
+    ~TUnk_LowLevelTransferList() { removeAll(); }
+
+    void addFirst(TUnk_LowLevelTransfer* item) {
+        if (m_first == nullptr) {
+            m_first = item;
+            m_last = item;
+            item->m_next = nullptr;
+        } else {
+            item->m_next = m_first;
+            m_first = item;
+        }
+        m_count++;
+    }
+    void removeAll() {
+        m_count = 0;
+        m_last = nullptr;
+        m_first = nullptr;
+    }
+};
+
+// The device AK::StreamMgr::CreateDevice makes (vtable lbl_7100E60C78; 0x650 bytes, pool 7; constructor
+// fn_7100B62A20 over TUnk_E61320's fn_7100B64F90): it queues its low-level transfers, a pool of them made by Init
+// (inferred CAkDeviceDeferredLinedUp). The names are not the original's.
+class TUnk_E60C78 : public TUnk_E61320 {
+public:
+    TUnk_E60C78(TUnk_E1FBC8* lowLevelHook);
+    // frees the transfer pool
+    virtual ~TUnk_E60C78();
+
+    // fn_7100B62BE0 (slot 2): not written yet
+    void fn_7100B62BE0() override;
+    // fn_7100B62B00: the base's Init, then the pool of settings.m_maxConcurrentIO transfers (AK_InvalidParameter for
+    // none, AK_Fail when the pool cannot be allocated)
+    AKRESULT fn_7100B65070(const TUnk_DeviceSettings& settings, AkDeviceID deviceId, bool startIoThread) override;
+    // a new transfer record (pool 7, 0x28 bytes): not written yet
+    TUnk_DeferredTransfer* fn_7100B64640() override;
+
+    TUnk_LowLevelTransferList m_freeTransfers;     // +0x630
+    TUnk_LowLevelTransfer* m_transferPool = nullptr;  // +0x648
+};
+
 #endif

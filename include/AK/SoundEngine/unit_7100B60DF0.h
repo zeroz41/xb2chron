@@ -7,6 +7,7 @@
 #include "AK/SoundEngine/Common/IAkStreamMgr.h"  // g_pStreamMgr
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
+#include "unit_7100A48490.h"  // AkNodeHybridArray
 
 // Wwise 2024.1 default stream manager (split unit unit_7100B60DF0), no symbols, no RTTI: the manager object (vtable
 // lbl_7100E60C08), its static device and language-observer arrays and the free calls the game makes. The bodies read
@@ -15,6 +16,7 @@
 
 class TUnk_E1FBA0;
 class TUnk_E1FBC8;
+class TUnk_E61378;
 class TUnk_E61678;
 
 // The stream manager's settings (inferred AkStreamMgrSettings: empty, its defaults set nothing).
@@ -117,24 +119,68 @@ struct TUnk_StmArray {
         }
         return 0;
     }
-    // Removes an item, the later ones move down; the next item's place (the SDK's AkArray::Erase role).
-    T* Erase(T* pItem) {
+    // The item at an index (the SDK's AkArray::operator[] role).
+    T& operator[](AkUInt32 index) { return m_pItems[index]; }
+    // The last item (the SDK's AkArray::Last role).
+    T& Last() { return *(m_pItems + m_uLength - 1); }
+
+    // A position in the array (the SDK's AkArray::Iterator role).
+    struct Iterator {
+        T* pItem;
+        Iterator& operator++() {
+            ++pItem;
+            return *this;
+        }
+        bool operator!=(const Iterator& other) const { return pItem != other.pItem; }
+    };
+    Iterator Begin() const {
+        Iterator it;
+        it.pItem = m_pItems;
+        return it;
+    }
+    Iterator End() const {
+        Iterator it;
+        it.pItem = m_pItems + m_uLength;
+        return it;
+    }
+    // Removes an item, the later ones move down; the same position (the SDK's AkArray::Erase(Iterator&); over a
+    // plain pointer the compare comes out with its operands swapped: fn_7100B616E0, fn_7100B61220).
+    Iterator Erase(Iterator& in_rIter) {
+        T* pItem = in_rIter.pItem;
         T* pLastItem = m_pItems + (m_uLength - 1);
-        if (pLastItem > pItem) {
+        if (pItem < pLastItem) {
             AKPLATFORM::AkMemMove(pItem, pItem + 1, (AkUInt32)(pLastItem - pItem) * sizeof(T));
         }
         m_uLength--;
-        return pItem;
+        return in_rIter;
     }
 };
 
-// A streaming device (its tables are made in unit_7100B62A20 and the device units; inferred CAkDeviceBase). Only the
-// slots the manager calls are known: the deleting destroy at +0x30.
-class TUnk_StmDevice;
+// The streaming device base (unit_7100B66060.h; inferred CAkDeviceBase).
+class TUnk_E61320;
+
+class TUnk_E61558;
+
+// A pinned file's stream and its pinners (0x28 bytes from pool 0, made by fn_7100B61CA0; inferred the SDK's cached
+// file stream data). The names are not the original's.
+struct TUnk_CachedFileData {
+    TUnk_E61558* m_stream;  // the automatic stream that caches the file
+    AkUInt32 m_pinCount;    // +0x8: one more per pin (fn_7100B61CA0)
+    // +0x10: each pinner's priority, a byte each
+    AkNodeHybridArray<AkUInt8, 8> m_priorities;
+};
 
 // A cached-file entry of the manager (0x18 bytes; inferred the SDK's cached file stream map item). The names are not
 // the original's.
-struct TUnk_CachedFileEntry;
+struct TUnk_CachedFileEntry {
+    AkUInt32 m_fileId;  // the key fn_7100B61CA0 looks up
+    AkUInt8 pad_4[0xC];
+    TUnk_CachedFileData* m_data;  // +0x10
+
+    // destroys the stream and frees the data (the manager's destructor and DestroyDevice); defined after
+    // TUnk_E61558 (unit_7100B66060.h)
+    inline void release();
+};
 
 // The stream manager (vtable lbl_7100E60C08; 0x18 bytes, pool 7; constructor fn_7100B61890, its D0 frees 0x18;
 // inferred CAkStreamMgr). The names are not the original's.
@@ -163,11 +209,14 @@ public:
     AKRESULT fn_7100B60F60(const TUnk_DeviceSettings& settings, TUnk_E1FBC8* hook, AkDeviceID& deviceId);
     // appends an observer to the static array (inferred CAkStreamMgr::AddLanguageChangeObserver). Uses no member.
     AKRESULT fn_7100B61500(TUnk_LanguageChangeHandler handler, void* cookie);
+    // hands a task to the device of that id; false for no such id (the deferred open fn_7100B66360 calls it;
+    // inferred CAkStreamMgr::AddTask)
+    static bool fn_7100B619F0(TUnk_E61378* task, AkDeviceID deviceId);
 
     // the file location resolver (lbl_71011CE968)
     static TUnk_E1FBA0* s_fileLocationResolver;
     // the devices by id; null where one was destroyed (lbl_71011CE970)
-    static TUnk_StmArray<TUnk_StmDevice*> s_devices;
+    static TUnk_StmArray<TUnk_E61320*> s_devices;
     // the language observers (lbl_71011CE980)
     static TUnk_StmArray<TUnk_LanguageObserver> s_languageObservers;
 
@@ -190,6 +239,10 @@ void fn_7100B60ED0(TUnk_StreamMgrSettings& settings);
 void fn_7100B60EE0(TUnk_DeviceSettings& settings);
 // sets that resolver (inferred AK::StreamMgr::SetFileLocationResolver)
 void fn_7100B60F30(TUnk_E1FBA0* resolver);
+// Whether a new device starts its I/O thread: CreateDevice passes it to the device's Init, whose I/O thread setup
+// (fn_7100B6B8E0) creates "AK::IOThread" only when it is set (lbl_7100E902E8, true; the name is not the original's).
+extern bool g_startDeviceIoThread;
+
 // creates a streaming device over a low-level IO hook, its id out (inferred AK::StreamMgr::CreateDevice)
 AKRESULT fn_7100B60F40(const TUnk_DeviceSettings& settings, TUnk_E1FBC8* hook, AkDeviceID& deviceId);
 // destroys a streaming device (inferred AK::StreamMgr::DestroyDevice)

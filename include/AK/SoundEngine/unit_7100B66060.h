@@ -56,13 +56,38 @@ public:
     AkUInt8 pad_8[0x360];
 };
 
-// A streaming device (base vtable lbl_7100E61320, set by its constructor fn_7100B64F90; 0x650 bytes as
-// AK::StreamMgr::CreateDevice (fn_7100B60F40) allocates it; inferred CAkDeviceBase). Only what the streams read is
-// laid out; the names are not the original's.
+struct TUnk_DeviceSettings;
+class TUnk_DeferredTransfer;
+
+// A streaming device (base vtable lbl_7100E61320, set by its constructor fn_7100B64F90; 0x630 bytes: the one device
+// AK::StreamMgr::CreateDevice (fn_7100B60F60) makes, TUnk_E60C78, adds its fields from +0x630; inferred
+// CAkDeviceBase). Abstract (slots 2 and 7 are pure; its D0 fn_7100B65060 traps). Only what the streams read is laid
+// out; the names are not the original's.
 class TUnk_E61320 {
 public:
+    // the low-level IO hook the device opens its files with (stored at +0x610)
+    TUnk_E61320(TUnk_E1FBC8* lowLevelHook);
+    // fn_7100B65010: the I/O memory's destructor, the scheduling lock's, then the I/O thread base's
     virtual ~TUnk_E61320();
+    // slot 2: one scheduling pass of the I/O thread (TUnk_E60C78's fn_7100B62BE0; inferred PerformIO)
+    virtual void fn_7100B62BE0() = 0;
+    // slot 3: walks the device's two stream lists (+0x278, +0x280) at the current tick
+    virtual AkUInt32 fn_7100B653E0();
+    // slot 4: stores the current tick (m_time)
+    virtual void fn_7100B656D0();
+    // slot 5: checks the settings, takes the granularity, buffer length and id, sets up the I/O memory and the I/O
+    // thread (started when the flag is set: "AK::IOThread") (inferred Init)
+    virtual AKRESULT fn_7100B65070(const TUnk_DeviceSettings& settings, AkDeviceID deviceId, bool startIoThread);
+    // slot 6: what the manager calls in place of delete (inferred Destroy)
+    virtual void fn_7100B65140();
+    // slot 7: a new transfer record (TUnk_E60C78's fn_7100B64640)
+    virtual TUnk_DeferredTransfer* fn_7100B64640() = 0;
+    // slot 8: runs a task's next transfer under m_lockScheduling
+    virtual bool fn_7100B65FE0(TUnk_E61378* task);
 
+    // pushes a task on the standard (+0x278) or automatic (+0x280) list by its kind (+0x74), makes itself the task's
+    // device, counts it waiting; under the lock at +0x288 (fn_7100B65700; inferred AddTask)
+    void fn_7100B65700(TUnk_E61378* task);
     // counts a stream that waits to be scheduled (+0x210, under the lock at +0x1E8), signals the I/O thread
     void fn_7100B6BB30();
     // uncounts it again
@@ -98,7 +123,7 @@ public:
     AkUInt32 m_granularity;       // the device's transfer size (+0x618)
     AkReal32 m_targetBufferLength;  // +0x61C: ms of data an automatic stream buffers (inferred fTargetAutoStmBufferLength)
     AkDeviceID m_deviceId;  // +0x620
-    AkUInt8 pad_624[0x2C];
+    AkUInt8 pad_624[0xC];
 };
 
 // The stream tasks' root (vtable lbl_7100E617D8: its two destructors only; constructor fn_7100B6B740, destructor
