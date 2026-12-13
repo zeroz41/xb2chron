@@ -2,6 +2,7 @@
 
 #include "AK/SoundEngine/unit_7100B66060.h"
 #include "AK/Tools/Common/AkLock.h"
+#include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_7100ACD620.h"
 
 void TUnk_96A5E0::fn_710096A5E0() {
@@ -38,3 +39,32 @@ void TUnk_96A5E0::fn_710096A5E0() {
     }
     m_pOwner = nn::os::GetCurrentThread();
 }
+
+void* TUnk_E53E38::Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) {
+    return fn_710096A220(in_uSize, 4);
+}
+
+void* TUnk_E53E38::Malign(size_t in_uSize, size_t in_uAlignment, const char* in_pszFile, AkUInt32 in_uLine) {
+    return fn_710096A220(in_uSize, in_uAlignment);
+}
+
+// The block's size is the word before it (fn_710096A220's block header).
+void* TUnk_E53E38::Realloc(void* in_pMemAddress, size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) {
+    void* pNew = fn_710096A220(in_uSize, 4);
+    if (in_pMemAddress && pNew) {
+        size_t uOldSize = static_cast<const size_t*>(in_pMemAddress)[-1];
+        AKPLATFORM::AkMemCpy(pNew, in_pMemAddress, AkMin(uOldSize, in_uSize));
+    }
+    return pNew;
+}
+
+void* TUnk_E53E38::ReallocAligned(void* in_pMemAddress, size_t in_uSize, size_t in_uAlignment, const char* in_pszFile,
+                                  AkUInt32 in_uLine) {
+    void* pNew = fn_710096A220(in_uSize, in_uAlignment);
+    if (in_pMemAddress && pNew) {
+        size_t uOldSize = static_cast<const size_t*>(in_pMemAddress)[-1];
+        AKPLATFORM::AkMemCpy(pNew, in_pMemAddress, AkMin(uOldSize, in_uSize));
+    }
+    return pNew;
+}
+

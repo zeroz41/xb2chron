@@ -4,9 +4,29 @@
 // Wwise (Audiokinetic) code with no symbols; placeholders of unit_71009699A0 that the plug-in services' memory entries
 // (TUnk_E5CC58 in AkPluginServices.h) reach.
 
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+
+// The allocation behind TUnk_E53E38 (size, alignment; 27 callers; not written). Inferred: the SDK's per-thread
+// scratch allocation (a TLS block first, then the state at lbl_71011C9E70), role unproven.
+void* fn_710096A220(size_t in_uSize, size_t in_uAlignment);
+
 // A plug-in memory allocator object (vtable lbl_7100E53E38: two destructors and five entries, as AK::IAkPluginMemAlloc
-// implementations have); fn_710096A6E0 installs its vtable in g_pluginServiceAllocC at start-up.
-class TUnk_E53E38;
+// implementations have; 8 bytes, the D0 deletes 8); fn_710096A6E0 installs its vtable in g_pluginServiceAllocC at
+// start-up. Every entry allocates through fn_710096A220 (Malloc and Realloc with alignment 4), Free gives nothing back
+// and Realloc copies into a new block without freeing the old one. Slot 0 is the interface's destructor D2
+// (fn_710096A5A0): the implicit destructor of the derived class is replaced by the base one, emitted here first.
+class TUnk_E53E38 : public AK::IAkPluginMemAlloc {
+public:
+    virtual void* Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine);  // fn_710096A4C0
+    virtual void Free(void* in_pMemAddress) {}                                          // fn_710096A5C0
+    virtual void* Malign(size_t in_uSize, size_t in_uAlignment, const char* in_pszFile,
+                         AkUInt32 in_uLine);  // fn_710096A4D0
+    virtual void* Realloc(void* in_pMemAddress, size_t in_uSize, const char* in_pszFile,
+                          AkUInt32 in_uLine);  // fn_710096A4E0
+    virtual void* ReallocAligned(void* in_pMemAddress, size_t in_uSize, size_t in_uAlignment, const char* in_pszFile,
+                                 AkUInt32 in_uLine);  // fn_710096A540
+    // D0 fn_710096A5B0
+};
 extern TUnk_E53E38 g_pluginServiceAllocC;  // lbl_71011C9EF0 (the name is not the original's)
 
 void fn_7100969C00();

@@ -22,7 +22,14 @@ struct AkDelayNonRTPCParams {
     bool bHasChanged;
 };
 
-class CAkDelayFXParams : public AK::IAkPluginParam {
+// All parameters (0x18 bytes): the effect hands its DSP state a pointer to this part of the parameter object (a
+// null-checked +8 conversion in fn_7100948530, so it is a base class, not a member) and the DSP state keeps a copy.
+struct AkDelayFXParams {
+    AkDelayRTPCParams RTPC;
+    AkDelayNonRTPCParams NonRTPC;
+};
+
+class CAkDelayFXParams : public AK::IAkPluginParam, public AkDelayFXParams {
 public:
     CAkDelayFXParams();                                  // fn_71009491D0
     CAkDelayFXParams(const CAkDelayFXParams& in_rCopy);  // fn_7100949230
@@ -33,9 +40,6 @@ public:
     virtual AKRESULT Init(AK::IAkPluginMemAlloc* in_pAllocator, const void* in_pParamsBlock, AkUInt32 in_ulBlockSize);
     virtual AKRESULT Term(AK::IAkPluginMemAlloc* in_pAllocator);
     virtual AKRESULT SetParamsBlock(const void* in_pParamsBlock, AkUInt32 in_ulBlockSize);
-
-    AkDelayRTPCParams m_ParamsRTPC;
-    AkDelayNonRTPCParams m_ParamsNonRTPC;
 };
 
 #endif
