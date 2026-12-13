@@ -2,7 +2,9 @@
 #define UNIT_7100A85790_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_710096A780.h"
 #include "unit_7100ACC4D0.h"  // TUnk_BufferPosInfo, TUnk_AnalysisData
+#include "unit_7100A867D0.h"  // TUnk_A867D0
 
 // Wwise (Audiokinetic) code of unit_7100A85790 with no symbols, no RTTI. The names are not the original's.
 
@@ -21,11 +23,23 @@ class TUnk_A86010 {
 public:
     AkReal32 fn_7100A86010(AkUInt16 in_uLoopCount);  // the duration for a loop count (role unproven)
     TUnk_BufferPosInfo fn_7100A86070(AkReal32 in_fRate);  // the position information for a rate
+    // Advances by in_uFrames: back to the loop start past the loop end (counting the loop down unless it is 0,
+    // infinite), AK_NoMoreData at the end of the last loop, else AK_DataReady (AK_NoDataReady for no frames).
+    AKRESULT fn_7100A86090(AkUInt32 in_uFrames, bool& out_bLooped);
+    // The position and loop count left for a position in_uPos counted as if the loop were unrolled (called by
+    // TUnk_E5E160::fn_7100A849A0 with m_uLoopStart / m_uLoopEnd; role unproven).
+    static void fn_7100A86100(AkUInt32 in_uPos, AkUInt32 in_uLoopStart, AkUInt32 in_uLoopEnd, AkUInt16 in_uLoopCount,
+                              AkUInt32* out_puPos, AkUInt16* out_puLoopCount);
 
-    AkUInt8 pad_0[0x4];
-    AkUInt32 m_uCurSample;   // +0x4: the current sample (the name is not the original's)
-    AkUInt8 pad_8[0xC];
-    AkUInt16 m_uBlockCount;  // +0x14: 1, or 2 for a stream with its two-block bit (the name is not the original's)
+    // Roles from fn_7100A86010 / fn_7100A86070 / fn_7100A86090; the names are not the original's.
+    AkUInt32 m_uSampleRate;    // +0x0: the duration's divisor, TUnk_BufferPosInfo::m_uSampleRate
+    AkUInt32 m_uCurSample;     // +0x4: the current sample
+    AkUInt32 m_uTotalSamples;  // +0x8: the end of the data (TUnk_BufferPosInfo::m_uFileEnd)
+    AkUInt32 m_uLoopStart;     // +0xC: where fn_7100A86090 goes back to
+    AkUInt32 m_uLoopEnd;       // +0x10: the last sample of the loop
+    // +0x14: the loops left (fn_7100A86090 counts it down, 1 is the last loop, 0 loops for ever); TUnk_E5E160 sets it
+    // to 1 or 2 from the stream's bit 2 (its name there predates this reading; the name is not the original's).
+    AkUInt16 m_uBlockCount;
     AkUInt8 pad_16[0x6];
 };
 
@@ -36,6 +50,81 @@ public:
     AkReal32 fn_7100A86180(TUnk_AnalysisData* in_pData, AkUInt32 in_uSample);
 
     AkUInt8 pad_0[0x8];
+};
+
+// The codec a TUnk_E5E160 source decodes through (role name, not the original's; inferred SDK file codec
+// interface): made by the factory the source's constructor gets (fn_7100AD4050 for Opus), deleted to pool 5.
+// TUnk_E56D98 (unit_7100990A50.h, the Opus decoder) is one implementation: the slots are named after its bodies;
+// it does not derive from this class yet because its slot signatures there lack the arguments seen here.
+// The sample and file offset a codec's slot 10 finds for a sample (the ADPCM codec rounds down to its block; 0x10 bytes).
+// Role names, not the original's.
+struct TUnk_CodecSeekPos {
+    AkUInt32 m_uSample;
+    AkUInt64 m_uFileOffset;
+};
+
+// Return types: slots 5, 9, 10, 11 and 13 return 1 in the ADPCM codec (TUnk_E5F1C0); the source compares slot 9's
+// answer with 1 (AK_Success; a bool would be tested by bit) and returns slot 13's as its own AKRESULT (fn_7100993BE0,
+// which passes the other source's codec). Slot 5 keeps the Opus decoder's bool.
+class SourceCodec {
+public:
+    virtual ~SourceCodec() {}
+    virtual void fn_7100990AC0() = 0;
+    virtual bool fn_7100991E50() = 0;
+    virtual void fn_7100990E60() = 0;  // slot 4: run before the codec is deleted (inferred Term)
+    virtual bool fn_7100991E60() = 0;
+    virtual void fn_7100990EE0() = 0;
+    virtual void fn_7100991E70(TUnk_A867D0* io_pStream) = 0;  // slot 7: the source's buffer release forwards to it
+    virtual void fn_7100991E80() = 0;
+    virtual AKRESULT fn_7100991F00() = 0;
+    virtual AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) = 0;
+    virtual AKRESULT fn_7100991170() = 0;
+    virtual void fn_71009912D0(TUnk_A86010* io_pPosition) = 0;  // slot 12: after the stream is ready
+    virtual AKRESULT fn_7100991F10(SourceCodec* in_pOther) = 0;
+};
+
+// table lbl_7100E5E2A0: the PCM file codec (constructor fn_7100A85790, called by the codec factory fn_7100A0C9F0 that
+// fn_7100A0CA30 gives the source constructor fn_7100A840E0); 0x28 bytes from pool 5. Slot 2 answers 0x60 for a format
+// other than WAVE_FORMAT_EXTENSIBLE (0xFFFE). Its complete destructor fn_7100A85F70 is the empty copy TUnk_E5F1C0's
+// table shares. The name is not the original's; role names below are not the original's either.
+class TUnk_E5E2A0 : public SourceCodec {
+public:
+    TUnk_E5E2A0();
+    bool fn_7100991E50() override;      // slot 3: true
+    void fn_7100990E60() override;      // slot 4: gives both buffers back
+    bool fn_7100991E60() override;      // slot 5: true
+    void fn_7100991E70(TUnk_A867D0* io_pStream) override;  // slot 7: moves the stream past the bytes consumed
+    void fn_7100991E80() override;      // slot 8: gives both buffers back
+    AKRESULT fn_7100991F00() override;  // slot 9: AK_Success
+    AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;  // slot 10: sample * block align
+    AKRESULT fn_7100991170() override;  // slot 11: forgets the bytes consumed, gives both buffers back
+    void fn_71009912D0(TUnk_A86010* io_pPosition) override;  // slot 12: empty
+    AKRESULT fn_7100991F10(SourceCodec* in_pOther) override;  // slot 13: AK_Success
+    // Slot 2 (fn_7100A857B0: reads the format; the base's signature lacks its two arguments) and slot 6
+    // (fn_7100A85920: decodes) are not written. Declared after slot 3 so that slot 3 stays the key function.
+    void fn_7100990AC0() override;
+    void fn_7100990EE0() override;
+
+private:
+    // Gives both pool-5 buffers back (inline in slots 4, 8 and 11).
+    void freeBuffers() {
+        if (m_pWork) {
+            fn_710096C3B0(5, m_pWork);
+            m_pWork = 0;
+        }
+        if (m_pBuffer) {
+            fn_710096C3B0(5, m_pBuffer);
+            m_pBuffer = 0;
+            m_uBufferSize = 0;
+        }
+    }
+
+    AkUInt8* m_pWork;            // +0x8: a pool-5 buffer (role unproven)
+    AkUInt8* m_pBuffer;          // +0x10: a pool-5 buffer, its size at +0x18 (role unproven)
+    AkUInt32 m_uBufferSize;      // +0x18
+    AkUInt32 m_uBytesConsumed;   // +0x1C: what slot 7 moves the stream's read cursor by
+    AkUInt16 m_uBlockAlign;      // +0x20: the format's nBlockAlign (slot 2); slot 10's bytes a sample
+    bool m_bInt16;               // +0x22: the format's wBitsPerSample is 16 (slot 2)
 };
 
 #endif

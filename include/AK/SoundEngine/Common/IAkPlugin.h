@@ -45,6 +45,7 @@ enum AKRESULT {
     AK_PathNotFound = 36,
     AK_DataNeeded = 43,  // a cleared pipeline buffer's state (TUnk_A04380::Clear)
     AK_DataReady = 45,
+    AK_NoDataReady = 46,  // a position advanced by no frames (TUnk_A86010::fn_7100A86090)
     AK_InsufficientMemory = 52,
     AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
     AK_BankReadError = 56,  // a source description with an unknown plugin or stream type (TUnk_9F3320::fn_71009F3A70)

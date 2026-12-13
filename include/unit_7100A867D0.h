@@ -59,7 +59,14 @@ public:
     // The fields fn_7100A86BE0 reads and writes; they read like TUnk_E5F058's (unit_7100AA8E90.h) streaming fields.
     // The names are not the original's.
     TUnk_E61678* m_pStream;     // +0x0: an automatic stream
-    AkUInt8 pad_8[0x28];
+    AkUInt8 pad_8[0x10];
+    // +0x18..+0x28: the read cursor in the stream's buffer, the bytes left there and the stream offset it reads at;
+    // the PCM codec's slot 7 (fn_7100A85E30) moves all three past what it consumed (roles as TUnk_E5F058's
+    // m_pReadCursor / m_uBytesLeft / m_uReadOffset; the names are not the original's).
+    AkUInt8* m_pReadCursor;
+    AkUInt32 m_uBytesLeft;
+    AkUInt8 pad_24[0x4];
+    AkUInt64 m_uReadOffset;
     AkUInt64 m_uBlockOffset;    // +0x30: stream offset of the block
     AkUInt64 m_uDataEndOffset;  // +0x38: the end of the data in the stream (role inferred)
     AkUInt8 pad_40[0x8];
@@ -69,7 +76,10 @@ public:
     AkUInt8 m_bMemoryStream : 1;  // +0x52 bit 1 (TUnk_E5F058's m_bMemoryStream role)
     // +0x52 bit 2 (role unproven; tested and cleared where TUnk_E5F058 tests and clears m_bLooped)
     AkUInt8 m_bTwoBlocks : 1;
-    AkUInt8 pad_52_3 : 5;
+    // +0x52 bits 3..5: a state; the PCM codec's slot 7 turns 2 into 3 when the buffer is used up instead of releasing
+    // it (role unproven; the name is not the original's).
+    AkUInt8 m_uBufferState : 3;
+    AkUInt8 pad_52_6 : 2;
     AkUInt8 pad_53[0x5];
 };
 
