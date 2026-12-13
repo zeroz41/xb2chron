@@ -4,6 +4,11 @@
 
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
+#include "unit_71009CF7B0.h"
+
+TUnk_E5A180::TUnk_E5A180(AkUInt16 in_uArg) : TUnk_E58508(in_uArg) {}
+
+TUnk_E5A180::~TUnk_E5A180() {}
 
 TUnk_E5A1F0::TUnk_E5A1F0(const void* in_pBytes, AkInt32 in_cBytes)
     : m_cBytes(in_cBytes), m_pBytes(static_cast<const AkUInt8*>(in_pBytes)), m_cPos(0) {}
@@ -190,4 +195,189 @@ void* TUnk_E5A5D8::ReallocAligned(void* in_pMemAddress, size_t in_uSize, size_t 
 
 void TUnk_E5A5D8::Free(void* in_pMemAddress) {
     fn_710096C3B0(m_poolId, in_pMemAddress);
+}
+
+TUnk_E5A620::~TUnk_E5A620() {
+    m_list50.fn_7100A6ABC0();
+    m_entries.term();
+    m_mediaIDs.term();
+    if (m_pParam) {
+        m_pParam->Term(&g_pool2PluginAlloc);
+    }
+}
+
+TUnk_E5A728::TUnk_E5A728() {}
+
+TUnk_E5A980::TUnk_E5A980() {}
+
+void TUnk_E5AB90::fn_7100A08420() {
+    fn_7100A1F340(this, 10);
+}
+
+bool TUnk_E5ABD0::fn_7100A12E00() {
+    return true;
+}
+
+void TUnk_E5ABD0::fn_7100A12E10() {}
+
+AkNodeArray<TUnk_A13410Entry>* TUnk_E5ABD0::fn_7100A12E20() {
+    return m_pBlock ? &m_pBlock->m_entries : 0;
+}
+
+AkNodeArray<TUnk_A13410Entry>* TUnk_E5ABD0::fn_7100A12E40() {
+    return m_pBlock ? &m_pBlock->m_entries : 0;
+}
+
+bool TUnk_E5ABD0::fn_7100A12E60() {
+    return m_pBlock != 0;
+}
+
+TUnk_A13410* TUnk_E5ABD0::fn_7100A12E70() {
+    return m_pBlock;
+}
+
+TUnk_A13410* TUnk_E5ABD0::fn_7100A12E80() {
+    return m_pBlock;
+}
+
+AkUInt32 TUnk_E5A728::fn_7100A083C0() {
+    return 5;
+}
+
+AkUInt32 TUnk_E5A728::fn_7100A083D0() {
+    return 18;
+}
+
+void TUnk_E5A728::fn_7100A08420() {
+    fn_7100A1F340(this, 10);
+}
+
+AkUInt32 TUnk_E5A728::fn_7100A12EC0() {
+    return 1;
+}
+
+AkUInt32 TUnk_E5A980::fn_7100A083C0() {
+    return 5;
+}
+
+AkUInt32 TUnk_E5A980::fn_7100A083D0() {
+    return 17;
+}
+
+void TUnk_E5A980::fn_7100A08420() {
+    fn_7100A1F340(this, 9);
+}
+
+AkUInt32 TUnk_E5A980::fn_7100A12EC0() {
+    return 0;
+}
+
+// The original calls this constructor and destructor from TUnk_E5A620's (another SDK source file there): kept out of
+// line here, where one translation unit holds both.
+__attribute__((noinline)) TUnk_E5ABD0::TUnk_E5ABD0() : m_pBlock(0) {}
+
+__attribute__((noinline)) TUnk_E5ABD0::~TUnk_E5ABD0() {
+    if (m_pBlock) {
+        fn_7100A86F80();
+        TUnk_A13410* pBlock = m_pBlock;
+        if (pBlock) {
+            pBlock->m_pTarget = 0;
+            pBlock->m_entries.term();
+            fn_710096C3B0(2, pBlock);
+        }
+        m_pBlock = 0;
+    }
+}
+
+bool TUnk_E5ABD0::fn_7100A13410() {
+    if (m_pBlock) {
+        return true;
+    }
+    m_pBlock = AkNew(2, TUnk_A13410());
+    return m_pBlock != 0;
+}
+
+void TUnk_E5ABD0::fn_7100A13480() {
+    AkNodeArray<TUnk_A13410Entry>* pEntries = fn_7100A12E40();
+    TUnk_A13410* pBlock = fn_7100A12E80();
+    if (pEntries && pEntries->m_length != 0 && pBlock && pBlock->m_pTarget) {
+        for (TUnk_A13410Entry* it = pEntries->m_items; it != pEntries->m_items + pEntries->m_length; ++it) {
+            static_cast<TUnk_E5A620*>(this)->fn_7100A0FA00(it->m_id, it->m_bOn);
+        }
+    }
+}
+
+void TUnk_E5ABD0::fn_7100A135A0() {
+    fn_7100A13480();
+    static_cast<TUnk_E5A620*>(this)->fn_7100A0FB40();
+}
+
+void TUnk_E5ABD0::fn_7100A135E0() {
+    fn_7100A13480();
+    static_cast<TUnk_E5A620*>(this)->fn_7100A0FB40();
+}
+
+void TUnk_E5AB90::fn_7100A083E0() {
+    AkDelete(2, this);
+}
+
+TUnk_A1F480 g_engineLock;
+
+void fn_7100A1F4B0() {
+    g_engineLock.m_ownerLock.Lock();
+    ++g_engineLock.m_cOwnerLocks;
+    g_engineLock.m_pOwner = nn::os::GetCurrentThread();
+}
+
+void fn_7100A1F4F0() {
+    if (--g_engineLock.m_cOwnerLocks == 0) {
+        g_engineLock.m_pOwner = 0;
+    }
+    g_engineLock.m_ownerLock.Unlock();
+}
+
+void fn_7100A1F520() {
+    g_engineLock.m_lock.Lock();
+}
+
+void fn_7100A1F530() {
+    g_engineLock.m_lock.Unlock();
+}
+
+TUnk_A1F540::TUnk_A1F540() {
+    if (g_engineLock.m_pOwner != nn::os::GetCurrentThread()) {
+        g_engineLock.m_lock.Lock();
+    }
+}
+
+TUnk_A1F540::~TUnk_A1F540() {
+    if (g_engineLock.m_pOwner != nn::os::GetCurrentThread()) {
+        g_engineLock.m_lock.Unlock();
+    }
+}
+
+bool fn_7100A1F5E0() {
+    return g_engineLock.m_pOwner == nn::os::GetCurrentThread();
+}
+
+TUnk_E5A598::TUnk_E5A598() : m_pFirstItem(0) {}
+
+TUnk_E5A598* TUnk_E5A598::fn_7100A0DEE0() {
+    return AkNew(1, TUnk_E5A598());
+}
+
+AkUInt32 TUnk_E5A598::fn_7100A083C0() {
+    return 0;
+}
+
+AkUInt32 TUnk_E5A598::fn_7100A083D0() {
+    return 15;
+}
+
+void TUnk_E5A598::fn_7100A083E0() {
+    AkDelete(1, this);
+}
+
+void TUnk_E5A598::fn_7100A08420() {
+    fn_7100A1F340(this, 2);
 }

@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/SoundEngine/unit_71009CF7B0.h"
 #include "unit_710096A780.h"
+#include "AK/SoundEngine/Common/AkIndexable.h"
 
 // Wwise (Audiokinetic) data of unit_71009CF7B0 with no symbols.
 
@@ -211,5 +212,42 @@ class TUnk_A56450;
 // lbl_71011CA658: the playing-id registry (TUnk_A56450, unit_7100A54B80); the source plug-in node looks voices up in
 // it by playing id (the name is not the original's).
 extern TUnk_A56450* g_pPlayingIdRegistry;
+
+// An indexed object of index 3 (vtable lbl_7100E58508, 0x38 bytes, type number 16; constructor fn_71009E59C0 out of
+// line, destructor inline: the 25 derived destructors here and in unit_7100A02D00 inline it). Slot 6 fn_71009E5AB0
+// stores the id at +0x30 and a flag bit; fn_71009E5AE0 / fn_71009E5D80 fill the property bundles (defaults from
+// lbl_7100C44958). Named after its table; the name is not the original's. Slot parameters are not read yet.
+class TUnk_E58508 : public TUnk_A1F340 {
+public:
+    TUnk_E58508(AkUInt16 in_uArg);  // fn_71009E59C0 (stored at +0x34)
+    // fn_71009E6790, D0 fn_71009E67F0.
+    virtual ~TUnk_E58508() {
+        if (m_rangeProps) {
+            fn_710096C3B0(1, m_rangeProps);
+        }
+        m_rangeProps = 0;
+        if (m_props) {
+            fn_710096C3B0(1, m_props);
+        }
+        m_props = 0;
+    }
+    virtual AkUInt32 fn_7100A083C0();  // fn_71009E55A0: 2
+    virtual AkUInt32 fn_7100A083D0();  // fn_71009E55B0: 16
+    virtual void fn_7100A083E0();      // fn_71009E55C0: destructor, then pool 1
+    virtual void fn_7100A08420();      // fn_71009E5600: index 3
+    virtual void fn_71009E5AB0();
+    virtual void fn_71009E5AE0();
+    virtual void fn_71009E5D80();
+    virtual AKRESULT fn_7100A02DD0() = 0;  // slot 9, named after TUnk_E5A180's
+    virtual void fn_71009E6520();
+    virtual void fn_71009E6530();
+
+    unsigned char pad_18[8];
+    // +0x20: a property bundle in pool 1 (a count byte, the ids, then 4-byte aligned values; the name is not the
+    // original's).
+    AkUInt8* m_props;
+    AkUInt8* m_rangeProps;  // +0x28: a second bundle in pool 1 (the name is not the original's)
+    unsigned char pad_30[8];
+};
 
 #endif

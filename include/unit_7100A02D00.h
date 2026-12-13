@@ -5,6 +5,12 @@
 #include "AK/SoundEngine/Common/IBytes.h"
 #include "unit_710096A780.h"
 #include "unit_7100979E10.h"  // TUnk_A07570
+#include "unit_7100A48490.h"  // AkNodeArray
+#include "unit_7100A66EA0.h"
+#include "unit_7100A867D0.h"
+#include "AK/Tools/Common/AkLock.h"
+#include "AK/SoundEngine/Common/AkIndexable.h"
+#include "unit_71009CF7B0.h"  // TUnk_E58508
 
 // Wwise (Audiokinetic) code of unit_7100A02D00 with no symbols, no RTTI (several SDK source files). Class names are
 // placeholders after their vtables or functions; the SDK roles in the comments are inferred, not the original's names.
@@ -120,31 +126,6 @@ public:
     int m_poolId;  // +0x8
 };
 
-// A reference-counted engine object kept in one of the engine's indexes (inferred the SDK's CAkIndexable role: next
-// item +8, id +0x10, reference count +0x14 starting at 1; when the count drops to 0, slot 5 gives it back to its index
-// through fn_7100A1F340). The slot names come from TUnk_E5A308, the first table of the family; the class has no table
-// of its own. Named after fn_7100A1F340; the name is not the original's.
-class TUnk_A1F340 {
-public:
-    TUnk_A1F340() : m_pNextItem(0), m_key(0), m_lRef(1) {}
-    virtual ~TUnk_A1F340() {}
-    virtual AkUInt32 fn_7100A083C0() = 0;  // 0 in both known overriders
-    virtual AkUInt32 fn_7100A083D0() = 0;  // a type number: 14 (TUnk_E5A308), 15 (TUnk_E5A598)
-    // Runs the destructor and gives the block back to its pool.
-    virtual void fn_7100A083E0() = 0;
-    // Gives the object back to its index (fn_7100A1F340 with the index number).
-    virtual void fn_7100A08420() = 0;
-
-    TUnk_A1F340* m_pNextItem;  // +0x8
-    AkUInt32 m_key;            // +0x10
-    // Volatile (the SDK's AkAtomic32 role): the constructors store it alone, never merged with the id.
-    volatile AkInt32 m_lRef;   // +0x14
-};
-
-// Takes an object out of the engine's index number in_uIndex (0x78-byte entries at *lbl_71011CA610, locked) once its
-// count is 0, then destroys it.
-void fn_7100A1F340(TUnk_A1F340* in_pItem, AkUInt32 in_uIndex);
-
 // An indexed object of index 8 (vtable lbl_7100E5A308, 0x40 bytes, type number 14; made by fn_7100A080F0 from pool
 // 1; two pool-1 blocks at +0x30 / +0x38). The name is not the original's.
 class TUnk_E5A308 : public TUnk_A1F340 {
@@ -171,6 +152,178 @@ public:
     TUnk_A07570 m_member18;  // +0x18 (0x18 bytes; the name is not the original's)
     void* m_pBlock30;        // +0x30 (pool 1)
     void* m_pBlock38;        // +0x38 (pool 1)
+};
+
+// The plug-in allocator over pool 2 (an instance of TUnk_E5A5D8 in .data: table, pool id 2): the parameter sets of
+// TUnk_E5A620 are made and released with it. lbl_7100E90078; the name is not the original's.
+extern TUnk_E5A5D8 g_pool2PluginAlloc;
+
+// The abstract base of the index-10 objects (vtable lbl_7100E5AB90, 0x18 bytes; its constructor and destructor are
+// inline: the derived constructors store its table first). Named after its table; the name is not the original's.
+class TUnk_E5AB90 : public TUnk_A1F340 {
+public:
+    virtual ~TUnk_E5AB90() {}  // fn_7100A12F60 (D0 fn_7100A12F70 traps: the class is abstract)
+    // Runs the destructor and gives the block back to pool 2.
+    virtual void fn_7100A083E0();  // fn_7100A1F2F0
+    virtual void fn_7100A08420();  // fn_7100A12DF0: index 10
+};
+
+// One entry of TUnk_A13410 (4 bytes): an id and a flag, applied through TUnk_E5A620::fn_7100A0FA00.
+struct TUnk_A13410Entry {
+    AkUInt16 m_id;  // +0x0
+    bool m_bOn;     // +0x2 (the name is not the original's)
+};
+
+// The block TUnk_E5ABD0 keeps at +0x10 (0x18 bytes from pool 2, made by fn_7100A13410). Named after that function;
+// the name is not the original's.
+struct TUnk_A13410 {
+    TUnk_A13410() : m_pTarget(0) {}
+
+    // +0x0: tested before the entries are applied, cleared before the block is given back (the name is not the
+    // original's).
+    void* m_pTarget;
+    AkNodeArray<TUnk_A13410Entry> m_entries;  // +0x8
+};
+
+// The secondary base at +0x18 of TUnk_E5A620 (vtable lbl_7100E5ABD0, 0x18 bytes; constructor fn_7100A13320 is out of
+// line). Several slots cast it back to the TUnk_E5A620 that holds it. Named after its table; the name is not the
+// original's.
+class TUnk_E5A620;
+class TUnk_E5ABD0 : public TUnk_E5E320 {
+public:
+    TUnk_E5ABD0();            // fn_7100A13320
+    virtual ~TUnk_E5ABD0();   // fn_7100A13360, D0 fn_7100A133E0
+    virtual bool fn_7100A12E00();
+    virtual void fn_7100A12E10();
+    virtual AkNodeArray<TUnk_A13410Entry>* fn_7100A12E20();
+    virtual AkNodeArray<TUnk_A13410Entry>* fn_7100A12E40();
+    virtual void fn_7100A135A0();
+    virtual void fn_7100A13520();
+    virtual void fn_7100A135E0();
+    virtual void fn_7100A13480();
+    // Makes the block at +0x10 if there is none; false when pool 2 is out of memory.
+    virtual bool fn_7100A13410();
+    virtual bool fn_7100A12E60();
+    virtual TUnk_A13410* fn_7100A12E70();
+    virtual TUnk_A13410* fn_7100A12E80();
+
+    TUnk_A13410* m_pBlock;  // +0x10 (the name is not the original's)
+};
+
+// One parameter entry of TUnk_E5A620 (8 bytes, read by fn_7100A0ECC0: an id, a flag and a value).
+struct TUnk_E5A620Entry {
+    AkUInt16 m_id;     // +0x0
+    bool m_bOn;        // +0x2 (the name is not the original's)
+    AkReal32 m_fValue;  // +0x4 (the name is not the original's)
+};
+
+// An object that uses a TUnk_E5A620's parameters (fn_7100A10860 clones them and links it into the list at +0x90
+// through its +0x80); declared when it is written.
+class TUnk_A10860;
+
+// Plug-in parameters an object of index 9 to 11 owns (vtable lbl_7100E5A620, 0x98 bytes, abstract; inferred the SDK's
+// CAkFxBase role: a plug-in id and its IAkPluginParam, a media id array, the users' list behind a lock). The
+// constructor is inline (fn_7100A0FF60, fn_7100A100D0 and fn_7100A10730 build it). Named after its table; the name is
+// not the original's.
+class TUnk_E5A620 : public TUnk_E5AB90, public TUnk_E5ABD0 {
+public:
+    TUnk_E5A620() : m_paramPluginID(-1), m_pParam(0), m_pFirstUser(0) {}
+    virtual ~TUnk_E5A620();  // fn_7100A0EBE0 (D0 fn_7100A0ECA0 traps), thunks fn_7100A0EC90 / fn_7100A0ECB0
+    virtual AkUInt32 fn_7100A12EC0() = 0;  // slot 6, named after its first overrider
+    // Reads the plug-in id and its parameter block, the media ids and the parameter entries from a bank stream
+    // (0x640 bytes; 52 when pool memory runs out); not written.
+    virtual AKRESULT fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
+    // Sets the flag of entry in_id in the +0x60 array, adding it if it is missing (0x134 bytes; not written).
+    void fn_7100A0FA00(AkUInt16 in_id, bool in_bOn);
+    // Passes every set entry's value to each user (0x7C bytes; not written).
+    void fn_7100A0FB40();
+
+    AkUInt32 m_paramPluginID;                   // +0x30: the plug-in id m_pParam was made for (-1: none)
+    AK::IAkPluginParam* m_pParam;               // +0x38
+    AkNodeArray<AkUInt32> m_mediaIDs;           // +0x40 (inferred role: the ids the bank lists after the block)
+    TUnk_A6AAE0 m_list50;                       // +0x50 (the name is not the original's)
+    AkNodeArray<TUnk_E5A620Entry> m_entries;    // +0x60
+    CAkLock m_lock;                             // +0x70: guards the users' list
+    TUnk_A10860* m_pFirstUser;                  // +0x90 (the name is not the original's)
+};
+
+// The index-10 kind of TUnk_E5A620 (vtable lbl_7100E5A728, 0x98 bytes, type number 18; constructor fn_7100A0FF60).
+// Named after its table; the name is not the original's.
+class TUnk_E5A728 : public TUnk_E5A620 {
+public:
+    TUnk_E5A728();  // fn_7100A0FF60
+    // The destructor is TUnk_E5A620's (an alias); D0 fn_7100A10020, thunks fn_7100A10010 / fn_7100A10050.
+    virtual AkUInt32 fn_7100A083C0();  // fn_7100A12E90
+    virtual AkUInt32 fn_7100A083D0();  // fn_7100A12EA0
+    virtual void fn_7100A08420();      // fn_7100A12EB0: index 10
+    virtual AkUInt32 fn_7100A12EC0();
+};
+
+// The index-9 kind of TUnk_E5A620 (vtable lbl_7100E5A980, 0x98 bytes, type number 17; constructor fn_7100A10730).
+// Named after its table; the name is not the original's.
+class TUnk_E5A980 : public TUnk_E5A620 {
+public:
+    TUnk_E5A980();  // fn_7100A10730
+    // The destructor is TUnk_E5A620's (an alias); D0 fn_7100A107F0, thunks fn_7100A107E0 / fn_7100A10820.
+    virtual AkUInt32 fn_7100A083C0();  // fn_7100A12F20
+    virtual AkUInt32 fn_7100A083D0();  // fn_7100A12F30
+    virtual void fn_7100A08420();      // fn_7100A12F40: index 9
+    virtual AkUInt32 fn_7100A12EC0();  // fn_7100A12F50
+};
+
+// The engine's global lock (lbl_71011CAD18, 0x50 bytes; built and its destructor fn_7100A1F480 registered by the
+// unit's static initializer fn_7100A1F6C0). TUnk_A1F540 takes m_lock unless the current thread holds m_ownerLock
+// (fn_7100A1F4B0 / fn_7100A1F4F0, counted). Named after its destructor; the name is not the original's.
+class TUnk_A1F480 {
+public:
+    TUnk_A1F480() : m_pOwner(0), m_cOwnerLocks(0) {}
+
+    CAkLock m_lock;                // +0x0
+    CAkLock m_ownerLock;           // +0x20
+    nn::os::ThreadType* m_pOwner;  // +0x40: the thread holding m_ownerLock
+    AkUInt32 m_cOwnerLocks;        // +0x48: how many times it took it
+};
+extern TUnk_A1F480 g_engineLock;  // lbl_71011CAD18 (the name is not the original's)
+
+// Takes the owner lock of g_engineLock (counted) and records the current thread as its owner.
+void fn_7100A1F4B0();
+// Gives it back; the last give-back clears the owner.
+void fn_7100A1F4F0();
+// Takes / gives back g_engineLock's main lock.
+void fn_7100A1F520();
+void fn_7100A1F530();
+// True when the current thread holds the owner lock.
+bool fn_7100A1F5E0();
+
+// An index-3 object of unit_7100A02D00 (vtable lbl_7100E5A180, 0x38 bytes; constructor fn_7100A02D00 over
+// TUnk_E58508's). Named after its table; the name is not the original's.
+class TUnk_E5A180 : public TUnk_E58508 {
+public:
+    TUnk_E5A180(AkUInt16 in_uArg);  // fn_7100A02D00
+    virtual ~TUnk_E5A180();         // fn_7100A02D40, D0 fn_7100A02DA0
+    // Looks its object up (fn_71009E6540), passes it to fn_7100A01190, releases it; not written.
+    virtual AKRESULT fn_7100A02DD0();
+};
+
+// An entry of TUnk_E5A598's list (reference counted: +0x14, released through slot 5; the next entry at +0x18); declared
+// when its class is known.
+class TUnk_A0DE20Item;
+
+// An indexed object of index 2 (vtable lbl_7100E5A598, 0x20 bytes, type number 15; made by fn_7100A0DEE0 from pool 1).
+// Its destructor fn_7100A0DE20 first calls fn_7100A8BA00 (unit_7100A89490) with it, then releases every entry of its
+// list; not written (the entry class is not known). Named after its table; the name is not the original's.
+class TUnk_E5A598 : public TUnk_A1F340 {
+public:
+    TUnk_E5A598();  // fn_7100A0DDE0
+    // Makes one from pool 1.
+    static TUnk_E5A598* fn_7100A0DEE0();
+    virtual ~TUnk_E5A598();  // fn_7100A0DE20, D0 fn_7100A0DEB0
+    virtual AkUInt32 fn_7100A083C0();  // fn_7100A0E220: 0
+    virtual AkUInt32 fn_7100A083D0();  // fn_7100A0E230: 15
+    virtual void fn_7100A083E0();      // fn_7100A0E240: destructor, then pool 1
+    virtual void fn_7100A08420();      // fn_7100A0E280: index 2
+
+    TUnk_A0DE20Item* m_pFirstItem;  // +0x18 (the name is not the original's)
 };
 
 #endif
