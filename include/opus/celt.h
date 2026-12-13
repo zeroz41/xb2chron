@@ -106,6 +106,13 @@ struct OpusCustomDecoder {
 #define BITRES 3
 #define MAX_FINE_BITS 8
 #define IMIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX16(a, b) ((a) > (b) ? (a) : (b))
+
+// the number of bits read so far (libopus's ec_tell)
+static inline int ec_tell(ec_ctx* _this) {
+    return _this->nbits_total - (32 - __builtin_clz(_this->rng));
+}
+
 
 // celt_decoder.c (unit_710099F950); celt_decoder_get_size and celt_decoder_init are declared in opus/opus.h
 
@@ -115,6 +122,8 @@ int fn_71009A61B0(opus_int32 rate);                                  // inferred
 
 // celt.c, quant_bands.c, entcode.c, laplace.c, bands.c (unit_71009A6560)
 void fn_71009A6560(const CELTMode* m, int* cap, int LM, int C);  // inferred init_caps
+void fn_71009A65E0(const CELTMode* m, int start, int end, opus_val16* oldEBands, int intra, ec_dec* dec, int C,
+                   int LM);  // inferred unquant_coarse_energy
 void fn_71009A6800(const CELTMode* m, int start, int end, opus_val16* oldEBands, int* fine_quant, ec_dec* dec,
                    int C);  // inferred unquant_fine_energy
 void fn_71009A6900(const CELTMode* m, int start, int end, opus_val16* oldEBands, int* fine_quant, int* fine_priority,

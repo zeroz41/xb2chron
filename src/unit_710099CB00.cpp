@@ -2,6 +2,7 @@
 // silk/stereo_decode_pred.c, decode_frame.c, decode_indices.c, NLSF_unpack.c, decode_pulses.c, shell_coder.c and
 // more. The function names are placeholders (stripped); libopus's names are given in opus/celt.h and opus/silk.h as
 // inferred names.
+#include <string.h>
 #include "opus/opus.h"
 #include "opus/celt.h"
 #include "opus/silk.h"
@@ -160,6 +161,73 @@ opus_uint32 fn_710099DBC0(ec_dec* _this, unsigned _bits) {
     _this->end_window = window;
     _this->nend_bits = available;
     _this->nbits_total += _bits;
+    return ret;
+}
+
+// libopus: decode_frame.c
+
+#define FLAG_DECODE_NORMAL 0
+#define FLAG_DECODE_LBRR 2
+#define SHELL_CODEC_FRAME_LENGTH 16
+
+// decodes one frame (silk_decode_frame)
+opus_int fn_710099DDD0(silk_decoder_state* psDec, ec_dec* psRangeDec, opus_int16 pOut[], opus_int32* pN,
+                       opus_int lostFlag, opus_int condCoding, int arch) {
+    VARDECL(silk_decoder_control, psDecCtrl);
+    opus_int L, mv_len, ret = 0;
+
+    L = psDec->frame_length;
+    ALLOC(psDecCtrl, 1, silk_decoder_control);
+    psDecCtrl->LTP_scale_Q14 = 0;
+
+    if (lostFlag == FLAG_DECODE_NORMAL ||
+        (lostFlag == FLAG_DECODE_LBRR && psDec->LBRR_flags[psDec->nFramesDecoded] == 1)) {
+        VARDECL(opus_int16, pulses);
+        ALLOC(pulses, (L + SHELL_CODEC_FRAME_LENGTH - 1) & ~(SHELL_CODEC_FRAME_LENGTH - 1), opus_int16);
+        // decode quantization indices of side info
+        fn_710099DF80(psDec, psRangeDec, psDec->nFramesDecoded, lostFlag, condCoding);
+
+        // decode quantization indices of excitation
+        fn_710099E400(psRangeDec, pulses, psDec->indices.signalType, psDec->indices.quantOffsetType,
+                      psDec->frame_length);
+
+        // decode parameters and pulse signal
+        fn_710099F560(psDec, psDecCtrl, condCoding);
+
+        // run inverse NSQ
+        fn_71009A0760(psDec, psDecCtrl, pOut, pulses, arch);
+
+        // update PLC state
+        fn_710099AE80(psDec, psDecCtrl, pOut, 0, arch);
+
+        psDec->lossCnt = 0;
+        psDec->prevSignalType = psDec->indices.signalType;
+
+        // a frame has been decoded without errors
+        psDec->first_frame_after_reset = 0;
+    } else {
+        // handle packet loss by extrapolation
+        psDec->indices.signalType = psDec->prevSignalType;
+        fn_710099AE80(psDec, psDecCtrl, pOut, 1, arch);
+    }
+
+    // update output buffer
+    mv_len = psDec->ltp_mem_length - psDec->frame_length;
+    memmove(psDec->outBuf, &psDec->outBuf[psDec->frame_length], mv_len * sizeof(opus_int16));
+    memcpy(&psDec->outBuf[mv_len], pOut, psDec->frame_length * sizeof(opus_int16));
+
+    // comfort noise generation / estimation
+    fn_71009987A0(psDec, psDecCtrl, pOut, L);
+
+    // ensure smooth connection of extrapolated and good frames
+    fn_710099BCA0(psDec, pOut, L);
+
+    // update some decoder state variables
+    psDec->lagPrev = psDecCtrl->pitchL[psDec->nb_subfr - 1];
+
+    // set output frame length
+    *pN = L;
+
     return ret;
 }
 

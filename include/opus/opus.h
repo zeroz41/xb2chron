@@ -25,6 +25,11 @@ typedef float opus_val16;
 
 #define CELT_SET_SIGNALLING_REQUEST 10016
 
+// libopus's celt/stack_alloc.h, USE_ALLOCA build (silk_decode_frame's scratch arrays are allocas: no stack restore
+// at the end of their block, 16-byte aligned)
+#define VARDECL(type, var) type* var
+#define ALLOC(var, size, type) var = ((type*)__builtin_alloca(sizeof(type) * (size)))
+
 // the channel mapping of a multistream decoder
 typedef struct ChannelLayout {
     int nb_channels;
@@ -70,6 +75,7 @@ typedef struct OpusDecoder {
 } OpusDecoder;
 
 typedef struct OpusCustomDecoder CELTDecoder;
+typedef struct silk_decoder silk_decoder;  // defined in opus/silk.h
 
 // libopus's align(): the alignment of a union of a pointer, an int and a float (8)
 static inline int align(int i) {
@@ -96,7 +102,7 @@ int fn_71009B3540(const ChannelLayout* layout);               // inferred valida
 
 // SILK (unit_7100997880)
 int fn_7100997880(int* decSizeBytes);  // inferred silk_Get_Decoder_Size
-int fn_7100997890(void* decState);     // inferred silk_InitDecoder
+int fn_7100997890(silk_decoder* decState);  // inferred silk_InitDecoder (libopus takes void*)
 
 // CELT (unit_710099F950)
 int fn_71009A1A30(int channels);                                   // inferred celt_decoder_get_size

@@ -250,6 +250,56 @@
               "-ffast-math"
             ]
           },
+          "unit_7100993CA0.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_7100997880.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_7100997890.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_71009987A0.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_710099CB00.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_710099F950.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_71009A1B80.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_71009A6560.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_71009A8060.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_71009AF7A0.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
           "libs/mcl/mm_lib/source/*": {
             "extra_cflags": [
               "-DMM_LIB_PROJECT"

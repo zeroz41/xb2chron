@@ -431,7 +431,7 @@ int fn_7100995E20(int channels) {
 }
 
 int fn_7100995EA0(OpusDecoder* st, opus_int32 Fs, int channels) {
-    void* silk_dec;
+    silk_decoder* silk_dec;
     CELTDecoder* celt_dec;
     int ret, silkDecSizeBytes;
 
@@ -448,7 +448,7 @@ int fn_7100995EA0(OpusDecoder* st, opus_int32 Fs, int channels) {
     silkDecSizeBytes = align(silkDecSizeBytes);
     st->silk_dec_offset = align(sizeof(OpusDecoder));
     st->celt_dec_offset = st->silk_dec_offset + silkDecSizeBytes;
-    silk_dec = base + st->silk_dec_offset;
+    silk_dec = (silk_decoder*)(base + st->silk_dec_offset);
     celt_dec = (CELTDecoder*)(base + st->celt_dec_offset);
     st->stream_channels = st->channels = channels;
 

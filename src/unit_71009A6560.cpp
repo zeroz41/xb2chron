@@ -14,6 +14,29 @@ void fn_71009A6560(const CELTMode* m, int* cap, int LM, int C) {
     }
 }
 
+// libopus: quant_bands.c
+
+void fn_71009A6900(const CELTMode* m, int start, int end, opus_val16* oldEBands, int* fine_quant, int* fine_priority,
+                   int bits_left, ec_dec* dec, int C) {
+    int i, prio, c;
+
+    // use up the remaining bits
+    for (prio = 0; prio < 2; prio++) {
+        for (i = start; i < end && bits_left >= C; i++) {
+            if (fine_quant[i] >= MAX_FINE_BITS || fine_priority[i] != prio) continue;
+            c = 0;
+            do {
+                int q2;
+                opus_val16 offset;
+                q2 = fn_710099DBC0(dec, 1);
+                offset = (q2 - .5f) * (1 << (14 - fine_quant[i] - 1)) * (1.f / 16384);
+                oldEBands[i + c * m->nbEBands] += offset;
+                bits_left--;
+            } while (++c < C);
+        }
+    }
+}
+
 // libopus: entcode.c
 
 // a bit count with 1/8 bit resolution (ec_tell_frac)

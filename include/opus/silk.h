@@ -167,6 +167,15 @@ typedef struct {
     silk_PLC_struct sPLC;
 } silk_decoder_state;
 
+// the decoder control of one frame (0x8C bytes)
+typedef struct {
+    opus_int pitchL[MAX_NB_SUBFR];
+    opus_int32 Gains_Q16[MAX_NB_SUBFR];
+    opus_int16 PredCoef_Q12[2][MAX_LPC_ORDER];
+    opus_int16 LTPCoef_Q14[LTP_ORDER * MAX_NB_SUBFR];
+    opus_int LTP_scale_Q14;
+} silk_decoder_control;
+
 // the stereo state
 typedef struct {
     opus_int16 pred_prev_Q13[2];
@@ -175,7 +184,7 @@ typedef struct {
 } stereo_dec_state;
 
 // the SILK decoder (0x2198 bytes)
-typedef struct {
+typedef struct silk_decoder {
     silk_decoder_state channel_state[DECODER_NUM_CHANNELS];
     stereo_dec_state sStereo;
     opus_int nChannelsAPI;
@@ -208,9 +217,46 @@ void fn_710099C300(opus_int32* energy, opus_int* shift, const opus_int16* x,
 void fn_710099CB00(opus_int32* S, opus_int16* out, const opus_int16* in,
                    opus_int32 len);  // inferred silk_resampler_private_up2_HQ
 void fn_710099CC40(silk_resampler_state_struct* S, opus_int16* out, const opus_int16* in,
-                   opus_int32 len);  // inferred silk_resampler_private_up2_HQ_wrapper
+                   opus_int32 len);  // inferred silk_resampler_private_up2_HQ_wrapper (libopus takes void*)
+void fn_710099CC60(silk_resampler_state_struct* S, opus_int16 out[], const opus_int16 in[],
+                   opus_int32 inLen);  // inferred silk_resampler_private_IIR_FIR (libopus takes void*)
+void fn_710099CE20(silk_resampler_state_struct* S, opus_int16 out[], const opus_int16 in[],
+                   opus_int32 inLen);  // inferred silk_resampler_private_down_FIR (libopus takes void*)
+
+// resampler.c (unit_71009987A0)
+opus_int fn_710099C990(silk_resampler_state_struct* S, opus_int16 out[], const opus_int16 in[],
+                       opus_int32 inLen);  // inferred silk_resampler
 void fn_710099F860(opus_int32 gain_Q16[MAX_NB_SUBFR], const opus_int8 ind[MAX_NB_SUBFR], opus_int8* prev_ind,
                    const opus_int conditional, const opus_int nb_subfr);  // inferred silk_gains_dequant
+
+// CNG.c, PLC.c (unit_71009987A0)
+void fn_71009987A0(silk_decoder_state* psDec, silk_decoder_control* psDecCtrl, opus_int16 frame[],
+                   opus_int length);  // inferred silk_CNG
+void fn_710099AE80(silk_decoder_state* psDec, silk_decoder_control* psDecCtrl, opus_int16 frame[], opus_int lost,
+                   int arch);  // inferred silk_PLC
+void fn_710099BCA0(silk_decoder_state* psDec, opus_int16 frame[], opus_int length);  // inferred silk_PLC_glue_frames
+
+// decode_frame.c, decode_indices.c, decode_pulses.c, decode_parameters.c (unit_710099CB00)
+opus_int fn_710099DDD0(silk_decoder_state* psDec, ec_dec* psRangeDec, opus_int16 pOut[], opus_int32* pN,
+                       opus_int lostFlag, opus_int condCoding, int arch);  // inferred silk_decode_frame
+void fn_710099DF80(silk_decoder_state* psDec, ec_dec* psRangeDec, opus_int FrameIndex, opus_int decode_LBRR,
+                   opus_int condCoding);  // inferred silk_decode_indices
+void fn_710099E400(ec_dec* psRangeDec, opus_int16 pulses[], const opus_int signalType,
+                   const opus_int quantOffsetType, const opus_int frame_length);  // inferred silk_decode_pulses
+void fn_710099F560(silk_decoder_state* psDec, silk_decoder_control* psDecCtrl,
+                   opus_int condCoding);  // inferred silk_decode_parameters
+
+// decode_core.c (unit_710099F950)
+void fn_71009A0760(silk_decoder_state* psDec, silk_decoder_control* psDecCtrl, opus_int16 xq[],
+                   const opus_int16 pulses[MAX_FRAME_LENGTH], int arch);  // inferred silk_decode_core
+
+// NLSF_decode.c, NLSF_stabilize.c, decode_pitch.c (unit_710099F950)
+void fn_710099F9C0(opus_int16* pNLSF_Q15, opus_int8* NLSFIndices,
+                   const silk_NLSF_CB_struct* psNLSF_CB);  // inferred silk_NLSF_decode
+void fn_710099FBC0(opus_int16* NLSF_Q15, const opus_int16* NDeltaMin_Q15,
+                   const opus_int L);  // inferred silk_NLSF_stabilize
+void fn_71009A04C0(opus_int16 lagIndex, const opus_int8 contourIndex, opus_int pitch_lags[], const opus_int Fs_kHz,
+                   const opus_int nb_subfr);  // inferred silk_decode_pitch
 
 // sort.c (unit_710099F950)
 void fn_71009A02C0(opus_int16* a, const opus_int L);  // inferred silk_insertion_sort_increasing_all_values_int16
