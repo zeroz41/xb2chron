@@ -451,4 +451,13 @@ AkUInt8 fn_7100A04440(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
 // fn_7100A044A0 for its channel-map kind 1, 2 or 3.
 AkUInt8 fn_7100A044A0(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
 
+// Holds g_engineLock's owner lock for its scope (fn_7100A1F4B0 / fn_7100A1F4F0; the lower engine's
+// SoftwarePerformEpilogue and ReleaseBuffersAndFeedback jobs end with the give-back as their tail call). Inferred the
+// SDK's CAkFunctionCritical; the name is not the original's.
+class EngineOwnerLockScope {
+public:
+    EngineOwnerLockScope() { fn_7100A1F4B0(); }
+    ~EngineOwnerLockScope() { fn_7100A1F4F0(); }
+};
+
 #endif

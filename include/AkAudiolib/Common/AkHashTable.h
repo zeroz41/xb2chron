@@ -66,6 +66,10 @@ public:
     AkJobResult AkMakeJobAfter(F in_func, const char* in_pszName, AkUInt32 in_uArg) const;
     template <typename F>
     static AkJob AkMakeJob(F in_func, const char* in_pszName, AkUInt32 in_uArg);
+    // Makes a job of in_func named in_pszName and kicks it, waiting for nothing (defined below; the lower engine's
+    // "CAkLEngine::SendHWSourcesCommands::PreProcess" job; the name is not the original's).
+    template <typename F>
+    static AkJobResult AkMakeJobNow(F in_func, const char* in_pszName);
 
     unsigned int m_result;
     unsigned long long m_handle;
@@ -297,6 +301,13 @@ template <typename F>
 AkJobResult AkJobResult::AkMakeJobAfter(F in_func, const char* in_pszName, AkUInt32 in_uArg) const {
     AkJob job = AkMakeJob(in_func, in_pszName, in_uArg);
     return AkJobResult(static_cast<AkJob&&>(job), 1, m_handle);
+}
+
+// The name is not the original's.
+template <typename F>
+AkJobResult AkJobResult::AkMakeJobNow(F in_func, const char* in_pszName) {
+    AkJob job = AkMakeJob(in_func, in_pszName);
+    return AkJobResult(static_cast<AkJob&&>(job), 1);
 }
 
 #endif

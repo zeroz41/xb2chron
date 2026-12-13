@@ -7,16 +7,23 @@
 #include "AK/Tools/Common/AkLock.h"
 #include "unit_7100A9FDC0.h"
 #include "unit_7100AB7B20.h"
+#include "unit_7100ACC4D0.h"
+#include "unit_710096A780.h"
+#include "AK/Tools/NX/AkPlatformFuncs.h"
 
 // Wwise (Audiokinetic) lower engine (inferred CAkLEngine, see the header). The static initializer builds the globals
 // in this order: the node and voice lists, the bit matrix, the lock, the deferred list.
 LEngineArray<TUnk_E5F2D0*> g_lengineNodes;
 LEngineArray<TUnk_1CBB20Item*> g_lengineVoices;
 TUnk_A9FDF0 g_lengineVoiceMatrix;
+bool g_bLengineReleaseFeedback;
+bool g_bLengineSkipBusGraph;
 TUnk_1CBB20Item** g_ppLengineHwVoices;
 TUnk_1CBB40 g_lengineVoiceJobs;
 CAkLock g_lengineLock;
+AkUInt32 g_uLengineMode;
 LEngineArray<void*> g_lengineDeferred;
+bool g_bLengineVoiceJobsStarted;
 
 void fn_7100A99A70() {}
 
@@ -27,6 +34,18 @@ bool fn_7100A99AA0() {
 }
 
 void fn_7100A9D710() {}
+
+void fn_7100A9A6D0() {
+    if (g_uLengineMode != 2) {
+        g_uLengineMode = 2;
+    }
+}
+
+void fn_7100A9A6F0(bool in_bFull) {
+    if (g_uLengineMode != 2) {
+        g_uLengineMode = in_bFull ? 2 : 1;
+    }
+}
 
 // A node without inputs is processed here when it has an output whose device has nothing attached (shared by
 // fn_7100A9EDC0 and its job; the name is not the original's).
@@ -100,4 +119,102 @@ AkJobResult fn_7100A9EDC0(AkUInt32 in_uIndex) {
     }
     ProcessNode(pNode);
     return AkJobResult();
+}
+
+AkJobResult fn_7100A9E450(bool in_bSoftware) {
+    AkUInt32 uFirst = (AkUInt32)-1;
+    AkUInt32 uEnd = (AkUInt32)-1;
+    bool bJoin = false;
+    fn_7100A9DF80(in_bSoftware, &uFirst, &uEnd, &bJoin);
+    AkJobResult results[2] = {AkJobResult(1), AkJobResult(1)};
+    results[1] = AkJobResult::AkMakeJobNow(
+        [] {
+            fn_7100AD05E0(false);
+            return AkJobResult();
+        },
+        "CAkLEngine::SendHWSourcesCommands::PreProcess");
+    g_bLengineVoiceJobsStarted = true;
+    if (in_bSoftware) {
+        AkUInt32 uCount = AkMin(AkMin(uFirst, uEnd), g_lengineVoices.m_uLength);
+        if (uCount) {
+            g_lengineVoiceJobs.m_iNextVoice = 0;
+            results[0] = fn_7100A9EA40(AkJobResult(1), g_lengineVoices.m_pItems, &g_lengineVoiceJobs.m_iNextVoice,
+                                       uCount, 10);
+        }
+        if (uCount != g_lengineVoices.m_uLength) {
+            g_ppLengineHwVoices = static_cast<TUnk_1CBB20Item**>(
+                fn_710096CE40(0, 0, g_lengineVoices.m_uLength * sizeof(TUnk_1CBB20Item*), 8, "ProcessVoicesAsync"));
+            if (g_ppLengineHwVoices) {
+                AKPLATFORM::AkMemSet(g_ppLengineHwVoices, 0, g_lengineVoices.m_uLength * sizeof(TUnk_1CBB20Item*));
+                results[1] = results[1].AkMakeJobAfter([uCount] { return fn_7100A9EB70(uCount); },
+                                                       "CAkLEngine::ProcessHwVoices");
+            }
+        }
+    }
+    if (bJoin) {
+        results[1] = fn_7100A21540(results, 2, "CAkLEngine::JoinSwHwVoices", 1);
+    }
+    results[1] = results[1].AkMakeJobAfter(
+        [uFirst, uEnd] {
+            for (AkUInt32 i = uFirst; i < g_lengineVoices.m_uLength && i < uEnd; i++) {
+                if (g_lengineVoices.m_pItems[i]->m_pSource->fn_7100993C30() == 1) {
+                    g_lengineVoices.m_pItems[i]->fn_7100ACA140();
+                }
+            }
+            fn_7100AD05E0(true);
+            return AkJobResult();
+        },
+        "CAkLEngine::SendHWSourcesCommands::PostProcess");
+    return fn_7100A21540(results, 2, "ProcessVoices WhenAll", 1).AkMakeJobAfter(
+        [] {
+            fn_7100A9DD20();
+            return AkJobResult();
+        },
+        "CAkLEngine::PostRunVpls");
+}
+
+AkJobResult fn_7100A9E780(AkJobResult in_dependency) {
+    AkUInt32 uNodes = g_lengineNodes.m_uLength;
+    if (uNodes == 0 || g_bLengineSkipBusGraph) {
+        return static_cast<AkJobResult&&>(in_dependency);
+    }
+    AkJob* pJobs = static_cast<AkJob*>(__builtin_alloca(uNodes * sizeof(AkJob)));
+    AkJobBuilder builder(pJobs, uNodes, "AK BusTask Graph", 1);
+    for (AkInt32 i = 0; i < (AkInt32)uNodes; i++) {
+        auto func = [i] { return fn_7100A9EDC0(i); };
+        void* pMem;
+        fn_7100A208C0(&pMem, &builder.m_deps[i], sizeof(TUnk_9E44C0Job<decltype(func)>),
+                      alignof(TUnk_9E44C0Job<decltype(func)>), 0, 12, 1);
+        if (pMem) {
+            new (pMem) TUnk_9E44C0Job<decltype(func)>(func);
+        }
+        builder.fn_7100A21520(builder.m_deps[i].m_handle);
+    }
+    AkInt32* pEdges = static_cast<AkInt32*>(__builtin_alloca(uNodes * sizeof(AkInt32)));
+    AKPLATFORM::AkMemSet(pEdges, 0, uNodes * sizeof(AkInt32));
+    for (TUnk_A9FDF0Iter it = g_lengineVoiceMatrix.fn_7100A9FC40(); it != g_lengineVoiceMatrix.fn_7100A9FDA0();
+         it.fn_7100A9FD20()) {
+        builder.fn_7100A217C0(it.m_uRow, it.m_uCol);
+        pEdges[it.m_uRow]++;
+    }
+    for (AkUInt32 i = 0; i < uNodes; i++) {
+        if (pEdges[i] < g_lengineNodes.m_pItems[i]->m_cInputs) {
+            builder.fn_7100A217E0(i, in_dependency);
+        }
+    }
+    builder.fn_7100A217E0(0, in_dependency);
+    return builder.fn_7100A21800().AkMakeJobAfter(
+        [] {
+            EngineOwnerLockScope lock;
+            g_bLengineVoiceJobsStarted = false;
+            for (AkInt32 i = g_lengineNodes.m_uLength - 1; i >= 0; i--) {
+                TUnk_E5F2D0* pNode = g_lengineNodes.m_pItems[i];
+                pNode->fn_7100ABFAE0();
+                if (g_bLengineReleaseFeedback) {
+                    pNode->fn_7100AC0640();
+                }
+            }
+            return AkJobResult();
+        },
+        "CAkLEngine::ReleaseBuffersAndFeedback");
 }

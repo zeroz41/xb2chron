@@ -72,7 +72,7 @@ public:
     // Slot 29: 0 here; TUnk_E5EF18's interpolates its analysis value in_uBackFrames before the current sample.
     virtual AkReal32 fn_7100ACD610(AkUInt32 in_uBackFrames);
     virtual AkUInt32 fn_7100993C20() { return 0; }
-    virtual bool fn_7100993C30() { return fn_7100993C20() == 1; }
+    virtual AkUInt32 fn_7100993C30() { return fn_7100993C20() == 1; }
     virtual AkUInt32 fn_7100993C60() { return 3; }
     virtual void fn_7100993C70() {}
     // Slot 34 fills the position information (current sample, rate 1.0, total samples, sample rate).

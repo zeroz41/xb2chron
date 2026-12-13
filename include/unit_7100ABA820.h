@@ -123,6 +123,10 @@ public:
     // for before the node is processed (handle -1 when none), and the node's own processing step (roles unproven).
     AkJobResult fn_7100AC0040();
     void fn_7100AC1520();
+    // The "CAkLEngine::ReleaseBuffersAndFeedback" job calls fn_7100ABFAE0 on every node (last first), then
+    // fn_7100AC0640 when g_bLengineReleaseFeedback is set (roles unproven).
+    void fn_7100ABFAE0();
+    void fn_7100AC0640();
 
 private:
     AkUInt8 pad_60[8];

@@ -139,4 +139,8 @@ AkJobResult fn_7100AD04E0();
 class TUnk_1CBB20Item;  // unit_7100A987D0.h
 bool fn_7100AD0610(TUnk_1CBB20Item** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg);
 
+// Runs fn_7100AD2810 when in_bPost differs from g_platformInitSettings' +0xEB flag: the lower engine calls it with
+// false in its "CAkLEngine::SendHWSourcesCommands::PreProcess" job and with true in the PostProcess job (role unproven).
+void fn_7100AD05E0(bool in_bPost);
+
 #endif

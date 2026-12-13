@@ -45,6 +45,8 @@ void fn_7100AA37A0(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, const Ak
 void fn_7100AA5F00(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
                    AkUInt32 in_uArg6);
 
+struct TUnk_A9FDF0Iter;
+
 // A bit matrix of m_uRows x m_uCols bits (row-major, 32-bit words from pool 5). The lower engine (unit_7100A987D0)
 // keeps one at lbl_71011CBB00 and builds it with the out-of-line constructor/destructor here. Named after its
 // constructor; the names are not the original's.
@@ -63,6 +65,9 @@ public:
     void fn_7100A9FF30();
     // Resizes (pool 5 realloc) and clears; on failure it is emptied and answers AK_InsufficientMemory.
     AKRESULT fn_7100A9FF60(AkUInt32 in_uRows, AkUInt32 in_uCols);
+    // The first set bit / the end (unit_7100A9FC40; the lower engine's "AK BusTask Graph" walks the set bits).
+    TUnk_A9FDF0Iter fn_7100A9FC40() const;
+    TUnk_A9FDF0Iter fn_7100A9FDA0() const;
 
     // Bytes of the words for in_uRows x in_uCols bits.
     static AkUInt32 SizeOf(AkUInt32 in_uRows, AkUInt32 in_uCols) { return (in_uCols * in_uRows + 31) / 32 * 4; }
@@ -70,6 +75,26 @@ public:
     AkUInt32 m_uRows;
     AkUInt32 m_uCols;
     AkUInt32* m_pBits;
+};
+
+// A walk over the set bits of a TUnk_A9FDF0 (0x20 bytes, returned by its fn_7100A9FC40 / fn_7100A9FDA0; unit_7100A9FC40
+// steps it): the bit's row and column, the matrix's size, the word being read, its bits left and the words. Named after
+// the matrix; the names are not the original's.
+struct TUnk_A9FDF0Iter {
+    // The next set bit (row-major), or the end.
+    void fn_7100A9FD20();
+
+    bool operator!=(const TUnk_A9FDF0Iter& in_other) const {
+        return !(m_pBits == in_other.m_pBits && m_uRow == in_other.m_uRow && m_uCol == in_other.m_uCol);
+    }
+
+    AkUInt32 m_uRow;      // +0x0
+    AkUInt32 m_uCol;      // +0x4
+    AkUInt32 m_uRows;     // +0x8
+    AkUInt32 m_uCols;     // +0xC
+    AkUInt32 m_uWord;     // +0x10: the index of the word being read
+    AkUInt32 m_uBitsLeft; // +0x14: its set bits not visited yet
+    AkUInt32* m_pBits;    // +0x18
 };
 
 // One plug-in media of an effect context: its index and the bank manager's handle on it (0x28 bytes). The names are

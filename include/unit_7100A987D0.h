@@ -26,6 +26,7 @@ class CAkLock;          // AK/Tools/Common/AkLock.h
 class TUnk_A9FDF0;      // unit_7100A9FDC0.h
 class TUnk_E5F2D0;      // unit_7100ABA820.h
 struct TUnk_A3FA40;     // unit_7100ABA820.h
+class TUnk_E5FD28;      // unit_7100ACC4D0.h: the voice pipeline's source nodes
 
 // A growable array of the lower engine (items, length, reserved; its blocks come from pool 5 and the engine's term
 // gives them back). No destructor: the static initializer only clears the three. Inferred: the SDK's AkArray; the
@@ -42,7 +43,22 @@ struct LEngineArray {
 // A voice of the lower engine's voice list (lbl_71011CBB20; its type is not recovered). Named after that global; the
 // names are not the original's.
 class TUnk_1CBB20Item {
-    AkUInt8 pad_0[0x13C];
+public:
+    // Sends the hardware source's commands (fn_7100ACA140, unit_7100ABA820; the PostProcess job calls it for each
+    // voice whose source's slot 31 answers 1; role unproven).
+    void fn_7100ACA140();
+
+private:
+    AkUInt8 pad_0[0xD0];
+
+public:
+    // +0xD0 / +0xD8: the voice's sources (fn_7100ACA140 calls TUnk_E5FD28's slots 23, 30 and 33 on them; the second
+    // may be null; inferred the SDK's CAkVPLSrcCbxNode sources; the names are not the original's).
+    TUnk_E5FD28* m_pSource;
+    TUnk_E5FD28* m_pNextSource;
+
+private:
+    AkUInt8 pad_E0[0x5C];
 
 public:
     AkUInt32 m_eState;  // +0x13C: the voice-graph jobs process the voices in state 0x2B (role unproven)
@@ -82,5 +98,30 @@ AkJobResult fn_7100A9EA40(AkJobResult in_dependency, TUnk_1CBB20Item** in_ppVoic
 AkJobResult fn_7100A9EB70(AkUInt32 in_uArg);
 // Node in_uIndex of g_lengineNodes: processed now, or by a job after the one it waits for.
 AkJobResult fn_7100A9EDC0(AkUInt32 in_uIndex);
+
+// lbl_71011CBB70: a mode of the lower engine: 2 stays (fn_7100A9A6D0 sets it), else fn_7100A9A6F0 sets 2 or 1;
+// fn_7100A9C300 walks the nodes while it is set (proposed name, role unproven).
+extern AkUInt32 g_uLengineMode;
+void fn_7100A9A6D0();
+void fn_7100A9A6F0(bool in_bFull);
+// lbl_71011CBB30: the "CAkLEngine::ReleaseBuffersAndFeedback" job calls the nodes' fn_7100AC0640 when it is set;
+// lbl_71011CBB31: fn_7100A9E780 makes no bus graph when it is set (proposed names, roles unproven).
+extern bool g_bLengineReleaseFeedback;
+extern bool g_bLengineSkipBusGraph;
+// The "AK BusTask Graph": a job per node of g_lengineNodes (fn_7100A9EDC0), each waiting for the nodes that feed it
+// (g_lengineVoiceMatrix) and, when the bus edges do not cover its inputs, for in_dependency; then the
+// "CAkLEngine::ReleaseBuffersAndFeedback" job. in_dependency itself when there is no node or g_bLengineSkipBusGraph.
+AkJobResult fn_7100A9E780(AkJobResult in_dependency);
+// lbl_71011CBB48: set by fn_7100A9E450 when it makes the voice jobs, cleared by the SoftwarePerformEpilogue and
+// ReleaseBuffersAndFeedback jobs (proposed name, role unproven).
+extern bool g_bLengineVoiceJobsStarted;
+// Sorts the voices for fn_7100A9E450 (not written): the software range ends before *out_puFirst / *out_puEnd (-1 when
+// unbounded), *out_pbJoin asks for the "CAkLEngine::JoinSwHwVoices" job (roles unproven).
+void fn_7100A9DF80(bool in_bSoftware, AkUInt32* out_puFirst, AkUInt32* out_puEnd, bool* out_pbJoin);
+// The "CAkLEngine::PostRunVpls" job's work (not written).
+void fn_7100A9DD20();
+// Makes the voice jobs of a frame: the hardware sources' pre-process, the voice graph (software voices when
+// in_bSoftware), the hardware voices, their post-process, and "CAkLEngine::PostRunVpls" after all of them.
+AkJobResult fn_7100A9E450(bool in_bSoftware);
 
 #endif

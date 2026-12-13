@@ -302,4 +302,4 @@ AkUInt32 TUnk_E5E160::fn_7100993C20() {
     return m_bLooping && !m_bLoopEnd;
 }
 
-bool TUnk_E5E160::fn_7100993C30() { return m_bLooping && !m_bLoopEnd && !m_bPendingStart; }
+AkUInt32 TUnk_E5E160::fn_7100993C30() { return m_bLooping && !m_bLoopEnd && !m_bPendingStart; }
