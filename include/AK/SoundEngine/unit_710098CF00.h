@@ -48,7 +48,7 @@ public:
     void* fn_710097EED0() override;                       // slot 27: the node
     bool fn_710098DCB0() override;                         // slot 34: m_bSlot34
     TUnk_ChainItem* fn_710098B960() override;              // slot 37: clears the flags, then the base's
-    void fn_7100982560() override;                         // slot 40: empty
+    void fn_7100982560(TUnk_ChainItem* in_pItem) override;  // slot 40: empty
 
 private:
     TUnk_E54108* m_pNode;     // +0x90: referenced while the context lives (the name is not the original's)

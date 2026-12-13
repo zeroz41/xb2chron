@@ -192,7 +192,7 @@ void TUnk_E55A28::fn_7100973B40() {
         m_bPending = false;
         fn_7100973740();
     }
-    fn_710098AFA0();
+    TUnk_E565A0::fn_7100973B40();
     fn_7100973740();
 }
 

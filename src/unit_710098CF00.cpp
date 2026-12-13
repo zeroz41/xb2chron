@@ -88,7 +88,7 @@ TUnk_ChainItem* TUnk_E56A60::fn_710098B960() {
     return TUnk_E565A0::fn_710098B960();
 }
 
-void TUnk_E56A60::fn_7100982560() {}
+void TUnk_E56A60::fn_7100982560(TUnk_ChainItem* in_pItem) {}
 
 AkUInt32 TUnk_E56CF0::fn_710098CCC0() {
     return 0;

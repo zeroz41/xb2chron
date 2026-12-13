@@ -277,9 +277,53 @@ private:
 class TUnk_E5BE80;
 class TUnk_AC88A0;  // what TUnk_E5BE80::m_pSourceNode points to (members in unit_7100ABA820, not declared yet)
 
-// An item of TUnk_E565A0's chain (m_pFirstItem/m_pLastItem, linked through its first word); its layout is not
-// mapped yet (the name is not the original's).
-class TUnk_ChainItem;
+// An item of TUnk_E565A0's chain (0x48 bytes, pool 0; constructor fn_7100971350, destructor fn_71009713B0 in
+// unit_7100971350): the next item, its time in the chain and the track context it plays (the constructor counts the
+// context up and stores itself in the context's m_pItem). Lead (inferred): the SDK's scheduled item of a chain. Role
+// names, not the original's.
+class TUnk_E56738;
+class TUnk_ChainItem {
+public:
+    TUnk_ChainItem(AkInt64 in_iTime, TUnk_E56738* in_pCtx);  // fn_7100971350
+    // Stops the item's work before it leaves the chain (unit_7100971350).
+    void fn_7100971820();
+    void fn_7100971900();  // called by the track context's slot 3 (unit_7100971350)
+    // Destroys the item and gives it back to pool 0 (fn_71009713B0, then fn_710096C3B0; unit_7100971C80).
+    void fn_7100971D40();
+
+    TUnk_ChainItem* m_pNext;  // +0x0
+    AkInt64 m_iTime;          // +0x8: the item's start in the chain
+    void* m_pFirstCmd;        // +0x10: cleared by the destructor (role unproven)
+    TUnk_E56738* m_pCtx;      // +0x18
+    AkUInt32 m_uNodeValue;    // +0x20: copied from the context's node at +0x20 (role unproven)
+    AkInt32 m_iStartOffset;   // +0x24: added to m_iTime for slot 26's first value (role unproven)
+
+private:
+    unsigned char pad_28[0x18];
+
+public:
+    AkUInt8 m_bBit0 : 1;      // +0x40 bits 0..2: cleared by the constructor (roles unproven)
+    AkUInt8 m_bBit1 : 1;
+    AkUInt8 m_bBlocking : 1;  // bit 2: any item with it makes slot 28 answer false (role unproven)
+
+private:
+    AkUInt8 pad_40_3 : 5;
+    unsigned char pad_41[0x7];
+};
+
+// The position in a chain a playing window keeps (two words, at +0x108 of the window built by fn_7100989F80): the
+// current item and its chain context; the three conversions between chain and item times are out of line in
+// unit_710098AC20. Role names, not the original's.
+class TUnk_E565A0;
+class TUnk_ChainIter {
+public:
+    AkInt64 fn_710098AD20();                     // the item's start in its chain, not below 0
+    AkInt64 fn_710098AD40(AkInt64 in_iTime);    // a chain time made relative to the item
+    AkInt64 fn_710098AD60(AkInt64 in_iTime);    // an item time made relative to the chain
+
+    TUnk_ChainItem* m_pItem;  // +0x0
+    TUnk_E565A0* m_pCtx;      // +0x8
+};
 // The two objects TUnk_E565A0's slot 38 receives (fn_710098E350 reads flag bits 0..2 at +0x14 of the first and a count
 // at +0x10 of the second); not mapped yet (the names are not the original's).
 class TUnk_ChainRule;
@@ -301,28 +345,48 @@ public:
     virtual bool fn_710098DCB0() = 0;                                         // slot 34
     virtual bool fn_710098B4E0();                                             // slot 35: false
     virtual void fn_710098B4F0(AkInt64 in_iTime);                             // slot 36: empty
-    virtual TUnk_ChainItem* fn_710098B960();                                  // slot 37: the first item
+    virtual TUnk_ChainItem* fn_710098B960();                                  // slot 37: the last item
     virtual AKRESULT fn_7100982540(AkUInt32 in_uValue, TUnk_ChainRule* in_pRule,
                                    TUnk_ChainDest* in_pDest);                 // slot 38: AK_NotImplemented
     virtual void fn_7100982550();                                             // slot 39: empty
-    virtual void fn_7100982560();                                             // slot 40: empty
+    virtual void fn_7100982560(TUnk_ChainItem* in_pItem);                    // slot 40: empty (an item leaves)
 
     // Called for a child context (TUnk_E54098) that leaves (unit_710098CF00).
     void fn_710098FE80(TUnk_E54098* in_pChild);
     // Gives two offsets for a child voice (out_uA, out_uB); false when there are none (unit_710098CF00).
     bool fn_710098FF20(TUnk_E5BE80* in_pVoice, AkUInt32* out_uA, AkUInt32* out_uB);
-    void fn_710098AFA0();  // called by TUnk_E55A28's slot 15 (unit_710098AC20)
+    void fn_7100973B40() override;  // slot 15 (fn_710098AFA0): counted up, empties the chain, then the base's
+    // The time left before in_pItem in the chain, read through a playing window (fn_7100989F80; not written).
+    AkInt32 fn_710098AEA0(TUnk_ChainItem* in_pItem);
+    void fn_710098B040();  // takes every item out of the chain (slot 40, then fn_7100971820) and destroys it
+    // A new item at the end of the chain for in_pCtx starting at in_iTime; null when pool 0 is out of memory.
+    TUnk_ChainItem* fn_710098B0C0(AkInt64 in_iTime, TUnk_E56738* in_pCtx);
+    // An item time (m_iTime of an item) as a time of this chain (inline; the name is not the original's).
+    AkInt64 toChainTime(AkInt64 in_iTime) const { return in_iTime - m_uChainValue; }
+    // Unlinks the first item of the chain, if any (the SDK's AkListBare::RemoveFirst, inferred).
+    void removeFirstItem() {
+        TUnk_ChainItem* pFirst = m_pFirstItem;
+        if (pFirst) {
+            TUnk_ChainItem* pNext = pFirst->m_pNext;
+            if (!pNext) {
+                m_pLastItem = 0;
+            }
+            m_pFirstItem = pNext;
+            pFirst->m_pNext = 0;
+        }
+    }
 
 private:
     unsigned char pad_70[0x8];
 
-protected:
-    // +0x78/+0x80: the chain of items, first and last (the constructor clears both; the destructor gives each back
-    // through fn_7100971D40); +0x88: zeroed by the constructor (role unproven). Role names, not the original's.
-    TUnk_ChainItem* m_pFirstItem;
+public:
+    // +0x78/+0x80: the chain of items, last and first (the SDK's AkListBare with a last policy, inferred: the policy's
+    // member comes first); the constructor clears both, the destructor gives each item back through fn_7100971D40.
+    // +0x88: subtracted from item times to give chain times (role unproven). Role names, not the original's.
     TUnk_ChainItem* m_pLastItem;
+    TUnk_ChainItem* m_pFirstItem;
     AkUInt32 m_uChainValue;
-    bool m_bPending;  // +0x8C: TUnk_E55A28's slot 15 clears it before fn_710098AFA0 (the name is not the original's)
+    bool m_bPending;  // +0x8C: TUnk_E55A28's slot 15 clears it before TUnk_E565A0's slot 15 (the name is not the original's)
 
 private:
     unsigned char pad_8D[0x3];
@@ -627,13 +691,34 @@ private:
 };
 
 // table 0x7100E56738 (constructor fn_710098B970 over TUnk_E53FC0's, destructor fn_710098BA20; unit_710098AC20): a
-// context of a music track node (fn_710097CA50 creates it, pool 0, 0xA0 bytes; node at +0x78). Its slots and fields
-// are not declared yet. Lead (inferred): the SDK's CAkSubTrackCtx-like track context.
+// context of a music track node (fn_710097CA50 creates it, pool 0, 0xA0 bytes; node at +0x78), played by one item of
+// its parent's chain (m_pItem). Lead (inferred): the SDK's CAkSubTrackCtx-like track context.
 class TUnk_E56D68;
 class TUnk_E56738 : public TUnk_E53FC0 {
 public:
+    TUnk_E56738(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent);  // fn_710098B970 (not written)
+    ~TUnk_E56738() override;                                      // fn_710098BA20 (not written)
+    void fn_710097B6B0() override;                                // slot 3: the base's, then the item's
+    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
+    AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
+    void fn_71009739F0() override;                        // slot 14: the base's, then fn_710098C000
+
     // A switch watcher of the context (TUnk_E56D68, unit_710098CF00) took a new value (fn_710098C400, not written).
     void fn_710098C400(TUnk_E56D68* in_pWatcher);
+    void fn_710098C000();      // slot 14's work (not written)
+    AkInt32 fn_710098CB30();   // the item's place in the parent's chain plus the node's first item position
+
+private:
+    unsigned char pad_60[0x18];  // +0x60: a member object with table lbl_7100E56810 (fn_710098CD00/fn_710098CD20)
+
+public:
+    TUnk_E551D8* m_pNode;              // +0x78: referenced while the context lives (the name is not the original's)
+    TUnk_ChainItem* m_pItem;           // +0x80: the chain item that plays the context (set by the item's constructor)
+    TUnk_E56D68* m_pFirstWatcher;      // +0x88: the switch watchers (destructor: fn_7100990350 each; role name)
+    AkInt32 m_iEndOffset;              // +0x90: added to the item's time for slot 26's second value (role unproven)
+
+private:
+    unsigned char pad_94[0xC];
 };
 
 // The base of small polymorphic objects of the music contexts (tables lbl_7100E56858, lbl_7100E56880, lbl_7100E56D40
