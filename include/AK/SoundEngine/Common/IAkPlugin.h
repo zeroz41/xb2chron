@@ -16,6 +16,7 @@ typedef unsigned short AkUInt16;
 typedef unsigned int AkUInt32;
 typedef int AkInt32;
 typedef unsigned long AkUInt64;
+typedef long AkInt64;  // the same as unit_7100B66060.h
 typedef float AkReal32;
 // Signed in the SDK: AkParametricEQFXParams::SetParam divides the id by 5 as a signed 16-bit value (sxth).
 typedef AkInt16 AkPluginParamID;

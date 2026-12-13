@@ -7,3 +7,85 @@ AkCodecDescriptor AkOpusWemCodecDescriptor = {fn_71009908E0, fn_71009908E0, fn_7
 
 AK::PluginRegistration AkOpusCodecRegistration(AKCOMPANYID_AUDIOKINETIC, 19, AkOpusCodecDescriptor);
 AK::PluginRegistration AkOpusWemCodecRegistration(AKCOMPANYID_AUDIOKINETIC, 20, AkOpusWemCodecDescriptor);
+
+TUnk_E568C8::TUnk_E568C8(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent) : TUnk_E565A0(in_pParent), m_pNode(in_pNode) {
+    if (m_pNode) {
+        m_pNode->addRef();
+        m_pNode->fn_7100975C20();
+    }
+}
+
+TUnk_E568C8::~TUnk_E568C8() {
+    if (m_pNode) {
+        m_pNode->fn_7100975C30();
+        m_pNode->release();
+    }
+}
+
+AkUInt32 TUnk_E568C8::fn_710097EEE0(AkUInt32 in_uValue) {
+    if (m_pNode) {
+        in_uValue = m_pNode->m_key;
+    }
+    if (m_pParent) {
+        return m_pParent->fn_710097EEE0(in_uValue);
+    }
+    return in_uValue;
+}
+
+void* TUnk_E568C8::fn_710097EED0() {
+    return m_pNode;
+}
+
+bool TUnk_E568C8::fn_710098DCB0() {
+    return true;
+}
+
+TUnk_E56A60::TUnk_E56A60(TUnk_E54108* in_pNode, TUnk_E565A0* in_pParent)
+    : TUnk_E565A0(in_pParent), m_pNode(in_pNode), m_bSlot34(true) {
+    if (m_pNode) {
+        m_pNode->addRef();
+        m_pNode->fn_7100975C20();
+    }
+}
+
+TUnk_E56A60::~TUnk_E56A60() {
+    m_iterator.fn_71009875C0();
+    if (m_pNode) {
+        m_pNode->fn_7100975C30();
+        m_pNode->release();
+    }
+}
+
+void TUnk_E56A60::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
+    TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+}
+
+AkUInt32 TUnk_E56A60::fn_710097EEE0(AkUInt32 in_uValue) {
+    if (m_pNode) {
+        in_uValue = m_pNode->m_key;
+    }
+    if (m_pParent) {
+        return m_pParent->fn_710097EEE0(in_uValue);
+    }
+    return in_uValue;
+}
+
+void TUnk_E56A60::fn_71009785B0() {
+    m_iterator.fn_71009878C0();
+}
+
+void* TUnk_E56A60::fn_710097EED0() {
+    return m_pNode;
+}
+
+bool TUnk_E56A60::fn_710098DCB0() {
+    return m_bSlot34;
+}
+
+TUnk_ChainItem* TUnk_E56A60::fn_710098B960() {
+    m_iterator.m_bValid = false;
+    m_bSlot34 = false;
+    return TUnk_E565A0::fn_710098B960();
+}
+
+void TUnk_E56A60::fn_7100982560() {}

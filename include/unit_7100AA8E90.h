@@ -6,6 +6,7 @@
 #include "AK/SoundEngine/unit_7100B66060.h"
 #include "unit_7100979E10.h"
 #include "unit_710096A780.h"
+#include "unit_7100A70AE0.h"
 
 #include <string.h>
 
@@ -324,5 +325,49 @@ AKRESULT fn_7100AADC00(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 i
                      TUnk_AA8F70* io_pState);  // [2, 4]
 AKRESULT fn_7100AAA040(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
                      TUnk_AA8F70* io_pState);  // [2, 5]
+
+// table 0x7100E5F1C0: the ADPCM file codec (wFormatTag 2, 64 samples a block; constructor fn_7100AB73E0, called by the
+// codec factory fn_7100AB7B20); 0x30 bytes from pool 5. Its complete destructor is a shared empty copy (fn_7100A85F70).
+// The name is not the original's; role names below are not the original's either.
+class TUnk_E5F1C0 : public SourceCodec {
+public:
+    TUnk_E5F1C0();
+    bool fn_7100991E50() override;      // slot 3: true
+    void fn_7100990E60() override;      // slot 4: gives both buffers back
+    bool fn_7100991E60() override;      // slot 5: true
+    void fn_7100991E70(TUnk_A867D0* io_pStream) override;  // slot 7: empty
+    void fn_7100991E80() override;      // slot 8: gives both buffers back
+    AKRESULT fn_7100991F00() override;  // slot 9: AK_Success
+    AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;  // slot 10: the block start
+    AKRESULT fn_7100991170() override;  // slot 11: gives the block buffer back
+    void fn_71009912D0(TUnk_A86010* io_pPosition) override;  // slot 12: empty
+    AKRESULT fn_7100991F10(SourceCodec* in_pOther) override;  // slot 13: AK_Success
+    // Slot 2 (fn_7100AB7400: reads the format, answers an AKRESULT; the base's signature lacks its two arguments)
+    // and slot 6 (fn_7100AB7600: decodes) are not written. Declared after slot 3 so that slot 3 stays the key
+    // function (the table and the deleting destructor are this unit's).
+    void fn_7100990AC0() override;
+    void fn_7100990EE0() override;
+
+    // Gives one pool-5 buffer back (inline in slots 4, 8 and 11).
+    static void freeBuffer(AkUInt8*& io_pBuffer, AkUInt32& io_uSize) {
+        if (io_pBuffer) {
+            fn_710096C3B0(5, io_pBuffer);
+            io_pBuffer = 0;
+            io_uSize = 0;
+        }
+    }
+
+private:
+    AkUInt8* m_pBlock;          // +0x8: a block gathered across stream buffers (memcpy target in slot 6)
+    AkUInt32 m_uBlockFill;      // +0x10: bytes gathered in m_pBlock
+    AkUInt8* m_pDecoded;        // +0x18: decoded samples
+    AkUInt32 m_uDecodedSize;    // +0x20
+    AkUInt16 m_uBlockAlign;     // +0x24: bytes a block (from the format)
+    AkUInt16 m_uBlockSamples;   // +0x26: samples a block (64)
+    AkUInt16 m_uFormatTag;      // +0x28: 2 selects fn_7100AB7B60 / fn_7100AB7BA0
+    AkUInt16 m_uLoopEndPad;     // +0x2A: set by slot 2 from the loop end (role unproven)
+    AkUInt16 m_uLoopStartPad;   // +0x2C: set by slot 2 (role unproven)
+    AkUInt16 m_uTrailSamples;   // +0x2E: block samples past the data's end (role unproven)
+};
 
 #endif

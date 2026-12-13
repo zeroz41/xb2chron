@@ -335,21 +335,31 @@ class TUnk_E5E160;
 // interface): made by the factory the source's constructor gets (fn_7100AD4050 for Opus), deleted to pool 5.
 // TUnk_E56D98 (unit_7100990A50.h, the Opus decoder) is one implementation: the slots are named after its bodies;
 // it does not derive from this class yet because its slot signatures there lack the arguments seen here.
+// The sample and file offset a codec's slot 10 finds for a sample (the ADPCM codec rounds down to its block; 0x10 bytes).
+// Role names, not the original's.
+struct TUnk_CodecSeekPos {
+    AkUInt32 m_uSample;
+    AkUInt64 m_uFileOffset;
+};
+
+// Return types: slots 5, 9, 10, 11 and 13 return 1 in the ADPCM codec (TUnk_E5F1C0); the source compares slot 9's
+// answer with 1 (AK_Success; a bool would be tested by bit) and returns slot 13's as its own AKRESULT (fn_7100993BE0,
+// which passes the other source's codec). Slot 5 keeps the Opus decoder's bool.
 class SourceCodec {
 public:
     virtual ~SourceCodec() {}
     virtual void fn_7100990AC0() = 0;
     virtual bool fn_7100991E50() = 0;
     virtual void fn_7100990E60() = 0;  // slot 4: run before the codec is deleted (inferred Term)
-    virtual void fn_7100991E60() = 0;
+    virtual bool fn_7100991E60() = 0;
     virtual void fn_7100990EE0() = 0;
     virtual void fn_7100991E70(TUnk_A867D0* io_pStream) = 0;  // slot 7: the source's buffer release forwards to it
     virtual void fn_7100991E80() = 0;
-    virtual void fn_7100991F00() = 0;
-    virtual void fn_71009910C0() = 0;
-    virtual void fn_7100991170() = 0;
+    virtual AKRESULT fn_7100991F00() = 0;
+    virtual AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) = 0;
+    virtual AKRESULT fn_7100991170() = 0;
     virtual void fn_71009912D0(TUnk_A86010* io_pPosition) = 0;  // slot 12: after the stream is ready
-    virtual bool fn_7100991F10() = 0;
+    virtual AKRESULT fn_7100991F10(SourceCodec* in_pOther) = 0;
 };
 
 // The factory a TUnk_E5E160 makes its codec with (fn_7100AD4050 for Opus; role name, not the original's).

@@ -276,8 +276,17 @@ private:
 // lbl_7100E565A0 could not be read with `zkit data`.
 class TUnk_E5BE80;
 
+// An item of TUnk_E565A0's chain (m_pFirstItem/m_pLastItem, linked through its first word); its layout is not
+// mapped yet (the name is not the original's).
+class TUnk_ChainItem;
+// The two objects TUnk_E565A0's slot 38 receives (fn_710098E350 reads flag bits 0..2 at +0x14 of the first and a count
+// at +0x10 of the second); not mapped yet (the names are not the original's).
+class TUnk_ChainRule;
+class TUnk_ChainDest;
+
 class TUnk_E565A0 : public TUnk_E54930 {
 public:
+    explicit TUnk_E565A0(TUnk_E565A0* in_pParent);  // fn_710098AD80 (unit_710098AC20)
     virtual ~TUnk_E565A0();
     void fn_710098B140() override;
     void fn_710098B500() override;
@@ -287,6 +296,15 @@ public:
     bool fn_710098B880() override;
     void fn_710098B8C0() override;
     void fn_710098B4D0() override;
+    // Slots 34..40 (34 is pure here; named after lbl_7100E568C8's and lbl_7100E565A0's entries).
+    virtual bool fn_710098DCB0() = 0;                                         // slot 34
+    virtual bool fn_710098B4E0();                                             // slot 35: false
+    virtual void fn_710098B4F0(AkInt64 in_iTime);                             // slot 36: empty
+    virtual TUnk_ChainItem* fn_710098B960();                                  // slot 37: the first item
+    virtual AKRESULT fn_7100982540(AkUInt32 in_uValue, TUnk_ChainRule* in_pRule,
+                                   TUnk_ChainDest* in_pDest);                 // slot 38: AK_NotImplemented
+    virtual void fn_7100982550();                                             // slot 39: empty
+    virtual void fn_7100982560();                                             // slot 40: empty
 
     // Called for a child context (TUnk_E54098) that leaves (unit_710098CF00).
     void fn_710098FE80(TUnk_E54098* in_pChild);
@@ -295,9 +313,14 @@ public:
     void fn_710098AFA0();  // called by TUnk_E55A28's slot 15 (unit_710098AC20)
 
 private:
-    unsigned char pad_70[0x1C];
+    unsigned char pad_70[0x8];
 
 protected:
+    // +0x78/+0x80: the chain of items, first and last (the constructor clears both; the destructor gives each back
+    // through fn_7100971D40); +0x88: zeroed by the constructor (role unproven). Role names, not the original's.
+    TUnk_ChainItem* m_pFirstItem;
+    TUnk_ChainItem* m_pLastItem;
+    AkUInt32 m_uChainValue;
     bool m_bPending;  // +0x8C: TUnk_E55A28's slot 15 clears it before fn_710098AFA0 (the name is not the original's)
 
 private:
@@ -311,6 +334,7 @@ public:
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;
     void fn_7100973B40() override;  // slot 15: fn_710097EE70
     void* fn_710097EED0() override;
+    bool fn_710098DCB0() override;  // slot 34: fn_7100982530 (not written)
 };
 
 // A free function of the unit at 0x7100970940 (AkMeterManager by address): sets lbl_71011CA2D4 to 1 and

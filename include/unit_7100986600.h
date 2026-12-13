@@ -23,4 +23,24 @@ private:
     AkUInt8 pad_37[0x9];
 };
 
+// A playlist walker (constructor fn_7100986F70, destructor fn_7100986FA0, both out of line in this unit); 0x58 bytes,
+// held by the sequence context TUnk_E56A60 at +0x98 (lead, inferred: the SDK's CAkRSIterator). Placeholder members
+// keep their addresses; role names, not the original's.
+class TUnk_986F70 {
+public:
+    TUnk_986F70();
+    ~TUnk_986F70();
+    void fn_71009875C0();  // empties the walker (TUnk_E56A60's destructor calls it first)
+    void fn_71009878C0();  // TUnk_E56A60's slot 17 forwards to it
+
+private:
+    AkUInt8 pad_0[0x30];
+
+public:
+    bool m_bValid;  // +0x30: cleared by the constructor and TUnk_E56A60's slot 37 (role unproven)
+
+private:
+    AkUInt8 pad_31[0x27];
+};
+
 #endif

@@ -243,3 +243,40 @@ AKRESULT TUnk_AAF810::fn_7100AAF980(AkChannelConfig in_config) {
     fn_7100AAF8E0();
     return fn_7100AAF820(in_config);
 }
+
+TUnk_E5F1C0::TUnk_E5F1C0()
+    : m_pBlock(0), m_uBlockFill(0), m_pDecoded(0), m_uDecodedSize(0), m_uBlockAlign(0), m_uBlockSamples(0),
+      m_uFormatTag(0), m_uLoopEndPad(0), m_uLoopStartPad(0), m_uTrailSamples(0) {}
+
+void TUnk_E5F1C0::fn_7100990E60() {
+    freeBuffer(m_pBlock, m_uBlockFill);
+    freeBuffer(m_pDecoded, m_uDecodedSize);
+}
+
+void TUnk_E5F1C0::fn_7100991E70(TUnk_A867D0* io_pStream) {}
+
+AKRESULT TUnk_E5F1C0::fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) {
+    out_pPos->m_uSample = in_uSample / m_uBlockSamples * m_uBlockSamples;
+    out_pPos->m_uFileOffset = in_uSample / m_uBlockSamples * m_uBlockAlign;
+    return AK_Success;
+}
+
+AKRESULT TUnk_E5F1C0::fn_7100991170() {
+    freeBuffer(m_pBlock, m_uBlockFill);
+    return AK_Success;
+}
+
+void TUnk_E5F1C0::fn_7100991E80() {
+    freeBuffer(m_pBlock, m_uBlockFill);
+    freeBuffer(m_pDecoded, m_uDecodedSize);
+}
+
+bool TUnk_E5F1C0::fn_7100991E50() { return true; }
+
+bool TUnk_E5F1C0::fn_7100991E60() { return true; }
+
+AKRESULT TUnk_E5F1C0::fn_7100991F00() { return AK_Success; }
+
+void TUnk_E5F1C0::fn_71009912D0(TUnk_A86010* io_pPosition) {}
+
+AKRESULT TUnk_E5F1C0::fn_7100991F10(SourceCodec* in_pOther) { return AK_Success; }
