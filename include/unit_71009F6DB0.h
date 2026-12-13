@@ -262,6 +262,7 @@ public:
 };
 
 class TUnk_A44420;  // below
+class TUnk_A39640;  // what fn_7100A39640 (unit_7100A35800) reads (layout not recovered)
 
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
@@ -316,7 +317,11 @@ public:
     // +0x70: the next voice of its node's AkNodeChildData::m_pPendingList (role unproven; the name is not the
     // original's)
     TUnk_A44420* m_pNextVoice;
-    AkUInt8 pad_78[0x70];
+    // +0x78: what fn_7100A39640, fn_7100A39760 and fn_7100A398A0 (unit_7100A35800) read for the voice's
+    // pass-through node (TUnk_E60248::fn_7100ACEDB0 skips the voice without it; type not recovered, role unproven,
+    // the name is not the original's)
+    TUnk_A39640* m_pParamSet;
+    AkUInt8 pad_80[0x68];
     AkReal32 m_fVolumeDB;  // +0xE8
     AkUInt8 pad_EC[0x28];
     AkUInt32 m_uTrackKey;  // +0x114

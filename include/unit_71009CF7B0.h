@@ -27,8 +27,10 @@ extern TUnk_A89490* g_pStateMgr;
 // Set once the engine is initialized (lbl_71011CA688; inferred AK::SoundEngine::IsInitialized's flag; the name is not
 // the original's).
 extern bool g_bInitialized;
-// The job worker manager (lbl_71011CBFA0, unit_7100ACD620's .bss; the name is not the original's).
-extern AK::IAkJobWorkerMgr* g_pJobWorkerMgr;
+// The platform output object (lbl_71011CBFA0, unit_7100ACD620's .bss: fn_7100AD0370 makes a TUnk_E602B8 there,
+// fn_7100AD0480 deletes it; inferred the SDK's platform context; the name is not the original's).
+class TUnk_E602B8;  // unit_7100ACD620.h
+extern TUnk_E602B8* g_pPlatformContext;
 
 // The engine's init settings (0xB0 bytes; inferred AkInitSettings): only the fields read so far.
 struct TUnk_1CA690 {
@@ -36,7 +38,11 @@ struct TUnk_1CA690 {
     // +0xC: the bytes of the audio manager's message queue (fn_71009DC1E0 allocates them; inferred uCommandQueueSize)
     AkUInt32 uMsgQueueSize;
     bool bBankMgrFlag;  // +0x10: what the bank manager's game-sync member keeps (role unproven)
-    AkUInt8 pad_11[0x4F];
+    AkUInt8 pad_11[0x1F];
+    // +0x30: the main output's speaker setup (fn_7100AD0370 acquires device notifications for a configuration type
+    // above 3 or an invalid one; inferred settingsMainOutput.channelConfig)
+    AkChannelConfig mainOutputChannelConfig;
+    AkUInt8 pad_34[0x2C];
     // +0x60: how long the audio manager waits without buffers before resetting the output (its starvation check
     // compares the elapsed milliseconds; inferred uMaxHardwareTimeoutMs)
     AkUInt32 uMaxHardwareTimeoutMs;
@@ -53,7 +59,18 @@ struct TUnk_1CB120 {
     // +0xE8: the most buffers one perform renders unless rendering offline (the ProcessPlayCmds job compares the
     // buffers done with it; role inferred, the name is not the original's)
     AkUInt16 uMaxBuffersPerPerform;
-    AkUInt8 pad_EA[0xE];
+    AkUInt8 pad_EA[0x1];
+    // +0xEB: in which of the lower engine's hardware-source jobs fn_7100AD05E0 runs fn_7100AD2810 (set: the
+    // PreProcess job; role unproven, the name is not the original's)
+    bool bHwSourcesInPreProcess;
+    AkUInt8 pad_EC[0x8];
+    // +0xF4: fn_7100AD06C0 reports the output device kind to fn_71009D2B00 only when set (role unproven, the name is
+    // not the original's)
+    bool bReportOutputDevice;
+    // +0xF5: fn_7100AD0370 acquires the output device notification only when set (role unproven, the name is not
+    // the original's)
+    bool bOutputDeviceNotification;
+    AkUInt8 pad_F6[0x2];
 };
 
 // The engine's init settings as Init copied them (layouts not written yet; inferred AkInitSettings and
@@ -108,7 +125,7 @@ public:
                                    AkUInt16 in_uNumPosts, bool in_bAbsoluteOffsets, AkUInt32 in_uFlags,
                                    void* in_pCallback, void* in_pCookie);
     virtual AKRESULT fn_71009D0700(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, AkUInt32 in_playingID);
-    virtual AK::IAkJobWorkerMgr* fn_71009D0E90();
+    virtual TUnk_E602B8* fn_71009D0E90();
     virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID);
     virtual AkUInt32 fn_71009D0F20() const;
     virtual AkUInt32 fn_71009D0900();

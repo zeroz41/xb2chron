@@ -81,6 +81,12 @@ void ReleaseMemoryPool(AudioRendererConfig* config, MemoryPoolType* pool);
 Result AddDeviceSink(AudioRendererConfig* config, DeviceSinkType* sink, FinalMixType* finalMix,
                      const signed char* input, int inputCount, const char* name);
 int ListAudioDeviceName(AudioDeviceName* names, int count);
+// The active output device (Wwise's platform output object, unit_7100ACD620: fn_7100AD0370, fn_7100AD04E0,
+// fn_7100AD06A0, fn_7100AD07B0)
+Result AcquireAudioDeviceNotificationForOutput(os::SystemEvent* systemEvent);
+void GetActiveAudioDeviceName(AudioDeviceName* name);
+void GetActiveAudioOutputDeviceName(AudioDeviceName* name);
+int GetActiveAudioDeviceChannelCountForOutput();
 
 // effects (ssd::SystemCorePlatform's InitDelayEffect / InitI3dl2ReverbEffect / QuitEffect / DeleteEffect)
 unsigned long GetRequiredBufferSizeForDelay(TimeSpan delayTimeMax, int sampleRate, int channelCount);

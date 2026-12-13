@@ -135,8 +135,8 @@ const TUnk_E5E928Params* TUnk_E57D28::fn_71009D0CD0(AkUInt32 in_id) {
     return fn_7100A96BA0(in_id);
 }
 
-AK::IAkJobWorkerMgr* TUnk_E57D28::fn_71009D0E90() {
-    return g_pJobWorkerMgr;
+TUnk_E602B8* TUnk_E57D28::fn_71009D0E90() {
+    return g_pPlatformContext;
 }
 
 TUnk_A58590* TUnk_E57D28::fn_71009D0EA0(AkUInt32 in_uServiceID) {

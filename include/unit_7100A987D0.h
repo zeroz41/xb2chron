@@ -151,7 +151,10 @@ public:
     // The part at +0x110 fn_7100AC7F40 and fn_7100ACA320 take; its +0x2C is the voice's state (the names are not
     // the original's).
     struct VoiceState {
-        AkUInt8 pad_0[0x2C];
+        // +0x0: tested non-null before the +0xB8 node's fn_7100ACEDB0 runs (role unproven; the name is not the
+        // original's)
+        void* m_pData;
+        AkUInt8 pad_8[0x24];
         AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
     };
 
@@ -192,6 +195,9 @@ extern TUnk_1CBB40 g_lengineVoiceJobs;                  // lbl_71011CBB40
 extern CAkLock g_lengineLock;                           // lbl_71011CBB50
 extern LEngineArray<void*> g_lengineDeferred;           // lbl_71011CBB78 (element type not recovered)
 
+// Terms the lower engine: frees its node, voice and deferred lists, then deletes the platform output (fn_7100AD0480;
+// fn_7100AD0460 calls it; role inferred from the body, the SDK's CAkLEngine::Term).
+void fn_7100A988F0();
 // Empty functions nothing references (their callers were compiled out; roles unproven).
 void fn_7100A99A70();
 void fn_7100A99A80();

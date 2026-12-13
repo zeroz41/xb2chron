@@ -2,7 +2,9 @@
 
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_71009CF7B0.h"
+#include "unit_710096A780.h"
 #include "unit_7100A54B80.h"
+#include "unit_7100AD1A60.h"
 
 void TUnk_E5FE50::fn_7100AAE5A0() {
     if (m_pOutput) {
@@ -59,6 +61,15 @@ AKRESULT TUnk_E5FE50::fn_7100ACE5D0(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rR
     out_uValue = 0;
     out_rRecord = TUnk_ACE5D0Out();
     return AK_Fail;
+}
+
+// 0x40001: the codec key whose grain codec the node hands out (codec of the plug-in's media; role unproven).
+IAkGrainCodec* TUnk_E5FE50::fn_7100ACDFE0() {
+    return fn_7100A0D840(0x40001);
+}
+
+void TUnk_E5FE50::fn_7100ACE000(IAkGrainCodec* in_pCodec) {
+    fn_7100A0D8B0(in_pCodec);
 }
 
 AkUInt16 TUnk_E5FE50::fn_7100ACE970() {
@@ -188,4 +199,116 @@ AKRESULT TUnk_E5FE50::fn_7100ACEB50(AkUInt64 in_listenerID, TUnk_9FAD60Out& out_
 
 AKRESULT TUnk_E5FE50::fn_7100ACEB60(AkUInt64 in_listenerID, TUnk_9FAE20Out& out_rRecord) {
     return m_pCtx->fn_71009FAE20(in_listenerID, out_rRecord);
+}
+
+TUnk_E60248::~TUnk_E60248() {}
+
+AKRESULT TUnk_E60248::fn_7100ACEDA0(TUnk_E5BE80* in_pCtx) {
+    m_pCtx = in_pCtx;
+    return AK_Success;
+}
+
+void TUnk_E60248::fn_7100ACEDB0(TUnk_1CBB20Item::VoiceState* io_pState) {
+    if (io_pState->m_pData && m_pCtx->m_pParamSet) {
+        fn_7100ACEDD0(io_pState);
+    }
+}
+
+void TUnk_E60248::fn_7100993B50() {}
+
+void TUnk_E60248::fn_7100AAE5A0() {
+    if (m_pInput) {
+        m_pInput->fn_7100AAE5A0();
+    }
+}
+
+AKRESULT TUnk_E60248::fn_7100ACD4B0(AkUInt32& io_uFrames) {
+    return m_pInput->fn_7100ACD4B0(io_uFrames);
+}
+
+void TUnk_E60248::fn_7100AAE5B0(AkUInt32 in_eBehavior) {
+    if (m_pInput) {
+        m_pInput->fn_7100AAE5B0(in_eBehavior);
+    }
+}
+
+void TUnk_ACFFA0::fn_7100ACFFC0() {
+    if (m_event._state == 1) {
+        nn::os::SignalEvent(&m_event);
+    }
+}
+
+void fn_7100AD01F0() {
+    nn::os::SleepThread(nn::TimeSpan::FromMicroSeconds(100));
+}
+
+nn::os::SystemEvent g_outputDeviceEvent;
+
+void fn_7100AD0300(TUnk_A22960& out_settings) {
+    fn_7100A22960(out_settings);
+}
+
+bool g_bOutputDeviceEventAcquired;
+
+inline TUnk_E602B8::TUnk_E602B8()
+    : m_uChannelCount(nn::audio::GetActiveAudioDeviceChannelCountForOutput()), m_bNotified(false) {
+    nn::audio::GetActiveAudioDeviceName(&m_deviceName);
+    AkChannelConfig config = g_initSettings.mainOutputChannelConfig;
+    AkUInt32 uType = config.eConfigType;
+    if ((uType > 3 || (config.uNumChannels == 0 && uType != 3)) &&
+        g_platformInitSettings.bOutputDeviceNotification == true) {
+        if (!g_bOutputDeviceEventAcquired) {
+            if (nn::audio::AcquireAudioDeviceNotificationForOutput(&g_outputDeviceEvent).IsSuccess()) {
+                g_bOutputDeviceEventAcquired = true;
+            }
+        }
+        if (g_bOutputDeviceEventAcquired) {
+            m_bNotified = true;
+        }
+    }
+}
+
+AKRESULT fn_7100AD0370() {
+    g_pPlatformContext = AkNew(16, TUnk_E602B8());
+    if (!g_pPlatformContext) {
+        return AK_InsufficientMemory;
+    }
+    return AK_Success;
+}
+
+void fn_7100AD0460() {
+    fn_7100AD26C0();
+    fn_7100A988F0();
+}
+
+void fn_7100AD05E0(AkUInt32 in_uPostProcess) {
+    if (g_platformInitSettings.bHwSourcesInPreProcess == !in_uPostProcess) {
+        fn_7100AD2810();
+    }
+}
+
+AKRESULT fn_7100AD0670(AkUInt32 in_pluginID, AkUInt32& io_maxNumDevices, AkDeviceDescription* out_deviceDescriptions) {
+    return in_pluginID == 0xAE ? AK_NotImplemented : AK_NotCompatible;
+}
+
+AkUInt32 TUnk_E602B8::fn_7100AD06A0() {
+    if (m_bNotified == true) {
+        return m_uChannelCount;
+    }
+    return nn::audio::GetActiveAudioDeviceChannelCountForOutput();
+}
+
+void TUnk_E602B8::fn_7100AD07B0(nn::audio::AudioDeviceName* out_pName) {
+    if (m_bNotified == true) {
+        memcpy(out_pName, &m_deviceName, sizeof(nn::audio::AudioDeviceName));
+        return;
+    }
+    nn::audio::GetActiveAudioOutputDeviceName(out_pName);
+}
+
+void fn_7100AD0480() {
+    if (g_pPlatformContext) {
+        AkDelete(16, g_pPlatformContext);
+    }
+    g_pPlatformContext = 0;
 }

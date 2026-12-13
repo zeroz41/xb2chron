@@ -95,6 +95,9 @@ struct AkChannelConfig {
         uChannelMask = uNewChannelMask;
     }
 
+    // Channels, or an objects configuration (type 3) (fn_7100AD0370; the SDK's AkChannelConfig::IsValid, inferred).
+    bool IsValid() const { return uNumChannels != 0 || eConfigType == 3; }
+
     bool operator==(const AkChannelConfig& in_other) const {
         return uNumChannels == in_other.uNumChannels && eConfigType == in_other.eConfigType &&
                uChannelMask == in_other.uChannelMask;
@@ -241,7 +244,6 @@ public:
 
 class IAkGlobalPluginContext;
 class IAkStreamMgr;
-class IAkJobWorkerMgr;
 
 // Context a plug-in instance gets in Init. Slot +0x10 (after the destructors) hands out the global plug-in context:
 // the flanger, guitar distortion and harmonizer Init call it on their effect context and call the global context's
@@ -282,6 +284,8 @@ public:
 
 class TUnk_E60148;
 class TUnk_E601B8;
+class IAkGrainCodec;
+class TUnk_E602B8;  // unit_7100ACD620.h: the platform output object
 class TUnk_A6C1C0;
 struct TUnk_E5BE80Event;
 struct TUnk_ACE5D0Out;
@@ -313,8 +317,10 @@ public:
     virtual TUnk_E5BE80Event fn_7100ACE980() = 0;                                                       // 15
     virtual void* fn_7100ACE610() = 0;                                                                  // 16
     virtual void* fn_7100ACDF20() = 0;                                                                  // 17
-    virtual void* fn_7100ACDFE0() = 0;                                                                  // 18
-    virtual void* fn_7100ACE000(void* in_pArg) = 0;                                                     // 19
+    // 18, 19: a grain codec of codec 0x40001 and its deletion (the node's overriders call fn_7100A0D840 /
+    // fn_7100A0D8B0)
+    virtual IAkGrainCodec* fn_7100ACDFE0() = 0;
+    virtual void fn_7100ACE000(IAkGrainCodec* in_pCodec) = 0;
 };
 
 }  // namespace AK
@@ -502,7 +508,9 @@ public:
                                    void* in_pCallback, void* in_pCookie) = 0;  // PostMIDIOnEventSync
     virtual AKRESULT fn_71009D0700(AkUInt32 in_eventID, AkUInt64 in_gameObjectID,
                                    AkUInt32 in_playingID) = 0;  // StopMIDIOnEventSync
-    virtual IAkJobWorkerMgr* fn_71009D0E90() = 0;               // GetJobWorkerMgr
+    // The platform output object g_pPlatformContext (lbl_71011CBFA0; inferred GetPlatformContext: the lower engine
+    // makes it, fn_7100AD0370).
+    virtual ::TUnk_E602B8* fn_71009D0E90() = 0;
     virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID) = 0;  // GetPluginService
     virtual AkUInt32 fn_71009D0F20() const = 0;                            // GetBufferTick
     virtual AkUInt32 fn_71009D0900() = 0;  // the next number of the engine's random generator

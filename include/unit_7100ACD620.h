@@ -2,9 +2,12 @@
 #define UNIT_7100ACD620_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "nn/audio.h"
 #include "nn/os.h"
 #include "unit_7100979E10.h"
 #include "unit_7100A66EA0.h"
+#include "unit_7100A987D0.h"
+#include "unit_7100A227E0.h"
 #include "unit_7100ACC4D0.h"
 
 // Wwise (Audiokinetic) code of unit_7100ACD620 with no symbols, no RTTI. The names are not the original's.
@@ -73,8 +76,8 @@ public:
     void fn_7100AAE550(TUnk_BufferPosInfo& out_info) override;  // slot 34: fn_7100ACE960 (leaves it as is)
 
     void* fn_7100ACDF20() override;  // slot 35
-    void* fn_7100ACDFE0() override;
-    void* fn_7100ACE000(void* in_pArg) override;
+    IAkGrainCodec* fn_7100ACDFE0() override;          // the +0x28 entry fn_7100ACDFF0 is its thunk (body inlined)
+    void fn_7100ACE000(IAkGrainCodec* in_pCodec) override;  // the +0x28 entry fn_7100ACE010 is its thunk
     AkUInt16 fn_7100ACE970() override;
     void* fn_7100ACE610() override;
     TUnk_E5BE80Event fn_7100ACE980() override;
@@ -129,7 +132,7 @@ private:
     bool m_bStopRequested;      // +0x28: set by fn_7100AD0150, tested by the thread's loop fn_7100ACFFE0
 };
 
-// The ProcessAllCommands job's result (reads g_pJobWorkerMgr; role unproven).
+// The ProcessAllCommands job's result (polls the platform output g_pPlatformContext; role unproven).
 class AkJobResult;
 AkJobResult fn_7100AD04E0();
 
@@ -139,12 +142,77 @@ AkJobResult fn_7100AD04E0();
 class TUnk_1CBB20Item;  // unit_7100A987D0.h
 bool fn_7100AD0610(TUnk_1CBB20Item** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg);
 
-// Runs fn_7100AD2810 when in_bPost differs from g_platformInitSettings' +0xEB flag: the lower engine calls it with
-// false in its "CAkLEngine::SendHWSourcesCommands::PreProcess" job and with true in the PostProcess job (role unproven).
-void fn_7100AD05E0(bool in_bPost);
+// Runs fn_7100AD2810 when in_uPostProcess differs from g_platformInitSettings' +0xEB flag: the lower engine calls it
+// with false in its "CAkLEngine::SendHWSourcesCommands::PreProcess" job and with true in the PostProcess job (role
+// unproven). An integer, not a bool: the original tests all 32 bits of it (cmp w0, #0).
+void fn_7100AD05E0(AkUInt32 in_uPostProcess);
 
 // Fills the platform init settings with their defaults: zeroes all 0xF8 bytes, then sets the fields (fn_71009D1FF0
 // and fn_7100A22860 call it; inferred the lower engine's GetDefaultPlatformInitSettings).
 void fn_7100AD0220(TUnk_1CB120& out_settings);
+
+// table lbl_7100E60248: a pass-through node of the lower engine's voices (0x18 bytes; built inline at +0xB8 of
+// TUnk_1CBB20Item by fn_7100AC52C0, unit_7100ABA820): forwards buffer release, frame skips and going virtual to its
+// input and keeps the voice it serves (fn_7100ACEDA0, from fn_7100AC7780). The name is not the original's.
+class TUnk_E60248 : public TUnk_ACADC0 {
+public:
+    virtual ~TUnk_E60248();  // fn_7100ACED60 (D0 fn_7100ACED70)
+    void fn_7100993B50() override;  // fn_7100ACEF70: does nothing
+    void fn_7100AAE5A0() override;  // fn_7100ACEF80
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACEFA0: no input check
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // fn_7100ACEFB0
+
+    // Keeps the voice; AK_Success (inferred Init).
+    AKRESULT fn_7100ACEDA0(TUnk_E5BE80* in_pCtx);
+    // When the state holds data and the voice has its +0x90 object, runs fn_7100ACEDD0 on it (fn_7100A9DBA0 calls it
+    // on every voice in state 0x2B; role unproven).
+    void fn_7100ACEDB0(TUnk_1CBB20Item::VoiceState* io_pState);
+    // Reads the voice's +0x90 object's values (fn_7100A39640/A39760/A398A0) and processes the state with them
+    // through fn_7100ACEFE0 (not written; role unproven).
+    void fn_7100ACEDD0(TUnk_1CBB20Item::VoiceState* io_pState);
+
+    TUnk_E5BE80* m_pCtx;  // +0x10: the voice (the name is not the original's)
+};
+
+// table lbl_7100E602B8: the platform's audio output (0x110 bytes, pool 16; fn_7100AD0370 makes it and keeps it at
+// lbl_71011CBFA0): the active output device's name and channel count as last seen and whether device notifications
+// are on (then those cached values answer, else nn::audio is asked). Inferred: Wwise's Switch platform context. The
+// names are not the original's.
+class TUnk_E602B8 {
+public:
+    // Built inline by fn_7100AD0370 (defined there): the channel count and name of the active output device, then
+    // the device notification when the main output has no usable speaker setup.
+    TUnk_E602B8();
+    virtual ~TUnk_E602B8() {}  // fn_7100AD0680 (D0 fn_7100AD0690)
+    virtual AkUInt32 fn_7100AD06A0();  // the output's channel count
+    // fn_7100AD04E0 calls it when the device or its channel count changed: with platform setting +0xF4 set, tells
+    // fn_71009D2B00 whether a 2-channel device is the TV or external output (body not written).
+    virtual void fn_7100AD06C0(AkUInt32 in_uChannelCount);
+    virtual void fn_7100AD07B0(nn::audio::AudioDeviceName* out_pName);  // the output device's name
+
+    nn::audio::AudioDeviceName m_deviceName;  // +0x8
+    AkUInt32 m_uChannelCount;                 // +0x108
+    bool m_bNotified;                         // +0x10C: device notifications acquired
+};
+
+// lbl_71011CBFA8: the output device notification fn_7100AD0370 acquires and fn_7100AD04E0 polls (proposed name).
+extern nn::os::SystemEvent g_outputDeviceEvent;
+// lbl_71011CBFD8: set once g_outputDeviceEvent is acquired (TUnk_E602B8's constructor; reached through the GOT like
+// the other globals, so not a file static; proposed name).
+extern bool g_bOutputDeviceEventAcquired;
+
+// Answers the defaults of an output's settings (tail-calls fn_7100A22960; fn_71009D1200 and fn_71009D1490 call it;
+// role unproven).
+void fn_7100AD0300(TUnk_A22960& out_settings);
+// The device list of a device plug-in: AK_NotImplemented for plug-in id 0xAE, else AK_NotCompatible (the third
+// factory fn_71009D3F60 calls it for ids 0xAE..0xB4; role unproven).
+AKRESULT fn_7100AD0670(AkUInt32 in_pluginID, AkUInt32& io_maxNumDevices, AkDeviceDescription* out_deviceDescriptions);
+// Makes the platform output g_pPlatformContext (pool 16; fn_7100A98850, the lower engine's init, calls it);
+// AK_InsufficientMemory without memory, else AK_Success.
+AKRESULT fn_7100AD0370();
+// Deletes g_pPlatformContext (fn_7100A988F0, the lower engine's term).
+void fn_7100AD0480();
+// Runs fn_7100AD26C0, then terms the lower engine (fn_7100A988F0; fn_7100A92B80 calls it; role unproven).
+void fn_7100AD0460();
 
 #endif

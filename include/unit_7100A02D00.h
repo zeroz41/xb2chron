@@ -472,5 +472,8 @@ IAkSoftwareCodec* fn_7100A0D700(void* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in
 // (fn_7100A0D780 / fn_7100A0D840).
 IAkFileCodec* fn_7100A0D780(AkUInt32 in_codecKey);
 IAkGrainCodec* fn_7100A0D840(AkUInt32 in_codecKey);
+// Deletes a grain codec fn_7100A0D840 made: its slot 0 (the destructor), then gives it back to pool 5; null is
+// ignored (fn_7100A0D8B0; the source plug-in node's slot fn_7100ACE000 hands its argument here).
+void fn_7100A0D8B0(IAkGrainCodec* in_pCodec);
 
 #endif
