@@ -5,7 +5,7 @@ void TUnk_ACADC0::fn_7100ACADD0() {
     m_pInput = nullptr;
 }
 
-void TUnk_E5F988::fn_7100993B50() {}
+void TUnk_E5F988::fn_7100993B50(TUnk_ACD4B0State& io_state) {}
 
 void TUnk_E5F988::fn_7100AAE5A0() {
     if (m_pInput) {
@@ -110,4 +110,19 @@ AKRESULT TUnk_E5FA68::fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOff
         return AK_Success;
     }
     return m_pInput->fn_7100AAE5C0(in_eBehavior, in_bUseSourceOffset);
+}
+
+AKRESULT TUnk_E5FA68::fn_7100ACBBA0() {
+    if (m_bMediaReady) {
+        return AK_Success;
+    }
+    AKRESULT eResult = m_ctx.fn_7100AA0650(m_fx.m_pFx, 0);
+    if (eResult == AK_Success) {
+        m_bMediaReady = true;
+    }
+    return eResult;
+}
+
+void TUnk_E5FA68::fn_7100ACBBF0() {
+    m_fx.fn_7100A126C0();
 }

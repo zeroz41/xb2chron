@@ -63,7 +63,7 @@ struct TUnk_E5F870State;  // unit_7100ABA820.h: the state part of a voice (TUnk_
 class TUnk_E60248 : public TUnk_ACADC0 {
 public:
     virtual ~TUnk_E60248();  // fn_7100ACED60 (D0 fn_7100ACED70)
-    void fn_7100993B50() override;  // fn_7100ACEF70: does nothing
+    void fn_7100993B50(TUnk_ACD4B0State& io_state) override;  // fn_7100ACEF70: does nothing
     void fn_7100AAE5A0() override;  // fn_7100ACEF80
     AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACEFA0: no input check
     void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // fn_7100ACEFB0

@@ -11,6 +11,8 @@
 // The index is a byte: the bodies mask it (and #0xff, uxtb) before using it.
 typedef AkUInt8 (*TUnk_ChannelIndexFunc)(const AkChannelConfig& in_config, AkUInt8 in_uIndex);
 
+struct TUnk_ACD4B0State;  // unit_7100ACC4D0.h: the pipeline state (inferred AkVPLState)
+
 // The voice pipeline node (inferred SDK CAkVPLNode): every node keeps the node it pulls from at +0x8. No table of its
 // own survives; the slots below are shared by the tables of its subclasses (sources lbl_7100E5FD28, lbl_7100E5EF18,
 // lbl_7100E5F058, lbl_7100E56E60; filters lbl_7100E5F988, lbl_7100E5F9F8, lbl_7100E5FA68, lbl_7100E5FB18,
@@ -22,7 +24,9 @@ public:
     // Clears the input (fn_7100AC8F80 stores it with the table, before its members are built).
     TUnk_ACADC0() : m_pInput(0) {}
     virtual ~TUnk_ACADC0() {}
-    virtual void fn_7100993B50() {}
+    // Slot 2: runs after a node's buffer was used (TUnk_E5FC78's hands its output buffer on in io_state; inferred
+    // the SDK's ProcessDone(AkVPLState&)).
+    virtual void fn_7100993B50(TUnk_ACD4B0State& io_state) {}
     virtual void fn_7100AAE5A0() = 0;  // releases the buffer it handed out (inferred ReleaseBuffer)
     // Skips frames; AK_DataReady, or AK_NoMoreData at the end (inferred TimeSkip).
     virtual AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) = 0;

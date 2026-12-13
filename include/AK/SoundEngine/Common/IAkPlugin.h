@@ -282,6 +282,14 @@ public:
     virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
 };
 
+// Out-of-place effect: Execute (input buffer, input offset, output buffer) and TimeSkip after Init (the voice
+// pipeline's out-of-place effect node TUnk_E5FC78 calls slot 9 with a frame count it reads back).
+class IAkOutOfPlaceEffectPlugin : public IAkEffectPlugin {
+public:
+    virtual void Execute(AkAudioBuffer* in_pBuffer, AkUInt32 in_uInOffset, AkAudioBuffer* out_pBuffer) = 0;
+    virtual AKRESULT TimeSkip(AkUInt32& io_uFrames) = 0;
+};
+
 
 
 }  // namespace AK

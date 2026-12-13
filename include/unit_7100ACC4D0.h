@@ -34,8 +34,6 @@ struct TUnk_AnalysisData {
 // original's.
 struct TUnk_ACD4B0State : public TUnk_A04380 {
     TUnk_ACD4B0State() { Clear(); }
-    // The frames asked for (inferred the SDK's SetRequestSize).
-    void SetRequestSize(AkUInt16 in_uMaxFrames) { uMaxFrames = in_uMaxFrames; }
     AKRESULT result;  // +0x2C
 };
 

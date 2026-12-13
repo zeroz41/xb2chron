@@ -534,6 +534,10 @@ public:
     // bank id and in-memory data.
     virtual AKRESULT fn_71009F3DF0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie);
 
+    // fn_71009EFCE0 (unit_71009EBA20, not written): fills io_pHandle with in-memory media under the +0x60 lock unless it
+    // already holds data (callers: TUnk_E5A620::fn_7100A0FC80, fn_7100AC9F80, TUnk_E5FD28::fn_7100ACD560).
+    AKRESULT fn_71009EFCE0(TUnk_9EB340* io_pHandle);
+
     // Reads a source description from bank data (the cursor moves; the size drops by a plug-in source's parameter
     // block only): AK_BankReadError for an unknown plug-in type or a codec's unknown stream type (inferred the SDK's
     // CAkBankMgr::LoadSource; callers fn_7100982C00, fn_7100A6E8E0).

@@ -493,6 +493,18 @@ extern AkUInt32 g_uNextVoiceSerial;
 // Advances g_uNextVoiceSerial (0 wraps to 1) and returns it (unit_7100A40B70; placeholder).
 AkUInt32 fn_7100A41EA0();
 
+// The voice's source description (TUnk_E5BE80::m_pSource, the constructor's in_pSource): its id and how its media
+// comes (inferred the SDK's source type information; the names are not the original's).
+struct AkNodeVoiceSource {
+    AkUInt32 m_uSourceID;  // +0x0: TUnk_E5FD28's start hands it to the playing-id registry
+    AkUInt8 pad_4[0x8];
+    AkUInt16 pad_C_0 : 2;
+    // +0xC bits 2..6: 1 streamed (the start tells the registry), 3 in memory through the bank manager (fn_7100ACD560
+    // asks for it first) (roles unproven).
+    AkUInt16 m_eMediaKind : 5;
+    AkUInt16 pad_C_7 : 9;
+};
+
 // table 0x7100E5BE80: a voice (constructor fn_7100A41ED0, destructor fn_7100A423F0; unit AkHashTable by address);
 // 0x388 bytes. Bases: TUnk_E5C0B0 at +0, TUnk_E5C0D8 at +0x10, the voice context level TUnk_A44420 at +0x18. Its own
 // primary slots 3..29 are declared in order (named after its table's entries); slots 3, 4, 12 and 22 implement the
@@ -504,6 +516,10 @@ public:
                 const AkNodeVoicePriority& in_rPriority, AkUInt32 in_uFlag);
     void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;  // slot 0
     virtual ~TUnk_E5BE80();
+    // m_params.m_uSourceFlag read through the voice: TUnk_E5FC78's slot 4 reads it at the voice's +0x140 (after the
+    // voice node's context is turned back into the voice) and skips its plug-in when it is set. Role name, not the
+    // original's.
+    AkUInt16 SourceFlag() { return m_params.m_uSourceFlag; }
     AKRESULT fn_7100A422C0() override;
     void fn_7100A425A0(bool in_bFlag) override;
     virtual bool fn_710097BC00() { return false; }  // slot 5
@@ -534,7 +550,7 @@ public:
     virtual AKRESULT fn_7100A45810();  // slot 20
     // Slot 21: fills io_pRecord from the voice (the voice context level's slot 13, fn_7100A44420, has the same body).
     virtual void fn_7100A443C0(TUnk_9FA500Record* io_pRecord, bool in_bFlag);
-    void fn_7100A445A0() override;  // slot 22
+    void fn_7100A445A0(TUnk_A445A0Params* in_pParams) override;  // slot 22
     virtual void fn_7100A44F60();
     virtual void fn_7100A434F0(bool in_bFlag);  // slot 24
     virtual void fn_7100A435C0();               // slot 25
@@ -621,8 +637,9 @@ public:
     // not the original's.
     TUnk_A1F340* m_pInstigator;
 
-private:
-    AkUInt8 pad_290[0x8];
+    // +0x290: the constructor's in_pSource (the source nodes read its id and media kind; inferred the SDK's
+    // CAkPBI::m_pSource; the name is not the original's).
+    AkNodeVoiceSource* m_pSource;
 
 public:
     // +0x298: the node the voice forwards to while set (fn_7100A43E50, fn_7100A43E70, fn_7100A45820, fn_7100A45830
@@ -738,7 +755,16 @@ public:
     AkUInt32 m_uSeekPosition;  // +0x320 (the name is not the original's)
 
 private:
-    AkUInt8 pad_324[0x28];
+    AkUInt8 pad_324[0x4];
+
+public:
+    // +0x328: the bank manager's handle on the source's in-memory media (the destructor releases it, fn_71009EB340;
+    // TUnk_E5FD28's fn_7100ACD560 has g_pBankManager fill it for media kind 3 and starts slot 13 on its data and size;
+    // the name is not the original's).
+    TUnk_9EB340 m_media;
+
+private:
+    AkUInt8 pad_348[0x4];
 
 public:
     TUnk_E5BE80Event m_event;  // +0x34C: handed out by value by the source plug-in node (the name is not the original's)
@@ -835,7 +861,7 @@ public:
     void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                        AkReal32 in_fArg) override;
     AKRESULT fn_7100A45810() override;
-    void fn_7100A445A0() override;
+    void fn_7100A445A0(TUnk_A445A0Params* in_pParams) override;
     AkUInt32 fn_7100A099C0() override;
 
     void fn_710097B7C0(AkUInt32 in_uTime) override;

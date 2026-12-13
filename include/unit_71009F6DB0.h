@@ -407,6 +407,9 @@ public:
 };
 
 class TUnk_A44420;  // below
+// What slot 14 (fn_7100A445A0) compares with its node's fn_7100A4CE20 pair (+0x228/+0x230; type not recovered,
+// inferred the SDK's AkInitialSoundParams; TUnk_E5FD28's start passes null). The name is not the original's.
+struct TUnk_A445A0Params;
 class TUnk_E5EE00;  // unit_7100A9FDC0.h
 
 class TUnk_E5AA88;  // the plug-in context (unit_7100A0C9D0.h)
@@ -535,9 +538,23 @@ public:
     virtual void fn_7100A425A0(bool in_bFlag);     // slot 12
     // Slot 13 (base body fn_71009FA500): fills the game object and a kind (1 with in_bFlag, else 2) into io_pRecord.
     virtual void fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag);
-    virtual void fn_7100A445A0() = 0;  // slot 14: pure in table E59818
+    // Slot 14: pure in table E59818; the voice's body (fn_7100A445A0, through the thunk fn_7100A44F40) tests the
+    // pointer and reads +0x228/+0x230 from it.
+    virtual void fn_7100A445A0(TUnk_A445A0Params* in_pParams) = 0;
     virtual void fn_7100A45020() = 0;  // slot 15: pure in table E59818
     virtual void fn_7100A43D40();  // slot 16 (base body fn_71009FAA70): clears m_bBit4
+    // TUnk_E5FD28's start (fn_7100ACD1F0) inlines it: slot 14 with no parameters unless m_bCacheValid, else slot 15
+    // and, with m_bBit4, slot 16 (role unproven; the name is not the original's).
+    void UpdateParams() {
+        if (!m_bCacheValid) {
+            fn_7100A445A0(nullptr);
+            return;
+        }
+        fn_7100A45020();
+        if (m_bBit4) {
+            fn_7100A43D40();
+        }
+    }
     // Slot 17 (base body fn_71009FA4E0): hands m_pNode's key to io_pTarget's fn_7100A55350.
     virtual void fn_7100A46000(TUnk_A55350* io_pTarget);
     // Slot 18 (base body fn_71009FD670): empty; the voice's sets its priority from a distance (s0) and the

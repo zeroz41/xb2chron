@@ -26,6 +26,9 @@ public:
     // Gives the data back: to the per-channel-count cache lbl_71011CABB0 when it holds a frame of
     // g_uNumSamplesPerFrame samples for at most 36 channels, else to pool 5; then clears the data and maximum.
     void fn_7100A04380();
+    // The frames asked for (inferred the SDK's SetRequestSize; the pipeline state's slot-15 callers and TUnk_E5FC78's
+    // slot 13, which zeroes it when it frees the output's data).
+    void SetRequestSize(AkUInt16 in_uMaxFrames) { uMaxFrames = in_uMaxFrames; }
     // The cache header in front of data that came from the cache's allocator (fn_7100A041E0; unit_7100A03900.h).
     TUnk_CachedBuffer* CachedBufferHeader() { return static_cast<TUnk_CachedBuffer*>(pData) - 1; }
 

@@ -248,7 +248,7 @@ void TUnk_E60248::fn_7100ACEDB0(TUnk_E5F870State* io_pState) {
     }
 }
 
-void TUnk_E60248::fn_7100993B50() {}
+void TUnk_E60248::fn_7100993B50(TUnk_ACD4B0State& io_state) {}
 
 void TUnk_E60248::fn_7100AAE5A0() {
     if (m_pInput) {

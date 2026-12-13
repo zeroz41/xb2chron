@@ -15,13 +15,15 @@
 // symbols, no RTTI; the names are not the original's.
 
 class TUnk_9FA300;  // the voice context (unit_71009F6DB0.h); inferred: the same object the sources keep at +0x18
+class TUnk_E5F870;  // below
+struct TUnk_A4AA70Result;  // unit_7100A48490.h: the effect description slot 12 reads
 
 // A pass-through node (vtable lbl_7100E5F988, 0x38 bytes; made by fn_7100AC52C0): forwards to its input, and resets
 // its state before going virtual.
 class TUnk_E5F988 : public TUnk_ACADC0 {
 public:
     virtual ~TUnk_E5F988() {}  // fn_7100ACAEE0 (D0 fn_7100ACAF00)
-    virtual void fn_7100993B50() override;  // fn_7100ACAE50: does nothing
+    virtual void fn_7100993B50(TUnk_ACD4B0State& io_state) override;  // fn_7100ACAE50: does nothing
     virtual void fn_7100AAE5A0() override;  // fn_7100ACAE60
     virtual AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACAE80
     virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;  // fn_7100ACAE90
@@ -76,32 +78,53 @@ private:
 // A node base of the effect-like nodes (vtable lbl_7100E5FA68; abstract: its deleting destructor fn_7100ACBC80 traps;
 // built inline by fn_7100AC8F80 for lbl_7100E5FB18). Its destructor (fn_7100ACBC00) runs the +0x38 context's
 // (TUnk_E5AA88's, inline) and then TUnk_E5EBB8's D2 on +0x10. Slots 13..19 stay pure (named after lbl_7100E5FB18's).
+// Lead (inferred, not applied): the SDK's CAkVPLFilterNodeBase; slots 16/17 follow its GetBuffer / ConsumeBuffer.
 class TUnk_E5FA68 : public TUnk_ACADC0 {
 public:
-    virtual ~TUnk_E5FA68();  // fn_7100ACBC00
+    // Inline: TUnk_E5FC78's deleting destructor fn_7100ACD020 holds its whole body. D2 fn_7100ACBC00 (one copy,
+    // unit_7100ACAA40, with the table).
+    virtual ~TUnk_E5FA68() {}
     // fn_7100ACBA70: behavior 0 clears m_bEnded; otherwise nothing once ended.
     virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;
     // fn_7100ACBAA0: AK_Success once ended.
     virtual AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) override;
-    virtual void fn_7100ACBAD0();
+    // Slot 12: sets the node up for in_pPlugin (the subclasses keep it at +0xE0) from the effect description
+    // in_fxDesc (its object's +0x30 is kept in m_fx.m_uID), the index in_uFXIndex, the voice node in_pCbx and the
+    // format (inferred the SDK's Init(IAkPlugin*, const AkFXDesc&, AkUInt32, CAkVPLSrcCbxNode*, AkAudioFormat&)).
+    virtual AKRESULT fn_7100ACBAD0(AK::IAkPlugin* in_pPlugin, const TUnk_A4AA70Result& in_fxDesc,
+                                   AkUInt32 in_uFXIndex, TUnk_E5F870* in_pCbx, AkAudioFormat& io_format);
     virtual void fn_7100ACC030() = 0;
     virtual void fn_7100ACC070() = 0;
-    virtual void fn_7100ACC210() = 0;
-    virtual void fn_7100ACBC90() = 0;
-    virtual void fn_7100ACBCC0() = 0;
-    virtual void fn_7100ACC220() = 0;
-    virtual void fn_7100ACC170() = 0;
+    // Slot 15: AK_Success (both subclasses; TUnk_E5FC78's releases its input's buffer first).
+    virtual AKRESULT fn_7100ACC210() = 0;
+    // Slots 16 and 17: fill io_state (TUnk_E5FC78's slot 16 keeps io_state.uMaxFrames, answers AK_NoMoreData once
+    // ended; both hand io_state on to slot 17).
+    virtual void fn_7100ACBC90(TUnk_ACD4B0State& io_state) = 0;
+    virtual void fn_7100ACBCC0(TUnk_ACD4B0State& io_state) = 0;
+    virtual AK::IAkPlugin* fn_7100ACC220() = 0;    // slot 18: the plug-in (+0xE0 in both subclasses)
+    virtual AkChannelConfig fn_7100ACC170() = 0;   // slot 19: the output's channel configuration
+    // fn_7100ACBBA0: once, fills m_ctx's media from m_fx's parameters object; m_bMediaReady on AK_Success (slot 12's
+    // tail).
+    AKRESULT fn_7100ACBBA0();
+    // fn_7100ACBBF0: m_fx's fn_7100A126C0 (the subclasses' slot 13 calls it after their plug-in's term).
+    void fn_7100ACBBF0();
 
     TUnk_E5EC78 m_ctx;  // +0x10: its plug-in context (fn_7100AC8F80 builds it; the name is not the original's)
     TUnk_E5F930 m_fx;   // +0x38: its plug-in and parameters (the name is not the original's)
     bool m_bEnded;  // +0xD8: the effect ran out of data (the name is not the original's)
-    AkUInt8 pad_D9[7];
+    AkUInt8 pad_D9;
+    // +0xDA: tested as 16 bits with the voice's m_uSourceFlag: when either is set, TUnk_E5FC78's slot 4 skips the
+    // plug-in (cleared by slot 12; role unproven, inferred bypass; the name is not the original's).
+    AkUInt16 m_uBypass;
+    // +0xDC: cleared with m_uBypass and m_bMediaReady by slot 12 (role unproven; the name is not the original's)
+    bool m_bBypassChanged;
+    bool m_bMediaReady;  // +0xDD: fn_7100ACBBA0 filled the media (the name is not the original's)
+    AkUInt8 pad_DE[2];
 };
 
 // table lbl_7100E5FB18+0x10 (0xF8 bytes, D0 fn_7100ACC180; its own destructor is empty, so slot 0 is TUnk_E5FA68's
 // fn_7100ACBC00): the effect-like node fn_7100AC89C0 makes (constructor inline: fn_7100AC8F80). Its slots and key
-// function are in unit_7100ACBCC0 (bodies not written; signatures not recovered for slots 13..19). The name is not the
-// original's.
+// function are in unit_7100ACBCC0 (bodies not written). The name is not the original's.
 class TUnk_E5FB18 : public TUnk_E5FA68 {
 public:
     TUnk_E5FB18();  // fn_7100AC8F80 (out of line; fn_7100AC89C0 calls it)
@@ -109,14 +132,16 @@ public:
     AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // slot 4: fn_7100ACC0D0
     void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // slot 5: fn_7100ACBF40
     AKRESULT fn_7100ACD470() override;                      // slot 7: fn_7100ACBEF0
-    void fn_7100ACBAD0() override;                          // slot 12: fn_7100ACBFA0
+    // slot 12: fn_7100ACBFA0
+    AKRESULT fn_7100ACBAD0(AK::IAkPlugin* in_pPlugin, const TUnk_A4AA70Result& in_fxDesc, AkUInt32 in_uFXIndex,
+                           TUnk_E5F870* in_pCbx, AkAudioFormat& io_format) override;
     void fn_7100ACC030() override;
     void fn_7100ACC070() override;
-    void fn_7100ACC210() override;
-    void fn_7100ACBC90() override;
-    void fn_7100ACBCC0() override;
-    void fn_7100ACC220() override;
-    void fn_7100ACC170() override;
+    AKRESULT fn_7100ACC210() override;
+    void fn_7100ACBC90(TUnk_ACD4B0State& io_state) override;
+    void fn_7100ACBCC0(TUnk_ACD4B0State& io_state) override;
+    AK::IAkPlugin* fn_7100ACC220() override;
+    AkChannelConfig fn_7100ACC170() override;
 
 private:
     AkUInt8 pad_E0[0x10];
@@ -126,6 +151,55 @@ public:
 
 private:
     AkUInt8 pad_F4[4];
+};
+
+class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
+
+// fn_7100ACBF90 (unit_7100ACBCC0): an empty body; TUnk_E5FC78's slot 12 calls it with the voice, the failed result
+// and the plug-in id when its plug-in does not start (inferred a compiled-out error report).
+void fn_7100ACBF90(TUnk_E5BE80* in_pVoice, AKRESULT in_eResult, AkUInt32 in_uPluginID);
+
+// table lbl_7100E5FC78+0x10 (0x168 bytes: D0 fn_7100ACD020 frees 0x168; its own destructor is empty, so slot 0 is
+// TUnk_E5FA68's fn_7100ACBC00): the effect node over an out-of-place plug-in (constructor inline: fn_7100AC90C0).
+// Its slots and table are in unit_7100ACC4D0. Lead (inferred, not applied): the SDK's CAkVPLFilterNodeOutOfPlace.
+// The name is not the original's.
+class TUnk_E5FC78 : public TUnk_E5FA68 {
+public:
+    // Slot 3 is declared first: it is the key function (slot 2's body is not written), so this unit emits the table.
+    void fn_7100AAE5A0() override;                          // slot 3: frees the output buffer (pool 5)
+    // Slot 2: after the plug-in ran, hands the output buffer on in io_state once it is ready (and the input's
+    // position, rescaled by the averaged frame ratio, when the voice asked for the play position); releases the
+    // input's buffer once consumed (not written: fn_7100A294C0 and the voice node's +0xF0 are untyped).
+    void fn_7100993B50(TUnk_ACD4B0State& io_state) override;
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // slot 4: the plug-in's TimeSkip, then the input's
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // slot 5: resets the plug-in unless in_eBehavior is 2
+    AKRESULT fn_7100ACD470() override;                      // slot 7: resets the plug-in and the input buffer
+    void fn_7100993B70(AkUInt32 in_uFrames) override;       // slot 9
+    AKRESULT fn_7100ACBAD0(AK::IAkPlugin* in_pPlugin, const TUnk_A4AA70Result& in_fxDesc, AkUInt32 in_uFXIndex,
+                           TUnk_E5F870* in_pCbx, AkAudioFormat& io_format) override;  // slot 12
+    void fn_7100ACC030() override;   // slot 13: terms the plug-in (slot 14) and the context, frees the output
+    void fn_7100ACC070() override;   // slot 14: terms the plug-in (g_pool6PluginAlloc)
+    AKRESULT fn_7100ACC210() override;
+    void fn_7100ACBC90(TUnk_ACD4B0State& io_state) override;
+    // Slot 17: runs the plug-in from the input's buffer into the output's (1160 bytes; not written).
+    void fn_7100ACBCC0(TUnk_ACD4B0State& io_state) override;
+    AK::IAkPlugin* fn_7100ACC220() override;
+    AkChannelConfig fn_7100ACC170() override;
+
+    AK::IAkOutOfPlaceEffectPlugin* m_pEffect;  // +0xE0 (the name is not the original's)
+    AkUInt16 m_uRequestedFrames;  // +0xE8: io_state.uMaxFrames of the last slot 16 (the name is not the original's)
+    AkUInt8 pad_EA[6];
+    TUnk_A04380 m_bufferIn;   // +0xF0: the input's buffer (the name is not the original's)
+    TUnk_A04380 m_bufferOut;  // +0x120: the plug-in's output, pool 5 data (the name is not the original's)
+    // +0x150 / +0x154: frame counts slot 2 reads (role unproven; the names are not the original's)
+    AkUInt32 m_uInOffset;
+    AkUInt32 m_uInFrames;
+    // +0x158 / +0x15C: running averages (7/8 old + 1/8 new) of the input frames consumed and the output frames
+    // made per output buffer; 1.0f after slot 12 (role unproven; the names are not the original's)
+    AkReal32 m_fAvgInFrames;
+    AkReal32 m_fAvgOutFrames;
+    AkUInt32 m_uConsumedFrames;  // +0x160: input frames consumed since the last output (the name is not the original's)
+    AkUInt8 pad_164[4];
 };
 
 // What TUnk_A2AB10::fn_7100A3FA40 finds (an output in lbl_71011CB458's list; type not recovered): the effect

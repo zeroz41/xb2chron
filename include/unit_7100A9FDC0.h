@@ -260,7 +260,7 @@ public:
     // Slot 12 (fn_7100AA0EF0): hands slot 7's mask and slot 8's answer on (fn_7100A47790), the bus's slot 40 (both
     // kinds), takes the context off s_pFirst's list, then the base's.
     void fn_7100A425A0(bool in_bFlag) override;
-    void fn_7100A445A0() override;  // slot 14 (fn_7100AA1030, not written)
+    void fn_7100A445A0(TUnk_A445A0Params* in_pParams) override;  // slot 14 (fn_7100AA1030, not written)
     // Slot 15 (fn_7100AA1360): when m_params.m_bOffsetsDirty is set, raises each offset's value slot to it (resets
     // slots 2, 3 and 12..23 first when g_uParamMode is 1); clears the flag.
     void fn_7100A45020() override;
