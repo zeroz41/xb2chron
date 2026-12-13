@@ -1,3 +1,4 @@
+#include "unit_7100A54B80.h"
 #include "unit_71009F6DB0.h"
 #include "unit_7100A6FA10.h"
 
@@ -45,6 +46,10 @@ void TUnk_9DA4A0::fn_7100A08420() {
 
 void TUnk_9FA300::fn_71009FA300() {
     m_pVoiceTracker = TUnk_E5DE88::fn_7100A70160(this);
+}
+
+void TUnk_9FA300::fn_7100A46000(TUnk_A55350* io_pTarget) {
+    io_pTarget->fn_7100A55350(m_pNode->m_key);
 }
 
 void TUnk_9FA300::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
@@ -126,7 +131,7 @@ AkUInt64 TUnk_9FA300::fn_71009FD660() const {
     return 0x0103FFFA47FFFFFFull;
 }
 
-void TUnk_9FA300::fn_7100A45200() {}
+void TUnk_9FA300::fn_7100A45200(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation) {}
 
 AkUInt32 TUnk_E58FB0::fn_710097AF50() const {
     return 0;

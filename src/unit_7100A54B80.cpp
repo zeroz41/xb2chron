@@ -14,6 +14,14 @@ bool TUnk_A56450::fn_7100A56960(AkUInt32 in_playingID, AkUInt64 in_gameObjID, Ak
     return bFound;
 }
 
+void TUnk_A55350::fn_7100A55350(AkUInt32 in_uKey) {
+    m_uKey = in_uKey;
+}
+
+void TUnk_A55350::fn_7100A55360(AkUInt32 in_playingID) {
+    m_playingID = in_playingID;
+}
+
 void TUnk_A56450::fn_7100A56DA0(AkUInt32 in_playingID, AkUInt32 in_audioNodeID, void* in_pCustomInfo) {
     m_lock.Lock();
     TUnk_A567A0* pItem = Exists(in_playingID);

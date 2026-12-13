@@ -718,4 +718,19 @@ struct AkNodeAuxTarget {
 // target; unit_7100A46060). It reads like the SDK's sorted-array Unset, a template member there (inferred).
 bool fn_7100A46F40(AkNodeArray<AkNodeAuxEntry>* io_pEntries, AkNodeAuxTarget* in_pTarget);
 
+class TUnk_E5BE80;
+
+// A voice limiter (see unit_7100A924E0.h: one global instance at lbl_71011CBAC8; inferred the SDK's CAkLimiter).
+// Its members here are placeholders (unit_7100A48490); the name is not the original's.
+class TUnk_1CBAC8 {
+public:
+    // Adds a voice (the voice's fn_7100A422C0 adds each of its limiters).
+    void fn_7100A4B680(TUnk_E5BE80* in_pVoice);
+    // A voice's priority changed (the voice's fn_7100A45200 calls it for each of its limiters before storing it).
+    void fn_7100A4B890(AkReal32 in_fPriority, TUnk_E5BE80* in_pVoice);
+
+private:
+    AkUInt8 pad_0[0x30];
+};
+
 #endif

@@ -371,13 +371,7 @@ struct TUnk_A43A80Arg {
     AkUInt8 m_eKind;  // 0x76 at every call in this unit
 };
 
-// A 12-byte record the voice keeps at +0x34C; the source plug-in node's +0x28 slot 15 returns it by value (in x0/x1).
-// The names are not the original's.
-struct TUnk_E5BE80Event {
-    AkUInt32 m_uA;
-    AkUInt32 m_uB;
-    AkUInt32 m_uC;
-};
+// TUnk_E5BE80Event (the voice's +0x34C record) is declared in unit_71009F6DB0.h.
 
 // lbl_7100E900AC (1 at start; proposed name g_uNextVoiceSerial, not the original's): a counter that skips 0. The voice's
 // constructor takes the next value inline when its parameters bring none (unit_7100A40B70).
@@ -426,7 +420,8 @@ public:
     virtual void fn_7100A44200();
     virtual void fn_7100A450E0();
     virtual AkUInt32 fn_7100A099C0();  // slot 28
-    virtual void fn_7100A45FC0();
+    // Slot 29: hands m_pNode's key and m_playingID to io_pTarget (the voice context level's slot 17 does the same).
+    virtual void fn_7100A45FC0(TUnk_A55350* io_pTarget);
 
     // Calls TUnk_9FA300::fn_71009FAA50 through +0x2FC checks (unit AkHashTable).
     void fn_7100A42E70(const TUnk_A42E70Arg* in_pArg, bool in_bFlag);
@@ -502,7 +497,10 @@ public:
     AkUInt8 m_bWaitBuffering : 1;
     AkUInt8 m_eOffsetState : 2;   // 1 once the offsets are set (the name is not the original's)
     AkUInt8 m_bOffsetsStale : 1;  // +0x306 bit 0: cleared when the offsets are set (the name is not the original's)
-    AkUInt8 pad_306_1 : 7;
+    AkUInt8 pad_306_1 : 6;
+    // +0x306 bit 7: from bit 1 of the parameters' +0x2F0 byte; fn_7100A44420's record kind is 0 without it (role
+    // unproven; the name is not the original's).
+    AkUInt8 m_bKeepsKind : 1;
 
 private:
     AkUInt8 pad_307[0x1];
@@ -511,9 +509,18 @@ public:
     AkReal32 m_fPriority;  // +0x308: the source plug-in node hands it out as an integer (the name is not the original's)
 
 private:
-    AkUInt8 pad_30C[0x14];
+    AkUInt8 pad_30C[0x8];
 
-protected:
+public:
+    // +0x314, +0x318: the priority before the distance offset and the offset reached at the attenuation's last
+    // distance (fn_7100A45200; inferred the SDK's AkPriorityStruct; the names are not the original's).
+    AkReal32 m_fBasePriority;
+    AkReal32 m_fDistanceOffset;
+
+private:
+    AkUInt8 pad_31C[0x4];
+
+public:
     AkUInt32 m_uSeekPosition;  // +0x320 (the name is not the original's)
 
 private:
@@ -523,7 +530,24 @@ public:
     TUnk_E5BE80Event m_event;  // +0x34C: handed out by value by the source plug-in node (the name is not the original's)
 
 private:
-    AkUInt8 pad_358[0x28];
+public:
+    // +0x358: the MIDI note the voice plays for (from its parameters, a reference added; the name is not the
+    // original's).
+    TUnk_9CD6A0* m_pNote;
+
+private:
+    AkUInt8 pad_360[0x8];
+
+public:
+    // +0x368: the limiters the voice is in (one inline slot at +0x368; GrowArray fn_7100A46060; inferred the SDK's
+    // AkArray over a hybrid allocator). Role names, not the original's.
+    struct LimiterArray {
+        TUnk_1CBAC8* m_aInline[1];
+        TUnk_1CBAC8** m_pItems;
+        AkUInt32 m_uLength;
+        AkUInt32 m_uReserved;
+    };
+    LimiterArray m_limiters;
 
 public:
     AkUInt32 m_uPendingOffset;  // +0x380: -1 when none (the name is not the original's)
@@ -531,6 +555,10 @@ public:
 private:
     AkUInt8 pad_384[0x4];
 };
+
+inline TUnk_E5BE80* TUnk_A44420::GetVoice() {
+    return static_cast<TUnk_E5BE80*>(this);
+}
 
 // table 0x7100E5A360: a voice for kind-1 parameters (constructor fn_7100A099E0, unit_7100A099B0: the voice's with
 // in_uFlag 0, then the block at params +0x88); 0x3E8 bytes, made from pool 0 by the random/sequence container's slot

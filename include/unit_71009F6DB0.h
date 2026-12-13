@@ -169,12 +169,31 @@ struct TUnk_9FAEF0Out;
 struct TUnk_9FAD60Out;
 struct TUnk_9FAE20Out;
 
-// What the voice context's slot 13 fills (fn_71009FA500): the game object at +0 and a kind at +0x30. The names are
-// not the original's.
+class TUnk_9CD6A0;
+class TUnk_E5BE80;
+class TUnk_A55350;
+
+// A 12-byte record the voice keeps at +0x34C; the source plug-in node's +0x28 slot 15 returns it by value (in x0/x1).
+// Its first byte is a MIDI status (0x80/0x90, the voice's constructor tests it; inferred the SDK's AkMidiEventEx).
+// The names are not the original's.
+struct TUnk_E5BE80Event {
+    AkUInt32 m_uA;
+    AkUInt32 m_uB;
+    AkUInt32 m_uC;
+};
+
+// What the voice context's slot 13 fills (fn_71009FA500 the game object and the kind; the voice's fn_7100A44420 all
+// of it; inferred the SDK's AkModulatorTriggerParams). The names are not the original's.
 struct TUnk_9FA500Record {
-    TUnk_A70410* m_pGameObj;  // +0x0
-    AkUInt8 pad_8[0x28];
-    AkUInt32 m_eKind;         // +0x30: 1 or 2 (role unproven)
+    TUnk_A70410* m_pGameObj;   // +0x0
+    TUnk_E5BE80Event m_event;  // +0x8: the voice's m_event
+    TUnk_9CD6A0* m_pNote;      // +0x18: the voice's m_pNote
+    AkUInt32 m_uTargetKey;     // +0x20: the context's m_uTargetKey
+    AkUInt8 pad_24[0x4];
+    AkUInt32 m_playingID;      // +0x28: the voice's m_playingID
+    AkUInt32 m_uSeekPosition;  // +0x2C: the voice's m_uSeekPosition
+    AkUInt32 m_eKind;          // +0x30: 1 or 2 (0 from a voice without bit 7 of +0x306) (role unproven)
+    TUnk_E5BE80* m_pVoice;     // +0x38: the voice that filled it
 };
 
 // table 0x7100E5C1F0: the base of every context the node root lists (11 slots, constructor fn_7100A47060, destructor
@@ -208,7 +227,15 @@ public:
     TUnk_A70410* m_pGameObj;  // +0x8
 
 private:
-    AkUInt8 pad_10[0x58];
+    AkUInt8 pad_10[0x8];
+
+public:
+    // +0x18: a key the voice hands out with its record (TUnk_9FA500Record::m_uTargetKey; role unproven, the name is not
+    // the original's).
+    AkUInt32 m_uTargetKey;
+
+private:
+    AkUInt8 pad_1C[0x4C];
 };
 
 // The voice context's second base, at its +0x68 (sub-table lbl_7100E5C068 of TUnk_E5BE80): destructors and five
@@ -262,8 +289,11 @@ public:
     virtual void fn_7100A445A0() = 0;  // slot 14: pure in table E59818
     virtual void fn_7100A45020() = 0;  // slot 15: pure in table E59818
     virtual void fn_7100A43D40();  // slot 16 (base body fn_71009FAA70): clears m_bBit4
-    virtual void fn_7100A46000();
-    virtual void fn_7100A45200();  // slot 18 (base body fn_71009FD670): empty
+    // Slot 17 (base body fn_71009FA4E0): hands m_pNode's key to io_pTarget's fn_7100A55350.
+    virtual void fn_7100A46000(TUnk_A55350* io_pTarget);
+    // Slot 18 (base body fn_71009FD670): empty; the voice's sets its priority from a distance (s0) and the
+    // attenuation's first curve (x1).
+    virtual void fn_7100A45200(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation);
     virtual void* fn_710097BCF0() { return 0; }          // slot 19
     virtual AKRESULT fn_710097BD00() { return AK_Fail; }  // slot 20
     virtual AKRESULT fn_710097BD10() { return AK_Fail; }
@@ -318,11 +348,14 @@ class TUnk_A44420 : public TUnk_9FA300 {
 public:
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override { fn_71009FAA50(in_bFlag, false); }  // slot 5
     void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override { fn_71009FAA50(in_bFlag, false); }  // slot 6
+    // The voice this level is part of (it is only ever the +0x18 base of TUnk_E5BE80; defined after it, in
+    // unit_7100979E10.h). Role name, not the original's.
+    TUnk_E5BE80* GetVoice();
     void fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) override;  // slot 13
     void fn_7100A45020() override;                                              // slot 15
     void fn_7100A43D40() override;                                              // slot 16
-    void fn_7100A46000() override;                                              // slot 17
-    void fn_7100A45200() override;                                              // slot 18
+    void fn_7100A46000(TUnk_A55350* io_pTarget) override;                       // slot 17
+    void fn_7100A45200(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation) override;  // slot 18
 };
 
 // table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot

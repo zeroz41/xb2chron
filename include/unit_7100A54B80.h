@@ -190,4 +190,19 @@ public:
     nn::os::ThreadType* m_pCallbackThread;      // 0x60: the thread in a callback (the name is not the original's)
 };
 
+// What the voice context's slot 17 fills (fn_7100A46000: m_pNode's key, then the voice's playing id). Its class is
+// unknown; named after its first setter, the name is not the original's.
+class TUnk_A55350 {
+public:
+    void fn_7100A55350(AkUInt32 in_uKey);         // sets m_uKey
+    void fn_7100A55360(AkUInt32 in_playingID);    // sets m_playingID
+
+private:
+    AkUInt8 pad_0[0x7C];
+
+public:
+    AkUInt32 m_uKey;       // +0x7C (role unproven)
+    AkUInt32 m_playingID;  // +0x80 (role unproven)
+};
+
 #endif

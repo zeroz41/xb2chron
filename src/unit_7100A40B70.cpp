@@ -3,6 +3,7 @@
 #include "unit_7100979E10.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A02D00.h"
+#include "unit_7100A54B80.h"
 
 TUnk_A40B70::TUnk_A40B70() {}
 
@@ -53,8 +54,30 @@ void TUnk_E5BE80::fn_7100A44310() {
     m_eSourceState = 3;
 }
 
+void TUnk_A44420::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
+    TUnk_E5BE80* pVoice = GetVoice();
+    io_pRecord->m_event = pVoice->m_event;
+    io_pRecord->m_pNote = pVoice->m_pNote;
+    io_pRecord->m_uTargetKey = m_uTargetKey;
+    io_pRecord->m_pGameObj = m_pGameObj;
+    io_pRecord->m_uSeekPosition = pVoice->m_uSeekPosition;
+    io_pRecord->m_playingID = pVoice->m_playingID;
+    io_pRecord->m_pVoice = pVoice;
+    io_pRecord->m_eKind = pVoice->m_bKeepsKind ? (in_bFlag ? 1 : 2) : 0;
+}
+
 AKRESULT TUnk_E5BE80::fn_7100A45810() {
     return AK_NotImplemented;
+}
+
+void TUnk_E5BE80::fn_7100A45FC0(TUnk_A55350* io_pTarget) {
+    io_pTarget->fn_7100A55350(m_pNode->m_key);
+    io_pTarget->fn_7100A55360(m_playingID);
+}
+
+void TUnk_A44420::fn_7100A46000(TUnk_A55350* io_pTarget) {
+    io_pTarget->fn_7100A55350(m_pNode->m_key);
+    io_pTarget->fn_7100A55360(GetVoice()->m_playingID);
 }
 
 TUnk_E5C0B0::~TUnk_E5C0B0() {}
