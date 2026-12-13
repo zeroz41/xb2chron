@@ -29,9 +29,15 @@ extern AK::IAkJobWorkerMgr* g_pJobWorkerMgr;
 
 // The engine's init settings (0xB0 bytes; inferred AkInitSettings): only the fields read so far.
 struct TUnk_1CA690 {
-    AkUInt8 pad_0[0x10];
+    AkUInt8 pad_0[0xC];
+    // +0xC: the bytes of the audio manager's message queue (fn_71009DC1E0 allocates them; inferred uCommandQueueSize)
+    AkUInt32 uMsgQueueSize;
     bool bBankMgrFlag;  // +0x10: what the bank manager's game-sync member keeps (role unproven)
-    AkUInt8 pad_11[0x9F];
+    AkUInt8 pad_11[0x54];
+    // +0x65: the engine performs on its own audio thread (fn_71009DCA00 wakes it, else performs in the caller;
+    // fn_71009E3800 stops it; inferred bUseLEngineThread)
+    bool bUseAudioThread;
+    AkUInt8 pad_66[0x4A];
 };
 
 // The engine's init settings as Init copied them (layouts not written yet; inferred AkInitSettings and

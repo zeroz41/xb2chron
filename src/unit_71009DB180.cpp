@@ -112,3 +112,42 @@ AkUInt16 fn_71009DC0E0() { return 0x14; }
 AkUInt16 fn_71009DC0F0() { return 0x24; }
 AkUInt16 fn_71009DC100() { return 0x10; }
 AkUInt16 fn_71009DC110() { return 0x28; }
+
+TUnk_1CA618::TUnk_1CA618()
+    : m_uBufferTick(0), m_uPerformCount(0), m_iLastTick(0), m_iThisTick(0), m_uCounter(0), m_iPendingWriters(0),
+      m_fFractionalBuffers(0), m_bState(false), m_handlers() {}
+
+TUnk_1CA618::~TUnk_1CA618() {
+    m_handlers.Term();
+}
+
+AKRESULT TUnk_1CA618::fn_71009DC1E0() {
+    AKRESULT eResult = m_queue.Init(g_initSettings.uMsgQueueSize);
+    if (eResult == AK_Success) {
+        eResult = m_pending.Init();
+        if (eResult == AK_Success) {
+            eResult = m_pausedPending.Init();
+        }
+    }
+    AkPerformanceCounter(&m_iLastTick);
+    return eResult;
+}
+
+void TUnk_1CA618::fn_71009DC2F0() {
+    AkPerformanceCounter(&m_iLastTick);
+}
+
+void TUnk_1CA618::fn_71009DEED0() {
+    if (g_bOfflineRendering) {
+        return;
+    }
+    fn_71009DCE90(false);
+}
+
+void TUnk_1CA618::fn_71009E3800() {
+    if (g_initSettings.bUseAudioThread) {
+        m_audioThread.fn_7100AD0150();
+    } else {
+        fn_7100A22850();
+    }
+}

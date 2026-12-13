@@ -2,6 +2,7 @@
 #define UNIT_7100ACD620_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "nn/os.h"
 #include "unit_7100979E10.h"
 #include "unit_7100A66EA0.h"
 #include "unit_7100ACC4D0.h"
@@ -107,6 +108,20 @@ private:
     AkUInt8 pad_40[0xC0];
     AK::IAkSourcePlugin* m_pEffect;  // +0x100: the plug-in the node runs (the name is not the original's)
     void* m_pOutput;                 // +0x108: a pool-5 block (the name is not the original's)
+};
+
+// The sound engine's audio thread (0x30 bytes, held at +0x90 of the audio manager; inferred the SDK's CAkAudioThread):
+// the event that wakes it and a stop request; the nn::os thread itself is the static at lbl_71011CBDC0 (its +0x40 is
+// the started flag the constructor clears). The names are not the original's.
+class TUnk_ACFFA0 {
+public:
+    TUnk_ACFFA0();         // fn_7100ACFFA0
+    void fn_7100ACFFC0();  // signals m_event when it is initialized (inferred WakeupEventsConsumer)
+    void fn_7100AD0150();  // requests the stop, joins and frees the thread, finalizes m_event (inferred Stop)
+
+private:
+    nn::os::EventType m_event;  // +0x0 (fn_7100ACFFC0 tests its _state)
+    bool m_bStopRequested;      // +0x28: set by fn_7100AD0150, tested by the thread's loop fn_7100ACFFE0
 };
 
 #endif

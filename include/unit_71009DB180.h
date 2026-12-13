@@ -4,6 +4,9 @@
 #include "unit_71009CB3F0.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A54B80.h"
+#include "unit_7100A227E0.h"
+#include "unit_7100ACD620.h"
+#include "unit_7100B49580.h"  // SpatialArray
 
 // Wwise (Audiokinetic) 2024.1 code with no symbols, no RTTI: known by its tables and strings only. The class and
 // field names are not the original's; the SDK roles in the comments are inferred.
@@ -52,6 +55,128 @@ public:
     AkUInt8 m_bFlag : 1;          // +0x70 bit 0: a constructor argument (role unproven)
     AkUInt8 m_bStopped : 1;       // +0x70 bit 1: set by slot 9 (role inferred)
     AkUInt8 m_bPaused : 1;        // +0x70 bit 2 (role inferred: fn_71009DB6D0 / fn_71009DB720)
+};
+
+// Takes the system tick into *out_piTime (inferred the SDK's AKPLATFORM::PerformanceCounter: the perform prologue job
+// computes the address before the tick call).
+inline void AkPerformanceCounter(AkInt64* out_piTime) {
+    *out_piTime = nn::os::GetSystemTick().GetInt64Value();
+}
+
+// The audio manager's queue of messages from the sound-engine API (a ring of bytes; inferred the SDK's message queue in
+// CAkAudioMgr). Its constructor clears the pointers only. The names are not the original's.
+struct TUnk_1CA618Queue {
+    TUnk_1CA618Queue() : m_pRead(0), m_pWrite(0), m_pBase(0), m_pEnd(0) {}
+
+    // Takes in_uSize bytes from pool 0x10: 1 (AK_Success), or 2 (AK_Fail) without them.
+    AKRESULT Init(AkUInt32 in_uSize) {
+        m_pBase = static_cast<AkUInt8*>(fn_710096C370(0x10, in_uSize));
+        if (!m_pBase) {
+            return AK_Fail;
+        }
+        __atomic_store_n(&m_pRead, m_pBase, __ATOMIC_RELEASE);
+        __atomic_store_n(&m_pWrite, m_pBase, __ATOMIC_RELEASE);
+        m_uSize = in_uSize;
+        m_pEnd = m_pBase + in_uSize;
+        return AK_Success;
+    }
+
+    AkUInt8* m_pRead;   // +0x0: the next message to perform (atomic)
+    AkUInt8* m_pWrite;  // +0x8: where the next message goes (atomic)
+    AkUInt8* m_pBase;   // +0x10
+    AkUInt8* m_pEnd;    // +0x18
+    AkUInt32 m_uSize;   // +0x20
+};
+
+// An item of the audio manager's pending-action lists (0x18 bytes). The names are not the original's.
+struct TUnk_1CA618PendingItem {
+    TUnk_1CA618PendingItem* m_pNext;  // +0x0
+    AkUInt8 pad_8[0x10];
+};
+
+// A list of the audio manager's pending actions over a pool of 0x20 items kept from pool 0 (0x28 bytes; inferred the
+// SDK's CAkList2 with its kept item pool). The names are not the original's.
+struct TUnk_1CA618PendingList {
+    TUnk_1CA618PendingList() : m_pFirst(0), m_pLast(0), m_pFree(0), m_pPool(0), m_uPoolSize(0), m_uLength(0) {}
+
+    // Takes the pool and chains its items as the free list: 1 (AK_Success), or 0x34 (AK_InsufficientMemory).
+    AKRESULT Init() {
+        m_pPool = static_cast<TUnk_1CA618PendingItem*>(fn_710096C370(0, 0x20 * sizeof(TUnk_1CA618PendingItem)));
+        if (!m_pPool) {
+            return AK_InsufficientMemory;
+        }
+        m_pFree = m_pPool;
+        m_uPoolSize = 0x20;
+        TUnk_1CA618PendingItem* pItem = m_pFree;
+        TUnk_1CA618PendingItem* pLast;
+        for (AkUInt32 i = 0; i < m_uPoolSize; ++i) {
+            pLast = pItem;
+            pItem->m_pNext = pItem + 1;
+            ++pItem;
+        }
+        pLast->m_pNext = 0;
+        return AK_Success;
+    }
+
+    TUnk_1CA618PendingItem* m_pFirst;  // +0x0
+    TUnk_1CA618PendingItem* m_pLast;   // +0x8
+    TUnk_1CA618PendingItem* m_pFree;   // +0x10
+    TUnk_1CA618PendingItem* m_pPool;   // +0x18
+    AkUInt32 m_uPoolSize;              // +0x20
+    AkUInt32 m_uLength;                // +0x24
+};
+
+// A handler of the audio manager's message type 0x38 (0x20 bytes): fn_71009DC500 hands a message with its id to its
+// callback. The names are not the original's.
+struct TUnk_1CA618Handler {
+    AkUInt32 m_uId;  // +0x0
+    AkUInt8 pad_4[0x1C];
+};
+
+// What the audio manager renders this time (0xC bytes at its start; written by the perform jobs). The names are not
+// the original's.
+struct TUnk_1CA618Frame {
+    AkUInt32 m_uNumBuffers;  // +0x0: the buffers due (fn_71009DED20)
+    AkUInt32 m_uDone;        // +0x4: cleared with m_uNumBuffers (role unproven)
+    bool m_bRender;          // +0x8: some buffers are due
+};
+
+// The audio manager (0xF0 bytes from pool 0x10, behind *lbl_71011CA618; made and initialized by fn_71009D1200, ended
+// and deleted by fn_71009D1AC0; inferred the SDK's CAkAudioMgr: fn_71009DCE90 passes the job names
+// "CAkAudioMgr::PerformPrologue" etc.). No vtable. The names are not the original's.
+class TUnk_1CA618 {
+public:
+    TUnk_1CA618();   // fn_71009DC120
+    ~TUnk_1CA618();  // fn_71009DC190
+    // Allocates the message queue and the two pending lists, then takes the tick: 1 (AK_Success), 2 without the
+    // queue, 0x34 without a list (inferred Init).
+    AKRESULT fn_71009DC1E0();
+    void fn_71009DC2F0();  // takes the system tick into m_iLastTick (role unproven)
+    // Performs once (inferred Perform: builds and waits for the jobs "CAkAudioMgr::PerformPrologue", "BeginPerform"
+    // (with in_bFlag), "EndPerform" and "PerformEpilogue"; not written: see the lane notes).
+    void fn_71009DCE90(bool in_bFlag);
+    void fn_71009DEED0();  // performs, unless rendering offline (the audio thread's loop calls it)
+    void fn_71009E3800();  // stops the audio thread, or else ends the performing in this thread (inferred StopThread)
+
+private:
+    TUnk_1CA618Frame m_frame;                 // +0x0
+    AkUInt8 pad_C[0x4];
+    TUnk_1CA618Queue m_queue;                 // +0x10
+    TUnk_1CA618PendingList m_pending;         // +0x38 (fn_71009DC8E0 ends its actions; role unproven)
+    TUnk_1CA618PendingList m_pausedPending;   // +0x60 (fn_71009DC7C0 ends its actions; role unproven)
+    AkUInt32 m_uBufferTick;                   // +0x88: compared with the pending actions' ticks (role inferred)
+    // +0x8C: atomically counted by fn_71009DCA00 (role unproven). Volatile (the SDK's AkAtomic32 role): the
+    // constructor stores it alone.
+    volatile AkUInt32 m_uPerformCount;
+    TUnk_ACFFA0 m_audioThread;                // +0x90
+    AkInt64 m_iLastTick;                      // +0xC0: the system tick of the last buffer (role inferred)
+    AkInt64 m_iThisTick;                      // +0xC8: fn_71009DED20 counts the buffers due since m_iLastTick
+    AkUInt32 m_uCounter;                      // +0xD0: not used in this unit (role unproven)
+    // +0xD4: fn_71009DCA00 waits for it to drop to 0 (role inferred). Volatile (the SDK's AkAtomic32 role).
+    volatile AkInt32 m_iPendingWriters;
+    AkReal32 m_fFractionalBuffers;            // +0xD8: the part of a buffer fn_71009DED20 carries over
+    bool m_bState;                            // +0xDC: not used in this unit (role unproven)
+    SpatialArray<TUnk_1CA618Handler, 0> m_handlers;  // +0xE0
 };
 
 // The sizes of the queued messages the sound-engine API reserves (inferred the SDK's AkQueuedMsg::Sizeof_* role):
