@@ -39,4 +39,10 @@ private:
 public:
     AkInt32 m_iRefCount;  // +0x10 (the name is not the original's)
 };
+
+// A plug-in's data block (pointer and size) for a kind, game object and id, from the 0x28-byte entries of the table at
+// lbl_71011CACD8; the entry of game object -1 answers when there is none for the object (callers: the source plug-in
+// node's fn_7100ACE470, TUnk_E5F358::fn_7100ABD220, both with kind 0; not written, role unproven).
+void fn_7100A071C0(AkUInt32 in_uKind, AkUInt64 in_gameObjID, AkUInt32 in_uID, void*& out_rpData,
+                   AkUInt32& out_rDataSize);
 #endif

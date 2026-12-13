@@ -1,10 +1,31 @@
 #include "unit_7100ACD620.h"
 
+#include "AK/Tools/Common/AkMath.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_71009CF7B0.h"
 #include "unit_710096A780.h"
+#include "unit_7100A06DD0.h"
 #include "unit_7100A54B80.h"
 #include "unit_7100AD1A60.h"
+
+TUnk_E5FE50::TUnk_E5FE50(TUnk_E5BE80* in_pCtx) : TUnk_E5FD28(in_pCtx), m_pOutput(0) {}
+
+TUnk_E5FE50::~TUnk_E5FE50() {
+    fn_7100AADEB0();
+}
+
+void TUnk_E601F0::fn_7100A126C0() {
+    if (m_pEffect) {
+        m_pEffect->Term(&g_pool6PluginAlloc);
+        m_pEffect = 0;
+    }
+    TUnk_E5AA88::fn_7100A126C0();
+}
+
+void TUnk_E5FE50::fn_7100AADEB0() {
+    fn_7100AAE5A0();
+    m_plugin.fn_7100A126C0();
+}
 
 void TUnk_E5FE50::fn_7100AAE5A0() {
     if (m_pOutput) {
@@ -14,10 +35,10 @@ void TUnk_E5FE50::fn_7100AAE5A0() {
 }
 
 AKRESULT TUnk_E5FE50::fn_7100ACD4B0(AkUInt32& io_uFrames) {
-    if (!m_pEffect) {
+    if (!m_plugin.m_pEffect) {
         return AK_DataReady;
     }
-    AKRESULT eResult = m_pEffect->TimeSkip(io_uFrames);
+    AKRESULT eResult = m_plugin.m_pEffect->TimeSkip(io_uFrames);
     if (eResult == AK_NotImplemented) {
         return TUnk_E5FD28::fn_7100ACD4B0(io_uFrames);
     }
@@ -25,21 +46,28 @@ AKRESULT TUnk_E5FE50::fn_7100ACD4B0(AkUInt32& io_uFrames) {
 }
 
 void TUnk_E5FE50::fn_7100AAE5B0(AkUInt32 in_eBehavior) {
-    if (in_eBehavior == 0 && m_pEffect) {
-        m_pEffect->Reset();
+    if (in_eBehavior == 0 && m_plugin.m_pEffect) {
+        m_plugin.m_pEffect->Reset();
     }
 }
 
+AkReal32 TUnk_E5FE50::fn_7100ACD610(AkUInt32 in_uBackFrames) {
+    if (!m_plugin.m_pEffect) {
+        return 0.0f;
+    }
+    return AK::FastLinTodB(m_plugin.m_pEffect->GetEnvelope());
+}
+
 AkReal32 TUnk_E5FE50::fn_7100AAE050() {
-    if (m_pEffect) {
-        return m_pEffect->GetDuration();
+    if (m_plugin.m_pEffect) {
+        return m_plugin.m_pEffect->GetDuration();
     }
     return 0.0f;
 }
 
 AKRESULT TUnk_E5FE50::fn_7100AADEC0() {
-    if (m_pEffect) {
-        return m_pEffect->StopLooping();
+    if (m_plugin.m_pEffect) {
+        return m_plugin.m_pEffect->StopLooping();
     }
     return AK_Fail;
 }
@@ -104,6 +132,10 @@ void TUnk_E5FE50::fn_7100ACE300(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt
     }
     out_rpData = 0;
     out_rDataSize = 0;
+}
+
+void TUnk_E5FE50::fn_7100ACE470(void*& out_rpData, AkUInt32& out_rDataSize) {
+    fn_7100A071C0(0, fn_7100ACEA20(), m_plugin.m_uID, out_rpData, out_rDataSize);
 }
 
 AKRESULT TUnk_E5FE50::fn_7100ACE530(void* in_pData, AkUInt32 in_uDataSize) {

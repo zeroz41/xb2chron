@@ -37,6 +37,28 @@ inline AkReal32 FastdBToLin(AkReal32 in_fdB) {
     return ((0.32518977f * mantissa.f + 0.020805772f) * mantissa.f + 0.65304345f) * exponent.f;
 }
 
+// Base-10 logarithm the SDK's fast way (inferred AkMath::FastLog10): the exponent bits times log10(2) plus a rational
+// fit of the mantissa m in [1, 2), 1.1581186 * (m^3 - 1) / (m + 1)^3.
+inline AkReal32 FastLog10(AkReal32 in_fX) {
+    union {
+        AkReal32 f;
+        AkUInt32 u;
+    } num;
+    num.f = in_fX;
+    AkUInt32 uBits = num.u;
+    num.u = (uBits & 0x007FFFFF) | 0x3F800000;
+    AkReal32 fExp = (AkReal32)((AkInt32)((uBits >> 23) & 0xFF) - 127);
+    AkReal32 fMantissa = num.f;
+    AkReal32 fNum = 1.1581186f * fMantissa * fMantissa * fMantissa - 1.1581186f;
+    AkReal32 fPlusOne = fMantissa + 1.0f;
+    return fNum / (fPlusOne * fPlusOne * fPlusOne) + fExp * 0.30103f;
+}
+
+// Linear gain to decibels with FastLog10 (inferred AkMath::FastLinTodB): 1e-38 is added so that 0 stays finite.
+inline AkReal32 FastLinTodB(AkReal32 in_fLinValue) {
+    return FastLog10(in_fLinValue + 1.0e-38f) * 20.0f;
+}
+
 // Whether a float is neither infinite nor NaN: its exponent bits are not all set (inferred the SDK's
 // AkMath::IsValidFloatInput; fn_71009D28D0 tests the bits with bics against 0x7F800000).
 inline bool IsValidFloatInput(AkReal32 in_fValue) {

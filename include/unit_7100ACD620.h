@@ -6,6 +6,7 @@
 #include "nn/os.h"
 #include "unit_7100979E10.h"
 #include "unit_7100A66EA0.h"
+#include "unit_7100A0C9D0.h"  // TUnk_E5AA88
 #include "unit_7100A987D0.h"
 #include "unit_7100A227E0.h"
 #include "unit_7100ACC4D0.h"
@@ -56,9 +57,22 @@ public:
 // After TUnk_E60148/TUnk_E601B8: unit_7100A9FDC0.h reaches unit_7100ABA820.h, which derives from both.
 #include "unit_7100A9FDC0.h"
 
+// table lbl_7100E601F0 (0xA8 bytes): the source plug-in node's plug-in with its parameters (TUnk_E5AA88): the id the
+// node passes to fn_7100A071C0 (-1 when none) and the AK::IAkSourcePlugin it runs. Its destructor is the base's
+// (slot 0 is fn_7100A12A50; D0 fn_7100ACE8E0). The name is not the original's.
+class TUnk_E601F0 : public TUnk_E5AA88 {
+public:
+    TUnk_E601F0() : m_uID(-1), m_pEffect(0) {}
+    // fn_7100ACDC30: terms the plug-in (with g_pool6PluginAlloc), then the base's (inferred Term).
+    void fn_7100A126C0() override;
+
+    AkUInt32 m_uID;                  // +0x98 (role unproven; the name is not the original's)
+    AK::IAkSourcePlugin* m_pEffect;  // +0xA0: the plug-in the node runs (the name is not the original's)
+};
+
 // table 0x7100E5FE50: the source plug-in node (constructor fn_7100ACD620 over the voice, D2 fn_7100ACD6C0, D0
 // fn_7100ACD7D0; 0x110 bytes). Bases: the source node TUnk_E5FD28, the plug-in's context AK::IAkSourcePluginContext at
-// +0x28 (Init gets it), TUnk_E60148 at +0x30 and TUnk_E601B8 at +0x38. +0x100 holds the AK::IAkSourcePlugin it runs
+// +0x28 (Init gets it), TUnk_E60148 at +0x30 and TUnk_E601B8 at +0x38. m_plugin holds the AK::IAkSourcePlugin it runs
 // (its slots: Term, Reset, GetDuration, GetEnvelope, StopLooping, Seek, TimeSkip, Execute). Its own primary slots
 // 35..68 are declared in order. Lead (inferred, not applied): the SDK's CAkSrcPhysModel.
 class TUnk_E5FE50 : public TUnk_E5FD28,
@@ -73,7 +87,14 @@ public:
     AkReal32 fn_7100AAE050() override;                      // slot 17: fn_7100ACDE40
     AKRESULT fn_7100AADEC0() override;                      // slot 18: fn_7100ACE020
     AKRESULT fn_7100AAF6A0() override;                      // slot 28: fn_7100ACE040
+    AkReal32 fn_7100ACD610(AkUInt32 in_uBackFrames) override;  // slot 29: fn_7100ACDE60 (the plug-in's envelope in dB)
     void fn_7100AAE550(TUnk_BufferPosInfo& out_info) override;  // slot 34: fn_7100ACE960 (leaves it as is)
+    // slot 13: fn_7100ACD8C0 (inferred Init: creates the plug-in and its parameters; not written)
+    AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;
+    void fn_7100AADEB0() override;  // slot 14: fn_7100ACDBD0 (releases the output, then terms the plug-in)
+    // slot 15: fn_7100ACDC80 (runs the plug-in's Execute on the pipeline buffer it is given; the slot's declaration
+    // has no parameter yet; not written)
+    void fn_7100992120() override;
 
     void* fn_7100ACDF20() override;  // slot 35
     IAkGrainCodec* fn_7100ACDFE0() override;          // the +0x28 entry fn_7100ACDFF0 is its thunk (body inlined)
@@ -110,12 +131,15 @@ public:
     AKRESULT fn_7100ACEB50(AkUInt64 in_listenerID, TUnk_9FAD60Out& out_rRecord) override;
     AKRESULT fn_7100ACEB60(AkUInt64 in_listenerID, TUnk_9FAE20Out& out_rRecord) override;  // slot 68
 
+    TUnk_E5FE50(TUnk_E5BE80* in_pCtx);  // fn_7100ACD620
+
 private:
-    AkUInt8 pad_40[0x10];
-    TUnk_AA0020 m_media;             // +0x50: the plug-in media (D2 fn_7100ACD6C0 destroys it; the name is not the original's)
-    AkUInt8 pad_60[0xA0];
-    AK::IAkSourcePlugin* m_pEffect;  // +0x100: the plug-in the node runs (the name is not the original's)
-    void* m_pOutput;                 // +0x108: a pool-5 block (the name is not the original's)
+    // +0x40: the output format (its channel configuration is cleared by the constructor; slot 15 sizes m_pOutput with
+    // its block align; the name is not the original's)
+    AkAudioFormat m_format;
+    TUnk_AA0020 m_media;   // +0x50: the plug-in media (D2 fn_7100ACD6C0 destroys it; the name is not the original's)
+    TUnk_E601F0 m_plugin;  // +0x60: the plug-in and its parameters (the name is not the original's)
+    void* m_pOutput;       // +0x108: a pool-5 block (the name is not the original's)
 };
 
 // The sound engine's audio thread (0x30 bytes, held at +0x90 of the audio manager; inferred the SDK's CAkAudioThread):
