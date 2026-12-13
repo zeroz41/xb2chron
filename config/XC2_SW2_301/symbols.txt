@@ -65977,8 +65977,8 @@ _ZTVNSt3__110__function6__funcIZN11MoviePlayer13fn_710071DF70EvE3$_5NS_9allocato
 _ZTVNSt3__110__function6__funcIZN11MoviePlayer13fn_710071E790EvE3$_0NS_9allocatorIS3_EEFvvEEE = .data:0x00E4CA60; // type:object size:0x48 scope:global
 _ZTVNSt3__110__function6__funcIZN11MoviePlayer13fn_710071E790EvE3$_1NS_9allocatorIS3_EEFvvEEE = .data:0x00E4CAA8; // type:object size:0x48 scope:global
 _ZTVNSt3__110__function6__funcIZN12VideoHandler13fn_7100721D60EPN2mm3mtl10IAllocatorEPvPN5movie12VideoDecoderEiiS7_P19MovieEventCallbacksiiiPKS7_lE3$_0NS_9allocatorISF_EEFvvEEE = .data:0x00E4CB00; // type:object size:0x38 scope:global
-_ZTV11TUnk_E4CB38 = .data:0x00E4CB38; // type:object size:0x38 scope:global
-lbl_7100E4CB70 = .data:0x00E4CB70; // type:object size:0x38 scope:global
+_ZTV11TUnk_E4CB38 = .data:0x00E4CB38; // type:object size:0x28 scope:global
+_ZTVNSt3__110__function6__funcIZN19MovieEventCallbacks13fn_7100723E20EPN2mm3mtl10IAllocatorEE3$_0NS_9allocatorIS7_EEFvvEEE = .data:0x00E4CB60; // type:object size:0x48 scope:global
 _ZTV7RchaCam = .data:0x00E4CBA8; // type:object size:0x30 scope:global
 _ZL13s_camAnmNames = .data:0x00E4CBD8; // type:object size:0xF0 scope:global
 _ZTV10RchaCamEff = .data:0x00E4CCC8; // type:object size:0x30 scope:global
