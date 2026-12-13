@@ -61,7 +61,7 @@ void fn_7100B79180() {
     s_pMallocHeap = nullptr;
 }
 
-long fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
+bool fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
                    unsigned long in_tag, TUnk_MallocBlockInfo* out_pInfo) {
     return s_pMallocHeap->fn_7100B792D0(in_size, in_align, in_minSize, in_flags, in_tag, out_pInfo);
 }

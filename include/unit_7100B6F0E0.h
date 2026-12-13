@@ -154,7 +154,9 @@ public:
 };
 
 // The statistics fn_7100B79720 fills (MemManager's terminate passes a 0x3818-byte buffer)
-struct TUnk_MallocStats;
+struct TUnk_MallocStats {
+    unsigned char pad_0[0x3818];  // fn_7100B79720's figures (layout not mapped; the callers' frames give the size)
+};
 
 // fn_7100B796B0's request to fn_7100B7BAA0: the heap and where to store what it finds (role unproven)
 struct TUnk_MallocLookup {
@@ -168,7 +170,7 @@ class TUnk_MallocHeap {
 public:
     void fn_7100B78F80(unsigned long in_size, bool in_tagged, bool in_option);  // sets the heap up
     void fn_7100B791E0();  // releases what the heap holds
-    long fn_7100B792D0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
+    bool fn_7100B792D0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
                        unsigned long in_tag, TUnk_MallocBlockInfo* out_pInfo);
     void fn_7100B79720(TUnk_MallocStats* out_pStats);
     void fn_7100B7BAA0(unsigned long in_address, bool in_flag, TUnk_MallocLookup* io_pLookup);
@@ -189,7 +191,7 @@ void fn_7100B7C620(void (*in_pCallback)());  // next unit
 
 void fn_7100B78ED0(unsigned long in_size, bool in_tagged, bool in_option);
 void fn_7100B79170(int in_kind, void (*in_pCallback)());
-long fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
+bool fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
                    unsigned long in_tag, TUnk_MallocBlockInfo* out_pInfo);
 void fn_7100B79430(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo);
 bool fn_7100B79550(unsigned long in_address);
