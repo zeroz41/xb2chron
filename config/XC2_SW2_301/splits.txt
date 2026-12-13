@@ -8007,7 +8007,7 @@ application/BF2/GmkElevator.cpp:
 
 application/BF2/libs/movie/cmovie_nx.cpp:
 	.text        start:0x00719290 end:0x00719F24
-	.data        start:0x00E4BE90 end:0x00E4BF78
+	.data        start:0x00E4BE90 end:0x00E4BF68
 	.bss         start:0x011BEFB0 end:0x011BEFB8
 
 unit_7100719F30.cpp:
@@ -8015,7 +8015,7 @@ unit_7100719F30.cpp:
 	.rodata      start:0x00C0828A end:0x00C08297
 	.rodata      start:0x00C1997E end:0x00C1998D
 	.rodata      start:0x00C32A64 end:0x00C32A80
-	.data        start:0x00E4BF78 end:0x00E4BFB0
+	.data        start:0x00E4BF68 end:0x00E4BFB0
 
 TUnk_71B820.cpp:
 	.text        start:0x0071B820 end:0x00721A74
@@ -10431,11 +10431,11 @@ unit_71009CB3F0.cpp:
 	.data        start:0x00E57CC8 end:0x00E57CE8
 
 unit_71009CCCF0.cpp:
-	.text        start:0x009CCCF0 end:0x009CF7A8
+	.text        start:0x009CCCF0 end:0x009CF6D4
 	.data        start:0x00E57CE8 end:0x00E57D28
 
 unit_71009CF7B0.cpp:
-	.text        start:0x009CF7B0 end:0x009F6DAC
+	.text        start:0x009CF6E0 end:0x009F6DAC
 	.rodata      start:0x00C057A3 end:0x00C057AF
 	.rodata      start:0x00C085BF end:0x00C085F3
 	.rodata      start:0x00C0C6D7 end:0x00C0C6E0
@@ -10488,7 +10488,7 @@ AkAudiolib/Common/AkHashTable.cpp:
 
 unit_7100A48490.cpp:
 	.text        start:0x00A48490 end:0x00A4D33C
-	.data        start:0x00E5C258 end:0x00E5CAF8
+	.data        start:0x00E5C258 end:0x00E5CAE8
 	.bss         start:0x011CB4C0 end:0x011CB4C8
 
 unit_7100A4D340.cpp:
@@ -10511,16 +10511,13 @@ unit_7100A54B80.cpp:
 	.text        start:0x00A54B80 end:0x00A58284
 
 AkAudiolib/Common/AkPluginServices.cpp:
-	.text        start:0x00A58290 end:0x00A59158
+	.text        start:0x00A58290 end:0x00A5A2E8
 	.rodata      start:0x00C09CE9 end:0x00C09D30
 	.rodata      start:0x00C0DE44 end:0x00C0DE8A
 	.rodata      start:0x00C44AD8 end:0x00C44B88
-	.data        start:0x00E5CAF8 end:0x00E5CD48
+	.data        start:0x00E5CAE8 end:0x00E5CD48
 	.data        start:0x00E900B0 end:0x00E900F0
 	.bss         start:0x011CB4C8 end:0x011CB508
-
-unit_7100A59160.cpp:
-	.text        start:0x00A59160 end:0x00A5A2E8
 
 unit_7100A5A300.cpp:
 	.text        start:0x00A5A300 end:0x00A5D500
