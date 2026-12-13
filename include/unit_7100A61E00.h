@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
 #include "unit_7100A48490.h"
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
 #include "unit_7100A5D500.h"
 #include "AkAudiolib/Common/TUnk_E5B198.h"
 #include "unit_7100979E10.h"
@@ -48,6 +49,7 @@ struct AkNodeGrowArray : AkNodeArray<T> {
             }
             if (this->m_items && this->m_items != pNewItems) {
                 for (size_t i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) T;
                     pNewItems[i] = this->m_items[i];
                 }
                 fn_710096C3B0(0, this->m_items);

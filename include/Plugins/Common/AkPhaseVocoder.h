@@ -4,12 +4,9 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "Plugins/Common/TimeWindow.h"
 
-// FFT helpers of the vocoders (code in unit_7100951D60; KISS-FFT-like real FFT setup, the SDK names unknown).
-// fn_7100953760: bytes of the FFT state for (in_uKind, in_uSize); fn_71009539E0 sets the state up;
-// fn_71009539D0: bytes of the scratch buffer the state needs (8 bytes per point of its size at +0x2C).
-AkUInt32 fn_7100953760(AkUInt32 in_uKind, AkUInt32 in_uSize);
-void fn_71009539E0(void* io_pState, AkUInt32 in_uKind, AkUInt32 in_uSize, AkUInt32 in_uOption);
-AkUInt32 fn_71009539D0(void* in_pState);
+// The FFT state the vocoders run (fn_7100953760 sizes it, fn_71009539E0 builds it, fn_71009539D0 gives the scratch size).
+#include "unit_7100951D60.h"
+#include "Plugins/Common/CircularBuffer.h"
 
 // The phase vocoder base (0x38 bytes): the class of "D:/wwise/SDK/source/SoundEngine/Plugins/Common/AkPhaseVocoder.cpp"
 // (the string its Init fn_7100951B80 allocates the FFT state and scratch with; class name from that file, the SDK's
@@ -31,7 +28,7 @@ public:
     void fn_7100951CB0();
 
     TimeWindow m_TimeWindow;      // 0x00
-    void* m_pFFTState;            // 0x10
+    AkFFTState* m_pFFTState;      // 0x10
     void* m_pFFTScratch;          // 0x18
     AkUInt32 m_uNumChannels;      // 0x20
     AkUInt32 m_uSampleRate;       // 0x24
@@ -40,6 +37,23 @@ public:
     bool m_bInitPhases;           // 0x30: Reset sets it
     bool m_bInputStartFill;       // 0x31: Reset sets it
     bool m_bOutputReady;          // 0x32: Reset clears it
+};
+
+// The first part of AkPhaseVocoderClassic's per-channel state (0x30 bytes): a ring buffer and one float per FFT bin.
+// Init fn_7100951CD0 (AkPhaseVocoder.cpp) allocates the bins and sets the ring buffer up; Term fn_7100951D60 and
+// Reset fn_7100951DB0 follow it in the binary (the split starts unit_7100951D60 at Term: split lead, the three look
+// like one file). Named after its role; the name is not the original's.
+class AkPhaseVocoderChannelBins {
+public:
+    AKRESULT fn_7100951CD0(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_uFFTSize);  // Init (not written)
+    void fn_7100951D60(AK::IAkPluginMemAlloc* in_pAllocator);                             // Term
+    void fn_7100951DB0(AkUInt32 in_uFFTSize, bool in_bFlag);                             // Reset
+
+    TUnk_95E470 m_buffer;  // 0x00
+    AkReal32* m_pfBins;    // 0x20: in_uFFTSize / 2 + 1 floats
+    AkUInt32 m_uCount;     // 0x28: Reset zeroes it (role unproven)
+    bool m_bFlagA;         // 0x2C (role unproven)
+    bool m_bFlagB;         // 0x2D: Reset takes its flag (role unproven)
 };
 
 #endif

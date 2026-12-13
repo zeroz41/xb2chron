@@ -5,6 +5,7 @@
 #include "unit_7100986600.h"
 #include "unit_71009827E0.h"
 #include "unit_7100A13620.h"
+#include "unit_7100A61E00.h"  // AkNodeGrowArray
 
 // The Opus decoder unit (codec ids 19 and 20, AKCODECID_AKOPUS / AKCODECID_AKOPUS_WEM in the SDK's AkTypes.h). Its
 // two codec descriptors hold these factories; each allocates (pool 5) and constructs one object.
@@ -84,7 +85,7 @@ public:
 
     TUnk_E56738* m_pCtx;              // +0x48: the context that created it
     TUnk_E55D50* m_pTrack;            // +0x50: referenced while it lives
-    AkNodeArray<AkUInt16> m_indices;  // +0x58
+    AkNodeGrowArray<AkUInt16> m_indices;  // +0x58
     AkUInt32 m_uSwitch;               // +0x68: the current value
     AkUInt32 m_uPrevSwitch;           // +0x6C: the value before the last change
     TUnk_E56D68* m_pNext;             // +0x70: the next watcher of the context

@@ -109,12 +109,30 @@ void TUnk_E56D68::fn_7100990350(TUnk_E56D68* in_pWatcher) {
 }
 
 bool TUnk_E56D68::fn_71009903A0(AkUInt16 in_uIndex) {
-    for (AkUInt16* it = m_indices.Begin(); it != m_indices.End(); ++it) {
+    for (AkNodeGrowArray<AkUInt16>::Iterator it = m_indices.Begin(); it != m_indices.End(); ++it) {
         if (*it == in_uIndex) {
             return true;
         }
     }
     return false;
+}
+
+void TUnk_E56D68::fn_7100990400() {
+    m_indices.term();
+    TUnk_E55D50Info* pInfo = m_pTrack->info();
+    if (!pInfo) {
+        return;
+    }
+    AkUInt16 uIndex = 0;
+    for (AkUInt32* it = pInfo->m_list.Begin(); it != pInfo->m_list.End(); ++it, ++uIndex) {
+        if (m_uSwitch != *it) {
+            continue;
+        }
+        AkUInt16* pIndex = m_indices.addLast();
+        if (pIndex) {
+            *pIndex = uIndex;
+        }
+    }
 }
 
 void TUnk_E56D68::fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,

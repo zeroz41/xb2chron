@@ -17,11 +17,38 @@ AkUInt32 TUnk_1CBA30::s_uVirtualCount;
 AkUInt32 TUnk_1CBA30::s_uCountB;
 AkNodeGrowArray<TUnk_1CBAC8*> TUnk_1CBA30::s_limiters;
 
+AKRESULT TUnk_1CBA30::fn_7100A92740(TUnk_A4BE10* in_pNode) {
+    TUnk_A4BE10** ppNode = s_nodes.addLast();
+    if (!ppNode) {
+        return AK_InsufficientMemory;
+    }
+    *ppNode = in_pNode;
+    return AK_Success;
+}
+
 void TUnk_1CBA30::fn_7100A92920(TUnk_A4BE10* in_pNode) {
     NodeArray::Iterator it = s_nodes.FindEx(in_pNode);
     if (it != s_nodes.End()) {
         *it = NULL;
         s_bNodesDirty = true;
+    }
+}
+
+void TUnk_1CBA30::fn_7100A929A0() {
+    if (s_bNodesDirty) {
+        AkUInt32 uLength = s_nodes.m_length;
+        TUnk_A4BE10** pItems = s_nodes.m_items;
+        for (AkUInt32 i = 0; i < uLength; ++i) {
+            if (pItems[i] == NULL) {
+                --uLength;
+                pItems[i] = pItems[uLength];
+            }
+        }
+        if (!s_nodes.Resize(uLength)) {
+            s_bNodesDirty = false;
+            return;
+        }
+        s_bNodesDirty = false;
     }
 }
 
