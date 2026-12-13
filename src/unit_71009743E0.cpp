@@ -140,6 +140,10 @@ AkUInt32 TUnk_E54930::fn_7100978610() {
     return 2;
 }
 
+void TUnk_E54930::fn_71009787E0(AkUInt32 in_uValue) {
+    m_uValue = in_uValue;
+}
+
 void TUnk_E54930::fn_71009787F0() {
     if (!m_pParent) {
         m_pShared->fn_7100972460();
@@ -177,4 +181,14 @@ bool TUnk_A4BE10::fn_7100977330(AkNodeActionParams& io_params) {
 
 AkUInt32 TUnk_A4BE10::fn_71009772D0(AkNodeActionParams& io_params) {
     return 0;
+}
+
+TUnk_A4BE10* TUnk_A4BE10::fn_7100975EB0() {
+    return m_pParent;
+}
+
+void TUnk_A4BE10::fn_7100977110(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) {
+    if (m_props.m_uMask & 0x0100FFF800000000ull) {
+        fn_7100976840(in_id, in_pGameObj, in_fValue);
+    }
 }

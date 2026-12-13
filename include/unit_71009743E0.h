@@ -57,8 +57,12 @@ public:
     virtual void fn_7100974280();
     virtual ~TUnk_E566F8() {}
 
+protected:
+    // +8: the music context's constructor zeroes it (+0x20); TUnk_E54930::fn_71009787E0 sets it (fn_7100970960 passes
+    // flags it got from the playing-id registry; role unknown).
+    AkUInt32 m_uValue;
+
 private:
-    AkUInt32 m_uValue;  // +8: the music context's constructor zeroes it (+0x20); no reader seen (role unknown)
     unsigned char pad_C[0x4];
 };
 
@@ -230,6 +234,7 @@ public:
 
     void fn_71009785A0(TUnk_971F40* in_pShared);
     AkInt32 fn_71009785C0();  // slot 26's second value minus its first
+    void fn_71009787E0(AkUInt32 in_uValue);  // sets TUnk_E566F8::m_uValue (+0x20)
     void fn_71009787F0();
 
 protected:
