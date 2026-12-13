@@ -148,6 +148,17 @@ enum EventClearMode {
 void FlushDataCache(const void* address, unsigned long size);
 
 void InitializeEvent(EventType* event, bool initiallySignaled, EventClearMode clearMode);
+// 0x28 bytes (the NintendoSDK's layout; the Wwise memory manager heaps hold one at +0x19C0).
+struct SemaphoreType {
+    void* _multiWaitObjectList[2];  // 0x0
+    unsigned char _state;           // 0x10
+    int _count;                     // 0x14
+    int _maxCount;                  // 0x18
+    unsigned int _csSemaphore;      // 0x1C: the internal critical section's storage
+    unsigned int _cvNotZero;        // 0x20: the internal condition variable's storage
+};
+void InitializeSemaphore(SemaphoreType* semaphore, int initialCount, int maxCount);
+void FinalizeSemaphore(SemaphoreType* semaphore);
 void FinalizeEvent(EventType* event);
 void SignalEvent(EventType* event);
 void ClearEvent(EventType* event);

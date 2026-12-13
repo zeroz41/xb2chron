@@ -29,11 +29,27 @@ public:
 };
 extern TUnk_E53E38 g_pluginServiceAllocC;  // lbl_71011C9EF0 (the name is not the original's)
 
+// Settings of the allocator state lbl_71011C9E70 at +0x70 (0x10 bytes; fn_7100969EE0 fills the defaults 1, 0x20000, 1, 0;
+// fn_7100969F00 copies them there and calls fn_71009699E0(uSize) uCount times). The name and the roles are not the
+// original's.
+struct TUnk_969EE0 {
+    AkUInt32 uCount;  // +0x0: fn_71009699E0 calls (role inferred)
+    AkUInt32 uSize;   // +0x4: fn_71009699E0's argument (role inferred)
+    AkUInt32 uArg8;   // +0x8 (role unproven)
+    AkUInt32 uArgC;   // +0xC (role unproven)
+};
+void fn_7100969EE0(TUnk_969EE0& out_settings);
+// AK_Success, or AK_InsufficientMemory when fn_71009699E0 fails.
+AKRESULT fn_7100969F00(TUnk_969EE0 in_settings);
+
 void fn_7100969C00();
 void fn_7100969E20(void* in_pArg);
 
 // Works on the allocator state at lbl_71011C9E70 under its lock (fn_710096A5E0); the audio manager calls it before its
 // ProcessAllCommands job (role unproven).
 void fn_710096A0E0();
+
+// A term step of the memory manager (fn_7100969810 calls it after the block pools' term; role unproven).
+void fn_7100969F60();
 
 #endif

@@ -40,5 +40,35 @@ size_t fn_71009697D0(AkInt32 in_poolId, void* in_pAddress) {
     return s_pHeaps[s_memIdToHeap[in_poolId & 0x1FFFFFFF]]->fn_710096BA60(in_pAddress);
 }
 
-// fn_7100969720 (total reserved size) and fn_7100969810 (term) are in the lane's wip: they need the init
-// fn_71009691D0 in this file (it writes s_pHeaps and the initialized flag; without it the compiler folds both).
+// fn_71009691D0 (init), fn_7100969720 (total reserved size) and fn_7100969810 (term) are in lane w9c's wip: the
+// init differs only in one copy the original makes with memmove, and the other two fold without it.
+
+void fn_7100969890(TUnk_1C9F38& out_settings) {
+    out_settings.pfInitForThread = NULL;
+    out_settings.pfTermForThread = NULL;
+    out_settings.pfTrimForThread = NULL;
+    out_settings.pfMalloc = NULL;
+    out_settings.pfMalign = NULL;
+    out_settings.pfRealloc = NULL;
+    out_settings.pfReallocAligned = NULL;
+    out_settings.pfFree = NULL;
+    out_settings.pfTotalReservedMemorySize = NULL;
+    out_settings.pfSizeOfMemory = NULL;
+    for (AkUInt32 i = 0; i < 4; i++) {
+        fn_710096B810(out_settings.heaps[i]);
+    }
+    out_settings.heaps[0].auParams[0] = 0x200000;
+    out_settings.heaps[0].auParams[3] = 0x800000;
+    out_settings.heaps[1].bEnabled = false;
+    out_settings.heaps[2].pfAlloc = NULL;
+    out_settings.heaps[2].pfFree = NULL;
+    out_settings.heaps[3].pfAlloc = NULL;
+    out_settings.heaps[3].pfFree = NULL;
+    fn_710096C6E0(out_settings.blockPools);
+    fn_7100969EE0(out_settings.allocState);
+    for (AkUInt32 i = 0; i < 5; i++) {
+        out_settings.apReserved[i] = NULL;
+    }
+    out_settings.uDebugLevel = 0;
+}
+
