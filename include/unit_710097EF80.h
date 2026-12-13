@@ -12,15 +12,15 @@
 // type-12 node that creates it, like CAkMusicSwitchCntr; TUnk_A07570 its AkDecisionTree), TUnk_E55D20 like the switch
 // monitor it registers with the switch manager (lbl_71011CA648), TUnk_97EF00 like CAkScheduledItem.
 
+class TUnk_A70410;
 class TUnk_E55BC0;
-class TUnk_E55D20;
 
 // The game-object key a monitor registers with (0x30 bytes: object, playing id, then three fields that start at 0,
 // 0xFF, 0xFF and a pointer; lead: the SDK's AkRTPCKey). Role names, not the original's.
 struct TUnk_SwitchRtpcKey {
     // Each field sits on its own 8 bytes (the monitor's deleting destructor frees 0x50 bytes; fn_710097F5A0 writes
     // +0x18/+0x20/+0x28/+0x30/+0x38/+0x40 of the monitor).
-    void* m_pGameObj;  // the shared object's +0x30 (the name is not the original's)
+    TUnk_A70410* m_pGameObj;  // reference counted by the switch watchers (the name is not the original's)
     AkUInt32 m_playingID;
     unsigned char pad_C[0x4];
     AkUInt32 m_uTarget;
@@ -32,14 +32,26 @@ struct TUnk_SwitchRtpcKey {
     void* m_pVoice;  // the name is not the original's
 };
 
+// An object that follows a switch group (lead: the SDK's CAkSwitchAware). TUnk_E55D20, the switch watcher of
+// unit_7100A89490 (table lbl_7100E5E3F8) and TUnk_E5ACA8 (unit_7100A13620.h, declared apart) implement it; the switch
+// manager registers it per group. Slot 1 takes the group by value, the game-object key and pointers to the old and the
+// new value (fn_7100A8A360 passes them). Pure slots are named after TUnk_E55D20's overriders; the name is not the
+// original's.
+class TUnk_SwitchAware {
+public:
+    virtual TUnk_SwitchRtpcKey* fn_710097F0C0() = 0;
+    virtual void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
+                               const AkUInt32* in_pValue) = 0;
+};
+
 // The switch manager (lbl_71011CA648; code in unit_7100A02D00). Lead (inferred): the SDK's CAkSwitchMgr. Placeholder
 // members; the name is not the original's.
 class TUnk_SwitchMgr {
 public:
     // Registers a monitor for a group (fn_7100A144C0; lead: SubscribeSwitch); 1 on success.
-    AkUInt32 fn_7100A144C0(TUnk_SwitchArg in_arg, TUnk_E55D20* in_pMonitor);
+    AkUInt32 fn_7100A144C0(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
     // Unregisters it (fn_7100A14860).
-    void fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_E55D20* in_pMonitor);
+    void fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
     // The group's current value for a key (fn_7100A16260; lead: GetSwitch).
     AkUInt32 fn_7100A16260(TUnk_SwitchRtpcKey* in_pKey, TUnk_SwitchArg in_arg);
 };
@@ -47,7 +59,7 @@ extern TUnk_SwitchMgr* g_pSwitchMgr;  // lbl_71011CA648 (the name is not the ori
 
 // table 0x7100E55D20: one switch group a switch context watches (0x50 bytes; an item of its m_monitors). The destructor
 // (fn_7100982480) unregisters it from the switch manager unless its group kind is 8 or its group id 0.
-class TUnk_E55D20 {
+class TUnk_E55D20 : public TUnk_SwitchAware {
 public:
     TUnk_E55D20() : m_pCtx(0) {
         m_arg.m_groupID = 0;
@@ -59,10 +71,11 @@ public:
         m_rtpcKey.m_uNote = 0xFF;
         m_rtpcKey.m_pVoice = 0;
     }
-    virtual TUnk_SwitchRtpcKey* fn_710097F0C0();  // slot 0: the key it registered with
-    // slot 1: a new switch value (*in_pValue) for the group; the context then re-resolves its path (fn_710097F0E0;
-    // types of the first three arguments unproven).
-    virtual void fn_710097F0E0(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC, const AkUInt32* in_pValue);
+    TUnk_SwitchRtpcKey* fn_710097F0C0() override;  // slot 0: the key it registered with
+    // slot 1: a new switch value (*in_pValue) for the group; the context then re-resolves its path (fn_710097F0E0; the
+    // state manager's fn_7100A8A360 passes the group by value, the key, &old and &new; the body reads only the last).
+    void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
+                       const AkUInt32* in_pValue) override;
     // In the class: the deleting destructor (fn_71009824C0) repeats the body instead of calling fn_7100982480.
     virtual ~TUnk_E55D20() {
         if (m_arg.m_eGroupType != 8 && m_arg.m_groupID != 0) {

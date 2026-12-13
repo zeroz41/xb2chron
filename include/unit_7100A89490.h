@@ -5,7 +5,12 @@
 #include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
 #include "unit_710096A780.h"
 #include "unit_7100A48490.h"  // AkNodeArray
-#include "unit_710097EF80.h"  // TUnk_SwitchArg, TUnk_SwitchRtpcKey
+#include "unit_710097EF80.h"  // TUnk_SwitchArg, TUnk_SwitchRtpcKey, TUnk_SwitchAware
+#include "unit_71009F6DB0.h"  // TUnk_A70410
+#include "AK/Tools/Common/AkLock.h"
+#include "AK/SoundEngine/Common/IAkStreamMgr.h"
+#include "unit_71009CF7B0.h"  // g_pStreamMgr
+#include <string.h>  // memmove
 
 // Wwise (Audiokinetic) 2024.1 state manager, no symbols or RTTI: the class names are placeholders and the member names
 // roles, none is the original's. Lead (inferred, not applied): TUnk_A89490 is the SDK's CAkStateMgr (AkStateMgr.cpp):
@@ -25,16 +30,7 @@ public:
     TUnk_StateAware* m_pNextItem;  // +0x8
 };
 
-// An object that follows a switch group (lead: the SDK's CAkSwitchAware). TUnk_E55D20 (unit_710097EF80.h) and the
-// table lbl_7100E5E3F8 implement it; slot 1 takes the group by value, the game-object key and pointers to the old and the
-// new value (fn_7100A8A360 passes them; TUnk_E55D20's declaration of fn_710097F0E0 names other types). Pure slots are
-// named after TUnk_E55D20's overriders; the name is not the original's.
-class TUnk_SwitchAware {
-public:
-    virtual TUnk_SwitchRtpcKey* fn_710097F0C0() = 0;
-    virtual void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
-                               const AkUInt32* in_pValue) = 0;
-};
+// TUnk_SwitchAware (an object that follows a switch group) is declared in unit_710097EF80.h with the switch manager.
 
 // An object that listens to triggers (table lbl_7100E53F68 of TUnk_971F40; lead: the SDK's CAkTriggerAware). The pure
 // slot is named after that table's overrider; the name is not the original's.
@@ -385,5 +381,147 @@ public:
 // A hook the game may set (lbl_71011CAA10, unit_71009CF7B0's .bss; proposed name, lead: the SDK's external state
 // handler): fn_7100A8A1C0 asks it first and stops when it returns true.
 extern bool (*g_pExternalStateHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID);
+
+class TUnk_E5A598;
+
+// The bucket counts of the sound engine's hash lists (lbl_7100C32A80, 27 primes from 29; proposed name, lead: the SDK's
+// AkPrimeNumbers): a resize takes the first one above the current count (every hash-list resize inlines that search).
+extern const AkUInt32 g_akHashPrimes[27];
+
+// The ids a switch watcher has pinned with one priority, kept sorted (inferred SDK AkSortedKeyArray of AkFileID):
+// binary search, inserts in order. Pool 0; grows by half its size (at least one item). Role names.
+struct TUnk_PinnedIdArray : AkNodeArray<AkUInt32> {
+    AkForceInline bool GrowArray() { return AkNodeArray<AkUInt32>::GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
+    // Room for one item at in_uIndex, the ones after it moved up (fn_7100A8C280, out of line; lead: AkArray::Insert).
+    AkUInt32* fn_7100A8C280(AkUInt32 in_uIndex);
+    AkUInt32* BinarySearch(AkUInt32 in_key, bool& out_bFound, AkUInt32& out_uIndex) {
+        AkUInt32 uTop = 0;
+        AkUInt32 uBottom = m_length;
+        while (uBottom > 0) {
+            AkUInt32 uThis = uBottom / 2;
+            AkInt32 iIndex = uTop + uThis;
+            AkUInt32 key = m_items[iIndex];
+            if (key == in_key) {
+                out_bFound = true;
+                out_uIndex = iIndex;
+                return m_items + iIndex;
+            }
+            if (key < in_key) {
+                uTop = iIndex + 1;
+                uBottom -= uThis + 1;
+            } else {
+                uBottom = uThis;
+            }
+        }
+        out_bFound = false;
+        out_uIndex = uTop;
+        return m_items + uTop;
+    }
+    bool Exists(AkUInt32 in_key) {
+        bool bFound;
+        AkUInt32 uIndex;
+        BinarySearch(in_key, bFound, uIndex);
+        return bFound;
+    }
+    // Adds the id in order unless there (fn_7100A8C020; lead: AkSortedKeyArray::Set); null when out of memory.
+    AkUInt32* fn_7100A8C020(AkUInt32 in_key, bool& out_bFound);
+};
+
+// The switch groups a watcher follows (8-byte items), ordered by group type, then id. Role name.
+struct TUnk_WatchedSwitchArray : AkNodeArray<TUnk_SwitchArg> {
+    // The order key: the group type above the id.
+    static AkUInt64 Key(const TUnk_SwitchArg& in_arg) {
+        return (static_cast<AkUInt64>(in_arg.m_eGroupType) << 32) | in_arg.m_groupID;
+    }
+    // Takes over the items of another array (inferred SDK AkArray::Transfer).
+    void Transfer(TUnk_WatchedSwitchArray& io_source) {
+        term();
+        m_items = io_source.m_items;
+        m_length = io_source.m_length;
+        m_reserved = io_source.m_reserved;
+        io_source.m_items = 0;
+        io_source.m_length = 0;
+        io_source.m_reserved = 0;
+    }
+};
+
+class TUnk_E5E3F8;
+
+// The watchers by owner and game object (lbl_71011CB830; inferred an SDK AkHashListBare): chained buckets from pool 0,
+// 29 buckets at first, grown to the next prime past 0.9 items per bucket. Role name, not the original's.
+struct TUnk_SwitchWatcherList {
+    TUnk_SwitchWatcherList() : m_uiSize(0) {}
+
+    AkNodeArray<TUnk_E5E3F8*> m_table;  // +0x0: the buckets
+    AkUInt32 m_uiSize;                  // +0x10: the number of watchers
+
+    AkUInt32 HashSize() const { return m_table.m_length; }
+    // A fresh table of in_uHashSize empty buckets (fn_7100A8B440, out of line).
+    bool fn_7100A8B440(AkUInt32 in_uHashSize);
+    // Grows to the first prime above in_uCurrentSize (fn_7100A8BC20, out of line); AK_Fail when none or out of memory.
+    AKRESULT fn_7100A8BC20(AkUInt32 in_uCurrentSize);
+};
+
+// table 0x7100E5E3F8: a switch watcher (0x80 bytes from pool 16; lead, inferred: the SDK's caching of the files a
+// switch container may play). One per owner (a TUnk_E5A598) and game object, in the static list s_watchers: it follows
+// the switch groups the owner's choice depends on and keeps the files of the current choice pinned in the stream
+// manager's cache with two priorities. Named after its table; the member names are roles, not the original's.
+class TUnk_E5E3F8 : public TUnk_SwitchAware {
+public:
+    TUnk_E5E3F8(TUnk_E5A598* in_pOwner, TUnk_A70410* in_pGameObj)
+        : m_pOwner(in_pOwner), m_uPriority(0), m_uPriorityB(0), m_pNextItem(0) {
+        m_key.m_pGameObj = in_pGameObj;
+        m_key.m_playingID = 0;
+        m_key.m_uTarget = 0;
+        m_key.m_uChannel = 0xFF;
+        m_key.m_uNote = 0xFF;
+        m_key.m_pVoice = 0;
+        if (in_pGameObj) {
+            in_pGameObj->addRef();
+        }
+    }
+    // Unpins its files, unregisters its groups, releases its game object (inlined into fn_7100A8B840).
+    ~TUnk_E5E3F8();
+
+    TUnk_SwitchRtpcKey* fn_710097F0C0() override;  // slot 0 (fn_7100A8BC00): its key
+    // slot 1 (fn_7100A8AEC0): a watched group changed: re-pins and re-registers under the lock.
+    void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
+                       const AkUInt32* in_pValue) override;
+
+    // Pins the files of the owner's current choice for one changed group (0, 0: all), unpins the ones no longer
+    // chosen, and fills io_args with the groups the choice depends on (fn_7100A8ABC0).
+    void fn_7100A8ABC0(AkUInt32 in_groupID, AkUInt32 in_value, TUnk_WatchedSwitchArray* io_args);
+    // Registers the groups of io_args it does not follow yet, unregisters the ones it no longer needs, then takes
+    // io_args over (fn_7100A8AF40); false when a registration fails.
+    bool fn_7100A8AF40(TUnk_WatchedSwitchArray* io_args);
+    // Destroys and frees it (fn_7100A8B840).
+    void fn_7100A8B840();
+
+    // A watcher for an owner and game object, made or re-prioritized under the lock (fn_7100A8B240).
+    static void fn_7100A8B240(TUnk_E5A598* in_pOwner, TUnk_A70410* in_pGameObj, AkUInt8 in_uPriority,
+                              AkUInt8 in_uPriorityB);
+    // Makes one and registers its groups (fn_7100A8B600); null when out of memory or a registration fails.
+    static TUnk_E5E3F8* fn_7100A8B600(TUnk_E5A598* in_pOwner, TUnk_A70410* in_pGameObj, AkUInt8 in_uPriority,
+                                      AkUInt8 in_uPriorityB);
+    // Removes and destroys the watcher of an owner and game object (fn_7100A8B740).
+    static void fn_7100A8B740(TUnk_E5A598* in_pOwner, TUnk_A70410* in_pGameObj);
+    // Removes and destroys every watcher of an owner (fn_7100A8BA00; the owner's destructor calls it).
+    static void fn_7100A8BA00(TUnk_E5A598* in_pOwner);
+
+    TUnk_SwitchRtpcKey m_key;          // +0x8
+    TUnk_E5A598* m_pOwner;             // +0x38
+    TUnk_WatchedSwitchArray m_args;    // +0x40: the groups it registered
+    TUnk_PinnedIdArray m_pinned;       // +0x50: files pinned with m_uPriority
+    TUnk_PinnedIdArray m_pinnedB;      // +0x60: files pinned with m_uPriorityB
+    AkUInt8 m_uPriority;               // +0x70
+    AkUInt8 m_uPriorityB;              // +0x71
+    TUnk_E5E3F8* m_pNextItem;          // +0x78: the next watcher of its bucket
+
+    static CAkLock s_lock;                     // lbl_71011CB810 (proposed name)
+    static TUnk_SwitchWatcherList s_watchers;  // lbl_71011CB830 (proposed name)
+};
+
+// Empty, no callers or table (fn_7100A8B220); kept as a free function until its class is known.
+void fn_7100A8B220();
 
 #endif

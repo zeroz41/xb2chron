@@ -279,3 +279,21 @@ void TUnk_A89490::fn_7100A8A960(AkUInt32 in_triggerID, AkUInt64 in_gameObjID) {
         }
     }
 }
+
+// ---- The switch watchers (table lbl_7100E5E3F8); see TUnk_E5E3F8 in unit_7100A89490.h. The other members are
+// not identical yet (lane a51b wip).
+
+void TUnk_E5E3F8::fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
+                                const AkUInt32* in_pValue) {
+    AkAutoLock<CAkLock> lock(s_lock);
+    TUnk_WatchedSwitchArray args;
+    fn_7100A8ABC0(in_arg.m_groupID, *in_pValue, &args);
+    fn_7100A8AF40(&args);
+}
+
+void fn_7100A8B220() {}
+
+TUnk_SwitchRtpcKey* TUnk_E5E3F8::fn_710097F0C0() { return &m_key; }
+
+CAkLock TUnk_E5E3F8::s_lock;
+TUnk_SwitchWatcherList TUnk_E5E3F8::s_watchers;
