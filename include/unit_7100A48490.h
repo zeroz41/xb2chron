@@ -22,6 +22,8 @@ struct AkNodeArray {
     AkNodeArray() : m_items(0), m_length(0), m_reserved(0) {}
 
     T& Last() { return *(m_items + m_length - 1); }
+    T* Begin() { return m_items; }
+    T* End() { return m_items + m_length; }
 
     // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray role: reallocates a block it has, else
     // allocates one and moves the items over by assignment); pool 0. The name is not the original's.
@@ -127,6 +129,18 @@ struct AkIndexableFields {
     volatile AkInt32 m_lRef;         // +0xC: 1 from the constructor (role unproven)
 };
 
+class TUnk_E5BE80;
+
+// What the +0x10 base's slot fn_7100A466E0 gets and hands to the voice it makes (types not recovered; the voice's
+// constructor reads the parameters, from +0x8 up to +0x2F0, and copies 0x14 bytes of the priority). Role names, not
+// the original's; the slot reads like the SDK's CreatePBI (sound, source, parameters, priority; inferred).
+struct AkNodeVoiceSound;
+struct AkNodeVoiceSource;
+struct AkNodeVoicePriority;
+struct AkNodeVoiceParams {
+    AkUInt32 m_eKind;  // +0x0: the random/sequence container makes a TUnk_E5A360 for kind 1 (role unproven)
+};
+
 class TUnk_E54428 : public AkIndexableFields {
 public:
     virtual ~TUnk_E54428();  // fn_7100A466C0
@@ -134,7 +148,9 @@ public:
     virtual AkUInt32 fn_710097AF60() const = 0;  // the class's own type id
     virtual void fn_7100A4C3D0();  // the base's own body fn_7100A1F2F0; the root's slot 6 overrides it (thunk fn_7100A4C430)
     virtual void fn_71009771D0();
-    virtual void fn_7100A466E0();
+    // Slot 6: a voice (TUnk_E5BE80, pool 0) for the parameters; the random/sequence container overrides it.
+    virtual TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+                                       AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority);
 
     // Reference counting on m_lRef (the SDK's CAkIndexable::AddRef/Release roles; inline: a context's constructor and
     // destructor run them on its node, fn_71009818C0 on a node it looks up; at 0 slot 5 gives it back). Role names,
@@ -266,6 +282,9 @@ struct AkNodeActionParams {
 };
 
 struct TUnk_A1EFB0;
+class TUnk_A70410;
+class TUnk_E5BF98;
+struct AkNodeParamTarget;
 struct AkNodeAuxData;
 struct AkNodeAuxList;
 // The node's block at +0x68 (made by fn_7100A4D000 from lbl_71011CB4C0's pool; laid out only as far as read here).
@@ -349,8 +368,9 @@ public:
     virtual void fn_7100A51460();
     virtual void fn_7100A49450() = 0;
     virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (slot 4 passes 0, 0)
-    virtual void fn_71009772F0(AkUInt32 in_uA, AkUInt32 in_uB);
-    virtual void fn_7100977300(AkUInt32 in_uA, AkUInt32 in_uB);
+    // Slots 55/56: TUnk_E54108's slots 84/85 forward their arguments to them (types as those slots').
+    virtual void fn_71009772F0(bool in_bFlag, AkUInt32 in_uValue);
+    virtual void fn_7100977300(bool in_bFlag, AkUInt64 in_uValue);
     virtual void fn_7100A4AF80() = 0;
     virtual void fn_7100A485C0();
     virtual void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value);  // slot 59: TUnk_E55600 handles id 0x3D
@@ -377,14 +397,24 @@ public:
     // Slot 77: reads node settings from the bank data (TUnk_E5C258's override answers AK_Success); the root answers
     // AK_NotImplemented (fn_7100A50B40).
     virtual AKRESULT fn_7100A4A890(AkUInt8*& io_pData);
-    virtual void fn_7100A4EF90();
-    virtual void fn_7100A51C60();
+    // Slot 78: sets the id's bit in the aux block's mask (made first); when it was clear and the child data counts
+    // (+0xC0/+0xC4) are positive, runs slot 81 with true. False when the bit was set or the block cannot be made.
+    virtual bool fn_7100A4EF90(const AkUInt8* in_pId);
+    // Slot 79 (body in unit_7100A4F7A0): lists the context for the ids of the mask it shares with the aux block, else
+    // unlists it.
+    virtual void fn_7100A51C60(TUnk_E5BF98* in_pContext, const AkUInt64* in_pMask);
     virtual void fn_7100A51EC0();
-    virtual void fn_7100A47D00();
-    virtual void fn_7100A4F0C0();
-    virtual void fn_7100A4F200(AkUInt32 in_id);  // TUnk_E54108 reacts to id 0x21 first
-    virtual void fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB);
-    virtual void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB);
+    virtual void fn_7100A47D00(bool in_bFlag);  // slot 81: runs itself with false on the child data's nodes
+    // Slots 82/83: fill io_pTarget, then hand it, the id and both values to slot 4 of each listed context whose entry
+    // has the id's bit (82: only the contexts of in_pGameObj when it is set).
+    virtual void fn_7100A4F0C0(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, TUnk_A70410* in_pGameObj,
+                               AkReal32 in_fValue, AkReal32 in_fDelta);
+    // TUnk_E54108 reacts to id 0x21 first.
+    virtual void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
+                               AkReal32 in_fDelta);
+    // Slots 84/85: hand both arguments to slot 5 / slot 6 of every listed context.
+    virtual void fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue);
+    virtual void fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue);
     // Slot 86 (fn_7100A53120): false when in_pNode is this node's indexable base, else the parent's answer (false at
     // the top); overriders answer otherwise.
     virtual bool fn_7100A53120(TUnk_E54428* in_pNode);
@@ -512,14 +542,28 @@ public:
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_children;  // +0xE0 (role name)
 };
 
-// An object listed in the node root's aux block (type not recovered; the root's slots 81, 84 and 85 call its slots 4,
-// 5 and 6).
-struct AkNodeAuxTarget;
+// What the node root's slots 82/83 fill and hand to the listed contexts' slot 4 (fn_7100A47350 compares m_nodeKey
+// with its own node's key). Role names, not the original's.
+struct AkNodeParamTarget {
+    AkUInt8 pad_0[0x5];
+    bool m_bKindIs4;      // +0x5: the node's slot fn_710097AF50 answers 4 (role unproven)
+    AkUInt8 pad_6[0x2];
+    AkUInt32 m_nodeKey;   // +0x8: the node's m_key (role unproven)
+};
 
-// An entry of the aux block: the ids it listens to (one bit each) and the object (role names, not the original's).
+// An entry of the aux block: the ids it listens to (one bit each) and the context (a voice context base,
+// unit_71009F6DB0.h; the root's slots 82..85 call its slots 4, 5 and 6). Kept sorted by the context's game object
+// (fn_7100A46E00 / fn_7100A46E80 search it). Role names, not the original's.
 struct AkNodeAuxEntry {
     AkUInt64 m_uIdMask;
-    AkNodeAuxTarget* m_pTarget;
+    TUnk_E5BF98* m_pContext;
+};
+
+// The aux block's entries, sorted by their context's game object (role name, not the original's; it reads like the
+// SDK's sorted key array). Its search stays out of line (unit_7100A1F7E0).
+struct AkNodeAuxEntries : AkNodeArray<AkNodeAuxEntry> {
+    // The first entry for the game object (binary search on the context's m_pGameObj); null without a block.
+    AkNodeAuxEntry* fn_7100A46E00(TUnk_A70410* in_pGameObj);
 };
 
 // The node root's block at +0x50 (pool 2, 0x28 bytes): made by fn_7100A4F060, given back by fn_7100A4F410. Role
@@ -530,9 +574,8 @@ struct AkNodeAuxData {
 
     AkUInt64 m_uFlags;                     // +0x0: bits of byte 6 are read by the property slots (role unproven)
     AkUInt64 m_uIdMask;                    // +0x8: one bit per id; slot 78 sets them (role unproven)
-    AkNodeArray<AkNodeAuxEntry> m_entries; // +0x10
+    AkNodeAuxEntries m_entries;            // +0x10
     AkUInt64 m_uReserved;                  // +0x20: zeroed by the constructor, no reader seen (role unproven)
 };
-
 
 #endif

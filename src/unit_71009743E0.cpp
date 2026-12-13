@@ -33,12 +33,13 @@ void TUnk_E54108::fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) {
     TUnk_E5C258::fn_7100A48740(in_id, in_value);
 }
 
-void TUnk_E54108::fn_7100A4F200(AkUInt32 in_id) {
+void TUnk_E54108::fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
+                                AkReal32 in_fDelta) {
     if (in_id == 0x21) {
         fn_7100970940(false);
         return;
     }
-    TUnk_E5C258::fn_7100A4F200(in_id);
+    TUnk_E5C258::fn_7100A4F200(in_id, io_pTarget, in_fValue, in_fDelta);
 }
 
 void TUnk_E54108::fn_71009772E0(AkUInt32 in_id) {
@@ -47,12 +48,12 @@ void TUnk_E54108::fn_71009772E0(AkUInt32 in_id) {
     }
 }
 
-void TUnk_E54108::fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB) {
-    fn_71009772F0(in_uA, in_uB);
+void TUnk_E54108::fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) {
+    fn_71009772F0(in_bFlag, in_uValue);
 }
 
-void TUnk_E54108::fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB) {
-    fn_7100977300(in_uA, in_uB);
+void TUnk_E54108::fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) {
+    fn_7100977300(in_bFlag, in_uValue);
 }
 
 AkUInt32 TUnk_E54108::fn_710097AF50() const {
@@ -87,9 +88,9 @@ TUnk_E5C258* TUnk_E54470::fn_7100977240() const {
 
 void TUnk_A4BE10::fn_71009772E0(AkUInt32 in_id) {}
 
-void TUnk_A4BE10::fn_71009772F0(AkUInt32 in_uA, AkUInt32 in_uB) {}
+void TUnk_A4BE10::fn_71009772F0(bool in_bFlag, AkUInt32 in_uValue) {}
 
-void TUnk_A4BE10::fn_7100977300(AkUInt32 in_uA, AkUInt32 in_uB) {}
+void TUnk_A4BE10::fn_7100977300(bool in_bFlag, AkUInt64 in_uValue) {}
 
 void TUnk_A4BE10::fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) {}
 

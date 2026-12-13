@@ -6,6 +6,7 @@
 #include "unit_7100A48490.h"
 #include "unit_7100A5D500.h"
 #include "AkAudiolib/Common/TUnk_E5B198.h"
+#include "unit_7100979E10.h"
 
 #include <string.h>
 
@@ -247,6 +248,10 @@ public:
     AkUInt32 fn_710097AF50() const override;  // 1
     AkUInt32 fn_710097AF60() const override;  // 5
     AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A638F0 (not written)
+    // The +0x10 base's slot 6: a TUnk_E5A360 for kind-1 parameters, else the base's voice (fn_7100A64450; +0x10
+    // thunk fn_7100A644D0).
+    TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource, AkNodeVoiceParams& in_rParams,
+                               const AkNodeVoicePriority& in_rPriority) override;
 
     AkUInt32 fn_7100A63620() const;  // the play mode bits (m_uMode)
     AkUInt32 fn_7100A638D0();        // the play list's item count, 0 without a play list

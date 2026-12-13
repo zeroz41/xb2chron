@@ -1,9 +1,29 @@
 // Wwise (Audiokinetic) 2024.1 code with no symbols: members of the node root TUnk_A4BE10 (see unit_7100A48490.h; the
 // names are not the original's).
 #include "unit_7100A48490.h"
+#include "unit_71009F6DB0.h"
 
 TUnk_A6C680* TUnk_A4BE10::fn_7100A4E110(const void* in_pKey, bool in_bCreate) {
     return m_childIndex.fn_7100A6C680(in_pKey, this, in_bCreate);
+}
+
+bool TUnk_A4BE10::fn_7100A4EF90(const AkUInt8* in_pId) {
+    AkNodeAuxData* pAux = fn_7100A4F060();
+    if (!pAux) {
+        return false;
+    }
+    AkUInt8 id = *in_pId;
+    AkUInt64 uOld = pAux->m_uIdMask;
+    AkUInt64 uBit = 1ULL << id;
+    pAux->m_uIdMask = uOld | uBit;
+    if (uOld & uBit) {
+        return false;
+    }
+    // The counts are tested in place: through IsInUse() the original's two branches become a ccmp.
+    if (m_pChildData && (m_pChildData->m_iActiveCount > 0 || m_pChildData->m_iUserCount > 0)) {
+        fn_7100A47D00(true);
+    }
+    return true;
 }
 
 AkNodeAuxData* TUnk_A4BE10::fn_7100A4F060() {
@@ -18,4 +38,55 @@ void TUnk_A4BE10::fn_7100A4F410() {
         AkDelete(2, m_pAuxData);
     }
     m_pAuxData = 0;
+}
+
+void TUnk_A4BE10::fn_7100A4F0C0(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, TUnk_A70410* in_pGameObj,
+                                AkReal32 in_fValue, AkReal32 in_fDelta) {
+    io_pTarget->m_nodeKey = m_key;
+    io_pTarget->m_bKindIs4 = fn_710097AF50() == 4;
+    AkUInt64 uBit = 1ULL << in_id;
+    AkNodeAuxEntry* it = m_pAuxData->m_entries.fn_7100A46E00(in_pGameObj);
+    AkNodeAuxEntry* end = m_pAuxData->m_entries.End();
+    if (in_pGameObj) {
+        for (; it != end && it->m_pContext->m_pGameObj == in_pGameObj; ++it) {
+            if (it->m_uIdMask & uBit) {
+                it->m_pContext->fn_7100A47350(io_pTarget, in_id, in_fValue, in_fDelta);
+            }
+        }
+    } else {
+        // end first: the original compares end with the found entry (cmp end, it) before both loops.
+        for (; end != it; ++it) {
+            if (it->m_uIdMask & uBit) {
+                it->m_pContext->fn_7100A47350(io_pTarget, in_id, in_fValue, in_fDelta);
+            }
+        }
+    }
+}
+
+void TUnk_A4BE10::fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
+                                AkReal32 in_fDelta) {
+    io_pTarget->m_nodeKey = m_key;
+    io_pTarget->m_bKindIs4 = fn_710097AF50() == 4;
+    AkUInt64 uBit = 1ULL << in_id;
+    for (AkNodeAuxEntry *it = m_pAuxData->m_entries.Begin(), *end = m_pAuxData->m_entries.End(); it != end; ++it) {
+        if (it->m_uIdMask & uBit) {
+            it->m_pContext->fn_7100A47350(io_pTarget, in_id, in_fValue, in_fDelta);
+        }
+    }
+}
+
+void TUnk_A4BE10::fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) {
+    if (m_pAuxData) {
+        for (AkNodeAuxEntry* it = m_pAuxData->m_entries.Begin(); it != m_pAuxData->m_entries.End(); ++it) {
+            it->m_pContext->fn_710097BCA0(in_bFlag, in_uValue);
+        }
+    }
+}
+
+void TUnk_A4BE10::fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) {
+    if (m_pAuxData) {
+        for (AkNodeAuxEntry* it = m_pAuxData->m_entries.Begin(); it != m_pAuxData->m_entries.End(); ++it) {
+            it->m_pContext->fn_710097BCB0(in_bFlag, in_uValue);
+        }
+    }
 }

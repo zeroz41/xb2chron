@@ -100,9 +100,12 @@ public:
     virtual TUnk_A70410** fn_710097BC90() { return &m_pGameObj; }  // slot 0
     virtual void fn_7100A473A0();
     virtual ~TUnk_E5BF98();
-    virtual void fn_7100A47350();
-    virtual void fn_710097BCA0(bool in_bFlag) = 0;  // slot 5: TUnk_9FA300 implements it
-    virtual void fn_710097BCB0(bool in_bFlag) = 0;  // slot 6: TUnk_9FA300 implements it
+    // Slot 4: the node root's slots 82/83 call it for a listed context; forwards to slot 10 (the id becomes 13 when it
+    // is 4 and io_pTarget's node key is not that of the node at +0x50).
+    virtual void fn_7100A47350(AkNodeParamTarget* io_pTarget, AkUInt32 in_id, AkReal32 in_fValue, AkReal32 in_fDelta);
+    // Slots 5/6: the node root's slots 84/85 hand both of their arguments on (the second is in w2 / x2).
+    virtual void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) = 0;  // slot 5: TUnk_9FA300 implements it
+    virtual void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) = 0;  // slot 6: TUnk_9FA300 implements it
     // slot 7: a 64-bit mask (0x0103FFFA47FFFFFF in TUnk_9FA300's fn_71009FD660)
     virtual AkUInt64 fn_71009FD660() const;
     virtual AkUInt32 fn_710097BCE0() { return 1; }  // slot 8
@@ -156,8 +159,8 @@ public:
     AKRESULT fn_71009FAD60(AkUInt64 in_id, TUnk_9FAD60Out& out_rRecord);
     AKRESULT fn_71009FAE20(AkUInt64 in_id, TUnk_9FAE20Out& out_rRecord);
 
-    void fn_710097BCA0(bool in_bFlag) override { fn_71009FAA50(in_bFlag, false); }
-    void fn_710097BCB0(bool in_bFlag) override { fn_71009FAA50(in_bFlag, false); }
+    void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
+    void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
 
     AkUInt8 pad_70[0x78];
     AkReal32 m_fVolumeDB;  // +0xE8

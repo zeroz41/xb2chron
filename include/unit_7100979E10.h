@@ -51,9 +51,10 @@ public:
     void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
     void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
     void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
-    void fn_7100A4F200(AkUInt32 in_id) override;  // slot 83: fn_7100975650
-    void fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 84: fn_7100977140 (forwards to slot 55)
-    void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 85: fn_7100977150 (forwards to slot 56)
+    void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
+                       AkReal32 in_fDelta) override;  // slot 83: fn_7100975650
+    void fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) override;  // slot 84: fn_7100977140 (forwards to slot 55)
+    void fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) override;  // slot 85: fn_7100977150 (forwards to slot 56)
     void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
     void fn_71009764A0() override;
     // Empty (4 bytes, unit_71009743E0): a context calls the first on its node when it takes it and the second before
@@ -358,6 +359,9 @@ struct TUnk_E5BE80Event {
 // voice context's slots 11, 12, 10 and 14. Slots 5, 13 and 14 are inline.
 class TUnk_E5BE80 : public TUnk_E5C0B0, public TUnk_E5C0D8, public TUnk_9FA300 {
 public:
+    // fn_7100A41ED0 (in_pSound is not read; in_uFlag sets the +0x2FC word and a mode bit).
+    TUnk_E5BE80(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+                const AkNodeVoicePriority& in_rPriority, AkUInt32 in_uFlag);
     void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;  // slot 0
     virtual ~TUnk_E5BE80();
     AKRESULT fn_7100A422C0() override;
@@ -473,6 +477,18 @@ protected:
 
 private:
     AkUInt8 pad_384[0x4];
+};
+
+// table 0x7100E5A360: a voice for kind-1 parameters (constructor fn_7100A099E0, unit_7100A099B0: the voice's with
+// in_uFlag 0, then the block at params +0x88); 0x3E8 bytes, made from pool 0 by the random/sequence container's slot
+// fn_7100A466E0. Inferred the SDK's continuous voice; the name is not the original's.
+class TUnk_E5A360 : public TUnk_E5BE80 {
+public:
+    TUnk_E5A360(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+                const AkNodeVoicePriority& in_rPriority);
+
+private:
+    AkUInt8 pad_388[0x60];
 };
 
 // table 0x7100E54EE0: a voice that is also a child context (constructor fn_710097AFC0, destructor fn_710097B0A0);
