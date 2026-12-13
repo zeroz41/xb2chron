@@ -126,8 +126,6 @@ typedef struct VMWork {
     VMOC* pBuiltinOC;                   // 0x1AA90
 } VMWork;
 
-extern "C" {
-
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_71018DD978, 0x1AA98 bytes)
 static VMWork s_vmWork;
 
@@ -793,6 +791,4 @@ void vmArgErr(void) {
         vmOCExceptionThrow(pThread);
     }
     vmExceptionJump(pThread);
-}
-
 }

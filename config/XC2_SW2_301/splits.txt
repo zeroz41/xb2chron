@@ -11124,8 +11124,13 @@ libs/monolib_mm/source/mtl/mtl_mem_manager.cpp:
 	.data        start:0x00E651E0 end:0x00E654B8
 	.bss         start:0x011DBD80 end:0x018DD960
 
+unit_7100BDDB40.cpp:
+	.text        start:0x00BDDB40 end:0x00BDE228
+	.data        start:0x00E654B8 end:0x00E65588
+	.bss         start:0x018DD960 end:0x018DD978
+
 libs/monolib_mm/source/vm/yvm2.c:
-	.text        start:0x00BDDB40 end:0x00BE34FC
+	.text        start:0x00BDE230 end:0x00BE34FC
 	.rodata      start:0x00C01432 end:0x00C0143B
 	.rodata      start:0x00C02A15 end:0x00C02A1A
 	.rodata      start:0x00C040B4 end:0x00C040D4
@@ -11157,8 +11162,8 @@ libs/monolib_mm/source/vm/yvm2.c:
 	.rodata      start:0x00C2C10F end:0x00C2C139
 	.rodata      start:0x00C2D763 end:0x00C2D76F
 	.rodata      start:0x00C6238A end:0x00C6244A
-	.data        start:0x00E654B8 end:0x00E65A60
-	.bss         start:0x018DD960 end:0x018F8410
+	.data        start:0x00E65588 end:0x00E65A60
+	.bss         start:0x018DD978 end:0x018F8410
 
 libs/monolib_mm/source/IMemManagerFinalize.cpp:
 	.text        start:0x00BE3500 end:0x00BE396C

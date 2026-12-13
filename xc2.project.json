@@ -242,6 +242,13 @@
         ],
         "source_root": "C:/Monolithsoft/BFUG2/prog",
         "units": {
+          "libs/monolib_mm/source/vm/yvm2.c": {
+            "extra_cflags": [
+              "-x",
+              "c",
+              "-std=gnu11"
+            ]
+          },
           "Plugins/*": {
             "extra_cflags": [
               "-ffast-math"
