@@ -1,6 +1,8 @@
 #include "classes/movie/AudioHandler.h"
 #include <algorithm>
 
+AudioHandler::AudioHandler() {}
+
 int AudioHandler::fn_710071A320(mm::mtl::IAllocator* allocator, void* valueA, void* audioDecoder, int index,
                                 void* valueB, void* valueC, MovieEventCallbacks* callbacks, int frameLimit) {
     m_allocator = allocator;

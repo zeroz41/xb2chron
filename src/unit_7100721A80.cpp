@@ -1,6 +1,8 @@
 #include "classes/movie/VideoHandler.h"
 #include <algorithm>
 
+VideoHandler::VideoHandler() {}
+
 VideoHandler::~VideoHandler() {
     fn_7100721C60();
 }
@@ -54,8 +56,8 @@ int VideoHandler::fn_7100721D60(mm::mtl::IAllocator* allocator, void* valueA, mo
     m_height = height;
     m_writeIndex = 0;
     m_frameIndex = 1;
-    m_frames[0] = frames[0];
-    m_frames[1] = frames[1];
+    m_frames[0] = static_cast<unsigned char*>(frames[0]);
+    m_frames[1] = static_cast<unsigned char*>(frames[1]);
     m_frameFlags[0] = false;
     m_frameFlags[1] = false;
     m_frameSize = frameSize;

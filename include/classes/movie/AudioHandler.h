@@ -75,15 +75,17 @@ public:
     ~MovieEventCallbacks();  // fn_7100723C10: the movie player's matching cleanup calls it
     void fn_7100723C80();  // Finalize: stops the thread, frees the entries and holders
     int fn_7100723E20(mm::mtl::IAllocator* allocator);  // Initialize (the movie player passes its allocator)
+    // The register functions take the callback by value: their callers build each std::function argument in its own
+    // stack slot and destroy it after the call (MoviePlayer::fn_710071D2F0 is identical only so).
     // registers callback to run when event is signaled; 0x11 when the entry cannot be allocated
-    int fn_7100723FC0(nn::os::EventType* event, const std::function<void()>& callback);
+    int fn_7100723FC0(nn::os::EventType* event, std::function<void()> callback);
     static void fn_7100724290(void* arg);  // the thread entry: runs fn_7100724C20 on the object passed
     // the same for a timer event (VideoHandler's Initialize registers its timer event with it)
-    int fn_71007242A0(nn::os::TimerEventType* event, const std::function<void()>& callback);
+    int fn_71007242A0(nn::os::TimerEventType* event, std::function<void()> callback);
     // registers callback to run when a decoder's or the extractor's system event is signaled
-    int fn_7100724570(nn::os::SystemEventType* event, const std::function<void()>& callback);
+    int fn_7100724570(nn::os::SystemEventType* event, std::function<void()> callback);
     // registers callback for TUnk_E4CB38's event (fn_7100723B50); the same code as fn_7100724570 on the wrapper
-    int fn_7100724850(nn::os::SystemEvent* event, const std::function<void()>& callback);
+    int fn_7100724850(nn::os::SystemEvent* event, std::function<void()> callback);
     int fn_7100724B40();  // starts the thread and waits until it runs (0x12 on time-out)
     int fn_7100724C00();  // returns 0 (the movie player's fn_710071EF00 calls it first)
     void fn_7100724C20();  // the thread's body
@@ -191,53 +193,68 @@ public:
     int fn_710071A9C0();  // posts 11 and waits for its acknowledgement
     int fn_710071AAB0(long* posUs);  // *posUs = m_positionUs
 
-    void* m_threadStack;                    // 0x0: 0x10000 bytes from m_allocator
-    bool m_threadCreated;                   // 0x8
-    std::atomic<bool> m_threadRunning;      // 0x9: the thread sets it when it starts
-    int m_waitStepMs;                       // 0xC: the waits' sleep step
-    int m_waitTimeoutMs;                    // 0x10
-    int m_mode;                        // 0x14
-    bool m_endOfStream;                     // 0x18: fn_710071B180 passes it to AudioFrame::GetEndOfStreamState
-    unsigned char m_reserved19[0x7];        // 0x19
-    nn::os::ThreadType m_thread;            // 0x20
-    unsigned char m_reserved1E0[0x8];       // 0x1E0
-    nn::os::EventType m_ownEvent;           // 0x1E8
-    nn::os::EventType m_callbackEvent;           // 0x210
-    unsigned long* m_queueBuffer;           // 0x238
-    nn::os::MessageQueueType m_queue;       // 0x240
-    nn::os::Mutex m_waitMutex;              // 0x288
+    // Every field has a default member initializer: the constructor value-initializes them one by one (the original's
+    // stores skip the padding, which an initializer list's m() memset would not).
+    void* m_threadStack = nullptr;          // 0x0: 0x10000 bytes from m_allocator
+    bool m_threadCreated = false;           // 0x8
+    std::atomic<bool> m_threadRunning{false};  // 0x9: the thread sets it when it starts
+    int m_waitStepMs = 2;                   // 0xC: the waits' sleep step
+    int m_waitTimeoutMs = 500;              // 0x10
+    int m_mode = 2;                         // 0x14
+    bool m_endOfStream = false;             // 0x18: fn_710071B180 passes it to AudioFrame::GetEndOfStreamState
+    // 0x19/0x1A: fn_710071AFA0 sets both when the extractor reports the end of the stream and the decoder is sent
+    // its end; the commands 11 and 12 clear them; nothing reads them (role names; not the original's)
+    bool m_readEnded = false;               // 0x19
+    bool m_endOfStreamSent = false;         // 0x1A
+    nn::os::ThreadType m_thread{};          // 0x20
+    bool m_threadExited = false;            // 0x1E0: the thread's command 10 sets it as the thread returns
+    nn::os::EventType m_ownEvent{};         // 0x1E8
+    nn::os::EventType m_callbackEvent{};    // 0x210
+    unsigned long* m_queueBuffer = nullptr;  // 0x238
+    nn::os::MessageQueueType m_queue;       // 0x240: left to InitializeMessageQueue
+    nn::os::Mutex m_waitMutex{true};        // 0x288
     MovieEventSlots<4> m_eventSlots;        // 0x2A8
-    void* m_audioDecoder;                       // 0x2F0: fn_710071B180 calls movie::AudioDecoder::AcquireAudioFrame on it
-    void* m_initValueB;                       // 0x2F8
-    void* m_initValueC;                       // 0x300
-    void* m_initValueA;                       // 0x308
-    MovieEventCallbacks* m_callbacks;       // 0x310
-    int m_initIndex;                         // 0x318
-    unsigned char m_reserved31C[0xC];       // 0x31C
-    mm::mtl::IAllocator* m_allocator;       // 0x328
-    void* m_userData;                       // 0x330
+    void* m_audioDecoder = nullptr;         // 0x2F0: fn_710071B180 calls movie::AudioDecoder::AcquireAudioFrame on it
+    void* m_initValueB = nullptr;           // 0x2F8
+    void* m_initValueC = nullptr;           // 0x300
+    void* m_initValueA = nullptr;           // 0x308
+    MovieEventCallbacks* m_callbacks = nullptr;  // 0x310
+    int m_initIndex = -1;                   // 0x318
+    // 0x320: raised to the track's "input-buf-size"; the size of the input buffer the thread's command 0 allocates
+    unsigned long m_inputBufferSize = 0;
+    mm::mtl::IAllocator* m_allocator = nullptr;  // 0x328
+    void* m_userData = nullptr;             // 0x330
     std::vector<movie::AudioFrame*> m_frames;  // 0x338: fn_710071B180 appends the frames it acquires
     std::vector<movie::AudioFrame*> m_vector350;  // 0x350: element type not seen (8 bytes; freed like 0x338)
     std::vector<movie::AudioFrame*> m_vector368;  // 0x368: element type not seen (8 bytes; freed like 0x338)
-    int m_frameLimit;                         // 0x380
-    unsigned char m_reserved384[0x4];       // 0x384
-    long m_positionUs;                         // 0x388: the player's position (CMovie::pos reads it in microseconds)
-    unsigned char m_reserved390[0x12];      // 0x390
-    std::atomic<bool> m_ackCommand11;       // 0x3A2
-    unsigned char m_reserved3A3;            // 0x3A3
-    std::atomic<bool> m_ackCommand6;        // 0x3A4
-    std::atomic<bool> m_ackCommand7;        // 0x3A5
-    unsigned char m_reserved3A6[0x3];       // 0x3A6
-    bool m_finalized;                       // 0x3A9: Finalize sets it and does nothing once it is set
-    unsigned char m_reserved3AA[0xE];       // 0x3AA
-    int m_frameCount;                         // 0x3B8
-    unsigned char m_reserved3BC[0xC];       // 0x3BC
-    int m_frameLimitMax;                         // 0x3C8
-    unsigned char m_reserved3CC[0x4];       // 0x3CC
-    nn::movie::Buffer* m_buffer;            // 0x3D0: Finalize frees its storage, then it, through m_allocator
-    unsigned char m_reserved3D8[0x8];       // 0x3D8
-    int m_state;                         // 0x3E0
-    unsigned char m_reserved3E4[0x4];       // 0x3E4
+    int m_frameLimit = 8;                   // 0x380
+    long m_positionUs = 0;                  // 0x388: the player's position (CMovie::pos reads it in microseconds)
+    // 0x390: set by the constructor and the commands 11/12; fn_710071B360 clears it as it reports the first queued
+    // frame's time (fn_7100724EE0 on m_initValueC)
+    bool m_reportStart = true;
+    void* m_lastQueuedData = nullptr;       // 0x398: the data fn_710071B360 last queued to the audio out
+    bool m_outputDone = false;              // 0x3A0: the last queued data came back at the end of the stream
+    std::atomic<bool> m_paused{false};      // 0x3A1: command 6 sets it, command 7 clears it
+    std::atomic<bool> m_ackCommand11{false};  // 0x3A2
+    std::atomic<bool> m_ackCommand12{false};  // 0x3A3
+    std::atomic<bool> m_ackCommand6{false};  // 0x3A4
+    std::atomic<bool> m_ackCommand7{false};  // 0x3A5
+    bool m_decoding = false;                // 0x3A6: the decoder is started (command 3; command 4 stops it)
+    bool m_outputStarted = false;           // 0x3A7: the audio out is started (command 9; commands 4 and 6 stop it)
+    bool m_prepared = false;                // 0x3A8: command 0 created the input buffer
+    bool m_finalized = false;               // 0x3A9: Finalize sets it and does nothing once it is set
+    int m_command0Count = 0;                // 0x3AC: the commands 0 received (the commands 11/12 reset 0x3AC..0x3BB)
+    int m_command1Count = 0;                // 0x3B0: the commands 1 received
+    int m_decodeRequestCount = 0;           // 0x3B4: the commands 2 received
+    int m_frameCount = 0;                   // 0x3B8: the frames acquired
+    int m_queuedFrameCount = 0;             // 0x3BC: the frames fn_710071B360 queued to the audio out
+    bool m_command1Ready = false;           // 0x3C0: set once m_command1Count reaches m_command1Threshold
+    int m_command1Threshold = 1;            // 0x3C4
+    int m_frameLimitMax = 3;                // 0x3C8
+    nn::movie::Buffer* m_buffer = nullptr;  // 0x3D0: Finalize frees its storage, then it, through m_allocator
+    movie::AudioFrame* m_heldFrame = nullptr;  // 0x3D8: a frame fn_710071B180 holds until the next one is acquired
+    int m_state = 0;                        // 0x3E0
+    std::atomic<int> m_pendingOutputCount{0};  // 0x3E4: the commands 5 received while the audio out was stopped
 };
 
 #endif

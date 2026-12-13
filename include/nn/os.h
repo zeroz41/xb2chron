@@ -162,11 +162,22 @@ void LinkMultiWaitHolder(MultiWaitType* multiWait, MultiWaitHolderType* holder);
 MultiWaitHolderType* WaitAny(MultiWaitType* multiWait);
 void UnlinkMultiWaitHolder(MultiWaitHolderType* holder);
 
-// the SDK's timer event (ml::pad_detail::g_TimerEvent drives the vibration node thread); 0x40 bytes: the Switch 2
-// movie player's VideoHandler (0x3C8 bytes) holds one at 0x378, its constructor clears 0x378..0x3B7 and an int
-// follows at 0x3B8
-struct alignas(8) TimerEventType {
-    unsigned char pad_0[0x40];
+// the SDK's timer event (ml::pad_detail::g_TimerEvent drives the vibration node thread); 0x40 bytes. Fields after the
+// NintendoSDK's (as Atmosphere lays it out): the Switch 2 movie player's VideoHandler value-initializes its one with {} (8, 8, 8, 4 bytes, the 4
+// bytes before the first time span skipped, then 8 x4)
+struct TimerEventType {
+    void* _multiWaitObjectList[2];  // 0x0
+    unsigned char _state;           // 0x10: the four bytes in the order of Atmosphere's TimerEventType
+    unsigned char _clearMode;       // 0x11
+    bool _signalState;              // 0x12
+    unsigned char _timerState;      // 0x13
+    unsigned int _broadcastCounterLower;  // 0x14
+    unsigned int _broadcastCounterUpper;  // 0x18
+    long _nextTimeToWakeup;         // 0x20: TimeSpan storage (nanoseconds)
+    long _first;                    // 0x28
+    long _interval;                 // 0x30
+    unsigned int _csTimerEvent;     // 0x38: the internal critical section's storage
+    unsigned int _cvSignaled;       // 0x3C: the internal condition variable's storage
 };
 void InitializeTimerEvent(TimerEventType* event, EventClearMode clearMode);
 void FinalizeTimerEvent(TimerEventType* event);
