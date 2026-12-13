@@ -60,7 +60,10 @@ struct SpatialAudioSettings {
     AkUInt32 m_uBudget;          // +0x18: shared out among the tasks by fn_7100B41140 (role unproven)
     AkUInt8 pad_1C[0x4];
     AkUInt32 m_uProcessorValue;  // +0x20: handed to SpatialItemProcessor::fn_7100B509F0 (role unproven)
-    AkUInt8 pad_24[0x4];
+    // +0x24: an angle in degrees, 180 by default: fn_7100AD42F0 turns it into radians, fn_7100AD4310 into a fraction of
+    // 180 (role inferred; the defaults match the SDK's AkSpatialAudioInitSettings, whose field here is
+    // fMaxDiffractionAngleDegrees)
+    AkReal32 m_fMaxAngleDegrees;
     AkReal32 m_fProcessorValue;  // +0x28: handed to the SpatialItemProcessor constructor (role unproven)
     AkUInt8 pad_2C[0xE];
     AkUInt8 m_uFlag3A;  // +0x3A: set by the message fn_7100ADA740 handles (role unproven; not the original's name)

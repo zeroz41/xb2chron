@@ -12,6 +12,9 @@
 class TUnk_A86360 {
 public:
     void fn_7100A86360();
+    // The sum of the first in_uCount 16-bit entries at m_pData, 0 for none (from its bytes; the Opus decoders' slot 10
+    // turns a frame number into a byte offset with it, role inferred).
+    AkUInt32 fn_7100A863C0(AkUInt32 in_uCount);
 
     AkUInt32 m_uSize;  // cleared with the block (the name is not the original's)
     AkUInt8* m_pData;  // +0x8 (the name is not the original's)
@@ -60,6 +63,7 @@ public:
 // Role names, not the original's.
 struct TUnk_CodecSeekPos {
     AkUInt32 m_uSample;
+    AkUInt32 m_uSkip;  // +0x4: the samples to drop after the seek (the hardware Opus codec's slot 10; role inferred)
     AkUInt64 m_uFileOffset;
 };
 
