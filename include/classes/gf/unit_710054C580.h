@@ -1331,7 +1331,10 @@ struct GfWaveBattleDefense {
     unsigned short m_colliderId;     // 0x2E: "ColliderID"
     mm::Vec3 m_colliderOffset;       // 0x30: "ColliderOffsetX/Y/Z"
 
-    ~GfWaveBattleDefense();  // out of line, empty (fn_7100555FD0, unit_7100554280)
+    // fn_7100555EE0: fills the fields from MP_DefenseMission row id (the objective's constructor passes its
+    // "DefenseMissionID")
+    explicit GfWaveBattleDefense(unsigned int id);
+    ~GfWaveBattleDefense();  // out of line, empty (fn_7100555FD0, unit_7100555E40)
 };
 
 // Switch 2 only (Mercenaries Plus): the wave's objective GfWaveBattleParty keeps at 0x80 (its constructor clears it).
@@ -1340,16 +1343,20 @@ class GfWaveBattleObjective {
 public:
     // one condition: how many of which enemy, and its text (GfMenuWaveBattleAdapter shows the first)
     struct Condition {
+        // fn_7100555E40: id is an MP_DropItem_Mission row (the collection mission's "Item_<n>"), count its
+        // "Item_<n>_Value"; the text is the name of the row's "CollectionItemID" (ITM_CollectionList "Name")
+        Condition(unsigned short id, unsigned short count);
+        ~Condition();  // out of line, empty (fn_7100555ED0, unit_7100555E40)
+
         unsigned short m_count;
         unsigned short m_enemyId;  // GfWaveBattleCountList's id
         unsigned char pad_4[0x4];
         const char* m_text;
-
-        ~Condition();  // out of line, empty (fn_7100555ED0, unit_7100554280)
     };
 
-    // fn_7100555FE0 (unit_7100554280): GfWaveBattleParty::fn_7100556A60 calls it on its new 0x38 bytes with the wave
-    // id and the allocator; it fills the fields from the wave's MP rows
+    // fn_7100555FE0 (unit_7100555E40): GfWaveBattleParty::fn_7100556A60 calls it on its new 0x38 bytes with the wave
+    // id and the allocator; it fills the fields from the wave's MP_MissionList row: a collection mission's up to
+    // three items as conditions, a defense mission's object
     GfWaveBattleObjective(unsigned int waveId, GfAllocator* allocator);
     // deletes the conditions and the defense object (fn_7100556340, unit_7100556340)
     ~GfWaveBattleObjective();
@@ -1357,13 +1364,16 @@ public:
     // 0x0: its MP_MissionList row (StateEndBattle's onEnter hands it to GfWaveBattleResult::fn_710056E220, which
     // reads the row's mission and reward)
     unsigned short m_missionRow;
-    unsigned char pad_2[0x2];
+    unsigned short m_missionId;  // 0x2: the row's "MerMissionID" (the name is not the original's)
     // 0x4: the map jump the wave plays on (GfWaveBattleParty passes it to fn_710055FFC0 as its mapJump and to the
     // owner data's fn_710055DC40; the name is not the original's)
     unsigned short m_mapJump;
-    unsigned char pad_6[0x4];
+    unsigned short m_collectionId;  // 0x6: the row's "CollectionMissionID" (the name is not the original's)
+    unsigned short m_defenseId;     // 0x8: the row's "DefenseMissionID" (the name is not the original's)
     unsigned short m_messageId;  // 0xA: its menu_mercenaries_plus_ms row; 0 hides the objective text
-    unsigned char m_cleared;     // 0xC: not 0 shows the cleared mark instead of the open one
+    // 0xC: not 0 shows the cleared mark instead of the open one; the constructor sets 0 for a collection mission,
+    // 2 for a defense mission, 1 for neither (role unproven)
+    unsigned char m_cleared;
     // 0xD: whether all conditions are needed, not just one (GfWaveBattleCountList's; the name is not the original's)
     bool m_needAll;
     std::vector<Condition*, mm::mtl::StlAllocator<Condition*> > m_conditions;  // 0x10
