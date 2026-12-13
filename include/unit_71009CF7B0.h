@@ -538,7 +538,9 @@ public:
     // The transition time of the action (fn_71009E6000, unit_71009E5A10; read from the property bundles).
     AkInt32 fn_71009E6000();
 
-    unsigned char pad_18[8];
+    // +0x18: the next action of its event's list (TUnk_E5A598::m_pFirstItem; fn_7100A0E140 walks it, the event's
+    // destructor fn_7100A0DE20 unlinks and releases each). The name is not the original's.
+    TUnk_E58508* m_pNextEventAction;
     // +0x20: a property bundle in pool 1 (a count byte, the ids, then 4-byte aligned values; the name is not the
     // original's).
     AkUInt8* m_props;

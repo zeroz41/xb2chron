@@ -7,6 +7,34 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A987D0.h"
 
+IAkSoftwareCodec* fn_7100A0D700(void* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in_codecKey) {
+    AkCodecDescriptor* pDesc = g_registeredCodecs.Exists(in_codecKey);
+    if (pDesc) {
+        return (in_uSrcType == 1 ? pDesc->pFileSrcCreateFunc : pDesc->pBankSrcCreateFunc)(in_pCtx);
+    }
+    return 0;
+}
+
+IAkFileCodec* fn_7100A0D780(AkUInt32 in_codecKey) {
+    AkCodecDescriptor* pDesc = g_registeredCodecs.Exists(in_codecKey);
+    if (pDesc && pDesc->pFileCodecCreateFunc) {
+        return pDesc->pFileCodecCreateFunc();
+    }
+    return 0;
+}
+
+IAkGrainCodec* fn_7100A0D840(AkUInt32 in_codecKey) {
+    AkCodecDescriptor* pDesc = g_registeredCodecs.Exists(in_codecKey);
+    if (pDesc && pDesc->pGrainCodecCreateFunc) {
+        return pDesc->pGrainCodecCreateFunc();
+    }
+    return 0;
+}
+
+PluginFactoryRecord* fn_7100A0D900(AkUInt32 in_pluginKey) {
+    return g_registeredPlugins.Exists(in_pluginKey);
+}
+
 void* TUnk_E5A5D8::Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) {
     return fn_710096C380(m_poolId, in_uSize, 16);
 }
@@ -219,6 +247,17 @@ void TUnk_E5ABD0::fn_7100A13480() {
 }
 
 TUnk_E5A598::TUnk_E5A598() : m_pFirstItem(0) {}
+
+TUnk_E5A598::~TUnk_E5A598() {
+    TUnk_E5E3F8::fn_7100A8BA00(this);
+    while (m_pFirstItem) {
+        TUnk_E58508* pAction = m_pFirstItem;
+        m_pFirstItem = pAction->m_pNextEventAction;
+        pAction->m_pNextEventAction = 0;
+        pAction->Release();
+    }
+    m_pFirstItem = 0;
+}
 
 TUnk_E5A598* TUnk_E5A598::fn_7100A0DEE0() {
     return AkNew(1, TUnk_E5A598());

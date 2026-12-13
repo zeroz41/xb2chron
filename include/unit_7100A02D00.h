@@ -12,6 +12,7 @@
 #include "AK/SoundEngine/Common/AkIndexable.h"
 #include "unit_71009CF7B0.h"  // TUnk_E58508
 #include "unit_7100A6C1C0.h"  // TUnk_A6C5A0
+#include "unit_7100A89490.h"  // AkStateMap
 
 // Wwise (Audiokinetic) code of unit_7100A02D00 with no symbols, no RTTI (several SDK source files). Class names are
 // placeholders after their vtables or functions; the SDK roles in the comments are inferred, not the original's names.
@@ -416,25 +417,23 @@ public:
     AKRESULT fn_7100A02DD0(AkActionPending* in_pAction) override;
 };
 
-// An entry of TUnk_E5A598's list (reference counted: +0x14, released through slot 5; the next entry at +0x18); declared
-// when its class is known.
-class TUnk_A0DE20Item;
-
-// An indexed object of index 2 (vtable lbl_7100E5A598, 0x20 bytes, type number 15; made by fn_7100A0DEE0 from pool 1).
-// Its destructor fn_7100A0DE20 first calls fn_7100A8BA00 (unit_7100A89490) with it, then releases every entry of its
-// list; not written (the entry class is not known). Named after its table; the name is not the original's.
+// An indexed object of index 2 (vtable lbl_7100E5A598, 0x20 bytes, type number 15; made by fn_7100A0DEE0 from pool 1):
+// a list of actions (TUnk_E58508, linked through their +0x18; fn_7100A0E140 runs the 0x403-type ones). Named after
+// its table; the name is not the original's (lead, inferred: the SDK's CAkEvent).
 class TUnk_E5A598 : public TUnk_A1F340 {
 public:
     TUnk_E5A598();  // fn_7100A0DDE0
     // Makes one from pool 1.
     static TUnk_E5A598* fn_7100A0DEE0();
-    virtual ~TUnk_E5A598();  // fn_7100A0DE20, D0 fn_7100A0DEB0
+    // fn_7100A0DE20 (D0 fn_7100A0DEB0): drops the watchers (TUnk_E5E3F8::fn_7100A8BA00), then unlinks and releases
+    // every action.
+    virtual ~TUnk_E5A598();
     virtual AkUInt32 fn_7100A083C0();  // fn_7100A0E220: 0
     virtual AkUInt32 fn_7100A083D0();  // fn_7100A0E230: 15
     virtual void fn_7100A083E0();      // fn_7100A0E240: destructor, then pool 1
     virtual void fn_7100A08420();      // fn_7100A0E280: index 2
 
-    TUnk_A0DE20Item* m_pFirstItem;  // +0x18 (the name is not the original's)
+    TUnk_E58508* m_pFirstItem;  // +0x18: the first action (the name is not the original's)
 };
 
 // A plug-in media's data as the plug-in sees it: data that is not a "PLUG" container with a "hash" header passes
@@ -459,5 +458,30 @@ public:
     EngineOwnerLockScope() { fn_7100A1F4B0(); }
     ~EngineOwnerLockScope() { fn_7100A1F4F0(); }
 };
+
+// The factories a registered effect or source plug-in gave fn_7100A0D140 (0x18 bytes, after its key in
+// g_registeredPlugins; fn_71009D3F60 reads the device list one). Role name, not the original's (inferred: the SDK's
+// CAkEffectsMgr::EffectTypeRecord).
+struct PluginFactoryRecord {
+    AkCreatePluginCallback pCreateFunc;
+    AkCreateParamCallback pCreateParamFunc;
+    AkGetDeviceListCallback pGetDeviceListFunc;
+};
+
+// The registered plug-ins by key (lbl_71011CACE8, 0x20-byte items) and codecs by key (lbl_71011CACF8, 0x28-byte items:
+// the key, then the descriptor fn_7100A0CDC0 got). Proposed names, not the original's (inferred: the SDK's
+// CAkEffectsMgr::m_RegisteredFXList / m_RegisteredCodecList).
+extern AkStateMap<AkUInt32, PluginFactoryRecord> g_registeredPlugins;
+extern AkStateMap<AkUInt32, AkCodecDescriptor> g_registeredCodecs;
+
+// The record of a registered plug-in key, or null (fn_7100A0D900).
+PluginFactoryRecord* fn_7100A0D900(AkUInt32 in_pluginKey);
+// A source for a codec key: in_uSrcType 1 makes it with the file source factory, any other with the bank one; null
+// for an unknown codec (fn_7100A0D700).
+IAkSoftwareCodec* fn_7100A0D700(void* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in_codecKey);
+// The codec's file / grain codec (third / fourth factory) for a codec key, or null when unknown or not set
+// (fn_7100A0D780 / fn_7100A0D840).
+IAkFileCodec* fn_7100A0D780(AkUInt32 in_codecKey);
+IAkGrainCodec* fn_7100A0D840(AkUInt32 in_codecKey);
 
 #endif
