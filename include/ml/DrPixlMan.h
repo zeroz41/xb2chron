@@ -6,6 +6,7 @@
 #include "ml/DrPixlPostObj.h"
 
 namespace grlib { class CGLibTextureBuffer; }
+namespace mm { class Vec2; }
 namespace ml { class DrPixlDeferred; }
 namespace ml { class DrPixlPostMan; }
 namespace ml { class DrMan; }
@@ -31,6 +32,31 @@ public:
     void fn_710083F280(int);
     // afterUpdate (mode 0): requests the upscale pass for this frame
     void fn_710083F450();
+    // fn_710084D250 (DrPixlMan): keeps the 0x904 setting in m_reserved18, hands 0/1 to the DLSS network
+    // (CGLibSystemContext::fn_71008EAC00) and asks for a resize
+    void fn_710083F710(unsigned int value);
+    // fn_710084D250: hands 1..5 (else 0) to CGLibSystemContext::fn_71008EAC10 and asks for a resize
+    void fn_710083F760(unsigned int value);
+    // fn_710084D250: sets m_mode and asks for a resize
+    void fn_710083F7B0(int mode);
+    // fn_710084D250: sets m_reserved20
+    void fn_710083F7C0(int value);
+    // DrPixlPostMan::render: the upscale pass while m_requested is set (fn_710083F540, then fn_710083F7D0 for
+    // modes 1..3), then the main render target; steps m_jitterIdx
+    void fn_710083F460();
+    // fn_710083F460: hands the frame's targets and jitter to CGLibSystemContext::fn_71008EAC20
+    void fn_710083F540();
+    // DrCalcViewWork::begin: the Halton(2,3) sub-pixel jitter of m_jitterIdx + 1, centred (-0.5..0.5)
+    mm::Vec2 fn_710083F660() const;
+    // fn_710083F460 (modes 1..3): the viewport and the scale pass (CGLibSystemContext::fn_71008EA960)
+    void fn_710083F7D0();
+    // modes 1..3 scale to DrPixlMan::m_outputWidth/Height (the name is not the original's)
+    bool isScaleMode() const { return m_mode >= 1 && m_mode <= 3; }
+
+    // the render size the constructor starts from: CGLibSystemContext::DLSS_OUTPUT_WIDTH/HEIGHT, copied by this
+    // unit's static initializer; DrPixlMemMan::setupMemBuff reads the height (proposed names, lbl_71011C4210/4214)
+    static unsigned int s_initWidth;
+    static unsigned int s_initHeight;
 
     int m_reserved18;  // 0x18, the constructor clears it (the name is not the original's)
     int m_mode;  // 0x1C, 1..3 scale to DrPixlMan::m_outputWidth/Height (2 also passes four DrPixlMan words)

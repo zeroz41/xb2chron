@@ -23,6 +23,9 @@ public:
     void passSSAO();
     void passTemporalFiltering();
     void render_afterTemporal();
+    // SW2 (DrShdLgtClustered::render, DrShdLgtTileBasedDr::render): the occlusion the lights sample, the current
+    // m_ssaoBuff while DrMan::m_postHalfRes is set, else m_outBuff
+    DrPixlRenderTarget* fn_7100869250() const;
     void passUpScaleToMiddle();
     void passBlur_Sub(BlurAxis axis, float blur, DrPixlRenderTarget* src, DrPixlRenderTarget* dst, bool);
     // the buffer scales (DrPixlMan reads them too)

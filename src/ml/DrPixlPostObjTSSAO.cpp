@@ -843,6 +843,10 @@ void DrPixlPostObjTSSAO::render_afterTemporal() {
     }
 }
 
+DrPixlRenderTarget* DrPixlPostObjTSSAO::fn_7100869250() const {
+    return m_drMan->m_postHalfRes ? m_ssaoBuff[DrMan::s_nDblIdx] : m_outBuff;
+}
+
 void DrPixlPostObjTSSAO::passBlur_Sub(BlurAxis axis, float blur, DrPixlRenderTarget* src, DrPixlRenderTarget* dst,
                                       bool depthTest) {
     grlib::CGLibColorCtl::setBlendOffControl(static_cast<GrlLogicType>(3));

@@ -12,6 +12,9 @@ class DrCalcGpuCost {
 public:
     DrCalcGpuCost();
     ~DrCalcGpuCost();
+    // SW2 (0x71007B8C90, DrPixlPostObjUpscale::fn_710083F280): hands the word at 0x40 to DrPixlMan::m_upscaleType
+    // and sets DrPixlMan::m_outputWidth/Height from the view's render size (CGLibSystemContext::fn_71008EAB90)
+    void fn_71007B8C90();
     void update(const DrPixlPostParm* pParm);
 
     bool m_autoReduction;   // 0x0: false from the constructor; DrMan::setAutoReduction writes it (name inferred)
