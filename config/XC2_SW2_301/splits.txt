@@ -10132,11 +10132,8 @@ Plugins/Effects/AkHarmonizer/AkHarmonizerFX.cpp:
 	.data        start:0x00E53D30 end:0x00E53D90
 	.bss         start:0x011C5DB8 end:0x011C5DD0
 
-unit_7100951B50.cpp:
-	.text        start:0x00951B50 end:0x00951B74
-
 Plugins/Common/AkPhaseVocoder.cpp:
-	.text        start:0x00951B80 end:0x00951D58
+	.text        start:0x00951B50 end:0x00951D58
 	.rodata      start:0x00C05707 end:0x00C05749
 
 unit_7100951D60.cpp:
@@ -10144,26 +10141,26 @@ unit_7100951D60.cpp:
 	.bss         start:0x011C5DD0 end:0x011C5DF0
 
 Plugins/Common/TimeWindow.cpp:
-	.text        start:0x0095D6A0 end:0x0095DF94
+	.text        start:0x0095D6A0 end:0x0095DFE4
 	.rodata      start:0x00C124E8 end:0x00C12526
 
-unit_710095DFA0.cpp:
-	.text        start:0x0095DFA0 end:0x0095E478
+unit_710095E000.cpp:
+	.text        start:0x0095E000 end:0x0095E478
 
 Plugins/Common/CircularBuffer.cpp:
 	.text        start:0x0095E480 end:0x0095E830
 	.rodata      start:0x00C15576 end:0x00C155B8
 
 Plugins/Effects/Common/DelayLineLight.cpp:
-	.text        start:0x0095E830 end:0x0095EA50
+	.text        start:0x0095E830 end:0x0095EADC
 	.rodata      start:0x00C20ABC end:0x00C20B06
 
 Plugins/Common/AkPhaseVocoderClassic.cpp:
-	.text        start:0x0095EA50 end:0x0095EEB0
+	.text        start:0x0095EAE0 end:0x0095F050
 	.rodata      start:0x00C20B06 end:0x00C20B4F
 
 Plugins/Common/AkResamplingPhaseVocoder.cpp:
-	.text        start:0x0095EEC0 end:0x0095F798
+	.text        start:0x0095F060 end:0x0095F798
 	.rodata      start:0x00C0DD9F end:0x00C0DDEB
 
 unit_710095F7A0.cpp:
