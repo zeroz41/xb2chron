@@ -1,6 +1,9 @@
+#include "unit_71009F7060.h"
 #include "unit_7100A54B80.h"
 #include "unit_71009F6DB0.h"
 #include "unit_7100A6FA10.h"
+#include "unit_71009CF7B0.h"
+#include "unit_71009F3A30.h"
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -139,4 +142,54 @@ AkUInt32 TUnk_E58FB0::fn_7100A083C0() {
 
 AkUInt32 TUnk_E58FB0::fn_7100A083D0() {
     return 4;
+}
+
+// Empty: a tail call of TUnk_E59980's (never an alias: that destructor is another file's, see the constructor's note in
+// the header).
+TUnk_E59408::~TUnk_E59408() {}
+
+TUnk_E59408* TUnk_E59408::fn_71009F8180() {
+    return AkNew(2, TUnk_E59408());
+}
+
+AkUInt32 TUnk_E59980::fn_7100A029A0() {
+    return m_children.m_length + m_busChildren.m_length;
+}
+
+AkUInt32 TUnk_E59408::fn_7100A083C0() {
+    return 4;
+}
+
+AkUInt32 TUnk_E59408::fn_7100A083D0() {
+    return 2;
+}
+
+AkNodeArray<TUnk_E59980*> TUnk_E59980::s_pendingBuses;
+AkNodeArray<TUnk_E59980*> TUnk_E59980::s_buses;
+bool TUnk_E59980::s_bBusesListed;
+CAkLock TUnk_E59980::s_lock;
+
+TUnk_E59980::TUnk_E59980()
+    : m_pReserved(0), m_fMinVolumeDB(-96.3f), m_iBusId(-1), m_uBits0(0), m_bBit4(1), m_bBit5(1), m_bPending(0) {
+    // The property bits this node class takes (cf. TUnk_9FA300's fn_71009FD660).
+    m_props.m_uMask |= 0x0103FFF807FF1F00ull;
+}
+
+TUnk_E59980::~TUnk_E59980() {
+    fn_71009FE0A0();
+    for (AkStatePoolList<TUnk_E59980KeyedFade>::ListItem* pItem = m_fadesA.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        pItem->Item.m_fade.fn_7100A08430();
+    }
+    m_fadesA.Term();
+    for (AkStatePoolList<TUnk_E59980KeyedFade>::ListItem* pItem = m_fadesB.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        pItem->Item.m_fade.fn_7100A08430();
+    }
+    m_fadesB.Term();
+    m_entries.Term();
+    TUnk_A1F540 lock;
+    if (s_buses.Remove(this) == AK_Success && s_buses.m_length == 0) {
+        s_buses.term();
+        s_bBusesListed = false;
+        fn_71009F3A30();
+    }
 }

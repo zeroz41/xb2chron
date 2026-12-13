@@ -1,6 +1,9 @@
 #ifndef UNIT_71009E81B0_H
 #define UNIT_71009E81B0_H
 
+#include "unit_71009743E0.h"  // AkNodeObjectKey
+#include "unit_7100A48490.h"  // the node slots the actions call
+#include "unit_7100A89490.h"  // g_pStateMgr (the trigger action)
 #include "unit_71009E7C30.h"
 #include "unit_71009E97B0.h"
 

@@ -6,6 +6,7 @@
 #include "unit_710096A780.h"
 
 #include <new>
+#include "AK/Tools/NX/AkPlatformFuncs.h"  // AkMemMove (AkNodeArray::Erase)
 #include "unit_7100A66EA0.h"
 #include "unit_7100A6C1C0.h"
 
@@ -54,6 +55,35 @@ struct AkNodeArray {
         m_items = pNewItems;
         m_reserved = uNewReserve;
         return true;
+    }
+
+    // A position in the array (the SDK's AkArray::Iterator role). Erase takes it by reference: with a T* by value the
+    // destructor of TUnk_E59980 compares the bounds the other way round (cmp last, item).
+    struct Iterator {
+        T* pItem;
+    };
+    // Removes the item, the later ones move down (the SDK's AkArray::Erase role: memmove).
+    Iterator Erase(Iterator& in_rIter) {
+        T* pItem = in_rIter.pItem;
+        T* pLastItem = m_items + (m_length - 1);
+        if (pItem < pLastItem) {
+            AKPLATFORM::AkMemMove(pItem, pItem + 1, (AkUInt32)(pLastItem - pItem) * sizeof(T));
+        }
+        m_length--;
+        return in_rIter;
+    }
+    // Removes the first item equal to in_item: AK_Fail when there is none (the SDK's AkArray::Remove role). The erase
+    // sits in the search loop: TUnk_E59980's destructor goes from the match straight to the memmove.
+    AKRESULT Remove(const T& in_item) {
+        Iterator it;
+        it.pItem = m_items;
+        for (; it.pItem != m_items + m_length; ++it.pItem) {
+            if (*it.pItem == in_item) {
+                Erase(it);
+                return AK_Success;
+            }
+        }
+        return AK_Fail;
     }
 
     void removeAll() {
@@ -188,6 +218,10 @@ public:
     virtual bool fn_7100977220() const;  // the node at +0x10 is set
     virtual TUnk_E5C258* fn_7100977230() const;
     virtual TUnk_E5C258* fn_7100977240() const;
+
+    // Stores in_bFlag at +0x8 and runs slot 13 (fn_7100A46C40); unit_7100A867D0, not written. The state action
+    // (TUnk_E58948) passes whether its type is 0x1002 (lead, inferred: the SDK's UseState).
+    void fn_7100A87CF0(bool in_bFlag);
 
 private:
     unsigned char pad_8[0x8];
@@ -391,9 +425,11 @@ public:
     virtual void fn_7100A488A0() = 0;
     virtual void fn_7100A49250() = 0;
     virtual void fn_7100A512A0();
-    virtual void fn_7100A492F0() = 0;
-    virtual void fn_7100A51460();
-    virtual void fn_7100A49450() = 0;
+    // Slots 51..53 (the mute action TUnk_E58808 calls them; lead, inferred: the SDK's Mute / Unmute / UnmuteAll): with
+    // the fade curve and the transition time, for in_pGameObj's entry (fn_7100A4E110) or the node's own when null.
+    virtual void fn_7100A492F0(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
+    virtual void fn_7100A51460(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);
+    virtual void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
     virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (slot 4 passes 0, 0)
     // Slots 55/56: TUnk_E54108's slots 84/85 forward their arguments to them (types as those slots').
     virtual void fn_71009772F0(bool in_bFlag, AkUInt32 in_uValue);
@@ -544,8 +580,9 @@ public:
     void fn_7100A4AE90() override;
     void fn_7100A488A0() override;  // slot 48
     void fn_7100A49250() override;
-    void fn_7100A492F0() override;  // slot 51
-    void fn_7100A49450() override;  // slot 53
+    // slot 51
+    void fn_7100A492F0(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
+    void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53
     void fn_7100A4AF80() override;  // slot 57
     void fn_7100A485C0() override;
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: TUnk_E55600 handles id 0x3D

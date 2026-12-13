@@ -245,14 +245,14 @@ AKRESULT TUnk_A89490::fn_7100A8A660(TUnk_SwitchAware* in_pSwitch) {
     return AK_Success;
 }
 
-AKRESULT TUnk_A89490::fn_7100A8A790(TUnk_TriggerAware* in_pTrigger, AkUInt64 in_gameObjID) {
+AKRESULT TUnk_A89490::fn_7100A8A790(TUnk_TriggerAware* in_pTrigger, AkNodeGameObject* in_pGameObj) {
     TUnk_RegisteredTrigger* pReg = m_triggers.AddLast();
     if (!pReg) {
         return AK_Fail;
     }
     pReg->m_pTrigger = in_pTrigger;
     pReg->m_triggerID = 0;
-    pReg->m_gameObjID = in_gameObjID;
+    pReg->m_pGameObj = in_pGameObj;
     return AK_Success;
 }
 
@@ -270,11 +270,11 @@ AKRESULT TUnk_A89490::fn_7100A8A860(TUnk_TriggerAware* in_pTrigger) {
     return AK_Success;
 }
 
-void TUnk_A89490::fn_7100A8A960(AkUInt32 in_triggerID, AkUInt64 in_gameObjID) {
+void TUnk_A89490::fn_7100A8A960(AkUInt32 in_triggerID, AkNodeGameObject* in_pGameObj) {
     for (AkStatePoolList<TUnk_RegisteredTrigger>::ListItem* pItem = m_triggers.m_pFirst; pItem;
          pItem = pItem->pNextItem) {
         if ((pItem->Item.m_triggerID == 0 || pItem->Item.m_triggerID == in_triggerID) &&
-            (in_gameObjID == 0 || pItem->Item.m_gameObjID == in_gameObjID)) {
+            (!in_pGameObj || pItem->Item.m_pGameObj == in_pGameObj)) {
             pItem->Item.m_pTrigger->fn_7100972B80(in_triggerID);
         }
     }

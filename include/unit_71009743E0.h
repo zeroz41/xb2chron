@@ -232,6 +232,12 @@ class TUnk_A4BE10;
 // A node's key: its id and whether it is a bus (8 bytes; it reads like the SDK's WwiseObjectIDext, inferred). Role
 // names, not the original's.
 struct AkNodeObjectKey {
+    // Both fields equal (the mute action's except-list test, TUnk_E58808, compares in this order; the SDK's
+    // WwiseObjectIDext::operator== role, inferred).
+    bool operator==(const AkNodeObjectKey& in_rOther) const {
+        return in_rOther.m_id == m_id && in_rOther.m_bIsBus == m_bIsBus;
+    }
+
     AkUInt32 m_id;  // +0x0
     bool m_bIsBus;  // +0x4: picks the bus index over the node index
 };
