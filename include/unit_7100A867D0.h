@@ -45,4 +45,20 @@ public:
     bool m_bEnabled;  // +0x8: 1 from the constructor (role unproven; the name is not the original's)
 };
 
+// The media stream of a TUnk_E5E160 source (its +0x40, 0x58 bytes; role name after its first function, the
+// release fn_7100A867D0; not the original's).
+class TUnk_A867D0 {
+public:
+    void fn_7100A867D0();       // releases the stream (inferred Term)
+    AKRESULT fn_7100A86BE0();   // AK_Success once the stream is ready (role unproven)
+    bool fn_7100A86E50();
+    AKRESULT fn_7100A86E70(AkUInt8* in_pNewMedia, AkUInt8* in_pOldMedia);  // relocates the media
+
+    AkUInt8 pad_0[0x52];
+    AkUInt8 pad_52_0 : 2;
+    AkUInt8 m_bTwoBlocks : 1;  // +0x52 bit 2 (the name is not the original's; role unproven)
+    AkUInt8 pad_52_3 : 5;
+    AkUInt8 pad_53[0x5];
+};
+
 #endif

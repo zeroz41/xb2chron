@@ -10,49 +10,7 @@
 // nor the 2.0.0 dump holds it). The classes are known by their tables only (TUnk_<table>); other type names are
 // roles (the names are not the original's) and the functions stay fn_<addr>.
 
-// The base of the per-game-object components (role name, not the original's): its table holds two destructors
-// and fn_71009DA480 (unit_71009CF7B0, returns AK_Success), the slot every component table here (E60678, E606A0,
-// E606C8, E606F0) and TUnk_E5E048's share; the game object is at +0x8 in all of them.
-class SpatialComponentBase {
-public:
-    virtual ~SpatialComponentBase() {}
-    virtual AKRESULT fn_71009DA480(AkUInt64 in_id);
-
-    TUnk_A70410* m_pGameObj;
-};
-
-// A counted two-way list of components (count, first, last); the components link through m_pPrev / m_pNext.
-// (role name, not the original's)
-template <typename T>
-struct SpatialComponentList {
-    AkUInt32 m_uCount;
-    T* m_pFirst;
-    T* m_pLast;
-
-    void Remove(T* in_pItem) {
-        T* pNext = in_pItem->m_pNext;
-        if (in_pItem->m_pPrev)
-            in_pItem->m_pPrev->m_pNext = pNext;
-        if (in_pItem == m_pLast)
-            m_pLast = in_pItem->m_pPrev;
-        else
-            pNext->m_pPrev = in_pItem->m_pPrev;
-        if (in_pItem == m_pFirst)
-            m_pFirst = pNext;
-        --m_uCount;
-    }
-
-    // Links a new component in front (the components' constructors, e.g. unit_7100A64F90's fn_7100A65C00).
-    void AddFirst(T* in_pItem) {
-        in_pItem->m_pNext = m_pFirst;
-        if (m_pLast == NULL)
-            m_pLast = in_pItem;
-        else
-            m_pFirst->m_pPrev = in_pItem;
-        m_pFirst = in_pItem;
-        ++m_uCount;
-    }
-};
+// SpatialComponentBase and SpatialComponentList are declared in unit_7100A70AE0.h (TUnk_E5E048 derives from them).
 
 // table 0x7100E606C8 (no RTTI): a component kept in the list s_list (lbl_71011CE6A0, in AkSink.cpp's unit .bss);
 // 0x20 bytes (its deleting destructor), the base of TUnk_E60678.

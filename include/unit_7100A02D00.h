@@ -454,5 +454,8 @@ bool fn_7100A0E820(AkUInt8*& io_pData, AkUInt32& io_uSize);
 // configuration's mask) for the others.
 AkUInt8 fn_7100A04430(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
 AkUInt8 fn_7100A04440(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
+// The third channel index function: TUnk_E5E160's slot 10 (unit_7100A70AE0) returns fn_7100A04430, fn_7100A04440 or
+// fn_7100A044A0 for its channel-map kind 1, 2 or 3.
+AkUInt8 fn_7100A044A0(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
 
 #endif
