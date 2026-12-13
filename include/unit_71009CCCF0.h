@@ -3,6 +3,7 @@
 
 #include "unit_71009CB3F0.h"
 #include "unit_7100979E10.h"
+#include "unit_7100A89490.h"  // AkStatePoolList
 
 // A MIDI event (8 bytes; inferred the SDK's AkMidiEvent: a type byte, a channel byte, then a 4-aligned union whose
 // note view holds the note and the velocity at +4/+5). The names are not the original's.
@@ -22,6 +23,15 @@ struct TUnk_9CD6A0Voice {
     TUnk_E5BE80* m_pVoice;      // +0x10
 };
 
+class TUnk_E58418;
+
+// A play-and-continue action a note holds, with the kind it was given (TUnk_E58418::fn_71009E51B0 adds them). Role
+// names, not the original's.
+struct TUnk_9CD6A0PlayAction {
+    AkUInt32 m_uKind;           // +0x0
+    TUnk_E58418* m_pAction;     // +0x8
+};
+
 // The voices a note plays (counted, pool 0; destructor fn_71009CD6A0, fn_71009CD910 adds a reference,
 // fn_71009CD930 drops one). A manager that drops the note clears m_pNoteLink. The names are not the original's.
 class TUnk_9CD6A0 {
@@ -35,6 +45,9 @@ public:
     TUnk_9CD990* m_pNoteLink;      // +0x18 (role unproven)
     AkUInt8 pad_20[0x28];
     TUnk_9CD6A0Voice* m_pVoices;   // +0x48
+    AkUInt8 pad_50[0x20];
+    // +0x70: the play-and-continue actions holding the note (the destructor empties it; 0x18-byte items).
+    AkStatePoolList<TUnk_9CD6A0PlayAction> m_actions;
 };
 
 // A note a MIDI manager plays (no table; counted, pool 0; constructor fn_71009CD990, destructor fn_71009CDA00,

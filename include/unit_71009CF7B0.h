@@ -581,7 +581,9 @@ public:
     AkUInt32 m_ulElementID;  // +0x30: the target's id (the name is not the original's)
     AkUInt16 m_eActionType;  // +0x34: the constructor's argument (high byte the kind, low byte the scope)
     AkUInt8 m_eFadeCurve : 5;  // +0x36 bits 0..4 (the name is not the original's)
-    AkUInt8 pad_36_5 : 3;
+    // +0x36 bit 5: set once the play action's own parameters are read (fn_71009E5970); role unproven.
+    AkUInt8 m_bPlayParamsRead : 1;
+    AkUInt8 pad_36_6 : 2;
     unsigned char pad_37[1];
 };
 
