@@ -1908,6 +1908,30 @@ unsigned int GfDataDriver::getWeaponAnmFileIdx(int index) {
     return (index < 0 ? 0 : index) + 74;
 }
 
+// GfAssetSetupDriver::setup's attribute-resource check for the driver's blade: never for blade 1010; for a regular
+// blade (1001-1013) of driver 1 only the first three, weapon type 3 for drivers 2/3, else driver 6 unless type 7
+bool GfDataDriver::isNeedAttributeResource(unsigned int driver, unsigned int blade) {
+    bool need = true;
+    if (blade != 0) {
+        unsigned int index = GfDataBlade::getBladeIndex(blade);
+        unsigned char weaponType = GfDataManager::getDataGame()->m_blades[index].m_weaponType;
+        // why: the negated range and the second getBladeIndex give the original's cmn on blade-1014 and its branches
+        if (driver != 4 && !(blade < 1001 || blade > 1013)) {
+            if (driver == 1 && GfDataBlade::getBladeIndex(blade) < 3) {
+                need = true;
+            } else if ((driver == 2 || driver == 3) && weaponType == 3) {
+                need = true;
+            } else {
+                need = driver == 6 && weaponType != 7;
+            }
+        }
+    }
+    if (blade == 1010) {
+        need = false;
+    }
+    return need;
+}
+
 // GfAssetSetupDriver::setup's attribute-resource check for the driver's blade (death blow)
 bool GfDataDriver::isNeedAttributeResourceDeathBlow(unsigned int driver, unsigned int blade) {
     if (blade != 0) {
