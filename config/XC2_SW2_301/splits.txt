@@ -10874,15 +10874,16 @@ AkAudiolib/Ounce/AkSink.cpp:
 	.bss         start:0x011CE670 end:0x011CE698
 
 unit_7100AD1A60.cpp:
-	.text        start:0x00AD1A60 end:0x00ADA544
+	.text        start:0x00AD1A60 end:0x00AD42E8
 	.rodata      start:0x00C48140 end:0x00C48180
-	.data        start:0x00E60378 end:0x00E604B8
+	.data        start:0x00E60378 end:0x00E60408
 	.bss         start:0x011CBFE0 end:0x011CE670
 
-unit_7100ADA550.cpp:
-	.text        start:0x00ADA550 end:0x00ADFE38
-	.init_array  start:0x00E16FE8 end:0x00E17000
+unit_7100AD42F0.cpp:
+	.text        start:0x00AD42F0 end:0x00ADFE38
+	.data        start:0x00E60408 end:0x00E604B8
 	.bss         start:0x011CE698 end:0x011CE730
+	.init_array  start:0x00E16FE8 end:0x00E17000
 
 unit_7100ADFE40.cpp:
 	.text        start:0x00ADFE40 end:0x00AED774

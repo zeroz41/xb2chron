@@ -1,17 +1,20 @@
-#ifndef UNIT_7100ADA550_H
-#define UNIT_7100ADA550_H
+#ifndef UNIT_7100AD42F0_H
+#define UNIT_7100AD42F0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/SoundEngine/unit_7100B28E90.h"
 #include "AK/Tools/Common/AkLock.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A66EA0.h"
+#include "AkAudiolib/Common/AkHashTable.h"  // AkJobResult
 
-// Wwise (Audiokinetic) spatial-audio code after unit_7100AD1A60 (the handlers fn_7100AD6D00 registers, component
-// builders, out-of-line template instances), with no symbols, RTTI or donor. The unit is the tail of the file that
-// starts at or before fn_7100AD1A60: it holds that file's only _GLOBAL__sub_I (fn_7100ADFDC0) and the run slots of
-// lambdas fn_7100AD43A0 / fn_7100AD69B0 make (fn_7100ADD2A0, fn_7100ADD800). Type names are roles (the names are
-// not the original's) and the functions stay fn_<addr>.
+// Wwise (Audiokinetic) spatial-audio file after the hardware Opus file unit_7100AD1A60 (settings helpers, the manager
+// job fn_7100AD43A0, the handlers fn_7100AD6D00 registers, component builders, out-of-line template instances), with
+// no symbols, RTTI or donor. One file from fn_7100AD42F0 to fn_7100ADFDC0, its only _GLOBAL__sub_I: the tables of the
+// lambda jobs fn_7100AD43A0 / fn_7100AD69B0 make (lbl_7100E60408 / lbl_7100E604A0) hold run slots placed after
+// fn_7100ADA550 (fn_7100ADD2A0, fn_7100ADD800), and a table and its slots come from one object. It starts after the
+// last in-class virtual of the Opus codec (fn_7100AD42E0, emitted at the end of its file). Type names are roles (the
+// names are not the original's) and the functions stay fn_<addr>.
 
 // An entry of the spatial manager's hash (fn_7100B15380 finds it by its key; role name, not the original's).
 struct SpatialHashEntry {
@@ -85,25 +88,32 @@ AKRESULT fn_7100ADA840();
 extern TUnk_96A5E0 g_spatialPairLock;
 void fn_7100ADDB00();
 
-// An entry of a SpatialPairArray (0x20 bytes): an array of 8-byte values and the key they belong to. Role names, not
-// the original's.
+// An entry of a SpatialPairArray (0x20 bytes): an array of 8-byte values (pool 11) and the key they belong to. Role
+// names, not the original's. Its destructor gives the values' block back (fn_7100ADE120's second walk).
 struct SpatialPairEntry {
-    AkUInt64* m_pItems;   // +0x0
-    AkUInt32 m_uLength;   // +0x8
-    AkUInt32 m_uReserved;  // +0xC
-    AkUInt64 m_key;       // +0x10
+    ~SpatialPairEntry() { m_values.Term(); }
+
+    AkPoolArray<AkUInt64, 11> m_values;  // +0x0
+    AkUInt64 m_key;                      // +0x10
     AkUInt8 pad_18[0x8];
 };
-struct SpatialPairArray {
-    SpatialPairEntry* m_pItems;
-    AkUInt32 m_uLength;
-    AkUInt32 m_uReserved;
+// The entries, sorted by key (pool 10; fn_7100ADF2D0 searches them by halves). Role name, not the original's.
+typedef AkPoolArray<SpatialPairEntry, 10> SpatialPairArray;
+// A pair array and the number of values in all its entries (role names, not the original's).
+struct TUnk_ADE120 {
+    // Empties every entry, then the array, and clears the count (23 callers).
+    void fn_7100ADE120();
+
+    SpatialPairArray m_array;  // +0x0
+    AkUInt32 m_uCount;         // +0x10: one less per value fn_7100ADF2D0 removes
 };
-// What fn_7100AE0560 (unit_7100ADFE40) finds: two pair arrays (role names, not the original's).
+// What fn_7100AE0560 (unit_7100ADFE40) finds: two pair groups (role names, not the original's).
 struct SpatialPairRecord {
-    SpatialPairArray m_first;   // +0x0
-    AkUInt8 pad_10[0x8];
-    SpatialPairArray m_second;  // +0x18
+    // Empties both groups under g_spatialPairLock's write lock (callers in unit_7100ADFE40).
+    void fn_7100ADF110();
+
+    TUnk_ADE120 m_first;   // +0x0
+    TUnk_ADE120 m_second;  // +0x18
 };
 class SpatialPairStore {
 public:
@@ -135,5 +145,16 @@ public:
     AkUInt64* m_pValue;           // +0x8
     SpatialPairArray* m_pArray;   // +0x10
 };
+
+// Unreferenced external functions over g_spatialSettings.m_fMaxAngleDegrees (roles inferred):
+AkReal32 fn_7100AD42F0();  // the angle in radians
+AkReal32 fn_7100AD4310();  // the angle as a fraction of 180 degrees
+// A falloff for in_fAngle (same unit as fn_7100AD4310): 1 up to a start point, then 1 - t^2 over a range of at least
+// 0.25 (role inferred).
+AkReal32 fn_7100AD4330(AkReal32 in_fAngle);
+// Runs fn_7100AD43A0 on the spatial manager (fn_7100AD6A60 and fn_7100AD6D00 take its address). Both answer an
+// AkJobResult (x8 is passed through; fn_7100AD69B0, the same kind of function, builds one).
+AkJobResult fn_7100AD4390();
+AkJobResult fn_7100AD43A0(SpatialManager* in_pManager);
 
 #endif

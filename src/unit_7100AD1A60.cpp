@@ -139,27 +139,3 @@ void fn_7100AD3FE0() {
     }
 }
 
-AkReal32 fn_7100AD42F0() {
-    // degrees to radians: 0x3C8EFA36, one ulp above pi / 180 rounded to float (the original constant)
-    return g_spatialSettings.m_fMaxAngleDegrees * 0.0174532942f;
-}
-
-AkReal32 fn_7100AD4310() {
-    return g_spatialSettings.m_fMaxAngleDegrees * (1.f / 180.f);
-}
-
-AkReal32 fn_7100AD4330(AkReal32 in_fAngle) {
-    AkReal32 fMax = fn_7100AD4310();
-    AkReal32 fRange = fmaxf(fMax - 1.f, 0.25f);
-    AkReal32 fStart = fmaxf(fMax - fRange, 0.f);
-    AkReal32 fOffset = in_fAngle - fStart;
-    AkReal32 fRatio = 0.f;
-    if (fOffset >= 0.f) {
-        fRatio = fminf(fOffset, fRange) / fRange;
-    }
-    return 1.f - fRatio * fRatio;
-}
-
-AkJobResult fn_7100AD4390() {
-    return fn_7100AD43A0(g_pSpatialManager);
-}

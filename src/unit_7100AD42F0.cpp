@@ -1,8 +1,34 @@
-#include "unit_7100ADA550.h"
+#include "unit_7100AD42F0.h"
 
 #include "unit_710096A780.h"
 
+#include <math.h>
 #include <new>
+
+AkReal32 fn_7100AD42F0() {
+    // degrees to radians: 0x3C8EFA36, one ulp above pi / 180 rounded to float (the original constant)
+    return g_spatialSettings.m_fMaxAngleDegrees * 0.0174532942f;
+}
+
+AkReal32 fn_7100AD4310() {
+    return g_spatialSettings.m_fMaxAngleDegrees * (1.f / 180.f);
+}
+
+AkReal32 fn_7100AD4330(AkReal32 in_fAngle) {
+    AkReal32 fMax = fn_7100AD4310();
+    AkReal32 fRange = fmaxf(fMax - 1.f, 0.25f);
+    AkReal32 fStart = fmaxf(fMax - fRange, 0.f);
+    AkReal32 fOffset = in_fAngle - fStart;
+    AkReal32 fRatio = 0.f;
+    if (fOffset >= 0.f) {
+        fRatio = fminf(fOffset, fRange) / fRange;
+    }
+    return 1.f - fRatio * fRatio;
+}
+
+AkJobResult fn_7100AD4390() {
+    return fn_7100AD43A0(g_pSpatialManager);
+}
 
 void fn_7100ADA550(const SpatialLimitMsg* in_pMsg) {
     if (in_pMsg->m_gameObjID == (AkUInt64)-1) {
@@ -66,7 +92,7 @@ void SpatialPairIter::fn_7100ADDA00(AkUInt64 in_key, SpatialPairStore* in_pStore
     g_spatialPairLock.LockRead();
     SpatialPairRecord* pRecord = in_pStore->fn_7100AE0560(in_key);
     if (pRecord) {
-        fn_7100ADDB50(in_bSecond ? &pRecord->m_second : &pRecord->m_first);
+        fn_7100ADDB50(in_bSecond ? &pRecord->m_second.m_array : &pRecord->m_first.m_array);
     }
 }
 
@@ -78,8 +104,8 @@ void SpatialPairIter::fn_7100ADDB50(SpatialPairArray* in_pArray) {
     m_pArray = in_pArray;
     m_pEntry = in_pArray->m_pItems;
     if (in_pArray->m_uLength != 0) {
-        m_pValue = m_pEntry->m_pItems;
-        if (m_pEntry->m_uLength == 0) {
+        m_pValue = m_pEntry->m_values.m_pItems;
+        if (m_pEntry->m_values.m_uLength == 0) {
             ++m_pEntry;
         }
     }
@@ -94,13 +120,13 @@ bool SpatialPairIter::fn_7100ADDB90() {
 }
 
 bool SpatialPairIter::fn_7100ADDBC0() {
-    AkUInt64* pEnd = m_pEntry->m_pItems + m_pEntry->m_uLength;
+    AkUInt64* pEnd = m_pEntry->m_values.m_pItems + m_pEntry->m_values.m_uLength;
     return m_pValue == pEnd || m_pValue == NULL;
 }
 
 void SpatialPairIter::fn_7100ADDBE0() {
     ++m_pValue;
-    if (m_pValue == m_pEntry->m_pItems + m_pEntry->m_uLength) {
+    if (m_pValue == m_pEntry->m_values.m_pItems + m_pEntry->m_values.m_uLength) {
         fn_7100ADDC40();
     }
 }
@@ -112,7 +138,7 @@ void SpatialPairIter::fn_7100ADDC30() {
 void SpatialPairIter::fn_7100ADDC40() {
     ++m_pEntry;
     if (m_pEntry != m_pArray->m_pItems + m_pArray->m_uLength) {
-        m_pValue = m_pEntry->m_pItems;
+        m_pValue = m_pEntry->m_values.m_pItems;
     }
 }
 
@@ -129,4 +155,19 @@ SpatialPair SpatialPairIter::fn_7100ADDC90() {
     pair.m_value = *m_pValue;
     pair.m_key = m_pEntry->m_key;
     return pair;
+}
+
+void TUnk_ADE120::fn_7100ADE120() {
+    for (SpatialPairEntry* it = m_array.m_pItems; it != m_array.m_pItems + m_array.m_uLength; ++it) {
+        it->m_values.Term();
+    }
+    m_array.Term();
+    m_uCount = 0;
+}
+
+void SpatialPairRecord::fn_7100ADF110() {
+    g_spatialPairLock.fn_710096A5E0();
+    m_first.fn_7100ADE120();
+    m_second.fn_7100ADE120();
+    g_spatialPairLock.UnlockWrite();
 }

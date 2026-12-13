@@ -7,7 +7,6 @@
 #include "nn/codec.h"
 #include "nn/os.h"
 #include "AkAudiolib/Common/AkHashTable.h"  // AkJobResult
-#include "unit_7100ADA550.h"  // SpatialManager, g_pSpatialManager, g_spatialSettings
 
 #include "AK/Tools/NX/AkPlatformFuncs.h"  // AkMemMove
 
@@ -15,8 +14,8 @@
 // the codec class is known by its table only (TUnk_<table>), the other names are roles (none is the original's) and
 // the functions stay fn_<addr>. The lower engine's "SendHWSourcesCommands" jobs drive it (fn_7100AD05E0 ->
 // fn_7100AD2810).
-// Split lead: the file ends at fn_7100AD42E0 (its in-class virtuals follow its destructors); fn_7100AD42F0 on is the
-// spatial-audio file that unit_7100ADA550 ends (g_spatialSettings, g_pSpatialManager).
+// The file ends at fn_7100AD42E0 (its in-class virtuals follow its destructors); the spatial-audio file
+// unit_7100AD42F0 follows.
 
 class TUnk_E60378;
 
@@ -186,18 +185,6 @@ public:
     AkUInt32 m_uPreSkip;     // +0xCC: added to the sample by slot 10 (role inferred)
     AkUInt8 pad_D0[0x10];
 };
-
-// The spatial-audio part (the file unit_7100ADA550 ends; see the split lead above). Unreferenced external functions
-// over g_spatialSettings.m_fMaxAngleDegrees (roles inferred):
-AkReal32 fn_7100AD42F0();  // the angle in radians
-AkReal32 fn_7100AD4310();  // the angle as a fraction of 180 degrees
-// A falloff for in_fAngle (same unit as fn_7100AD4310): 1 up to a start point, then 1 - t^2 over a range of at least
-// 0.25 (role inferred).
-AkReal32 fn_7100AD4330(AkReal32 in_fAngle);
-// Runs fn_7100AD43A0 on the spatial manager (fn_7100AD6A60 and fn_7100AD6D00 take its address). Both answer an
-// AkJobResult (x8 is passed through; fn_7100AD69B0, the same kind of function, builds one).
-AkJobResult fn_7100AD4390();
-AkJobResult fn_7100AD43A0(SpatialManager* in_pManager);
 
 // The codec factory (fn_7100AD4050) is not written: its argument (a source whose +0x8 holds the format) is not typed
 // yet.
