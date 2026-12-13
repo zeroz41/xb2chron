@@ -91,4 +91,17 @@ public:
     TUnk_A3FA40* m_pDevice;  // +0x10
 };
 
+// The output devices (lbl_71011CB458, 0x18 bytes): count, last, first, linked through TUnk_A3FA40::m_pNextItem
+// (inferred the SDK's AkListBare with count and last policies, the policies' members first; fn_7100A3F3A0 unlinks a
+// device and updates all three). The names are not the original's.
+struct TUnk_1CB458 {
+    AkUInt32 m_ulNumListItems;
+    TUnk_A3FA40* m_pLast;
+    TUnk_A3FA40* m_pFirst;
+};
+extern TUnk_1CB458 g_outputDevices;  // lbl_71011CB458 (proposed name)
+
+// Called by the "CAkLEngine::SoftwarePerformEpilogue" job after its starvation check (not written; role unproven).
+void fn_7100A404E0();
+
 #endif

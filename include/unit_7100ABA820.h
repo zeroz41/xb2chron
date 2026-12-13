@@ -90,10 +90,37 @@ struct TUnk_A3FA40 {
     // as the output id; AK_Success.
     AKRESULT fn_7100A3CA30(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
 
-    AkUInt8 pad_0[0x50];
+    // fn_7100A3D320 (unit_7100A3BD60): when the device has a sink and its +0x2F9 flag is set, hands m_record to the
+    // sink's slot 13 (role unproven). fn_7100A9DE40 calls it for every device each frame.
+    void fn_7100A3D320();
+    // fn_7100A3DCA0, fn_7100A3B730, fn_7100A3DDE0 (unit_7100A3BD60): what fn_7100A9A720, fn_7100A9A7A0 and
+    // fn_7100A9A820 call on each matching device with their remaining arguments (roles unproven).
+    void fn_7100A3DCA0(AkUInt8 in_index);
+    void fn_7100A3B730(bool in_bFlag);
+    void fn_7100A3DDE0(AkUInt8 in_index, bool in_bValue);
+    // The device of plug-in in_pluginID with key in_id (inlined in fn_7100A9A720, fn_7100A9A7A0, fn_7100A9A820: both
+    // fields are loaded before the compares, as from a member; the name is not the original's).
+    bool IsDevice(AkUInt32 in_pluginID, AkUInt32 in_id) const {
+        AkUInt32 uKey = m_uDeviceKey;  // read first: the original gives the key the earlier register (w8 vs w9)
+        return m_uDevicePluginID == in_pluginID && uKey == in_id;
+    }
+
+    AkUInt8 pad_0[0x10];
+    // +0x10: the next device of the list g_outputDevices (inferred the SDK's AkListBareNextItem; the name is not the
+    // original's)
+    TUnk_A3FA40* m_pNextItem;
+    // +0x18 / +0x20: what fn_7100A9A720, fn_7100A9A7A0 and fn_7100A9A820 look a device up by (their second and first
+    // arguments); +0x1C: the output id fn_7100A3CA30 hands out (+0x20 there as the device plug-in). The names are not
+    // the original's.
+    AkUInt32 m_uDeviceKey;
+    AkUInt32 m_uOutputID;
+    AkUInt32 m_uDevicePluginID;
+    AkUInt8 pad_24[0x2C];
     AkUInt32 m_uValue;  // +0x50 (role unproven)
     AkUInt8 pad_54[0x2C];
     TUnk_ACE5D0Out m_record;  // +0x80 (role unproven)
+    AkUInt8 pad_8E[0x1D2];
+    AK::IAkSinkPlugin* m_pSink;  // +0x260: the device's sink plug-in (null when none; the name is not the original's)
 };
 
 // table lbl_7100E5F860+0x10 (D2 fn_7100AC53B0, D0 fn_7100AC5440; second base TUnk_E601B8 at +0x60, sub-table +0x98):

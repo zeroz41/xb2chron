@@ -10,6 +10,12 @@
 #include "unit_7100ACC4D0.h"
 #include "unit_710096A780.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "unit_7100A3BD60.h"
+#include "unit_7100A924E0.h"
+#include "unit_71009CF7B0.h"
+#include "unit_71009DB180.h"
+#include "nn/os.h"
+#include "unit_7100A227E0.h"
 
 // Wwise (Audiokinetic) lower engine (inferred CAkLEngine, see the header). The static initializer builds the globals
 // in this order: the node and voice lists, the bit matrix, the lock, the deferred list.
@@ -73,7 +79,7 @@ AkJobResult fn_7100A9EA40(AkJobResult in_dependency, TUnk_1CBB20Item** in_ppVoic
         AkInt32 iIndex;
         while ((iIndex = AkAtomicDec32(io_pIndex)) >= 0) {
             TUnk_1CBB20Item* pVoice = in_ppVoices[iIndex];
-            if (pVoice->m_eState == 0x2B) {
+            if (pVoice->m_state.m_eState == 0x2B) {
                 fn_7100A9DBA0(pVoice);
             }
         }
@@ -217,4 +223,98 @@ AkJobResult fn_7100A9E780(AkJobResult in_dependency) {
             return AkJobResult();
         },
         "CAkLEngine::ReleaseBuffersAndFeedback");
+}
+
+AkJobResult fn_7100A9DE40() {
+    bool bSoftware = g_uOutputState != 2 || g_bOutputSignaled;
+    TUnk_1CA660* pFrameTicked = g_pFrameTicked;
+    if (pFrameTicked->m_items.m_length) {
+        pFrameTicked->m_iFrameTick = nn::os::GetSystemTick().GetInt64Value();
+    }
+    fn_7100A22540(static_cast<AkUInt16>(g_uNumSamplesPerFrame));  // the original loads it with ldrh
+    fn_7100A9C720();
+    fn_7100A94BA0();
+    for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+        pDevice->fn_7100A3D320();
+    }
+    AkJobResult voices = fn_7100A9E450(bSoftware);
+    AkJobResult graph = bSoftware ? fn_7100A9E780(static_cast<AkJobResult&&>(voices))
+                                  : static_cast<AkJobResult&&>(voices);
+    return graph.AkMakeJobAfter(
+        [] {
+            EngineOwnerLockScope lock;
+            g_bLengineVoiceJobsStarted = false;
+            fn_7100A9ECA0();
+            for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+                if (pDevice->m_pSink && pDevice->m_pSink->IsStarved()) {
+                    pDevice->m_pSink->ResetStarved();
+                    AkUInt32 uTick = g_pAudioMgr->GetBufferTick();
+                    if (g_uLastStarvationTick == 0 || uTick - g_uLastStarvationTick >= 9) {
+                        g_uLastStarvationTick = uTick;
+                        break;
+                    }
+                }
+            }
+            fn_7100A404E0();
+            fn_7100A9DA40();
+            return AkJobResult();
+        },
+        "CAkLEngine::SoftwarePerformEpilogue");
+}
+
+void fn_7100A9ECA0() {
+    LEngineArray<TUnk_1CBB20Item*>::Iterator it;
+    it.pItem = g_lengineVoices.m_pItems;
+    while (it.pItem != g_lengineVoices.m_pItems + g_lengineVoices.m_uLength) {
+        TUnk_1CBB20Item* pVoice = *it.pItem;
+        if (pVoice->m_state.m_eState != 0x2C) {
+            if (pVoice->m_state.m_eState == 0x2E) {
+                pVoice->fn_7100ACA320(&pVoice->m_state);
+            } else {
+                pVoice->fn_7100AC86C0();
+            }
+        }
+        pVoice->fn_7100AC86D0();
+        pVoice->fn_7100AC7F40(&pVoice->m_state);
+        if (pVoice->m_eReleaseState == 2) {
+            it = g_lengineVoices.Erase(it);
+            fn_7100A228D0(pVoice, 0, 0);
+        } else {
+            ++it.pItem;
+        }
+    }
+    g_ppLengineHwVoices = 0;
+}
+
+TUnk_E5F2D0* fn_7100A9B3A0(const TUnk_A2AB10& in_key) {
+    for (TUnk_E5F2D0 **it = g_lengineNodes.m_pItems, **end = it + g_lengineNodes.m_uLength; it != end; ++it) {
+        if ((*it)->m_output == in_key) {
+            return *it;
+        }
+    }
+    return 0;
+}
+
+void fn_7100A9A720(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index) {
+    for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+        if (pDevice->IsDevice(in_pluginID, in_id)) {
+            pDevice->fn_7100A3DCA0(in_index);
+        }
+    }
+}
+
+void fn_7100A9A7A0(AkUInt32 in_pluginID, AkUInt32 in_id, bool in_bFlag) {
+    for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+        if (pDevice->IsDevice(in_pluginID, in_id)) {
+            pDevice->fn_7100A3B730(in_bFlag);
+        }
+    }
+}
+
+void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, bool in_bValue) {
+    for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+        if (pDevice->IsDevice(in_pluginID, in_id)) {
+            pDevice->fn_7100A3DDE0(in_index, in_bValue);
+        }
+    }
 }

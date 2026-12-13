@@ -90,5 +90,7 @@ public:
     static AkNodeGrowArray<TUnk_1CBAC8*> s_limiters;
 };
 
+// Called by fn_7100A9DE40 each frame before the voice jobs (not written; role unproven).
+void fn_7100A94BA0();
 
 #endif

@@ -646,4 +646,8 @@ public:
 // lbl_71011CA610: the engine's index (a proposed name: the SDK's g_pIndex, inferred).
 extern TUnk_9D43F0* g_pIndex;
 
+// lbl_71011CA660: the object the sound engine's init builds before the object registry (TUnk_1CA660,
+// unit_7100A5A300.h; fn_7100A9DE40 stores the frame tick into it while it has items; proposed name, role unproven).
+extern TUnk_1CA660* g_pFrameTicked;
+
 #endif

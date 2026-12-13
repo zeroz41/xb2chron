@@ -5,6 +5,7 @@
 #include "AkAudiolib/Common/AkHashTable.h"
 #include "unit_710096A780.h"
 #include "unit_7100A48490.h"  // AkNodeArray
+#include "AK/Tools/Common/AkLock.h"
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A5A300 with no symbols, no RTTI. The class and field names are not
 // the original's.
@@ -102,6 +103,23 @@ public:
     TUnk_A5B640Table m_table1;  // +0x10
     TUnk_A5B540Table m_table2;  // +0x38
     TUnk_A5B380Table m_table3;  // +0x60
+};
+
+struct TUnk_1CA660Item;  // the 0x30-byte items of TUnk_1CA660 (not recovered)
+
+// The object behind lbl_71011CA660 (0x48 bytes from pool 0x10; the sound engine's init fn_71009D1520 builds it inline
+// and calls fn_7100A5A300, its term fn_71009D1AC0 calls fn_7100A5A500 and frees it): an array of 0x30-byte items,
+// a lock, and the system tick of the last frame that had items (fn_7100A9DE40). The names are not the original's.
+class TUnk_1CA660 {
+public:
+    // Set-up: reserves 8 items when it has fewer (52 when that fails; not written).
+    AKRESULT fn_7100A5A300();
+
+    AkNodeArray<TUnk_1CA660Item> m_items;  // +0x0
+    AkUInt8 pad_10[0x10];
+    CAkLock m_lock;                        // +0x20
+    // +0x40: nn::os::GetSystemTick() when a frame starts with items (role inferred; the name is not the original's)
+    AkInt64 m_iFrameTick;
 };
 
 #endif

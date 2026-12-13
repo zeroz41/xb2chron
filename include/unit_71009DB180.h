@@ -205,6 +205,9 @@ public:
                        AkUInt32 in_playingID);
     void fn_71009E3240(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
                        AkUInt32 in_playingID);
+    // m_uBufferTick (the "CAkLEngine::SoftwarePerformEpilogue" job notes it on a sink starvation; inferred the SDK's
+    // CAkAudioMgr::GetBufferTick).
+    AkUInt32 GetBufferTick() const { return m_uBufferTick; }
 
 private:
     TUnk_1CA618Frame m_frame;                 // +0x0

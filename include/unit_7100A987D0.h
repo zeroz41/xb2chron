@@ -2,6 +2,7 @@
 #define UNIT_7100A987D0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/Tools/NX/AkPlatformFuncs.h"
 
 // Wwise (Audiokinetic) code of unit_7100A987D0 with no symbols or RTTI; the names are not the original's.
 
@@ -9,7 +10,7 @@
 // list at lbl_71011CB458+0x10. Arguments as the callers pass them; roles unproven.
 void fn_7100A9A720(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index);
 void fn_7100A9A7A0(AkUInt32 in_pluginID, AkUInt32 in_id, bool in_bFlag);
-void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, AkUInt8 in_value);
+void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, bool in_bValue);
 // The bus node's slot 2 (TUnk_E59980, unit_71009F7060) hands it its id and both slot arguments: it walks the lower
 // engine's nodes (g_lengineNodes) whose bus id is in_busID (role unproven).
 void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const void* in_pData);
@@ -41,6 +42,21 @@ template <typename T>
 struct LEngineArray {
     LEngineArray() : m_pItems(0), m_uLength(0), m_uReserved(0) {}
 
+    // A position in the array (the SDK's AkArray::Iterator role; as AkNodeArray's, unit_7100A48490.h).
+    struct Iterator {
+        T* pItem;
+    };
+    // Removes the item, the later ones move down (the SDK's AkArray::Erase role: memmove).
+    Iterator Erase(Iterator& in_rIter) {
+        T* pItem = in_rIter.pItem;
+        T* pLastItem = m_pItems + (m_uLength - 1);
+        if (pItem < pLastItem) {
+            AKPLATFORM::AkMemMove(pItem, pItem + 1, (AkUInt32)(pLastItem - pItem) * sizeof(T));
+        }
+        m_uLength--;
+        return in_rIter;
+    }
+
     T* m_pItems;
     AkUInt32 m_uLength;
     AkUInt32 m_uReserved;
@@ -63,11 +79,32 @@ public:
     TUnk_E5FD28* m_pSource;
     TUnk_E5FD28* m_pNextSource;
 
+    // The part at +0x110 fn_7100AC7F40 and fn_7100ACA320 take; its +0x2C is the voice's state (the names are not
+    // the original's).
+    struct VoiceState {
+        AkUInt8 pad_0[0x2C];
+        AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
+    };
+
+    // fn_7100ACA320, fn_7100AC86C0 (calls slot 3 of the object at +0x70), fn_7100AC86D0, fn_7100AC7F40 (all
+    // unit_7100ABA820): the "CAkLEngine::SoftwarePerformEpilogue" job's clean-up calls them on every voice: the first
+    // in state 0x2E, the second unless in state 0x2C or 0x2E (roles unproven).
+    void fn_7100ACA320(VoiceState* in_pState);
+    void fn_7100AC86C0();
+    void fn_7100AC86D0();
+    void fn_7100AC7F40(VoiceState* in_pState);
+
 private:
-    AkUInt8 pad_E0[0x5C];
+    AkUInt8 pad_E0[0x8];
 
 public:
-    AkUInt32 m_eState;  // +0x13C: the voice-graph jobs process the voices in state 0x2B (role unproven)
+    AkUInt32 m_eReleaseState;  // +0xE8: 2 when the epilogue removes the voice from the list (role unproven)
+
+private:
+    AkUInt8 pad_EC[0x24];
+
+public:
+    VoiceState m_state;  // +0x110
 };
 
 // The voice-graph jobs' shared indexes (lbl_71011CBB40): set to the voice count, each job takes the next voice by
@@ -129,5 +166,25 @@ void fn_7100A9DD20();
 // Makes the voice jobs of a frame: the hardware sources' pre-process, the voice graph (software voices when
 // in_bSoftware), the hardware voices, their post-process, and "CAkLEngine::PostRunVpls" after all of them.
 AkJobResult fn_7100A9E450(bool in_bSoftware);
+
+// Run each frame before the voice jobs (not written; roles unproven).
+void fn_7100A9C720();
+// The "CAkLEngine::SoftwarePerformEpilogue" job's last call (not written; role unproven).
+void fn_7100A9DA40();
+// The epilogue job's voice clean-up: every voice gets fn_7100AC86D0 and fn_7100AC7F40 (and fn_7100ACA320 or
+// fn_7100AC86C0 by state), those with m_eReleaseState 2 leave the list and go to fn_7100A228D0; then
+// g_ppLengineHwVoices is cleared (role inferred).
+void fn_7100A9ECA0();
+
+// Starts a frame's software pipeline (inferred the SDK's CAkLEngine software perform; its job name
+// "CAkLEngine::SoftwarePerformEpilogue"): notes the frame tick, prepares the devices, makes the voice jobs
+// (fn_7100A9E450; software voices unless the output is in state 2 and not signaled), the bus graph after them when
+// software, and the epilogue job last: voice clean-up, the first starved device sink's report, fn_7100A404E0.
+AkJobResult fn_7100A9DE40();
+
+class TUnk_A2AB10;  // AkAudiolib/Common/AkHashTable.h
+// The node of g_lengineNodes whose m_output equals in_key (device, id and object), null when none (fn_7100A3B300
+// asks with a key fn_7100A2A730 made; role inferred).
+TUnk_E5F2D0* fn_7100A9B3A0(const TUnk_A2AB10& in_key);
 
 #endif

@@ -164,10 +164,18 @@ public:
     // The output it is attached to (looked up in lbl_71011CB458's list; null when none).
     TUnk_A3FA40* fn_7100A3FA40();
 
-    TUnk_A2AB10OutDevice* m_pDevice;  // +0x0 (the name is not the original's)
+    // The same device, id and object (fn_7100A9B3A0 looks a node up by it).
+    bool operator==(const TUnk_A2AB10& in_other) const {
+        return m_pDevice == in_other.m_pDevice && m_idDevice == in_other.m_idDevice &&
+               m_pGameObj == in_other.m_pGameObj;
+    }
 
-private:
-    AkUInt8 pad_8[0x10];
+    TUnk_A2AB10OutDevice* m_pDevice;  // +0x0 (the name is not the original's)
+    // +0x8: the 64-bit id fn_7100A2A730 sets with a null device and object (role unproven; the name is not the
+    // original's)
+    AkUInt64 m_idDevice;
+    // +0x10: the attached object (fn_7100A2A940 answers its +0x58 game object id; the name is not the original's)
+    void* m_pGameObj;
 };
 
 // The output device object (polymorphic: slots 66 and 90 are called; its table is not declared): only what the lower
@@ -309,5 +317,11 @@ AkJobResult AkJobResult::AkMakeJobNow(F in_func, const char* in_pszName) {
     AkJob job = AkMakeJob(in_func, in_pszName);
     return AkJobResult(static_cast<AkJob&&>(job), 1);
 }
+
+// Called first by fn_7100A9DE40 each frame with g_uNumSamplesPerFrame (not written; role unproven).
+void fn_7100A22540(AkUInt32 in_uNumSamples);
+// lbl_71011CB218: the audio manager's buffer tick of the last sink starvation the "CAkLEngine::SoftwarePerformEpilogue"
+// job noted (0 before any; inferred the SDK's CAkLEngine::m_uLastStarvationTime; proposed name).
+extern AkUInt32 g_uLastStarvationTick;
 
 #endif

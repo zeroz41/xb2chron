@@ -515,4 +515,25 @@ public:
 
 }  // namespace AK
 
+namespace AK {
+
+class IAkSinkPluginContext;
+
+// Sink plug-in (inferred the SDK's IAkSinkPlugin; slots read from the default sink's table lbl_7100E5D528,
+// AkSinkBase.h): 7 Init (allocator, context, parameters, format), 8 IsDataNeeded (the default sink answers one frame),
+// 9 Consume (its further arguments not recovered), 10 IsStarved (the default sink answers false), 11 ResetStarved;
+// slots 12..14 are not declared. The output devices keep one (TUnk_A3FA40::m_pSink); the
+// "CAkLEngine::SoftwarePerformEpilogue" job asks it IsStarved and resets it.
+class IAkSinkPlugin : public IAkPlugin {
+public:
+    virtual AKRESULT Init(IAkPluginMemAlloc* in_pAllocator, IAkSinkPluginContext* in_pSinkPluginContext,
+                          IAkPluginParam* in_pParams, AkAudioFormat& io_rFormat) = 0;
+    virtual AKRESULT IsDataNeeded(AkUInt32& out_uNumFramesNeeded) = 0;
+    virtual void Consume(AkAudioBuffer* in_pInputBuffer) = 0;
+    virtual bool IsStarved() = 0;
+    virtual void ResetStarved() = 0;
+};
+
+}  // namespace AK
+
 #endif
