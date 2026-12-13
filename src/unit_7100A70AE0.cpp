@@ -2,6 +2,7 @@
 
 #include "unit_7100979E10.h"
 #include "unit_7100A02D00.h"
+#include "unit_7100A6FA10.h"
 
 // The game-object tracker (0x7100A70AE0..).
 
@@ -23,6 +24,121 @@ void TUnk_E5E048::fn_7100A71400(AkReal32 in_fLevel) {
 }
 
 TUnk_A71420::~TUnk_A71420() { Term(); }
+
+void TUnk_E5E048::fn_7100A71700(TUnk_E5DFD8* in_pObj) {
+    if (in_pObj->m_bAnswer6) {
+        --m_iCount6;
+    }
+    in_pObj->m_bAnswer6 = false;
+    if (in_pObj->m_bAnswer7) {
+        --m_iCount7;
+    }
+    in_pObj->m_bAnswer7 = false;
+    if (in_pObj->m_bAnswer8) {
+        --m_iCount8;
+    }
+    in_pObj->m_bAnswer8 = false;
+    if (in_pObj->m_bAnswer9) {
+        --m_iCount9;
+    }
+    in_pObj->m_bAnswer9 = false;
+    AkUInt32 uKey = in_pObj->m_uKey;
+    if (uKey) {
+        TUnk_TrackerKeyRef* pRef = m_keyRefs.Exists(uKey);
+        if (pRef && --pRef->m_uRefCount == 0) {
+            m_keyRefs.Unset(uKey);
+        }
+        in_pObj->m_uKey = 0;
+    }
+    m_objs.Remove(in_pObj);
+    m_bFlagC = true;
+}
+
+void TUnk_E5E048::fn_7100A71920(TUnk_E5DFD8* in_pObj) {
+    bool bAnswer = in_pObj->fn_7100A702E0();
+    if (bAnswer) {
+        if (!in_pObj->m_bAnswer6) {
+            ++m_iCount6;
+        }
+    } else if (in_pObj->m_bAnswer6) {
+        --m_iCount6;
+    }
+    in_pObj->m_bAnswer6 = bAnswer;
+    bAnswer = in_pObj->fn_7100A702F0();
+    if (bAnswer) {
+        if (!in_pObj->m_bAnswer7) {
+            ++m_iCount7;
+        }
+    } else if (in_pObj->m_bAnswer7) {
+        --m_iCount7;
+    }
+    in_pObj->m_bAnswer7 = bAnswer;
+    bAnswer = in_pObj->fn_7100A70300();
+    if (bAnswer) {
+        if (!in_pObj->m_bAnswer8) {
+            ++m_iCount8;
+        }
+    } else if (in_pObj->m_bAnswer8) {
+        --m_iCount8;
+    }
+    in_pObj->m_bAnswer8 = bAnswer;
+    bAnswer = in_pObj->fn_7100A70310();
+    if (bAnswer) {
+        if (!in_pObj->m_bAnswer9) {
+            ++m_iCount9;
+        }
+    } else if (in_pObj->m_bAnswer9) {
+        --m_iCount9;
+    }
+    in_pObj->m_bAnswer9 = bAnswer;
+    if (in_pObj->fn_7100A70840() != in_pObj->m_uKey) {
+        AkUInt32 uKey = in_pObj->m_uKey;
+        if (uKey) {
+            TUnk_TrackerKeyRef* pRef = m_keyRefs.Exists(uKey);
+            if (pRef && --pRef->m_uRefCount == 0) {
+                m_keyRefs.Unset(uKey);
+            }
+            in_pObj->m_uKey = 0;
+        }
+        uKey = in_pObj->fn_7100A70840();
+        if (uKey) {
+            bool bExists;
+            TUnk_TrackerKeyRef* pRef = m_keyRefs.Set(uKey, bExists);
+            if (pRef) {
+                ++pRef->m_uRefCount;
+                pRef->m_bActive = true;
+            }
+            in_pObj->m_uKey = uKey;
+        }
+    }
+    m_bLevelChanged = true;
+    m_bFlagC = true;
+}
+
+void TUnk_E5E048::fn_7100A71B90(TUnk_E5DF68* in_pObj) {
+    AkUInt32 uKey = in_pObj->fn_7100A709E0();
+    if (uKey) {
+        bool bExists;
+        TUnk_TrackerKeyRef* pRef = m_keyRefs.Set(uKey, bExists);
+        if (pRef) {
+            ++pRef->m_uRefCount;
+            ++m_iCount6;
+        }
+    }
+}
+
+void TUnk_E5E048::fn_7100A71C00(TUnk_E5DF68* in_pObj) {
+    AkUInt32 uKey = in_pObj->fn_7100A709E0();
+    if (uKey) {
+        TUnk_TrackerKeyRef* pRef = m_keyRefs.Exists(uKey);
+        if (pRef) {
+            if (--pRef->m_uRefCount == 0) {
+                m_keyRefs.Unset(uKey);
+            }
+            --m_iCount6;
+        }
+    }
+}
 
 bool TUnk_E5E048::fn_7100A71D30() {
     if (m_fLevel > 0.0f) {
@@ -85,6 +201,17 @@ TUnk_E5E070::~TUnk_E5E070() {
         *m_ppOut = 0;
     }
     m_ppOut = 0;
+}
+
+// The DSP part (0x7100A75E00..).
+
+const AkReal32* fn_7100A769B0(AkInt32 in_iIndex) { return g_aN3DToSN3DTables[in_iIndex]; }
+
+void fn_7100A81700(AkUInt32 in_uConfig, AkReal32* out_pAngles, AkReal32* out_pHeightAngle) {
+    out_pAngles[0] = 45.0f;
+    out_pAngles[1] = 90.0f;
+    out_pAngles[2] = 135.0f;
+    *out_pHeightAngle = 45.0f;
 }
 
 // The codec-driven source node (0x7100A840E0..).
