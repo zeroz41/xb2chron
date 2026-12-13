@@ -120,14 +120,17 @@ public:
     mm::mtl::Map<DrResMdoSeamMemObj*, int> m_releasedObjs;
     DrResChankList<DrResMdoSeamMemObj> m_spareList;  // 0x30
     int m_memSize;                                   // 0x40: setupMem's size
-    int pad_44;                                      // 0x44: zeroed by the constructor, setupMem's 4th argument
-    int pad_48;                                      // 0x48: setupMem's 5th argument
+    // 0x44, 0x48: setupMem's 4th and 5th arguments, zeroed by the constructor (DrMdoCtlSeam::setupSeamMapHead passes
+    // 2 MB and 10 MB; the names are not the original's)
+    unsigned int m_memLimit;
+    unsigned int m_memLimitMax;
     unsigned int m_flags;                            // 0x4C: 2 = (Switch 1) releaseFreeObj cleared the block from m_cache
     unsigned int m_objNum;                           // 0x50
     DrResMdoSeamMemObj* m_objs;                      // 0x58
-    unsigned char pad_60[0x200];
+    unsigned char m_work[0x200];                     // 0x60: setupMem clears it (the name is not the original's)
     DrResMdoSeamMemObj* m_cache[0x40];               // 0x260: m_cacheNum entries
-    unsigned char pad_460[0x4];
+    // 0x460: setupMem clears it with m_cacheNum (one 8-byte store; the name is not the original's)
+    int m_workNum;
     int m_cacheNum;                                  // 0x464
 };
 }  // namespace ml

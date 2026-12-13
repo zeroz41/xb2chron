@@ -1376,9 +1376,13 @@ grlib::CGLibTextureBuffer* DrResMdoTexList::getTexObj(unsigned int idx) {
     return &m_texBuf[idx];
 }
 
+// Switch 2 falls back to the list's own buffer when the stream has no texture yet
 grlib::CGLibTextureBuffer* DrResMdoTexList::getStmTexObj(unsigned int idx) {
     if (m_stmIdx[idx] != 0) {
-        return m_stmList->getTexObj(m_stmIdx[idx] - 1);
+        grlib::CGLibTextureBuffer* tex = m_stmList->getTexObj(m_stmIdx[idx] - 1);
+        if (tex != nullptr) {
+            return tex;
+        }
     }
     return getTexObj(idx);
 }
@@ -1611,7 +1615,14 @@ void DrResFetch::vert_set_SHORT2(int offset, unsigned int location, grlib::CGLib
     attr.stream = 0;
 }
 
-DrResFetch::SetVertFunc DrResFetch::s_callSetVert[52] = {
+void DrResFetch::fn_7100875EF0(int offset, unsigned int location, grlib::CGLibVtxAttr& attr) {
+    attr.format = 10;
+    attr.location = location;
+    attr.offset = 0;
+    attr.stream = 3;
+}
+
+DrResFetch::SetVertFunc DrResFetch::s_callSetVert[53] = {
     &DrResFetch::vert_set_VEC3,
     &DrResFetch::vert_set_VEC3,
     &DrResFetch::vert_set_BYTE,
@@ -1662,8 +1673,9 @@ DrResFetch::SetVertFunc DrResFetch::s_callSetVert[52] = {
     &DrResFetch::vert_set_SHORT2,
     &DrResFetch::vert_set_SHORT2,
     &DrResFetch::vert_set_SHORT2,
-    nullptr,
-    nullptr,
+    &DrResFetch::vert_set_SHORT2,
+    &DrResFetch::vert_set_SHORT2,
+    &DrResFetch::fn_7100875EF0,
 };
 
 DrResMdoPosInstAnm::DrResMdoPosInstAnm(const MdsInstAnmObj* obj, const unsigned char* names,
@@ -5883,6 +5895,20 @@ unsigned int DrResMdoLight::calcWorkSize(const unsigned char* mdo) {
     return lights->m_num * sizeof(DrLightObj*) + sizeof(DrResMdoLight);
 }
 
+unsigned int DrResMdoLight::create(unsigned char* work, const unsigned char* mdo, const unsigned char* etc) {
+    DrResMdoLight* obj = new (work) DrResMdoLight();
+    DrLightObj** list = reinterpret_cast<DrLightObj**>(work + sizeof(DrResMdoLight));
+    const MdoHeader* header = reinterpret_cast<const MdoHeader*>(mdo);
+    const MdoLights* lights = reinterpret_cast<const MdoLights*>(mdo + header->m_lightOfs);
+    obj->m_mdoLights = lights;
+    const EtcHeader* etcHeader = reinterpret_cast<const EtcHeader*>(etc);
+    const EtcLights* etcLights = reinterpret_cast<const EtcLights*>(etc + etcHeader->m_lightOfs);
+    obj->m_lights = list;
+    obj->m_etcLights = etcLights;
+    obj->m_num = 0;
+    return lights->m_num * sizeof(DrLightObj*) + sizeof(DrResMdoLight);
+}
+
 
 void DrResMdoLight::release() {
     if (m_lights != nullptr) {
@@ -6280,7 +6306,7 @@ void DrResMdoInstMdlInfo::release(DrResMdoInstMdlInfo*& info) {
 // Switch 2 builds it out of line (fn_710087D830, called by DrMdoCtlSeam's constructor); m_memList is zeroed before
 // m_releasedObjs takes its allocator.
 DrResMdoSeamMemMan::DrResMdoSeamMemMan()
-    : m_memList(), m_spareList(), pad_44(0), pad_48(0), m_flags(0), m_objNum(0), m_objs(nullptr) {}
+    : m_memList(), m_spareList(), m_memLimit(0), m_memLimitMax(0), m_flags(0), m_objNum(0), m_objs(nullptr) {}
 
 DrResMdoSeamMemMan::~DrResMdoSeamMemMan() { releaseMem(); }
 

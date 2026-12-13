@@ -29,6 +29,9 @@ public:
     static unsigned int create(unsigned char* work, const unsigned char* data);
     static void release(DrResMdoAlpTbl*& obj);
     void update(float rate, const DrResMdoLodObj* lod, const DrResMdoMeshObj* mesh);
+    // writes the alphas into the instance buffer, a set bit of m_bits inverting its alpha (2.0.0 0x710098F7F8;
+    // Switch 2 0x71008785E0, DrResMdoSeamWrkLow::updateRenderList calls it)
+    void update();
 
     grlib::CGLibVtxInstans m_inst;  // 0x0
     float* m_alpha;                 // 0x30: in the work right after the object
