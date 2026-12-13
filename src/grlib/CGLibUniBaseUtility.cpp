@@ -706,7 +706,8 @@ void CGLibUniformEtcUtility::setStorageBuffer() {
     m_block.setStorageBuffer(m_location);
 }
 
-// Switch 2 reads the reflection data from the binary's start (m_pData) only: setupProgram no longer keeps m_pInfo
+// Switch 2 reads the reflection data from the binary's start (m_pData) only; its field at 0x8 holds the control
+// sections (m_pControl)
 // (CGLibDecShader::setupDataShader 0x71008E53E0 stores the binary at +0x0 and nothing at +0x8)
 void CGLibShader_plf::setUniformBlock(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long gpuAddress, unsigned int size) {
     const CGLibShaderResourceTbl& tbl = dataInfo()->m_uniformBlocks;
@@ -766,6 +767,32 @@ void CGLibShader_plf::setImageHandle(unsigned int location, NVNcommandBuffer* pC
             }
         }
     }
+}
+
+NVNprogram* CGLibShader::fn_71008E7640() {
+    unsigned int flags = m_flags;
+    if (flags & 0x2000) {
+        const CGLibShaderInfo* pInfo = dataInfo();
+        unsigned int num = pInfo->m_stageNum;
+        NVNshaderData stageData[6];
+        if (num != 0) {
+            NVNbufferAddress codeAddress = m_codeAddress;
+            const unsigned char* control = m_pControl;
+            const CGLibShaderStageInfo* pStage = reinterpret_cast<const CGLibShaderStageInfo*>(m_pData + pInfo->m_stageOfs);
+            for (unsigned int i = 0; i < num; i++, pStage++) {
+                stageData[i].control = control + pStage->m_controlOfs;
+                stageData[i].data = codeAddress + pStage->m_codeOfs;
+            }
+        }
+        if (flags & 1) {
+            if (nvnProgramSetShaders(&m_program, num, stageData)) {
+                m_flags &= ~0x2000;
+            } else {
+                nvnProgramFinalize(&m_program);
+            }
+        }
+    }
+    return &m_program;
 }
 
 CGLibShader::CGLibShader() {
@@ -1370,6 +1397,80 @@ void CGLibTexture_plf::setupDepthBuff(CGLibDepthBuffer& buffer, unsigned int wid
     buffer.m_pNvnTexture = reinterpret_cast<NVNtexture*>(ctx->m_textureAlloc.m_pTop) + textureIdx;
     buffer.m_pStorage = reinterpret_cast<void*>(nvnMemoryPoolGetBufferAddress(pool.m_pPool) + offset);
     nvnTextureInitialize(buffer.m_pNvnTexture, &builder);
+}
+
+void CGLibTexture::fn_71008DFF10(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, CGLibTextureBuffer& stencil,
+                                 unsigned int width, unsigned int height, unsigned int samples, GrlDepthFormat format,
+                                 unsigned int offset) {
+    if (samples == 0) {
+        createDepthBuff(depth, width, height, format, offset);
+    } else {
+        fn_71008E2F50(depth, width, height, samples, format, offset);
+    }
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    texture.release();
+    texture.m_flags |= 8;
+    texture.m_dataSize = depth.m_dataSize;
+    stencil.release();
+    stencil.m_flags |= 0x10;
+    stencil.m_dataSize = depth.m_dataSize;
+    CGLibMemPool& pool = ctx->m_pixelResPool;
+    GrlSurfaceFormat textureFormat = static_cast<GrlSurfaceFormat>(format);
+    if (samples == 0) {
+        CGLibTexture_plf::setupTextureBuff(texture, width, height, 0, textureFormat, pool,
+                                           ctx->getPixelResAreaOffset(offset));
+        CGLibTexture_plf::setupTextureBuff(stencil, width, height, 0, textureFormat, pool,
+                                           ctx->getPixelResAreaOffset(offset));
+    } else {
+        CGLibTexture_plf::fn_71008E2470(texture, width, height, samples, textureFormat, pool,
+                                        ctx->getPixelResAreaOffset(offset));
+        CGLibTexture_plf::fn_71008E2470(stencil, width, height, samples, textureFormat, pool,
+                                        ctx->getPixelResAreaOffset(offset));
+    }
+}
+
+void CGLibTexture::fn_71008E0090(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, unsigned int width,
+                                 unsigned int height, unsigned int samples, GrlDepthFormat format,
+                                 unsigned int offset) {
+    if (samples == 0) {
+        createDepthBuff(depth, width, height, format, offset);
+    } else {
+        fn_71008E2F50(depth, width, height, samples, format, offset);
+    }
+    texture.release();
+    texture.m_flags |= 8;
+    texture.m_dataSize = depth.m_dataSize;
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    CGLibMemPool& pool = ctx->m_pixelResPool;
+    unsigned int textureOffset = ctx->getPixelResAreaOffset(offset);
+    GrlSurfaceFormat textureFormat = static_cast<GrlSurfaceFormat>(format);
+    if (samples == 0) {
+        CGLibTexture_plf::setupTextureBuff(texture, width, height, 0, textureFormat, pool, textureOffset);
+    } else {
+        CGLibTexture_plf::fn_71008E2470(texture, width, height, samples, textureFormat, pool, textureOffset);
+    }
+}
+
+void CGLibTexture::fn_71008E0320(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, unsigned int width,
+                                 unsigned int height, unsigned int samples, GrlDepthFormat format) {
+    if (samples == 0) {
+        createDepthBuff(depth, width, height, format);
+    } else {
+        fn_71008E2C40(depth, width, height, samples, format);
+    }
+    texture.release();
+    texture.m_flags |= 8;
+    texture.m_pData = static_cast<unsigned char*>(depth.m_pData);
+    texture.m_dataSize = depth.m_dataSize;
+    texture.m_option = depth.m_depth;
+    CGLibMemPool& pool = context::CGLibSystemContext::sys()->m_pixelPool;
+    unsigned int offset = texture.m_pData - static_cast<unsigned char*>(pool.m_pBuffer);
+    GrlSurfaceFormat textureFormat = static_cast<GrlSurfaceFormat>(format);
+    if (samples == 0) {
+        CGLibTexture_plf::setupTextureBuff(texture, width, height, 0, textureFormat, pool, offset);
+    } else {
+        CGLibTexture_plf::fn_71008E2470(texture, width, height, samples, textureFormat, pool, offset);
+    }
 }
 
 void CGLibDepthBuffer::release() {

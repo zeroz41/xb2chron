@@ -9,6 +9,8 @@
 #include "gf/GfDataMercenaries.h"
 #include "classes/gf/GfGameMercenaries.h"
 #include "ui/UIStr.h"
+#include "fw/LangUtil.h"
+#include <stdio.h>
 #include "gf/GfDataBladeArts.h"
 #include "gf/GfDataFieldSkill.h"
 #include "classes/gf/DataParamAcc.h"
@@ -821,6 +823,45 @@ bool GfMenuMissionAdapter::fn_71003BC500() {
 
 bool GfMenuMissionAdapter::fn_71003BC780() {
     setNumber(m_reservedF0);
+    return true;
+}
+
+inline const char* GfMenuMissionAdapter::setDecimalText(int idx, int otherIdx, unsigned int whole,
+                                                       unsigned int decimal) {
+    mm::mtl::FixStr<32>& text = m_texts[idx];
+    text.format(m_texts[0].m_str, whole);
+    text += ".";
+    {
+        char buf[64];
+        snprintf(buf, sizeof(buf), "%d", decimal);
+        text += buf;
+    }
+    int lang = fw::LangUtil::getLangType();
+    if (lang == 2 || lang == 3 || lang == 4 || lang == 5 || lang == 13 || lang == 14) {
+        for (int i = 0; i < text.m_nLen; i++) {
+            if (text.m_str[i] == '.') {
+                text.m_str[i] = ',';
+            }
+        }
+    }
+    m_texts[otherIdx].clear();
+    return text.m_str;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC7A0() {
+    unsigned int tenths = m_reservedF0 * 0.1f;
+    float value = tenths * 0.1f;
+    unsigned int decimal = (value - static_cast<unsigned int>(value)) * 10.0f;
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setDecimalText(1, 2, static_cast<unsigned int>(value), decimal);
+    } else {
+        str = setDecimalText(2, 1, static_cast<unsigned int>(value), decimal);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
     return true;
 }
 
