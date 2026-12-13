@@ -7,6 +7,8 @@
 // One band's filter memory (per-channel biquad state, uSize bytes): Reset clears it, Term frees it. The type and
 // member names are roles (not the original's).
 struct AkMultiBandEQFilterMemory {
+    AkMultiBandEQFilterMemory() : pMemory(NULL), uSize(0), uNumChannels(0) {}
+
     void Reset() {
         if (pMemory)
             AKPLATFORM::AkMemSet(pMemory, 0, uSize);
@@ -22,12 +24,15 @@ struct AkMultiBandEQFilterMemory {
 
     void* pMemory;
     AkUInt32 uSize;
+    AkUInt32 uNumChannels;  // 0x0C: the channel count fn_710094DDB0 sizes the memory for (stored with uSize)
 };
 
 // One band's biquad coefficients block. fn_710094E320 computes them from the filter type, the sample rate and three
 // parameters (frequency, gain, Q in the guitar distortion's band order). The type and member names are roles.
 class AkMultiBandEQFilter {
 public:
+    AkMultiBandEQFilter() : pCoefs(NULL), uSize(0), uProcessFlags(0) {}
+
     void fn_710094E320(AkUInt32 in_eFilterType, AkReal32 in_fSampleRate, AkReal32 in_fFrequency, AkReal32 in_fGain,
                        AkReal32 in_fQFactor);
 
@@ -41,6 +46,7 @@ public:
 
     void* pCoefs;
     AkUInt32 uSize;
+    AkUInt32 uProcessFlags;  // 0x0C: fn_710094DDB0 sets bits 0..2 from the channel count and its last argument
 };
 
 // One band (0x20 bytes).

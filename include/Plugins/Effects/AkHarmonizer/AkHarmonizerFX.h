@@ -3,6 +3,7 @@
 
 #include "AK/Plugin/PluginServices/AkFXTailHandler.h"
 #include "Plugins/Common/AkMultiBandEQ.h"
+#include "Plugins/Common/AkPhaseVocoderClassic.h"
 #include "Plugins/Effects/AkHarmonizer/AkHarmonizerFXParams.h"
 #include "Plugins/Effects/Common/DelayLineLight.h"
 
@@ -10,9 +11,8 @@
 // Malloc size), from "D:/wwise/SDK/source/SoundEngine/Plugins/Effects/AkHarmonizer/AkHarmonizerFX.cpp". Named after
 // the SDK convention, as CAkPeakLimiterFX. Slots: fn_7100950BC0 (D1 = D2), fn_7100950C00 (D0), fn_7100951260 (Term),
 // fn_7100951320 (Reset), fn_71009513E0 (GetPluginInfo), fn_7100950C40 (Init), fn_7100951420 (Execute), fn_7100951B40.
-// Layout read from the constructor fn_7100950AD0 and Init: 0x18 and 0x68 two 0x50-byte voice processors (sub-object
-// constructor fn_7100951B50 / destructor fn_7100951B70 in unit_7100951B50; set up by fn_710095ED20 in
-// AkPhaseVocoderClassic.cpp), not declared yet.
+// Layout read from the constructor fn_7100950AD0 and Init: 0x18 and 0x68 the two voices' phase vocoders
+// (AkPhaseVocoderClassic, set up by fn_710095ED20 from fn_7100951080).
 class CAkHarmonizerFX : public AK::IAkInPlaceEffectPlugin {
 public:
     CAkHarmonizerFX();
@@ -30,10 +30,12 @@ public:
     void fn_7100950EB0(AkChannelConfig in_channelConfig);
     // Sets up the enabled voices (phase vocoder fn_710095ED20, filter) with in_uArg passed on to the vocoder.
     AKRESULT fn_7100951080(AkUInt32 in_uArg);
+    // Frees each voice's filter memory and coefficients, then terminates its phase vocoder (Term calls it).
+    void fn_71009511A0();
 
     CAkHarmonizerFXParams* m_pSharedParams;  // 0x08
     AK::IAkPluginMemAlloc* m_pAllocator;     // 0x10
-    AkUInt8 pad_18[0xA0];                    // 0x18: the two voices' phase vocoders (not declared yet)
+    AkPhaseVocoderClassic m_PhaseVocoders[AKHARMONIZER_NUMVOICES];  // 0x18
     AkMultiBandEQBand m_VoiceFilters[AKHARMONIZER_NUMVOICES];  // 0xB8
     DelayLineLight* m_pDryDelays;            // 0xF8: one per channel (the dry path's delay when bSyncDry)
     AkHarmonizerFXParams m_Params;           // 0x100: Init copies the shared parameters here
