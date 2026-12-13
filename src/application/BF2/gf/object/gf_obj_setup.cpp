@@ -222,8 +222,8 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     info->m_setup = setup;
     setup->m_enParamId = param.m_paramId;
     setup->m_enArrangeId = param.m_arrangeId != 0 ? param.m_arrangeId : 1;
-    if (param.pad_a8 != 0) {
-        setup->m_actMoveId = param.pad_a8;
+    if (param.m_actMoveId != 0) {
+        setup->m_actMoveId = param.m_actMoveId;
     }
 #line 227
     SDataEnemy* sdata = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SDataEnemy(setup->m_enArrangeId, param.pad_ac);
@@ -570,7 +570,18 @@ void GfInitParamEnemy::setupBlade(const GfInitParamEnemy& param) {
     m_createType = GF_CREATE_TYPE_ENEMY_BLADE;
     m_arrangeId = arrange->getChrEnArrangeEnemyBladeID(param.m_arrangeId);
     m_paramId = arrange->getChrEnArrangeParamID(m_arrangeId);
-    pad_a8 = 1;
+    m_actMoveId = 1;
+    m_objId = GfBdatChrEnParam::get()->getChrEnParamResourceID(m_paramId);
+    m_layer = 5;
+    m_bladeId = arrange->getChrEnArrangeBladeID(m_arrangeId);
+}
+
+void GfInitParamEnemy::fn_7100632760(const GfInitParamEnemy& param) {
+    GfBdatChrEnArrange* arrange = GfBdatChrEnArrange::get();
+    m_createType = GF_CREATE_TYPE_SW2_8;
+    m_arrangeId = arrange->getChrEnArrangeEnemyBladeID(param.m_arrangeId);
+    m_paramId = arrange->getChrEnArrangeParamID(m_arrangeId);
+    m_actMoveId = 1;
     m_objId = GfBdatChrEnParam::get()->getChrEnParamResourceID(m_paramId);
     m_layer = 5;
     m_bladeId = arrange->getChrEnArrangeBladeID(m_arrangeId);

@@ -270,6 +270,12 @@ bool WorkObj::wkStandbyLogout() {
     return true;
 }
 
+WorkControl::WorkControl(const char* name, WorkObj* parent) : WorkObj(name, parent, 32) {
+    s_nPauseNum = 0;
+    s_nSysPauseNum = 0;
+    m_pauseState = 0;
+}
+
 WorkControl::~WorkControl() {}
 
 WorkSystem::WorkSystem(const char* name, WorkObj* parent)

@@ -18,6 +18,7 @@
 #include "classes/ui/UIManager.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "gf/GfMenuObjUtil.h"
+#include "classes/gf/GfMenuObjOperationInfo.h"
 #include "gf/GfMenuTypes.h"
 #include "ui/EventData.h"
 #include "mm/mtl/Delegate.h"
@@ -265,6 +266,18 @@ bool GfMenuObjBladeSet2::seqOpenImage() {
     GfMenuObjUtil::startCtrl(image.m_handle, param, nullptr);
     image.setAlpha(0.0f);
     return true;
+}
+
+void GfMenuObjBladeSet2::fn_71004273B0(unsigned int handle, unsigned int blade) {
+    if (blade == 0) {
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, false);
+    } else {
+        bool valid = GfMenuObjUtil::isValidBlade(blade);
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, valid);
+        if (valid) {
+            GfMenuObjOperationInfo::changeText(handle, 0xC, GfDataBlade::isBladeLock(blade));
+        }
+    }
 }
 
 void GfMenuObjBladeSet2::makeSetupBlade_Remove(RQ_SETUP_BLADE& setup, unsigned int driver, unsigned int blade) {

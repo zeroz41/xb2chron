@@ -10,6 +10,7 @@ namespace gf {
 class GfObj;
 class GfComEnvSensor;
 class GfComTransform;
+class GfComPropertyPc;
 // table none (its derived classes')
 class GfComponent : public ::fw::ComponentObject {
 public:
@@ -26,6 +27,9 @@ public:
     GfComEnvSensor* fn_71005D13A0() const;
     // Switch 2 only: the same for the owner's GFCOM_SLOT_TRANSFORM component as a GfComTransform, out of line next to it
     GfComTransform* fn_71005D1400() const;
+    // Switch 2 only: the same for the owner's GFCOM_SLOT_PROPERTY component as a GfComPropertyPc, out of line
+    // after gf::pc::StateBattleBase::GetProperty; StateBattleActionBase::Update calls it with its behavior
+    GfComPropertyPc* fn_71005D0AE0() const;
     static mm::mtl::RTTI m_rtti;  // the base every component's m_rtti names (defined by GfObjAlpha's unit)
 };
 }  // namespace gf

@@ -14,13 +14,9 @@ public:
     virtual bool wkStandbyLogin();  // slot 14
     virtual bool wkStandbyLogout();  // slot 15
 
-    // inline: WorkUtil::createWork<WorkControl> builds it in place (32 children, the pause counts reset; the
-    // parameter names are not the original's)
-    WorkControl(const char* name, WorkObj* parent) : WorkObj(name, parent, 32) {
-        s_nPauseNum = 0;
-        s_nSysPauseNum = 0;
-        m_pauseState = 0;
-    }
+    // WorkUtil::createWork<WorkControl> builds it in place (32 children, the pause counts reset; the parameter names
+    // are not the original's). Switch 2 calls it out of line (fn_7100BCC870, before the destructor); Switch 1 inlined it
+    WorkControl(const char* name, WorkObj* parent);
     // makes the control work under parent
     static WorkControl* create(WorkObj* parent);
     // makes the flow setup work under the control work once (always true)

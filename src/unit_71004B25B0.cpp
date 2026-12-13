@@ -66,6 +66,49 @@ void GfMenuObjMnu305EnemyStatus::fn_71004B2820(unsigned int value) {
     }
 }
 
+void GfMenuObjMnu305EnemyStatus::TUnk_E39D50::reciveEvent(const ui::EventData& event, unsigned int handle) {
+    ui::UIObjectAcc acc(handle);
+    switch (event.m_type) {
+    case 1:
+        acc.setDisp(false);
+        break;
+    case 0xD: {
+            int value = event.m_param0;
+            if (event.m_param1 == 1) {
+                if (value == 5) {
+                    acc.setAddColor("white");
+                    GfMenuObjUtil::CtrlParam param;
+                    param.m_methods = 0x4000000;
+                    param.m_time = 0.5f;
+                    param.m_color = GfMenuObjUtil::getPresetColor("black");
+                    GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
+                }
+            } else if (event.m_param1 == 2) {
+                ui::UIObjectAcc suspend(acc.m_handle, "LAY_elem_time_suspend");
+                if (value == 5) {
+                    suspend.setDisp(true);
+                    suspend.setAlpha(0.0f);
+                    GfMenuObjUtil::CtrlParam param;
+                    param.m_methods = 4;
+                    param.m_time = 0.5f;
+                    param.m_alpha = 1.0f;
+                    param.m_reserve = true;
+                    param.m_curve = 3;
+                    m_owner->m_ctrl = GfMenuObjUtil::startCtrl(suspend.m_handle, param, nullptr);
+                } else if (m_owner->m_ctrl != -1) {
+                    GfMenuObjUtil::stopCtrl(m_owner->m_ctrl);
+                    m_owner->m_ctrl = -1;
+                    suspend.setDisp(false);
+                }
+            }
+        break;
+    }
+    default:
+        ui::UIObjectListener::reciveEvent(event, handle);
+        break;
+    }
+}
+
 bool GfMenuObjMnu305EnemyStatus::Indicator::fn_71004B4550(float) {
     ui::UIObjectAcc acc(m_handle);
     if (acc.m_object != nullptr) {

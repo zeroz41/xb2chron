@@ -378,6 +378,10 @@ bool GfGameUtil::isUiNameDistMatch(GF_OBJ_HANDLE* handle) {
     return gmk::DistCond::isMatch(dist * dist, pos);
 }
 
+GfComBehaviorNpc* GfObj::fn_710033B440() const {
+    return getComponent<GfComBehaviorNpc>(GFCOM_SLOT_BEHAVIOR);
+}
+
 unsigned int GfGameUtil::getFsLevelSum(unsigned int fieldSkill) {
     mm::mtl::FixedVector<unsigned short, 422> blades;
     GfDataBlade::getListForFieldSkill(blades, nullptr);

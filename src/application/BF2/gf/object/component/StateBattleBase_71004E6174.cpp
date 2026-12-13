@@ -68,12 +68,24 @@ void StateBattleBase::ChangeState(STATE_ID state, int arg) {
     }
 }
 
+GfPropertyBattle* StateBattleBase::GetBattleProperty() {
+    return &m_owner->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_battle;
+}
+
 GfComPropertyPc* StateBattleBase::GetProperty() {
     return m_owner->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
 }
 
+}  // namespace pc
+
+GfComPropertyPc* GfComponent::fn_71005D0AE0() const {
+    return getObj()->getComponent<GfComPropertyPc>(GFCOM_SLOT_PROPERTY);
+}
+
+namespace pc {
+
 const GfPropertyBattle* StateBattleBase::GetBattlePropertyConst() const {
-    return &m_owner->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_battle;
+    return &m_owner->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_battle;
 }
 
 bool StateBattleBase::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {

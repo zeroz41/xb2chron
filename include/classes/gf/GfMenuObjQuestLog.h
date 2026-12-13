@@ -44,6 +44,8 @@ public:
     bool seqTitleStart(float deltaTime);  // TitleListener queues it
     bool seqTitleEndWait(float deltaTime);
     bool seqLogStart(float deltaTime);
+    // Switch 2 only: seqLogOpen queues it on m_logSeq (seqLogStart's body: LAY_log's input enabled, done)
+    bool fn_7100509640(float deltaTime);
     bool seqLogNextWaitInfo(float deltaTime);
     bool seqLogNextEnd(float deltaTime);
     bool seqOrderWait(float deltaTime);

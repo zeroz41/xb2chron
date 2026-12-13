@@ -17,6 +17,7 @@
 #include "classes/ui/UIObjectNumberPlugin.h"
 #include "classes/ui/UIParticleManager.h"
 #include "classes/ui/UIResource.h"
+#include "classes/ui/UIBuildInfoBdat.h"
 #include "classes/ui/UIStreamManager.h"
 #include "classes/ui/UITagParser.h"
 #include "classes/ui/UITextManager.h"
@@ -298,6 +299,32 @@ void UIManager::clearPreload() {
 void UIManager::terminateObject(const char* name, unsigned char group, bool release) {
     if (name != nullptr && group < 8 && *name != '\0') {
         m_groups[group].terminateObject(name, release);
+    }
+}
+
+bool UIManager::fn_7100787F90(const char* name) {
+    UIResource* resource = new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
+        UIResource(name, UIUtil::getResourceAllocator());
+    if (m_resource != nullptr) {
+        m_resource->release();
+        m_resource = nullptr;
+    }
+    resource->addRef();
+    UIBuildInfoBdat info(name);
+    resource->load(&info, UIUtil::getResourceAllocator());
+    bool valid = resource->isValid();
+    if (valid) {
+        m_resource = resource;
+    } else {
+        resource->release();
+    }
+    return valid;
+}
+
+void UIManager::fn_71007880A0() {
+    if (m_resource != nullptr) {
+        m_resource->release();
+        m_resource = nullptr;
     }
 }
 

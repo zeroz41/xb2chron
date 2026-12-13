@@ -46,6 +46,14 @@ void EffectObject::SetObject(gf::GF_OBJ_HANDLE* handle, mm::mtl::FixedVector<fw:
     m_isTimed = false;
 }
 
+}  // namespace btl
+
+gf::GfComTransform* gf::GfObj::fn_71000A0E50() const {
+    return getComponent<GfComTransform>(GFCOM_SLOT_TRANSFORM);
+}
+
+namespace btl {
+
 void EffectObject::SetArtsData(int slot, int artsKind, bool flag, unsigned int artsParam) {
     const BattleCharacter* chara = mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(m_owner);
     if (chara != nullptr) {

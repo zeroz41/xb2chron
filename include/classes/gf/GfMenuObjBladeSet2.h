@@ -54,6 +54,9 @@ public:
     }
     static void setupBldeSlot(ui::UIObjectAcc& acc, const GfMenuBladeList* list);
     bool seqOpenImage();
+    // Switch 2 only (placeholder name): operation 0xC (the favourite) of handle enabled for a valid blade and its
+    // text by the blade's lock, disabled without a blade (GfMenuObjMnu308MercenaryPlusForm::fn_71004B88C0's body)
+    static void fn_71004273B0(unsigned int handle, unsigned int blade);
     static void makeSetupBlade_Remove(RQ_SETUP_BLADE& setup, unsigned int driver, unsigned int blade);
     bool seqReturnBlSlot();
     static void refreshBladeSlot(GfMenuBladeList* list);

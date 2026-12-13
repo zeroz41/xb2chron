@@ -266,6 +266,12 @@ bool GfMenuObjQuestLog::seqLogStart(float deltaTime) {
     return true;
 }
 
+bool GfMenuObjQuestLog::fn_7100509640(float deltaTime) {
+    ui::UIObjectAcc log(m_handle, "LAY_log");
+    GfMenuObject::enableInput(log.m_handle);
+    return true;
+}
+
 bool GfMenuObjQuestLog::seqLogNextWaitInfo(float deltaTime) {
     ui::UIObjectAcc info(m_handle, "LAY_log_info");
     return !GfMenuObjUtil::isBusyCtrl(m_infoCtrl);

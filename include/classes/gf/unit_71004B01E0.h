@@ -139,6 +139,7 @@ public:
         int m_state;            // 0x4: the job set update queued last (0: none, hidden)
         GfMenuSequence<Indicator, 4> m_seq;  // 0x8
     };
+    class TUnk_E39D50;
     GfMenuObjMnu305EnemyStatus(unsigned int handle);
     virtual ~GfMenuObjMnu305EnemyStatus();  // slot 0
     virtual void initialize();  // slot 2
@@ -168,6 +169,25 @@ public:
     mm::Pnt<short> m_elemOffsets3[3];  // 0x134
     mm::Pnt<short>* m_elemOffsets[3];  // 0x140
     Indicator m_indicator;        // 0x158
+};
+
+// table lbl_7100E39D50 (0x28 bytes, fn_71004B32B0 stores it): the status element listener, GfMenuObjEnemyStatus::
+// ElemListener's Switch 2 sibling (inferred ElemListener; the name is not the original's): the same layout, and
+// reciveEvent keeps the suspend control in the owner's m_ctrl
+class GfMenuObjMnu305EnemyStatus::TUnk_E39D50 : public ::ui::UIObjectListener {
+public:
+    // a 4-aligned aggregate at 0xC, as GfMenuObjEnemyStatus::ElemListener's (the name is not the original's)
+    struct State {
+        unsigned int pad_0[4];  // nothing in this unit reads it
+    };
+    TUnk_E39D50(GfMenuObjMnu305EnemyStatus* owner) : m_state(), m_owner(owner) {}
+    virtual ~TUnk_E39D50() {}  // slot 0: weak (D0 fn_71004B4750; the D1 slot is the base's destructor)
+    // slot 2: event 1 hides the element; 0xD with a first parameter of 5 flashes it (param1 1) or starts the
+    // suspend fade (param1 2, stopped for any other value); the rest go to UIObjectListener
+    virtual void reciveEvent(const ui::EventData& event, unsigned int handle);
+
+    State m_state;
+    GfMenuObjMnu305EnemyStatus* m_owner;  // 0x20
 };
 }  // namespace gf
 

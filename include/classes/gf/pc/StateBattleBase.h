@@ -39,6 +39,9 @@ public:
     // m_actionParam (the PC's battle property); nothing when already in it
     void ChangeState(STATE_ID state, int arg);
     // the owner's property component (none when slot 5 holds another kind)
+    // the owner's property component's battle property (Switch 2: out of line; the owner's slot assumed to hold
+    // a GfComPropertyPc, as GetBattlePropertyConst)
+    GfPropertyBattle* GetBattleProperty();
     GfComPropertyPc* GetProperty();
     const GfPropertyBattle* GetBattlePropertyConst() const;
     // a death the PC's battle character was told of: a controlled character's dead kinds 3 and 4 set the battle's

@@ -370,6 +370,47 @@ void GfMenuObjMnu308MercenaryPlusForm::sendOpenEvent(unsigned int handle, int pa
     GfMenuObject::sendEvent(target, open, delay);
 }
 
+bool GfMenuObjMnu308MercenaryPlusForm::seqLeaveBlade(float deltaTime) {
+    ui::UIObjectAcc image(m_handle, "LAY_bl_img");
+    bool done;
+    if (!m_seqStep) {
+        {
+            ui::EventData event;
+            event.m_type = 0x101;
+            GfMenuObject::sendEvent(image.m_handle, event, 0.0f);
+        }
+        mm::mtl::FixStr<32> motion;
+        for (unsigned int i = 0; i < m_unitSelect->getSize(); i++) {
+            motion.format("mnu090_anim_sub_%d", i + 1);
+            GfMenuObjUtil::CtrlParam param;
+            param.m_methods = 0x10000000;
+            param.m_motionLib = motion.m_str;
+            param.m_motion = "end";
+            GfMenuObjUtil::startCtrl(m_unitSelect->getObject(i), param, nullptr);
+        }
+        {
+            ui::UIObjectAcc effect(m_handle, "IMG_start_eff");
+            effect.setDisp(true);
+            effect.startAnimation("end", false);
+        }
+        done = false;
+        m_seqStep = true;
+        m_leaveRequest = false;
+    } else {
+        if (m_leaveVoice != reinterpret_cast<GF_SCOM_HANDLE*>(-1) && GfMenuObjUtil::isVoiceSkip()) {
+            GfGameVoice::playStop(m_leaveVoice);
+            m_leaveVoice = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
+        }
+        bool busy = GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle));
+        if (!busy) {
+            m_seq.addJob(&GfMenuObjMnu308MercenaryPlusForm::seqDepartureEnd);
+            m_seqStep = false;
+        }
+        done = !busy;
+    }
+    return done;
+}
+
 inline void GfMenuObjMnu308MercenaryPlusForm::sendCloseEvent(unsigned int handle, int param, float delay) {
     unsigned int target = handle != 0 ? handle : ui::UIObjectAcc(m_handle, "LAY_form_main").m_handle;
     ui::EventData close;
