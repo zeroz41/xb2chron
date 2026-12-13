@@ -175,6 +175,24 @@ bool SpatialNodeShape::fn_7100AECC00(SpatialNodeOwner* in_pOwner) {
     return false;
 }
 
+bool SpatialNodeShape::fn_7100AED570(const SpatialVec3d& in_a, const SpatialVec3d& in_b) const {
+    const SpatialOrientedBox& box = m_openingBox;
+    SpatialVec3f toA;
+    toA.X = (float)(box.m_center.X - in_a.X);
+    toA.Y = (float)(box.m_center.Y - in_a.Y);
+    toA.Z = (float)(box.m_center.Z - in_a.Z);
+    SpatialVec3f toB;
+    toB.X = (float)(box.m_center.X - in_b.X);
+    toB.Y = (float)(box.m_center.Y - in_b.Y);
+    toB.Z = (float)(box.m_center.Z - in_b.Z);
+    float sideA = box.m_axes[2].X * toA.X + box.m_axes[2].Y * toA.Y + box.m_axes[2].Z * toA.Z;
+    float sideB = box.m_axes[2].X * toB.X + box.m_axes[2].Y * toB.Y + box.m_axes[2].Z * toB.Z;
+    // the compares in this order and `!=` with B first: the original's compare order and eor operands
+    bool bBehindA = sideA <= 0.0f;
+    bool bFrontB = sideB > 0.0f;
+    return bFrontB != bBehindA;
+}
+
 bool SpatialNodeShape::fn_7100AED600(SpatialVec3d in_point) const {
     double dX = in_point.X - m_center.X;
     double dY = in_point.Y - m_center.Y;
@@ -189,4 +207,9 @@ bool SpatialNodeShape::fn_7100AED600(SpatialVec3d in_point) const {
         return false;
     }
     return fabsf(m_axes[2].X * fX + m_axes[2].Y * fY + m_axes[2].Z * fZ) <= m_halfExtents.Z;
+}
+
+void SpatialNodeShape::fn_7100AED6A0() {
+    m_pathSetA.Reset();
+    m_pathSetB.Reset();
 }

@@ -4,6 +4,7 @@
 #include "unit_710096A780.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
+#include "unit_7100A70AE0.h"  // AkPoolArray (SpatialPathSet)
 
 #include <math.h>
 
@@ -695,6 +696,177 @@ private:
     SpatialPodArray<SpatialOwnerEntry*, 9> m_entries;  // the name is not the original's
 };
 
+// The path set a SpatialNodeShape holds twice (+0x980, +0xA20) and the pools behind it; moved here from
+// unit_7100B49580.h so SpatialNodeShape can hold it (the traced path itself, TUnk_E60BB0, stays there).
+class TUnk_E60BB0;
+
+// The block pool the 0x1A8-byte paths come from (35 per block, pool 11), shared by count (role names, not the
+// original's). A block holds the items, the next block, the count of free items and the free list, which links
+// through an item's first word.
+struct SpatialPathFreeItem {
+    SpatialPathFreeItem* pNextItem;
+};
+
+struct SpatialPathBlock {
+    enum { kItems = 35 };
+
+    AkUInt8 m_data[0x1A8 * kItems];
+    SpatialPathBlock* pNextItem;   // +0x39F8
+    AkUInt32 m_uFree;              // +0x3A00
+    SpatialPathFreeItem* m_pFree;  // +0x3A08
+
+    bool Contains(const AkUInt8* in_p) const { return in_p >= m_data && in_p < m_data + sizeof(m_data); }
+};
+
+struct SpatialPathPool {
+    SpatialPathBlock* m_pFirst;
+    AkUInt32 m_uRefCount;
+
+    // Gives in_pItem back to its block; a block whose items are all free is unlinked and given back to pool 11.
+    void Free(TUnk_E60BB0* in_pItem) {
+        const AkUInt8* pItem = reinterpret_cast<const AkUInt8*>(in_pItem);
+        SpatialPathBlock* pPrev = 0;
+        SpatialPathBlock* pBlock = m_pFirst;
+        while (pBlock && !pBlock->Contains(pItem)) {
+            pPrev = pBlock;
+            pBlock = pBlock->pNextItem;
+        }
+
+        SpatialPathFreeItem* pFreeItem = reinterpret_cast<SpatialPathFreeItem*>(in_pItem);
+        if (!pBlock->m_pFree) {
+            pBlock->m_pFree = pFreeItem;
+            pFreeItem->pNextItem = 0;
+        } else {
+            pFreeItem->pNextItem = pBlock->m_pFree;
+            pBlock->m_pFree = pFreeItem;
+        }
+        if (++pBlock->m_uFree == SpatialPathBlock::kItems) {
+            if (pBlock == m_pFirst)
+                m_pFirst = pBlock->pNextItem;
+            else
+                pPrev->pNextItem = pBlock->pNextItem;
+            fn_710096C3B0(11, pBlock);
+        }
+    }
+};
+
+// A counted hold on a SpatialPathPool (role name, not the original's): drops the count and gives the pool back to
+// pool 11 at 0 (inline in the destructors of TUnk_E606A0 (+0x50), TUnk_B3D920 (+0x70) and fn_7100ADCB20's class
+// (+0x58), each time right before the SpatialPathSet that points at it).
+struct SpatialPathPoolRef {
+    SpatialPathPoolRef() : m_pPool(0) {}
+    ~SpatialPathPoolRef() {
+        SpatialPathPool* pPool = m_pPool;
+        if (pPool) {
+            if (--pPool->m_uRefCount == 0) {
+                fn_710096C3B0(11, pPool);
+            }
+            m_pPool = 0;
+        }
+    }
+
+    SpatialPathPool* m_pPool;
+};
+
+// An entry of a SpatialPairArray (0x20 bytes): an array of 8-byte values (pool 11) and the key they belong to. Role
+// names, not the original's. Its destructor gives the values' block back (fn_7100ADE120's second walk).
+struct SpatialPairEntry {
+    ~SpatialPairEntry() { m_values.Term(); }
+
+    AkPoolArray<AkUInt64, 11> m_values;  // +0x0
+    AkUInt64 m_key;                      // +0x10
+    AkUInt8 pad_18[0x8];
+};
+// The entries, sorted by key (pool 10; fn_7100ADF2D0 searches them by halves). Role name, not the original's.
+typedef AkPoolArray<SpatialPairEntry, 10> SpatialPairArray;
+// A pair array and the number of values in all its entries (role names, not the original's).
+struct TUnk_ADE120 {
+    TUnk_ADE120() : m_uCount(0) {}
+    // The destructor empties it (SpatialPathSet's destructor, inline in fn_7100B3D1E0 / fn_7100ADCB20).
+    ~TUnk_ADE120() { fn_7100ADE120(); }
+    // Empties every entry, then the array, and clears the count (23 callers).
+    void fn_7100ADE120();
+
+    SpatialPairArray m_array;  // +0x0
+    AkUInt32 m_uCount;         // +0x10: one less per value fn_7100ADF2D0 removes
+    AkUInt8 pad_14[0x4];
+};
+
+struct SpatialPathTableEntry;  // what TUnk_ADCCA0's buckets hold (0x10 bytes, from 0x3200-byte blocks; role unknown)
+
+// What a SpatialPathSet holds at +0x30 (TUnk_<function>: no table; role unknown, the name is not the original's): a
+// bucket array (pool 11) over entries taken from 0x3200-byte blocks of 0x320 (fn_7100ADCCA0 gives every entry back to
+// its block and a block whose entries are all free to pool 11). The size is the span up to the next known field.
+class TUnk_ADCCA0 {
+public:
+    TUnk_ADCCA0() : m_uCount(0) {}
+    // Clears the block list and the two values after it; run by the holder's constructor body (fn_7100ADA8B0 stores
+    // them after every member of the SpatialPathSet; role name, not the original's).
+    void InitBlocks() {
+        m_pBlocks = NULL;
+        m_uSpare = 0;
+        m_uBuilt = 0;
+    }
+    ~TUnk_ADCCA0() {
+        fn_7100ADCCA0();
+        m_buckets.Term();
+    }
+    void fn_7100ADCCA0();  // empties the buckets (the entries go back to their blocks), clears m_uCount
+
+    AkPoolArray<SpatialPathTableEntry*, 11> m_buckets;  // +0x0 (the name is not the original's)
+    AkUInt32 m_uCount;   // +0x10: cleared by fn_7100ADCCA0 (role unproven; not the original's name)
+    AkUInt8 pad_14[0x4];
+    // +0x18: the first 0x3200-byte block of 800 entries (pool 11; each block links the next at +0x3200, like
+    // SpatialBlockPool's): fn_7100ADCCA0 gives every entry back and frees a block whose entries are all free
+    void* m_pBlocks;
+    AkUInt64 m_uSpare;  // +0x20: 0 when built (fn_7100ADA8B0; role unknown, not the original's name)
+    AkUInt32 m_uBuilt;  // +0x28: 0 when built (fn_7100ADA8B0; role unknown, not the original's name)
+    AkUInt8 pad_2C[0x4];
+};
+
+// Three values a SpatialPathSet holds twice (+0x60, +0x78), 1, 3, 7 when built (fn_7100ADA8B0; low-bit masks?). A
+// type of its own: the six stores schedule as the original only when built by a constructor per triple, not as
+// arrays. Role unknown; the names are not the original's.
+struct SpatialPathMasks {
+    SpatialPathMasks() : m_uFirst(1), m_uSecond(3), m_uThird(7) {}
+
+    AkUInt64 m_uFirst;
+    AkUInt64 m_uSecond;
+    AkUInt64 m_uThird;
+};
+
+// What the spatial components hold at +0x58 (TUnk_E606A0, the listener's at +0x980 of 0xA0-byte entries in
+// fn_7100B4E150): the paths fn_7100B4DC40 traces for it. 0xA0 bytes (role name, not the original's).
+class SpatialPathSet {
+public:
+    bool fn_7100B49870();      // counts m_iHold down; whether it was still above 0
+    bool fn_7100B49890();      // m_iHold above 0
+    AkReal32 fn_7100B498A0();  // m_uHits / m_uRays, 1 with no rays
+    // Drops every path, empties the pair group and the table, clears +0x90 (fn_7100ADCBE0, AkSink.cpp's unit). The
+    // destructor runs it, and so do its holders' destructors before theirs (fn_7100B3D1E0, fn_7100ADCB20).
+    void fn_7100ADCBE0();
+    // Inline in fn_7100ADA8B0 (TUnk_E606A0's): points at the holder's pool reference, holds 3 rounds.
+    explicit SpatialPathSet(SpatialPathPoolRef* in_pPoolRef)
+        : m_pPoolRef(in_pPoolRef), m_uState(0), m_iHold(3), m_uRays(0), m_uHits(0) { m_table.InitBlocks(); }
+    ~SpatialPathSet() { fn_7100ADCBE0(); }
+    // Drops every path (the array is kept), empties the table and the pair group and starts over as built: no
+    // state, held 3 rounds, no rays (inline twice in SpatialNodeShape::fn_7100AED6A0; defined after TUnk_E60BB0 in
+    // unit_7100B49580.h; role name, not the original's).
+    void Reset();
+
+    // The names below are not the original's (roles unproven).
+    SpatialPathPoolRef* m_pPoolRef;  // +0x0: the holder's pool reference, just before it (fn_7100ADA8B0 sets it)
+    AkPoolArray<TUnk_E60BB0*, 11> m_paths;  // +0x8: each counted (fn_7100ADCBE0 drops them)
+    TUnk_ADE120 m_pairs;                    // +0x18
+    TUnk_ADCCA0 m_table;                    // +0x30
+    SpatialPathMasks m_masksA;  // +0x60
+    SpatialPathMasks m_masksB;  // +0x78
+    AkUInt32 m_uState;       // +0x90: 0 when built, cleared by fn_7100ADCBE0 (role unproven)
+    AkInt32 m_iHold;    // +0x94: set to 3 when a trace found something (fn_7100B4DBA0) (role unproven)
+    AkUInt32 m_uRays;   // +0x98 (role unproven)
+    AkUInt32 m_uHits;   // +0x9C (role unproven)
+};
+
 struct SpatialRoomPath;
 
 // Something that joins owners (role name, not the original's): m_owners (+0x58, length +0x60) lists them; an owner
@@ -739,6 +911,8 @@ struct SpatialNodeShape {
     bool fn_7100AEB7E0();
     // in_point in the box's frame: its offset from m_center projected on each of m_axes.
     SpatialVec3f fn_7100AECC90(const SpatialVec3d& in_point) const;
+    // Resets both path sets (SpatialPathSet::Reset; fn_7100B19220 runs it).
+    void fn_7100AED6A0();
     // The angle the box's face (as a disc of its area: radius sqrt(4 * hx * hy / pi)) spans seen from in_point,
     // scaled by how squarely m_axes[2] faces it: pi when in_point is on the face (roles read from the code).
     float fn_7100AEC800(const SpatialVec3d& in_point) const;
@@ -759,11 +933,15 @@ struct SpatialNodeShape {
     bool m_bOpen;  // +0x68: fn_7100AEB7E0 answers true when it is set (role unproven; not the original's name)
     unsigned char pad_69[0x7];
     unsigned long long m_id;  // +0x70: the id fn_7100B044A0 looks shapes up by (role unproven; not the original's name)
-    unsigned char pad_78[0x8];
+    SpatialNodeShape* m_pNextItem;  // +0x78: the hash list link (fn_7100B19220 walks shapes by it; not the original's name)
     // +0x80: the paths through the shape (SpatialNodeOwner::fn_7100B01E20 picks the shortest; the name is not the
     // original's)
     SpatialPodArray<SpatialRoomPath> m_paths;
-    unsigned char pad_90[0xA50];
+    unsigned char pad_90[0x8F0];
+    // +0x980, +0xA20: two path sets (fn_7100AED6A0 resets both; roles unproven, the names are not the original's)
+    SpatialPathSet m_pathSetA;
+    SpatialPathSet m_pathSetB;
+    unsigned char pad_AC0[0x20];
     bool m_bEnabled;  // +0xAE0: a path passes only while every shape on it has it (fn_7100AFBA00; role unproven)
     unsigned char pad_AE1[0x2F];
     // +0xB10: a second box of the same shape (fn_7100AEBC30 takes closest points on it; m_axes[2] is the normal
@@ -909,7 +1087,9 @@ public:
     SpatialTreeValue m_treeValue;  // +0xA8: fn_7100B09140 sets it over a subtree (role unproven; not the original's name)
     unsigned char pad_AC[0x4];
     SpatialGraphNode m_node;
-    unsigned char pad_108[0x10];
+    unsigned char pad_108[0xC];
+    // +0x114: set by the same message as TUnk_E60678::m_iLimit (fn_7100ADA550; role unproven, not the original's name)
+    int m_iLimit;
     float m_fSpan;  // +0x118: fn_7100B08850 takes the largest over a subtree (role unproven; not the original's name)
 };
 

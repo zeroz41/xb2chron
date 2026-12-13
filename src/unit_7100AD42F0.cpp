@@ -77,7 +77,7 @@ void fn_7100ADA550(const SpatialLimitMsg* in_pMsg) {
     if (key == (AkUInt64)-4) {
         key = (AkUInt64)-1;
     }
-    SpatialHashEntry* pEntry = g_pSpatialManager->fn_7100B15380(key);
+    SpatialNodeOwner* pEntry = g_pSpatialManager->fn_7100B15380(key);
     if (pEntry) {
         pEntry->m_iLimit = in_pMsg->m_iValue;
         return;

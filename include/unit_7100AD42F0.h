@@ -17,15 +17,6 @@
 // last in-class virtual of the Opus codec (fn_7100AD42E0, emitted at the end of its file). Type names are roles (the
 // names are not the original's) and the functions stay fn_<addr>.
 
-// An entry of the spatial manager's hash (fn_7100B15380 finds it by its key; role name, not the original's).
-struct SpatialHashEntry {
-    AkUInt8 pad_0[0x78];
-    AkUInt64 m_key;            // +0x78
-    SpatialHashEntry* m_pNext;  // +0x80: the next entry of the bucket
-    AkUInt8 pad_88[0x8C];
-    AkInt32 m_iLimit;  // +0x114: set by the same message as TUnk_E60678::m_iLimit (fn_7100ADA550; role unproven)
-};
-
 // What fn_7100B13DA0 takes (message 9, fn_7100AD7B70): three arrays with 16-bit counts; fn_7100B13DA0 takes them
 // over and clears the fields (it frees each +0x20 entry's +0x8 pointer). The layout reads like Wwise's
 // AkGeometryParams (triangles, vertices, surfaces; inferred). The names are not the original's.
@@ -58,9 +49,9 @@ struct TUnk_AD7CD0 {
 // fn_7100AD6D00 (its first 0xD0 bytes by fn_7100B15AA0). Role name, not the original's.
 class SpatialManager {
 public:
-    // The entry keyed in_key in the hash at +0x0, or null (fn_7100B15380, AkGeometrySet.cpp's unit; its class there
+    // The owner keyed in_key in the hash at +0x0 (SpatialNodeOwner::m_key / m_pNextItem), or null (fn_7100B15380, AkGeometrySet.cpp's unit; its class there
     // is not known: declared here).
-    SpatialHashEntry* fn_7100B15380(AkUInt64 in_key);
+    SpatialNodeOwner* fn_7100B15380(AkUInt64 in_key);
     // AkGeometrySet.cpp's unit, called by the message handlers fn_7100AD6D00 registers (roles unproven):
     void fn_7100B198E0(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);  // message 8: finds both ids
     void fn_7100B14680(AkUInt64 in_id);  // message 10: looks in_id up in the hash at +0x30
@@ -71,7 +62,8 @@ public:
     void fn_7100B15A20(AkUInt64 in_id);  // message 16 (fn_7100AD8170)
     void fn_7100B18B00(AkUInt64 in_id);  // message 18 (fn_7100AD8290)
 
-    SpatialHashEntry** m_ppBuckets;  // +0x0
+    // +0x0: the owners by m_key (fn_7100B16860, the same lookup, hands one to SpatialNodeOwner::fn_7100B01120)
+    SpatialNodeOwner** m_ppBuckets;
     AkUInt32 m_uNumBuckets;          // +0x8
     AkUInt8 pad_C[0x2C8];
     AkUInt8 m_uDirtyFlags;  // +0x2D4: or-ed in by fn_7100ADAB70; any bit makes fn_7100ADACD0 true (role unproven)
