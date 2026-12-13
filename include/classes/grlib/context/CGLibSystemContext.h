@@ -52,6 +52,21 @@ public:
     void* fn_71009277C0();
     int fn_7100927890();  // the number of modes (+0x1928)
     NdsrSmaaRatio fn_71009278A0(int mode);
+
+    // One mode (0x210 bytes): three 0xB0-byte passes (fn_7100927AA0 picks pass mode * 3 + k from +0x488); the
+    // ratio's two bytes lie in the first one
+    struct Mode {
+        unsigned char pad_0[0xAC];
+        unsigned char m_ratioNum;  // 0xAC
+        unsigned char m_ratioDen;  // 0xAD
+        unsigned char pad_AE[0x162];
+    };
+    unsigned char pad_0[0x488];
+    Mode m_modes[10];          // 0x488
+    int m_modeNum;             // 0x1928
+    unsigned char pad_192C[0x194];  // two samplers and their ids, the memory pool
+    NdsrSmaaDescriptorHandler* m_pHandler;  // 0x1AC0: gives the sampler ids back (fn_71009277C0)
+    NVNdevice* m_pDevice;                   // 0x1AC8: the texture and image handles' device
 };
 // The descriptor handler the SMAA library calls back (table 0x7100E528D0): it registers its textures, images and
 // samplers in grlib's pools and gives the ids back (the names are not the original's)

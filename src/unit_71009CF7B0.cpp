@@ -131,8 +131,8 @@ void TUnk_E57D28::fn_71009D0A10(AkReal32 in_fAzimuth, AkReal32 in_fElevation, Ak
     fn_7100A777C0(out_pVolumes, in_cfgAmbisonics.uNumChannels, in_fAzimuth, in_fElevation);
 }
 
-AKRESULT TUnk_E57D28::fn_71009D0CD0(AkUInt32 in_uArg1) {
-    return fn_7100A96BA0(in_uArg1);
+const TUnk_E5E928Params* TUnk_E57D28::fn_71009D0CD0(AkUInt32 in_id) {
+    return fn_7100A96BA0(in_id);
 }
 
 AK::IAkJobWorkerMgr* TUnk_E57D28::fn_71009D0E90() {

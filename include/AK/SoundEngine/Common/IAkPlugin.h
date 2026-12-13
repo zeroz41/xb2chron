@@ -156,6 +156,7 @@ public:
 
 class TUnk_A58590;  // the plug-in services' shared base (AkPluginServices.h)
 struct TUnk_1CB120;  // the platform init settings (lbl_71011CB120, 0xF8 bytes; inferred AkPlatformInitSettings)
+struct TUnk_E5E928Params;  // an index-12 object's parameters (unit_7100A96280.h; inferred AkAcousticTexture)
 struct TUnk_1CA690;  // the init settings (lbl_71011CA690, 0xB0 bytes; inferred AkInitSettings)
 
 // The engine's audio settings as the global context's slot fn_71009CFCD0 fills them (inferred SDK AkAudioSettings:
@@ -485,7 +486,7 @@ public:
     virtual void fn_71009D0A10(AkReal32 in_fAzimuth, AkReal32 in_fElevation, AkChannelConfig in_cfgAmbisonics,
                                AkReal32* out_pVolumes) = 0;  // ComputeAmbisonicsEncoding (sin/cos of both angles in the callee)
     virtual AKRESULT fn_71009D0A20(void* in_pArg1, AkUInt64 in_uArg2, AkUInt64 in_uArg3, void* in_pArg4) = 0;
-    virtual AKRESULT fn_71009D0CD0(AkUInt32 in_uArg1) = 0;
+    virtual const TUnk_E5E928Params* fn_71009D0CD0(AkUInt32 in_id) = 0;  // GetAcousticTexture (inferred)
     virtual AKRESULT fn_71009D0CE0(void* in_pArg1, void* in_pArg2, void* in_pArg3) = 0;
     virtual const TUnk_1CB120* fn_71009CF6F0() const = 0;  // GetPlatformInitSettings
     virtual const TUnk_1CA690* fn_71009CF700() const = 0;  // GetInitSettings

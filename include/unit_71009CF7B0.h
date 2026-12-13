@@ -96,7 +96,7 @@ public:
     virtual void fn_71009D0A10(AkReal32 in_fAzimuth, AkReal32 in_fElevation, AkChannelConfig in_cfgAmbisonics,
                                AkReal32* out_pVolumes);
     virtual AKRESULT fn_71009D0A20(void* in_pArg1, AkUInt64 in_uArg2, AkUInt64 in_uArg3, void* in_pArg4);
-    virtual AKRESULT fn_71009D0CD0(AkUInt32 in_uArg1);
+    virtual const TUnk_E5E928Params* fn_71009D0CD0(AkUInt32 in_id);
     virtual AKRESULT fn_71009D0CE0(void* in_pArg1, void* in_pArg2, void* in_pArg3);
     virtual const TUnk_1CB120* fn_71009CF6F0() const;
     virtual const TUnk_1CA690* fn_71009CF700() const;
@@ -206,8 +206,8 @@ AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 
 AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const AkCodecDescriptor& in_rDescriptor);
 // unit_7100A70AE0: ambisonic encoding gains of a direction for a channel count (order from table lbl_7100C44B88).
 void fn_7100A777C0(AkReal32* out_pVolumes, AkUInt32 in_uNumChannels, AkReal32 in_fAzimuth, AkReal32 in_fElevation);
-// unit_7100A96280
-AKRESULT fn_7100A96BA0(AkUInt32 in_uArg0);
+// unit_7100A96280 (declared in its header): the index-12 object's parameters by id, its count raised, or null.
+const TUnk_E5E928Params* fn_7100A96BA0(AkUInt32 in_id);
 // unit_7100A02D00
 void fn_7100A03DB0(void* in_pArg0);
 // unit_7100A02D00: frees *io_ppArg1's block (the caller then clears the pointer).
