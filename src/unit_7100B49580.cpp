@@ -1,0 +1,65 @@
+#include "unit_7100B49580.h"
+
+#include "AK/SoundEngine/unit_7100B28E90.h"
+
+AkUInt32 TUnk_E60BB0::fn_7100B49580() {
+    if (m_uHash != 0)
+        return m_uHash;
+
+    SpatialFnvHash32 hash;
+    for (SpatialPathNode* it = m_nodes.Begin(); it != m_nodes.End(); ++it) {
+        AkUInt32 uId = it->m_pEdge ? it->m_pEdge->m_uId : *it->m_pSurface->m_pId;
+        hash.Compute(&uId, sizeof(uId));
+        AkUInt64 uKey = *it->m_pKey;
+        hash.Compute(&uKey, sizeof(uKey));
+    }
+    if (m_nodes.Length() != 0 && !m_nodes.Last().m_pEdge) {
+        bool bKind = m_nodes.Last().m_eKind == 1;
+        hash.Compute(&bKind, sizeof(bKind));
+    }
+    m_uHash = hash.Get();
+    return m_uHash;
+}
+
+SpatialTraceScratch::~SpatialTraceScratch() {}
+
+bool SpatialPathSet::fn_7100B49870() {
+    AkInt32 iHold = m_iHold;
+    if (iHold > 0)
+        m_iHold = iHold - 1;
+    return iHold > 0;
+}
+
+bool SpatialPathSet::fn_7100B49890() { return m_iHold > 0; }
+
+AkReal32 SpatialPathSet::fn_7100B498A0() {
+    if (m_uRays == 0)
+        return 1.0f;
+    return (AkReal32)m_uHits / (AkReal32)m_uRays;
+}
+
+SpatialItemProcessor::SpatialItemProcessor(AkUInt32 in_uValue, AkUInt32 in_uFirst, AkUInt32 in_uSecond,
+                                           SpatialContextData* in_pData, AkReal32 in_fFirst, AkReal32 in_fSecond,
+                                           AkReal32 in_fThird)
+    : m_pData(in_pData),
+      m_uOrderA(in_uFirst < 4 ? in_uFirst : 4),
+      m_uOrderB(in_uSecond < 8 ? in_uSecond : 8),
+      m_uLimit(g_spatialSettings.m_uDefaultLimit < 31 ? g_spatialSettings.m_uDefaultLimit : 31),
+      m_uMaxDistance(100000),
+      m_fLength(in_fFirst),
+      m_uId(in_uValue),
+      m_uMode(0),
+      m_bOption(false),
+      m_fRadius(in_fSecond),
+      m_fSpread(in_fThird),
+      m_uFound(0) {}
+
+SpatialItemProcessor::~SpatialItemProcessor() {}
+
+void SpatialItemProcessor::fn_7100B509F0(AkUInt32 in_uValue) { m_uMode = in_uValue; }
+
+void SpatialItemProcessor::fn_7100B50A00(bool in_bValue) { m_bOption = in_bValue; }
+
+void SpatialItemProcessor::fn_7100B50A10(AkUInt32 in_uValue) { m_uMaxDistance = in_uValue; }
+
+void SpatialItemProcessor::fn_7100B50A20(AkUInt32 in_uValue) { m_uLimit = in_uValue; }

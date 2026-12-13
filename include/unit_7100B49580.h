@@ -2,12 +2,16 @@
 #define UNIT_7100B49580_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_710096A780.h"
 
-// Wwise (Audiokinetic) spatial-audio code after unit_7100B28E90, with no symbols, RTTI or donor. Known only through
+// Wwise (Audiokinetic) spatial-audio code after unit_7100B28E90, with no symbols, RTTI or donor. The one string it
+// references is the assert path "D:/wwise/SDK/source/SpatialAudio/Common\AkStochasticPath.h" (lbl_7100C2C0D4): the
+// SDK's stochastic path tracer. Known only through
 // what unit_7100B28E90's tasks call; type names are roles (the names are not the original's) and the functions stay
 // fn_<addr>.
 
-struct SpatialQueueItemData;  // what an item holds at +0x8 (released by fn_7100B49970)
+struct SpatialQueueItemData;  // what an item holds at +0x8 (released by fn_7100B49970; lead: the 0x1A8-byte path
+                              // TUnk_E60BB0 below, whose count and pool fn_7100B49970 drops)
 class SpatialQueueSource;     // the counted object an item holds at +0x10 (count at +0x60, pool 4)
 struct SpatialContextData;    // what the processor keeps at +0x0 (the task context's m_pData)
 struct SpatialTaskContext;    // unit_7100B28E90: what the tasks' slot 2 is handed
@@ -49,6 +53,201 @@ struct SpatialItemQueue {
     }
 };
 
+// FNV-1 32-bit hash (offset basis 0x811C9DC5, prime 0x01000193; multiply, then xor each byte). The role of the SDK's
+// AK::FNVHash32 (inferred); the name is not the original's.
+class SpatialFnvHash32 {
+public:
+    SpatialFnvHash32() : m_uHash(2166136261u) {}
+
+    AkUInt32 Compute(const void* in_pData, AkUInt32 in_uSize) {
+        const AkUInt8* pData = static_cast<const AkUInt8*>(in_pData);
+        const AkUInt8* pEnd = pData + in_uSize;
+        AkUInt32 uHash = m_uHash;
+        while (pData < pEnd) {
+            uHash *= 16777619u;
+            uHash ^= *pData++;
+        }
+        m_uHash = uHash;
+        return uHash;
+    }
+    AkUInt32 Get() const { return m_uHash; }
+
+    AkUInt32 m_uHash;
+};
+
+// A growable array with room for N items inside the object (the SDK's AkArray over AkHybridAllocator reads like
+// this: the buffer first, then items, length, reserved). Blocks come from pool Pool. The name is not the original's.
+template <typename T, AkUInt32 N, int Pool>
+struct SpatialHybridArray {
+    AkUInt8 m_buffer[sizeof(T) * N];
+    T* m_items;
+    AkUInt32 m_length;
+    AkUInt32 m_reserved;
+
+    AkUInt32 Length() const { return m_length; }
+    T* Begin() const { return m_items; }
+    T* End() const { return m_items + m_length; }
+    T& Last() { return m_items[m_length - 1]; }
+
+    void Term() {
+        if (m_items) {
+            m_length = 0;
+            if (static_cast<void*>(m_items) != m_buffer) {
+                fn_710096C3B0(Pool, m_items);
+            }
+            m_items = 0;
+            m_reserved = 0;
+        }
+    }
+};
+
+// A growable array whose blocks come from pool Pool (the SDK's AkArray reads like this: items, length, reserved).
+// The destructor empties it and gives the block back. The name is not the original's.
+template <typename T, int Pool>
+struct SpatialArray {
+    T* m_items;
+    AkUInt32 m_length;
+    AkUInt32 m_reserved;
+
+    ~SpatialArray() { Term(); }
+
+    void Term() {
+        if (m_items) {
+            m_length = 0;
+            fn_710096C3B0(Pool, m_items);
+            m_items = 0;
+            m_reserved = 0;
+        }
+    }
+};
+
+// The scratch state fn_7100B52A60 keeps on its stack around fn_7100AF0380 (0x38 bytes; role name, not the
+// original's): a copy of the tracer's first word and two arrays, of pool 11 and of pool 9 (element types not yet
+// known). Its destructor (fn_7100B4C5E0) is out of line: the original calls it.
+struct SpatialTraceScratch {
+    ~SpatialTraceScratch();
+
+    AkUInt64 m_owner;                     // +0x0: the tracer's first word (role unproven)
+    AkUInt8 pad_8[0x8];
+    SpatialArray<AkUInt8, 11> m_first;    // +0x10 (role unproven)
+    AkUInt8 pad_20[0x8];
+    SpatialArray<AkUInt8, 9> m_second;    // +0x28 (role unproven)
+};
+
+// What a path node's m_pSurface points at: its id through +0x48 (role names, not the original's).
+struct SpatialPathSurface {
+    AkUInt8 pad_0[0x48];
+    AkUInt32* m_pId;  // +0x48 (role unproven)
+};
+
+// What a path node's m_pEdge points at: its id at +0x8 (role names, not the original's).
+struct SpatialPathEdge {
+    AkUInt8 pad_0[0x8];
+    AkUInt32 m_uId;  // +0x8 (role unproven)
+};
+
+// One point of a path, 0x28 bytes: fn_7100B49580 hashes the id of its edge (or else of its surface) and the 64-bit
+// key it points at (role names, not the original's).
+struct SpatialPathNode {
+    AkUInt8 pad_0[0xC];
+    AkInt32 m_eKind;               // +0xC: the last node's kind 1 enters the hash (role unproven)
+    SpatialPathSurface* m_pSurface;  // +0x10 (role unproven)
+    SpatialPathEdge* m_pEdge;        // +0x18: null for a reflection point (role unproven)
+    AkUInt64* m_pKey;                // +0x20 (role unproven)
+};
+
+class TUnk_E60BB0;
+
+// The block pool the 0x1A8-byte paths come from (35 per block, pool 11), shared by count (role names, not the
+// original's). A block holds the items, the next block, the count of free items and the free list, which links
+// through an item's first word.
+struct SpatialPathFreeItem {
+    SpatialPathFreeItem* pNextItem;
+};
+
+struct SpatialPathBlock {
+    enum { kItems = 35 };
+
+    AkUInt8 m_data[0x1A8 * kItems];
+    SpatialPathBlock* pNextItem;   // +0x39F8
+    AkUInt32 m_uFree;              // +0x3A00
+    SpatialPathFreeItem* m_pFree;  // +0x3A08
+
+    bool Contains(const AkUInt8* in_p) const { return in_p >= m_data && in_p < m_data + sizeof(m_data); }
+};
+
+struct SpatialPathPool {
+    SpatialPathBlock* m_pFirst;
+    AkUInt32 m_uRefCount;
+
+    // Gives in_pItem back to its block; a block whose items are all free is unlinked and given back to pool 11.
+    void Free(TUnk_E60BB0* in_pItem) {
+        const AkUInt8* pItem = reinterpret_cast<const AkUInt8*>(in_pItem);
+        SpatialPathBlock* pPrev = 0;
+        SpatialPathBlock* pBlock = m_pFirst;
+        while (pBlock && !pBlock->Contains(pItem)) {
+            pPrev = pBlock;
+            pBlock = pBlock->pNextItem;
+        }
+
+        SpatialPathFreeItem* pFreeItem = reinterpret_cast<SpatialPathFreeItem*>(in_pItem);
+        if (!pBlock->m_pFree) {
+            pBlock->m_pFree = pFreeItem;
+            pFreeItem->pNextItem = 0;
+        } else {
+            pFreeItem->pNextItem = pBlock->m_pFree;
+            pBlock->m_pFree = pFreeItem;
+        }
+        if (++pBlock->m_uFree == SpatialPathBlock::kItems) {
+            if (pBlock == m_pFirst)
+                m_pFirst = pBlock->pNextItem;
+            else
+                pPrev->pNextItem = pBlock->pNextItem;
+            fn_710096C3B0(11, pBlock);
+        }
+    }
+};
+
+// table 0x7100E60BB0 (no RTTI): a traced path, 0x1A8 bytes (its deleting destructor fn_7100B53DA0), counted and
+// handed out by a SpatialPathPool; constructed by fn_7100B4BDF0. The destructor is inline (fn_7100B4C560, the D0
+// far from it).
+class TUnk_E60BB0 {
+public:
+    virtual ~TUnk_E60BB0() {
+        m_nodes.Term();
+        if (m_pPool) {
+            if (--m_pPool->m_uRefCount == 0) {
+                fn_710096C3B0(11, m_pPool);
+            }
+            m_pPool = 0;
+        }
+    }
+
+    AkUInt32 fn_7100B49580();  // the FNV-1 hash of the path (cached in m_uHash)
+    void fn_7100B496C0();      // drops a count; the last one destroys the path and gives it back to its pool
+
+    AkUInt8 pad_8[0x28];
+    SpatialHybridArray<SpatialPathNode, 8, 11> m_nodes;  // +0x30 (the name is not the original's)
+    AkUInt8 pad_180[0x14];
+    AkUInt32 m_uHash;           // +0x194: 0 until fn_7100B49580 computes it (the name is not the original's)
+    AkUInt32 m_uRefCount;       // +0x198 (the name is not the original's)
+    SpatialPathPool* m_pPool;   // +0x1A0 (the name is not the original's)
+};
+
+// What the spatial components hold at +0x58 (TUnk_E606A0, the listener's at +0x980 of 0xA0-byte entries in
+// fn_7100B4E150): the paths fn_7100B4DC40 traces for it. 0xA0 bytes (role name, not the original's).
+class SpatialPathSet {
+public:
+    bool fn_7100B49870();      // counts m_iHold down; whether it was still above 0
+    bool fn_7100B49890();      // m_iHold above 0
+    AkReal32 fn_7100B498A0();  // m_uHits / m_uRays, 1 with no rays
+
+    AkUInt8 pad_0[0x94];
+    AkInt32 m_iHold;    // +0x94: set to 3 when a trace found something (fn_7100B4DBA0) (role unproven)
+    AkUInt32 m_uRays;   // +0x98 (role unproven)
+    AkUInt32 m_uHits;   // +0x9C (role unproven)
+};
+
 // The object fn_7100B41140 builds on its stack to work through a queue (0x38 bytes; role name, not the original's).
 class SpatialItemProcessor {
 public:
@@ -59,12 +258,24 @@ public:
                          AkReal32 in_fFirst, AkReal32 in_fSecond, AkReal32 in_fThird);
     ~SpatialItemProcessor();                    // fn_7100B4A280 (does nothing)
     void fn_7100B509F0(AkUInt32 in_uValue);     // +0x20 = in_uValue
+    void fn_7100B50A00(bool in_bValue);         // +0x24 = in_bValue
     void fn_7100B50A10(AkUInt32 in_uValue);     // +0x14 = in_uValue
+    void fn_7100B50A20(AkUInt32 in_uValue);     // +0x10 = in_uValue
     // Works through a queue: the items, the task context and how many items it may take.
     void fn_7100B4F640(SpatialItemQueue* io_pQueue, SpatialTaskContext* in_pCtx, AkUInt32 in_uLimit);
 
     SpatialContextData* m_pData;  // (the name is not the original's)
-    AkUInt8 pad_8[0x30];
+    AkUInt32 m_uOrderA;    // +0x8: at most 4 (the SDK's reflection order limit, inferred; role unproven)
+    AkUInt32 m_uOrderB;    // +0xC: at most 8 (the SDK's diffraction order limit, inferred; role unproven)
+    AkUInt32 m_uLimit;     // +0x10: the settings' m_uDefaultLimit, at most 31 (role unproven)
+    AkUInt32 m_uMaxDistance;  // +0x14: 100000 (role unproven)
+    AkReal32 m_fLength;    // +0x18 (role unproven)
+    AkUInt32 m_uId;        // +0x1C: passed on by fn_7100B4DBA0 (role unproven)
+    AkUInt32 m_uMode;      // +0x20 (role unproven)
+    bool m_bOption;        // +0x24 (role unproven)
+    AkReal32 m_fRadius;    // +0x28 (role unproven)
+    AkReal32 m_fSpread;    // +0x2C (role unproven)
+    AkUInt32 m_uFound;     // +0x30: not 0 after a trace that found something (fn_7100B4DBA0) (role unproven)
 };
 
 #endif
