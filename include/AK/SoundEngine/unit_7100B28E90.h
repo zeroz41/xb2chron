@@ -5,6 +5,7 @@
 #include "unit_710096A780.h"
 #include "unit_71009F6DB0.h"
 #include "unit_7100A70AE0.h"
+#include "unit_7100A96F30.h"
 #include "unit_7100B49580.h"
 
 // Wwise (Audiokinetic) spatial-audio code after AkGeometrySet.cpp, with no symbols, RTTI or donor (neither Switch 1
@@ -13,17 +14,9 @@
 
 // SpatialComponentBase and SpatialComponentList are declared in unit_7100A70AE0.h (TUnk_E5E048 derives from them).
 
-// table 0x7100E606C8 (no RTTI): a component kept in the list s_list (lbl_71011CE6A0, in AkSink.cpp's unit .bss);
-// 0x20 bytes (its deleting destructor), the base of TUnk_E60678.
-class TUnk_E606C8 : public SpatialComponentBase {
-public:
-    ~TUnk_E606C8();
-
-    TUnk_E606C8* m_pPrev;
-    TUnk_E606C8* m_pNext;
-
-    static SpatialComponentList<TUnk_E606C8> s_list;
-};
+// table 0x7100E606C8 (no RTTI; D2 fn_7100B3D7D0, D0 fn_7100B3D840) is SpatialListedComponent<TUnk_E60678>, the base of
+// TUnk_E60678 (unit_7100A70AE0.h), 0x20 bytes; its list is lbl_71011CE6A0 (AkSink.cpp's unit .bss). Its D0 inlines
+// the D2 body: the destructor is inline, emitted with the table where TUnk_E60678's destructor inlines it.
 
 // table 0x7100E606F0 (no RTTI): the same shape kept in s_list (lbl_71011CE680); the base of TUnk_E606A0.
 class TUnk_E606F0 : public SpatialComponentBase {
@@ -45,7 +38,9 @@ public:
     void fn_7100B3D700(AkUInt32 in_uFrames);  // counts a frame; every in_uFrames empties the queue in use and switches
     TUnk_B3D790* fn_7100B3D790();      // returns null (what the listener's trace in fn_7100B4E150 also passes)
 
-    AkUInt8 pad_20[0x38];
+    AkUInt8 pad_20[0x20];
+    AkUInt32 m_uLinkCount;  // +0x40: how many TUnk_E60678::m_pLinked point here (fn_7100B3D1E0, fn_7100B3C200; role unproven)
+    AkUInt8 pad_44[0x14];
     SpatialPathSet m_paths;        // +0x58: traced by SpatialItemProcessor::fn_7100B4DBA0 (the name is not the original's)
     SpatialVec3d m_position;       // +0xF8: where its traces start (fn_7100B4DBA0; role unproven, not the original's name)
     AkUInt8 pad_110[0x10];
@@ -84,45 +79,7 @@ struct SpatialTaskContext {
 };
 
 
-// What TUnk_E60678 holds at +0x70 (role name, not the original's; known only by the calls below).
-class SpatialComponentPart {
-public:
-    void fn_7100B2A790();
-    void fn_7100B2A8C0();
-    void fn_7100B2A940();
-
-    AkUInt8 pad_0[0x24];
-};
-
-// table 0x7100E60678 (no RTTI): the component built by fn_7100ADAA20 (AkSink.cpp's unit), 0x118 bytes (its deleting
-// destructor fn_7100B3C380). The subject of the TUnk_E607D0 / TUnk_E60838 tasks.
-class TUnk_E60678 : public TUnk_E606C8 {
-public:
-    AkUInt32 fn_7100B3CC80();  // m_iLimit (or the settings' default), at most 32
-    bool fn_7100B3CE60();  // the limit is not 0 and the tracker's fn_7100A71D70
-    AkReal32 fn_7100B3CE90();  // the tracker's fn_7100A71F20 plus m_fOffset
-    bool fn_7100B3CED0();      // the tracker's fn_7100A71D80
-    void fn_7100B3CEE0();
-    void fn_7100B3CF20();
-    void fn_7100B3CF60();
-    bool fn_7100B3CFA0();  // the settings' m_uTrackerTest and the tracker's fn_7100A71D30
-
-    AkUInt8 pad_20[0x50];
-    SpatialComponentPart m_part;  // +0x70 (the name is not the original's)
-    AkReal32 m_fOffset;           // +0x94 (role unproven; not the original's name)
-    AkInt32 m_iLimit;             // +0x98: -1 for the settings' default (role unproven; not the original's name)
-    AkUInt8 pad_9C[0x74];
-    AkUInt8 m_bProcessed;  // +0x110: cleared on every component by fn_7100B41140 (role unproven; not the original's name)
-    AkUInt8 pad_111[0x7];
-};
-
 class TUnk_E60718;
-
-// The work tally the tasks' slot-4 entry adds to: one counter per task kind (the derived classes below bump one
-// each; TUnk_E607D0 adds a count of its subject's items to m_counts[2]). (role name, not the original's)
-struct SpatialTaskTally {
-    AkUInt32 m_counts[6];
-};
 
 // The slot a task is scheduled through (fn_7100B3E0F0 fills it in; the task points back at it through m_slot).
 // m_value is set through the task's slot 5. (role name, not the original's)
@@ -133,6 +90,80 @@ struct SpatialTaskSlot {
     void fn_7100B3E0C0();                   // marks the task 4 (cancelled, inferred) and detaches it
     void fn_7100B3E0F0(TUnk_E60718* task);  // m_task = task
 };
+
+// What TUnk_E60678 holds at +0x70 (role name, not the original's; known only by the calls below).
+class TUnk_E60678;
+
+class SpatialComponentPart {
+public:
+    void fn_7100B2A640(TUnk_E60678* in_pOwner);  // what the owner's destructor runs first (role unproven)
+    void fn_7100B2A790();
+    void fn_7100B2A8C0();
+    void fn_7100B2A940();
+
+    AkUInt8 pad_0[0x24];
+};
+
+// What TUnk_E60678 keeps at +0xE0 (TUnk_<function>: the class has no table; role name, not the original's): a pool-0
+// array of 0x10-byte entries, each owning a pool-11 block at +0x8. fn_7100B0EA20 (AkGeometrySet.cpp's unit, also
+// called by fn_7100B00200) frees the blocks, then the array.
+class TUnk_B0EA20 {
+public:
+    void fn_7100B0EA20();
+
+    AkUInt8 pad_0[0x10];
+};
+
+// The 0x128-byte items of TUnk_E60678::m_records (TUnk_<destructor>: no table; role unknown). fn_7100B3D920 is its
+// destructor: the pool array's Term runs it on every item (it terms a SpatialPathSet-like member at +0x78).
+class TUnk_B3D920 {
+public:
+    ~TUnk_B3D920();
+
+    AkUInt8 pad_0[0x128];
+};
+
+// table 0x7100E60678 (no RTTI): the component built by fn_7100ADAA20 (AkSink.cpp's unit), 0x118 bytes (its deleting
+// destructor fn_7100B3C380, its destructor fn_7100B3C200). The subject of the TUnk_E607D0 / TUnk_E60838 tasks. Its
+// base's table is 0x7100E606C8.
+class TUnk_E60678 : public SpatialListedComponent<TUnk_E60678> {
+public:
+    virtual ~TUnk_E60678();
+    // slot 2 (fn_7100B3BFC0): builds the game object's TUnk_E5E978 when it has none and hands it fn_7100B3C0E0.
+    virtual AKRESULT fn_71009DA480(AkUInt64 in_id);
+
+    AkUInt32 fn_7100B3CC80();  // m_iLimit (or the settings' default), at most 32
+    bool fn_7100B3CE60();  // the limit is not 0 and the tracker's fn_7100A71D70
+    AkReal32 fn_7100B3CE90();  // the tracker's fn_7100A71F20 plus m_fOffset
+    bool fn_7100B3CED0();      // the tracker's fn_7100A71D80
+    void fn_7100B3CEE0();
+    void fn_7100B3CF20();
+    void fn_7100B3CF60();
+    bool fn_7100B3CFA0();  // the settings' m_uTrackerTest and the tracker's fn_7100A71D30
+
+    // The names below are not the original's (roles unproven unless said).
+    AkPoolArray<AkUInt64, 9> m_firstArray;     // +0x20: the destructor's last term (item type unknown)
+    AkUInt8 pad_30[0x28];
+    AkPoolArray<TUnk_B3D920, 11> m_records;    // +0x58
+    TUnk_E606A0* m_pLinked;                    // +0x68: counted in its m_uLinkCount (fn_7100B3C0E0 reads it)
+    SpatialComponentPart m_part;               // +0x70
+    AkReal32 m_fOffset;                        // +0x94
+    AkInt32 m_iLimit;                          // +0x98: -1 for the settings' default
+    AkUInt8 pad_9C[0x4];
+    SpatialTaskSlot m_slots[3];                // +0xA0: termed last to first by the destructor
+    AkPoolArray<AkUInt64, 9> m_secondArray;    // +0xD0: the destructor's first term (item type unknown)
+    TUnk_B0EA20 m_blocks;                      // +0xE0
+    AkUInt8 pad_F0[0x20];
+    AkUInt8 m_bProcessed;  // +0x110: cleared on every component by fn_7100B41140
+    AkUInt8 pad_111[0x7];
+};
+
+// The work tally the tasks' slot-4 entry adds to: one counter per task kind (the derived classes below bump one
+// each; TUnk_E607D0 adds a count of its subject's items to m_counts[2]). (role name, not the original's)
+struct SpatialTaskTally {
+    AkUInt32 m_counts[6];
+};
+
 
 // table 0x7100E60718 (no RTTI): the abstract base of the 0x28..0x48-byte task objects pool 9 holds (tables
 // 0x7100E607D0..0x7100E60B10). Constructed inline (fn_7100ADC3F0 and its siblings in AkSink.cpp's unit).

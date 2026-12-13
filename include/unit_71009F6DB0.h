@@ -11,6 +11,7 @@
 
 class TUnk_E5DE88;
 class TUnk_E5E048;
+class TUnk_E5E978;
 
 // What TUnk_A70410::m_pTracked points to: a counted entry with a key (TUnk_E5DEF8 adds and drops a reference).
 class TUnk_A70860 {
@@ -99,7 +100,11 @@ public:
     void fn_7100A138C0();
 
     TUnk_E5D3F0* m_pPositions;  // +0x8 (the name is not the original's)
-    AkUInt8 pad_10[0x28];
+    AkUInt8 pad_10[0x8];
+    // +0x18: the component of table 0x7100E5E978 (unit_7100A96F30); TUnk_E60678's slot 2 (fn_7100B3BFC0) builds it
+    // when null and its destructor (fn_7100B3C200) resets it (role unproven; the name is not the original's).
+    TUnk_E5E978* m_pLinkedComp;
+    AkUInt8 pad_20[0x18];
     TUnk_E5E048* m_pTracker;  // +0x38
     AkUInt8 pad_40[0x10];
     TUnk_A70860* m_pTracked;  // +0x50

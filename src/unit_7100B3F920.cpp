@@ -57,7 +57,7 @@ void TUnk_E60908::fn_7100B403A0(SpatialTaskContext* in_pCtx) {
     if (uLimit < 2)
         uLimit = 1;
     processor.fn_7100B4F640(pQueue, in_pCtx, uLimit);
-    for (TUnk_E606C8* pComp = TUnk_E606C8::s_list.m_pLast; pComp; pComp = pComp->m_pPrev)
+    for (SpatialListedComponent<TUnk_E60678>* pComp = TUnk_E60678::s_list.m_pLast; pComp; pComp = pComp->m_pPrev)
         static_cast<TUnk_E60678*>(pComp)->m_bProcessed = 0;
     m_pQueues->fn_7100B3D700(m_uNumTasks);
 }
