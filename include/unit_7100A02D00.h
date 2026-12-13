@@ -449,4 +449,10 @@ public:
 // none or it overruns). The effect contexts' media slots call it.
 bool fn_7100A0E820(AkUInt8*& io_pData, AkUInt32& io_uSize);
 
+// Channel index functions (TUnk_ChannelIndexFunc; inferred SDK channel mapping functions): the resampler's set-up
+// (fn_7100AA9520) picks fn_7100A04430 (the index itself) for float formats, fn_7100A04440 (remapped by the
+// configuration's mask) for the others.
+AkUInt8 fn_7100A04430(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
+AkUInt8 fn_7100A04440(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
+
 #endif

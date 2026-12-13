@@ -76,6 +76,10 @@ public:
     virtual void fn_7100AAEF60();
 
     AKRESULT fn_7100AAF170();
+    // Moves the stream to in_uOffset (from its start) and keeps it as the block offset; AK_Fail if the stream refuses.
+    AKRESULT fn_7100AAEB90(AkUInt64 in_uOffset);
+    // Fills the loop range of the stream's heuristics: the loop offsets when looping, else none.
+    void fn_7100AAF680(bool in_bLooping, TUnk_AutoStmHeuristics& out_heuristics);
 
     TUnk_E61678* m_pStream;   // +0x60: an automatic stream (the name is not the original's)
     AkUInt8* m_pReadCursor;   // +0x68: advanced by what a read takes (the name is not the original's)
@@ -110,26 +114,106 @@ public:
     AkUInt8 pad_0[0x28];
 };
 
-// A 0x70-byte resampler state the node lbl_7100E5F9F8 keeps at +0x10 (empty out-of-line destructor fn_7100AA8F70).
-// The name is not the original's.
+// A 0x70-byte resampler state the node lbl_7100E5F9F8 keeps at +0x10 (constructor fn_7100AA8F40, called by the node's
+// inline constructor on +0x10 right after the node's table; empty out-of-line destructor fn_7100AA8F70). Inferred SDK
+// CAkResampler (the name is not the original's).
+class TUnk_AA8F70;
+
+// A pitch routine of the table s_pitchFuncs: input and output buffers, the frames wanted, the state (inferred SDK
+// pitch DSP functions; the name is not the original's).
+typedef AKRESULT (*TUnk_PitchFunc)(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                                   TUnk_AA8F70* io_pState);
+
 class TUnk_AA8F70 {
 public:
+    TUnk_AA8F70();
     ~TUnk_AA8F70();
+    // Fills the pitch routine table of unit_7100AA8E90.cpp (inferred SDK InitDSPFunctTable).
+    static void fn_7100AA8E90();
+    // The rate of the last pitch: the current frame skip (16.16) over the conversion ratio (inferred GetLastRate).
+    AkReal32 fn_7100AA8F80();
     // Sets up for a format: channel tables from pool 5 above 8 channels, the channel index function by the
-    // configuration type; AK_Success, 2 (inferred AK_Fail) above 5 or 0x34 (inferred AK_InsufficientMemory).
+    // configuration type; AK_Success, AK_Fail for a format without a pitch routine, AK_InsufficientMemory.
     AKRESULT fn_7100AA9520(const AkAudioFormat& in_format, AkUInt32 in_uSampleRate);
     // Refills the channel index table with in_pfnIndex for each channel of in_config.
     void fn_7100AA9820(const AkChannelConfig& in_config, TUnk_ChannelIndexFunc in_pfnIndex);
+    // Runs the pitch routine of the mode and format until the input is empty or the output has the frames wanted;
+    // AK_NoMoreData without input (inferred Execute).
+    AKRESULT fn_7100AA98A0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut);
     // Clears both frame offsets (inferred SDK CAkResampler::ResetOffsets); called by the resampling node when it
     // drops its input buffer.
     void fn_7100AA9960();
+    // Frees the channel tables it allocated, clears the offsets (inferred Term).
+    void fn_7100AA9970();
+    // Sets the pitch in cents: frame skip 2^(cents/1200) * conversion ratio in 16.16, no ramp (inferred SetPitch).
+    void fn_7100AA99C0(AkReal32 in_fPitch);
 
-    AkUInt8 pad_0[0x28];
+    // +0x0: the last input values of up to 8 channels (floats or 16-bit, by the format), used in place; above 8
+    // channels m_pfLastValues points at a pool block instead (the names are not the original's).
+    union {
+        AkReal32 m_fLastValues[8];
+        AkInt16 m_iLastValues[16];
+    };
+    union {
+        AkReal32* m_pfLastValues;
+        AkInt16* m_piLastValues;
+    };
     // +0x28/+0x2C: the input and output frame offsets; the node clears the output one when it releases its output
     // buffer (inferred SDK uInFrameOffset/uOutFrameOffset; the names are not the original's).
     AkUInt32 m_uInFrameOffset;
     AkUInt32 m_uOutFrameOffset;
-    AkUInt8 pad_30[0x40];
+    // +0x30..+0x44 (16.16 fixed point; the names are not the original's): the position, the current and target frame
+    // skips, the ramp count (1024 = no ramp), the ramp step (engine rate / source rate), the frames wanted.
+    AkUInt32 m_uFloatIndex;
+    AkUInt32 m_uCurrentFrameSkip;
+    AkUInt32 m_uTargetFrameSkip;
+    AkUInt32 m_uInterpolationRampCount;
+    AkUInt32 m_uInterpolationRampInc;
+    AkUInt32 m_uRequestedFrames;
+    AkUInt8 m_channelMap[8];  // +0x48: the channel index table of up to 8 channels (the name is not the original's)
+    AkUInt8* m_pChannelMap;   // +0x50: m_channelMap, or a pool block above 8 channels (the name is not the original's)
+    bool m_bAllocated;        // +0x58: the tables are pool blocks (the name is not the original's)
+    AkUInt8 pad_59[7];
+    AkUInt32 m_ePitchMode;              // +0x60: row of s_pitchFuncs; 2 ramps to 1 (the name is not the original's)
+    AkReal32 m_fSampleRateConvertRatio; // +0x64: source rate / output rate (the name is not the original's)
+    AkReal32 m_fLastPitch;              // +0x68: cents (the name is not the original's)
+    AkUInt8 m_uDSPIndex;                // +0x6C: column of s_pitchFuncs, 0xFF none (the name is not the original's)
+    AkUInt8 m_uNumChannels;             // +0x6D (the name is not the original's)
+    bool m_bFirstSetPitch;              // +0x6E: the next pitch is set even if unchanged (the name is not the original's)
 };
+
+// The pitch routines of TUnk_AA8F70::s_pitchFuncs ([mode, format] as fn_7100AA8E90 fills it; not written yet).
+AKRESULT fn_7100AAA3C0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [0, 0]
+AKRESULT fn_7100AAA580(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [0, 1]
+AKRESULT fn_7100AAA820(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [0, 2]
+AKRESULT fn_7100AA9A80(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [0, 3..5]
+AKRESULT fn_7100AAB040(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [1, 0]
+AKRESULT fn_7100AAB4C0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [1, 1]
+AKRESULT fn_7100AAB900(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [1, 2]
+AKRESULT fn_7100AAC3A0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [1, 3]
+AKRESULT fn_7100AAC6C0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [1, 4]
+AKRESULT fn_7100AACA80(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [1, 5]
+AKRESULT fn_7100AAD5A0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [2, 0]
+AKRESULT fn_7100AAD7A0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [2, 1]
+AKRESULT fn_7100AA9CA0(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [2, 2]
+AKRESULT fn_7100AADA20(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [2, 3]
+AKRESULT fn_7100AADC00(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [2, 4]
+AKRESULT fn_7100AAA040(AkAudioBuffer* io_pIn, AkAudioBuffer* io_pOut, AkUInt32 in_uRequestedFrames,
+                     TUnk_AA8F70* io_pState);  // [2, 5]
 
 #endif

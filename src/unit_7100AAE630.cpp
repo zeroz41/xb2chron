@@ -27,6 +27,14 @@ bool TUnk_E5F058::fn_7100AAE5F0() {
     return m_pAnalysis && m_bNotOwned;
 }
 
+AKRESULT TUnk_E5F058::fn_7100AAEB90(AkUInt64 in_uOffset) {
+    if (m_pStream->fn_7100B68860(in_uOffset, TUnk_MoveBegin) == AK_Success) {
+        m_uBlockOffset = in_uOffset;
+        return AK_Success;
+    }
+    return AK_Fail;
+}
+
 void TUnk_E5F058::fn_7100AADEB0() {
     if (m_pStream) {
         m_pStream->fn_7100B67BE0();
@@ -34,3 +42,15 @@ void TUnk_E5F058::fn_7100AADEB0() {
     }
     TUnk_E5EF18::fn_7100AADEB0();
 }
+
+void TUnk_E5F058::fn_7100AAF680(bool in_bLooping, TUnk_AutoStmHeuristics& out_heuristics) {
+    if (in_bLooping) {
+        out_heuristics.m_loopStart = m_uLoopStartOffset;
+        out_heuristics.m_loopEnd = m_uLoopEndOffset;
+    } else {
+        out_heuristics.m_loopStart = 0;
+        out_heuristics.m_loopEnd = 0;
+    }
+}
+
+TUnk_AAF810::~TUnk_AAF810() {}
