@@ -752,9 +752,41 @@ void GmkTrigger::update(float dt) {
 
 void GmkAntiBladeArea::debugDraw() const {}
 
-GmkRoutePointList::~GmkRoutePointList() {}
+// the route point lists move their points' positions by the list's placement (rotation about y, then the
+// position), as TGmkList::createGmk does for the transforms (the helper and its name are inferred: both lists'
+// createGmk have the same body)
+template <class List>
+static inline void movePointsByPlacement(List* list) {
+    const IGmkList::CreateInfo& info = list->getCreateInfo();
+    if (info.m_rotY != 0.0f || !info.m_pos.isZero()) {
+        const IGmkList::CreateInfo& placement = list->getCreateInfo();
+        mm::Mat44 mat = mm::Mat44::identity;
+        if (placement.m_rotY != 0.0f || !placement.m_pos.isZero()) {
+            mat.setRotY(placement.m_rotY);
+            mat.addTrans(mm::Vec3(placement.m_pos.x, placement.m_pos.y, placement.m_pos.z));
+        }
+        unsigned int count = list->getInstNum();
+        for (unsigned int i = 0; i < count; ++i) {
+            mm::Vec3& pos = list->m_gmks[i].getData()->m_pos;
+            float x = pos.x;
+            float y = pos.y;
+            float z = pos.z;
+            pos.x = x * mat.m[0][0] + y * mat.m[1][0] + z * mat.m[2][0] + mat.m[3][0];
+            pos.y = x * mat.m[0][1] + y * mat.m[1][1] + z * mat.m[2][1] + mat.m[3][1];
+            pos.z = x * mat.m[0][2] + y * mat.m[1][2] + z * mat.m[2][2] + mat.m[3][2];
+        }
+    }
+}
 
-GmkRoutedEnemyPointList::~GmkRoutedEnemyPointList() {}
+void GmkRoutePointList::createGmk(void* data) {
+    TGmkList::createGmk(data);
+    movePointsByPlacement(this);
+}
+
+void GmkRoutedEnemyPointList::createGmk(void* data) {
+    TGmkList::createGmk(data);
+    movePointsByPlacement(this);
+}
 
 void GmkMobList::onResetUpdateGmkIndex() {
     if (++m_resetCount >= 2) {
@@ -1770,9 +1802,8 @@ static inline T* getSetupOf(gf::GFOBJ_INFO* info, int type) {
     if (info == nullptr || info->m_setup == nullptr) {
         return nullptr;
     }
-    gf::GfObjSetup* setup = info->m_setup;
-    gf::GfObj* obj = info->m_obj;
-    if (setup->m_type == static_cast<int>(obj->m_type) && type == static_cast<int>(obj->m_type)) {
+    if (info->m_setup->m_type == static_cast<int>(info->m_obj->m_type) && type == static_cast<int>(info->m_obj->m_type)) {
+        gf::GfObjSetup* setup = info->m_setup;
         return setup->getRTTI()->isKindOf(&T::m_rtti) ? static_cast<T*>(setup) : nullptr;
     }
     return nullptr;
@@ -3622,6 +3653,27 @@ bool GmkRoutedNpc::isDepopDistCondMatched() const {
     return false;
 }
 
+// a random point of the route (once after create or a destroyed game object), else where the last one was unbound;
+// the rotation is the direction's yaw
+bool GmkRoutedNpc::findPopPosRot(mm::Vec3& pos, mm::Vec3& rot) const {
+    mm::Vec3 dir;
+    if (m_popAtRandom == 1) {
+        m_popAtRandom = 0;
+        GmkRouteNavi::InitResult result;
+        if (!m_navi->initAtRandom(result)) {
+            return false;
+        }
+        pos = result.m_pos;
+        result.m_dir.normalize();
+        dir = result.m_dir;
+    } else {
+        pos = m_lastPos;
+        dir = m_lastRot.rotate(mm::Vec3(0.0f, 0.0f, 1.0f));
+    }
+    rot.y = atan2f(dir.x, dir.z);
+    rot.x = rot.z = 0.0f;
+    return true;
+}
 
 void GmkRoutedNpc::debugDraw() const {
     if (isValid()) {
@@ -3797,6 +3849,8 @@ void GmkBattleLock::debugDraw() const { AGmkBase::debugDraw(); }
 void GmkFieldLock::debugDraw() const { AGmkBase::debugDraw(); }
 void GmkEffect::debugDraw() const { AGmkBase::debugDraw(); }
 void GmkMob::debugDraw() const { AGmkBase::debugDraw(); }
+GmkMapJump::GmkMapJump() : m_phantom(nullptr) {}
+
 void GmkMapJump::dispose() {
     m_phantom.dispose();
     AGmkBase::dispose();
@@ -6581,6 +6635,21 @@ bool GmkSealedStone::canPopGobInst() const {
     return false;
 }
 
+// beyond the row's Invisible distances, or once the progress reached 1 (2.0.0's symbols name it)
+bool GmkSealedStone::canDepopGobInst() const {
+    if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return false;
+    }
+    const BdatInfo* info = getBdatInfo();
+    if (isOutsideInvisibleDist(*m_pos, info)) {
+        return true;
+    }
+    if (m_progress >= 1.0f) {
+        return true;
+    }
+    return false;
+}
+
 void GmkSealedStone::createGobInst() {
     const GmkSet* set = getSet();
     if (set != nullptr && set->m_createInfo.m_flag) {
@@ -7324,6 +7393,34 @@ inline GmkEnemy* GmkMplusEnemyWave::getBindedEnemy(unsigned int index) {
     return &enemies->m_gmks[enemyIndex];
 }
 
+// GmkEnemyWave::isPopCondMatched's clone without the Ira event test: every entry's enemy valid and created, then
+// the row's conditions
+bool GmkMplusEnemyWave::fn_71006AC8A0() const {
+    for (const WaveInfo& entry : m_entries) {
+        const GmkEnemy* enemy = entry.m_enemy;
+        if (enemy == nullptr || !enemy->isValid() || !enemy->m_insts.isValid() || !enemy->m_insts.m_popInfo.m_created) {
+            return false;
+        }
+    }
+    if (m_isChallenge) {
+        return m_isStarted;
+    }
+    const BdatInfo* bdat = getBdatInfo();
+    if (bdat->m_condition != 0 && !gf::GfGameCond::isGameCond(bdat->m_condition)) {
+        return false;
+    }
+    if (bdat->m_popTime.m_time != 0 && !bdat->m_popTime.isMatch()) {
+        return false;
+    }
+    if (bdat->m_questFlag.isSet() && !bdat->m_questFlag.isMatch()) {
+        return false;
+    }
+    if (bdat->m_scenarioFlag.m_scenarioFlagMax != 0 && !bdat->m_scenarioFlag.isMatch()) {
+        return false;
+    }
+    return true;
+}
+
 // GmkEnemyWave::seqWaitToValidLinkGmkList's clone without the Ira part: waits for the enemy lists, marks its enemies'
 // pop condition unmatched, then resets
 void GmkMplusEnemyWave::fn_71006ACCC0(float dt) {
@@ -7825,6 +7922,8 @@ void GmkAreaBgm::onLeavePhantom(const IGmkPhantomEventListener::OnLeaveInfo&) {
     }
 }
 
+GmkSe::GmkSe() : m_phantom(nullptr) {}
+
 void GmkSe::dispose() {
     if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 1.0f);
@@ -8027,6 +8126,8 @@ void GmkTrigger::create(const CreateInfo& info) {
     applyPopCondMatched(false);
     m_seq = &GmkTrigger::seqWaitToValidLinkGmkList;
 }
+
+GmkTrigger::GmkTrigger() : m_phantom(nullptr) {}
 
 void GmkTrigger::dispose() {
     m_seq = nullptr;

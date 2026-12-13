@@ -12,7 +12,8 @@ namespace gmk {
 class GmkRoutePointList : public ::gmk::TGmkList< ::gmk::GmkRoutePoint, ::gmk::GmkRoutePoint::BdatInfo, 1414550595u, 2u, ::gmk::GmkRoutePointGobCustom> {
 public:
     explicit GmkRoutePointList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame) {}
-    virtual ~GmkRoutePointList();  // slot 0
+    // in the class: Switch 2's deleting destructor inlines the complete one (as GmkSalvageList's)
+    virtual ~GmkRoutePointList() {}  // slot 0
     virtual void createGmk(void*);  // slot 16
 };
 }  // namespace gmk

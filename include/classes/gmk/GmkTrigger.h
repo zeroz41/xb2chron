@@ -15,8 +15,8 @@ public:
         BdatInfo() {}  // user-provided: Vector<BdatInfo>::resize/extend leave the byte as it is (no zero fill)
         unsigned char pad_0[0x1];
     };
-    // user-provided: construct_n<GmkTrigger> stores the defaults below only (no zero fill of the element first)
-    GmkTrigger() {}
+    // out of line on Switch 2 (0x71006A0980, called by Vector<GmkTrigger>::__append); stores the defaults below only
+    GmkTrigger();
     virtual ~GmkTrigger() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
