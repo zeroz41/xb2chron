@@ -15,6 +15,9 @@ namespace movie { class AudioFrame; }
 // Role name; the name is not the original's.
 template <int N>
 struct MovieEventSlots {
+    // a recursive mutex, then the slots and the count cleared (stored after InitializeMutex returns)
+    MovieEventSlots() : m_mutex(true), m_events(), m_count(0) {}
+
     // 0x16 when all N slots are taken
     int add(nn::os::EventType* event) {
         m_mutex.Lock();
@@ -86,19 +89,19 @@ public:
     void fn_7100724C20();  // the thread's body
 
     nn::os::MultiWaitType m_multiWait;           // 0x0
-    void* m_threadStack;                         // 0x30: 0x10000 bytes from m_allocator
-    bool m_threadCreated;                        // 0x38
-    std::atomic<bool> m_threadRunning;           // 0x39: the thread sets it when it starts
-    int m_waitStepMs;                            // 0x3C: fn_7100724B40's sleep step
-    int m_waitTimeoutMs;                         // 0x40
-    bool m_finalized;                            // 0x44: Finalize sets it and does nothing once it is set
-    nn::os::ThreadType m_thread;                 // 0x48
-    std::atomic<bool> m_exit;                    // 0x208: the thread's loop ends once it is set
-    nn::os::EventType m_exitEvent;               // 0x210: its callback sets m_exit
+    void* m_threadStack = nullptr;               // 0x30: 0x10000 bytes from m_allocator
+    bool m_threadCreated = false;                // 0x38
+    std::atomic<bool> m_threadRunning{false};    // 0x39: the thread sets it when it starts
+    int m_waitStepMs = 2;                        // 0x3C: fn_7100724B40's sleep step
+    int m_waitTimeoutMs = 200;                   // 0x40
+    bool m_finalized = false;                    // 0x44: Finalize sets it and does nothing once it is set
+    nn::os::ThreadType m_thread{};               // 0x48
+    std::atomic<bool> m_exit{false};             // 0x208: the thread's loop ends once it is set
+    nn::os::EventType m_exitEvent{};             // 0x210: its callback sets m_exit
     std::vector<Entry*> m_entries;               // 0x238
     std::vector<nn::os::MultiWaitHolderType*> m_holders;  // 0x250
     MovieEventSlots<1> m_eventSlots;             // 0x268
-    mm::mtl::IAllocator* m_allocator;            // 0x298
+    mm::mtl::IAllocator* m_allocator = nullptr;  // 0x298
 };
 
 // The 0x40-byte object the movie player keeps at 0x268 and passes to AudioHandler and VideoHandler (unit

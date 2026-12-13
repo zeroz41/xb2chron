@@ -3,6 +3,10 @@
 #include "nn/diag.h"
 #include <new>
 
+MoviePlayer::MoviePlayer() {
+    nn::movie::Initialize();
+}
+
 MoviePlayer::~MoviePlayer() {
     fn_710071BC00();
     nn::movie::Finalize();
@@ -401,10 +405,15 @@ int MoviePlayer::fn_710071D2F0() {
             }
             nn::os::ClearEvent(&m_videoEvent);
             m_videoDone = true;
-            if (m_videoHandler->fn_7100722350()) {
+            // the audio side is tested only when the video handler did not end it (the original's block order)
+            if (!m_videoHandler->fn_7100722350()) {
+                if (!m_audioDone) {
+                    return;
+                }
+            } else {
                 m_audioDone = true;
             }
-            if (m_audioDone && m_videoDone == true) {
+            if (m_videoDone == true) {
                 if (m_loop == true && ++m_loopsDone < m_loopCount) {
                     fn_710071F100();
                     m_finished = false;

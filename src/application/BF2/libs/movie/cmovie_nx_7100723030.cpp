@@ -5,6 +5,8 @@
 // The Switch 2 movie player's audio out (TUnk_E4CB38) and its event thread (MovieEventCallbacks): new Switch 2
 // code with no Switch 1 counterpart (Switch 1's cmovie_nx.cpp has an older AudioOutRenderer of its own).
 
+TUnk_E4CB38::TUnk_E4CB38() : m_allocator(nullptr) {}
+
 TUnk_E4CB38::~TUnk_E4CB38() {
     fn_71007231C0();
 }
@@ -127,6 +129,8 @@ int TUnk_E4CB38::fn_7100723B50(nn::os::SystemEvent** event) {
     *event = &m_event;
     return 0;
 }
+
+MovieEventCallbacks::MovieEventCallbacks() {}
 
 MovieEventCallbacks::~MovieEventCallbacks() {
     fn_7100723C80();

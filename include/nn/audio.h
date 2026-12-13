@@ -152,9 +152,13 @@ void SetVoicePlayState(VoiceType* voice, VoiceType::PlayState state);
 void ReleaseVoiceSlot(AudioRendererConfig* config, VoiceType* voice);
 
 // audio out (the movie sample player's AudioOutRenderer). Switch 2: at most 0x168 bytes (TUnk_E4CB38 holds one at
-// 0x108 and its sample format at 0x270; its constructor clears 0x108..0x274)
+// 0x108 and its sample format at 0x270). TUnk_E4CB38's constructor value-initializes it: 0x115 bytes cleared, 3 bytes
+// skipped, then 0x50 bytes of 8-byte fields; each part is merged from more than one field (the clears are emitted
+// after the object's later single fields, as the optimizer does for merged stores), so a byte field ends at 0x114
 struct alignas(8) AudioOut {
-    unsigned char pad_0[0x168];
+    unsigned char pad_0[0x114];
+    unsigned char pad_114;
+    void* pad_118[10];
 };
 // 0x28 bytes: the renderer keeps three at 0x3A0, 0x3C8 and 0x3F0
 struct alignas(8) AudioOutBuffer {
@@ -190,9 +194,11 @@ int ListAudioOuts(AudioOutInfo* infos, int count);
 Result OpenAudioOut(AudioOut* audioOut, os::SystemEvent* event, const char* name, const AudioOutParameter& parameter);
 unsigned long GetSampleByteSize(SampleFormat format);
 
-// TUnk_E4CB38 keeps one at 0x278 (its constructor clears 0x278..0x293, the allocator pointer follows at 0x298)
+// TUnk_E4CB38 keeps one at 0x278 (its constructor clears 0x278..0x293, the allocator pointer follows at 0x298): three
+// 8-byte fields and a 4-byte one (the clear is merged from more than one field, see AudioOut)
 struct alignas(8) ResamplerType {
-    unsigned char pad_0[0x1C];
+    void* pad_0[3];
+    int pad_18;
 };
 unsigned long GetRequiredBufferSizeForResampler(int channelCount);
 Result InitializeResampler(ResamplerType* resampler, void* buffer, unsigned long bufferSize, int inputSampleRate,
