@@ -124,4 +124,8 @@ private:
     bool m_bStopRequested;      // +0x28: set by fn_7100AD0150, tested by the thread's loop fn_7100ACFFE0
 };
 
+// The ProcessAllCommands job's result (reads g_pJobWorkerMgr; role unproven).
+class AkJobResult;
+AkJobResult fn_7100AD04E0();
+
 #endif

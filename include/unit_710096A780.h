@@ -34,4 +34,9 @@ class TUnk_E53E80;
 extern TUnk_E53E80 g_pluginServiceAllocA;  // lbl_71011CA190 (the name is not the original's)
 extern TUnk_E53E80 g_pluginServiceAllocB;  // lbl_71011CA1A0 (the name is not the original's)
 
+// Per-pool work of the memory manager (the pool table lbl_71011CA108 has 0x88-byte entries; role unproven): the
+// audio manager calls fn_710096C8C0(0) before its ProcessAllCommands job and fn_710096CC40(0) in EndPerformIteration.
+void fn_710096C8C0(int pool);
+void fn_710096CC40(int pool);
+
 #endif

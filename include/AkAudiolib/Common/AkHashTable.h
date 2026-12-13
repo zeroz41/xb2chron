@@ -208,6 +208,12 @@ public:
 // Placeholder; inferred: the SDK's lower-engine command queue.
 class TUnk_E5BE80;
 AKRESULT fn_7100A21EE0(AkUInt32 in_eAction, TUnk_E5BE80* in_pVoice);
+// lbl_71011CB118: set by fn_7100A21EE0 once the queue passes its limit (proposed name, role unproven).
+extern bool g_bVoiceCmdQueueFull;
+// Runs the queued voice commands (lbl_71011CB0F0); fn_7100A21FD0 does it when g_bVoiceCmdQueueFull is set, then
+// fn_7100A221E0 (role unproven).
+void fn_7100A22000();
+void fn_7100A21FD0();
 
 // Takes a pool slot for a job whose work object takes in_uSize bytes aligned to in_uAlign: the slot keeps the block
 // (out_ppMem) and in_pszName, out_pJob gets its handle (callers name the jobs "CAkAudioMgr::BeginPerform" etc.).

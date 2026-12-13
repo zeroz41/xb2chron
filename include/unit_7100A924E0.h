@@ -74,6 +74,9 @@ public:
     // 1 when a voice may start at in_fPriority (the playing count minus s_uVirtualCount is under the limit), else
     // after looking for a lower-priority voice to stop: 1 or 80.
     static AKRESULT fn_7100A94560(AkReal32 in_fPriority);
+    // Works on s_voices and the statics from lbl_71011CBA60 under the lock lbl_71011CBA88 (the audio manager's EndRender
+    // job calls it after fn_7100A929A0; role unproven).
+    static void fn_7100A947E0();
 
     static VoiceList s_voices;  // lbl_71011CBA30 (proposed name)
     static NodeArray s_nodes;   // lbl_71011CBA48 (proposed name): nodes told of every action (fn_7100A93BC0)
@@ -86,5 +89,6 @@ public:
     // fn_7100A94C80, the sorted insert).
     static AkNodeGrowArray<TUnk_1CBAC8*> s_limiters;
 };
+
 
 #endif

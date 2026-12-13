@@ -79,4 +79,12 @@ public:
     AkUInt32 m_reserved;        // +0xC
 };
 
+// The object registry behind lbl_71011CA628 (g_pObjectRegistry; named after its global, no vtable seen). Only what
+// the audio manager calls. The name is not the original's.
+class TUnk_1CA628 {
+public:
+    // Once a perform rendered buffers, the ProcessPlayCmds job calls it after fn_71009D4E80 (role unproven).
+    void fn_7100A69DC0();
+};
+
 #endif

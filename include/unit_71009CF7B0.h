@@ -48,6 +48,15 @@ struct TUnk_1CA690 {
     AkUInt8 pad_66[0x4A];
 };
 
+// The engine's platform init settings (0xF8 bytes; inferred AkPlatformInitSettings): only the fields read so far.
+struct TUnk_1CB120 {
+    AkUInt8 pad_0[0xE8];
+    // +0xE8: the most buffers one perform renders unless rendering offline (the ProcessPlayCmds job compares the
+    // buffers done with it; role inferred, the name is not the original's)
+    AkUInt16 uMaxBuffersPerPerform;
+    AkUInt8 pad_EA[0xE];
+};
+
 // The engine's init settings as Init copied them (layouts not written yet; inferred AkInitSettings and
 // AkPlatformInitSettings). The names are not the original's.
 extern TUnk_1CA690 g_initSettings;          // lbl_71011CA690 (0xB0 bytes)
@@ -468,6 +477,18 @@ class TUnk_A56450;
 // lbl_71011CA658: the playing-id registry (TUnk_A56450, unit_7100A54B80); the source plug-in node looks voices up in
 // it by playing id (the name is not the original's).
 extern TUnk_A56450* g_pPlayingIdRegistry;
+// lbl_71011CA628: the object registry (TUnk_1CA628, unit_7100A66EA0; objects hand themselves to it, unit_71009F6DB0.h;
+// the audio manager's ProcessPlayCmds job updates it; proposed name).
+class TUnk_1CA628;
+extern TUnk_1CA628* g_pObjectRegistry;
+// lbl_71011CA640: an array the audio manager's ProcessAllCommands job hands the next buffer tick (TUnk_1CA640,
+// unit_7100A54B80; proposed name, role unproven).
+class TUnk_1CA640;
+extern TUnk_1CA640* g_pTickedArray;
+// lbl_71011CA668: the object the ProcessAllCommands and EndRender jobs call (TUnk_1CA668, unit_7100A34280; proposed
+// name, role unproven).
+class TUnk_1CA668;
+extern TUnk_1CA668* g_pRenderHook;
 
 struct AkNodeGameObject;
 class TUnk_A4BE10;
@@ -575,6 +596,10 @@ struct AkIndexHashList {
         }
     }
 
+    // Empties it and sizes the buckets to in_uSize, all null (false when they cannot be allocated; the index's
+    // fn_71009DB790 passes 11; inferred the SDK's AkHashListBare::Init).
+    bool fn_71009DBE60(AkUInt32 in_uSize);
+
     AkNodeArray<TUnk_A1F340*> m_buckets;  // +0x0
     AkUInt32 m_uCount;                    // +0x10
 };
@@ -604,6 +629,10 @@ struct AkIndexItem {
 // constructor, the name is not the original's.
 class TUnk_9D43F0 {
 public:
+    // Sizes every entry's hash to 11 buckets; false when one fails (the sound engine's init fn_71009D1520; inferred
+    // CAkAudioLibIndex::Init).
+    bool fn_71009DB790();
+
     AkIndexItem m_items[13];
 };
 

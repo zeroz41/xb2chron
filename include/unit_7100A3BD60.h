@@ -20,4 +20,10 @@ extern AkInt32 g_iAudioWaitTimeMs;
 // walks the devices at lbl_71011CB458+0x10, stores in_bSignaled into g_bOutputSignaled (role unproven).
 AKRESULT fn_7100A40360(bool in_bSignaled, bool in_bArg1);
 
+// lbl_71011CB23C: the output requests (fn_7100A404A0 adds 1 atomically; proposed name, role unproven).
+extern AkUInt32 g_uOutputRequests;
+// lbl_71011CB240: the output requests handled (fn_7100A3ED80 copies g_uOutputRequests into it; the ProcessMsgQueue job
+// recounts the buffers due while they differ; proposed name, role unproven).
+extern AkUInt32 g_uOutputRequestsSeen;
+
 #endif

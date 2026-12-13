@@ -12,4 +12,8 @@ extern TUnk_E53E38 g_pluginServiceAllocC;  // lbl_71011C9EF0 (the name is not th
 void fn_7100969C00();
 void fn_7100969E20(void* in_pArg);
 
+// Works on the allocator state at lbl_71011C9E70 under its lock (fn_710096A5E0); the audio manager calls it before its
+// ProcessAllCommands job (role unproven).
+void fn_710096A0E0();
+
 #endif

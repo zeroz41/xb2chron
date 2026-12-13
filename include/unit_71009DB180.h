@@ -13,6 +13,15 @@
 #include "AK/SoundEngine/unit_7100B66060.h"  // g_fFreqRatio
 #include "unit_71009743E0.h"
 #include "unit_7100A48490.h"
+#include "unit_710096A780.h"   // fn_710096C8C0
+#include "unit_71009699A0.h"   // fn_710096A0E0
+#include "unit_71009D4A80.h"   // fn_71009D4E80
+#include "unit_7100A03900.h"   // fn_7100A040C0
+#include "unit_7100A34280.h"   // TUnk_1CA668
+#include "unit_7100A66EA0.h"   // TUnk_1CA628
+#include "unit_7100A924E0.h"   // TUnk_1CBA30
+#include "unit_7100A987D0.h"   // fn_7100A9C300
+#include "unit_7100A90F00.h"   // g_pTransitionManager
 
 // Wwise (Audiokinetic) 2024.1 code with no symbols, no RTTI: known by its tables and strings only. The class and
 // field names are not the original's; the SDK roles in the comments are inferred.
@@ -143,7 +152,9 @@ struct TUnk_1CA618Handler {
 // the original's.
 struct TUnk_1CA618Frame {
     AkUInt32 m_uNumBuffers;  // +0x0: the buffers due (fn_71009DED20)
-    AkUInt32 m_uDone;        // +0x4: cleared with m_uNumBuffers (role unproven)
+    // +0x4: the buffers rendered in this perform (EndPerformIteration moves one from m_uNumBuffers; signed: the
+    // ProcessPlayCmds job compares it with uMaxBuffersPerPerform by b.le)
+    AkInt32 m_iNumDone;
     bool m_bRender;          // +0x8: some buffers are due
 };
 
@@ -159,7 +170,19 @@ public:
     AKRESULT fn_71009DC1E0();
     void fn_71009DC2F0();  // takes the system tick into m_iLastTick (role unproven)
     AkUInt32 fn_71009DED20();     // the buffers due since m_iLastTick (inferred)
-    AkJobResult fn_71009DEEF0();  // the BeginPerform job's work after the buffer count (not written)
+    // Makes the iteration jobs BeginPerformIteration, ProcessMsgQueue and ProcessPlayCmds (role from the job names).
+    AkJobResult fn_71009DEEF0();
+    // Processes the message queue (inferred: in_bFlag role unproven); sets *out_pbRecount when the buffers due must be
+    // counted again, answers whether it processed something (the ProcessMsgQueue job).
+    bool fn_71009DD060(bool in_bFlag, bool* out_pbRecount);
+    bool fn_71009E1020();  // works the pending actions due by m_uBufferTick; answers whether any (role unproven)
+    // Makes the jobs ProcessAllCommands, EndRender and EndPerformIteration (role from the job names).
+    AkJobResult fn_71009DF040();
+    // The work of the jobs named "CAkAudioMgr::ProcessMsgQueue", "CAkAudioMgr::ProcessPlayCmds" and
+    // "CAkAudioMgr::EndPerformIteration" (no symbols: inlined into their jobs only).
+    AkJobResult ProcessMsgQueue();
+    static AkJobResult ProcessPlayCmds(TUnk_1CA618* in_pMgr);
+    AkJobResult EndPerformIteration();
     // Counts the buffers due (none when in_bFlag is set; role unproven) into m_frame, resets the output when no buffer
     // came for longer than the hardware timeout, then makes the iteration jobs (fn_71009DEEF0). Named after its job
     // "CAkAudioMgr::BeginPerform" (it has no symbol: inlined into the job only).
@@ -202,7 +225,9 @@ private:
     // +0xD4: fn_71009DCA00 waits for it to drop to 0 (role inferred). Volatile (the SDK's AkAtomic32 role).
     volatile AkInt32 m_iPendingWriters;
     AkReal32 m_fFractionalBuffers;            // +0xD8: the part of a buffer fn_71009DED20 carries over
-    bool m_bState;                            // +0xDC: not used in this unit (role unproven)
+    // +0xDC: set when ProcessMsgQueue processed something; ProcessPlayCmds then updates g_pObjectRegistry once and
+    // clears it (role unproven)
+    bool m_bState;
     SpatialArray<TUnk_1CA618Handler, 0> m_handlers;  // +0xE0
 };
 

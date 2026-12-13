@@ -205,4 +205,12 @@ public:
     AkUInt32 m_playingID;  // +0x80 (role unproven)
 };
 
+// The array behind lbl_71011CA640 (g_pTickedArray; named after its global): fn_7100A563C0 walks its items (+0x0) and
+// count (+0x8). Only what the audio manager calls; the name is not the original's.
+class TUnk_1CA640 {
+public:
+    // The ProcessAllCommands job hands it the next buffer tick (role unproven).
+    void fn_7100A563C0(AkUInt32 in_uBufferTick);
+};
+
 #endif

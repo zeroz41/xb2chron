@@ -95,6 +95,15 @@ bool TUnk_E58200::fn_71009CACE0() {
     return m_pFirst != 0;
 }
 
+bool TUnk_9D43F0::fn_71009DB790() {
+    for (AkUInt32 i = 0; i < 13; ++i) {
+        if (!m_items[i].m_list.fn_71009DBE60(11)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 AkUInt16 fn_71009DC010() { return 0x14; }
 AkUInt16 fn_71009DC020() { return 0x24; }
 AkUInt16 fn_71009DC030() { return 0x38; }
@@ -156,12 +165,12 @@ void TUnk_1CA618::fn_71009E3800() {
 inline AkJobResult TUnk_1CA618::BeginPerform(bool in_bFlag) {
     if (in_bFlag) {
         m_frame.m_uNumBuffers = 0;
-        m_frame.m_uDone = 0;
+        m_frame.m_iNumDone = 0;
         m_frame.m_bRender = false;
     } else {
         AkInt32 iNumBuffers = fn_71009DED20();
         m_frame.m_uNumBuffers = iNumBuffers;
-        m_frame.m_uDone = 0;
+        m_frame.m_iNumDone = 0;
         m_frame.m_bRender = iNumBuffers > 0;
     }
     if (m_frame.m_bRender) {
@@ -220,4 +229,118 @@ void TUnk_1CA618::fn_71009DCE90(bool in_bFlag) {
             "CAkAudioMgr::PerformEpilogue")
         .fn_7100A219C0();
     fn_7100A1F530();
+}
+
+// Inlined into the ProcessMsgQueue job only (no copy of its own).
+inline AkJobResult TUnk_1CA618::ProcessMsgQueue() {
+    bool bRecount = false;
+    bool bProcessed = fn_71009DD060(false, &bRecount);
+    if (bRecount || g_uOutputRequestsSeen != g_uOutputRequests) {
+        m_frame.m_uNumBuffers = fn_71009DED20();
+    }
+    bool bPending = fn_71009E1020();
+    if (bProcessed || bPending) {
+        m_bState = true;
+    } else if (!m_bState) {
+        return AkJobResult(1);
+    }
+    if (m_frame.m_uNumBuffers != 0) {
+        return fn_71009D1060(8);
+    }
+    return AkJobResult(1);
+}
+
+// Inlined into the ProcessPlayCmds job only (no copy of its own). Static on a pointer: the original loads
+// m_frame.m_uNumBuffers only after testing m_bState (a member's this would let the load move up).
+inline AkJobResult TUnk_1CA618::ProcessPlayCmds(TUnk_1CA618* in_pMgr) {
+    if (in_pMgr->m_bState && in_pMgr->m_frame.m_uNumBuffers != 0) {
+        fn_71009D4E80();
+        g_pObjectRegistry->fn_7100A69DC0();
+        in_pMgr->m_bState = false;
+    }
+    fn_7100A9C300();
+    if (g_bVoiceCmdQueueFull) {
+        fn_7100A22000();
+    }
+    if (in_pMgr->m_frame.m_uNumBuffers != 0 &&
+        (g_bOfflineRendering || in_pMgr->m_frame.m_iNumDone <= g_platformInitSettings.uMaxBuffersPerPerform)) {
+        return in_pMgr->fn_71009DF040();
+    }
+    return AkJobResult(1);
+}
+
+// Inlined into the EndPerformIteration job only (no copy of its own).
+inline AkJobResult TUnk_1CA618::EndPerformIteration() {
+    ++m_frame.m_iNumDone;
+    --m_frame.m_uNumBuffers;
+    fn_710096CC40(0);
+    ++m_uBufferTick;
+    return fn_71009DEEF0();
+}
+
+AkJobResult TUnk_1CA618::fn_71009DEEF0() {
+    return AkJobResult()
+        .AkMakeJobAfter(
+            [pMgr = this] {
+                fn_7100A1F4B0();
+                AkJobResult result = pMgr->m_frame.m_uNumBuffers != 0 ? fn_71009D1060(4) : AkJobResult(1);
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::BeginPerformIteration")
+        .AkMakeJobAfter(
+            [pMgr = this] {
+                fn_7100A1F4B0();
+                AkJobResult result = pMgr->ProcessMsgQueue();
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::ProcessMsgQueue")
+        .AkMakeJobAfter(
+            [pMgr = this] {
+                fn_7100A1F4B0();
+                AkJobResult result = ProcessPlayCmds(pMgr);
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::ProcessPlayCmds");
+}
+
+AkJobResult TUnk_1CA618::fn_71009DF040() {
+    fn_710096C8C0(0);
+    fn_710096A0E0();
+    return fn_71009D1060(0x10)
+        .AkMakeJobAfter(
+            [pMgr = this] {
+                fn_7100A1F4B0();
+                AkUInt32 uBufferTick = pMgr->m_uBufferTick;
+                g_pTransitionManager->fn_7100A92350(uBufferTick + 1);
+                g_pTickedArray->fn_7100A563C0(uBufferTick + 1);
+                fn_7100A21FD0();
+                g_pRenderHook->fn_7100A34B80();
+                AkJobResult result = fn_7100AD04E0();
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::ProcessAllCommands")
+        .AkMakeJobAfter(
+            [] {
+                fn_7100A1F4B0();
+                fn_7100A040C0();
+                TUnk_1CBA30::fn_7100A929A0();
+                TUnk_1CBA30::fn_7100A947E0();
+                g_pRenderHook->fn_7100A34BA0();
+                AkJobResult result = fn_71009D1060(0x20);
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::EndRender")
+        .AkMakeJobAfter(
+            [pMgr = this] {
+                fn_7100A1F4B0();
+                AkJobResult result = pMgr->EndPerformIteration();
+                fn_7100A1F4F0();
+                return result;
+            },
+            "CAkAudioMgr::EndPerformIteration");
 }
