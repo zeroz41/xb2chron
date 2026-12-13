@@ -30,7 +30,7 @@ public:
         pad_af = 0;
         pad_b0 = 0;
         m_createType = GF_CREATE_TYPE_4;
-        pad_82 = 1;
+        m_cameraFade = 1;
     }
     // Switch 2 orders the fields otherwise and adds two (GfObjFactory::createGmkEnemy's stack stores, setupBlade,
     // GfObjSetupEnemy's constructor); the comments are in the Switch 1 layout below. pad_a4 moves to 0x90

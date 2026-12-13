@@ -103,7 +103,7 @@ void fn_71006051C0(GfInitParamDriver& param, GF_OBJ_HANDLE* handle);
 void fn_7100605B00(GF_OBJ_HANDLE* handle, unsigned int weapon);
 // Placeholder name (no symbol names it). Called by GfObjFactory::createDriver (this unit): when the driver's data
 // has a blade, mounts it (attach 0, option 1) if it has no mount and makes its equipped weapon (creation type 7,
-// pad_40 12) through createDriverWeapon.
+// m_layer 12) through createDriverWeapon.
 void fn_7100605D90(GF_OBJ_HANDLE* handle);
 // Placeholder name (no symbol names it). Called by GfObjFactory::createDriver (this unit): mounts the driver
 // (attach 0, option 2) if it has no mount and, when its blade (m_bladeId, else the driver's data's) has an equipped

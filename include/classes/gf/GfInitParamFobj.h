@@ -17,7 +17,7 @@ public:
         m_assetSetup = nullptr;
         pad_94 = 0;
         m_isDropItem = false;
-        pad_81 = false;
+        m_fadeIn = false;
     }
 
     // the constructor leaves it; GfFobjDropitem's emitDropgold and emitDropEtherCube and GmkPrecious::createGobInst

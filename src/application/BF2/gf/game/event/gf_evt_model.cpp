@@ -220,11 +220,11 @@ GfEvtModelDriver::GfEvtModelDriver(GfInitParamDriver& param)
     if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
-        int type = param.pad_40;
+        int type = param.m_layer;
         if (static_cast<unsigned int>(type - 7) < 3) {
             type += 3;
         }
-        param.pad_40 = type;
+        param.m_layer = type;
     }
     m_handle = GfObjFactory::createDriver(param);
     m_fsm.beginSetup(this, 4);
@@ -245,11 +245,11 @@ GfEvtModelBlade::GfEvtModelBlade(GfInitParamBlade& param)
     if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
-        int type = param.pad_40;
+        int type = param.m_layer;
         if (static_cast<unsigned int>(type - 7) < 3) {
             type += 3;
         }
-        param.pad_40 = type;
+        param.m_layer = type;
     }
     if (param.getBladeID() == 0x451) {
         param.pad_a5 = true;
@@ -269,11 +269,11 @@ GfEvtModelEnemy::GfEvtModelEnemy(GfInitParamEnemy& param)
     if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
-        int type = param.pad_40;
+        int type = param.m_layer;
         if (static_cast<unsigned int>(type - 7) < 3) {
             type += 3;
         }
-        param.pad_40 = type;
+        param.m_layer = type;
     }
     m_handle = GfObjFactory::createEnemy(param);
     m_fsm.beginSetup(this, 4);
@@ -937,13 +937,13 @@ GfEvtModelNpc::GfEvtModelNpc(GfInitParamNpc& param) : GfEvtModel(4, param.m_objI
     if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
-        int type = param.pad_40;
+        int type = param.m_layer;
         if (static_cast<unsigned int>(type - 7) < 3) {
             type += 3;
         }
-        param.pad_40 = type;
+        param.m_layer = type;
     } else if (param.m_objId == 0x7D1) {
-        param.pad_40 = 9;
+        param.m_layer = 9;
     }
     param.pad_44 = 1;
     m_handle = GfObjFactory::createNpc(param);
@@ -964,7 +964,7 @@ GfEvtModelWeapon::GfEvtModelWeapon(GfInitParamWeapon& param) : GfEvtModel(2, par
     bool ui = GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
                                             : GfMenuManager::isOpenFullScreen() &&
                                                   GfGameManager::isInnerState(static_cast<GF_STATE>(6));
-    int& layer = param.pad_40;
+    int& layer = param.m_layer;
     layer = ui ? changeLayerUI(layer) : 9;
     m_weapons = *GfObjFactory::createDriverWeapon(param);
     for (int i = 0; i < 10; i++) {
@@ -1092,11 +1092,11 @@ GfEvtModelEvent::GfEvtModelEvent(GfInitParamEventObj& param) : GfEvtModel(3, par
     if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
-        int type = param.pad_40;
+        int type = param.m_layer;
         if (static_cast<unsigned int>(type - 7) < 3) {
             type += 3;
         }
-        param.pad_40 = type;
+        param.m_layer = type;
     }
     m_handle = GfObjFactory::createEventObj(param);
 }

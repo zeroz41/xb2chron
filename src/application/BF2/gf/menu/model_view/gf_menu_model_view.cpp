@@ -70,10 +70,10 @@ void GfMenuModelView::addDriverObject(unsigned int id, const fw::Transform& tran
     GfInitParamDriver param;
     param.m_createType = GF_CREATE_TYPE_UI;
     param.m_objId = id;
-    param.pad_24 = view;
-    param.pad_40 = 10;
-    param.pad_81 = false;
-    param.pad_82 = 0;
+    param.m_viewCam = view;
+    param.m_layer = 10;
+    param.m_fadeIn = false;
+    param.m_cameraFade = 0;
     param.m_initialPos = transform.position;
     const mm::Quat& q = transform.rotation;
     float x2 = q.x + q.x;
@@ -151,7 +151,7 @@ void GfMenuModelView::addBladeObject(unsigned int id, const fw::Transform& trans
         param.pad_70.z = 0.0f;
     }
     param.m_hasTransform = true;
-    param.pad_81 = true;
+    param.m_fadeIn = true;
     GF_OBJ_HANDLE* handle = GfObjFactory::createBlade(param);
     ObjEntry entry;
     entry.m_handle = handle;
@@ -197,7 +197,7 @@ void GfMenuModelView::addEnemyObject(unsigned int id, const fw::Transform& trans
         param.pad_70.z = 0.0f;
     }
     param.m_hasTransform = true;
-    param.pad_81 = false;
+    param.m_fadeIn = false;
     GF_OBJ_HANDLE* handle = GfObjFactory::createEnemy(param);
     ObjEntry entry;
     entry.m_handle = handle;
@@ -215,8 +215,8 @@ void GfMenuModelView::addMapObjObject(unsigned int index) {
     GfInitParamUiObj param;
     param.m_createType = GF_CREATE_TYPE_UI;
     param.m_objId = id;
-    param.pad_81 = true;
-    param.pad_24 = 1;
+    param.m_fadeIn = true;
+    param.m_viewCam = 1;
     GF_OBJ_HANDLE* handle = GfObjFactory::createUiObj(param);
     ObjEntry entry;
     entry.m_handle = handle;

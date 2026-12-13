@@ -65,7 +65,7 @@ public:
     // whether an attached object (attaches 0-3) or the model's own object is not valid yet (GfGameObj::isValidGameObj
     // with a local message; the parameter is not used)
     bool isBusy(mm::mtl::FixStr<128>* name) const;
-    // the UI-layer counterpart of an init parameter's layer (GfGameEvent::createEventObj passes pad_40 while a
+    // the UI-layer counterpart of an init parameter's layer (GfGameEvent::createEventObj passes m_layer while a
     // full-screen menu is up)
     static unsigned int changeLayerUI(unsigned int layer);
     static mm::mtl::RTTI m_rtti;

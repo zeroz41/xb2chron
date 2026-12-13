@@ -98,10 +98,10 @@ public:
 protected:
     // every kind's constructor starts so (inline: no copy of its own in the original)
     GfObjSetup(int type, const GfInitParam& param)
-        : m_type(type), pad_c(param.pad_40), m_bdatId(param.m_objId), m_partyId(param.pad_20),
-          pad_18(param.pad_24), m_createType(param.m_createType), m_isAllWeapon(param.isAllWeapon()),
+        : m_type(type), pad_c(param.m_layer), m_bdatId(param.m_objId), m_partyId(param.pad_20),
+          pad_18(param.m_viewCam), m_createType(param.m_createType), m_isAllWeapon(param.isAllWeapon()),
           m_allWeaponBlade(0),
-          m_gimmickType(param.m_gimmickType), pad_60(param.pad_81), pad_64(-1), pad_68(-1) {
+          m_gimmickType(param.m_gimmickType), pad_60(param.m_fadeIn), pad_64(-1), pad_68(-1) {
         if (param.m_hasTransform) {
             m_initialPos = param.m_initialPos;
             pad_30 = param.pad_70;

@@ -714,7 +714,7 @@ GfEvtModelWeapon* GfGameEvent::createWeapon(GfInitParamWeapon& param) {
 
 GfEvtModelEvent* GfGameEvent::createEventObj(GfInitParamEventObj& param) {
     if (GfGameManager::isFullScreenMenu()) {
-        param.pad_40 = GfEvtModel::changeLayerUI(param.pad_40);
+        param.m_layer = GfEvtModel::changeLayerUI(param.m_layer);
     }
     return GfEvtModelEvent::create(param);
 }
@@ -732,7 +732,7 @@ GfEvtModelSalvage* GfGameEvent::createSalvage() {
     GfInitParamDriver param;
     param.m_createType = GF_CREATE_TYPE_SALVAGE;
     param.m_objId = 1;
-    param.pad_40 = 8;
+    param.m_layer = 8;
     return GfEvtModelSalvage::create(param);
 }
 

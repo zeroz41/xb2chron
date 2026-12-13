@@ -13,9 +13,9 @@ public:
     // (GfInitParamDriver::operator=, GfObjSetupBlade's constructor)
     GfAssetSetup* m_assetSetup;
     virtual bool isAllWeapon() const { return m_isAllWeapon; }  // slot 0
-    // 2.0.0's symbols name it. What it does: creation type 3, object id driverId, pad_40 = 7, pad_81/pad_82 cleared,
-    // m_bladeId = bladeId; when GfDataDriver::isIra(driverId) accepts the driver, m_bladeId becomes
-    // GfDataDriver::getIraBlade(driverId, -1) instead.
+    // 2.0.0's symbols name it. What it does: creation type 3, object id driverId, m_layer = 7, m_fadeIn and
+    // m_cameraFade cleared, m_bladeId = bladeId; when GfDataDriver::isIra(driverId) accepts the driver, m_bladeId
+    // becomes GfDataDriver::getIraBlade(driverId, -1) instead.
     void setupForEventCS(unsigned int driverId, unsigned int bladeId);
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
@@ -29,7 +29,7 @@ public:
         m_isAllWeapon = false;
         pad_1a2 = false;
         pad_84 = 1;
-        pad_82 = 1;
+        m_cameraFade = 1;
     }
 
     // an element of pad_98: 8 bytes (GfAssetSetupDriverForUi::setup indexes it by 8): a weapon's slot, its id and

@@ -99,7 +99,7 @@ namespace {
 inline void setupObjInfo(GF_OBJ_HANDLE* handle, GF_ASSET_HANDLE* asset, const GfInitParam& param) {
     GFOBJ_INFO* info;
     if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && (info = GfObjManager::getObjInfo(handle)) != nullptr) {
-        info->m_view = param.pad_24;
+        info->m_view = param.m_viewCam;
         info->m_assetHandle = asset;
         info->m_subHandle = param.m_parentHandle;
         if (GfObjManager::sys() != nullptr && param.m_parentHandle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
@@ -302,10 +302,10 @@ void fn_7100605D90(GF_OBJ_HANDLE* handle) {
         param.m_objId = weapon;
         param.m_driverHandle = handle;
         param.m_bladeId = blade;
-        param.pad_24 = value;
+        param.m_viewCam = value;
         param.pad_90 = false;
-        param.pad_40 = 12;
-        param.pad_81 = false;
+        param.m_layer = 12;
+        param.m_fadeIn = false;
         param.pad_30 = handle;
         param.m_parentHandle = handle;
         GfObjFactory::createDriverWeapon(param);
@@ -354,10 +354,10 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
             weaponParam.m_objId = equip;
             weaponParam.m_parentHandle = handle;
             weaponParam.pad_30 = handle;
-            weaponParam.pad_24 = value;
+            weaponParam.m_viewCam = value;
             weaponParam.pad_90 = false;
-            weaponParam.pad_40 = 12;
-            weaponParam.pad_81 = false;
+            weaponParam.m_layer = 12;
+            weaponParam.m_fadeIn = false;
             createDriverWeapon(weaponParam);
         }();
         GfObj* obj = GfObjUtil::getObj(handle);
@@ -388,13 +388,13 @@ void fn_7100606320(GfInitParamDriver& driver, GF_OBJ_HANDLE* handle) {
         param.m_createType = type;
         param.m_objId = acc.getEquipWeapon(-1, false);
         param.pad_90 = false;
-        param.pad_40 = 9;
+        param.m_layer = 9;
         param.m_driverHandle = handle;
         param.pad_30 = handle;
         param.m_parentHandle = handle;
         param.m_bladeId = blade;
-        if (driver.pad_83) {
-            param.pad_83 = true;
+        if (driver.m_dbModel) {
+            param.m_dbModel = true;
         }
         GfObjFactory::createDriverWeapon(param);
     }
@@ -646,7 +646,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkEnemy(int id, signed char a, unsigned shor
     GfInitParamEnemy param;
     param.m_paramId = paramId;
     param.m_arrangeId = id;
-    param.pad_81 = flag;
+    param.m_fadeIn = flag;
     param.m_objId = rscId;
     param.pad_44 = b;
     param.pad_ae = a;
@@ -732,7 +732,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkMapGimmick(const CBdatWrapper& bdat, int r
     GfInitParamGimmick param;
     param.m_objId = row;
     param.pad_90 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
-    param.pad_40 = 0;
+    param.m_layer = 0;
     GF_OBJ_HANDLE* handle = manager->createGfObj(8, param);
     manager->addHandle(handle);
     GfObjSetup::createSetupParam(handle, param);
@@ -793,13 +793,13 @@ GF_OBJ_HANDLE* GfObjFactory::createFieldObj(const GfInitParamFobj& param) {
 }
 
 void fn_710060ACC0(GfAppendHandles& handles, GfInitParamWeapon& param, GfAppendInfo& info) {
-    if (param.pad_1e0) {
+    if (param.m_rightOnly) {
         if (static_cast<unsigned int>(info.m_appends[info.m_list].size()) != 0) {
             param.pad_98 = *info.m_appends[info.m_list][0];
             GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
             (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[0] = handle;
         }
-    } else if (!param.pad_1e1) {
+    } else if (!param.m_leftOnly) {
         for (unsigned int i = 0; i < static_cast<unsigned int>(info.m_appends[info.m_list].size()); i++) {
             param.pad_98 = *info.m_appends[info.m_list][i];
             GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
@@ -1019,7 +1019,7 @@ GF_OBJ_HANDLE* GfObjFactory::createDummyMover() {
     }
     GfInitParamEventObj param;
     param.m_createType = GF_CREATE_TYPE_EVENT_MODEL;
-    param.pad_81 = false;
+    param.m_fadeIn = false;
     GF_OBJ_HANDLE* handle = manager->createGfObj(11, param);
     setupObjInfo(handle, reinterpret_cast<GF_ASSET_HANDLE*>(-1), param);
     manager->addHandle(handle);

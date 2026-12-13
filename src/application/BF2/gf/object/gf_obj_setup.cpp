@@ -461,9 +461,9 @@ void GfInitParamWeapon::setupForEvent(unsigned int driverId, unsigned int bladeI
         GfDataBlade::getBladeWpnType(bladeId);
     }
     pad_90 = false;
-    pad_40 = 9;
+    m_layer = 9;
     m_driverId = driverId;
-    pad_81 = false;
+    m_fadeIn = false;
     m_bladeId = bladeId;
 }
 
@@ -482,7 +482,7 @@ void GfInitParamWeapon::setupBladeForEventRightCS(unsigned int bladeId) {
     }
     setupForEvent(driverId, bladeId);
     m_createType = GF_CREATE_TYPE_EVENT_CS;
-    pad_1e0 = true;
+    m_rightOnly = true;
 }
 
 void GfInitParamWeapon::setupBladeForEventLeftCS(unsigned int bladeId) {
@@ -492,7 +492,7 @@ void GfInitParamWeapon::setupBladeForEventLeftCS(unsigned int bladeId) {
     }
     setupForEvent(driverId, bladeId);
     m_createType = GF_CREATE_TYPE_EVENT_CS;
-    pad_1e1 = true;
+    m_leftOnly = true;
 }
 
 GfObjSetupEnemy::GfObjSetupEnemy(const GfInitParamEnemy& param)
@@ -560,9 +560,9 @@ void GfInitParamEnemy::setupForEvent(unsigned int arrangeId) {
     m_paramId = GfBdatChrEnArrange::get()->getChrEnArrangeParamID(arrangeId);
     m_objId = GfBdatChrEnParam::get()->getChrEnParamResourceID(m_paramId);
     pad_a4 = GfBdatChrEnParam::get()->getChrEnParamResourceID(m_paramId);
-    pad_40 = 8;
-    pad_81 = false;
-    pad_82 = 0;
+    m_layer = 8;
+    m_fadeIn = false;
+    m_cameraFade = 0;
 }
 
 void GfInitParamEnemy::setupBlade(const GfInitParamEnemy& param) {
@@ -572,7 +572,7 @@ void GfInitParamEnemy::setupBlade(const GfInitParamEnemy& param) {
     m_paramId = arrange->getChrEnArrangeParamID(m_arrangeId);
     pad_a8 = 1;
     m_objId = GfBdatChrEnParam::get()->getChrEnParamResourceID(m_paramId);
-    pad_40 = 5;
+    m_layer = 5;
     m_bladeId = arrange->getChrEnArrangeBladeID(m_arrangeId);
 }
 
@@ -581,9 +581,9 @@ void GfInitParamEnemy::setupForUi(unsigned int arrangeId, VIEWCAM camera) {
     m_arrangeId = arrangeId;
     m_paramId = GfBdatChrEnArrange::get()->getChrEnArrangeParamID(arrangeId);
     m_objId = GfBdatChrEnParam::get()->getChrEnParamResourceID(m_paramId);
-    pad_40 = 11;
-    pad_24 = camera;
-    pad_81 = false;
+    m_layer = 11;
+    m_viewCam = camera;
+    m_fadeIn = false;
 }
 
 void GfInitParamBlade::setupForParty(unsigned int partyId, int pad98, unsigned int bladeId, GF_OBJ_HANDLE* handle,
@@ -601,20 +601,20 @@ void GfInitParamBlade::setupForParty(unsigned int partyId, int pad98, unsigned i
 void GfInitParamBlade::setupForEvent(unsigned int bladeId, bool flag) {
     m_createType = GF_CREATE_TYPE_EVENT;
     m_objId = bladeId;
-    pad_40 = 7;
+    m_layer = 7;
     m_scale = GfDataBlade::getScale(bladeId);
     pad_a4 = (bladeId == 1001) & flag;
-    pad_81 = false;
-    pad_82 = 0;
+    m_fadeIn = false;
+    m_cameraFade = 0;
 }
 
 void GfInitParamBlade::setupForUi(unsigned int bladeId, VIEWCAM camera) {
     m_createType = GF_CREATE_TYPE_UI;
     m_objId = bladeId;
-    pad_24 = camera;
-    pad_40 = 10;
+    m_viewCam = camera;
+    m_layer = 10;
     m_scale = GfDataBlade::getScale(bladeId);
-    pad_81 = false;
+    m_fadeIn = false;
 }
 
 GfObjSetupBlade::GfObjSetupBlade(const GfInitParamBlade& param)
@@ -624,12 +624,12 @@ GfObjSetupBlade::GfObjSetupBlade(const GfInitParamBlade& param)
 }
 
 void GfInitParamDriver::setupForEventCS(unsigned int driverId, unsigned int bladeId) {
-    pad_40 = 7;
+    m_layer = 7;
     m_objId = driverId;
-    pad_81 = false;
+    m_fadeIn = false;
     m_createType = GF_CREATE_TYPE_EVENT_CS;
     m_bladeId = bladeId;
-    pad_82 = 0;
+    m_cameraFade = 0;
     if (GfDataDriver::isIra(driverId)) {
         m_bladeId = GfDataDriver::getIraBlade(driverId, -1);
     }

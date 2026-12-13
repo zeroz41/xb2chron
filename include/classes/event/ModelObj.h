@@ -45,7 +45,7 @@ public:
         OPTION() : bladeId(0), left(false), bladeFlag(false) {}
         // a driver's blade (0: the debug manager's for the driver) or a weapon's driver
         unsigned int bladeId;
-        // a weapon for the left hand (setupBladeForEventLeftCS, pad_1e1) rather than the right
+        // a weapon for the left hand (setupBladeForEventLeftCS, GfInitParamWeapon::m_leftOnly) rather than the right
         bool left;
         // GfInitParamBlade::setupForEvent's bool argument
         bool bladeFlag;
@@ -83,7 +83,7 @@ public:
         if ((m_flags & 1) != flag) {
             return false;
         }
-        return pad_5c == arg;
+        return m_viewCam == arg;
     }
     bool isSame(const char* name, const DESC& desc, bool flag, unsigned int arg) {
         if (m_kind != 1) {
@@ -107,7 +107,7 @@ public:
         if ((m_flags & 1) != flag) {
             return false;
         }
-        return pad_5c == arg;
+        return m_viewCam == arg;
     }
     bool isSame(MODEL_TYPE type, unsigned int id, const OPTION& option, bool flag, unsigned int arg) {
         if (m_kind != 2) {
@@ -123,7 +123,7 @@ public:
         if ((m_flags & 1) != flag) {
             return false;
         }
-        return pad_5c == arg;
+        return m_viewCam == arg;
     }
     // m_kind 3 with bit 1 of m_flags (what createModel(int) makes)
     bool isSame() {
@@ -143,8 +143,9 @@ public:
     unsigned int m_id;  // 0x14
     // the constructor's name (the name is not the original's)
     mm::mtl::FixStr<64> m_name;  // 0x18
-    // the constructor's last argument; setupModel passes it as the init parameter's pad_24
-    unsigned int pad_5c;
+    // the constructor's last argument: the view camera setupModel passes as the init parameter's m_viewCam (the
+    // name is not the original's)
+    unsigned int m_viewCam;
     // m_kind 1's files (the name is not the original's)
     DESC m_desc;  // 0x60
     // m_kind 2's choices (the name is not the original's)

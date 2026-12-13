@@ -240,7 +240,7 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                         }
                     }
                     if (j == 2) {
-                        param.pad_81 = false;
+                        param.m_fadeIn = false;
                         param.pad_50 = 0.0f;
                     }
                     GfObjFactory::createDriver(param);

@@ -16,7 +16,7 @@ namespace gf {
 // What it does: empties out, then copies file into it when file is not empty, else name when name is not
 // empty; when dbPath is set and the text holds "wp/", it drops the first three characters and inserts "db/" at
 // the start (FixStr<128>::insert). Callers pass a static FixStr<128>, their RefResource's name (an empty one when
-// none), GfAppend::getModelName/getMotionName and GfInitParam::pad_83.
+// none), GfAppend::getModelName/getMotionName and GfInitParam::m_dbModel.
 void fn_71001B1C40(mm::mtl::FixStr<128>& out, const mm::mtl::FixStr<128>& file, const char* name, bool dbPath);
 
 // table 0x7100B442E8

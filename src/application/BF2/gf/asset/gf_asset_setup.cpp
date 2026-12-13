@@ -2397,7 +2397,7 @@ void GfAssetSetupWeapon::setup(GF_ASSET_HANDLE* handle, const GfInitParamWeapon&
     info.m_name = name.m_str;
     info.pad_40 = param.pad_44;
     makeAssetNamePrefix(name, info.m_type, getMdlFile(info.m_type), "");
-    if (param.pad_83) {
+    if (param.m_dbModel) {
         name += "DBW";
     }
     GfAssetPack* core = GfAssetManager::createAssetFiles(info);
@@ -2408,10 +2408,10 @@ const char* GfAssetSetupWeapon::getMdlFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource != nullptr) {
-        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->m_dbModel);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->m_dbModel);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
@@ -2433,10 +2433,10 @@ const char* GfAssetSetupWeapon::getArcFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource != nullptr) {
-        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->m_dbModel);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->m_dbModel);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
@@ -2444,10 +2444,10 @@ const char* GfAssetSetupWeapon::getMotFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMotSlot());
     if (resource != nullptr) {
-        fn_71001B1C40(s_file, resource->m_name, m_append.getMotionName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getMotionName(), m_param->m_dbModel);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001B1C40(s_file, none, m_append.getMotionName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getMotionName(), m_param->m_dbModel);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
@@ -2455,10 +2455,10 @@ const char* GfAssetSetupWeapon::getEfpFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource != nullptr) {
-        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->m_dbModel);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->m_dbModel);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
