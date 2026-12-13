@@ -83,3 +83,26 @@ void TUnk_E5CE68::fn_7100A60260() {
 AkUInt32 TUnk_E5CE68::fn_7100A60A50() {
     return 1;
 }
+
+TUnk_PlaylistInfo* TUnk_E5CE68::fn_7100A610B0(AkUInt16 in_uCount) {
+    TUnk_E5CE68* pClone = AkNew(0, TUnk_E5CE68());
+    if (pClone) {
+        pClone->m_bForward = m_bForward;
+        pClone->m_iLastIndex = m_iLastIndex;
+    }
+    return pClone;
+}
+
+AKRESULT TUnk_E5CE68::fn_7100A61100(AK::IWriteBytes* in_pBytes, AkUInt16 in_uCount) {
+    if (!in_pBytes->Write<bool>(m_bForward)) {
+        return AK_Fail;
+    }
+    return in_pBytes->Write<AkInt16>(m_iLastIndex) ? AK_Success : AK_Fail;
+}
+
+AKRESULT TUnk_E5CE68::fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCount) {
+    if (!in_pBytes->Read<bool>(m_bForward)) {
+        return AK_Fail;
+    }
+    return in_pBytes->Read<AkInt16>(m_iLastIndex) ? AK_Success : AK_Fail;
+}

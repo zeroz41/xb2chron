@@ -2160,7 +2160,7 @@ application/BF2/gf/field/gf_field_manager.cpp:
 	.rodata      start:0x00C15EED end:0x00C15EF3
 	.rodata      start:0x00C1D16F end:0x00C1D179
 	.init_array  start:0x00E16290 end:0x00E16298
-	.data        start:0x00E29240 end:0x00E29710
+	.data        start:0x00E29240 end:0x00E294E8
 	.bss         start:0x010709D0 end:0x01070A40
 
 application/BF2/gf/field/gf_field_map_gimmick.cpp:
@@ -2182,7 +2182,7 @@ application/BF2/gf/field/gf_field_map_gimmick.cpp:
 	.rodata      start:0x00C2CA2E end:0x00C2CA42
 	.rodata      start:0x00C306A8 end:0x00C306DF
 	.init_array  start:0x00E16298 end:0x00E162A0
-	.data        start:0x00E29710 end:0x00E29850
+	.data        start:0x00E294E8 end:0x00E29850
 	.bss         start:0x01070A40 end:0x01070A60
 
 application/BF2/gf/field/gf_field_mapse.cpp:
@@ -3422,13 +3422,12 @@ application/BF2/gf/menu/gf_menu_shop.cpp:
 
 gf/GfMenuSoundManager.cpp:
 	.text        start:0x003E7A30 end:0x003E7AC8
-	.data        start:0x00E356D8 end:0x00E356F8
 	.bss         start:0x011AC500 end:0x011AC510
 
 application/BF2/gf/menu/gf_menu_sound_manager.cpp:
 	.text        start:0x003E7AD0 end:0x003E81D0
 	.init_array  start:0x00E16580 end:0x00E16588
-	.data        start:0x00E356F8 end:0x00E35718
+	.data        start:0x00E356D8 end:0x00E35718
 	.bss         start:0x011AC510 end:0x011AC530
 
 application/BF2/gf/menu/gf_menu_status.cpp:
@@ -9767,7 +9766,7 @@ grlib/context/CGLibSystemContext.cpp:
 	.rodata      start:0x00C346C4 end:0x00C346D4
 	.rodata      start:0x00C346DC end:0x00C346EC
 	.data        start:0x00E528B0 end:0x00E52930
-	.bss         start:0x011C4F4C end:0x011C4F99
+	.bss         start:0x011C4F4C end:0x011C4FA0
 
 grlib/context/CGLibDlss.cpp:
 	.text        start:0x008EDBA0 end:0x008EE35C
@@ -9792,7 +9791,7 @@ idcoli/IDColiManager.cpp:
 	.text        start:0x008EFDB0 end:0x008FB1C4
 	.data        start:0x00E52930 end:0x00E529E8
 	.data        start:0x00E8F8C8 end:0x00E8F908
-	.bss         start:0x011C50C0 end:0x011C50F9
+	.bss         start:0x011C50C0 end:0x011C5100
 
 idcoli/IDColiGrandMesh.cpp:
 	.text        start:0x008FB1E0 end:0x00901234
@@ -9830,7 +9829,7 @@ layer/LayerObj.cpp:
 	.rodata      start:0x00C36B2E end:0x00C36BAC
 	.data        start:0x00E52E48 end:0x00E53410
 	.data        start:0x00E8F938 end:0x00E8FD58
-	.bss         start:0x011C5110 end:0x011C5139
+	.bss         start:0x011C5110 end:0x011C5140
 
 layer/LayerSortMan.cpp:
 	.text        start:0x009222F0 end:0x00923B2C
@@ -10509,9 +10508,10 @@ unit_71009F6DB0.cpp:
 
 unit_71009F6DD0.cpp:
 	.text        start:0x009F6DD0 end:0x009F705C
+	.text        start:0x009F7060 end:0x009F7160
 
 unit_71009F7060.cpp:
-	.text        start:0x009F7060 end:0x00A02CF4
+	.text        start:0x009F7160 end:0x00A02CF4
 	.rodata      start:0x00C44876 end:0x00C4489A
 	.init_array  start:0x00E16F90 end:0x00E16FA0
 	.data        start:0x00E58FB0 end:0x00E5A180
@@ -10677,10 +10677,11 @@ unit_7100A5A300.cpp:
 
 unit_7100A5D500.cpp:
 	.text        start:0x00A5D500 end:0x00A610A8
+	.text        start:0x00A610B0 end:0x00A61220
 	.data        start:0x00E5CD48 end:0x00E5CEB0
 
 unit_7100A610B0.cpp:
-	.text        start:0x00A610B0 end:0x00A61DEC
+	.text        start:0x00A61220 end:0x00A61DEC
 	.data        start:0x00E5CEB0 end:0x00E5D2D0
 
 unit_7100A61E00.cpp:
@@ -11171,7 +11172,7 @@ libs/monolib_mm/source/WorkRoot.cpp:
 	.text        start:0x00BE3970 end:0x00BE5708
 	.init_array  start:0x00E17068 end:0x00E17070
 	.data        start:0x00E65A60 end:0x00E65AF0
-	.bss         start:0x018F8528 end:0x018F99E1
+	.bss         start:0x018F8528 end:0x018F99E8
 
 unit_71008AA7BC.cpp:
 	.text        start:0x00BE5710 end:0x00BE7814

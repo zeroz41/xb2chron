@@ -1,30 +1,8 @@
 #include "unit_7100A61E00.h"
 
-// Wwise (Audiokinetic) 2024.1 code of unit_7100A610B0 (no symbols, no RTTI): the sequence play-list state's copy and
-// history slots, then the random / sequence container's constructor and destructor (its table is this unit's .data).
-
-TUnk_PlaylistInfo* TUnk_E5CE68::fn_7100A610B0(AkUInt16 in_uCount) {
-    TUnk_E5CE68* pClone = AkNew(0, TUnk_E5CE68());
-    if (pClone) {
-        pClone->m_bForward = m_bForward;
-        pClone->m_iLastIndex = m_iLastIndex;
-    }
-    return pClone;
-}
-
-AKRESULT TUnk_E5CE68::fn_7100A61100(AK::IWriteBytes* in_pBytes, AkUInt16 in_uCount) {
-    if (!in_pBytes->Write<bool>(m_bForward)) {
-        return AK_Fail;
-    }
-    return in_pBytes->Write<AkInt16>(m_iLastIndex) ? AK_Success : AK_Fail;
-}
-
-AKRESULT TUnk_E5CE68::fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCount) {
-    if (!in_pBytes->Read<bool>(m_bForward)) {
-        return AK_Fail;
-    }
-    return in_pBytes->Read<AkInt16>(m_iLastIndex) ? AK_Success : AK_Fail;
-}
+// Wwise (Audiokinetic) 2024.1 code of unit_7100A610B0 (no symbols, no RTTI): the random / sequence container's
+// constructor and destructor (its table is this unit's .data). The sequence play-list state's copy and history slots
+// before it are unit_7100A5D500's, with the rest of that class.
 
 TUnk_E5CEB0::TUnk_E5CEB0()
     : m_pPlayList(NULL), m_pGlobalInfo(NULL), m_uAvoidRepeatCount(0), m_uMode(0), m_uRandomMode(0), m_uPlayType(1),
