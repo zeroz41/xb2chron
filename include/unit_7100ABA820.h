@@ -6,6 +6,9 @@
 #include "unit_7100A02D00.h"
 #include "unit_7100AB7B20.h"
 #include "AkAudiolib/Common/AkHashTable.h"
+#include "unit_71009CF7B0.h"
+#include "unit_7100A66EA0.h"
+#include "unit_7100A9FDC0.h"  // TUnk_AA0020 (that header includes this one at its end)
 
 // Wwise (Audiokinetic) voice pipeline nodes that unit_7100ABA820 builds (their bodies are in unit_7100ACAA40). No
 // symbols, no RTTI; the names are not the original's.
@@ -83,6 +86,10 @@ public:
 // What TUnk_A2AB10::fn_7100A3FA40 finds (an output in lbl_71011CB458's list; type not recovered): the effect
 // contexts' slot 14 hands out its +0x50 value and the 14-byte record at +0x80. The names are not the original's.
 struct TUnk_A3FA40 {
+    // fn_7100A3CA30 (unit_7100A3BD60): its +0x20 as the device plug-in, its +0x1C (0 when the +0x2F7 flag is set)
+    // as the output id; AK_Success.
+    AKRESULT fn_7100A3CA30(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
+
     AkUInt8 pad_0[0x50];
     AkUInt32 m_uValue;  // +0x50 (role unproven)
     AkUInt8 pad_54[0x2C];
@@ -96,6 +103,11 @@ struct TUnk_A3FA40 {
 class TUnk_E5F870 : public TUnk_E5F250, public TUnk_E601B8 {
 public:
     virtual ~TUnk_E5F870();
+    TUnk_E601B8* fn_7100ABA7F0() override;  // slot 12: fn_7100ACA8C0
+    // TUnk_E601B8's slots (fn_7100ACA900, fn_7100ACA920, fn_7100ACA940), answered from the voice.
+    AkUInt32 fn_7100ACE9F0() override;
+    AkInt32 fn_7100ACEA00() override;
+    AkInt32 fn_7100ACEA10(AkReal32 in_fDistance) override;
 };
 
 // table lbl_7100E5F2C0+0x10 (abstract: slot 14 is pure; D2 fn_7100ABAEA0, D0 fn_7100ABAEE0): a mixing node over
@@ -118,27 +130,59 @@ private:
     AkUInt8 pad_80[0x18];
 };
 
-// The base TUnk_E5F358 keeps at +0x98 (sub-table lbl_7100E5F4B0+0x10, about 0x38 slots, not declared): what the
-// mixer context's slot 17 hands out. Named after that slot; the name is not the original's.
-class TUnk_AA0A00 {
-public:
-    virtual ~TUnk_AA0A00();
-};
-
 struct TUnk_AA0A20Out;  // slot 18's out record of the mixer context (type not read here)
 struct TUnk_AA0CC0Arg;  // the mixer context's slots 23 and 24 pass it (type not read here)
 
+// The base TUnk_E5F358 keeps at +0x98 (sub-table lbl_7100E5F4B0+0x10, 29 slots; an interface: no table of its own
+// is emitted, its destructor stores nothing): what the mixer context's slot 17 hands out. Slots 3..15 line up with
+// TUnk_E5EBB8's (lead: the SDK's IAkPluginContextBase slots after GlobalContext; slots 16..28 a mixer plug-in
+// context's). Slots are named after TUnk_E5F358's overriders. The name is not the original's.
+class TUnk_AA0A00 : public AK::IAkPluginContextBase {
+protected:
+    virtual ~TUnk_AA0A00() {}
+
+public:
+    virtual TUnk_E60148* fn_7100AC3D30() = 0;                                                    // 3 (lead)
+    virtual AKRESULT fn_7100ABD050(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) = 0;     // 4
+    virtual void fn_7100ABD100(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) = 0;  // 5: media
+    virtual void fn_7100ABD1F0(void*& out_rpData, AkUInt32& out_rDataSize) = 0;  // 6 (lead: custom game data)
+    virtual AKRESULT fn_7100ABDF90(void* in_pData, AkUInt32 in_uDataSize) = 0;   // 7 (lead: monitor data)
+    virtual bool fn_7100ABDFB0() = 0;                                            // 8
+    virtual AKRESULT fn_7100ABDFD0(const char* in_pszError, AkUInt32 in_eErrorLevel) = 0;  // 9 (lead)
+    virtual AkReal32 fn_7100ABDFF0() = 0;                                    // 10 (lead: downstream gain)
+    virtual AKRESULT fn_7100ABE140(AkChannelConfig& out_channelConfig) = 0;  // 11 (lead: parent channel config)
+    virtual TUnk_A6C1C0* fn_7100ABE340() = 0;                                // 12
+    virtual AkUInt32 fn_7100AC3D10() = 0;                                    // 13
+    virtual AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) = 0;  // 14
+    virtual AkUInt16 fn_7100ABE360() = 0;                                    // 15
+};
+
 // table lbl_7100E5F348+0x10 (D2 fn_7100ABAF60, D0 fn_7100ABB120; second base TUnk_AA0A00 at +0x98, sub-table +0x178;
 // lbl_7100E5F5A8+0x10's class derives from it): the mixing node fn_7100ABBB40 makes a TUnk_E5ED38 plug-in context
-// for (its owner). Slots 15..17 are what that context forwards its slots 11, 14 and 24 to. The name is not the
+// for (its owner). Slots 15..17 are what that context forwards its slots 11, 14 and 24 to. Its primary slots 15..42
+// are TUnk_AA0A00's overriders in this order (slot 22 is its own), so declaration order matters. The name is not the
 // original's.
 class TUnk_E5F358 : public TUnk_E5F2D0, public TUnk_AA0A00 {
 public:
     virtual ~TUnk_E5F358();
     void fn_7100ABCFC0() override;
-    virtual AKRESULT fn_7100ABE140(AkChannelConfig& out_channelConfig);                     // slot 15
-    virtual AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord);      // slot 16
+    AKRESULT fn_7100ABE140(AkChannelConfig& out_channelConfig) override;                 // slot 15
+    AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) override;  // slot 16
     virtual void fn_7100ABE440(AkUInt64 in_uArg1, AkUInt64 in_uArg2, TUnk_AA0CC0Arg* in_pArg3);  // slot 17
+    AkUInt64 fn_7100ACEA20() override;  // slot 2 (TUnk_E60148's): fn_7100AC3CE0, the output's game object id
+    AK::IAkGlobalPluginContext* GlobalContext() const override;  // slot 21: fn_7100AC3CF0
+    virtual AkUInt32 fn_7100AC3D00();  // slot 22: g_uNumSamplesPerFrame (lead: GetMaxBufferLength)
+    AKRESULT fn_7100ABD050(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) override;
+    void fn_7100ABD100(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) override;
+    void fn_7100ABD1F0(void*& out_rpData, AkUInt32& out_rDataSize) override;
+    AKRESULT fn_7100ABDF90(void* in_pData, AkUInt32 in_uDataSize) override;
+    bool fn_7100ABDFB0() override;
+    AKRESULT fn_7100ABDFD0(const char* in_pszError, AkUInt32 in_eErrorLevel) override;
+    AkReal32 fn_7100ABDFF0() override;
+    TUnk_A6C1C0* fn_7100ABE340() override;
+    AkUInt32 fn_7100AC3D10() override;
+    AkUInt16 fn_7100ABE360() override;
+    TUnk_E60148* fn_7100AC3D30() override;
 
     // What the mixer context's slots 6, 18, 19 and 23 forward to with its id (roles unproven).
     void fn_7100ABD220(AkUInt32 in_uID, void*& out_rpData, AkUInt32& out_rDataSize);
@@ -146,6 +190,15 @@ public:
     void fn_7100ABDE80(AkUInt32 in_uID, AkUInt32& out_uValue);
     void fn_7100ABEC80(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt64 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
                        AkUInt64 in_uArg5);
+
+private:
+    AkUInt8 pad_A0[0x88];
+
+public:
+    TUnk_AA0020 m_media;  // +0x128: the plug-in media of the mixer's contexts (the name is not the original's)
+
+private:
+    AkUInt8 pad_138[8];
 };
 
 #endif

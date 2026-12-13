@@ -143,6 +143,10 @@ class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type n
 // when none) and what slot 66 gets beside it (+0x10). Named after its accessor; the names are not the original's.
 class TUnk_A2AB10 {
 public:
+    ~TUnk_A2AB10();  // fn_7100A2A770 (out of line: the node's destructor calls it)
+    // The game object id of the attached object (+0x10, its +0x58), -1 without one (the mixing node's slot 2).
+    AkUInt64 fn_7100A2A940();
+
     // The device's slot 66 for a plug-in media (the media id, -1 without a device).
     void fn_7100A2AAE0(AkUInt32 in_uID, AkUInt32 in_uIndex, AkUInt32& out_uMediaID);
     // 1 when the device's slot 90 answers 2, else 0 (0 without a device; the caller hands it out as a 16-bit value).

@@ -5,7 +5,15 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A48490.h"
 #include "unit_7100A66EA0.h"
-#include "unit_7100ABA820.h"
+
+// The mixing nodes' header comes last (below): their TUnk_E5F358 holds a TUnk_AA0020 by value.
+class TUnk_A2AB10;     // AkAudiolib/Common/AkHashTable.h
+class TUnk_E5A620;     // unit_7100A02D00.h
+class TUnk_E5F870;     // unit_7100ABA820.h
+class TUnk_E5F358;     // unit_7100ABA820.h
+class TUnk_AA0A00;     // unit_7100ABA820.h
+struct TUnk_AA0A20Out;  // unit_7100ABA820.h
+struct TUnk_AA0CC0Arg;  // unit_7100ABA820.h
 
 // Wwise (Audiokinetic) mixing routines with no symbols; placeholders of unit_7100A9FDC0. The plug-in services' mixer
 // (TUnk_E5CAE8 in AkPluginServices.h) forwards its entries here unchanged. Pointer parameters whose pointee type
@@ -197,5 +205,7 @@ public:
     TUnk_E5F358* m_pOwner;   // +0x20 (the name is not the original's)
     TUnk_A2AB10* m_pTable;   // +0x28: the owner's +0x68 (the name is not the original's)
 };
+
+#include "unit_7100ABA820.h"
 
 #endif

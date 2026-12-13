@@ -16,7 +16,8 @@ class TUnk_A29DC0;  // an input of the node (AkAudiolib/Common/AkHashTable.h)
 class TUnk_E5F250 : public TUnk_E60148 {
 public:
     virtual ~TUnk_E5F250();
-    virtual void* fn_7100ABA7F0();     // slot 12: null here (pointee type not recovered)
+    // slot 12: null here; TUnk_E5F870 answers its TUnk_E601B8 base (fn_7100ACA8C0), so the voice information.
+    virtual TUnk_E601B8* fn_7100ABA7F0();
     virtual AkReal32 fn_7100ABA800();  // slot 13: 0.0f here
 
     // The first input of m_pInputs whose +0x1A4 is 0, else null (the effect context's slots 11 and 14 read it).
