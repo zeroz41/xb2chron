@@ -107,7 +107,8 @@ struct TUnk_1CA618Queue {
 // An item of the audio manager's pending-action lists (0x18 bytes). The names are not the original's.
 struct TUnk_1CA618PendingItem {
     TUnk_1CA618PendingItem* m_pNext;  // +0x0
-    AkUInt8 pad_8[0x10];
+    AkUInt8 pad_8[0x8];
+    AkActionPending* m_pPending;       // +0x10: the pending action (fn_71009E36E0 reads its action)
 };
 
 // A list of the audio manager's pending actions over a pool of 0x20 items kept from pool 0 (0x28 bytes; inferred the
@@ -226,6 +227,11 @@ struct TUnk_1CA618MsgExternalOutput {
 struct TUnk_1CA618MsgUnloadSlot {
     TUnk_9EB7D0* pSlot;  // +0x4
 };
+// Type 55: the main output's settings (TUnk_1CA618::fn_71009E3E90 posts the init settings' copy at +0x24; role
+// inferred).
+struct TUnk_1CA618MsgOutputSettings {
+    TUnk_A22960 settings;  // +0x4
+};
 struct TUnk_1CA618Msg {
     AkUInt16 uSize;  // +0x0
     AkUInt16 uType;  // +0x2
@@ -241,6 +247,7 @@ struct TUnk_1CA618Msg {
         TUnk_1CA618MsgRtpc rtpc;
         TUnk_1CA618MsgRtpcTransition rtpcTransition;
         TUnk_1CA618MsgUnloadSlot unloadSlot;
+        TUnk_1CA618MsgOutputSettings outputSettings;
     };
 };
 #pragma pack(pop)
@@ -248,6 +255,7 @@ struct TUnk_1CA618Msg {
 // The audio manager (0xF0 bytes from pool 0x10, behind *lbl_71011CA618; made and initialized by fn_71009D1200, ended
 // and deleted by fn_71009D1AC0; inferred the SDK's CAkAudioMgr: fn_71009DCE90 passes the job names
 // "CAkAudioMgr::PerformPrologue" etc.). No vtable. The names are not the original's.
+class TUnk_ContinueItem;  // the fade-back record (unit_71009E50F0.h)
 class TUnk_1CA618 {
 public:
     TUnk_1CA618();   // fn_71009DC120
@@ -302,6 +310,14 @@ public:
     TUnk_1CA618Msg* fn_71009DCB40(AkUInt16 in_uType, AkUInt32 in_uSize);
     // The writer of a reserved message is done (inferred FinishQueueWrite).
     void FinishQueueWrite() { AkAtomicDec32(&m_iPendingWriters); }
+    // Starts performing: under the engine's lock, the audio thread when the engine has one, else the lower engine's
+    // fn_7100A22840 (AK_Success); then renders once (the sound engine's init fn_71009D1200 calls it; inferred Start).
+    AKRESULT fn_71009E3770();
+    // Every pending action of type 0x503 (play and continue), running or paused, forgets in_pFadeBack (inferred the
+    // SDK's ClearCrossFadeOccurence).
+    void fn_71009E36E0(TUnk_ContinueItem* in_pFadeBack);
+    // Posts the main output's settings (message type 55; fn_71009EE920 passes the init settings' copy at +0x24).
+    void fn_71009E3E90(const TUnk_A22960* in_pSettings);
     // Wakes the audio thread (the sink context's slot 16 fn_7100A3ADE0, inlined; inferred the SDK's
     // CAkAudioMgr::WakeupEventsConsumer).
     void WakeupEventsConsumer() { m_audioThread.fn_7100ACFFC0(); }

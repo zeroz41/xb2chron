@@ -638,6 +638,7 @@ struct TUnk_E57C70Source {
 // What an action's slot 9 runs on (lead: the SDK's AkPendingAction; inferred): the playing id and the game object the
 // action was posted with. Table lbl_7100E58260 (slot 0 fn_71009E3980, destructor fn_71009E3870, D0 fn_71009E3930
 // deletes 0x48 bytes); constructor fn_71009E3820 (unit_71009DB180). Role names, not the original's.
+class TUnk_E58508;
 class AkActionPending {
 public:
     // Takes a reference on in_pGameObj (when set); the playing id and the source block start at 0.
@@ -651,7 +652,10 @@ public:
     // The game object's id, or -1 for a global action (fn_71009E3960; lead: the SDK's GameObjID()).
     AkUInt64 fn_71009E3960();
 
-    AkUInt8 pad_8[0x14];
+    // +0x8: the action that runs (the audio manager's fn_71009E36E0 reads its type at +0x34 and casts a 0x503 one
+    // to the play-and-continue action; lead: the SDK's pAction)
+    TUnk_E58508* m_pAction;
+    AkUInt8 pad_10[0xC];
     TUnk_E57C70Source m_source;  // +0x1C (role unproven)
     AkUInt8 pad_34[0x4];
     AkUInt32 m_playingID;         // +0x38

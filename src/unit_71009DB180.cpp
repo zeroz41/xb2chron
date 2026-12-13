@@ -1,4 +1,5 @@
 #include "unit_71009DB180.h"
+#include "unit_71009E50F0.h"  // TUnk_E58418 (the play-and-continue action)
 
 TUnk_E58200::~TUnk_E58200() {
     while (m_pFirst) {
@@ -153,6 +154,38 @@ void TUnk_1CA618::fn_71009DEED0() {
     fn_71009DCE90(false);
 }
 
+// The pending action of type 0x503 is a TUnk_E58418 (its table's slot 12); both pending lists hand it the fade back.
+static inline void continuePlayAction(TUnk_E58508* in_pAction, TUnk_ContinueItem* in_pFadeBack) {
+    if (in_pAction->m_eActionType == 0x503) {
+        static_cast<TUnk_E58418*>(in_pAction)->fn_71009E52E0(in_pFadeBack);
+    }
+}
+
+void TUnk_1CA618::fn_71009E36E0(TUnk_ContinueItem* in_pFadeBack) {
+    for (TUnk_1CA618PendingItem* pItem = m_pending.m_pFirst; pItem; pItem = pItem->m_pNext) {
+        continuePlayAction(pItem->m_pPending->m_pAction, in_pFadeBack);
+    }
+    for (TUnk_1CA618PendingItem* pItem = m_pausedPending.m_pFirst; pItem; pItem = pItem->m_pNext) {
+        continuePlayAction(pItem->m_pPending->m_pAction, in_pFadeBack);
+    }
+}
+
+AKRESULT TUnk_1CA618::fn_71009E3770() {
+    fn_7100A40360(true, false);
+    AKRESULT eResult;
+    {
+        TUnk_A1F540 lock;
+        if (g_initSettings.bUseAudioThread) {
+            eResult = m_audioThread.fn_7100AD0070();
+        } else {
+            fn_7100A22840();
+            eResult = AK_Success;
+        }
+    }
+    fn_71009DCA00(false, false);
+    return eResult;
+}
+
 void TUnk_1CA618::fn_71009E3800() {
     if (g_initSettings.bUseAudioThread) {
         m_audioThread.fn_7100AD0150();
@@ -172,6 +205,16 @@ AkUInt64 AkActionPending::fn_71009E3960() {
         return m_pGameObj->m_id;
     }
     return (AkUInt64)-1;
+}
+
+void TUnk_E58418::fn_71009E5960(TUnk_HistArray& out_rHistArray) {
+    out_rHistArray = m_playHistory.m_histArray;
+}
+
+void TUnk_1CA618::fn_71009E3E90(const TUnk_A22960* in_pSettings) {
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(55, sizeof(AkUInt32) + sizeof(TUnk_A22960));
+    pItem->outputSettings.settings = *in_pSettings;
+    FinishQueueWrite();
 }
 
 // Inlined into the BeginPerform job only (no copy of its own).

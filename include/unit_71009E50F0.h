@@ -62,6 +62,10 @@ public:
 // this unit. Role names, not the original's.
 class TUnk_E58418 : public TUnk_E58490 {
 public:
+    // fn_71009E4840 (D0 fn_71009E4A40): gives the transitions back, drops the references it holds (not written).
+    virtual ~TUnk_E58418();
+    // Slot 12 (fn_71009E50B0): its own path (m_playHistory's array).
+    void fn_71009E5960(TUnk_HistArray& out_rHistArray) override;
     // Takes a copy of the instance's path (fn_71009E50F0; lead: SetHistory).
     void fn_71009E50F0(const TUnk_PlayHistory& in_rHistory);
     void fn_71009E5130(AkUInt32 in_ePlaybackState);
