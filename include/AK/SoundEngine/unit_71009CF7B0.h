@@ -25,6 +25,9 @@ int fn_71009D35C0(const char* name, void (*callback)(unsigned int, const void*, 
 // AK::SoundEngine::UnloadBank, the asynchronous form; fw::SoundLibrary::fn_710072D040)
 int fn_71009D3920(unsigned int bankId, const void* memory, void (*callback)(unsigned int, const void*, int, void*),
                   void* cookie, int bankType);
+// the play position of a playing sound in milliseconds, out; 1 (AK_Success) when read (inferred
+// AK::SoundEngine::GetSourcePlayPosition; fw::SoundLibrary::fn_71007289A0 per sound, extrapolated)
+int fn_71009D3210(unsigned int playingId, int* positionMs, bool extrapolate);
 // runs an action on a playing sound by its id: 1 pause, 2 resume, over a transition in milliseconds with a fade
 // curve (inferred AK::SoundEngine::ExecuteActionOnPlayingID; fw::SoundLibrary's pause, resume and pitch 0)
 void fn_71009D3ED0(int action, unsigned int playingId, int transitionMs, int curve);

@@ -20,6 +20,9 @@ void fn_7100B60F30(TUnk_E1FBA0* resolver);
 AKRESULT fn_7100B60F40(const TUnk_DeviceSettings& settings, TUnk_E1FBC8* hook, AkDeviceID& deviceId);
 // destroys a streaming device (inferred AK::StreamMgr::DestroyDevice)
 void fn_7100B61200(AkDeviceID deviceId);
+// sets the current language's name (at most 31 characters, no trailing '/'; 2 (AK_Fail) for none) (inferred
+// AK::StreamMgr::SetCurrentLanguage; fw::fn_7100728A80 passes "jp" or "en")
+AKRESULT fn_7100B613C0(const char* language);
 // the current language's name (a buffer at 0x71011CE990) (inferred AK::StreamMgr::GetCurrentLanguage)
 const char* fn_7100B614B0();
 

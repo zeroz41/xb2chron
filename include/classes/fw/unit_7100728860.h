@@ -6,7 +6,8 @@
 #include "mm/threading/SpinLock.h"
 
 namespace fw { class UpdateInfo; }
-namespace mtl { class ALLOC_HANDLE; }
+#include "mtl/AllocHandle.h"
+#include "ml/CriticalSection.h"
 namespace mm { class Mat44; class Vec3; }
 namespace csvb { class CCsvbData; }
 #include "mm/mtl/FixStr.h"
@@ -46,7 +47,9 @@ struct alignas(16) SoundInstance {
     // nonzero while the sound exists (fn_710072AC40, SoundManager::isValid's); the engine's id of the playing sound
     // the pause and resume actions (fn_71009D3ED0) and the seek (fn_71009D3180) name
     unsigned int m_state;
-    unsigned char pad_4[0x4];
+    // 0x4: what plays it (SoundPlayParam::m_kind: 1 a BGM, 2 a voice, 3 a sound effect); a voice language change
+    // stops the kind 2 ones (fn_7100728A80)
+    int m_kind;
     // 0x8: the event's name, which the seek (fn_710072CA40) hands the engine
     char m_eventName[0x44];
     float m_baseVolume;  // 0x4C: multiplies the volume the engine gets (fn_710072B7C0)
@@ -127,6 +130,10 @@ struct SoundBankResult {
 // sound table is named; the type's and fields' names are not the original's
 class SoundLibrary {
 public:
+    // fn_710072E4F0 (fn_7100728870 calls it on the new object) and fn_710072F380 (fn_71007288F0 calls it before
+    // the sized operator delete of 0x139D0 bytes)
+    SoundLibrary();
+    ~SoundLibrary();
     typedef std::unordered_map<unsigned long, SoundInstance, std::hash<unsigned long>, std::equal_to<unsigned long>,
                                ml::StlCustomAllocator<std::pair<const unsigned long, SoundInstance>>>
         InstanceMap;
@@ -136,7 +143,19 @@ public:
     typedef std::unordered_map<int, SoundCategoryInfo, std::hash<int>, std::equal_to<int>,
                                ml::StlCustomAllocator<std::pair<const int, SoundCategoryInfo>>>
         CategoryMap;
-    unsigned char pad_0[0xF4];
+    // 0x0: whether the sound device runs (fn_7100728980, Switch 1's ISoundDriver::isDeviceEnable; fn_7100728950
+    // updates the library only then; the name is not the original's)
+    bool m_deviceEnabled;
+    unsigned char pad_1;
+    // 0x2: SoundManager::setupGameType's flag (fn_710072E1C0 stores it): the Ira voices ("/78/", "/301/") play their
+    // "_ira_Play" events (fn_710072A530; the name is not the original's)
+    bool m_iraGame;
+    unsigned char pad_3[0xCD];
+    // 0xD0: the voice language the engine uses (1 Japanese "jp", 2 the others "en"); 0xD4: the one asked for while
+    // the voices stop (fn_7100728A80; the names are not the original's)
+    int m_voiceLanguage;
+    int m_nextVoiceLanguage;
+    unsigned char pad_d8[0x1C];
     // 0xF4: a time in seconds SoundManager::fn_710019A6A0 sets by its kind (0, 8/60 or 16/60) through
     // fn_710072E4D0; the constructor zeroes it (the name is not the original's)
     float m_kindTime;
@@ -225,9 +244,43 @@ public:
     bool fn_710072D4C0(const mm::mtl::FixStr<128>& bank);
     // fn_710072E190's: hands the library SoundManager::setupGameType's flag
     void fn_710072E1C0(bool flag);
+    // the library's update (fn_7100728950, while the device runs): when the engine is up, runs its parts and reads
+    // each sound's play position into m_playTime
+    void fn_71007289A0(const UpdateInfo& info);
+    // the parts of the update, in its order (fn_71007289A0; unwritten, what each does is not read yet)
+    void fn_710072FF80();
+    void fn_7100730600(const UpdateInfo& info);
+    void fn_71007309A0();
+    void fn_7100730B60();
+    void fn_7100730D60();
+    // fn_7100728B60's: the listening point
+    void fn_7100728B80(const mm::Mat44& mtx);
+    // the event name of a sound file: source's text when given, without its folders and extension, then suffix
+    // ("_Play" without one). Reads nothing of the library (the callers pass no object)
+    mm::mtl::FixStr<256>& fn_7100729780(mm::mtl::FixStr<256>& name, const char* source, const char* suffix);
+    // plays the sound of an event name (fn_71007295D0 with stream true, fn_710072A530 with false); its handle, ~0 for
+    // none
+    unsigned long fn_71007299E0(mm::mtl::FixStr<256>& name, const SoundPlayParam& param, bool stream, bool paused);
+    // stops the sound of that handle over fadeMs milliseconds, at once under 1 (fn_710072A810, fn_710072AA00 per
+    // sound of a name, fn_7100728A80 per voice)
+    void fn_710072A860(unsigned long handle, int fadeMs);
+    // stops at once the sounds of a kind of category (fn_710072AAC0: 1 SoundManager::stopBgmAll's, categories 1, 10
+    // and 17; 2 stopSeAll's, every category but those and 2, 11, 15, 16; 3 those four; any other kind every sound)
+    void fn_710072AAE0(int kind);
 };
+// the memory handle of the sound system's object (lbl_71011BEFC4; fn_7100728870 keeps it, fn_71007288F0 forgets it;
+// the name is not the original's)
+extern mtl::ALLOC_HANDLE s_soundLibraryMem;
 // the sound system's object, null until fn_7100728870 makes it (lbl_71011BEFC8; the name is not the original's)
 extern SoundLibrary* s_soundLibrary;
+// the pack name suffixes (lbl_71011BEFD0: ".pck" or "_ira.pck" by whether "music.pck" loaded; fn_710072D320 fills
+// it, fn_710072D640 reads it; the name is not the original's)
+extern mm::mtl::FixedVector<const char*, 2> s_packSuffixes;
+// whether "music.pck" failed and "music_ira.pck" was loaded (lbl_71011BEFE8, fn_710072D320; the name is not the
+// original's)
+extern bool s_iraMusicPack;
+// a lock no code takes (lbl_71011BEFF0; only the static initializer constructs it; the name is not the original's)
+extern ml::CriticalSection s_soundLibraryLock;
 // plays a stream ("stream/" names under "/bgm/", "/event/", "/blade/" or "/voice/"): SoundManager::playBgm's; the
 // handle, ~0 for none. paused: SoundManager::playBgm's flag, or the manager paused; the last argument is 0 at every
 // call and not read
@@ -240,8 +293,9 @@ bool fn_7100728980();
 // SoundManager::update's last call, with its update info (Switch 1's ISoundDriver::update)
 void fn_7100728950(const UpdateInfo& info);
 // the voice language the library plays: 1 Japanese, 2 the others (SoundManager::fn_7100198980, from
-// LangUtil::getVoiceType)
-void fn_7100728A80(int voiceLanguage);
+// LangUtil::getVoiceType). False without the library or when it plays that language already; otherwise the voices
+// playing stop and the engine's language changes (AK::StreamMgr::SetCurrentLanguage, inferred), true
+bool fn_7100728A80(int voiceLanguage);
 // SoundManager::setListeningPoint's (Switch 1's ISoundDriver::setListeningPoint)
 void fn_7100728B60(const mm::Mat44& mtx);
 // whether the sound system's object (lbl_71011BEFC8) exists: SoundManager::initialize sets nothing up when it does

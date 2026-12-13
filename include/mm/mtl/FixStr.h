@@ -217,6 +217,18 @@ public:
             m_nLen = strlen(m_str);
         }
     }
+    // the first `s` removed, the text after it moved up (inferred erase of a text: fw::fn_710072A530 removes "_Play";
+    // out of line there, FixStr<256>'s at 0x710072A730; the name is a placeholder)
+    FixStr& fn_710072A730(const char* s) {
+        char* p = strstr(m_str, s);
+        if (p != nullptr) {
+            erase(static_cast<int>(p - m_str), strlen(s));
+        }
+        return *this;
+    }
+    // pszStr inserted at index, all of it (inferred insert of a whole text: fw::fn_710072A530 inserts "voice_"; out of
+    // line there, FixStr<256>'s at 0x7100729930; the name is a placeholder)
+    FixStr& fn_7100729930(int index, const char* pszStr) { return insert(index, pszStr, strlen(pszStr)); }
     // n characters from index replaced with strNew, every one from index for -1 (fixstr.h asserts `strNew`; the
     // name is the symbol's)
     FixStr& replace(int index, int n, const char* strNew);

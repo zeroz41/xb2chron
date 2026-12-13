@@ -1,12 +1,286 @@
 #include "classes/fw/unit_7100728860.h"
+#include "classes/fw/unit_710072A7C0.h"
 #include "classes/fw/unit_710072AC40.h"
 #include "AK/SoundEngine/unit_71009CF7B0.h"
 #include "mm/Math.h"
 #include "classes/fw/SoundManager.h"
 #include "csvb/CsvbData.h"
+#include "AK/SoundEngine/unit_7100B60DF0.h"
+#include "unit_71009CCCF0.h"
+#include "mtl/MemManager.h"
 #include <algorithm>
 
 namespace fw {
+
+// in the order of their addresses (lbl_71011BEFC4..lbl_71011BEFF0), the order the static initializer constructs them
+mtl::ALLOC_HANDLE s_soundLibraryMem;
+SoundLibrary* s_soundLibrary;
+mm::mtl::FixedVector<const char*, 2> s_packSuffixes;
+bool s_iraMusicPack;
+ml::CriticalSection s_soundLibraryLock;
+
+int fn_7100728870(mtl::ALLOC_HANDLE handle) {
+    s_soundLibraryMem = handle;
+    s_soundLibrary = new (handle, nullptr, 0) SoundLibrary();
+    return 0;
+}
+
+bool fn_71007288D0() {
+    return s_soundLibrary != nullptr;
+}
+
+void fn_71007288F0() {
+    if (s_soundLibrary != nullptr) {
+        delete s_soundLibrary;
+        s_soundLibrary = nullptr;
+    }
+    s_soundLibraryMem = mtl::ALLOC_HANDLE();
+}
+
+void fn_7100728950(const UpdateInfo& info) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library != nullptr && library->m_deviceEnabled) {
+        library->fn_71007289A0(info);
+    }
+}
+
+bool fn_7100728980() {
+    SoundLibrary* library = s_soundLibrary;
+    return library != nullptr && library->m_deviceEnabled;
+}
+
+void SoundLibrary::fn_71007289A0(const UpdateInfo& info) {
+    if (!fn_71009CF670()) {
+        return;
+    }
+    fn_710072FF80();
+    fn_7100730600(info);
+    fn_71009D2000(true);
+    fn_71007309A0();
+    fn_7100730B60();
+    fn_7100730D60();
+    fn_7100730EA0(info);
+    for (InstanceMap::iterator it = m_instances.begin(); it != m_instances.end(); ++it) {
+        int position = 0;
+        if (fn_71009D3210(it->second.m_state, &position, true) == 1) {
+            it->second.m_playTime = position * 0.001f;
+        }
+    }
+}
+
+bool fn_7100728A80(int voiceLanguage) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library == nullptr) {
+        return false;
+    }
+    if (library->m_voiceLanguage == voiceLanguage) {
+        return false;
+    }
+    library->m_nextVoiceLanguage = voiceLanguage;
+    if (voiceLanguage == 0) {
+        return false;
+    }
+    // the voices playing stop before the engine's language changes
+    for (SoundLibrary::InstanceMap::iterator it = library->m_instances.begin(); it != library->m_instances.end();
+         ++it) {
+        if (it->second.m_kind == 2) {
+            library->fn_710072A860(it->first, 0);
+        }
+    }
+    library->m_voiceLanguage = library->m_nextVoiceLanguage;
+    library->m_nextVoiceLanguage = 0;
+    const char* language;
+    if (library->m_voiceLanguage == 1) {
+        language = "jp";
+    } else if (library->m_voiceLanguage == 2) {
+        language = "en";
+    } else {
+        return true;
+    }
+    fn_7100B613C0(language);
+    return true;
+}
+
+void fn_7100728B60(const mm::Mat44& mtx) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library != nullptr) {
+        library->fn_7100728B80(mtx);
+    }
+}
+
+unsigned long fn_71007295D0(const char* name, const SoundPlayParam& param, bool paused, int unused) {
+    if (s_soundLibrary == nullptr) {
+        return ~0UL;
+    }
+    mm::mtl::FixStr<256> eventName(name);
+    s_soundLibrary->fn_7100729780(eventName, nullptr, nullptr);
+    if (strstr(name, "stream/") != nullptr) {
+        if (strstr(name, "/bgm/") != nullptr || strstr(name, "/event/") != nullptr) {
+            eventName.insert(0, "music_", 6);
+        } else if (strstr(name, "/blade/") != nullptr) {
+            eventName.insert(0, "blade_", 6);
+        } else if (strstr(name, "/voice/") != nullptr) {
+            eventName.fn_7100729930(0, "voice_");
+        }
+    }
+    return s_soundLibrary->fn_71007299E0(eventName, param, true, paused);
+}
+
+mm::mtl::FixStr<256>& SoundLibrary::fn_7100729780(mm::mtl::FixStr<256>& name, const char* source,
+                                                  const char* suffix) {
+    if (source != nullptr && *source != '\0') {
+        name.format("%s", source);
+    }
+    if (name.length() != 0) {
+        int slash = name.findLast('/');
+        if (slash != -1) {
+            name.erase(0, slash + 1);
+        }
+        int dot = name.findLast('.');
+        if (dot != -1) {
+            name.erase(dot);
+        }
+        if (suffix != nullptr && *suffix != '\0') {
+            name += suffix;
+        } else {
+            name += "_Play";
+        }
+    }
+    return name;
+}
+
+unsigned long fn_710072A530(const char* name, const SoundPlayParam& param, bool paused, int unused) {
+    if (s_soundLibrary == nullptr) {
+        return ~0UL;
+    }
+    mm::mtl::FixStr<256> eventName(name);
+    s_soundLibrary->fn_7100729780(eventName, nullptr, nullptr);
+    if (strstr(name, "stream/") != nullptr) {
+        if (strstr(name, "/bgm/") != nullptr || strstr(name, "/event/") != nullptr) {
+            eventName.insert(0, "music_", 6);
+        } else if (strstr(name, "/blade/") != nullptr) {
+            eventName.insert(0, "blade_", 6);
+        } else if (strstr(name, "/voice/") != nullptr) {
+            // the Ira voices play their own events
+            if (s_soundLibrary->m_iraGame == true && (strstr(name, "/78/") != nullptr || strstr(name, "/301/") != nullptr)) {
+                eventName.fn_710072A730("_Play");
+                eventName += "_ira_Play";
+            }
+            eventName.fn_7100729930(0, "voice_");
+        }
+    }
+    return s_soundLibrary->fn_71007299E0(eventName, param, false, paused);
+}
+
+void fn_710072A810(unsigned long handle, const float& fade, bool flag) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library == nullptr) {
+        return;
+    }
+    library->fn_710072A860(handle, flag ? 0 : static_cast<int>(fade * 1000.0f));
+}
+
+void SoundLibrary::fn_710072A860(unsigned long handle, int fadeMs) {
+    if (handle == ~0UL) {
+        return;
+    }
+    m_instanceLock.lock(0.0f);
+    InstanceMap::iterator it = m_instances.find(handle);
+    if (it != m_instances.end()) {
+        SoundInstance& sound = it->second;
+        if (fadeMs >= 1) {
+            // fades out, then stops (0x80)
+            sound.m_fadeTargetVolume = 0.0f;
+            sound.m_fadeMs = fadeMs;
+            sound.m_fadeTime = 0;
+            sound.m_paramChanged = true;
+            sound.m_flags |= 0x80;
+        } else {
+            fn_71009D3ED0(0, sound.m_state, 0, 4);
+        }
+    }
+    m_instanceLock.unlock();
+}
+
+void fn_710072AA00(const char* name, const float& fade, bool flag) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library == nullptr) {
+        return;
+    }
+    int fadeMs = 0;
+    if (!flag) {
+        fadeMs = static_cast<int>(fade * 1000.0f);
+    }
+    mm::mtl::FixStr<256> eventName(name);
+    library->fn_7100729780(eventName, nullptr, nullptr);
+    for (SoundLibrary::InstanceMap::iterator it = library->m_instances.begin(); it != library->m_instances.end();
+         ++it) {
+        if (strcmp(eventName.m_str, it->second.m_eventName) == 0) {
+            library->fn_710072A860(it->first, fadeMs);
+        }
+    }
+}
+
+void fn_710072AAC0(int kind) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library != nullptr) {
+        library->fn_710072AAE0(kind);
+    }
+}
+
+void SoundLibrary::fn_710072AAE0(int kind) {
+    switch (kind) {
+    case 1:
+        for (InstanceMap::iterator it = m_instances.begin(); it != m_instances.end(); ++it) {
+            switch (it->second.m_category) {
+            case 1:
+            case 10:
+            case 17:
+                fn_710072A860(it->first, 0);
+                break;
+            default:
+                break;
+            }
+        }
+        break;
+    case 2:
+        for (InstanceMap::iterator it = m_instances.begin(); it != m_instances.end(); ++it) {
+            switch (it->second.m_category) {
+            case 1:
+            case 2:
+            case 10:
+            case 11:
+            case 15:
+            case 16:
+            case 17:
+                break;
+            default:
+                fn_710072A860(it->first, 0);
+                break;
+            }
+        }
+        break;
+    case 3:
+        for (InstanceMap::iterator it = m_instances.begin(); it != m_instances.end(); ++it) {
+            switch (it->second.m_category) {
+            case 2:
+            case 11:
+            case 15:
+            case 16:
+                fn_710072A860(it->first, 0);
+                break;
+            default:
+                break;
+            }
+        }
+        break;
+    default:
+        for (InstanceMap::iterator it = m_instances.begin(); it != m_instances.end(); ++it) {
+            fn_710072A860(it->first, 0);
+        }
+        break;
+    }
+}
 
 bool fn_710072AC40(unsigned long handle) {
     SoundLibrary* library = s_soundLibrary;

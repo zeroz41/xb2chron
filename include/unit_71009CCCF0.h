@@ -79,4 +79,8 @@ public:
     void fn_71009CCF80(const AkUInt64* in_pArg, TUnk_E57C70* in_pCtx) override;
 };
 
+// whether the sound engine is initialized (reads g_bInitialized) (inferred AK::SoundEngine::IsInitialized;
+// fw::SoundLibrary::fn_71007289A0 updates nothing before)
+bool fn_71009CF670();
+
 #endif
