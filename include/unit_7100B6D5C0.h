@@ -56,7 +56,7 @@ public:
     AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;     // 13: fn_7100B6DC70
     // 14: fn_7100B6E210: frees the decoder state, the seek table and the media, then runs TUnk_E5EF18's.
     void fn_7100AADEB0() override;
-    void fn_7100992120() override;                                                      // 15: fn_7100B6DBA0
+    void fn_7100992120(TUnk_ACD4B0State& io_state) override;  // 15: fn_7100B6DBA0
     AkUInt32 fn_7100ACD4A0() override;                                                  // 16: fn_7100B6E100
     AKRESULT fn_7100AADEC0() override;                                                  // 18: fn_7100B6E280
     bool fn_7100AAE5D0() override;                                                      // 24: fn_7100B6E0C0, true

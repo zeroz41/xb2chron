@@ -119,9 +119,8 @@ public:
     // slot 13: fn_7100ACD8C0 (inferred Init: creates the plug-in and its parameters; not written)
     AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;
     void fn_7100AADEB0() override;  // slot 14: fn_7100ACDBD0 (releases the output, then terms the plug-in)
-    // slot 15: fn_7100ACDC80 (runs the plug-in's Execute on the pipeline buffer it is given; the slot's declaration
-    // has no parameter yet; not written)
-    void fn_7100992120() override;
+    // slot 15: fn_7100ACDC80 (runs the plug-in's Execute on the pipeline buffer it is given; not written)
+    void fn_7100992120(TUnk_ACD4B0State& io_state) override;
 
     void* fn_7100ACDF20() override;  // slot 35
     IAkGrainCodec* fn_7100ACDFE0() override;          // the +0x28 entry fn_7100ACDFF0 is its thunk (body inlined)

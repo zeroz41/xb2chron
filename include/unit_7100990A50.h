@@ -22,7 +22,7 @@ public:
     virtual AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset);  // fn_7100993280
     virtual AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize);  // fn_7100992A90
     virtual void fn_7100AADEB0();  // fn_7100992A40: frees the handle and the buffer
-    virtual void fn_7100992120();
+    virtual void fn_7100992120(TUnk_ACD4B0State& io_state);
     AKRESULT fn_7100AAF6A0() override { return fn_7100AAF170(); }
     AKRESULT fn_7100AAE600(bool in_bEnd) override;  // fn_71009932C0
     virtual void fn_7100992F80();

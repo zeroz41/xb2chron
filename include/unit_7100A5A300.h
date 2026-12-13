@@ -126,6 +126,13 @@ public:
     AKRESULT fn_7100A5A300();
     // Term: gives both arrays' blocks back (the engine's term calls it before freeing the object).
     void fn_7100A5A500();
+    // The TUnk_E5FD28 sources of a voice whose registered callbacks ask for the play position call these with the
+    // voice's playing id and themselves (unit_7100ACC4D0): fn_7100A5A620 when they start, fn_7100A5A560 with the rate
+    // when they pause (0) or resume, fn_7100A5A720 when they stop or end (inferred the SDK's position repository
+    // AddSource / SetRate / RemoveSource; bodies not written).
+    void fn_7100A5A620(AkUInt32 in_playingID, void* in_pCookie);
+    void fn_7100A5A560(AkUInt32 in_playingID, void* in_pCookie, AkReal32 in_fRate);
+    void fn_7100A5A720(AkUInt32 in_playingID, void* in_pCookie);
 
     AkNodeArray<TUnk_1CA660Item> m_items;     // +0x0
     AkNodeArray<TUnk_1CA660Entry> m_entries;  // +0x10 (the name is not the original's)

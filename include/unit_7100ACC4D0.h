@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_7100ACAA40.h"
+#include "unit_7100A02D00.h"  // TUnk_A04380
 
 class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
 
@@ -28,15 +29,45 @@ struct TUnk_AnalysisData {
     TUnk_AnalysisPoint m_aPoints[1];
 };
 
+// The pipeline state a source's slot 15 fills: a buffer whose uMaxFrames the caller sets, and a result at +0x2C
+// (TUnk_E5FD28::fn_7100ACD4B0 builds one on its stack; inferred the SDK's AkVPLState). The names are not the
+// original's.
+struct TUnk_ACD4B0State : public TUnk_A04380 {
+    TUnk_ACD4B0State() { Clear(); }
+    // The frames asked for (inferred the SDK's SetRequestSize).
+    void SetRequestSize(AkUInt16 in_uMaxFrames) { uMaxFrames = in_uMaxFrames; }
+    AKRESULT result;  // +0x2C
+};
+
+// Every source node is a codec object: the codec factories (fn_7100A0D700's callbacks) answer IAkSoftwareCodec*,
+// which TUnk_E5FD28::fn_7100ACD0F0 hands out as the node (no data, no slots of its own; inferred empty base).
+class IAkSoftwareCodec {};
+
 // Wwise (Audiokinetic) code of unit_7100ACC4D0 with no symbols, no RTTI. The names are not the original's.
 
 // The root of the voice pipeline's source nodes (vtable lbl_7100E5FD28, constructor fn_7100ACD0C0 over the voice
 // context it keeps at +0x18), a pipeline node (TUnk_ACADC0, whose slots 2, 9 and 10 it keeps). Every source class
 // (tables lbl_7100E56E60, lbl_7100E5E160, lbl_7100E5EF18, lbl_7100E5F058, ...) shares its slots 19, 20, 21 and 32.
 // A pure slot is named after its first overrider.
-class TUnk_E5FD28 : public TUnk_ACADC0 {
+class TUnk_E5FD28 : public TUnk_ACADC0, public IAkSoftwareCodec {
 public:
     TUnk_E5FD28(TUnk_E5BE80* in_pCtx);  // fn_7100ACD0C0
+    // Makes the source node of in_pCtx: type 2 is the plug-in source TUnk_E5FE50 (0x110 bytes, pool 5); otherwise a
+    // registered codec of in_uCodecKey (from 0x10000) builds it; null for type 0 (inferred the SDK's
+    // CAkVPLSrcNode::Create; fn_7100AC9F80 calls it).
+    static IAkSoftwareCodec* fn_7100ACD0F0(AkUInt32 in_eType, AkUInt32 in_uCodecKey, TUnk_E5BE80* in_pCtx);
+    // Starts the voice for the source's duration (slot 17 once m_bIOReady, scaled by 2^(-pitch/1200)) and files it
+    // with the playing-id registry and, when asked for, the position repository (inferred Start; not written).
+    void fn_7100ACD1F0();
+    // Stop / pause / resume: the voice's fn_7100A442B0 / A442D0 / A442F0, then the position repository's
+    // fn_7100A5A720 / A5A560 (rate 0, in_fRate) when the voice registered for the play position (inferred
+    // Stop / Pause / Resume).
+    void fn_7100ACD340();
+    void fn_7100ACD3A0();
+    void fn_7100ACD400(AkReal32 in_fRate);
+    // Once: an in-memory source (media kind 3) asks the bank manager for its media first, then slot 13 starts it on
+    // the voice's data; m_bIOReady on AK_Success (inferred FetchStreamedData / PrefetchData).
+    AKRESULT fn_7100ACD560();
     // Inline: TUnk_E5EF18's out-of-line destructor ends without calling it. D2 fn_7100ACADE0 (its one copy, in
     // unit_7100ACAA40), D0 fn_7100ACD600 (a trap: the class is abstract).
     virtual ~TUnk_E5FD28() {}
@@ -57,7 +88,8 @@ public:
     // sources ignore both) and answers AK_Success when it can play (inferred the SDK's StartStream).
     virtual AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) = 0;
     virtual void fn_7100AADEB0() = 0;
-    virtual void fn_7100992120() = 0;
+    // Slot 15: fills io_state with up to io_state.uMaxFrames frames (inferred GetBuffer).
+    virtual void fn_7100992120(TUnk_ACD4B0State& io_state) = 0;
     virtual AkUInt32 fn_7100ACD4A0();
     virtual AkReal32 fn_7100AAE050() = 0;  // slot 17
     virtual AKRESULT fn_7100AADEC0() = 0;  // slot 18
@@ -91,11 +123,15 @@ public:
     // +0x270, loop count at +0x300 and priority at +0x308) (the name is not the original's)
     TUnk_E5BE80* m_pCtx;
     // +0x20 flags (the names are not the original's).
-    AkUInt8 pad_20_0 : 1;
+    // Bit 0: the source's data is ready (fn_7100ACD560 sets it once slot 13 answers AK_Success; inferred the SDK's
+    // m_bIOReady; the name is not the original's).
+    AkUInt8 m_bIOReady : 1;
     // Bit 1: wait for the stream's buffering before playing (the streamed sources copy the voice's
     // m_bWaitBuffering when they place their stream, fn_7100992BB0 tests it; role unproven).
     AkUInt8 m_bWaitBuffering : 1;
-    AkUInt8 pad_20_2 : 6;
+    // Bit 2: cleared with bits 0 and 1 by the constructor (role unproven; the name is not the original's).
+    AkUInt8 m_bFlag2 : 1;
+    AkUInt8 pad_20_3 : 5;
 };
 
 #endif

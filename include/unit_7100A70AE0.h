@@ -519,7 +519,7 @@ public:
     AkReal32 fn_7100993B60() override;                // fn_7100A854D0
     AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;  // fn_7100A84180
     void fn_7100AADEB0() override;                    // fn_7100A84CC0
-    void fn_7100992120() override;                    // fn_7100A84D60
+    void fn_7100992120(TUnk_ACD4B0State& io_state) override;  // fn_7100A84D60
     AkReal32 fn_7100AAE050() override;                // fn_7100A85390
     AKRESULT fn_7100AADEC0() override;                // fn_7100A853A0
     TUnk_ChannelIndexFunc fn_7100993B90() override;   // fn_7100A85530

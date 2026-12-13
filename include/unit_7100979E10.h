@@ -461,8 +461,13 @@ public:
     virtual void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) = 0;
     virtual ~TUnk_E5C0B0();
 
+    // +0x8: the callbacks registered for the voice (bit 20, 0x100000, makes the TUnk_E5FD28 sources file themselves
+    // with g_pFrameTicked's fn_7100A5A620 / A5A560 / A5A720 when they start, pause/resume and stop; inferred the SDK's
+    // AK_EnableGetSourcePlayPosition in the registered-notification mask; the name is not the original's).
+    AkUInt32 m_uRegisteredNotif;
+
 private:
-    AkUInt8 pad_8[0x8];
+    AkUInt8 pad_C[0x4];
 };
 
 // The voice's base at +0x10 is the transition user TUnk_E5C0D8 (unit_7100A90F00.h; its table lbl_7100E5C0D8 is
