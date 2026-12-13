@@ -13,4 +13,8 @@ public:
     void fn_7100A34BA0();  // forwards to fn_7100A36B00 (the EndRender job)
 };
 
+// Looks in_id up in the index at g_pIndex +0x2C8 (under its read lock) and answers the found object's bool at +0x94
+// (false when none; the reference taken for the read is dropped again). Free: no object is passed.
+bool fn_7100A34A00(AkUInt32 in_id);
+
 #endif

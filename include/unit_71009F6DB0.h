@@ -60,8 +60,18 @@ public:
 // (AkActionPending::m_pGameObj): the switch / RTPC actions store that pointer into TUnk_SwitchRtpcKey::m_pGameObj.
 // Inferred: the SDK's CAkRegisteredObj (reference count, registry, positions, listeners); not proven, so the
 // placeholder name stays.
+// The game object's components at +0x8..+0x50 (ten slots; its destructor fn_7100A136B0 runs slot 0 of each one set
+// and gives it back to pool 4, then clears the slot): SpatialComponentBase, unit_7100A70AE0.h (inferred: the SDK's
+// CAkRegisteredObj::m_Components).
+class SpatialComponentBase;
+
 class TUnk_A70410 {
 public:
+    // fn_7100A13620 (unit_7100A13620): every component slot empty, the id, one reference (the registry's:
+    // m_bInRegistry). The registry (fn_7100A67860) makes the object from pool 4 with a derived table (E5D428, 0x78
+    // bytes).
+    TUnk_A70410(AkUInt64 in_id);
+
     // The number of the object's emitter-listener pairs (unit_7100A64F90; role from the source plug-in node's +0x30
     // slot 1).
     AkUInt32 fn_7100A65650();
@@ -99,15 +109,16 @@ public:
     void fn_7100A138A0();
     void fn_7100A138C0();
 
-    TUnk_E5D3F0* m_pPositions;  // +0x8 (the name is not the original's)
-    AkUInt8 pad_10[0x8];
-    // +0x18: the component of table 0x7100E5E978 (unit_7100A96F30); TUnk_E60678's slot 2 (fn_7100B3BFC0) builds it
-    // when null and its destructor (fn_7100B3C200) resets it (role unproven; the name is not the original's).
+    // +0x8..+0x50: the component slots (SpatialComponentBase); the ones other code reads are typed by their use.
+    TUnk_E5D3F0* m_pPositions;            // +0x8: slot 0 (the name is not the original's)
+    SpatialComponentBase* m_pOtherComponent;  // +0x10: slot 1 (no reader seen yet)
+    // +0x18: slot 2, the component of table 0x7100E5E978 (unit_7100A96F30); TUnk_E60678's slot 2 (fn_7100B3BFC0)
+    // builds it when null and its destructor (fn_7100B3C200) resets it (role unproven; the name is not the original's).
     TUnk_E5E978* m_pLinkedComp;
-    AkUInt8 pad_20[0x18];
-    TUnk_E5E048* m_pTracker;  // +0x38
-    AkUInt8 pad_40[0x10];
-    TUnk_A70860* m_pTracked;  // +0x50
+    SpatialComponentBase* m_pMidComponents[3];  // +0x20..+0x30: slots 3..5 (no reader seen yet)
+    TUnk_E5E048* m_pTracker;                   // +0x38: slot 6
+    SpatialComponentBase* m_pLateComponents[2];  // +0x40, +0x48: slots 7, 8 (no reader seen yet)
+    TUnk_A70860* m_pTracked;                   // +0x50: slot 9
     AkUInt64 m_id;            // +0x58
     AkUInt32 m_lRef;          // +0x60: the reference count (unsigned: release compares the old count with
                               // cmp #2; cset lo) (the name is not the original's)
@@ -215,10 +226,26 @@ struct TUnk_9FA500Record {
 // 11..23 are TUnk_9FA300's own. It derives from TUnk_E5ACA8: the constructor runs that one's inline constructor (the
 // key's 0/0xFF defaults and the empty array, stored before the key is copied over them) and the destructor ends in
 // ~TUnk_E5ACA8 (fn_7100A16A60); slot 0 is the base's (the one body fn_710097BC90).
-// An entry of TUnk_E5BF98::m_entries (0x18 bytes; fn_7100A47680 reads +0 and the u32 at +0x10 of what +0x10 points
-// to). Layout unproven; the name is not the original's.
-struct TUnk_E5BF98Entry {
-    AkUInt8 pad_0[0x18];
+// An entry of TUnk_E5BF98::m_entries (0x18 bytes): a group the context registered for one owned entry of a node
+// (fn_7100A6B620 matches +0x8 with the item's id at +0x4 and the group with the item's +0x0/+0xD; the voice context's
+// list at +0x1D0 hands fn_7100A6B620 its +0x10 item). Role names, not the original's.
+struct TUnk_A6B620Item {
+    TUnk_SwitchArg m_group;    // +0x0: registered with the switch manager (fn_7100A16DE0 unregisters it)
+    AkUInt32 m_itemID;         // +0x8: the item's id
+    TUnk_A6AAE0Item* m_pItem;  // +0x10
+};
+
+// TUnk_E5BF98::m_entries, kept sorted by group (named after its first member; it reads like an SDK sorted-key array,
+// inferred). The name is not the original's. Both members are in unit_7100A66EA0.
+struct TUnk_A6B620 : AkNodeArray<TUnk_A6B620Item> {
+    // Takes out the entry with in_pItem's id; out_bGroupUsed: another entry still has in_pItem's group (false when the
+    // group is unset: kind 8 or id 0). True when an entry was taken out.
+    bool fn_7100A6B620(TUnk_A6AAE0Item* in_pItem, bool* out_bGroupUsed);
+    // Adds an entry for in_pItem (its group, its id and the item; sorted insert fn_7100A6BD20): AK_Success, or
+    // AK_InsufficientMemory.
+    AKRESULT fn_7100A6B5C0(TUnk_A6AAE0Item* in_pItem);
+    // Takes out entry in_uIndex; out_bGroupUsed as in fn_7100A6B620 (its group is still at that index or the one before).
+    void fn_7100A6B7A0(AkUInt32 in_uIndex, bool* out_bGroupUsed);
 };
 
 class TUnk_E5BF98 : public TUnk_E5ACA8 {
@@ -239,10 +266,14 @@ public:
     // slot 7: a 64-bit mask (0x0103FFFA47FFFFFF in TUnk_9FA300's fn_71009FD660); pure in the base
     virtual AkUInt64 fn_71009FD660() const = 0;
     virtual bool fn_71009CAE10() { return true; }  // slot 8 (the one copy is in unit_71009C9530)
+    // Slot 9: drops the entries whose item has no m_uUseCount (unregistering a group no other entry uses), then lists
+    // the context with its node again (fn_7100A47620 with slot 7's mask and slot 8's answer).
     virtual void fn_7100A47680();
     // slot 10: pure in the base (named after TUnk_E5BE80's entry)
-    virtual void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
-                               AkReal32 in_fArg) = 0;
+    // slot 10: pure in the base (named after TUnk_E5BE80's entry). Slot 4 hands its io_pTarget on as the first
+    // argument, its possibly changed id as in_paramID and the id it was called with as in_uArg2.
+    virtual void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2,
+                               AkReal32 in_fValue, AkReal32 in_fArg) = 0;
 
     // Hands slot 7's mask and slot 8's answer on (unit_7100A46060; callers pass a pointer to the mask).
     void fn_7100A47790(const AkUInt64* in_pMask, bool in_bFlag);
@@ -256,8 +287,17 @@ public:
     // fn_7100A471A0 / fn_7100A47800).
     TUnk_E5BF98* m_pNextListed;
     TUnk_A4BE10* m_pNode;  // +0x50: the node it is listed with (null when not listed)
-    // +0x58: what fn_7100A47680 walks backwards (0x18-byte entries; the destructor frees it). Role unproven.
-    AkNodeArray<TUnk_E5BF98Entry> m_entries;
+    // Adds an entry for in_pItem and registers its group (fn_7100A16B00) when the entry went in; a kind-4 item with
+    // value 0 or 5 is skipped when fn_7100A34A00 answers true for its group id. The node root's slot 79
+    // (fn_7100A51C60) calls it for its owned entries.
+    void fn_7100A47A00(TUnk_A6AAE0Item* in_pItem);
+    // Drops in_pItem's entry and unregisters its group when no other entry uses it (the node root's slot 80,
+    // fn_7100A51EC0, hands it every owned entry; formerly declared on AkNodeAuxTarget, which is this class).
+    void fn_7100A47A80(TUnk_A6AAE0Item* in_pItem);
+
+    // +0x58: the groups registered for owned entries of nodes (fn_7100A47680 walks it backwards; the destructor
+    // frees it).
+    TUnk_A6B620 m_entries;
 };
 
 // The node -> listed contexts table at lbl_71011CB4A0 (unit_7100A46060; its static constructor zeroes +0x8..+0x1C and
@@ -272,6 +312,21 @@ struct TUnk_NodeContextBucket {
 
 class TUnk_NodeContextTable {
 public:
+    // Gives every bucket entry back (pool 0), then the bucket array (inline: fn_7100A47AE0 is this on the one table).
+    void Term() {
+        for (AkUInt32 i = 0; i < m_buckets.m_length; ++i) {
+            TUnk_NodeContextBucket* pBucket = m_buckets.m_items[i];
+            while (pBucket) {
+                TUnk_NodeContextBucket* pNext = pBucket->m_pNext;
+                fn_710096C3B0(0, pBucket);
+                pBucket = pNext;
+            }
+            m_buckets.m_items[i] = 0;
+        }
+        m_uCount = 0;
+        m_buckets.term();
+    }
+
     TUnk_NodeContextTable() : m_uCount(0) {}
     ~TUnk_NodeContextTable() { m_buckets.term(); }  // fn_7100A46C60
 
@@ -287,6 +342,10 @@ public:
     AkUInt32 m_uCount;                               // +0x18: entries in the buckets
 };
 
+// Empties the node -> listed contexts table (g_akNodeContexts, static in unit_7100A46060; fn_71009D1AC0 calls it).
+// Free: it takes no object, the table is the TU's own.
+void fn_7100A47AE0();
+
 // table 0x7100E5C650 (in unit_7100A48490's data; destructor fn_7100A4B600, deleting destructor fn_7100A4B650 with 0x98
 // bytes; made inline by fn_7100A4D160 and fn_7100A52800): a context of the node root for property 0x35 only (slot 7's
 // mask is bit 0x35; slot 10 keeps the value of id 0x35). Named after its table, the name is not the original's.
@@ -296,7 +355,7 @@ public:
     virtual ~TUnk_E5C650();
     AkUInt64 fn_71009FD660() const override;  // slot 7 (fn_7100A53EC0, unit_7100A4F7A0, not written): bit 0x35
     // Slot 10 (fn_7100A53ED0, unit_7100A4F7A0, not written): for id 0x35, the value as a 16-bit integer at +0x78.
-    void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+    void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                        AkReal32 in_fArg) override;
 
 private:

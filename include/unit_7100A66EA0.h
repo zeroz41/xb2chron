@@ -38,7 +38,16 @@ struct TUnk_A6AAE0Item {
         m_uState = 1;
     }
 
-    AkUInt8 pad_0[0x18];
+    // The group it switches on (TUnk_E5BF98::fn_7100A47A80 rebuilds a TUnk_SwitchArg from +0x0 and +0xD, and
+    // fn_7100A6B620 matches both with an entry's group; role names, unproven).
+    AkUInt32 m_groupID;     // +0x0
+    AkUInt32 m_id;          // +0x4: matched with TUnk_A6B620Item::m_itemID (role unproven)
+    AkUInt32 m_uValue;      // +0x8: 0 and 5 are special for kind 4 (fn_7100A47A00, fn_7100A34BC0; role unproven)
+    AkUInt8 pad_C[0x1];
+    AkUInt8 m_eGroupType;   // +0xD: also the entry's kind (4: fn_7100A47A00, fn_7100A34BC0)
+    AkUInt8 pad_E[0x2];
+    AkUInt32 m_uUseCount;   // +0x10: TUnk_E5BF98::fn_7100A47680 drops the entries whose item has 0 (role unproven)
+    AkUInt8 pad_14[0x4];
     void* m_pBlock;         // +0x18 (pool 0)
     AkUInt32 m_uBlockSize;  // +0x20
     bool m_bReady;          // +0x24

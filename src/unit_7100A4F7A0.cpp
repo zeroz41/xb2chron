@@ -90,7 +90,7 @@ void TUnk_A4BE10::fn_7100A51820(AkUInt32 in_id) {
     }
 }
 
-void TUnk_A4BE10::fn_7100A51EC0(AkNodeAuxTarget* in_pTarget) {
+void TUnk_A4BE10::fn_7100A51EC0(TUnk_E5BF98* in_pTarget) {
     if (!m_pAuxData)
         return;
     fn_7100A46F40(&m_pAuxData->m_entries, in_pTarget);

@@ -218,12 +218,7 @@ private:
     unsigned char pad_13[0x5];
 };
 
-// One switch argument of TUnk_E55600 (8 bytes): a group id and its kind (8 when the node has none at that depth).
-// Role names, not the original's (lead: the SDK's AkSwitchGroupKey / AkGroupType pair).
-struct TUnk_SwitchArg {
-    AkUInt32 m_groupID;
-    AkUInt8 m_eGroupType;
-};
+// TUnk_SwitchArg (one switch argument of TUnk_E55600) is in unit_7100A13620.h (reached through unit_71009F6DB0.h).
 
 class TUnk_E55BC0;
 
@@ -515,7 +510,7 @@ public:
     virtual void fn_7100A43670(AkUInt32 in_uFrame);
     virtual void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag);
     virtual void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag);
-    void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+    void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                        AkReal32 in_fArg) override;
     virtual void fn_710097BC10(bool in_bFlag) { fn_71009FAA50(in_bFlag, false); }  // slot 13
     virtual void fn_710097BC20(bool in_bFlag) { fn_71009FAA50(in_bFlag, false); }  // slot 14
@@ -771,7 +766,7 @@ public:
     void fn_7100A425A0(bool in_bFlag) override;
     void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) override;
     void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) override;
-    void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+    void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                        AkReal32 in_fArg) override;
     AKRESULT fn_7100A45810() override;
     void fn_7100A445A0() override;

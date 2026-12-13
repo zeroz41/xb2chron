@@ -3,6 +3,7 @@
 #include "unit_7100A48490.h"
 #include "unit_7100979E10.h"  // TUnk_E5BE80
 #include "unit_71009F6DB0.h"  // TUnk_E5BF98, TUnk_NodeContextTable
+#include "unit_7100A34280.h"  // fn_7100A34A00
 
 TUnk_E5BE80* TUnk_E54428::fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
                                        AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority) {
@@ -80,6 +81,32 @@ void TUnk_E5BF98::fn_7100A47620(TUnk_A4BE10* in_pNode, const AkUInt64* in_pMask,
     }
 }
 
+void TUnk_E5BF98::fn_7100A47350(AkNodeParamTarget* io_pTarget, AkUInt32 in_id, AkReal32 in_fValue,
+                                AkReal32 in_fDelta) {
+    AkUInt32 id = in_id;
+    if (in_id == 4 && m_pNode && m_pNode->m_key != io_pTarget->m_nodeKey) {
+        id = 13;
+    }
+    fn_7100A43800(io_pTarget, id, in_id, in_fValue, in_fDelta);
+}
+
+void TUnk_E5BF98::fn_7100A47680() {
+    for (AkInt32 i = m_entries.m_length - 1; i >= 0; --i) {
+        TUnk_A6B620Item entry = m_entries.m_items[i];
+        if (entry.m_pItem->m_uUseCount == 0) {
+            TUnk_SwitchArg group = entry.m_group;
+            bool bGroupUsed = true;
+            m_entries.fn_7100A6B7A0(i, &bGroupUsed);
+            if (!bGroupUsed) {
+                fn_7100A16DE0(group);
+            }
+        }
+    }
+    TUnk_A4BE10* pNode = m_pNode;
+    AkUInt64 uMask = fn_71009FD660();
+    fn_7100A47620(pNode, &uMask, fn_71009CAE10());
+}
+
 void TUnk_E5BF98::fn_7100A47790(const AkUInt64* in_pMask, bool in_bFlag) {
     if (m_pNode) {
         g_akNodeContexts.fn_7100A47800(this);
@@ -91,3 +118,39 @@ void TUnk_E5BF98::fn_7100A47790(const AkUInt64* in_pMask, bool in_bFlag) {
 void TUnk_E5BF98::fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) {}
 
 void TUnk_E5BF98::fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) {}
+
+void TUnk_E5BF98::fn_7100A47A80(TUnk_A6AAE0Item* in_pItem) {
+    bool bGroupUsed = true;
+    if (m_entries.fn_7100A6B620(in_pItem, &bGroupUsed) && !bGroupUsed) {
+        TUnk_SwitchArg group;
+        group.m_eGroupType = in_pItem->m_eGroupType;
+        group.m_groupID = in_pItem->m_groupID;
+        fn_7100A16DE0(group);
+    }
+}
+
+void TUnk_E5BF98::fn_7100A47A00(TUnk_A6AAE0Item* in_pItem) {
+    if (in_pItem->m_eGroupType == 4 && (in_pItem->m_uValue == 0 || in_pItem->m_uValue == 5) &&
+        fn_7100A34A00(in_pItem->m_groupID)) {
+        return;
+    }
+    if (m_entries.fn_7100A6B5C0(in_pItem) == AK_Success) {
+        TUnk_SwitchArg group;
+        group.m_eGroupType = in_pItem->m_eGroupType;
+        group.m_groupID = in_pItem->m_groupID;
+        fn_7100A16B00(group);
+    }
+}
+
+void TUnk_A4BE10::fn_7100A47B80() {
+    if (!m_pAuxData) {
+        return;
+    }
+    for (AkUInt32 i = 0; m_pAuxData->m_uFlags != 0; ++i) {
+        AkUInt64 uBit = 1ULL << i;
+        if (m_pAuxData->m_uFlags & uBit) {
+            m_pAuxData->m_uFlags &= ~uBit;
+        }
+    }
+    fn_7100A4F410();
+}

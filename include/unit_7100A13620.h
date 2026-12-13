@@ -8,7 +8,13 @@
 // original's.
 
 class TUnk_A70410;
-struct TUnk_SwitchArg;  // unit_7100979E10.h (passed by value; complete where the calls are made)
+// One switch argument of TUnk_E55600 (8 bytes): a group id and its kind (8 when the node has none at that depth).
+// Role names, not the original's (lead: the SDK's AkSwitchGroupKey / AkGroupType pair). Defined here (not with
+// TUnk_E55600 in unit_7100979E10.h) because TUnk_E5BF98's entries hold one by value.
+struct TUnk_SwitchArg {
+    AkUInt32 m_groupID;
+    AkUInt8 m_eGroupType;
+};
 
 // The game-object key a monitor registers with (0x30 bytes: object, playing id, then three fields that start at 0,
 // 0xFF, 0xFF and a pointer; lead: the SDK's AkRTPCKey). Role names, not the original's.
@@ -49,6 +55,9 @@ public:
 
     void fn_7100A16B00(TUnk_SwitchArg in_arg);  // registers one group (adds it to m_args)
     void fn_7100A16EE0();                       // unregisters every group of m_args and empties it
+    // Unregisters one group (TUnk_SwitchMgr::fn_7100A14860) when m_args has it, and takes it out of m_args (binary
+    // search on the 40-bit group; unit_7100A13620). Its callers drop the last entry that used the group first.
+    void fn_7100A16DE0(TUnk_SwitchArg in_arg);
 
 public:  // the node root and the voice code read the key of a listed context (unit_7100A4D340, unit_7100ACD620)
     TUnk_SwitchRtpcKey m_rtpcKey;         // +0x8

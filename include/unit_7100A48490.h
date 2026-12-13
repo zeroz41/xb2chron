@@ -361,7 +361,6 @@ class TUnk_E5BF98;
 struct AkNodeParamTarget;
 struct AkNodeAuxData;
 struct AkNodeAuxList;
-struct AkNodeAuxTarget;
 // The node's block at +0x68 (made by fn_7100A4D000 from lbl_71011CB4C0's pool; laid out only as far as read here).
 // Role names, not the original's.
 class TUnk_A44420;  // unit_71009F6DB0.h
@@ -538,7 +537,7 @@ public:
     // unlists it.
     virtual void fn_7100A51C60(TUnk_E5BF98* in_pContext, const AkUInt64* in_pMask);
     // Slot 80: drops in_pTarget from m_pAuxData's entries, then hands it every owned entry (fn_7100A47A80).
-    virtual void fn_7100A51EC0(AkNodeAuxTarget* in_pTarget);
+    virtual void fn_7100A51EC0(TUnk_E5BF98* in_pTarget);
     virtual void fn_7100A47D00(bool in_bFlag);  // slot 81: runs itself with false on the child data's nodes
     // Slots 82/83: fill io_pTarget, then hand it, the id and both values to slot 4 of each listed context whose entry
     // has the id's bit (82: only the contexts of in_pGameObj when it is set).
@@ -585,6 +584,9 @@ public:
     AkUInt32 fn_7100A4EF80(const void* in_pKey);  // m_childIndex's fn_7100A6CD20 for this node
     AkNodeAuxData* fn_7100A4F060();  // m_pAuxData, made first (pool 2) when the node has none
     void fn_7100A4F410();  // gives m_pAuxData back and clears it
+    // Clears m_pAuxData's flags bit by bit, then gives it back (fn_7100A4F410); nothing without one. Slot 5
+    // (fn_7100A4BFC0) calls it (unit_7100A46060).
+    void fn_7100A47B80();
     // Makes m_pChildData (from lbl_71011CB4C0's pool) when the node has none, and the parents' and output bus's; false
     // when one fails (unit_7100A4BE10).
     bool fn_7100A4D000();
@@ -824,15 +826,9 @@ struct TUnk_A1EFB0 {
     TUnk_A1EFB0Ref m_ref;  // +0x38
 };
 
-// The object of an aux entry (unit_7100A46060; laid out nowhere yet). Slot 80 hands it the node's owned entries.
-struct AkNodeAuxTarget {
-    // Files the owned entry under the target (fn_7100A6B620 on its +0x58 array, fn_7100A16DE0 when newly added).
-    void fn_7100A47A80(TUnk_A6AAE0Item* in_pItem);
-};
-
 // Drops in_pTarget's entry from the sorted entries (binary search on the target's key at +8, then the entry with that
 // target; unit_7100A46060). It reads like the SDK's sorted-array Unset, a template member there (inferred).
-bool fn_7100A46F40(AkNodeArray<AkNodeAuxEntry>* io_pEntries, AkNodeAuxTarget* in_pTarget);
+bool fn_7100A46F40(AkNodeArray<AkNodeAuxEntry>* io_pEntries, TUnk_E5BF98* in_pTarget);
 
 class TUnk_E5BE80;
 

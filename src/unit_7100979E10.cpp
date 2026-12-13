@@ -164,13 +164,13 @@ void TUnk_E54EE0::fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) {
     }
 }
 
-void TUnk_E54EE0::fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+void TUnk_E54EE0::fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                                 AkReal32 in_fArg) {
     if (in_paramID == 0x21) {
         fn_7100970940(false);
         return;
     }
-    TUnk_E5BE80::fn_7100A43800(in_uArg, in_paramID, in_uArg2, in_fValue, in_fArg);
+    TUnk_E5BE80::fn_7100A43800(io_pTarget, in_paramID, in_uArg2, in_fValue, in_fArg);
 }
 
 AkUInt32 TUnk_E54EE0::fn_7100A099C0() {

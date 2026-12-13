@@ -38,7 +38,7 @@ public:
     }
     bool fn_71009CB3E0() override { return m_bStopped; }  // slot 5
 
-    void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+    void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                        AkReal32 in_fArg) override {
         fn_7100970940(false);
     }
