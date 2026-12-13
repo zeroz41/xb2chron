@@ -9384,7 +9384,7 @@ ml/DrMan.cpp:
 	.rodata      start:0x00C337C4 end:0x00C33960
 	.data        start:0x00E50858 end:0x00E50C38
 	.data        start:0x00E8C6E0 end:0x00E8CE10
-	.bss         start:0x011C3E90 end:0x011C4109
+	.bss         start:0x011C3E90 end:0x011C4110
 
 ml/DrAPCache.cpp:
 	.text        start:0x007D5420 end:0x007D74E8
@@ -9400,7 +9400,7 @@ ml/DrCalcViewWork_71007D74F0.cpp:
 	.rodata      start:0x00C2D63A end:0x00C2D64C
 	.data        start:0x00E50C78 end:0x00E50D08
 	.data        start:0x00E8CE18 end:0x00E8CE28
-	.bss         start:0x011C4118 end:0x011C4179
+	.bss         start:0x011C4118 end:0x011C4180
 
 ml/DrCalcViewWork_71007DB940.cpp:
 	.text        start:0x007DB940 end:0x007DBBE8
@@ -9834,7 +9834,7 @@ layer/LayerObj.cpp:
 layer/LayerSortMan.cpp:
 	.text        start:0x009222F0 end:0x00923B2C
 	.data        start:0x00E8FD58 end:0x00E8FD60
-	.bss         start:0x011C5140 end:0x011C5169
+	.bss         start:0x011C5140 end:0x011C5170
 
 layer/LayerShdManager.cpp:
 	.text        start:0x00923B30 end:0x009268E8
