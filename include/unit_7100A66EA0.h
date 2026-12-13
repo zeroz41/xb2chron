@@ -55,6 +55,9 @@ public:
     TUnk_A6AAE0() : m_items(0), m_length(0), m_reserved(0) {}
     ~TUnk_A6AAE0();       // fn_7100A6AAE0
     void fn_7100A6ABC0();  // empties it (the destructor's body)
+    // Takes the entry with id in_id (its +4) out of the array (the later ones move down) into out_pItem; false when none
+    // has it.
+    bool fn_7100A6B120(AkUInt32 in_id, TUnk_A6AAE0Item*& out_pItem);
 
     TUnk_A6AAE0Item** m_items;  // +0x0
     AkUInt32 m_length;          // +0x8

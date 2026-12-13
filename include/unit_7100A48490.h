@@ -90,6 +90,14 @@ public:
 // The block TUnk_A0B2C0 keeps at +8 (laid out in unit_7100A02D00.h).
 struct TUnk_A0B320;
 
+// One update of the node root's slot 63 (8 bytes): the id, index and flag it hands to the child index and the child
+// list. Role names, not the original's.
+struct AkNodeIndexUpdate {
+    AkUInt32 m_id;     // +0x0
+    AkUInt8 m_index;   // +0x4
+    bool m_bFlag;      // +0x5
+};
+
 // A member of TUnk_E5A830 at +0xA0 and of the node root TUnk_A4BE10 at +0xA0 (0x10 bytes: the object that holds it, a
 // pool-2 block with a sorted entry list, read from a bank by fn_7100A0B320). Named after its destructor; the name is
 // not the original's. Moved here from unit_7100A02D00.h: the node root holds one.
@@ -100,6 +108,13 @@ public:
     // Reads the entries from a bank stream (0x164 bytes; 52 when pool 2 runs out); not written.
     AKRESULT fn_7100A0B320(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
     void fn_7100A0C220();  // the node root's slot 41 forwards to it
+    // AK_Success, or 0x47 when the entry for in_index has bit 0 of its m_extraA set (unit_7100A099B0).
+    AKRESULT fn_7100A0BF40(AkUInt8 in_index);
+    // Sets one entry (fn_7100A50270 forwards its arguments; unit_7100A099B0, not written).
+    AKRESULT fn_7100A0B4A0(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iLevel);
+    // Sets in_count entries (slot 63 forwards them with whether the child index changed; unit_7100A099B0, not written).
+    AKRESULT fn_7100A0B9A0(AkUInt32 in_count, const AkNodeIndexUpdate* in_pEntries, AkInt32 in_iLevel,
+                           bool in_bIndexChanged);
 
     TUnk_E5CA98* m_pOwner;  // +0x0
     TUnk_A0B320* m_pBlock;  // +0x8
@@ -282,11 +297,13 @@ struct AkNodeActionParams {
 };
 
 struct TUnk_A1EFB0;
+struct TUnk_A1EFB0Ref;
 class TUnk_A70410;
 class TUnk_E5BF98;
 struct AkNodeParamTarget;
 struct AkNodeAuxData;
 struct AkNodeAuxList;
+struct AkNodeAuxTarget;
 // The node's block at +0x68 (made by fn_7100A4D000 from lbl_71011CB4C0's pool; laid out only as far as read here).
 // Role names, not the original's.
 struct AkNodeChildData {
@@ -352,7 +369,9 @@ public:
     virtual void fn_7100A4CDF0();
     virtual void fn_7100A4ACF0() = 0;
     virtual void fn_7100A4AE90() = 0;
-    virtual void fn_7100A52050();
+    // Slot 39: fn_7100A520F0's counting (both kinds when bit 0 of in_uForwardFlags is set), then the same on the output
+    // bus (flags 1) and the parent (bit 0 taken off when the bus had it); true when every fn_7100A4D000 succeeded.
+    virtual bool fn_7100A52050(AkUInt16 in_uForwardFlags);
     virtual void fn_7100A52140();
     virtual void fn_7100A4CE60();  // forwards to the +0xA0 member
     virtual AkUInt32 fn_7100A4CE70();  // 1
@@ -380,13 +399,16 @@ public:
     virtual void fn_7100A50000(AkUInt8 in_id, AkInt32& out_value);
     // Slot 62: the value of property in_index + 0x4C in m_props, or null.
     virtual AkReal32* fn_7100A50220(AkUInt32 in_index);
-    virtual void fn_7100A50320();
+    // Slot 63: the child index takes the updates when the child list's level is at most in_iLevel, then the child list
+    // takes them (fn_7100A0B9A0).
+    virtual AKRESULT fn_7100A50320(AkUInt32 in_count, const AkNodeIndexUpdate* in_pEntries, AkInt32 in_iLevel);
     virtual void fn_7100A4AA70() = 0;
     virtual void fn_7100A4A9F0() = 0;
     virtual void fn_7100A4ABE0() = 0;
     virtual void fn_7100A51730();
-    virtual void fn_7100A51820();
-    virtual void fn_7100A518C0();
+    // Slot 68: takes the owned entry with in_id out of m_ownedEntries, hands it to slot 69, resets it and gives it back.
+    virtual void fn_7100A51820(AkUInt32 in_id);
+    virtual void fn_7100A518C0(TUnk_A6AAE0Item* in_pItem);  // slot 69 (slot 68 hands it the entry it took out)
     virtual void fn_7100976FC0();
     virtual void fn_7100977080();
     virtual void fn_7100977110();
@@ -403,7 +425,8 @@ public:
     // Slot 79 (body in unit_7100A4F7A0): lists the context for the ids of the mask it shares with the aux block, else
     // unlists it.
     virtual void fn_7100A51C60(TUnk_E5BF98* in_pContext, const AkUInt64* in_pMask);
-    virtual void fn_7100A51EC0();
+    // Slot 80: drops in_pTarget from m_pAuxData's entries, then hands it every owned entry (fn_7100A47A80).
+    virtual void fn_7100A51EC0(AkNodeAuxTarget* in_pTarget);
     virtual void fn_7100A47D00(bool in_bFlag);  // slot 81: runs itself with false on the child data's nodes
     // Slots 82/83: fill io_pTarget, then hand it, the id and both values to slot 4 of each listed context whose entry
     // has the id's bit (82: only the contexts of in_pGameObj when it is set).
@@ -452,6 +475,13 @@ public:
     void fn_7100A4C1C0();  // releases m_pChildData (unit_7100A4BE10)
     // m_bInherited of the first node up the parents that has m_bOverrideInherited set (or of the top node).
     bool fn_7100A530C0();
+    // Property 0x41 (60 when unset) of the first node up the parents that has m_bOverrideProp41 set (or of the top
+    // node) into out_value; that node's m_bProp41Flag.
+    bool fn_7100A53000(AkInt32& out_value);
+    // The same for one entry (fn_7100A0BF40's refusal first; the child list takes it with fn_7100A0B4A0).
+    AKRESULT fn_7100A50270(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iLevel);
+    // m_pSubscriber's m_ref of the first node up the parents (slot 8) that has a subscriber; null when none has one.
+    TUnk_A1EFB0Ref* fn_7100A537C0();
 
     // Role names below are inferred from use; none is the original's.
     TUnk_A6AAE0 m_ownedEntries;   // +0x40: the destructor empties it
@@ -478,7 +508,8 @@ public:
     AkUInt32 m_bStateBit1 : 1;     // fn_7100A503D0
     AkUInt32 m_uStateBits2 : 3;
     AkUInt32 m_bOverrideInherited : 1;  // bit 21: fn_7100A530C0 stops walking up the parents when set
-    AkUInt32 m_uStateBits6 : 2;
+    AkUInt32 m_bOverrideProp41 : 1;  // bit 22: fn_7100A53000 stops walking up the parents when set
+    AkUInt32 m_bProp41Flag : 1;      // bit 23: fn_7100A53000's answer
     AkUInt32 m_bInherited : 1;     // fn_7100A530C0's answer
     AkUInt32 m_bStateBit9 : 1;
     AkUInt32 m_bDestroying : 1;  // slot 6 sets it before slot 5 runs; fn_7100A4C490 does nothing while it is set
@@ -577,5 +608,36 @@ struct AkNodeAuxData {
     AkNodeAuxEntries m_entries;            // +0x10
     AkUInt64 m_uReserved;                  // +0x20: zeroed by the constructor, no reader seen (role unproven)
 };
+
+
+// A ref-counted pool-0 block (its u16 count at +0x10; at 0 its items and the block go back to pool 0). Not laid out.
+struct TUnk_A1EFB0Shared;
+
+// The sub-object at +0x38 of TUnk_A1EFB0: fn_7100A537C0 hands it out (laid out only as far as read; role names, not
+// the original's).
+struct TUnk_A1EFB0Ref {
+    AkUInt8 pad_0[0x8];
+    TUnk_A1EFB0Shared* m_pShared;  // +0x8: fn_7100A1F070 releases it (role unproven)
+};
+
+// The object at the node root's +0x60 (m_pSubscriber; destructor fn_7100A1EFB0, which gives its pool-2 arrays at
+// +0x18 and +0x28 back; unit_7100A1EDE0). Named after its destructor; laid out only as far as read here.
+struct TUnk_A1EFB0 {
+    // Releases m_ref.m_pShared and clears it (unit_7100A1EDE0; the destructor inlines it).
+    void fn_7100A1F070();
+
+    AkUInt8 pad_0[0x38];
+    TUnk_A1EFB0Ref m_ref;  // +0x38
+};
+
+// The object of an aux entry (unit_7100A46060; laid out nowhere yet). Slot 80 hands it the node's owned entries.
+struct AkNodeAuxTarget {
+    // Files the owned entry under the target (fn_7100A6B620 on its +0x58 array, fn_7100A16DE0 when newly added).
+    void fn_7100A47A80(TUnk_A6AAE0Item* in_pItem);
+};
+
+// Drops in_pTarget's entry from the sorted entries (binary search on the target's key at +8, then the entry with that
+// target; unit_7100A46060). It reads like the SDK's sorted-array Unset, a template member there (inferred).
+bool fn_7100A46F40(AkNodeArray<AkNodeAuxEntry>* io_pEntries, AkNodeAuxTarget* in_pTarget);
 
 #endif
