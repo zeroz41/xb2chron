@@ -5,6 +5,7 @@
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
 #include "unit_71009CF7B0.h"
+#include "unit_7100A987D0.h"
 
 TUnk_E5A180::TUnk_E5A180(AkUInt16 in_uArg) : TUnk_E58508(in_uArg) {}
 
@@ -209,6 +210,98 @@ TUnk_E5A620::~TUnk_E5A620() {
 TUnk_E5A728::TUnk_E5A728() {}
 
 TUnk_E5A980::TUnk_E5A980() {}
+
+TUnk_A0B2C0::~TUnk_A0B2C0() {
+    if (m_pBlock) {
+        AkDelete(2, m_pBlock);
+        m_pBlock = 0;
+    }
+}
+
+// The original calls this getter from TUnk_E5A830::fn_7100A103C0 (another SDK source file there): kept out of line.
+__attribute__((noinline)) TUnk_A0B8D0Entry* TUnk_A0B8D0::fn_7100A0B8D0(AkUInt32 in_uIndex) {
+    return in_uIndex < m_entries.m_length ? m_entries.m_items + in_uIndex : 0;
+}
+
+TUnk_E5A728* TUnk_E5A728::fn_7100A10090() {
+    return AkNew(2, TUnk_E5A728());
+}
+
+TUnk_E5A830::TUnk_E5A830() : m_entryLists(this), m_targets(&m_entryLists) {}
+
+TUnk_E5A830::~TUnk_E5A830() {}
+
+TUnk_E5A830* TUnk_E5A830::fn_7100A102D0() {
+    return AkNew(2, TUnk_E5A830());
+}
+
+AKRESULT TUnk_E5A830::fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) {
+    AKRESULT eResult = TUnk_E5A620::fn_7100A0ECC0(io_pData, io_ulDataSize);
+    if (eResult == AK_Success) {
+        eResult = m_entryLists.fn_7100A0B320(io_pData, io_ulDataSize);
+    }
+    fn_7100A103C0();
+    return eResult;
+}
+
+void TUnk_E5A830::fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) {
+    fn_7100A9A720(m_paramPluginID, m_key, in_index);
+}
+
+TUnk_A0B8D0* TUnk_E5A830::fn_7100A10460() {
+    return currentList();
+}
+
+AkUInt32 TUnk_E5A830::fn_7100A104E0(AkUInt8 in_index) {
+    TUnk_A0B8D0Entry* pEntry = m_targets.fn_7100A6D080(in_index, 0);
+    return pEntry ? pEntry->m_id : 0;
+}
+
+void TUnk_E5A830::fn_7100A10510(AkUInt8 in_index) {
+    if (!m_targets.m_pTarget) {
+        return;
+    }
+    TUnk_A0B8D0Entry* pEntry = m_entryLists.m_pBlock ? m_entryLists.m_pBlock->m_list.fn_7100A0B760(in_index) : 0;
+    AkUInt32 id = pEntry ? pEntry->m_id : 0;
+    bool bFlag = pEntry ? pEntry->m_bFlag : false;
+    fn_7100A10620(in_index, id, bFlag);
+}
+
+void TUnk_E5A830::fn_7100A10620(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag) {
+    TUnk_A6C680* pTarget = m_targets.fn_7100A6C680(0, 0, true);
+    if (!pTarget) {
+        return;
+    }
+    bool bAdded;
+    TUnk_A0B8D0Entry* pEntry = pTarget->m_list.fn_7100A0C600(in_index, &bAdded);
+    if (!pEntry || (pEntry->m_id == in_id && pEntry->m_bFlag == in_bFlag)) {
+        return;
+    }
+    if (m_targets.fn_7100A6D120(in_index, in_id, in_bFlag)) {
+        fn_7100A12F10();
+        fn_7100A10380(in_index, 0);
+    }
+}
+
+TUnk_E5A980* TUnk_E5A980::fn_7100A106F0() {
+    return AkNew(2, TUnk_E5A980());
+}
+
+AkUInt32 TUnk_E5A830::fn_7100A083C0() {
+    return 5;
+}
+
+AkUInt32 TUnk_E5A830::fn_7100A083D0() {
+    return 19;
+}
+
+void TUnk_E5A830::fn_7100A08420() {
+    fn_7100A1F340(this, 11);
+}
+
+AkUInt32 TUnk_E5A830::fn_7100A12EC0() {
+    return 1;
+}
 
 void TUnk_E5AB90::fn_7100A08420() {
     fn_7100A1F340(this, 10);
