@@ -19,6 +19,10 @@ public:
 
     // the next view in its list: every view in a transfer list is a transfer
     TUnk_DeferredTransfer* next() const { return static_cast<TUnk_DeferredTransfer*>(m_next); }
+
+    // a cancelled transfer's release: under the device's m_lockScheduling, the I/O memory takes its block back once
+    // no other stream's transfer waits on the low-level one (fn_7100B6B540, unit_7100B6A800; role inferred)
+    void fn_7100B6B540();
 };
 
 // The transfers a stream has asked for, in order: the last one first in memory, then the first (the SDK's list with a
@@ -46,6 +50,15 @@ struct TUnk_TransferList {
             m_first = item;
         }
     }
+    void removeFirst() {
+        if (TUnk_DeferredTransfer* first = m_first) {
+            TUnk_DeferredTransfer* next = first->next();
+            if (!next)
+                m_last = nullptr;
+            m_first = next;
+            first->m_next = nullptr;
+        }
+    }
     // takes an item out, given the one before it (null for the first) (inferred the SDK list's Erase(IteratorEx))
     void erase(TUnk_DeferredTransfer* item, TUnk_DeferredTransfer* previous);
 
@@ -68,6 +81,31 @@ inline void TUnk_TransferList::erase(TUnk_DeferredTransfer* item, TUnk_DeferredT
 // The cancelled transfers still owned by the I/O thread (a list without a last item).
 struct TUnk_TransferStack {
     TUnk_DeferredTransfer* m_first = nullptr;
+
+    void addFirst(TUnk_DeferredTransfer* item) {
+        if (m_first == nullptr) {
+            m_first = item;
+            item->m_next = nullptr;
+        } else {
+            item->m_next = m_first;
+            m_first = item;
+        }
+    }
+    // takes an item out wherever it is (inferred the SDK list's Remove)
+    void remove(TUnk_DeferredTransfer* item) {
+        TUnk_DeferredTransfer* previous = nullptr;
+        TUnk_DeferredTransfer* it = m_first;
+        for (; it; previous = it, it = it->next()) {
+            if (it == item)
+                break;
+        }
+        if (!it)
+            return;
+        if (it == m_first)
+            m_first = it->next();
+        else
+            previous->m_next = it->m_next;
+    }
 
     ~TUnk_TransferStack() { m_first = nullptr; }
 };
@@ -250,6 +288,14 @@ public:
     TUnk_DeferredTransfer* fn_7100B62F00(TUnk_E60CD0* stream, TUnk_MemBlock* block, AkUInt32 offset,
                                          AkUInt64 position, AkUInt32 bufferSize, AkUInt32 requestedSize,
                                          TUnk_LowLevelTransfer*& lowLevelTransfer);
+
+    // an automatic stream's next transfer from a file position: a transfer record over a cached block or a new one
+    // (with the device's next free low-level transfer, out), its size (in/out); existing when a block already holds
+    // the data; null when there is no memory (0x284 bytes; not written yet; inferred PrepareTransfer for automatic
+    // streams)
+    TUnk_DeferredTransfer* fn_7100B630B0(TUnk_E60E40* stream, AkInt64 cacheId, AkUInt64 position, AkUInt32 bufferSize,
+                                         AkUInt32 alignment, bool endOfFile, bool cacheOnly, AkUInt32& size,
+                                         TUnk_LowLevelTransfer*& lowLevelTransfer, bool& existing);
 
     TUnk_LowLevelTransferList m_freeTransfers;     // +0x630
     TUnk_LowLevelTransfer* m_transferPool = nullptr;  // +0x648

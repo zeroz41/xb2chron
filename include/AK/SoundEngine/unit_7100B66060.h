@@ -45,6 +45,7 @@ struct TUnk_StreamInfo {
 
 class TUnk_E61378;
 struct TUnk_MemBlock;
+struct TUnk_LowLevelTransfer;
 struct TUnk_StmMemView;
 
 // The device's I/O memory: its blocks and their lists (vtable lbl_7100E617B8: its destructors only; 0x368 bytes,
@@ -62,13 +63,31 @@ public:
     // sets the memory up from the device's settings; the device passes itself, kept at +0x360 (inferred Init; the
     // role of the second argument is unproven)
     AKRESULT fn_7100B69CC0(const TUnk_DeviceSettings& settings, TUnk_E617F8* ioThread);
+    // frees what fn_7100B69CC0 set up (fn_7100B6A0A0, unit_7100B66060's range; the device's fn_7100B65140 calls it
+    // after stopping the I/O thread; inferred Term)
+    void fn_7100B6A0A0();
     // gives a block back (its last user is gone) (inferred ReleaseBlock)
     void fn_7100B6A1B0(TUnk_MemBlock* block);
     // a new block (pool 7, 0x30 bytes) over the data of a block whose transfer is still running; null when out of
     // memory (inferred CloneTempBlock)
     void fn_7100B6ADC0(TUnk_MemBlock* block, TUnk_MemBlock*& clone);
+    // looks a cached file's data up (cache id, position, buffer size, alignment, end of file): the block holding it
+    // (null for none) and the offset of the data in it; may shorten size (0x1F0 bytes; inferred GetCachedBlock)
+    AkUInt32 fn_7100B6A600(AkInt64 cacheId, AkUInt64 position, AkUInt32 bufferSize, AkUInt32 alignment,
+                           bool endOfFile, AkUInt32& size, TUnk_MemBlock*& block);
+    // a free block of at least size bytes at the alignment, null when there is none (0x250 bytes; inferred
+    // GetOldestFreeBlock)
+    void fn_7100B6A2A0(AkUInt32 size, AkUInt32 alignment, TUnk_MemBlock*& block);
+    // ties a block to the low-level transfer that fills it and to the file data (cache id, position, size) it
+    // will hold (0x53C bytes; inferred TagBlock)
+    void fn_7100B6A880(TUnk_MemBlock* block, TUnk_LowLevelTransfer* transfer, AkInt64 cacheId, AkUInt64 position,
+                       AkUInt32 size);
 
-    AkUInt8 pad_8[0x360];
+    AkUInt8 pad_8[0x350];
+    // +0x358: set by fn_7100B69CC0; the automatic streams look the cache up only when it is set (role inferred, the
+    // name is not the original's)
+    bool m_cachingEnabled;
+    AkUInt8 pad_359[0xF];
 };
 
 struct TUnk_DeviceSettings;
@@ -81,6 +100,10 @@ struct TUnk_LowLevelTransfer;
 struct TUnk_StmTaskList {
     // pushes a task in front (inferred AkListBareLight::AddFirst; defined after TUnk_E61378)
     void addFirst(TUnk_E61378* task);
+    // takes a task out, given the one before it (null for the first) (inferred AkListBareLight's Erase)
+    void erase(TUnk_E61378* task, TUnk_E61378* prev);
+    // drops every task (inferred AkListBareLight::Term)
+    void term() { m_first = nullptr; }
 
     TUnk_E61378* m_first = nullptr;
 };
@@ -244,9 +267,20 @@ public:
     // the task to serve next and its deadline (ms), under m_lockTaskLists; null for none (inferred
     // SchedulerFindNextTask)
     TUnk_E61378* fn_7100B65AE0(AkReal32& deadline);
+    // fn_7100B65AE0 while the I/O thread waits for memory: the standard task to serve next only (0x234 bytes; not
+    // written yet; inferred ScheduleStdStmOnly)
+    TUnk_E61378* fn_7100B65DA0(AkReal32& deadline);
+    // fn_7100B65AE0 when no standard task is urgent: frees the automatic tasks that may be destroyed, totals their
+    // virtual buffering (slot 10), weighs the caching streams against m_maxCachePinnedBytes (slots 9, 11, 12) and
+    // stores the total in m_currentCachePinnedBytes; the automatic task to serve, null for none (0x264 bytes; not
+    // written yet)
+    TUnk_E61378* fn_7100B65860();
     // walks one task list, freeing its tasks that may be destroyed (pool 7) (inferred the SDK's cleanup of
     // destroyed streams)
     void fn_7100B65620(TUnk_StmTaskList& tasks);
+    // one pass of fn_7100B653E0 over a task list: frees the tasks marked for destruction that may be destroyed
+    // (pool 7), kills the others; true (and the list dropped) once it is empty
+    bool clearTaskList(TUnk_StmTaskList& tasks);
     // a cached stream's new priority (0..100 is kept); a change restarts the caching of every automatic stream
     // (slot 11), under m_lockTaskLists (inferred UpdateCachingPriority; the stream manager's cache pin functions
     // fn_7100B61CA0, fn_7100B62100, fn_7100B62320 call it)
@@ -348,6 +382,11 @@ public:
     // hands the deferred open's request out for a batch open, uncounting the task in the device (m_destroyState 1
     // meanwhile): AK_Success when there is one, else AK_Fail (m_destroyState 2)
     AKRESULT fn_7100B66760(TUnk_AsyncFileOpenData*& openData);
+    // m_isWaitingForIO, read under m_lockStatus (inferred RequiresScheduling)
+    bool requiresScheduling() {
+        AkAutoLock<CAkLock> lock(m_lockStatus);
+        return m_isWaitingForIO;
+    }
 
     TUnk_E61378* m_nextTask = nullptr;  // the device's task list link
     TUnk_DeferredOpenData* m_deferredOpenData = nullptr;
@@ -370,6 +409,14 @@ public:
     bool m_isLanguageSpecific = false;  // +0x83
     bool m_isWaitingForIO = false;      // +0x84
 };
+
+inline void TUnk_StmTaskList::erase(TUnk_E61378* task, TUnk_E61378* prev) {
+    TUnk_E61378* next = task->m_nextTask;
+    if (task == m_first)
+        m_first = next;
+    else
+        prev->m_nextTask = next;
+}
 
 inline void TUnk_StmTaskList::addFirst(TUnk_E61378* task) {
     if (m_first == nullptr) {
@@ -435,6 +482,10 @@ public:
                            AkUInt32& outSize);
     // sets the status and result, then schedules or unschedules the stream (inferred SetStatus)
     void fn_7100B66DD0(TUnk_StmStatus status, AKRESULT result);
+    // takes a finished transfer's view back: with storeData (and the stream neither destroyed nor in error) its bytes
+    // count as transferred, then its block goes back to the I/O memory and the view is freed (pool 7), under the
+    // device's m_lockScheduling (inferred AddMemView)
+    void fn_7100B67530(TUnk_StmMemView* view, bool storeData);
 
     AkUInt64 m_position = 0;     // +0x90: the block-aligned position of the next transfer
     void* m_buffer = nullptr;    // +0x98
@@ -476,6 +527,9 @@ struct TUnk_MemBlock {
     void* m_data;
     TUnk_LowLevelTransfer* m_transfer;  // +0x10: the transfer filling it, null when none
     AkUInt32 m_availableSize;
+    // +0x1C: the block's buffer size (fn_7100B630B0 hands it to the low-level transfer as its buffer size; role
+    // inferred, the name is not the original's)
+    AkUInt32 m_allocSize;
 };
 
 // A view of an automatic stream's buffered data (inferred CAkStmMemView; freed to pool 7). The names are not the

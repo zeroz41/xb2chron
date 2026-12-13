@@ -184,6 +184,79 @@ AKRESULT TUnk_E61320::fn_7100B65070(const TUnk_DeviceSettings& settings, AkDevic
     return fn_7100B6B8E0(settings.m_threadProperties, startIoThread);
 }
 
+inline bool TUnk_E61320::clearTaskList(TUnk_StmTaskList& tasks) {
+    TUnk_E61378* prev = nullptr;
+    TUnk_E61378* task = tasks.m_first;
+    while (task) {
+        if (task->m_isToBeScheduled == true) {
+            if (task->fn_7100B66500()) {
+                TUnk_E61378* next = task->m_nextTask;
+                if (tasks.m_first == task)
+                    tasks.m_first = next;
+                else
+                    prev->m_nextTask = next;
+                AkDelete(7, task);
+                task = next;
+            } else {
+                prev = task;
+                task = task->m_nextTask;
+            }
+        } else {
+            task->fn_7100B67770();
+            prev = task;
+            task = task->m_nextTask;
+        }
+    }
+    if (tasks.m_first)
+        return false;
+    tasks.term();
+    return true;
+}
+
+void TUnk_E61320::fn_7100B65140() {
+    m_lockTaskLists.Lock();
+    m_uMaxConcurrentIO = 0;
+    bool tasksCleared = clearTaskList(m_stdTasks);
+    tasksCleared &= clearTaskList(m_autoTasks);
+    m_lockTaskLists.Unlock();
+    bool cleared = fn_7100B653E0();
+    fn_7100B6BAD0();
+    if (!tasksCleared || !cleared) {
+        TUnk_E61378* task = m_stdTasks.m_first;
+        while (task) {
+            TUnk_E61378* next = task->m_nextTask;
+            m_stdTasks.erase(task, nullptr);
+            AkDelete(7, task);
+            task = next;
+        }
+        task = m_autoTasks.m_first;
+        while (task) {
+            TUnk_E61378* next = task->m_nextTask;
+            m_autoTasks.erase(task, nullptr);
+            AkDelete(7, task);
+            task = next;
+        }
+    }
+    m_ioMemory.fn_7100B6A0A0();
+    AkDelete(7, this);
+}
+
+bool TUnk_E61320::fn_7100B653E0() {
+    AkInt64 start = nn::os::GetSystemTick().GetInt64Value();
+    for (;;) {
+        m_lockTaskLists.Lock();
+        bool empty = clearTaskList(m_stdTasks);
+        empty &= clearTaskList(m_autoTasks);
+        m_lockTaskLists.Unlock();
+        AkInt64 now = nn::os::GetSystemTick().GetInt64Value();
+        if (empty)
+            return empty;
+        nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
+        if ((AkReal32)(now - start) / g_fFreqRatio >= 2000.f)
+            return empty;
+    }
+}
+
 void TUnk_E61320::fn_7100B65620(TUnk_StmTaskList& tasks) {
     TUnk_E61378* prev = nullptr;
     TUnk_E61378* task = tasks.m_first;
@@ -228,6 +301,72 @@ void TUnk_E61320::fn_7100B657E0(TUnk_E61558* stream, AkInt8 priority) {
     AkAutoLock<CAkLock> lock(m_lockTaskLists);
     for (TUnk_E61378* task = m_autoTasks.m_first; task; task = task->m_nextTask)
         task->fn_7100B649C0();
+}
+
+TUnk_E61378* TUnk_E61320::fn_7100B65DA0(AkReal32& deadline) {
+    TUnk_E61378* task = m_stdTasks.m_first;
+    TUnk_E61378* prev = nullptr;
+    while (task) {
+        if (task->m_isToBeScheduled == true) {
+            if (task->fn_7100B66500()) {
+                TUnk_E61378* next = task->m_nextTask;
+                if (m_stdTasks.m_first == task)
+                    m_stdTasks.m_first = next;
+                else
+                    prev->m_nextTask = next;
+                AkDelete(7, task);
+                task = next;
+            } else {
+                prev = task;
+                task = task->m_nextTask;
+            }
+        } else if (task->m_streamType == 0 && task->requiresScheduling()) {
+            break;
+        } else {
+            prev = task;
+            task = task->m_nextTask;
+        }
+    }
+    if (!task)
+        return nullptr;
+
+    TUnk_E61378* best = task;
+    AkReal32 bestDeadline = best->fn_7100B674C0();
+    prev = best;
+    task = best->m_nextTask;
+    while (task) {
+        if (task->m_isToBeScheduled == true) {
+            if (task->fn_7100B66500()) {
+                TUnk_E61378* next = task->m_nextTask;
+                if (m_stdTasks.m_first == task)
+                    m_stdTasks.m_first = next;
+                else
+                    prev->m_nextTask = next;
+                AkDelete(7, task);
+                task = next;
+            } else {
+                prev = task;
+                task = task->m_nextTask;
+            }
+        } else {
+            if (task->m_streamType == 0 && task->requiresScheduling()) {
+                AkReal32 taskDeadline = task->fn_7100B674C0();
+                if (taskDeadline == 0
+                        ? task->m_priority > best->m_priority || bestDeadline > 0 ||
+                              (task->m_priority == best->m_priority &&
+                               (AkReal32)(m_time - task->m_transferStartTick) / g_fFreqRatio >
+                                   (AkReal32)(m_time - best->m_transferStartTick) / g_fFreqRatio)
+                        : !(taskDeadline >= bestDeadline)) {
+                    best = task;
+                    bestDeadline = taskDeadline;
+                }
+            }
+            prev = task;
+            task = task->m_nextTask;
+        }
+    }
+    deadline = bestDeadline;
+    return best;
 }
 
 bool TUnk_E61320::fn_7100B65FE0(TUnk_E61378* task) {
