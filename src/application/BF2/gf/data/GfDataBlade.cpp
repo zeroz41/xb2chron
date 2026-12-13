@@ -8324,10 +8324,7 @@ const char* GfDataBlade::getBaseEfbWeaponName(unsigned int blade) {
         return "";
     }
     unsigned int type = getSDataBlade(blade)->m_weaponType;
-    if (blade == 1004 || (blade >= 1005 && blade < 1008) || blade == 1010) {
-        return s_weaponNameSuffixes[type];
-    }
-    if (blade >= 1197 && blade <= 1422) {
+    if ((blade >= 1004 && blade < 1008) || blade == 1010 || (blade >= 1197 && blade <= 1422)) {
         return s_weaponNameSuffixes[type];
     }
     if (blade >= 1051 && blade <= 1072) {

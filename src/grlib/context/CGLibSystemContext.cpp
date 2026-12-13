@@ -19,6 +19,7 @@
 #include "grlib/CGLibDblUniformBlock.h"
 #include "grlib/CGLibVtxStmOut.h"
 #include "grlib/CGLibOneUniformBlock.h"
+#include "grlib/CGLibEtcUniformBlock.h"
 #include "mm/Col4.h"
 #include "mtl/AllocHandle.h"
 #include "mtl/MemManager.h"
@@ -684,6 +685,18 @@ void CGLibCtlVertex::setUniformVertex(CGLibDblUniformBlock& block, int stride, i
     ctx->m_pipeline.m_vertexStreamDirty = true;
     nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot,
                                     block.getGPUAdress() + offset, block.m_size - offset);
+}
+
+void CGLibCtlVertex::setUniformVertex(CGLibEtcUniformBlock& block, int stride, int offset, int slot,
+                                      unsigned int divisor) {
+    CGLibSystemContext* ctx = CGLibSystemContext::get();
+    NVNvertexStreamState* stream = &ctx->m_pipeline.m_vertexStreams[slot];
+    nvnVertexStreamStateSetStride(stream, stride);
+    nvnVertexStreamStateSetDivisor(stream, divisor);
+    ctx->m_pipeline.m_lastVertexStream = slot;
+    ctx->m_pipeline.m_vertexStreamDirty = true;
+    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot, block.m_gpuAddress + offset,
+                                    ctx->m_glbUniformSize - (block.m_glbUsed + offset));
 }
 
 void CGLibCtlVertex::setInstanceVertex(CGLibVtxInstans& vertex, int stride, int offset, int slot,

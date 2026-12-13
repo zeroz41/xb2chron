@@ -361,6 +361,20 @@ bool GfAssetSetupDriver::makeAssetNameWpnType(mm::mtl::FixStr<128>& name, GfAsse
     return true;
 }
 
+bool GfAssetSetupDriver::makeAssetNameWpnTypeEff(mm::mtl::FixStr<128>& name, GfAssetType type, unsigned int driver,
+                                                 unsigned int weaponType, unsigned int blade, unsigned int attribute) {
+    name = "";
+    mm::mtl::FixStr<128> anim;
+    bool found = GfDataDriver::getDriverAddAnim(anim, driver, weaponType);
+    if (anim.m_nLen == 0 || !found) {
+        return false;
+    }
+    mm::mtl::FixStr<32> suffix;
+    suffix.format("_%s", GfDataUtil::getAttributeFileName(attribute));
+    makeAssetNamePrefix(name, type, anim.m_str, suffix.m_str);
+    return true;
+}
+
 void GfAssetSetupDriver::requestIraSePackFile(GfAssetFilesInfo& info) {
     if (!GfDataDriver::isIra(m_objId)) {
         return;

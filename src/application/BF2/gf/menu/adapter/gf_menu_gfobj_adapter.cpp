@@ -488,7 +488,8 @@ bool GfMenuGfObjAdapter::update_EN_ResAttrOn(GF_OBJ_HANDLE* handle) {
         return false;
     }
     if (enemy->m_resAttrList.size() > m_index) {
-        unsigned int attr = enemy->m_resAttrList[m_index];
+        // a reference, not a copy: the original reads the element for each bound of the range test
+        const unsigned int& attr = enemy->m_resAttrList[m_index];
         if (attr >= 1 && attr <= 8) {
             return enemy->m_resAttrs[attr].m_flags & 1;
         }
@@ -525,7 +526,7 @@ bool GfMenuGfObjAdapter::update_EN_ResAttrBurst(GF_OBJ_HANDLE* handle) {
         return false;
     }
     if (enemy->m_resAttrList.size() > m_index) {
-        unsigned int attr = enemy->m_resAttrList[m_index];
+        const unsigned int& attr = enemy->m_resAttrList[m_index];
         if (attr >= 1 && attr <= 8) {
             return (enemy->m_resAttrs[attr].m_flags >> 2) & 1;
         }
@@ -542,7 +543,7 @@ bool GfMenuGfObjAdapter::update_EN_ResAttrHP(GF_OBJ_HANDLE* handle) {
         return false;
     }
     if (enemy->m_resAttrList.size() > m_index) {
-        unsigned int attr = enemy->m_resAttrList[m_index];
+        const unsigned int& attr = enemy->m_resAttrList[m_index];
         if (attr >= 1 && attr <= 8) {
             const GfObjPropertyEnemy::ResAttr& res = enemy->m_resAttrs[attr];
             int level = res.m_level;

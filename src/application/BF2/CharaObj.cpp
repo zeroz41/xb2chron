@@ -4830,6 +4830,13 @@ void CharaObj::setExtDisp(const char* name, bool disp) {
     m_partUpdater.setExtDisp(name, disp);
 }
 
+void CharaObj::setExtDispWeapon(const char* name, bool disp) {
+    if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
+        return;
+    }
+    m_partUpdater.setExtDispWeapon(name, disp);
+}
+
 void CharaObj::setExtParam(const char* name, float value) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
@@ -12089,6 +12096,13 @@ void RandCalc::listupParty(mm::mtl::FixedVector<int, 1024>& out, mm::mtl::FixedV
             continue;
         }
         out.push_back(id);
+    }
+}
+
+void StatusManager::setExtDispWeapon(unsigned int id, const char* name, bool disp) const {
+    Object* found = RandUtil::searchByID(id);
+    if (found != nullptr && found->m_type == 2) {
+        static_cast<ObjectChara*>(found)->m_chara->setExtDispWeapon(name, disp);
     }
 }
 

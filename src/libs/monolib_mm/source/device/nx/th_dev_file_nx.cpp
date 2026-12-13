@@ -1678,46 +1678,9 @@ void DebDraw::setOrtho() {
     m_flags &= ~8;
 }
 
-// the cache gets the colour opaque, the draw keeps the alpha
+// SW2: the colour with the alpha, as setCol(const mm::Col4&) (the cache no longer gets it opaque)
 void DebDraw::setCol(const mm::Col3& col, float a) {
-    CacheDraw* cache = m_cache;
-    mm::Col4 opaque;
-    opaque.r = col.r;
-    opaque.g = col.g;
-    opaque.b = col.b;
-    opaque.a = 1.0f;
-    if (cache->setCol(opaque)) {
-        return;
-    }
-    m_col.r = col.r;
-    m_col.g = col.g;
-    m_col.b = col.b;
-    m_col.a = a;
-    if (m_col.r < 0.0f) {
-        m_col.r = 0.0f;
-    }
-    if (m_col.g < 0.0f) {
-        m_col.g = 0.0f;
-    }
-    if (m_col.b < 0.0f) {
-        m_col.b = 0.0f;
-    }
-    if (m_col.a < 0.0f) {
-        m_col.a = 0.0f;
-    }
-    if (m_col.r > 1.0f) {
-        m_col.r = 1.0f;
-    }
-    if (m_col.g > 1.0f) {
-        m_col.g = 1.0f;
-    }
-    if (m_col.b > 1.0f) {
-        m_col.b = 1.0f;
-    }
-    if (m_col.a > 1.0f) {
-        m_col.a = 1.0f;
-    }
-    m_flags &= ~4;
+    setCol(mm::Col4(col.r, col.g, col.b, a));
 }
 
 void DebDraw::setCol(float r, float g, float b, float a) {
