@@ -1,4 +1,140 @@
 #include "unit_7100A54B80.h"
+#include "unit_71009DB180.h"  // g_pAudioMgr
+
+bool TUnk_A54640::fn_7100A54F10() {
+    return m_eState == 0;
+}
+
+void TUnk_A54640::fn_7100A55370(bool in_bFlag) {
+    m_bFlag = in_bFlag;
+}
+
+TUnk_1CA640::TUnk_1CA640() : m_uMaxPaths(0) {}
+
+TUnk_1CA640::~TUnk_1CA640() {}
+
+void TUnk_1CA640::fn_7100A55920() {
+    for (AkNodeArray<TUnk_A54640*>::Iterator it = m_activePaths.BeginIt(); it != m_activePaths.EndIt(); ++it) {
+        TUnk_A54640* pPath = *it;
+        pPath->fn_7100A546F0();
+        pPath->~TUnk_A54640();
+        fn_710096C3B0(0, pPath);
+    }
+    m_activePaths.term();
+}
+
+TUnk_A54640* TUnk_1CA640::fn_7100A559B0() {
+    TUnk_A54640* pPath = 0;
+    if (m_activePaths.m_length < m_uMaxPaths) {
+        pPath = new (0) TUnk_A54640();
+        if (pPath && !m_activePaths.AddLastFixed(pPath)) {
+            pPath->~TUnk_A54640();
+            fn_710096C3B0(0, pPath);
+            pPath = 0;
+        }
+    }
+    return pPath;
+}
+
+AKRESULT TUnk_1CA640::fn_7100A55A60(TUnk_A54640* in_pPath) {
+    AkNodeArray<TUnk_A54640*>::Iterator it = m_activePaths.FindEx(in_pPath);
+    if (it != m_activePaths.EndIt()) {
+        TUnk_A54640* pPath = *it;
+        m_activePaths.EraseSwap(it);
+        pPath->fn_7100A546F0();
+        pPath->~TUnk_A54640();
+        fn_710096C3B0(0, pPath);
+        return AK_Success;
+    }
+    return AK_PathNotFound;
+}
+
+AKRESULT TUnk_1CA640::fn_7100A55E00(TUnk_A54640* in_pPath, TUnk_9FA300* in_pCtx) {
+    AKRESULT eResult = AK_Success;
+    if (m_activePaths.Exists(in_pPath)) {
+        AkNodeArray<TUnk_9FA300*>::Iterator it = in_pPath->m_potentialUsers.FindEx(in_pCtx);
+        if (it == in_pPath->m_potentialUsers.EndIt()) {
+            return AK_PathNodeNotInList;
+        }
+        in_pPath->m_potentialUsers.EraseSwap(it);
+        --in_pPath->m_uNumPotentialUsers;
+        if (!in_pPath->m_uNumUsers && !in_pPath->m_uNumPotentialUsers) {
+            eResult = fn_7100A55A60(in_pPath);
+        }
+    }
+    return eResult;
+}
+
+AKRESULT TUnk_1CA640::fn_7100A55FA0(TUnk_A54640* in_pPath) {
+    if (!m_activePaths.Exists(in_pPath)) {
+        return AK_Fail;
+    }
+    if (in_pPath->m_uNumUsers == 0xFFFF) {
+        return AK_Fail;
+    }
+    ++in_pPath->m_uNumUsers;
+    return AK_Success;
+}
+
+AKRESULT TUnk_1CA640::fn_7100A56040(TUnk_A54640* in_pPath) {
+    AKRESULT eResult = AK_Success;
+    if (m_activePaths.Exists(in_pPath)) {
+        if (in_pPath->m_uNumUsers) {
+            --in_pPath->m_uNumUsers;
+        }
+        if (!in_pPath->m_uNumUsers && !in_pPath->m_uNumPotentialUsers) {
+            eResult = fn_7100A55A60(in_pPath);
+        }
+    }
+    return eResult;
+}
+
+AKRESULT TUnk_1CA640::fn_7100A56170(TUnk_A54640* in_pPath, TUnk_A54FE0Vertex* in_pVertices,
+                                    AkUInt32 in_uNumVertices, AkUInt32 in_uMode, bool in_bFlag,
+                                    TUnk_A54FE0State* io_pState) {
+    return in_pPath->fn_7100A54FE0(in_pVertices, in_uNumVertices, in_uMode, in_bFlag, io_pState);
+}
+
+AKRESULT TUnk_1CA640::fn_7100A56320(TUnk_A54640* in_pPath) {
+    if (in_pPath->m_eState == 1) {
+        in_pPath->fn_7100A54B40(g_pAudioMgr->GetBufferTick());
+        return AK_Success;
+    }
+    return AK_PathNotRunning;
+}
+
+AKRESULT TUnk_1CA640::fn_7100A56370(TUnk_A54640* in_pPath) {
+    if (in_pPath->m_eState == 2) {
+        in_pPath->fn_7100A54B50(g_pAudioMgr->GetBufferTick());
+        return AK_Success;
+    }
+    return AK_PathNotPaused;
+}
+
+void TUnk_1CA640::fn_7100A563C0(AkUInt32 in_uBufferTick) {
+    for (AkNodeArray<TUnk_A54640*>::Iterator it = m_activePaths.BeginIt(); it != m_activePaths.EndIt(); ++it) {
+        if ((*it)->m_eState == 1) {
+            (*it)->fn_7100A54F20(in_uBufferTick);
+        }
+    }
+}
+
+AKRESULT TUnk_A56450::fn_7100A56770(const TUnk_A56770Event& in_event, TUnk_A567A0::Callback in_pfnCallback,
+                                    void* in_pCookie, AkUInt32 in_uRegisteredNotif, AkUInt32 in_eventID) {
+    return fn_7100A567A0(in_event.playingID, in_event.gameObjID, &in_event.customParams, in_pfnCallback, in_pCookie,
+                         in_uRegisteredNotif, in_eventID);
+}
+
+AKRESULT TUnk_A56450::fn_7100A56910(AkUInt32 in_playingID, AkUInt64 in_gameObjID,
+                                    TUnk_A567A0::Callback in_pfnCallback, void* in_pCookie,
+                                    AkUInt32 in_uRegisteredNotif, AkUInt32 in_eventID) {
+    TUnk_A567A0Params params;
+    params.uCustomParam = 0;
+    params.uReserved = 0;
+    params.pSources = 0;
+    return fn_7100A567A0(in_playingID, in_gameObjID, &params, in_pfnCallback, in_pCookie, in_uRegisteredNotif,
+                         in_eventID);
+}
 
 bool TUnk_A56450::fn_7100A56960(AkUInt32 in_playingID, AkUInt64 in_gameObjID, AkUInt32 in_eventID) {
     if (!in_playingID)

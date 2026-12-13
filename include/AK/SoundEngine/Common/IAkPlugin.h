@@ -43,6 +43,10 @@ enum AKRESULT {
     // allocation, a missing file, any other file system failure, a full path longer than AK_MAX_PATH. The values are
     // the code's; the names are the SDK's as inferred from those uses.
     AK_PathNotFound = 36,
+    // The path manager's results (unit_7100A54B80, inferred CAkPathManager; the SDK's names by their values).
+    AK_PathNotRunning = 38,
+    AK_PathNotPaused = 39,
+    AK_PathNodeNotInList = 41,
     AK_DataNeeded = 43,  // a cleared pipeline buffer's state (TUnk_A04380::Clear)
     AK_DataReady = 45,
     AK_NoDataReady = 46,  // a position advanced by no frames (TUnk_A86010::fn_7100A86090)

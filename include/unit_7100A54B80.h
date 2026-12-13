@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/Tools/Common/AkLock.h"
 #include "nn/os.h"
+#include "unit_7100A48490.h"  // AkNodeArray
 
 // Wwise (Audiokinetic) sound engine code with no symbols, RTTI or strings. From fn_7100A56450 on, the unit is the
 // engine's registry of playing ids (inferred SDK role CAkPlayingMgr, AkPlayingMgr.cpp): 0x70-byte entries in a
@@ -28,6 +29,25 @@ struct TUnk_A567A0 {
     AkUInt32 m_uRegisteredNotif;        // 0x60: callback type mask (the name is not the original's)
     AkUInt32 pad_64;
     TUnk_A567A0* m_pNextItem;           // 0x68: next entry of the bucket (the name is not the original's)
+};
+
+struct TUnk_A567A0Sources;  // a counted object a posted event may carry (counter at +0; inferred external sources)
+
+// The custom parameters of a posted event (0x18 bytes; fn_7100A567A0 copies them into the entry at +0x38, counting
+// the object; inferred AkCustomParamType). The names are not the original's.
+struct TUnk_A567A0Params {
+    TUnk_A567A0Sources* pSources;  // +0x00 (role inferred)
+    AkUInt64 uCustomParam;         // +0x08 (role inferred)
+    AkUInt32 uReserved;            // +0x10 (role unproven)
+};
+
+// The posted-event message fn_7100A56770 registers (built on the stack by TUnk_E57D28::fn_71009CFDE0: the game
+// object, the new playing id, then the custom parameters). The names are not the original's.
+struct TUnk_A56770Event {
+    AkUInt64 gameObjID;              // +0x00
+    AkUInt32 playingID;              // +0x08
+    AkUInt32 uMsgData;               // +0x0C: the caller's second word (role unproven)
+    TUnk_A567A0Params customParams;  // +0x10
 };
 
 // The playing-id registry (inferred CAkPlayingMgr); named after its set-up fn_7100A56450 (no vtable).
@@ -117,10 +137,10 @@ public:
 
     // The entry of a playing id, or null (inferred AkHashListBare::Exists).
     TUnk_A567A0* Exists(AkUInt32 in_playingID) {
-        if (m_uTableSize == 0)
+        if (m_table.m_length == 0)
             return nullptr;
-        AkUInt32 uiTable = in_playingID % m_uTableSize;
-        TUnk_A567A0* pItem = m_pTable[uiTable];
+        AkUInt32 uiTable = in_playingID % m_table.m_length;
+        TUnk_A567A0* pItem = m_table.m_items[uiTable];
         while (pItem) {
             if (pItem->m_playingID == in_playingID)
                 return pItem;
@@ -142,6 +162,21 @@ public:
         nn::os::SignalEvent(&m_callbackEvent);
     }
 
+    // Empties the table and sizes it to in_uHashSize buckets, all null (false when they cannot be allocated; the set-up
+    // fn_7100A56450 passes 11; inferred the SDK's AkHashListBare::Init; near miss in lane w46's wip, as fn_7100A55760).
+    bool fn_7100A564C0(AkUInt32 in_uHashSize);
+    // Registers a playing id: a new entry with the client's callback, cookie and notification mask (AK_Success; out
+    // of memory AK_InsufficientMemory; inferred AddPlayingID). Not written (the entry's constructor fields at +0x0,
+    // +0x8 and +0x30 are not identified yet).
+    AKRESULT fn_7100A567A0(AkUInt32 in_playingID, AkUInt64 in_gameObjID, const TUnk_A567A0Params* in_pParams,
+                           TUnk_A567A0::Callback in_pfnCallback, void* in_pCookie, AkUInt32 in_uRegisteredNotif,
+                           AkUInt32 in_eventID);
+    // fn_7100A567A0 for a posted-event message (the sound engine's post paths).
+    AKRESULT fn_7100A56770(const TUnk_A56770Event& in_event, TUnk_A567A0::Callback in_pfnCallback, void* in_pCookie,
+                           AkUInt32 in_uRegisteredNotif, AkUInt32 in_eventID);
+    // fn_7100A567A0 with no custom parameters.
+    AKRESULT fn_7100A56910(AkUInt32 in_playingID, AkUInt64 in_gameObjID, TUnk_A567A0::Callback in_pfnCallback,
+                           void* in_pCookie, AkUInt32 in_uRegisteredNotif, AkUInt32 in_eventID);
     // Adds one to the entry's active count when it was posted with this game object and event (1), else 0.
     bool fn_7100A56960(AkUInt32 in_playingID, AkUInt64 in_gameObjID, AkUInt32 in_eventID);
     // Drops the entry's callback and the low 16 bits of its mask (inferred CancelCallback), then waits for a
@@ -180,9 +215,7 @@ public:
     // The entry's cookie, or null.
     void* fn_7100A57E20(AkUInt32 in_playingID);
 
-    TUnk_A567A0** m_pTable;     // 0x00 (the name is not the original's)
-    AkUInt32 m_uTableSize;      // 0x08: bucket count (the name is not the original's)
-    AkUInt32 pad_C;
+    AkNodeArray<TUnk_A567A0*> m_table;  // 0x00: the buckets (their count is m_length; the name is not the original's)
     AkUInt32 m_uNumItems;       // 0x10 (the name is not the original's)
     AkUInt32 pad_14;
     CAkLock m_lock;             // 0x18 (the name is not the original's)
@@ -205,12 +238,90 @@ public:
     AkUInt32 m_playingID;  // +0x80 (role unproven)
 };
 
-// The array behind lbl_71011CA640 (g_pTickedArray; named after its global): fn_7100A563C0 walks its items (+0x0) and
-// count (+0x8). Only what the audio manager calls; the name is not the original's.
+class TUnk_9FA300;   // unit_71009F6DB0.h: the voice contexts that use a path
+struct TUnk_A54FE0Vertex;  // the path's points (0x18 bytes each; fn_7100A54FE0 keeps the pointer)
+struct TUnk_A54FE0State;   // a play state a path resumes from (u32 index, then the shared play list)
+struct TUnk_A55260;        // a play list paths share (fn_7100A55260 makes it; AkNodeArray + 16-bit count at +0x10)
+
+// A 3D position path (0x98 bytes from pool 0; inferred the SDK's CAkPath, AkPath.cpp): the path manager below
+// allocates it and walks the running ones each buffer tick. Named after its constructor fn_7100A54640; no symbol,
+// RTTI or string survives, the names are not the original's.
+class TUnk_A54640 {
+public:
+    TUnk_A54640();   // fn_7100A54640 (zeroes the members it owns)
+    ~TUnk_A54640();  // fn_7100A54680: lets go of the shared play list at +0x10
+    // Frees the users array and the owned buffers, back to idle (inferred Term).
+    void fn_7100A546F0();
+    // Notes the tick and pauses (state 2; inferred Pause).
+    void fn_7100A54B40(AkUInt32 in_uBufferTick);
+    // Moves the start times by the paused ticks and runs again (state 1; inferred Resume).
+    void fn_7100A54B50(AkUInt32 in_uBufferTick);
+    // Moves the users' positions along the path for the tick (inferred UpdatePosition).
+    void fn_7100A54F20(AkUInt32 in_uBufferTick);
+    // Sets the points, the mode and the play list (shared from io_pState when it has one; inferred SetPathsList).
+    AKRESULT fn_7100A54FE0(TUnk_A54FE0Vertex* in_pVertices, AkUInt32 in_uNumVertices, AkUInt32 in_uMode,
+                           bool in_bFlag, TUnk_A54FE0State* io_pState);
+    // Whether the path is idle (state 0; inferred IsIdle).
+    bool fn_7100A54F10();
+    // Sets m_bFlag (the voice's fn_7100A45500 passes bit 31 of its positioning word).
+    void fn_7100A55370(bool in_bFlag);
+
+    AkUInt32 m_eState;  // +0x00: 0 idle, 1 running, 2 paused (the name is not the original's)
+
+private:
+    AkUInt8 pad_4[0x29];
+
+public:
+    bool m_bFlag;  // +0x2D: bit 31 of the positioning word (role unproven)
+
+private:
+    AkUInt8 pad_2E[2];
+
+public:
+    AkNodeArray<TUnk_9FA300*> m_potentialUsers;  // +0x30: the voice contexts that may use it (role inferred)
+    AkUInt16 m_uNumUsers;           // +0x40: counted by the manager's fn_7100A55FA0 / fn_7100A56040 (role inferred)
+    AkUInt16 m_uNumPotentialUsers;  // +0x42: the voices that may use it (role inferred)
+
+private:
+    AkUInt8 pad_44[0x54];
+};
+
+// The path manager behind lbl_71011CA640 (g_pTickedArray, 0x18 bytes from pool 16; inferred the SDK's CAkPathManager):
+// the sound engine's init builds it with fn_7100A55730 and sizes it from the init settings (+0x8, inferred
+// uMaxNumPaths); the ProcessAllCommands job runs the running paths each buffer tick. Named after its global; the
+// names are not the original's.
 class TUnk_1CA640 {
 public:
-    // The ProcessAllCommands job hands it the next buffer tick (role unproven).
+    TUnk_1CA640();   // fn_7100A55730
+    ~TUnk_1CA640();  // fn_7100A55740
+    // Keeps the path limit (0: 255) and reserves the list for it (inferred Init; near miss in lane w46's wip: the
+    // inlined array growth's copy loop addresses differ).
+    AKRESULT fn_7100A55760(AkUInt32 in_uMaxPaths);
+    // Ends and frees every path, then the list (inferred Term).
+    void fn_7100A55920();
+    // A new path in the list, or null when the list is full or out of memory (inferred AddPathToList).
+    TUnk_A54640* fn_7100A559B0();
+    // Takes the path out of the list, ends and frees it (AK_PathNotFound when it is not there).
+    AKRESULT fn_7100A55A60(TUnk_A54640* in_pPath);
+    // Takes a voice context off the path's potential users (AK_PathNodeNotInList when it is not there); a path no
+    // one uses any more leaves the list (inferred RemovePotentialUser).
+    AKRESULT fn_7100A55E00(TUnk_A54640* in_pPath, TUnk_9FA300* in_pCtx);
+    // Counts a user of the path (AK_Fail when it is not listed or the count is full; inferred AddPathUser).
+    AKRESULT fn_7100A55FA0(TUnk_A54640* in_pPath);
+    // Takes a user of the path off its count; a path no one uses any more leaves the list (inferred RemovePathUser).
+    AKRESULT fn_7100A56040(TUnk_A54640* in_pPath);
+    // Sets the path's points and play list (inferred SetPathsList).
+    AKRESULT fn_7100A56170(TUnk_A54640* in_pPath, TUnk_A54FE0Vertex* in_pVertices, AkUInt32 in_uNumVertices,
+                           AkUInt32 in_uMode, bool in_bFlag, TUnk_A54FE0State* io_pState);
+    // Pauses a running path at the audio manager's tick (AK_PathNotRunning otherwise; inferred Pause).
+    AKRESULT fn_7100A56320(TUnk_A54640* in_pPath);
+    // Resumes a paused path at the audio manager's tick (AK_PathNotPaused otherwise; inferred Resume).
+    AKRESULT fn_7100A56370(TUnk_A54640* in_pPath);
+    // Moves the running paths for the next buffer tick (the ProcessAllCommands job; inferred ProcessPathsList).
     void fn_7100A563C0(AkUInt32 in_uBufferTick);
+
+    AkNodeArray<TUnk_A54640*> m_activePaths;  // +0x00 (the name is not the original's)
+    AkUInt32 m_uMaxPaths;                     // +0x10 (the name is not the original's)
 };
 
 #endif

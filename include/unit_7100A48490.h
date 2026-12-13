@@ -151,6 +151,25 @@ struct AkNodeArray {
         return AK_Fail;
     }
 
+    // The first item equal to in_item, or null (the SDK's AkArray::Exists role).
+    T* Exists(const T& in_item) const {
+        Iterator it = FindEx(in_item);
+        return (it != EndIt()) ? it.pItem : 0;
+    }
+    // Adds in_item at the end when the reserve has room, never growing; null when full (the SDK's AkArray::AddLast
+    // role with the no-grow policy).
+    T* AddLastFixed(const T& in_item) {
+        if (m_length >= m_reserved) {
+            return 0;
+        }
+        T* pItem = m_items + m_length++;
+        if (!pItem) {
+            return 0;
+        }
+        *pItem = in_item;
+        return pItem;
+    }
+
     void removeAll() {
         for (T *it = m_items, *end = m_items + m_length; it != end; ++it) {
             it->~T();
