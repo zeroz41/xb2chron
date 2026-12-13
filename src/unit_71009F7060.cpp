@@ -31,6 +31,18 @@ AkUInt32 TUnk_E58FB0::fn_71009F7400() {
     return 0;
 }
 
+AkUInt32 TUnk_9DA4A0::fn_7100A083C0() {
+    return 0;
+}
+
+AkUInt32 TUnk_9DA4A0::fn_7100A083D0() {
+    return 24;
+}
+
+void TUnk_9DA4A0::fn_7100A08420() {
+    fn_7100A1F340(this, 5);
+}
+
 void TUnk_9FA300::fn_71009FA300() {
     m_pVoiceTracker = TUnk_E5DE88::fn_7100A70160(this);
 }
@@ -100,6 +112,14 @@ AKRESULT TUnk_9FA300::fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRec
         return AK_Success;
     }
     return AK_Fail;
+}
+
+void TUnk_9FA300::fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) {
+    m_bCacheValid = false;
+}
+
+void TUnk_9FA300::fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) {
+    m_bCacheValid = false;
 }
 
 AkUInt64 TUnk_9FA300::fn_71009FD660() const {

@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_7100A48490.h"
+#include "AK/SoundEngine/Common/AkIndexable.h"
 
 // Wwise (Audiokinetic) 2024.1 code of unit_71009F6DB0 with no symbols, no RTTI. The class and field names are not
 // the original's; the roles are read from the code of unit_7100A6FA10.
@@ -102,10 +103,11 @@ public:
     AkUInt8 m_bInRegistry : 1;  // +0x64 bit 0 (role unproven; the name is not the original's)
 };
 
-// What TUnk_9FA300::fn_71009DA4A0 hands out (inferred: the context's attenuation, the SDK's CAkAttenuation): 19 curves
-// (+0x30, 0x18 bytes each) and the index of the curve each use takes (+0x1F8, 0xFF for none). The names are not the
-// original's.
-class TUnk_9DA4A0 {
+// What TUnk_9FA300::fn_71009DA4A0 hands out (inferred: the context's attenuation, the SDK's CAkAttenuation): table
+// 0x7100E593C8, 0x220 bytes from pool 2 (fn_71009F7630), index 5 (fn_71009F8040), type 24 (fn_71009F8030); 19 curves
+// (+0x30, 0x18 bytes each), the index of the curve each use takes (+0x1F8, 0xFF for none) and a list at +0x210. The
+// names are not the original's.
+class TUnk_9DA4A0 : public TUnk_E5AB90 {
 public:
     // A curve point (12 bytes; inferred AkRTPCGraphPoint: the distance, the value, the interpolation).
     struct Point {
@@ -115,14 +117,38 @@ public:
     };
     // A curve (0x18 bytes; inferred CAkConversionTable).
     struct Curve {
+        Curve() : m_pPoints(0), m_uNumPoints(0), m_eScaling(0), m_uState(1) {}
+        // Gives the points back to pool 0 and resets the curve (inferred: CAkConversionTable::Unset).
+        void Unset() {
+            if (m_pPoints) {
+                fn_710096C3B0(0, m_pPoints);
+            }
+            m_pPoints = 0;
+            m_uNumPoints = 0;
+            m_eScaling = 0;
+            m_uState = 1;
+        }
+
         Point* m_pPoints;      // +0x0
         AkUInt32 m_uNumPoints;  // +0x8
-        AkUInt8 pad_C[0xC];
+        AkUInt8 m_eScaling;    // +0xC: 0 when unset (role unproven; the name is not the original's)
+        AkUInt32 m_uState;     // +0x10: 1 when unset (role unproven; the name is not the original's)
     };
 
-    AkUInt8 pad_0[0x30];
+    TUnk_9DA4A0();  // fn_71009F7670
+    ~TUnk_9DA4A0() override;  // fn_71009F77E0 (D0 fn_71009F7A90)
+    static TUnk_9DA4A0* fn_71009F7630();  // made from pool 2
+    AkUInt32 fn_7100A083C0() override;  // fn_71009F8020: 0
+    AkUInt32 fn_7100A083D0() override;  // fn_71009F8030: type 24
+    void fn_7100A08420() override;      // fn_71009F8040: index 5
+
+    AkUInt8 pad_18[0x18];
     Curve m_aCurves[19];          // +0x30
-    AkUInt8 m_aCurveToUse[2];     // +0x1F8: [0] the dry volume's, [1] the auxiliary sends' (inferred)
+    // +0x1F8: [0] the dry volume's, [1] the auxiliary sends' (inferred), 0xFF for none.
+    AkUInt8 m_aCurveToUse[19];
+    AkUInt8 pad_20B[0x5];
+    // +0x210: emptied first by the destructor (role unproven; the name is not the original's).
+    TUnk_A6AAE0 m_list;
 };
 
 // A voice context (made at fn_71009FA300's callers; fn_71009FA300 stores TUnk_E5DE88's factory result in
@@ -132,8 +158,8 @@ public:
 //
 // The voice context is polymorphic: TUnk_E5BE80 holds it at +0x18 (its sub-table lbl_7100E5BF98 there, 24 slots) with
 // a second table at its +0x68 (sub-table lbl_7100E5C068, 7 slots). The slots are known from TUnk_E5BE80's tables
-// only; each is named after the entry there. Slots 0, 5, 6, 8 and 19-23 and the +0x68 base's slots 2-6 are inline
-// (their one copy is in unit_7100979E10).
+// only; each is named after the entry there. Slots 0, 8 and 19-23 (5 and 6 at TUnk_A44420) and the +0x68 base's
+// slots 2-6 are inline (their one copy is in unit_7100979E10).
 // Out records of TUnk_9FA300's lookups (types not read here).
 struct TUnk_9FAEF0Out;
 struct TUnk_9FAD60Out;
@@ -217,8 +243,9 @@ public:
     bool fn_71009FACD0();  // m_pVoiceTracker's slot 11 (fn_7100A70A30), false without one
     bool fn_71009FACF0();  // m_pVoiceTracker's slot 10 (fn_7100A70A20), false without one
 
-    void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
-    void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
+    // Slots 5/6 (fn_71009FD640, fn_71009FD650): clear m_bCacheValid.
+    void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override;
+    void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override;
     AkUInt64 fn_71009FD660() const override;      // slot 7
     bool fn_71009CAE10() override { return true; }  // slot 8: fn_710097BCE0
 
@@ -228,8 +255,8 @@ public:
     virtual void fn_7100A425A0(bool in_bFlag);     // slot 12
     // Slot 13 (base body fn_71009FA500): fills the game object and a kind (1 with in_bFlag, else 2) into io_pRecord.
     virtual void fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag);
-    virtual void fn_7100A445A0();  // slot 14
-    virtual void fn_7100A45020();
+    virtual void fn_7100A445A0() = 0;  // slot 14: pure in table E59818
+    virtual void fn_7100A45020() = 0;  // slot 15: pure in table E59818
     virtual void fn_7100A43D40();  // slot 16 (base body fn_71009FAA70): clears m_bBit4
     virtual void fn_7100A46000();
     virtual void fn_7100A45200();  // slot 18 (base body fn_71009FD670): empty
@@ -274,6 +301,24 @@ public:
     AkUInt8 m_bBit4 : 1;  // bit 4: slot 16's base body clears it (role unproven)
     AkUInt8 pad_1F8_5 : 3;
     AkUInt8 pad_1F9[0xF];
+};
+
+// The voice context level between TUnk_9FA300 and the voice TUnk_E5BE80 (at the voice's +0x18). No table of its own
+// in the binary (no key function emitted one; inferred: a level whose vtable stores the voice's constructor and
+// destructor drop); evidence: the voice's +0x18 sub-table and those of TUnk_E5A360 and TUnk_E54EE0 hold
+// fn_710097BCA0/BCB0 and fn_7100A44420, fn_7100A45020, fn_7100A43D40, fn_7100A46000, fn_7100A45200 with no this
+// adjustment (a TUnk_E5BE80 override would go through a thunk, as slot 14's fn_7100A44F40 does), where TUnk_9FA300's
+// own table E59818 holds fn_71009FD640/FD650 and its base bodies. Bodies in unit_7100A40B70. The name is not the
+// original's (named after its slot 13 body).
+class TUnk_A44420 : public TUnk_9FA300 {
+public:
+    void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override { fn_71009FAA50(in_bFlag, false); }  // slot 5
+    void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override { fn_71009FAA50(in_bFlag, false); }  // slot 6
+    void fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) override;  // slot 13
+    void fn_7100A45020() override;                                              // slot 15
+    void fn_7100A43D40() override;                                              // slot 16
+    void fn_7100A46000() override;                                              // slot 17
+    void fn_7100A45200() override;                                              // slot 18
 };
 
 // table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot

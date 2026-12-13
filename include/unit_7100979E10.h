@@ -378,10 +378,10 @@ struct TUnk_E5BE80Event {
 };
 
 // table 0x7100E5BE80: a voice (constructor fn_7100A41ED0, destructor fn_7100A423F0; unit AkHashTable by address);
-// 0x388 bytes. Bases: TUnk_E5C0B0 at +0, TUnk_E5C0D8 at +0x10, the voice context TUnk_9FA300 at +0x18. Its own
+// 0x388 bytes. Bases: TUnk_E5C0B0 at +0, TUnk_E5C0D8 at +0x10, the voice context level TUnk_A44420 at +0x18. Its own
 // primary slots 3..29 are declared in order (named after its table's entries); slots 3, 4, 12 and 22 implement the
 // voice context's slots 11, 12, 10 and 14. Slots 5, 13 and 14 are inline.
-class TUnk_E5BE80 : public TUnk_E5C0B0, public TUnk_E5C0D8, public TUnk_9FA300 {
+class TUnk_E5BE80 : public TUnk_E5C0B0, public TUnk_E5C0D8, public TUnk_A44420 {
 public:
     // fn_7100A41ED0 (in_pSound is not read; in_uFlag sets the +0x2FC word and a mode bit).
     TUnk_E5BE80(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,

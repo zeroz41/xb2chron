@@ -186,18 +186,6 @@ extern TUnk_E5A5D8 g_pool2PluginAlloc;
 // (AkHashTable.cpp) are set up and given back with it. The name is not the original's.
 extern TUnk_E5A5D8 g_pool6PluginAlloc;
 
-// The abstract base of the index-10 objects (vtable lbl_7100E5AB90, 0x18 bytes; its constructor and destructor are
-// inline: the derived constructors store its table first). Named after its table; the name is not the original's.
-class TUnk_E5AB90 : public TUnk_A1F340 {
-public:
-    // Out of line: its table and D0 come out with fn_7100A08420 (A12DF0) in unit_7100A0C9D0, while fn_7100A083E0
-    // is another file's (unit_7100A1EDE0): the destructor is the key function.
-    virtual ~TUnk_E5AB90();  // fn_7100A12F60 (D0 fn_7100A12F70 traps: the class is abstract)
-    // Runs the destructor and gives the block back to pool 2.
-    virtual void fn_7100A083E0();  // fn_7100A1F2F0
-    virtual void fn_7100A08420();  // fn_7100A12DF0: index 10
-};
-
 // One entry of TUnk_A13410 (4 bytes): an id and a flag, applied through TUnk_E5A620::fn_7100A0FA00.
 struct TUnk_A13410Entry {
     AkUInt16 m_id;  // +0x0

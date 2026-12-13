@@ -3,8 +3,9 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 
-// The file is named after the inferred SDK role (CAkIndexable); the class and function live in unit_7100A02D00 and are
-// apart from its header so that unit_71009CF7B0.h can derive from the class without an include cycle.
+// The file is named after the inferred SDK role (CAkIndexable); the classes and function live in unit_7100A02D00 and
+// unit_7100A0C9D0 and are apart from their headers so that unit_71009CF7B0.h and unit_71009F6DB0.h can derive from
+// them without an include cycle.
 
 // A reference-counted engine object kept in one of the engine's indexes (inferred the SDK's CAkIndexable role: next
 // item +8, id +0x10, reference count +0x14 starting at 1; when the count drops to 0, slot 5 gives it back to its index
@@ -25,6 +26,18 @@ public:
     AkUInt32 m_key;            // +0x10
     // Volatile (the SDK's AkAtomic32 role): the constructors store it alone, never merged with the id.
     volatile AkInt32 m_lRef;   // +0x14
+};
+
+// The abstract base of the index-10 objects (vtable lbl_7100E5AB90, 0x18 bytes; its constructor and destructor are
+// inline: the derived constructors store its table first). Named after its table; the name is not the original's.
+class TUnk_E5AB90 : public TUnk_A1F340 {
+public:
+    // Out of line: its table and D0 come out with fn_7100A08420 (A12DF0) in unit_7100A0C9D0, while fn_7100A083E0
+    // is another file's (unit_7100A1EDE0): the destructor is the key function.
+    virtual ~TUnk_E5AB90();  // fn_7100A12F60 (D0 fn_7100A12F70 traps: the class is abstract)
+    // Runs the destructor and gives the block back to pool 2.
+    virtual void fn_7100A083E0();  // fn_7100A1F2F0
+    virtual void fn_7100A08420();  // fn_7100A12DF0: index 10
 };
 
 // Takes an object out of the engine's index number in_uIndex (0x78-byte entries at *lbl_71011CA610, locked) once its
