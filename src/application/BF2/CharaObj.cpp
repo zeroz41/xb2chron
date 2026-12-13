@@ -1092,6 +1092,50 @@ void CharaPlayEvaEff::term() {
     }
 }
 
+void CharaHideWpn::setWeaponHidden(bool hide) {
+    ObjectList* scene = mm::mtl::Singleton<ObjectManager>::getPtr()->m_current;
+    if (scene != nullptr && scene->m_categories[0] != nullptr) {
+        unsigned int id = m_id;
+        for (Object* obj = scene->m_categories[0]->m_child; obj != nullptr; obj = obj->m_next) {
+            if (obj->m_type == 2) {
+                ObjectChara* chara = static_cast<ObjectChara*>(obj);
+                gf::GfObjAcc acc(chara->m_chara->m_gfHandle);
+                if (acc.getType() == 3 && acc.getBdatId() == id) {
+                    chara->m_chara->setHideWeapon(static_cast<WPNHIDEID>(2), hide, m_flags & 2);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+int CharaHideWpn::update(const ICmd::Param& param) {
+    if (!(m_flags & 1)) {
+        return 1;
+    }
+    float step = static_cast<CharaObj*>(param.m_param.val(0).getUserdata())->m_frameInfo.m_step;
+    if (param.m_frame <= 0) {
+        setWeaponHidden(true);
+        m_time = param.m_param.val(1).getF32();
+        m_flags |= 4;
+        if (m_time <= 0.0f) {
+            m_flags |= 8;
+        } else {
+            m_flags &= ~8u;
+        }
+    }
+    if (m_flags & 8) {
+        return 2;
+    }
+    m_time -= step;
+    if (!(m_time < 0.0f)) {
+        return 2;
+    }
+    setWeaponHidden(false);
+    m_flags &= ~4u;
+    return 1;
+}
+
 void CharaHideWpn::term() {
     if (m_flags & 4) {
         ObjectList* scene = mm::mtl::Singleton<ObjectManager>::getPtr()->m_current;
@@ -12805,6 +12849,32 @@ int SeqManager::start_change::update(const ICmd::Param& param) {
         }
     }
     return true;
+}
+
+// breaks the screen glass for val(1) frames; fades out at frame val(2) and ends one frame later (two at 60 fps)
+int SeqManager::exec_grass::update(const ICmd::Param& param) {
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Manager>::sys()->m_scn->m_renderDrSys, 0);
+    if (param.m_frame <= 0) {
+        SeqManager* manager = static_cast<SeqManager*>(param.m_param.val(0).getUserdata());
+        int time = param.m_param.val(1).getS32();
+        if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipVolume() ||
+            mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(4)) {
+            mm::mtl::Singleton<FadeManager>::getPtr()->play(true, 0, static_cast<FadeCtrl::PRIO>(0), nullptr);
+            return 1;
+        }
+        acc.setGlassBr(true, time);
+        manager->m_seqName = "exec grass";
+    }
+    int frame = param.m_param.val(2).getS32();
+    if (param.m_frame == frame) {
+        mm::mtl::Singleton<FadeManager>::getPtr()->play(true, 0, static_cast<FadeCtrl::PRIO>(0), nullptr);
+    }
+    int end = frame + (ml::DevGraph::fn_7100B871A0() >= 60 ? 2 : 1);
+    if (param.m_frame > end) {
+        acc.setGlassBr(false, 0);
+        return 1;
+    }
+    return 0;
 }
 
 int SeqManager::end_change::update(const ICmd::Param& param) {
