@@ -192,7 +192,7 @@ public:
 
     void fn_7100B617A0() override;
     TUnk_StreamMgrProfile* fn_7100B62680() override;
-    void fn_7100B61A40() override;
+    AKRESULT fn_7100B61A40(const TUnk_FileOpenData& openData, TUnk_E614D0*& stream, bool sync) override;
     void fn_7100B61B10() override;
     void fn_7100B61BF0() override;
     AKRESULT fn_7100B61CA0(AkUInt32 in_fileID, void* in_pFlags, AkUInt8 in_uPriority) override;

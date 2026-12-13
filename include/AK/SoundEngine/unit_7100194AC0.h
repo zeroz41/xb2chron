@@ -13,13 +13,19 @@
 // The flags the stream manager passes with a file to open (inferred AkFileSystemFlags; the names are not the
 // original's).
 struct TUnk_FileFlags {
+    // no file kind, no id to cache by, no folder (inferred AkFileSystemFlags' default constructor)
+    TUnk_FileFlags()
+        : m_companyId(0), m_codecId(0), m_customParamSize(0), m_customParam(nullptr), m_languageSpecific(false),
+          m_automaticStream(false), m_cacheId(0xFFFFFFFFu), m_prefetchSize(0), m_subfolderId(0xFFFFFFFFu) {}
+
     AkUInt32 m_companyId;  // 1 for the external-source entries (inferred AKCOMPANYID_AUDIOKINETIC_EXTERNAL)
     AkUInt32 m_codecId;    // 0, 30 and 31 name a bank (the "%u.bnk" codecs)
-    AkUInt8 pad_8[0x10];
+    AkUInt32 m_customParamSize;  // 0 from the package loader (TUnk_E4DC40::fn_7100731BD0; inferred uCustomParamSize)
+    void* m_customParam;         // null from the package loader (inferred pCustomParam)
     bool m_languageSpecific;
-    AkUInt8 pad_19[7];
+    bool m_automaticStream;  // false from the package loader (inferred bIsAutomaticStream)
     AkUInt64 m_cacheId;  // +0x20: the automatic streams keep it (TUnk_E61558::fn_7100B66D00; inferred uCacheID)
-    AkUInt8 pad_28[4];
+    AkUInt32 m_prefetchSize;  // 0 from the package loader (inferred uNumBytesPrefetch)
     AkUInt32 m_subfolderId;  // its first two digits name the file's subfolder; the name is not the original's
 };
 
@@ -179,6 +185,10 @@ private:
 // original's.
 class TUnk_E1FA08 {
 public:
+    // the package's id, header size and the block it lives in; one reference (inferred CAkFilePackage's
+    // constructor, inlined in TUnk_E4DC40::fn_7100733880)
+    TUnk_E1FA08(AkUInt32 id, AkUInt32 headerSize, void* block)
+        : m_next(nullptr), m_id(id), m_headerSize(headerSize), m_block(block), m_refCount(1) {}
     virtual ~TUnk_E1FA08() {}
     // destroys the package, then frees the block it lives in (inferred CAkFilePackage::Destroy)
     virtual void fn_7100194AC0();

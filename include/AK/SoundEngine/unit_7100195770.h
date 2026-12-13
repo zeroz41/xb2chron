@@ -41,6 +41,11 @@ struct TUnk_FileDesc {
 // What the stream manager asks to open: a name, or an id with flags to make one (inferred AkFileOpenData). The names
 // are not the original's.
 struct TUnk_FileOpenData {
+    TUnk_FileOpenData() = default;
+    // a file by name: no id, read mode (inferred AkFileOpenData's name constructor)
+    TUnk_FileOpenData(const char* fileName, const TUnk_FileFlags* flags)
+        : m_fileName(fileName), m_fileId(AK_INVALID_FILE_ID), m_flags(flags), m_openMode(0) {}
+
     const char* m_fileName;
     AkUInt32 m_fileId;
     const TUnk_FileFlags* m_flags;

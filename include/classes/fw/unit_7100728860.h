@@ -14,6 +14,9 @@ namespace csvb { class CCsvbData; }
 #include "mm/mtl/FixedVector.h"
 #include "AK/SoundEngine/unit_7100195770.h"
 #include "AK/Tools/Common/AkLock.h"
+#include "AK/SoundEngine/Common/IAkStreamMgr.h"
+#include "AK/SoundEngine/unit_7100B66060.h"
+#include "unit_7100A54B80.h"
 
 class TUnk_E614D0;
 
@@ -22,11 +25,46 @@ class TUnk_E614D0;
 // the SDK's CAkDiskPackage; the names are not the original's).
 class TUnk_E4DD60 : public TUnk_E1FA08 {
 public:
+    TUnk_E4DD60(AkUInt32 id, AkUInt32 headerSize, void* block)
+        : TUnk_E1FA08(id, headerSize, block), m_stream(nullptr) {}
+
     // closes the stream, then destroys the package (fn_7100733DA0; inferred Destroy)
     void fn_7100194AC0() override;
 
     TUnk_E614D0* m_stream;           // 0x58: the package's stream (inferred AK::IAkStdStream)
     nn::fs::FileHandle m_fileHandle;  // 0x60: the stream's file handle (its descriptor's, at load)
+};
+
+// The stream a package file is read through while it loads (8 bytes on TUnk_E4DC40::fn_7100731BD0's stack;
+// inferred the SDK's AkFilePackageReader). No destructor: the package keeps the stream once it is made.
+struct TUnk_PackageReader {
+    TUnk_PackageReader() : m_stream(nullptr) {}
+
+    // opens the file through the stream manager, waiting for it (inferred Open; the package loader passes true:
+    // not language-specific)
+    AKRESULT open(const char* name, bool soundFolderOnly) {
+        TUnk_FileFlags flags;
+        flags.m_companyId = AKCOMPANYID_AUDIOKINETIC;
+        flags.m_codecId = 11;  // a file package (inferred AKCODECID_FILE_PACKAGE)
+        flags.m_customParamSize = 0;
+        flags.m_customParam = nullptr;
+        flags.m_languageSpecific = !soundFolderOnly;
+        return g_pStreamMgr->fn_7100B61A40(TUnk_FileOpenData(name, &flags), m_stream, true);
+    }
+    AkUInt32 blockSize() { return m_stream->fn_7100B66A80(); }
+    // a blocking read (inferred Read)
+    AKRESULT read(void* buffer, AkUInt32 size, AkUInt32& sizeRead, AkInt8 priority) {
+        return m_stream->fn_7100B66EA0(buffer, size, true, priority, 0.0f, sizeRead);
+    }
+    void close() {
+        if (m_stream != nullptr) {
+            m_stream->fn_7100B63610();
+        }
+        m_stream = nullptr;
+    }
+    nn::fs::FileHandle handle() { return m_stream->fn_7100B649F0()->m_handle; }
+
+    TUnk_E614D0* m_stream;
 };
 
 // A file of a package, open (0x30 bytes, TUnk_E4DC40::fn_7100196110 makes it): the package and the block size of
@@ -83,7 +121,31 @@ public:
     // (AK_FileNotFound) (inferred FindPackagedFile)
     virtual AKRESULT fn_71007324C0(const TUnk_FileOpenData& openData, TUnk_FileDesc*& fileDesc);
 
+    // reads a package's "AKPK" header through reader and makes the package (inferred _LoadFilePackage with
+    // CAkDiskPackage::Create inlined): 1 (AK_Success), 22 (AK_InvalidLanguage) when it lacks the current language,
+    // else 2 (AK_Fail) or the lookup table's error. Registers fn_7100733CE0 for language changes once.
+    AKRESULT fn_7100733880(const char* name, TUnk_PackageReader& reader, AkInt8 priority, TUnk_E4DD60*& package);
+    // the language observer: every package's lookups follow the new language (inferred LanguageChangeHandler)
+    static void fn_7100733CE0(const char* language, TUnk_E4DC40* io);
+
 private:
+    // the "AKPK" tag and the size of the header after these 8 bytes, at the start of a package file
+    struct HeaderChunk {
+        AkUInt32 m_tag;
+        AkUInt32 m_headerSize;
+    };
+
+    // puts a package first in the list (inferred AkListBare::AddFirst)
+    void addPackage(TUnk_E1FA08* package) {
+        if (m_firstPackage == nullptr) {
+            m_firstPackage = m_lastPackage = package;
+            package->m_next = nullptr;
+        } else {
+            package->m_next = m_firstPackage;
+            m_firstPackage = package;
+        }
+        ++m_packageCount;
+    }
     // drops a package from the list, the one before it given (inferred AkListBare::RemoveItem)
     void removePackage(TUnk_E1FA08* package, TUnk_E1FA08* previous) {
         if (package == m_firstPackage) {
@@ -112,7 +174,8 @@ private:
     TUnk_E1FA08* m_lastPackage;
     TUnk_E1FA08* m_firstPackage;
     CAkLock m_lock;  // 0x40: taken around the package list and its lookups
-    bool m_languageObserved;  // 0x60: cleared by the constructor (role unproven)
+    // 0x60: set once fn_7100733CE0 observes language changes (fn_7100733880; inferred m_bRegisteredToLangChg)
+    bool m_languageObserved;
     // 0x61: set by the constructor: a read open the packages miss goes on to the base paths (write opens always
     // do; role unproven)
     bool m_searchBasePaths;
@@ -145,6 +208,14 @@ struct SoundPlayParam {
     SoundCategory m_category;  // 0x108
     int m_param;  // 0x10C: playBgm's int parameter, -1 otherwise
 };
+// a position a sound plays at (0x20 bytes; fn_71007299E0 fills SoundInstance::m_positions with them, the listener
+// update fn_7100728B80 reads them). The names are not the original's
+struct SoundPosition {
+    float m_x;
+    float m_y;
+    float m_z;
+    unsigned char pad_c[0x14];
+};
 // a sound the library plays, by its handle (the value of SoundLibrary::m_instances: 0x1B0 bytes, 16-byte aligned;
 // the emplace copies it whole). Only the fields the handle queries read are named; the type's and fields' names are
 // not the original's
@@ -172,9 +243,18 @@ struct alignas(16) SoundInstance {
     // 0x78: set with a new category (fn_710072C500), a volume fade (fn_710072B640) or a category volume
     // (fn_710072C3C0)
     bool m_paramChanged;
-    unsigned char pad_79[0x3];
-    float m_totalTime;  // 0x7C: fn_710072B4C0 (getTotalTime's), -1 without the sound
-    unsigned char pad_80[0x120];
+    unsigned char pad_79;
+    // 0x7A: set when the engine's duration callback gave m_totalTime (fn_71007309A0; role unproven)
+    bool m_totalTimeKnown;
+    unsigned char pad_7b;
+    // 0x7C: fn_710072B4C0 (getTotalTime's), -1 without the sound; the engine's duration callback sets it
+    // (fn_71007309A0)
+    float m_totalTime;
+    unsigned char pad_80[0x10];
+    // 0x90: the positions it plays at (its size at 0x190: the destructor's clear zeroes it when SoundLibrary drops the
+    // sound, fn_7100730B60)
+    mm::mtl::FixedVector<SoundPosition, 8> m_positions;
+    unsigned char pad_198[0x8];
     // 0x1A0: state bits. 0x2: the sound loops (fn_710072C660); 0x10: a pause fades the sound out (fn_7100731A40);
     // 0x20 and 0x40 are pause states: fn_710072B100 (isPause) is true when either is set, 0x20 a pause
     // (fn_7100731A40 sets it, fn_710072AE60 clears it when it resumes), 0x40 a pitch of 0 (fn_710072BBA0)
@@ -201,6 +281,14 @@ struct SoundBank {
     // 0x34: seconds since a failed load (fn_710072CC40 starts it at 0; fn_7100730EA0 retries the load each 0.5 s
     // and keeps counting)
     float m_retryTime;
+};
+// a sound package of SoundLibrary::m_packs (0x30 bytes; fn_710072DDE0 adds one per package file it loads). The names
+// are not the original's
+struct SoundPackEntry {
+    int m_param;  // what fn_710072DDE0's caller passes with the name
+    unsigned int m_packageId;  // the low-level IO's id of the loaded package (TUnk_E4DC40::fn_7100731BD0)
+    unsigned int m_state;  // 0 when added (role unproven)
+    mm::mtl::FixStr<32> m_name;  // the package's file name
 };
 // a category of SoundLibrary::m_pausedCategories (8 bytes; fn_710072AE60 compares the category). The names are not
 // the original's
@@ -248,6 +336,9 @@ public:
     typedef std::unordered_map<int, SoundCategoryInfo, std::hash<int>, std::equal_to<int>,
                                ml::StlCustomAllocator<std::pair<const int, SoundCategoryInfo>>>
         CategoryMap;
+    typedef std::unordered_map<unsigned int, SoundPackEntry, std::hash<unsigned int>, std::equal_to<unsigned int>,
+                               ml::StlCustomAllocator<std::pair<const unsigned int, SoundPackEntry>>>
+        PackMap;
     // 0x0: whether the sound device runs (fn_7100728980, Switch 1's ISoundDriver::isDeviceEnable; fn_7100728950
     // updates the library only then; the name is not the original's)
     bool m_deviceEnabled;
@@ -284,12 +375,20 @@ public:
     mm::threading::SpinLock m_instanceLock;
     // 0xA484: taken around the bank table's changes (fn_710072CC40)
     mm::threading::SpinLock m_bankLock;
-    unsigned char pad_a488[0x40];
+    unsigned char pad_a488[0x8];
+    // 0xA490: the sound packages loaded, by their file name's id (fn_710072DDE0)
+    PackMap m_packs;
     // 0xA4C8: the banks by their name's id (fn_710072CC40 adds one per new name and counts the requests)
     BankMap m_banks;
     // 0xA500: the sound categories SoundManager::initialize sets up, by id (fn_710072C140)
     CategoryMap m_categories;
-    unsigned char pad_a538[0x9020];
+    // 0xA538: the engine's duration callbacks not handled yet: fn_71007309A0 gives each sound its total time
+    mm::mtl::FixedVector<TUnk_A56450::DurationInfo, 512> m_durationInfos;
+    mm::threading::SpinLock m_durationLock;  // 0x10540: taken around m_durationInfos
+    // 0x10548: the engine's end-of-event callbacks not handled yet: fn_7100730B60 drops each sound's game object and
+    // its entry of m_instances
+    mm::mtl::FixedVector<TUnk_A56450::EventInfo, 512> m_endedEvents;
+    mm::threading::SpinLock m_endedEventLock;  // 0x13550: taken around m_endedEvents
     // 0x13558: the bank loads the engine finished, by its callback fn_710072E100 (bank id and result)
     mm::mtl::FixedVector<SoundBankResult, 128> m_bankResults;
     // 0x13960: taken around m_bankResults and the bank callbacks' changes (fn_710072E100, fn_710072E080)
@@ -347,6 +446,9 @@ public:
     // retries the asynchronous loads that failed (no id, m_flags 2) every 0.5 s of their m_retryTime; a load the
     // engine refuses drops the bank (fn_71007289A0, the library's update, last before the voices)
     void fn_7100730EA0(const UpdateInfo& info);
+    // loads a sound package file by name into the low-level IO and adds it to m_packs with param; true when it is
+    // there already or loaded, false when m_packs is full or the load fails
+    bool fn_710072DDE0(int param, const char* name);
     // whether the bank of that name is loaded (fn_710072D490)
     bool fn_710072D4C0(const mm::mtl::FixStr<128>& bank);
     // fn_710072E190's: hands the library SoundManager::setupGameType's flag
@@ -357,7 +459,9 @@ public:
     // the parts of the update, in its order (fn_71007289A0; unwritten, what each does is not read yet)
     void fn_710072FF80();
     void fn_7100730600(const UpdateInfo& info);
+    // gives each sound of m_durationInfos its total time (the engine's duration callbacks)
     void fn_71007309A0();
+    // drops the sounds whose events ended: their game objects and their entries (m_endedEvents)
     void fn_7100730B60();
     void fn_7100730D60();
     // fn_7100728B60's: the listening point
@@ -394,6 +498,18 @@ extern ml::CriticalSection s_soundLibraryLock;
 unsigned long fn_71007295D0(const char* name, const SoundPlayParam& param, bool paused, int unused);
 // plays a sound of a bank: SoundManager::playVoice's and playSe's (same arguments as fn_71007295D0)
 unsigned long fn_710072A530(const char* name, const SoundPlayParam& param, bool paused, int unused);
+// the engine's memory hooks over the library's memory handle (s_soundLibraryMem); fn_710072EA60 hands them over
+// (inferred AkMemSettings' pfMalloc, pfMalign, pfRealloc, pfReallocAligned, pfFree, pfTotalReservedMemorySize and
+// pfSizeOfMemory). The pool id
+// is not read
+void* fn_710072FB00(int pool, unsigned long size);
+void* fn_710072FB50(int pool, unsigned long size, unsigned int alignment);
+// the block resized: a new one with the old contents when it grows (inferred pfRealloc, pfReallocAligned)
+void* fn_710072FBB0(int pool, void* address, unsigned long size);
+void* fn_710072FCC0(int pool, void* address, unsigned long size, unsigned int alignment);
+void fn_710072FDD0(int pool, void* address);
+unsigned long fn_710072FE20();
+unsigned long fn_710072FE60(int pool, void* address);
 // whether the sound device runs (every SoundManager forwarder tests it, after the singleton; Switch 1's
 // ISoundDriver::isDeviceEnable)
 bool fn_7100728980();

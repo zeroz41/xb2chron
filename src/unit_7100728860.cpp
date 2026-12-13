@@ -8,6 +8,8 @@
 #include "AK/SoundEngine/unit_7100B60DF0.h"
 #include "unit_71009CCCF0.h"
 #include "mtl/MemManager.h"
+#include "mtl/MemManagerRegion.h"
+#include "classes/mm/mtl/IAllocator.h"
 #include "AK/SoundEngine/unit_7100B66060.h"
 #include "unit_710096A780.h"
 #include "unit_71009CF7B0.h"
@@ -698,6 +700,113 @@ void fn_710072E4D0(float value) {
     library->m_kindTime = value;
 }
 
+void* fn_710072FB00(int pool, unsigned long size) {
+    mm::mtl::IAllocator* allocator = mtl::MemManager::getAllocator(s_soundLibraryMem);
+    if (allocator == nullptr) {
+        return nullptr;
+    }
+    return allocator->allocate(size, 16);
+}
+
+void* fn_710072FB50(int pool, unsigned long size, unsigned int alignment) {
+    mm::mtl::IAllocator* allocator = mtl::MemManager::getAllocator(s_soundLibraryMem);
+    if (allocator == nullptr) {
+        return nullptr;
+    }
+    return allocator->allocate(size, alignment);
+}
+
+unsigned long fn_710072FE60(int pool, void* address) {
+    mtl::MemManager::Region* region = mtl::MemManager::fn_7100BD9F10(s_soundLibraryMem);
+    if (region == nullptr) {
+        return 0;
+    }
+    return region->m_wrapper.fn_7100BD7BD0(address);
+}
+
+void* fn_710072FBB0(int pool, void* address, unsigned long size) {
+    mm::mtl::IAllocator* allocator = mtl::MemManager::getAllocator(s_soundLibraryMem);
+    if (allocator == nullptr) {
+        return nullptr;
+    }
+    if (address == nullptr) {
+        return allocator->allocate(size, 16);
+    }
+    unsigned long oldSize = fn_710072FE60(pool, address);
+    if (oldSize >= size) {
+        return address;
+    }
+    void* block = allocator->allocate(size, 16);
+    if (block == nullptr) {
+        return nullptr;
+    }
+    memcpy(block, address, oldSize);
+    allocator->deallocate(address);
+    return block;
+}
+
+void* fn_710072FCC0(int pool, void* address, unsigned long size, unsigned int alignment) {
+    mm::mtl::IAllocator* allocator = mtl::MemManager::getAllocator(s_soundLibraryMem);
+    if (allocator == nullptr) {
+        return nullptr;
+    }
+    if (address == nullptr) {
+        return allocator->allocate(size, alignment);
+    }
+    unsigned long oldSize = fn_710072FE60(pool, address);
+    if (oldSize >= size) {
+        return address;
+    }
+    void* block = allocator->allocate(size, alignment);
+    if (block == nullptr) {
+        return nullptr;
+    }
+    memcpy(block, address, oldSize);
+    allocator->deallocate(address);
+    return block;
+}
+
+void fn_710072FDD0(int pool, void* address) {
+    mm::mtl::IAllocator* allocator = mtl::MemManager::getAllocator(s_soundLibraryMem);
+    if (allocator != nullptr) {
+        allocator->deallocate(address);
+    }
+}
+
+unsigned long fn_710072FE20() {
+    return mtl::MemManager::getTotalSize(s_soundLibraryMem);
+}
+
+void SoundLibrary::fn_71007309A0() {
+    m_durationLock.lock(0.0f);
+    m_instanceLock.lock(0.0f);
+    for (TUnk_A56450::DurationInfo& duration : m_durationInfos) {
+        InstanceMap::iterator it = m_instances.find(duration.gameObjID);
+        if (it != m_instances.end()) {
+            it->second.m_totalTimeKnown = true;
+            it->second.m_totalTime = duration.fDuration;
+        }
+    }
+    m_durationInfos.clear();
+    m_instanceLock.unlock();
+    m_durationLock.unlock();
+}
+
+void SoundLibrary::fn_7100730B60() {
+    m_endedEventLock.lock(0.0f);
+    m_instanceLock.lock(0.0f);
+    for (TUnk_A56450::EventInfo& event : m_endedEvents) {
+        fn_71009D3340(event.gameObjID);
+        InstanceMap::iterator it = m_instances.find(event.gameObjID);
+        if (it != m_instances.end()) {
+            m_instances.erase(it);
+        }
+    }
+    m_endedEvents.clear();
+    m_instanceLock.unlock();
+    m_endedEventLock.unlock();
+}
+
 void SoundLibrary::fn_7100731A40(unsigned long handle, int fadeMs) {
     InstanceMap::iterator it = m_instances.find(handle);
     if (it == m_instances.end()) {
@@ -853,4 +962,105 @@ void TUnk_E4DD60::fn_7100194AC0() {
     }
     m_stream = nullptr;
     TUnk_E1FA08::fn_7100194AC0();
+}
+
+AKRESULT TUnk_E4DC40::fn_7100731BD0(const char* name, AkUInt32& id) {
+    TUnk_PackageReader reader;
+    AKRESULT result = reader.open(name, true);
+    if (result == AK_Success) {
+        TUnk_E4DD60* package;
+        result = fn_7100733880(name, reader, 50, package);  // 50: the default priority (inferred AK_DEFAULT_PRIORITY)
+        if (result == AK_Success || result == AK_InvalidLanguage) {
+            AkAutoLock<CAkLock> lock(m_lock);
+            addPackage(package);
+            id = package->m_id;
+        }
+    }
+    return result;
+}
+
+AKRESULT TUnk_E4DC40::fn_7100733880(const char* name, TUnk_PackageReader& reader, AkInt8 priority,
+                                    TUnk_E4DD60*& package) {
+    // the header chunk, read as one block (or 8 bytes when they make whole blocks) into a stack buffer aligned to
+    // the block size
+    AkUInt32 bufferSize = AkMax(2 * reader.blockSize(), (AkUInt32)sizeof(HeaderChunk));
+    AkUInt8* buffer = static_cast<AkUInt8*>(__builtin_alloca(bufferSize));
+    AkUInt32 sizeToRead = sizeof(HeaderChunk);
+    if (sizeof(HeaderChunk) % reader.blockSize() != 0) {
+        buffer += reader.blockSize() - (uintptr_t)buffer % reader.blockSize();
+        sizeToRead = reader.blockSize();
+    }
+    void* readBuffer = fn_710096C370(7, bufferSize);
+    AkUInt32 sizeRead;
+    AKRESULT result = reader.read(readBuffer, sizeToRead, sizeRead, priority);
+    if (result != AK_Success || sizeRead < sizeof(HeaderChunk)) {
+        reader.close();
+        fn_710096C3B0(7, readBuffer);
+        fn_71009D4340("Could not read package, or package is invalid", 2, 0, ~0ull, 0, false);
+        return AK_Fail;
+    }
+    memcpy(buffer, readBuffer, sizeRead);
+    fn_710096C3B0(7, readBuffer);
+    const HeaderChunk* chunk = reinterpret_cast<const HeaderChunk*>(buffer);
+    if (chunk->m_tag != 0x4B504B41 || chunk->m_headerSize == 0) {  // "AKPK"
+        reader.close();
+        return AK_Fail;
+    }
+
+    // the package after its whole header, in one block aligned to the block size (inferred CAkDiskPackage::Create)
+    AkUInt32 headerSize = chunk->m_headerSize + sizeof(HeaderChunk);
+    AkUInt32 blockAlign = reader.blockSize();
+    AkUInt32 reservedSize = (headerSize + blockAlign - 1) / blockAlign * blockAlign;
+    AkUInt32 memorySize = reservedSize + sizeof(TUnk_E4DD60);
+    AkUInt8* block = static_cast<AkUInt8*>(fn_710096C380(15, memorySize, blockAlign));
+    if (block == nullptr) {
+        package = nullptr;
+        reader.close();
+        fn_71009D4340("Could not create file package", 2, 0, ~0ull, 0, false);
+        return AK_Fail;
+    }
+    AkUInt32 packageId = fn_71009CFD80(name);
+    TUnk_E4DD60* made = AkPlacementNew(block + reservedSize) TUnk_E4DD60(packageId, headerSize, block);
+    made->m_stream = reader.m_stream;
+    made->m_fileHandle = reader.handle();
+    package = made;
+
+    // the rest of the header, after what the first read got, in whole blocks
+    AkUInt32 readOffset = sizeof(HeaderChunk);
+    AkUInt32 sizeLeft = chunk->m_headerSize;
+    if (sizeRead > sizeof(HeaderChunk)) {
+        AkUInt32 copied = sizeRead - sizeof(HeaderChunk);
+        memcpy(block + sizeof(HeaderChunk), buffer + sizeof(HeaderChunk), copied);
+        AkUInt32 used = AkMin(copied, sizeLeft);
+        readOffset += used;
+        sizeLeft = (sizeLeft - used + reader.blockSize() - 1) / reader.blockSize() * reader.blockSize();
+    }
+    if (sizeLeft != 0) {
+        result = reader.read(block + readOffset, sizeLeft, sizeRead, priority);
+        if (result != AK_Success || sizeRead < sizeLeft) {
+            package->release();
+            return AK_Fail;
+        }
+    }
+    result = package->m_lut.fn_7100194BD0(block, chunk->m_headerSize + sizeof(HeaderChunk));
+    if (result != AK_Success) {
+        package->release();
+        return result;
+    }
+    if (!m_languageObserved) {
+        // the observer's cookie is this object: the handler takes it typed
+        if (fn_7100B614C0(reinterpret_cast<TUnk_LanguageChangeHandler>(&fn_7100733CE0), this) != AK_Success) {
+            package->release();
+            return AK_Fail;
+        }
+        m_languageObserved = true;
+    }
+    return package->m_lut.fn_7100194E10(fn_7100B614B0());
+}
+
+void TUnk_E4DC40::fn_7100733CE0(const char* language, TUnk_E4DC40* io) {
+    AkAutoLock<CAkLock> lock(io->m_lock);
+    for (TUnk_E1FA08* package = io->m_firstPackage; package != nullptr; package = package->m_next) {
+        package->m_lut.fn_7100194E10(language);
+    }
 }

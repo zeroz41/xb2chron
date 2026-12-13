@@ -6,6 +6,8 @@
 // The stream manager's profiling interface (inferred AK::IAkStreamMgrProfile; the name is not the original's).
 class TUnk_StreamMgrProfile;
 class TUnk_E61678;
+struct TUnk_FileOpenData;
+class TUnk_E614D0;
 
 namespace AK {
 
@@ -20,7 +22,9 @@ public:
     virtual void fn_7100B617A0() = 0;
     // The profiling interface: null in this build (lead: GetStreamMgrProfile).
     virtual TUnk_StreamMgrProfile* fn_7100B62680() = 0;
-    virtual void fn_7100B61A40() = 0;
+    // opens a standard stream on a file, the stream out; waits for the open when sync is set (lead: CreateStd;
+    // TUnk_E4DC40::fn_7100731BD0 passes a package file's name)
+    virtual AKRESULT fn_7100B61A40(const TUnk_FileOpenData& openData, TUnk_E614D0*& stream, bool sync) = 0;
     virtual void fn_7100B61B10() = 0;
     virtual void fn_7100B61BF0() = 0;
     // Pins a file in the cache with a priority (lead: PinFileInCache); AK_Success when pinned.
