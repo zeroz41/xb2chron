@@ -36,12 +36,15 @@ public:
 // inline: the derived constructors store its table first). Named after its table; the name is not the original's.
 class TUnk_E5AB90 : public TUnk_A1F340 {
 public:
-    // Out of line: its table and D0 come out with fn_7100A08420 (A12DF0) in unit_7100A0C9D0, while fn_7100A083E0
-    // is another file's (unit_7100A1EDE0): the destructor is the key function.
-    virtual ~TUnk_E5AB90();  // fn_7100A12F60 (D0 fn_7100A12F70 traps: the class is abstract)
+    // Inline and empty: no derived destructor calls it (fn_7100A12F60 has no callers; TUnk_E5B138's and
+    // TUnk_9DA4A0's end on their member's destructor). Its D2 and D0 (fn_7100A12F70 traps: the class is abstract)
+    // come out with the table in unit_7100A0C9D0.
+    virtual ~TUnk_E5AB90() {}
+    // Declared before fn_7100A083E0 (both reuse TUnk_A1F340's slots, so the order changes no slot): it is the key
+    // function, defined in unit_7100A0C9D0 with the table, while fn_7100A083E0 is another file's (unit_7100A1EDE0).
+    virtual void fn_7100A08420();  // fn_7100A12DF0: index 10
     // Runs the destructor and gives the block back to pool 2.
     virtual void fn_7100A083E0();  // fn_7100A1F2F0
-    virtual void fn_7100A08420();  // fn_7100A12DF0: index 10
 };
 
 // Takes an object out of the engine's index number in_uIndex (0x78-byte entries at *lbl_71011CA610, locked) once its

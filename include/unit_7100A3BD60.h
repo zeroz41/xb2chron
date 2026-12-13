@@ -26,4 +26,69 @@ extern AkUInt32 g_uOutputRequests;
 // recounts the buffers due while they differ; proposed name, role unproven).
 extern AkUInt32 g_uOutputRequestsSeen;
 
+struct TUnk_A3FA40;  // unit_7100ABA820.h: the output device these contexts answer from
+class TUnk_AA0A00;   // unit_7100ABA820.h
+
+// Two plug-in contexts over an output device (0x18 bytes, made with the global operator new: their deleting destructors
+// give 0x18 bytes to sized operator delete). Their tables are in other units' .data (lbl_7100E5BCB0 in
+// unit_7100A39CA0, lbl_7100E5BD60 in unit_7100A3AE50) next to their remaining slots, while the slots below sit at
+// this unit's end (placement lead, not cut). Their destructors are implicit: slot 0 of both tables is the base
+// interface's empty D2 (fn_7100A407B0), their D0s (fn_7100A40530, fn_7100A40660) come out with the tables. Slots 3.. follow the effect contexts' (TUnk_E5EBB8, unit_7100A9FDC0.h: the SDK's
+// IAkPluginContextBase slots, lead); the names are not the original's.
+
+// table lbl_7100E5BCB0 (constructor fn_7100A3AD90 in unit_7100A39CA0: output id 0, device id ~0; made by
+// fn_7100A3AE90): an effect plug-in context of the device (20 slots, those of TUnk_E5EBB8).
+class TUnk_E5BCB0 : public AK::IAkEffectPluginContext {
+public:
+    TUnk_E5BCB0(TUnk_A3FA40* in_pDevice);  // fn_7100A3AD90 (not written)
+
+    AK::IAkGlobalPluginContext* GlobalContext() const override;  // fn_7100A40540
+    virtual TUnk_E60148* fn_7100A40550();                         // 3: null (lead: GetGameObjectInfo)
+    virtual AKRESULT fn_7100A40560(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);  // 4 (lead: GetOutputID)
+    virtual void fn_7100A40580(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize);  // 5: no media
+    virtual void fn_7100A40590(void*& out_rpData, AkUInt32& out_rDataSize);  // 6: no custom game data
+    virtual AKRESULT fn_7100A3ADB0(void* in_pData, AkUInt32 in_uDataSize);  // 7 (unit_7100A39CA0; not written)
+    virtual bool fn_7100A405A0();                                            // 8: false
+    virtual AKRESULT fn_7100A3ADC0(const char* in_pszError, AkUInt32 in_eErrorLevel);  // 9 (unit_7100A39CA0)
+    virtual AkReal32 fn_7100A405B0();                                        // 10: 1.0 (lead: GetDownstreamGain)
+    virtual AKRESULT fn_7100A405C0(AkUInt32& out_uValue);                    // 11: the device's +0x50 value
+    virtual TUnk_A6C1C0* fn_7100A405E0();                                    // 12: fn_7100A6C150
+    virtual AkUInt32 fn_7100A405F0();                                        // 13: 0
+    virtual AKRESULT fn_7100A40600(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord);  // 14: the device's two
+    virtual AkUInt16 fn_7100A3ADD0();      // 15 (unit_7100A39CA0)
+    virtual TUnk_E601B8* fn_7100A3ADE0();  // 16 (unit_7100A39CA0)
+    virtual TUnk_AA0A00* fn_7100A3AE30();  // 17 (unit_7100A39CA0)
+    // Slots 18 (fn_7100A40630: hands its arguments and the device's +0x108 to fn_7100A76BC0) and 19 (fn_7100A3AE40)
+    // are not declared yet.
+
+    AkUInt32 m_uOutputID;     // +0x8 (role unproven; the name is not the original's)
+    AkUInt32 m_uDeviceID;     // +0xC: ~0 at first (role unproven; the name is not the original's)
+    TUnk_A3FA40* m_pDevice;  // +0x10
+};
+
+// table lbl_7100E5BD60 (built by unit_7100A3AE50's code): a plug-in context of the device with the same slots 0..14
+// (16 slots).
+class TUnk_E5BD60 : public AK::IAkPluginContextBase {
+public:
+
+    AK::IAkGlobalPluginContext* GlobalContext() const override;  // fn_7100A40670
+    virtual TUnk_E60148* fn_7100A40680();
+    virtual AKRESULT fn_7100A40690(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
+    virtual void fn_7100A406B0(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize);
+    virtual void fn_7100A406C0(void*& out_rpData, AkUInt32& out_rDataSize);
+    virtual AKRESULT fn_7100A3AE70(void* in_pData, AkUInt32 in_uDataSize);  // 7 (unit_7100A3AE50; not written)
+    virtual bool fn_7100A406D0();
+    virtual AKRESULT fn_7100A3AE80(const char* in_pszError, AkUInt32 in_eErrorLevel);  // 9 (unit_7100A3AE50)
+    virtual AkReal32 fn_7100A406E0();
+    virtual AKRESULT fn_7100A406F0(AkUInt32& out_uValue);
+    virtual TUnk_A6C1C0* fn_7100A40710();
+    virtual AkUInt32 fn_7100A40720();
+    virtual AKRESULT fn_7100A40730(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord);
+    // Slot 15 (fn_7100A40760, as slot 18 above) is not declared yet.
+
+    AkUInt32 m_uOutputID;     // +0x8 (role unproven; the name is not the original's)
+    AkUInt32 m_uDeviceID;     // +0xC (role unproven; the name is not the original's)
+    TUnk_A3FA40* m_pDevice;  // +0x10
+};
+
 #endif

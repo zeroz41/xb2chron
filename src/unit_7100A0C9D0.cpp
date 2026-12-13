@@ -125,8 +125,6 @@ void TUnk_E5AB90::fn_7100A08420() {
     fn_7100A1F340(this, 10);
 }
 
-TUnk_E5AB90::~TUnk_E5AB90() {}
-
 bool TUnk_E5ABD0::fn_7100A12E00() {
     return true;
 }

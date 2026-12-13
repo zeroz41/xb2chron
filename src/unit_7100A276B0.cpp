@@ -17,6 +17,17 @@ AKRESULT TUnk_E5B138::fn_7100A4CFA0(AkNodeArray<TUnk_A34BC0Item>* io_pOut, AkUIn
     return AK_Success;
 }
 
+TUnk_E5B138::~TUnk_E5B138() {
+    for (AkStateMap<AkUInt32, TUnk_A28420*>::Iterator it = m_children.Begin(); it != m_children.End(); ++it) {
+        TUnk_A28420* pEntry = (*it).item;
+        if (pEntry) {
+            AkDelete(16, pEntry);
+        }
+    }
+    m_children.Term();
+    m_rtpcs.fn_7100A6ABC0();
+}
+
 void TUnk_E5B138::fn_7100A28200(TUnk_E5ACF8* in_pOwner) {
     m_pOwner = in_pOwner;
 }
@@ -49,7 +60,7 @@ AkUInt32 TUnk_E5B138::fn_7100A28400(AkUInt32 in_uIndex, TUnk_A28420** out_ppEntr
     return item.key;
 }
 
-void TUnk_A28420::fn_7100A28440() {
+TUnk_A28420::~TUnk_A28420() {
     if (m_pRanges) {
         m_pRanges->term();
         if (m_pRanges) {

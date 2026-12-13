@@ -18,13 +18,14 @@ struct TUnk_A28420Range {
     AkReal32 m_fMax;
 };
 
-// One child's curve of TUnk_E5B138 (0x20 bytes from pool 16; constructor fn_7100A28420, emptied by fn_7100A28440 before
-// the block goes back: no destructor). The curve is set from bank data by fn_7100984B20; on success fn_7100A284C0
+// One child's curve of TUnk_E5B138 (0x20 bytes from pool 16; constructor fn_7100A28420, destructor fn_7100A28440, given
+// back with AkDelete). The curve is set from bank data by fn_7100984B20; on success fn_7100A284C0
 // derives the value ranges. Named after its constructor; the names are not the original's.
 struct TUnk_A28420 {
     TUnk_A28420();  // fn_7100A28420
-    // Gives the ranges (their block to pool 0, the array to pool 2) and the curve's points back.
-    void fn_7100A28440();
+    // fn_7100A28440: gives the ranges (their block to pool 0, the array to pool 2) and the curve's points back. A
+    // destructor: TUnk_E5B138 calls it out of line (the complete-object symbol is an alias, which clang never inlines).
+    ~TUnk_A28420();
     // Builds m_pRanges from the curve (not written).
     void fn_7100A284C0();
     // Whether the curve has ranges and in_fValue lies in none of them.
