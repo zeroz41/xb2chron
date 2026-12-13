@@ -8,8 +8,15 @@
 #include "zlib/inftrees.h"
 #include "zlib/inflate.h"
 #include "zlib/inffast.h"
+#include "nn/util.h"
 
 extern "C" {
+
+// the SDK's middleware marker: on Switch 2 it opens this unit, with libz 21.4.4's string
+void Libz_SigloMiddlewareInfo(void) {
+    static const char info[] = "SDK MW+Nintendo+NintendoSDK_libz-21_4_4-Release";
+    nn::util::ReferSymbol(info);
+}
 
 /* @(#) $Id$ */
 
