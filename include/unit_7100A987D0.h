@@ -10,6 +10,9 @@
 void fn_7100A9A720(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index);
 void fn_7100A9A7A0(AkUInt32 in_pluginID, AkUInt32 in_id, bool in_bFlag);
 void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, AkUInt8 in_value);
+// The bus node's slot 2 (TUnk_E59980, unit_71009F7060) hands it its id and both slot arguments: it walks the lower
+// engine's nodes (g_lengineNodes) whose bus id is in_busID (role unproven).
+void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const void* in_pData);
 
 // The ProcessPlayCmds job calls it every iteration (walks lbl_71011CBB10 when lbl_71011CBB70 is set; role unproven).
 void fn_7100A9C300();

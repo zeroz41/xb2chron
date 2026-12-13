@@ -46,7 +46,8 @@ public:
     TUnk_E59980();
     virtual ~TUnk_E59980();
     // Overrides of the root's pure slots (bodies not written).
-    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_71009FFFA0
+    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_71009FFFA0 (to fn_7100A9A5E0)
+    void fn_7100A4C490() override;  // slot 7 (fn_7100A01D00): empty
     void fn_71009764A0() override;  // slot 23
     void fn_7100975180() override;  // slot 24
     void fn_7100976540() override;  // slot 26
@@ -63,7 +64,9 @@ public:
     void fn_7100A49250() override;  // slot 49
     // slot 51
     void fn_7100A492F0(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
-    void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53
+    // slot 52 (fn_7100A02030): the node root's
+    void fn_7100A51460(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
+    void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53 (fn_7100A02040)
     void fn_7100A4AF80() override;  // slot 57
     void fn_7100A4AA70() override;  // slot 64
     void fn_7100A4A9F0() override;  // slot 65

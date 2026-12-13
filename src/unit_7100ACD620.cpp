@@ -81,6 +81,20 @@ AkUInt32 TUnk_E5FE50::fn_7100ACE9C0() {
     return 4;
 }
 
+// The secondary-table entry fn_7100ACE3C0 is this function's this-adjusting thunk with the body inlined.
+void TUnk_E5FE50::fn_7100ACE300(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) {
+    TUnk_E5EBB8Media* pMedia = m_media.Find(in_uIndex);
+    if (pMedia != m_media.End()) {
+        out_rDataSize = pMedia->m_media.m_uSize;
+        out_rpData = pMedia->m_media.m_pData;
+        if (fn_7100A0E820(out_rpData, out_rDataSize)) {
+            return;
+        }
+    }
+    out_rpData = 0;
+    out_rDataSize = 0;
+}
+
 AKRESULT TUnk_E5FE50::fn_7100ACE530(void* in_pData, AkUInt32 in_uDataSize) {
     return AK_Fail;
 }

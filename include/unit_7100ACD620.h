@@ -50,6 +50,9 @@ public:
     virtual AkInt32 fn_7100ACEA10(AkReal32 in_fDistance) = 0;  // the voice's priority at a distance
 };
 
+// After TUnk_E60148/TUnk_E601B8: unit_7100A9FDC0.h reaches unit_7100ABA820.h, which derives from both.
+#include "unit_7100A9FDC0.h"
+
 // table 0x7100E5FE50: the source plug-in node (constructor fn_7100ACD620 over the voice, D2 fn_7100ACD6C0, D0
 // fn_7100ACD7D0; 0x110 bytes). Bases: the source node TUnk_E5FD28, the plug-in's context AK::IAkSourcePluginContext at
 // +0x28 (Init gets it), TUnk_E60148 at +0x30 and TUnk_E601B8 at +0x38. +0x100 holds the AK::IAkSourcePlugin it runs
@@ -105,7 +108,9 @@ public:
     AKRESULT fn_7100ACEB60(AkUInt64 in_listenerID, TUnk_9FAE20Out& out_rRecord) override;  // slot 68
 
 private:
-    AkUInt8 pad_40[0xC0];
+    AkUInt8 pad_40[0x10];
+    TUnk_AA0020 m_media;             // +0x50: the plug-in media (D2 fn_7100ACD6C0 destroys it; the name is not the original's)
+    AkUInt8 pad_60[0xA0];
     AK::IAkSourcePlugin* m_pEffect;  // +0x100: the plug-in the node runs (the name is not the original's)
     void* m_pOutput;                 // +0x108: a pool-5 block (the name is not the original's)
 };

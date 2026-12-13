@@ -4,6 +4,7 @@
 #include "unit_7100A6FA10.h"
 #include "unit_71009CF7B0.h"
 #include "unit_71009F3A30.h"
+#include "unit_7100A987D0.h"
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -154,6 +155,20 @@ TUnk_E59408* TUnk_E59408::fn_71009F8180() {
 
 AkUInt32 TUnk_E59980::fn_7100A029A0() {
     return m_children.m_length + m_busChildren.m_length;
+}
+
+void TUnk_E59980::fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) {
+    fn_7100A9A5E0(m_key, in_index, in_pUnused);
+}
+
+void TUnk_E59980::fn_7100A4C490() {}
+
+void TUnk_E59980::fn_7100A51460(AkNodeGameObject* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
+    TUnk_A4BE10::fn_7100A51460(in_pGameObj, in_eFadeCurve, in_transitionTime);
+}
+
+void TUnk_E59980::fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
+    fn_7100A51460(NULL, in_eFadeCurve, in_transitionTime);
 }
 
 AkUInt32 TUnk_E59408::fn_7100A083C0() {
