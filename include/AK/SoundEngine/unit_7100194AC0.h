@@ -17,7 +17,9 @@ struct TUnk_FileFlags {
     AkUInt32 m_codecId;    // 0, 30 and 31 name a bank (the "%u.bnk" codecs)
     AkUInt8 pad_8[0x10];
     bool m_languageSpecific;
-    AkUInt8 pad_19[0x13];
+    AkUInt8 pad_19[7];
+    AkUInt64 m_cacheId;  // +0x20: the automatic streams keep it (TUnk_E61558::fn_7100B66D00; inferred uCacheID)
+    AkUInt8 pad_28[4];
     AkUInt32 m_subfolderId;  // its first two digits name the file's subfolder; the name is not the original's
 };
 

@@ -35,6 +35,8 @@ enum AKRESULT {
     AK_PathNotFound = 36,
     AK_DataReady = 45,
     AK_InsufficientMemory = 52,
+    AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
+    AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
     AK_FileNotFound = 66,
     AK_NotInitialized = 102,  // the sound engine's calls before it runs (fn_71009CFCD0, fn_71009D2000)
     AK_FilePermissionError = 104,

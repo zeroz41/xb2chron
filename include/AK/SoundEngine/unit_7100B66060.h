@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/SoundEngine/unit_7100195770.h"
 #include "AK/Tools/Common/AkLock.h"
+#include "unit_710096A780.h"
 
 // Wwise 2024.1 default stream manager, its streams (split unit unit_7100B66060; no symbols, no RTTI). The classes read
 // like the SDK's sample stream manager (AkDeviceBase.h: CAkStmTask, CAkStdStmBase, CAkAutoStmBase); the interface
@@ -40,6 +41,21 @@ struct TUnk_StreamInfo {
 };
 
 class TUnk_E61378;
+struct TUnk_MemBlock;
+struct TUnk_StmMemView;
+
+// The device's I/O memory: its blocks and their lists (vtable lbl_7100E617B8: its destructors only; 0x368 bytes,
+// the device holds it at +0x2A8; constructor fn_7100B69AF0; inferred CAkIOMemMgr). Not laid out yet; the names are
+// not the original's.
+class TUnk_E617B8 {
+public:
+    virtual ~TUnk_E617B8();
+
+    // gives a block back (its last user is gone) (inferred ReleaseBlock)
+    void fn_7100B6A1B0(TUnk_MemBlock* block);
+
+    AkUInt8 pad_8[0x360];
+};
 
 // A streaming device (base vtable lbl_7100E61320, set by its constructor fn_7100B64F90; 0x650 bytes as
 // AK::StreamMgr::CreateDevice (fn_7100B60F40) allocates it; inferred CAkDeviceBase). Only what the streams read is
@@ -56,17 +72,26 @@ public:
     void fn_7100B6BC40();
     // uncounts a pending deferred open (+0x21C)
     void fn_7100B6BCB0();
+    // counts a running automatic stream (called under m_lockScheduling)
+    void fn_7100B6BC80();
+    // counts an automatic stream that waits to be scheduled (fn_7100B6BB30's automatic version)
+    void fn_7100B6BBD0();
     // pushes a task on the list the I/O thread waits for (+0x240, under the lock at +0x220)
     void fn_7100B6BD80(TUnk_E61378* task);
     // signals the task's waiters (+0x240, under the lock at +0x220)
     void fn_7100B6BDD0(TUnk_E61378* task);
+    // gives a view's block back to the I/O memory and frees the view
+    void destroyView(TUnk_StmMemView* view);
 
-    AkUInt8 pad_8[0x268];
+    AkUInt8 pad_8[0x1E0];
+    CAkLock m_lockScheduling;  // +0x1E8: guards the waiting-stream counts and the automatic streams' buffers
+    AkUInt8 pad_208[0x68];
     AkInt64 m_time;  // the I/O thread's current tick (+0x270)
-    AkUInt8 pad_278[0x398];
+    AkUInt8 pad_278[0x30];
+    TUnk_E617B8 m_ioMemory;  // +0x2A8
     TUnk_E1FBC8* m_lowLevelHook;  // the low-level IO hook that opened the device's files (+0x610)
     AkUInt32 m_granularity;       // the device's transfer size (+0x618)
-    AkUInt8 pad_61C[4];
+    AkReal32 m_targetBufferLength;  // +0x61C: ms of data an automatic stream buffers (inferred fTargetAutoStmBufferLength)
     AkDeviceID m_deviceId;  // +0x620
     AkUInt8 pad_624[0x2C];
 };
@@ -104,19 +129,22 @@ public:
     virtual void fn_7100B67770() = 0;
     // slot 4 (overriders in the device units, e.g. fn_7100B636E0)
     virtual void fn_7100B636E0() = 0;
-    // slot 5: a transfer's end (its result third) (inferred Update)
-    virtual void fn_7100B66D00(void* transfer, AKRESULT result) = 0;
+    // slot 5: the deferred open's end: the open request, its result (TUnk_E61558's override reads the request's flags)
+    virtual void fn_7100B66D00(const TUnk_FileOpenData* openData, AKRESULT result) = 0;
     // slot 6 (overriders in the device units, e.g. fn_7100B64700)
     virtual void fn_7100B64700() = 0;
     // slot 7: the deadline of the next transfer, in ms (inferred EffectiveDeadline)
     virtual AkReal32 fn_7100B674C0() = 0;
     // slots 8-13: defaults that do nothing (kept copies in unit_7100B62F00)
-    virtual void fn_7100B64990() {}
+    // (the automatic streams' overriders show the arguments: slot 8 takes a size, slots 12 and 13 take one and
+    // return one; inferred SetCachingBufferSize, GetNominalBuffering, GetVirtualBufferingSize, StartCaching,
+    // StopCaching, ReleaseCachingBuffers)
+    virtual void fn_7100B64990(AkUInt32 size) {}
     virtual AkUInt32 fn_7100B649A0() { return 0; }
     virtual AkUInt32 fn_7100B649B0() { return 0; }
     virtual void fn_7100B649C0() {}
-    virtual AkUInt32 fn_7100B649D0() { return 0; }
-    virtual AkUInt32 fn_7100B649E0() { return 0; }
+    virtual AkUInt32 fn_7100B649D0(AkUInt32 size) { return 0; }
+    virtual AkUInt32 fn_7100B649E0(AkUInt32 size) { return 0; }
 
     // copies the stream's name (at most 64 bytes: a longer one keeps its end behind "...") (inferred SetStreamName)
     AKRESULT fn_7100B66100(const char* name);
@@ -148,7 +176,7 @@ protected:
     virtual ~TUnk_E614D0() {}
 
 public:
-    virtual void fn_7100B63440() = 0;  // Destroy (TUnk_E60CD0's)
+    virtual void fn_7100B63610() = 0;  // Destroy (TUnk_E60CD0's, through its thunk fn_7100B636D0)
     virtual void fn_7100B669C0(TUnk_StreamInfo& info) = 0;
     virtual void* fn_7100B649F0() = 0;
     virtual AKRESULT fn_7100B66A60(const char* name) = 0;
@@ -159,7 +187,7 @@ public:
                                    AkUInt32& outSize) = 0;
     virtual AkUInt64 fn_7100B66AA0(bool* endOfStream) = 0;
     virtual AKRESULT fn_7100B66B00(AkInt64 offset, TUnk_MoveMethod method) = 0;
-    virtual void fn_7100B63610() = 0;  // Cancel (TUnk_E60CD0's)
+    virtual void fn_7100B63440() = 0;  // Cancel (TUnk_E60CD0's, through its thunk fn_7100B634D0)
     virtual void* fn_7100B67350(AkUInt32& size) = 0;
     virtual TUnk_StmStatus fn_7100B67370() = 0;
     virtual TUnk_StmStatus fn_7100B67390() = 0;
@@ -173,7 +201,7 @@ public:
     virtual ~TUnk_E613F8();
 
     void fn_7100B67770() override;
-    void fn_7100B66D00(void* transfer, AKRESULT result) override;
+    void fn_7100B66D00(const TUnk_FileOpenData* openData, AKRESULT result) override;
     AkReal32 fn_7100B674C0() override;
 
     void fn_7100B669C0(TUnk_StreamInfo& info) override;
@@ -211,6 +239,247 @@ public:
     AkInt64 m_requestedPosition = 0;  // +0xD0
     AkInt64 m_nextPosition = 0;  // +0xD8
     bool m_isFirstTransfer = true;  // +0xE0
+};
+
+// An automatic stream's heuristics (inferred AkAutoStmHeuristics; 0x20 bytes). The names are not the original's.
+struct TUnk_AutoStmHeuristics {
+    AkReal32 m_throughput;  // bytes per ms
+    AkUInt64 m_loopStart;
+    AkUInt64 m_loopEnd;
+    AkUInt8 m_minBufferCount;
+    AkInt8 m_priority;
+};
+
+// An automatic stream's buffer constraints (inferred AkAutoStmBufSettings). The names are not the original's.
+struct TUnk_AutoStmBufSettings {
+    AkUInt32 m_bufferSize;
+    AkUInt32 m_minBufferSize;
+    AkUInt32 m_blockSize;
+};
+
+// A memory block of the device's cache (inferred AkMemBlock): where in the file its data starts, how much it holds.
+// Only what the streams read is laid out; the names are not the original's.
+struct TUnk_MemBlock {
+    AkUInt64 m_position;
+    AkUInt8 pad_8[0x10];
+    AkUInt32 m_availableSize;
+};
+
+// A view of an automatic stream's buffered data (inferred CAkStmMemView; freed to pool 7). The names are not the
+// original's.
+struct TUnk_StmMemView {
+    TUnk_StmMemView* m_next;
+    TUnk_MemBlock* m_block;
+    AkUInt32 m_offset;  // where the view starts in its block
+    AkUInt8 m_status : 3;  // 3 once the stream holds it in its list (role inferred)
+
+    AkUInt64 startPosition() const { return m_block->m_position + m_offset; }
+    AkUInt64 endPosition() const { return m_block->m_position + m_block->m_availableSize; }
+};
+
+inline void TUnk_E61320::destroyView(TUnk_StmMemView* view) {
+    TUnk_MemBlock* block = view->m_block;
+    view->m_block = nullptr;
+    if (block)
+        m_ioMemory.fn_7100B6A1B0(block);
+    fn_710096C3B0(7, view);
+}
+
+// An automatic stream's list of buffers: its count, its last and first views (inferred AkListBare with count and
+// last policies; the policies' members come first). The names are not the original's.
+struct TUnk_StmMemViewList {
+    AkUInt32 m_count = 0;
+    TUnk_StmMemView* m_last = nullptr;
+    TUnk_StmMemView* m_first = nullptr;
+
+    void addLast(TUnk_StmMemView* view) {
+        view->m_next = nullptr;
+        if (m_first == nullptr)
+            m_first = view;
+        else
+            m_last->m_next = view;
+        m_last = view;
+        m_count++;
+    }
+    void removeFirst() {
+        if (TUnk_StmMemView* first = m_first) {
+            TUnk_StmMemView* next = first->m_next;
+            if (!next)
+                m_last = nullptr;
+            m_first = next;
+            first->m_next = nullptr;
+            m_count--;
+        }
+    }
+    void remove(TUnk_StmMemView* view) {
+        TUnk_StmMemView* previous = nullptr;
+        TUnk_StmMemView* item = m_first;
+        while (item && item != view) {
+            previous = item;
+            item = item->m_next;
+        }
+        if (!item)
+            return;
+        TUnk_StmMemView* next = item->m_next;
+        if (item == m_first)
+            m_first = next;
+        else
+            previous->m_next = next;
+        if (item == m_last)
+            m_last = previous;
+        m_count--;
+    }
+};
+
+// An automatic stream's interface (inferred AK::IAkAutoStream; no table of its own: its sub-table in lbl_7100E61558
+// starts at +0x120). The slots are named after TUnk_E61558's overriders; slot 9 shares TUnk_E61378's slot 9 name
+// because TUnk_E61558 overrides both with one function (fn_7100B69430, its thunk fn_7100B69470).
+class TUnk_E61678 {
+protected:
+    virtual ~TUnk_E61678() {}
+
+public:
+    virtual void fn_7100B67BE0() = 0;                                // Destroy
+    virtual void fn_7100B67F40(TUnk_StreamInfo& info) = 0;           // GetInfo
+    virtual void* fn_7100B64CF0() = 0;                               // GetFileDescriptor (kept in unit_7100B62F00)
+    virtual void fn_7100B67FE0(TUnk_AutoStmHeuristics& heuristics) = 0;  // GetHeuristics
+    virtual AKRESULT fn_7100B68040(const TUnk_AutoStmHeuristics& heuristics) = 0;  // SetHeuristics
+    virtual AKRESULT fn_7100B68470(AkUInt32 minBufferSize) = 0;      // SetMinimalBufferSize
+    virtual AKRESULT fn_7100B685C0(const char* name) = 0;            // SetStreamName
+    virtual AkUInt32 fn_7100B685E0() = 0;                            // GetBlockSize
+    virtual AKRESULT fn_7100B690C0(AkUInt32& available) = 0;         // QueryBufferingStatus
+    virtual AkUInt32 fn_7100B649A0() = 0;                            // GetNominalBuffering
+    virtual AKRESULT fn_7100B68600() = 0;                            // Start
+    virtual AKRESULT fn_7100B686F0() = 0;                            // Stop
+    virtual AkUInt64 fn_7100B68790(bool* endOfStream) = 0;           // GetPosition
+    virtual AKRESULT fn_7100B68860(AkInt64 offset, TUnk_MoveMethod method) = 0;  // SetPosition
+    virtual AKRESULT fn_7100B68B70(void*& buffer, AkUInt32& size, bool wait) = 0;  // GetBuffer
+    virtual AKRESULT fn_7100B68DB0() = 0;                            // ReleaseBuffer
+};
+
+// An automatic stream (vtable lbl_7100E61558, second base TUnk_E61678 at +0x88; abstract; inferred CAkAutoStmBase;
+// lbl_7100E61160 and lbl_7100E60E40 in unit_7100B62F00 derive from it). The names are not the original's.
+class TUnk_E61558 : public TUnk_E61378, public TUnk_E61678 {
+public:
+    TUnk_E61558();
+    virtual ~TUnk_E61558();
+
+    void fn_7100B67770() override;  // slot 3, fn_7100B69720 (Kill)
+    void fn_7100B66D00(const TUnk_FileOpenData* openData, AKRESULT result) override;  // slot 5, fn_7100B694B0
+    AkReal32 fn_7100B674C0() override;  // slot 7, fn_7100B69780 (EffectiveDeadline)
+    void fn_7100B64990(AkUInt32 size) override;  // slot 8, fn_7100B68F20 (SetCachingBufferSize)
+    AkUInt32 fn_7100B649A0() override;  // slot 9, fn_7100B69430 (GetNominalBuffering)
+    AkUInt32 fn_7100B649B0() override;  // slot 10, fn_7100B68E90 (GetVirtualBufferingSize)
+    void fn_7100B649C0() override;      // slot 11, fn_7100B68EA0 (StartCaching)
+    AkUInt32 fn_7100B649D0(AkUInt32 size) override;  // slot 12, fn_7100B68EC0 (StopCaching)
+    AkUInt32 fn_7100B649E0(AkUInt32 size) override;  // slot 13, fn_7100B68F60 (ReleaseCachingBuffers)
+
+    void fn_7100B67BE0() override;
+    void fn_7100B67F40(TUnk_StreamInfo& info) override;
+    void* fn_7100B64CF0() override { return m_fileDesc; }
+    void fn_7100B67FE0(TUnk_AutoStmHeuristics& heuristics) override;
+    AKRESULT fn_7100B68040(const TUnk_AutoStmHeuristics& heuristics) override;
+    AKRESULT fn_7100B68470(AkUInt32 minBufferSize) override;
+    AKRESULT fn_7100B685C0(const char* name) override;
+    AkUInt32 fn_7100B685E0() override;
+    AKRESULT fn_7100B68600() override;
+    AKRESULT fn_7100B686F0() override;
+    AkUInt64 fn_7100B68790(bool* endOfStream) override;
+    AKRESULT fn_7100B68860(AkInt64 offset, TUnk_MoveMethod method) override;
+    AKRESULT fn_7100B68B70(void*& buffer, AkUInt32& size, bool wait) override;
+    AKRESULT fn_7100B68DB0() override;
+    AKRESULT fn_7100B690C0(AkUInt32& available) override;
+
+    // slots 29-33, named after lbl_7100E60E40's overriders
+    // the file position the next transfer reads from (inferred GetVirtualFilePosition)
+    virtual AkUInt64 fn_7100B63CF0() = 0;
+    // cancels the pending transfers (inferred CancelAllPendingTransfers)
+    virtual void fn_7100B63D40() = 0;
+    // moves the next transfer to a file position (inferred ForceFilePosition)
+    virtual void fn_7100B63F20(AkUInt64 position) = 0;
+    // applies a new minimal buffer size
+    virtual void fn_7100B64000(AkUInt32 minBufferSize) = 0;
+    virtual void fn_7100B645A0() = 0;
+
+    // takes the heuristics and the buffer constraints (inferred Init)
+    void fn_7100B679F0(const TUnk_AutoStmHeuristics* heuristics, const TUnk_AutoStmBufSettings* bufSettings);
+    // fits the buffer constraints to the device's granularity and the file's block size; AK_Fail when they can't
+    AKRESULT fn_7100B67A80();
+    // drops the views past the ones granted, or re-evaluates whether the stream needs data (inferred Flush)
+    void fn_7100B67D80();
+    // whether the stream needs to be scheduled, counted in the device accordingly (inferred UpdateSchedulingStatus)
+    void fn_7100B68340();
+    // a transfer's end without data: schedules again, or fails the stream
+    void fn_7100B68530(AKRESULT result);
+    // takes a view back: frees it, or (keep, and the stream still runs) queues it in the buffer list
+    void fn_7100B69620(TUnk_StmMemView* view, bool keep);
+
+    // the bytes a view counts in the virtual buffering: only up to the loop end when it straddles it
+    AkUInt32 bufferingSizeOf(const TUnk_StmMemView* view) const {
+        AkUInt64 start = view->startPosition();
+        AkUInt64 end = view->endPosition();
+        if (end > m_loopEnd && start < m_loopEnd)
+            return m_loopEnd - start;
+        return view->m_block->m_availableSize - view->m_offset;
+    }
+
+
+    AkUInt64 m_position;             // +0x90: the client's position (inferred m_uCurPosition)
+    AkUInt64 m_nextReadPosition;     // +0x98: m_position, block-aligned (role inferred)
+    AkInt64 m_cacheId = -1;           // +0xA0: the file flags' cache id (inferred m_uCacheID)
+    union {
+        AkReal32 m_throughput;         // +0xA8: bytes per ms (at least 1)
+        AkUInt32 m_cachingBufferSize;  // +0xA8 for a cached stream (stream type 2)
+    };
+    AkUInt32 m_minNominalBuffering = 0;  // +0xAC (role inferred: GetNominalBuffering's floor)
+    AkUInt64 m_loopStart;             // +0xB0
+    AkUInt64 m_loopEnd;               // +0xB8
+    TUnk_AutoStmBufSettings m_bufSettings;  // +0xC0
+    AkUInt32 m_virtualBufferingSize = 0;  // +0xCC: bytes buffered past the client's position
+    AkUInt32 m_bufferAlignment = 1;    // +0xD0: the buffer sizes' unit
+    TUnk_StmMemViewList m_buffers;     // +0xD8
+    AkUInt8 m_grantedCount = 0;        // +0xF0: views handed to the client (inferred m_uNextToGrant)
+    AkUInt8 m_minBufferCount;          // +0xF1
+    bool m_isRunning = false;          // +0xF2
+    bool m_isIOError = false;          // +0xF3
+    bool m_wasStarted = false;         // +0xF4 (role inferred: Start sets it, StartCaching restarts only then)
+};
+
+// An automatic stream over a buffer already in memory (vtable lbl_7100E61718; 0x58 bytes, its D0 frees 0x58;
+// constructor fn_7100B697A0): the whole buffer is one block, every request is served at once. The slot names are
+// TUnk_E61558's overriders'; the names are not the original's.
+class TUnk_E61718 : public TUnk_E61678 {
+public:
+    TUnk_E61718(void* buffer, AkUInt64 size);
+    virtual ~TUnk_E61718();
+
+    void fn_7100B67BE0() override;                       // fn_7100B69850
+    void fn_7100B67F40(TUnk_StreamInfo& info) override;  // fn_7100B69890
+    void* fn_7100B64CF0() override;                      // fn_7100B698C0
+    void fn_7100B67FE0(TUnk_AutoStmHeuristics& heuristics) override;        // fn_7100B698D0
+    AKRESULT fn_7100B68040(const TUnk_AutoStmHeuristics& heuristics) override;  // fn_7100B698F0
+    AKRESULT fn_7100B68470(AkUInt32 minBufferSize) override;  // fn_7100B69910
+    AKRESULT fn_7100B685C0(const char* name) override;        // fn_7100B69920
+    AkUInt32 fn_7100B685E0() override;                         // fn_7100B699D0
+    AKRESULT fn_7100B690C0(AkUInt32& available) override;     // fn_7100B699E0
+    AkUInt32 fn_7100B649A0() override;                         // fn_7100B69A00
+    AKRESULT fn_7100B68600() override;                         // fn_7100B69A10
+    AKRESULT fn_7100B686F0() override;                         // fn_7100B69A20
+    AkUInt64 fn_7100B68790(bool* endOfStream) override;        // fn_7100B69A30
+    AKRESULT fn_7100B68860(AkInt64 offset, TUnk_MoveMethod method) override;  // fn_7100B69A40
+    AKRESULT fn_7100B68B70(void*& buffer, AkUInt32& size, bool wait) override;  // fn_7100B69A80
+    AKRESULT fn_7100B68DB0() override;                         // fn_7100B69AC0
+
+    // points the stream at another buffer
+    AKRESULT fn_7100B69AE0(void* buffer);
+
+    TUnk_AutoStmHeuristics m_heuristics;  // +0x8 (kept for GetHeuristics only)
+    AkUInt32 m_minBufferSize = 1;         // +0x28 (kept only)
+    void* m_buffer;                       // +0x30
+    AkUInt64 m_size;                      // +0x38
+    AkUInt64 m_position = 0;              // +0x40
+    AkUInt16 m_grantedCount = 0;          // +0x48: buffers handed out and not released
+    char* m_name = nullptr;               // +0x50
 };
 
 // lbl_71011CAAC8: the system ticks per millisecond (a proposed name; inferred AK::g_fFreqRatio).
