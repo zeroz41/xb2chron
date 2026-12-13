@@ -16,6 +16,9 @@ class TUnk_DeferredTransfer : public TUnk_StmMemView {
 public:
     TUnk_DeferredTransfer* m_nextWaiting = nullptr;  // +0x18
     TUnk_E61378* m_owner = nullptr;                  // +0x20
+
+    // the next view in its list: every view in a transfer list is a transfer
+    TUnk_DeferredTransfer* next() const { return static_cast<TUnk_DeferredTransfer*>(m_next); }
 };
 
 // The transfers a stream has asked for, in order: the last one first in memory, then the first (the SDK's list with a
@@ -32,12 +35,35 @@ struct TUnk_TransferList {
             m_last->m_next = item;
         m_last = item;
     }
+    // pushes an item in front (fn_7100B63F20's list of transfers to cancel)
+    void addFirst(TUnk_DeferredTransfer* item) {
+        if (m_first == nullptr) {
+            m_last = item;
+            m_first = item;
+            item->m_next = nullptr;
+        } else {
+            item->m_next = m_first;
+            m_first = item;
+        }
+    }
+    // takes an item out, given the one before it (null for the first) (inferred the SDK list's Erase(IteratorEx))
+    void erase(TUnk_DeferredTransfer* item, TUnk_DeferredTransfer* previous);
 
     ~TUnk_TransferList() {
         m_last = nullptr;
         m_first = nullptr;
     }
 };
+
+inline void TUnk_TransferList::erase(TUnk_DeferredTransfer* item, TUnk_DeferredTransfer* previous) {
+    TUnk_DeferredTransfer* next = static_cast<TUnk_DeferredTransfer*>(item->m_next);
+    if (item == m_first)
+        m_first = next;
+    else
+        previous->m_next = next;
+    if (item == m_last)
+        m_last = previous;
+}
 
 // The cancelled transfers still owned by the I/O thread (a list without a last item).
 struct TUnk_TransferStack {
@@ -84,8 +110,28 @@ public:
     // fn_7100B634D0): not written yet. TUnk_E614D0 names slot 2 fn_7100B63440 and slot 11 fn_7100B63610, the reverse
     // of lbl_7100E60CD0's sub-table (+0xF8: fn_7100B636D0 -> fn_7100B63610; +0x150: fn_7100B634D0 = fn_7100B63440's
     // body at -0x88): the two names want swapping there before these are defined.
+    // slot 11 of the interface: under m_lockStatus, a stream with a file gets status 3 (cancelled), then its queued
+    // transfers are cancelled (fn_7100B63880) (inferred Cancel)
     void fn_7100B63440() override;
+    // slot 2 of the interface: a stream on a device cancels its queued transfers, is marked to be destroyed and gets
+    // status 3 (the I/O thread frees it later); one without a device frees itself (pool 7) (inferred Destroy)
     void fn_7100B63610() override;
+
+    // cancels a list of queued transfers: a pending one moves to m_cancelled (its low-level transfer still runs),
+    // the others end at once (fn_7100B67530), each one uncounted in the device; then frees the cancelled ones whose
+    // transfer is done (fn_7100B6B540) (0x178 bytes; not written yet; inferred the SDK's CancelTransfers)
+    void fn_7100B63880(TUnk_TransferList& transfers);
+
+    // with transfers queued or cancelled: the calling thread waits for them (fn_7100B6B7B0), the queued ones are
+    // cancelled, and the wait is dropped when none is left cancelled (Cancel's and Destroy's shared part)
+    void cancelQueuedTransfers() {
+        if (m_pending.m_first || m_cancelled.m_first) {
+            fn_7100B6B7B0();
+            fn_7100B63880(m_pending);
+            if (!m_cancelled.m_first)
+                m_pIOThread = nullptr;
+        }
+    }
 };
 
 // The queuing device's automatic stream (vtable lbl_7100E60E40, second base at +0x88; 0x110 bytes; constructor
@@ -108,7 +154,7 @@ public:
     // slots 31-33: not written yet
     void fn_7100B63F20(AkUInt64 position) override;
     void fn_7100B64000(AkUInt32 minBufferSize) override;
-    void fn_7100B645A0() override;
+    void fn_7100B645A0(AkUInt64 loopEnd) override;
 
     // cancels the transfers of a list (0x1C0 bytes; not written yet)
     void fn_7100B63D60(TUnk_TransferList& transfers);

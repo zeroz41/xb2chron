@@ -50,10 +50,18 @@ struct TUnk_StmMemView;
 // The device's I/O memory: its blocks and their lists (vtable lbl_7100E617B8: its destructors only; 0x368 bytes,
 // the device holds it at +0x2A8; constructor fn_7100B69AF0; inferred CAkIOMemMgr). Not laid out yet; the names are
 // not the original's.
+class TUnk_E617F8;
+
 class TUnk_E617B8 {
 public:
+    // fn_7100B69AF0 (the device's constructor builds its m_ioMemory with it)
+    TUnk_E617B8();
+    // fn_7100B69C70 (D2; its D0 is fn_7100B69C90)
     virtual ~TUnk_E617B8();
 
+    // sets the memory up from the device's settings; the device passes itself, kept at +0x360 (inferred Init; the
+    // role of the second argument is unproven)
+    AKRESULT fn_7100B69CC0(const TUnk_DeviceSettings& settings, TUnk_E617F8* ioThread);
     // gives a block back (its last user is gone) (inferred ReleaseBlock)
     void fn_7100B6A1B0(TUnk_MemBlock* block);
     // a new block (pool 7, 0x30 bytes) over the data of a block whose transfer is still running; null when out of
@@ -65,11 +73,15 @@ public:
 
 struct TUnk_DeviceSettings;
 class TUnk_DeferredTransfer;
+class TUnk_E61558;
 struct TUnk_LowLevelTransfer;
 
 // A device's tasks of one kind, linked through their m_nextTask (inferred AkListBareLight). The name is not the
 // original's.
 struct TUnk_StmTaskList {
+    // pushes a task in front (inferred AkListBareLight::AddFirst; defined after TUnk_E61378)
+    void addFirst(TUnk_E61378* task);
+
     TUnk_E61378* m_first = nullptr;
 };
 
@@ -208,7 +220,7 @@ class TUnk_E61320 : public TUnk_E617F8 {
 public:
     // the low-level IO hook the device opens its files with (stored at +0x610)
     TUnk_E61320(TUnk_E1FBC8* lowLevelHook);
-    // fn_7100B65010: the I/O memory's destructor, the scheduling lock's, then the I/O thread base's
+    // fn_7100B65010: the I/O memory's destructor, the task lists' lock's, then the I/O thread base's (key function)
     virtual ~TUnk_E61320();
     // slot 3: walks the device's two stream lists (+0x278, +0x280) at the current tick
     bool fn_7100B653E0() override;
@@ -235,6 +247,10 @@ public:
     // walks one task list, freeing its tasks that may be destroyed (pool 7) (inferred the SDK's cleanup of
     // destroyed streams)
     void fn_7100B65620(TUnk_StmTaskList& tasks);
+    // a cached stream's new priority (0..100 is kept); a change restarts the caching of every automatic stream
+    // (slot 11), under m_lockTaskLists (inferred UpdateCachingPriority; the stream manager's cache pin functions
+    // fn_7100B61CA0, fn_7100B62100, fn_7100B62320 call it)
+    void fn_7100B657E0(TUnk_E61558* stream, AkInt8 priority);
 
     AkInt64 m_time;  // the I/O thread's current tick (+0x270)
     TUnk_StmTaskList m_stdTasks;   // +0x278: the standard streams (fn_7100B65700 by the task's m_streamType)
@@ -246,7 +262,12 @@ public:
     AkUInt32 m_granularity;       // the device's transfer size (+0x618)
     AkReal32 m_targetBufferLength;  // +0x61C: ms of data an automatic stream buffers (inferred fTargetAutoStmBufferLength)
     AkDeviceID m_deviceId;  // +0x620
-    AkUInt8 pad_624[0xC];
+    // +0x624: the cache's limit of pinned bytes (Init copies the settings' m_maxCachePinnedBytes; -1 until then)
+    AkUInt32 m_maxCachePinnedBytes = 0xFFFFFFFF;
+    // +0x628: the bytes the cache has pinned (the cache-full test of fn_7100B624C0 subtracts it from the limit; the
+    // name is not the original's)
+    AkUInt32 m_currentCachePinnedBytes = 0;
+    AkUInt8 pad_62C[0x4];
 };
 
 #ifndef AKASSERT
@@ -270,11 +291,23 @@ public:
 };
 
 // A deferred file open's state (0x78 bytes, pool 7; constructor fn_7100B64E10, destructor fn_7100B64E50: it frees
-// the copied file name; inferred the SDK's deferred open data). The names are not the original's.
-class TUnk_DeferredOpenData {
+// the copied file name; inferred the SDK's deferred open data): the open request with its own copies of the name
+// and the flags. The names are not the original's.
+class TUnk_DeferredOpenData : public TUnk_AsyncFileOpenData {
 public:
     TUnk_DeferredOpenData();
     ~TUnk_DeferredOpenData();
+
+    // copies the request: its mode, id and flags (into m_flagsCopy), and its name (pool 7); AK_InsufficientMemory
+    // when the name's copy fails (fn_7100B64E90; inferred Init)
+    AKRESULT fn_7100B64E90(const TUnk_FileOpenData& openData);
+
+    TUnk_FileFlags m_flagsCopy;  // +0x40: what m_flags points to
+    // +0x70: the device the file resolved to (fn_7100B66360 stores it before adding the task to that device);
+    // AK_INVALID_DEVICE_ID until then
+    AkDeviceID m_deviceId;
+    bool m_byName : 1;            // +0x74 bit 0: the request named the file (m_fileName is the copy)
+    bool m_languageSpecific : 1;  // bit 1: the flags' m_languageSpecific
 };
 
 // A stream task (vtable lbl_7100E61378; abstract; inferred CAkStmTask). The names are not the original's.
@@ -337,6 +370,16 @@ public:
     bool m_isLanguageSpecific = false;  // +0x83
     bool m_isWaitingForIO = false;      // +0x84
 };
+
+inline void TUnk_StmTaskList::addFirst(TUnk_E61378* task) {
+    if (m_first == nullptr) {
+        m_first = task;
+        task->m_nextTask = nullptr;
+    } else {
+        task->m_nextTask = m_first;
+        m_first = task;
+    }
+}
 
 // A standard stream's interface (inferred AK::IAkStdStream; no table of its own: its sub-table in lbl_7100E613F8
 // starts at +0xD8). The slots are named after TUnk_E613F8's overriders.
@@ -573,7 +616,9 @@ public:
     virtual void fn_7100B63F20(AkUInt64 position) = 0;
     // applies a new minimal buffer size
     virtual void fn_7100B64000(AkUInt32 minBufferSize) = 0;
-    virtual void fn_7100B645A0() = 0;
+    // takes a new loop end and recomputes m_virtualBufferingSize over the views not yet granted and the pending
+    // transfers (lbl_7100E60E40's fn_7100B645A0 stores its argument at +0xB8 first)
+    virtual void fn_7100B645A0(AkUInt64 loopEnd) = 0;
 
     // takes the heuristics and the buffer constraints (inferred Init)
     void fn_7100B679F0(const TUnk_AutoStmHeuristics* heuristics, const TUnk_AutoStmBufSettings* bufSettings);

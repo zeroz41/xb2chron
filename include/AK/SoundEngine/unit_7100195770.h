@@ -44,7 +44,9 @@ struct TUnk_FileDesc {
 // What the stream manager asks to open: a name, or an id with flags to make one (inferred AkFileOpenData). The names
 // are not the original's.
 struct TUnk_FileOpenData {
-    TUnk_FileOpenData() = default;
+    // no name, no id, no flags, read mode (inferred AkFileOpenData's default constructor; the deferred open data's
+    // constructor fn_7100B64E10 builds it)
+    TUnk_FileOpenData() : m_fileName(nullptr), m_fileId(AK_INVALID_FILE_ID), m_flags(nullptr), m_openMode(0) {}
     // a file by name: no id, read mode (inferred AkFileOpenData's name constructor)
     TUnk_FileOpenData(const char* fileName, const TUnk_FileFlags* flags)
         : m_fileName(fileName), m_fileId(AK_INVALID_FILE_ID), m_flags(flags), m_openMode(0) {}
@@ -61,6 +63,10 @@ struct TUnk_FileOpenData {
 // (inferred AkAsyncFileOpenData). Its destructor (fn_7100B60E20, unit_7100B60DF0) gives back the copy of the file
 // name at +0x38 (pool 7); the deferred open data's destructor (fn_7100B64E50) ends with it.
 struct TUnk_AsyncFileOpenData : TUnk_FileOpenData {
+    // no callback, cookie, descriptor, custom data or name copy (inferred AkAsyncFileOpenData's default constructor)
+    TUnk_AsyncFileOpenData()
+        : m_callback(nullptr), m_cookie(nullptr), m_fileDesc(nullptr), m_customData(nullptr),
+          m_streamFileName(nullptr) {}
     ~TUnk_AsyncFileOpenData();
 
     void (*m_callback)(TUnk_AsyncFileOpenData* openData, AKRESULT result);
