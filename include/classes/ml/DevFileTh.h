@@ -110,13 +110,14 @@ public:
         // original's). Impl is 0x5CC90 bytes (~DevFileTh's operator delete)
         unsigned int m_handleCursor;
     };
-    // what setup copies for Impl's constructor (nnMain fills it). 6 bytes, 2-aligned: setup copies 2 bytes at 0x4,
-    // then 4 at 0x0 (a 6-byte copy; a 4-byte first field would make it an 8-byte one). The static's initial value is
-    // {3, 0, 1}.
+    // what setup copies for Impl's constructor (nnMain fills it). Switch 2's is 16 bytes: setup copies it as two
+    // doublewords; the static's initial words are 3, 1, 0, 0; nnMain stores a word at 0x0, a halfword at 0x4 and a
+    // doubleword at 0x8 (Switch 1's was 6 bytes, three halfwords {3, 0, 1})
     struct SetupParam {
-        unsigned short m_loaderThreadNum;  // 0x0 (Impl() starts this many loader threads; the name is not the original's)
-        unsigned short pad_2;
+        // 0x0 (Impl() starts this many loader threads, reading a word on Switch 2; the name is not the original's)
+        unsigned int m_loaderThreadNum;
         unsigned short pad_4;
+        unsigned long pad_8;  // Switch 2 only (nnMain zeroes it)
     };
 
     // 0x71006BA85C (ml::DeviceNx::createDevice builds it)
@@ -163,8 +164,8 @@ public:
     // named by the symbols: the medium a path names (DevFileNxTh::getMediaPath puts the media root before the paths
     // of medium 0)
     static MEDIA getMediaType(const char* path);
-    // named by the symbols: the data root ("../romdata" when name is empty) and the paths built from it; adds it as
-    // medium 0's search path ("rom:" in rom mount mode). The parameter names are not the original's
+    // named by the symbols: stores useArchive and adds "rom:" as medium 0's search path (Switch 2 builds no paths
+    // from name any more; nnMain passes "rom:/"). The parameter names are not the original's
     static void initializePath(const char* name, bool useArchive);
     // opens the file a parameter names for reading in parts (forwards to its Impl; the parameter name is not the
     // original's)
@@ -182,7 +183,8 @@ public:
     static void flushSave();
     // named by the symbols: starts writing size bytes of data to path, listener gets the end event (GfGameSave)
     static FileHandleTh* writeFile(const char* path, IWorkEvent* listener, const void* data, int size, int);
-    // adds a search path for a medium when path is not empty (forwards to dvfl_detail::addMediaPath; the parameter
+    // adds a search path for a medium when path is not empty (Switch 1 forwarded to dvfl_detail::addMediaPath,
+    // 0x71006B580C; Switch 2 has the body here: no "/nx" appended any more; the parameter
     // names are not the original's)
     static void addMediaPath(MEDIA media, const char* path, int prio);
     // whether its object is writing a save (the singleton's flag at 0x1C9)
@@ -200,8 +202,6 @@ public:
     bool m_nowSaving;  // 0x1C9 (isNowSaving reads it; the name is not the original's)
 };
 namespace dvfl_detail {
-// 0x71006B580C (this unit)
-void addMediaPath(MEDIA media, const char* path, int prio);
 // named by the symbols: an archive DevFileTh::registArchive keeps in g_reserveArchives (0x190 bytes: its copy
 // constructor writes up to 0x190, and 2.0.0's symbols give the FixedVector capacity 16, whose size sits at 0x1900;
 // fields not read yet)

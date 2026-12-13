@@ -148,8 +148,9 @@ public:
     virtual unsigned int fontGetWidthSys(char const*, ml::FONT_STYLE, float) = 0;  // slot 32
     virtual unsigned int fontGetHeightSys(ml::FONT_STYLE, float) = 0;  // slot 33
     virtual float getCostSys() const = 0;  // slot 34
-    // SW2 adds a slot after getCostSys (DevGraphNx's returns 0.0; the signature is read from that body only)
-    virtual float fn_7100B8ED10() = 0;
+    // SW2 adds a slot after getCostSys (DevGraphNx's returns 0.0; the signature is read from that body only).
+    // Not pure: DevGraph's table holds its own copy here (0x7100BA0A00, the same 0.0 body)
+    virtual float fn_7100B8ED10() { return 0.0f; }
     virtual void cmdExecDisplayListSys() {}  // slot 35
     virtual void cmdAddDisplayListSys(void*, unsigned int, unsigned int) {}  // slot 36
     virtual void cmdSetupDisplayListSys() {}  // slot 37

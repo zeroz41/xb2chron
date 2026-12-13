@@ -4,8 +4,6 @@
 #include "grlib/CGLibAcc2DTexture.h"
 #include "ml/font/Color.h"
 #include "ml/font/FontSys.h"
-#include "ml/SystemErrorApplet.h"
-#include "nn/err.h"
 #include "grlib/CGLibTextureBuffer.h"
 #include "ml/font/File.h"
 #include "ml/font/Stream.h"
@@ -30,14 +28,7 @@ struct FontSys::Header {
     bool m_cmp;                // "FNTC": the texels packed four bits each
 };
 
-// heads this unit's range in 3.0.1, but 1.0.0 places it after WorkRoot's static initializer with
-// ml::ErrorApplet::showApplet(Config const&) before it: its own unit's, the rest of which the linker dropped
-bool ml::SystemErrorApplet::showApplet(nn::Result& result) {
-    if (result.IsFailure()) {
-        nn::err::ShowError(result);
-    }
-    return true;
-}
+// ml::SystemErrorApplet::showApplet heads this unit's range on Switch 1; Switch 2 builds it into th_dev_file_nx
 
 Color::operator unsigned int() const {
     return (r << 24) | (g << 16) | (b << 8) | a;

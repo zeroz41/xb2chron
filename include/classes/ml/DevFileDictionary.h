@@ -11,7 +11,8 @@ namespace ml {
 // DevFileArchiver keeps one at 0x490 and its archives point at it. The member's name is not the original's.
 class DevFileDicAllocator {
 public:
-    explicit DevFileDicAllocator(mtl::ALLOC_HANDLE handle) : m_handle(handle) {}
+    // out of line on Switch 2 (0x7100BA0390, defined in th_dev_file_nx; DevFileArchiver's constructor calls it)
+    explicit DevFileDicAllocator(mtl::ALLOC_HANDLE handle);
 
     mtl::ALLOC_HANDLE m_handle;  // 0x0: DevFileArchiver's constructor copies its handle here
 };

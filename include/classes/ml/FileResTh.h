@@ -23,8 +23,8 @@ public:
     // slot 6: sets m_data, m_size, m_timeStamp, m_extra and m_allocator from its arguments
     virtual void fn_7100BA0360(void* data, int size, unsigned long timeStamp, unsigned long extra,
                                mm::mtl::IAllocator* allocator);
-    // slot 7: hands its argument, m_data and m_size to an SDK call (not recovered)
-    virtual void fn_7100BA0380(void*);
+    // slot 7: copies m_size bytes from its argument into m_data (memcpy)
+    virtual void fn_7100BA0380(const void* src);
     // whether the read started (fw::BdatManager::Impl's loadBdat and reloadBdat test the result)
     virtual bool loadBlock(mtl::ALLOC_HANDLE, char const*, unsigned int, unsigned int);  // slot 6
     virtual bool loadBlock(mm::mtl::IAllocator*, char const*, unsigned int);  // slot 7 (returns whether the read started, like slot 6)
