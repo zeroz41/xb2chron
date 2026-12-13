@@ -1573,6 +1573,35 @@ DrMdoNomAfterImage::~DrMdoNomAfterImage() {
     }
 }
 
+void DrMdoNomAfterImage::updateParam(wrkObjList* wrk, const DrMdoCtlNom* nom, float step, const mm::Vec3& pos) {
+    wrk->m_time += step;
+    if (wrk->m_time >= m_life) {
+        wrk->m_time = m_life;
+        wrk->m_mdl->setAlpha(0.0f);
+        wrk->m_mdl->setDisp(false);
+        return;
+    }
+    if (m_fadeStart < wrk->m_time) {
+        float fade = 1.0f - (wrk->m_time - m_fadeStart) / (m_life - m_fadeStart);
+        wrk->m_mdl->setAlpha(nom->m_singleAlpha * (fade * nom->m_singleAlpha));
+    } else {
+        wrk->m_mdl->setAlpha(nom->m_singleAlpha);
+    }
+    wrk->m_mdl->setDisp(nom->m_dispFlags & 1);
+    if (wrk->m_mdl->getRimBloomWrk(3) != nullptr) {
+        float end = wrk->m_time / m_life;
+        float start = 1.0f - end;
+        MdoRimBloomWrk* rim = wrk->m_mdl->getRimBloomWrk(3);
+        // the colour blends as whole colours (products first, then the sum: no fused multiply-add)
+        mm::Col3 colorStart(m_rimColorStart.r * start, m_rimColorStart.g * start, m_rimColorStart.b * start);
+        mm::Col3 colorEnd(m_rimColorEnd.r * end, m_rimColorEnd.g * end, m_rimColorEnd.b * end);
+        rim->m_color = mm::Col3(colorStart.r + colorEnd.r, colorStart.g + colorEnd.g, colorStart.b + colorEnd.b);
+        rim->m_emissive = m_rimEmissiveStart * start + m_rimEmissiveEnd * end;
+        rim->m_power = m_rimPowerStart * start + m_rimPowerEnd * end;
+        rim->m_blackRatio = m_rimBlackRatioStart * start + m_rimBlackRatioEnd * end;
+    }
+}
+
 void DrMdoNomAfterImage::captureObj(const DrMdoCtlNom* nom) {
     wrkObjList* wrk = &m_list[m_cur];
     DrMdlObj* mdl = wrk->m_mdl;
@@ -3684,6 +3713,38 @@ void DrMdoCtlNom::dispOffUpdate() {
     m_clip->m_flags = (m_clip->m_flags & ~0x7E) | 0xE;
     m_ctlFlags &= ~0x4C00000;
     updateAfterImage();
+}
+
+void DrMdoCtlNom::updateAfterImage() {
+    if (m_afterImage != nullptr && (m_afterImage->m_flags >> DrMan::s_nDblMemIdx) & 1) {
+        delete m_afterImage;
+        m_afterImage = nullptr;
+    }
+    if (m_afterImageStock[DrMan::s_nDblMemIdx] != nullptr) {
+        if (m_afterImage != nullptr) {
+            delete m_afterImage;
+            m_afterImage = nullptr;
+        }
+        m_afterImage = m_afterImageStock[DrMan::s_nDblMemIdx];
+        m_afterImageStock[DrMan::s_nDblMemIdx] = nullptr;
+    }
+    DrMdoNomAfterImage* image = m_afterImage;
+    if (image == nullptr || image->m_num == 0) {
+        return;
+    }
+    float rate = m_speed * m_pDrMan->m_mpfWindPower;
+    if (!DevGraph::fn_7100B86C10(false)) {
+        return;
+    }
+    float step = rate > 0.0f ? 1.0f : 0.0f;
+    for (int i = 0; i < image->m_num; i++) {
+        image->updateParam(&image->m_list[i], this, step, mm::Vec3::zero);
+    }
+    image->m_captureTime += step;
+    if (image->m_captureTime >= image->m_captureInterval) {
+        image->m_captureTime = 0.0f;
+        image->captureObj(this);
+    }
 }
 
 void DrMdoCtlNom::shadowRender() {
