@@ -10,3 +10,42 @@ TUnk_E5BE80* TUnk_E54428::fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoice
 
 // fn_7100A466C0 (its D0 fn_7100A466D0 traps: the class is abstract).
 TUnk_E54428::~TUnk_E54428() {}
+
+TUnk_E54470::TUnk_E54470() : m_pBlock(0) {}
+
+TUnk_E54470::~TUnk_E54470() {
+    if (m_pBlock) {
+        fn_7100A86F80();
+        TUnk_NodeStateBlock* pBlock = m_pBlock;
+        if (pBlock) {
+            pBlock->m_pTarget = 0;
+            pBlock->m_entries.term();
+            fn_710096C3B0(2, pBlock);
+        }
+        m_pBlock = 0;
+    }
+}
+
+bool TUnk_E54470::fn_7100A13410() {
+    if (!m_pBlock) {
+        m_pBlock = AkNew(2, TUnk_NodeStateBlock());
+    }
+    return GetNode()->fn_7100A4F060() && m_pBlock;
+}
+
+bool TUnk_E54470::fn_7100A12E00() {
+    if (!GetNode()->fn_7100A52050(1)) {
+        return false;
+    }
+    return GetNode()->fn_7100A4D340() == AK_Success;
+}
+
+void TUnk_E54470::fn_7100A135A0() {
+    fn_7100A135E0();
+}
+
+void TUnk_E54470::fn_7100A135E0() {
+    if (m_pBlock) {
+        GetNode()->fn_7100A4F380(false, m_pBlock->m_uMask);
+    }
+}

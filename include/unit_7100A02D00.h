@@ -187,20 +187,9 @@ extern TUnk_E5A5D8 g_pool2PluginAlloc;
 // (AkHashTable.cpp) are set up and given back with it. The name is not the original's.
 extern TUnk_E5A5D8 g_pool6PluginAlloc;
 
-// One entry of TUnk_A13410 (4 bytes): an id and a flag, applied through TUnk_E5A620::fn_7100A0FA00.
-struct TUnk_A13410Entry {
-    AkUInt16 m_id;  // +0x0
-    bool m_bOn;     // +0x2 (the name is not the original's)
-};
-
 // The block TUnk_E5ABD0 keeps at +0x10 (0x18 bytes from pool 2, made by fn_7100A13410). Named after that function;
 // the name is not the original's.
-struct TUnk_A13410 {
-    TUnk_A13410() : m_pTarget(0) {}
-
-    // +0x0: tested before the entries are applied, cleared before the block is given back (the name is not the
-    // original's).
-    void* m_pTarget;
+struct TUnk_A13410 : TUnk_TargetBlock {
     AkNodeArray<TUnk_A13410Entry> m_entries;  // +0x8
 };
 

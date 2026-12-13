@@ -70,24 +70,24 @@ void TUnk_E54428::fn_7100A08420() {
     fn_7100A1F340(this, 0);
 }
 
-TUnk_E54428* TUnk_E54470::fn_71009771E0() const {
-    return m_pLinkedNode;
+AkNodeArray<TUnk_A13410Entry>* TUnk_E54470::fn_7100A12E20() {
+    return m_pBlock ? &m_pBlock->m_entries : 0;
 }
 
-TUnk_E54428* TUnk_E54470::fn_7100977200() const {
-    return m_pLinkedNode;
+AkNodeArray<TUnk_A13410Entry>* TUnk_E54470::fn_7100A12E40() {
+    return m_pBlock ? &m_pBlock->m_entries : 0;
 }
 
-bool TUnk_E54470::fn_7100977220() const {
-    return m_pLinkedNode != 0;
+bool TUnk_E54470::fn_7100A12E60() {
+    return m_pBlock != 0;
 }
 
-TUnk_E5C258* TUnk_E54470::fn_7100977230() const {
-    return m_pLinkedNode;
+TUnk_NodeStateBlock* TUnk_E54470::fn_7100A12E70() {
+    return m_pBlock;
 }
 
-TUnk_E5C258* TUnk_E54470::fn_7100977240() const {
-    return m_pLinkedNode;
+TUnk_NodeStateBlock* TUnk_E54470::fn_7100A12E80() {
+    return m_pBlock;
 }
 
 void TUnk_A4BE10::fn_71009772E0(AkUInt32 in_id) {}

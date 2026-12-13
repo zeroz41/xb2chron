@@ -13,7 +13,27 @@ void TUnk_E617D8::fn_7100B6B7B0() {
     m_pIOThread = nn::os::GetCurrentThread();
 }
 
+TUnk_E617F8::TUnk_E617F8() {
+    m_ioThread.Clear();
+}
+
 TUnk_E617F8::~TUnk_E617F8() {}
+
+AKRESULT TUnk_E617F8::fn_7100B6B8E0(const TUnk_ThreadProperties& in_threadProperties, bool startIoThread) {
+    m_uPendingStdStms = 0;
+    m_uPendingAutoStms = 0;
+    m_uIOInFlight = 0;
+    m_threadProperties = in_threadProperties;
+    m_bRunning = true;
+    if (startIoThread) {
+        // the routine takes the I/O thread base
+        m_ioThread.Create(reinterpret_cast<nn::os::ThreadFunction>(fn_7100B6B9E0), this, in_threadProperties,
+                          "AK::IOThread");
+        if (!m_ioThread.IsValid())
+            return AK_Fail;
+    }
+    return AK_Success;
+}
 
 void TUnk_E617F8::fn_7100B6B9E0(TUnk_E617F8* in_pThis) {
     fn_7100969920();
@@ -37,6 +57,18 @@ void TUnk_E617F8::fn_7100B6B9E0(TUnk_E617F8* in_pThis) {
         in_pThis->fn_7100B62BE0();
     }
     fn_7100969940();
+}
+
+void TUnk_E617F8::fn_7100B6BAD0() {
+    {
+        AkAutoLock<CAkLock> lock(m_lockScheduling);
+        m_bRunning = false;
+        m_ioReady.Signal();
+    }
+    if (m_ioThread.IsValid()) {
+        m_ioThread.Wait();
+        m_ioThread.Close();
+    }
 }
 
 void TUnk_E617F8::fn_7100B6BB30() {

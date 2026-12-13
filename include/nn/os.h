@@ -89,7 +89,10 @@ struct alignas(8) ThreadType {
     unsigned long : 64;
     unsigned long : 64;
     unsigned long : 64;
-    unsigned char pad_40[0x180];    // 0x40: cleared as one block
+    // 0x40: 0 until the thread is created (the sound engine's thread helpers clear it and test it for a live thread:
+    // the I/O thread base fn_7100B6B7E0/fn_7100B6B8E0/fn_7100B6BAD0)
+    unsigned char _state;
+    unsigned char pad_41[0x17F];    // 0x41: cleared with _state as one block
 };
 
 // 8-aligned (it holds pointers); 0x48 bytes: MovieDecoderPlayer::Initialize sets the audio queue's buffer pointer at

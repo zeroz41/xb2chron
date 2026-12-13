@@ -4,6 +4,12 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/SoundEngine/unit_7100195770.h"
 #include "AK/Tools/Common/AkLock.h"
+#include <stdlib.h>
+
+// The SDK's forced inlining (inferred AkForceInline; as in unit_7100A61E00.h).
+#ifndef AkForceInline
+#define AkForceInline inline __attribute__((always_inline))
+#endif
 #include "unit_710096A780.h"
 
 // Wwise 2024.1 default stream manager, its streams (split unit unit_7100B66060; no symbols, no RTTI). The classes read
@@ -83,10 +89,40 @@ struct TUnk_ThreadProperties {
 // A thread of the sound engine on this platform (0x1D8 bytes; inferred the SDK's AkThread: the NintendoSDK thread,
 // its stack from aligned_alloc and the stack's size). The names are not the original's.
 struct TUnk_ThreadHandle {
+    // no thread yet / a live one: the thread's state is cleared, then tested (inferred AkClearThread/AkIsValidThread)
+    void Clear() { m_thread._state = 0; }
+    bool IsValid() const { return m_thread._state != 0; }
+    // creates and starts the thread on a stack of the settings' size (inferred AkCreateThread, forced inline: inlined
+    // into its one caller with its early returns); on failure the thread stays invalid
+    AkForceInline void Create(nn::os::ThreadFunction in_routine, void* in_pParam, const TUnk_ThreadProperties& in_properties,
+                const char* in_szName) {
+        m_pStack = aligned_alloc(0x1000, in_properties.m_stackSize);
+        if (!m_pStack)
+            return;
+        m_uStackSize = in_properties.m_stackSize;
+        if (nn::os::CreateThread(&m_thread, in_routine, in_pParam, m_pStack, m_uStackSize, in_properties.m_priority)
+                .IsFailure()) {
+            free(m_pStack);
+            m_pStack = nullptr;
+            return;
+        }
+        nn::os::SetThreadName(&m_thread, in_szName);
+        nn::os::SetThreadCoreMask(&m_thread, in_properties.m_idealCore, in_properties.m_affinityMask);
+        nn::os::StartThread(&m_thread);
+    }
+    // waits until the thread ends (inferred AkWaitForSingleThread)
+    void Wait() { nn::os::WaitThread(&m_thread); }
+    // destroys the thread and frees its stack (inferred AkCloseThread)
+    void Close() {
+        nn::os::DestroyThread(&m_thread);
+        free(m_pStack);
+        m_pStack = nullptr;
+    }
+
     nn::os::ThreadType m_thread;
-    void* m_pStack;         // +0x1C0
+    void* m_pStack = nullptr;    // +0x1C0
     AkUInt8 pad_1C8[0x8];
-    AkUInt32 m_uStackSize;  // +0x1D0
+    AkUInt32 m_uStackSize = 0;   // +0x1D0
 };
 
 // A condition variable set up and torn down with its owner (role name, not the original's; the I/O thread base's
@@ -142,6 +178,12 @@ public:
     // The I/O thread's routine (its argument is the base; inferred IOSchedThread): runs slot 2 whenever a stream waits
     // and the I/O in flight is below m_uMaxConcurrentIO; once stopped, until slot 3 answers true, sleeping 1 ms between.
     static void fn_7100B6B9E0(TUnk_E617F8* in_pThis);
+    // Starts the I/O thread (inferred Init): keeps the thread settings, sets m_bRunning and, only when startIoThread is
+    // set, creates "AK::IOThread" running fn_7100B6B9E0; AK_Fail when the thread could not be created
+    AKRESULT fn_7100B6B8E0(const TUnk_ThreadProperties& in_threadProperties, bool startIoThread);
+    // Stops the I/O thread (inferred Term): clears m_bRunning under m_lockScheduling, wakes the thread, waits for it
+    // and destroys it
+    void fn_7100B6BAD0();
 
     // +0x8: the I/O thread waits while m_uIOInFlight reaches it (inferred the device's maximum of concurrent I/O)
     AkUInt32 m_uMaxConcurrentIO;
@@ -149,10 +191,10 @@ public:
     TUnk_ThreadHandle m_ioThread;  // +0x10
     CAkLock m_lockScheduling;  // +0x1E8: guards the waiting-stream counts and the automatic streams' buffers
     TUnk_ConditionVariable m_ioReady;  // +0x208: the I/O thread waits on it under m_lockScheduling
-    AkUInt32 m_uPendingStdStms;   // +0x210
-    AkUInt32 m_uPendingAutoStms;  // +0x214
-    bool m_bWaitForMemory;        // +0x218
-    AkUInt32 m_uIOInFlight;       // +0x21C
+    AkUInt32 m_uPendingStdStms = 0;   // +0x210
+    AkUInt32 m_uPendingAutoStms = 0;  // +0x214
+    bool m_bWaitForMemory = false;    // +0x218
+    AkUInt32 m_uIOInFlight = 0;       // +0x21C
     // +0x220: guards the task list the I/O thread works on (the name is not the original's)
     CAkLock m_lockTasks;
     // +0x240: broadcast when a task's I/O ends (fn_7100B6BDD0), waited for under m_lockTasks (fn_7100B6BD80); the
