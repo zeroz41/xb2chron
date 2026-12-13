@@ -1,0 +1,139 @@
+#ifndef UNIT_7100ADA550_H
+#define UNIT_7100ADA550_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/unit_7100B28E90.h"
+#include "AK/Tools/Common/AkLock.h"
+#include "unit_71009CF7B0.h"
+#include "unit_7100A66EA0.h"
+
+// Wwise (Audiokinetic) spatial-audio code after unit_7100AD1A60 (the handlers fn_7100AD6D00 registers, component
+// builders, out-of-line template instances), with no symbols, RTTI or donor. The unit is the tail of the file that
+// starts at or before fn_7100AD1A60: it holds that file's only _GLOBAL__sub_I (fn_7100ADFDC0) and the run slots of
+// lambdas fn_7100AD43A0 / fn_7100AD69B0 make (fn_7100ADD2A0, fn_7100ADD800). Type names are roles (the names are
+// not the original's) and the functions stay fn_<addr>.
+
+// An entry of the spatial manager's hash (fn_7100B15380 finds it by its key; role name, not the original's).
+struct SpatialHashEntry {
+    AkUInt8 pad_0[0x78];
+    AkUInt64 m_key;            // +0x78
+    SpatialHashEntry* m_pNext;  // +0x80: the next entry of the bucket
+    AkUInt8 pad_88[0x8C];
+    AkInt32 m_iLimit;  // +0x114: set by the same message as TUnk_E60678::m_iLimit (fn_7100ADA550; role unproven)
+};
+
+// The spatial-audio manager behind lbl_71011CE678 (AkSink.cpp's unit .bss): 0x2F0 bytes from pool 9, built by
+// fn_7100AD6D00 (its first 0xD0 bytes by fn_7100B15AA0). Role name, not the original's.
+class SpatialManager {
+public:
+    // The entry keyed in_key in the hash at +0x0, or null (fn_7100B15380, AkGeometrySet.cpp's unit; its class there
+    // is not known: declared here).
+    SpatialHashEntry* fn_7100B15380(AkUInt64 in_key);
+
+    SpatialHashEntry** m_ppBuckets;  // +0x0
+    AkUInt32 m_uNumBuckets;          // +0x8
+    AkUInt8 pad_C[0x2C8];
+    AkUInt8 m_uDirtyFlags;  // +0x2D4: or-ed in by fn_7100ADAB70; any bit makes fn_7100ADACD0 true (role unproven)
+    AkUInt8 pad_2D5[0x1B];
+};
+
+// lbl_71011CE678 (AkSink.cpp's unit .bss; proposed name, the name is not the original's).
+extern SpatialManager* g_pSpatialManager;
+
+// fn_7100ADABC0: posts the manager's listener (or the meter's first one) to lbl_71011CAA90 (role unproven).
+void fn_7100ADABC0();
+// The manager after or-ing in_uFlags into its dirty flags and posting it (fn_7100ADABC0).
+SpatialManager* fn_7100ADAB70(AkUInt8 in_uFlags);
+// The manager (lbl_71011CE678).
+SpatialManager* fn_7100ADABB0();
+// Whether any of the manager's dirty flags is set.
+bool fn_7100ADACD0();
+
+// The component of in_pGameObj, built (pool 9, TUnk_E60678) when it has none; null without a game object
+// (fn_7100ADAA20; role inferred from fn_7100ADA550 / fn_7100ADA630).
+TUnk_E60678* fn_7100ADAA20(TUnk_A70410* in_pGameObj);
+
+// The message fn_7100ADA550 handles (registered by fn_7100AD6D00): a game object id (-1: the default, -4 stands for
+// the hash's -1) and a value. Role name, not the original's.
+struct SpatialLimitMsg {
+    AkUInt64 m_gameObjID;
+    AkInt32 m_iValue;
+};
+// Handlers fn_7100AD6D00 registers (by address): the setting with the message's value.
+void fn_7100ADA550(const SpatialLimitMsg* in_pMsg);  // the default limit or one object's limit
+void fn_7100ADA610(const AkUInt32* in_pValue);       // g_spatialSettings.m_uBudget
+void fn_7100ADA740(const AkUInt8* in_pValue);        // g_spatialSettings.m_uFlag3A
+
+// The table behind lbl_71011CE6C0 (0x28 bytes from pool 9, built by fn_7100ADA840; read by AkGeometrySet.cpp's unit:
+// fn_7100B24800 finds and releases a counted item by a 32-bit key). Named after its global; the names are not the
+// original's. Plain data: fn_7100ADA840 value-initializes it (all 0x28 bytes cleared).
+struct TUnk_1CE6C0 {
+    void* m_pFirst;        // +0x0 (role unproven)
+    void* m_pLast;         // +0x8 (role unproven)
+    void** m_ppBuckets;    // +0x10
+    AkUInt32 m_uNumBuckets;  // +0x18
+    AkUInt32 m_uReserved;    // +0x1C
+    AkUInt32 m_uCount;       // +0x20: items in the table
+};
+// lbl_71011CE6C0 (proposed name).
+extern TUnk_1CE6C0* g_pSpatialRefTable;
+// Builds g_pSpatialRefTable: AK_Success, or AK_Fail when it is there already or the pool has no room.
+AKRESULT fn_7100ADA840();
+
+// The reader/writer lock lbl_71011CE6C8 (this file's static; proposed name): fn_7100ADDA00 reads under it,
+// fn_7100ADDB00 ends the read.
+extern TUnk_96A5E0 g_spatialPairLock;
+void fn_7100ADDB00();
+
+// An entry of a SpatialPairArray (0x20 bytes): an array of 8-byte values and the key they belong to. Role names, not
+// the original's.
+struct SpatialPairEntry {
+    AkUInt64* m_pItems;   // +0x0
+    AkUInt32 m_uLength;   // +0x8
+    AkUInt32 m_uReserved;  // +0xC
+    AkUInt64 m_key;       // +0x10
+    AkUInt8 pad_18[0x8];
+};
+struct SpatialPairArray {
+    SpatialPairEntry* m_pItems;
+    AkUInt32 m_uLength;
+    AkUInt32 m_uReserved;
+};
+// What fn_7100AE0560 (unit_7100ADFE40) finds: two pair arrays (role names, not the original's).
+struct SpatialPairRecord {
+    SpatialPairArray m_first;   // +0x0
+    AkUInt8 pad_10[0x8];
+    SpatialPairArray m_second;  // +0x18
+};
+class SpatialPairStore {
+public:
+    SpatialPairRecord* fn_7100AE0560(AkUInt64 in_key);
+};
+// A value and its key, as fn_7100ADDC90 answers them.
+struct SpatialPair {
+    AkUInt64 m_value;
+    AkUInt64 m_key;
+};
+
+// Walks every value of every entry of a SpatialPairArray (role name, not the original's; called from
+// unit_7100AF0380's file and unit_7100B4DC40's).
+class SpatialPairIter {
+public:
+    // Reads in_pStore's record of in_key under g_spatialPairLock (the first array, or the second when in_bSecond).
+    void fn_7100ADDA00(AkUInt64 in_key, SpatialPairStore* in_pStore, AkInt32 in_bSecond);
+    void fn_7100ADDB50(SpatialPairArray* in_pArray);  // starts at in_pArray's first value
+    bool fn_7100ADDB90();  // past the last entry
+    bool fn_7100ADDBC0();  // past the current entry's last value
+    void fn_7100ADDBE0();  // the next value, moving on to the next entry at the end of one
+    void fn_7100ADDC30();  // the next value of the entry
+    void fn_7100ADDC40();  // the next entry
+    AkUInt64 fn_7100ADDC70();  // the entry's key
+    AkUInt64 fn_7100ADDC80();  // the value
+    SpatialPair fn_7100ADDC90();  // the value and its key
+
+    SpatialPairEntry* m_pEntry;   // +0x0
+    AkUInt64* m_pValue;           // +0x8
+    SpatialPairArray* m_pArray;   // +0x10
+};
+
+#endif

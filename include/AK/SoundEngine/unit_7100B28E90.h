@@ -62,6 +62,8 @@ struct SpatialAudioSettings {
     AkUInt32 m_uProcessorValue;  // +0x20: handed to SpatialItemProcessor::fn_7100B509F0 (role unproven)
     AkUInt8 pad_24[0x4];
     AkReal32 m_fProcessorValue;  // +0x28: handed to the SpatialItemProcessor constructor (role unproven)
+    AkUInt8 pad_2C[0xE];
+    AkUInt8 m_uFlag3A;  // +0x3A: set by the message fn_7100ADA740 handles (role unproven; not the original's name)
 };
 extern SpatialAudioSettings g_spatialSettings;
 // lbl_71011CE670 (AkSink.cpp's unit .bss; proposed name, the role is unproven): handed to the SpatialItemProcessor
