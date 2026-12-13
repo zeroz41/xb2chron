@@ -16,22 +16,62 @@ struct TUnk_SwitchArg {
     AkUInt8 m_eGroupType;
 };
 
-// The game-object key a monitor registers with (0x30 bytes: object, playing id, then three fields that start at 0,
-// 0xFF, 0xFF and a pointer; lead: the SDK's AkRTPCKey). Role names, not the original's.
-struct TUnk_SwitchRtpcKey {
-    // Each field sits on its own 8 bytes (the monitor's deleting destructor frees 0x50 bytes; fn_710097F5A0 writes
-    // +0x18/+0x20/+0x28/+0x30/+0x38/+0x40 of the monitor).
-    // The defaults (0, 0, 0, 0xFF, 0xFF, null) are the key's own: TUnk_E5ACA8's implicit constructor sets them.
-    TUnk_A70410* m_pGameObj = 0;  // reference counted by the switch watchers (the name is not the original's)
-    AkUInt32 m_playingID = 0;
-    unsigned char pad_C[0x4];
-    AkUInt32 m_uTarget = 0;
-    unsigned char pad_14[0x4];
-    AkUInt8 m_uChannel = 0xFF;
-    unsigned char pad_19[0x7];
-    AkUInt8 m_uNote = 0xFF;
-    unsigned char pad_21[0x7];
-    void* m_pVoice = 0;  // the name is not the original's
+// One level of a nested key (lead, inferred: the SDK's nested AkRTPCKey levels): a field on its own 8 bytes, then the
+// rest of the key. A level is "any" at its wildcard, 0, or 0xFF for the 8-bit levels (the channel and note levels of
+// TUnk_E5B5A0's tree: fn_7100A2F5C0 retries a missed note with 0xFF, the object level with 0). Each level of that tree
+// is given the rest of the key (fn_7100A2C100 passes key+8 to fn_7100A2F220, and so on). Role names, not the original's.
+template <typename T>
+inline T TUnk_E5B5A0WildcardKey() {
+    return 0;
+}
+template <>
+inline AkUInt8 TUnk_E5B5A0WildcardKey<AkUInt8>() {
+    return 0xFF;
+}
+
+template <typename T, typename TNext>
+struct TUnk_E5B5A0Key {
+    // Whether this level and every one after it is at its wildcard.
+    bool IsAny() const { return m_key == TUnk_E5B5A0WildcardKey<T>() && m_next.IsAny(); }
+    // Puts this level and every one after it at its wildcard.
+    void SetAny() {
+        m_key = TUnk_E5B5A0WildcardKey<T>();
+        m_next.SetAny();
+    }
+
+    T m_key = TUnk_E5B5A0WildcardKey<T>();
+    TNext m_next;
+};
+
+// The last level of a nested key.
+template <typename T>
+struct TUnk_E5B5A0LeafKey {
+    bool IsAny() const { return m_key == TUnk_E5B5A0WildcardKey<T>(); }
+    void SetAny() { m_key = TUnk_E5B5A0WildcardKey<T>(); }
+
+    T m_key = TUnk_E5B5A0WildcardKey<T>();
+};
+
+// The game-object key a monitor registers with (0x30 bytes: object, playing id, MIDI target id, channel and note, then
+// a voice; lead: the SDK's AkRTPCKey, whose accessors read the nested levels). Each field sits on its own 8 bytes (the
+// monitor's deleting destructor frees 0x50 bytes; fn_710097F5A0 writes +0x18/+0x20/+0x28/+0x30/+0x38/+0x40 of the
+// monitor). The defaults (0, 0, 0, 0xFF, 0xFF, null) are the levels' wildcards: TUnk_E5ACA8's implicit constructor
+// sets them. Role names, not the original's.
+struct TUnk_SwitchRtpcKey
+    : TUnk_E5B5A0Key<TUnk_A70410*,                         // the game object
+                     TUnk_E5B5A0Key<AkUInt32,              // the playing id
+                                    TUnk_E5B5A0Key<AkUInt32,  // the MIDI target id
+                                                   TUnk_E5B5A0Key<AkUInt8,  // the channel
+                                                                  TUnk_E5B5A0Key<AkUInt8,  // the note
+                                                                                 TUnk_E5B5A0LeafKey<void*> > > > > > {  // the voice
+    // the game object, reference counted by the switch watchers
+    TUnk_A70410*& GameObj() { return m_key; }
+    TUnk_A70410* GameObj() const { return m_key; }
+    AkUInt32& PlayingID() { return m_next.m_key; }
+    AkUInt32& Target() { return m_next.m_next.m_key; }
+    AkUInt8& Channel() { return m_next.m_next.m_next.m_key; }
+    AkUInt8& Note() { return m_next.m_next.m_next.m_next.m_key; }
+    void*& Voice() { return m_next.m_next.m_next.m_next.m_next.m_key; }
 };
 
 // table 0x7100E5ACA8: an object that watches switch groups for one key (0x48 bytes; lead, inferred: the SDK's

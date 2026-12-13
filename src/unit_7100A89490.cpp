@@ -170,12 +170,12 @@ AKRESULT TUnk_A89490::fn_7100A8A360(AkUInt32 in_groupID, AkUInt32 in_stateFrom, 
         if (pSwitch) {
             // The switches take a default game-object key.
             TUnk_SwitchRtpcKey key;
-            key.m_pGameObj = 0;
-            key.m_playingID = 0;
-            key.m_uTarget = 0;
-            key.m_uChannel = 0xFF;
-            key.m_uNote = 0xFF;
-            key.m_pVoice = 0;
+            key.GameObj() = 0;
+            key.PlayingID() = 0;
+            key.Target() = 0;
+            key.Channel() = 0xFF;
+            key.Note() = 0xFF;
+            key.Voice() = 0;
             AkUInt32 stateFrom = in_stateFrom;
             AkUInt32 stateTo = in_stateTo;
             TUnk_SwitchArg arg;

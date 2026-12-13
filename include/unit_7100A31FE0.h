@@ -80,11 +80,7 @@ public:
     AkInt32 m_iPointValue;  // +0xC0: slot 5 copies the point's unless it is -1 (role unproven)
     AkInt32 m_eState;       // +0xC4: the constructor's third argument; slot 5 runs in state 3 (role unproven)
     AkReal32 m_fOutput;     // +0xC8: the output (slot 5 copies the point's; TUnk_E5B780's slot 9 produces it)
-
-private:
-    AkUInt8 pad_CC[0x4];
-
-public:
+    AkReal32 m_fValue;      // +0xCC: what the modulator's fn_7100A2C460 answers for the context (role unproven)
     AkInt32 m_iEnd;      // +0xD0: slot 5 runs while m_iCurrent is below it (role unproven)
     AkUInt32 m_uFrames;  // +0xD4: slot 8 sets it (a frame count; role unproven)
     AkInt32 m_iCurrent;  // +0xD8 (role unproven)

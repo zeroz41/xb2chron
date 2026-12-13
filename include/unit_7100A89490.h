@@ -501,12 +501,12 @@ class TUnk_E5E3F8 : public TUnk_SwitchAware {
 public:
     TUnk_E5E3F8(TUnk_E5A598* in_pOwner, TUnk_A70410* in_pGameObj)
         : m_pOwner(in_pOwner), m_uPriority(0), m_uPriorityB(0), m_pNextItem(0) {
-        m_key.m_pGameObj = in_pGameObj;
-        m_key.m_playingID = 0;
-        m_key.m_uTarget = 0;
-        m_key.m_uChannel = 0xFF;
-        m_key.m_uNote = 0xFF;
-        m_key.m_pVoice = 0;
+        m_key.GameObj() = in_pGameObj;
+        m_key.PlayingID() = 0;
+        m_key.Target() = 0;
+        m_key.Channel() = 0xFF;
+        m_key.Note() = 0xFF;
+        m_key.Voice() = 0;
         if (in_pGameObj) {
             in_pGameObj->addRef();
         }

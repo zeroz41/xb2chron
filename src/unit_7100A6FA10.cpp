@@ -101,11 +101,11 @@ TUnk_E5DE88* TUnk_E5DE88::fn_7100A70160(TUnk_9FA300* in_pOwner) {
         return NULL;
 
     TUnk_E5DE88* pObj = NULL;
-    TUnk_A70860* pTracked = in_pOwner->m_rtpcKey.m_pGameObj->m_pTracked;
+    TUnk_A70860* pTracked = in_pOwner->m_rtpcKey.GameObj()->m_pTracked;
     if (pTracked && in_pOwner->fn_71009FAC30() == pTracked->m_uKey)
         pObj = AkNew(0, TUnk_E5DEF8);
     if (!pObj) {
-        TUnk_E5E048* pTracker = in_pOwner->m_rtpcKey.m_pGameObj->m_pTracker;
+        TUnk_E5E048* pTracker = in_pOwner->m_rtpcKey.GameObj()->m_pTracker;
         if (pTracker && pTracker->fn_7100A74440(in_pOwner->fn_71009FAC30()))
             pObj = AkNew(0, TUnk_E5DF68);
     }
@@ -171,7 +171,7 @@ void TUnk_E5DE88::fn_7100A70320(AkUInt8* io_pFlags, AkUInt8* io_pFlags2, AkReal3
 }
 
 AKRESULT TUnk_E5DFD8::fn_7100A702A0(TUnk_9FA300* in_pOwner) {
-    TUnk_A70410* pGameObj = in_pOwner->m_rtpcKey.m_pGameObj;
+    TUnk_A70410* pGameObj = in_pOwner->m_rtpcKey.GameObj();
     TUnk_E5E048* pTracker = pGameObj->m_pTracker;
     if (!pTracker) {
         pTracker = AkNew(4, TUnk_E5E048);
@@ -192,14 +192,14 @@ AKRESULT TUnk_E5DFD8::fn_7100A702A0(TUnk_9FA300* in_pOwner) {
 
 void TUnk_E5DFD8::fn_7100A702B0() {
     if (m_pOwner) {
-        m_pOwner->m_rtpcKey.m_pGameObj->m_pTracker->fn_7100A71700(this);
+        m_pOwner->m_rtpcKey.GameObj()->m_pTracker->fn_7100A71700(this);
         m_pOwner = NULL;
     }
 }
 
 void TUnk_E5DFD8::fn_7100A702C0() {
     if (m_pOwner) {
-        TUnk_E5E048* pTracker = m_pOwner->m_rtpcKey.m_pGameObj->m_pTracker;
+        TUnk_E5E048* pTracker = m_pOwner->m_rtpcKey.GameObj()->m_pTracker;
         if (pTracker)
             pTracker->fn_7100A71920(this);
     }
@@ -226,7 +226,7 @@ AkUInt32 TUnk_E5DFD8::fn_7100A70840() {
 }
 
 AKRESULT TUnk_E5DEF8::fn_7100A702A0(TUnk_9FA300* in_pOwner) {
-    TUnk_A70860* pTracked = in_pOwner->m_rtpcKey.m_pGameObj->m_pTracked;
+    TUnk_A70860* pTracked = in_pOwner->m_rtpcKey.GameObj()->m_pTracked;
     if (!pTracked)
         return AK_Fail;
     pTracked->m_uRefCount++;
@@ -236,7 +236,7 @@ AKRESULT TUnk_E5DEF8::fn_7100A702A0(TUnk_9FA300* in_pOwner) {
 
 void TUnk_E5DEF8::fn_7100A702B0() {
     if (m_pOwner) {
-        TUnk_A70860* pTracked = m_pOwner->m_rtpcKey.m_pGameObj->m_pTracked;
+        TUnk_A70860* pTracked = m_pOwner->m_rtpcKey.GameObj()->m_pTracked;
         if (pTracked)
             pTracked->m_uRefCount--;
         m_pOwner = NULL;
@@ -244,7 +244,7 @@ void TUnk_E5DEF8::fn_7100A702B0() {
 }
 
 AKRESULT TUnk_E5DF68::fn_7100A702A0(TUnk_9FA300* in_pOwner) {
-    TUnk_A70410* pGameObj = in_pOwner->m_rtpcKey.m_pGameObj;
+    TUnk_A70410* pGameObj = in_pOwner->m_rtpcKey.GameObj();
     TUnk_E5E048* pTracker = pGameObj->m_pTracker;
     if (!pTracker) {
         pTracker = AkNew(4, TUnk_E5E048);
@@ -265,7 +265,7 @@ AKRESULT TUnk_E5DF68::fn_7100A702A0(TUnk_9FA300* in_pOwner) {
 
 void TUnk_E5DF68::fn_7100A702B0() {
     if (m_pOwner) {
-        m_pOwner->m_rtpcKey.m_pGameObj->m_pTracker->fn_7100A71C00(this);
+        m_pOwner->m_rtpcKey.GameObj()->m_pTracker->fn_7100A71C00(this);
         m_pOwner = NULL;
     }
 }
@@ -277,6 +277,6 @@ AkUInt32 TUnk_E5DF68::fn_7100A709E0() {
 }
 
 void TUnk_E5DF68::fn_7100A702D0(TUnk_A72000* in_pArg) {
-    if (m_pOwner->m_bAlwaysTracked && m_pOwner->m_rtpcKey.m_pGameObj->m_pTracker)
-        m_pOwner->m_rtpcKey.m_pGameObj->m_pTracker->fn_7100A72000(in_pArg);
+    if (m_pOwner->m_bAlwaysTracked && m_pOwner->m_rtpcKey.GameObj()->m_pTracker)
+        m_pOwner->m_rtpcKey.GameObj()->m_pTracker->fn_7100A72000(in_pArg);
 }

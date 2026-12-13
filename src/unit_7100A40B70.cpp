@@ -88,8 +88,8 @@ void TUnk_A44420::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
     TUnk_E5BE80* pVoice = GetVoice();
     io_pRecord->m_event = pVoice->m_event;
     io_pRecord->m_pNote = pVoice->m_pNote;
-    io_pRecord->m_uTargetKey = m_rtpcKey.m_uTarget;
-    io_pRecord->m_pGameObj = m_rtpcKey.m_pGameObj;
+    io_pRecord->m_uTargetKey = m_rtpcKey.Target();
+    io_pRecord->m_pGameObj = m_rtpcKey.GameObj();
     io_pRecord->m_uSeekPosition = pVoice->m_uSeekPosition;
     io_pRecord->m_playingID = pVoice->m_playingID;
     io_pRecord->m_pVoice = pVoice;

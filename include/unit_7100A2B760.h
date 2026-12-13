@@ -6,6 +6,8 @@
 #include "unit_710096A780.h"   // fn_710096C370 / fn_710096C3B0, AkNew
 #include "unit_7100A48490.h"   // AkNodeArray
 #include "unit_7100A66EA0.h"   // TUnk_A6AAE0
+#include "unit_7100A13620.h"   // TUnk_E5B5A0Key, TUnk_SwitchRtpcKey
+#include "unit_7100A61E00.h"   // AkNodeSortedKeyArray
 
 // Wwise (Audiokinetic) 2024.1 code with no symbols or RTTI; the names are placeholders and roles, not the original's.
 // The index-6 objects of types 20, 21 and 22 made by fn_7100A2B9B0 (lead, inferred: the SDK's LFO, envelope and time
@@ -26,6 +28,22 @@ struct TUnk_E5B5A0Leaf {
 // The last node level (its children are leaves): its term clears the flag before it gives the leaves back.
 template <typename TKey, typename TValue, typename TLeafKey>
 struct TUnk_E5B5A0LastNode {
+    typedef TKey KeyType;
+    typedef TUnk_E5B5A0LeafKey<TLeafKey> SearchKey;
+
+    // The value of the leaf for the key (no wildcard retry at this level), else this node's own value (the key is
+    // then set to the wildcard); null when it has none. Inlined into fn_7100A2F5C0.
+    TValue* Get(SearchKey& io_key) {
+        if (!io_key.IsAny()) {
+            TUnk_E5B5A0Leaf<TLeafKey, TValue>* pLeaf = m_children.Exists(io_key.m_key);
+            if (pLeaf) {
+                return &pLeaf->m_value;
+            }
+        }
+        io_key.SetAny();
+        return m_bValueSet ? &m_value : 0;
+    }
+
     void Term() {
         m_bValueSet = false;
         m_children.term();
@@ -34,11 +52,38 @@ struct TUnk_E5B5A0LastNode {
     TKey m_key;
     TValue m_value;
     bool m_bValueSet;
-    AkNodeArray<TUnk_E5B5A0Leaf<TLeafKey, TValue> > m_children;
+    AkNodeSortedKeyArray<TUnk_E5B5A0Leaf<TLeafKey, TValue>, TLeafKey> m_children;
 };
 
 template <typename TKey, typename TValue, typename TChild>
 struct TUnk_E5B5A0Node {
+    typedef TKey KeyType;
+    // The rest of the key from the children's level on (each level is given the key from its own field on).
+    typedef TUnk_E5B5A0Key<typename TChild::KeyType, typename TChild::SearchKey> SearchKey;
+
+    // The value for the key: the child for the key's field (else, unless the field is the wildcard, the child for the
+    // wildcard, the field then set to it) answers first; else this node's own value, the key then set to the wildcard
+    // from this level on. Null when there is none (fn_7100A2C100 root, fn_7100A2F220..fn_7100A2F5C0 levels).
+    TValue* Get(SearchKey& io_key) {
+        if (!io_key.IsAny()) {
+            TChild* pChild = m_children.Exists(io_key.m_key);
+            if (!pChild && io_key.m_key != TUnk_E5B5A0WildcardKey<typename TChild::KeyType>()) {
+                io_key.m_key = TUnk_E5B5A0WildcardKey<typename TChild::KeyType>();
+                pChild = m_children.Exists(io_key.m_key);
+            }
+            if (pChild) {
+                TValue* pValue = pChild->Get(io_key.m_next);
+                if (pValue) {
+                    return pValue;
+                }
+            }
+        }
+        io_key.SetAny();
+        // A named local (-g): the address is taken after the key's stores, as in the original.
+        TValue* pValue = &m_value;
+        return m_bValueSet ? pValue : 0;
+    }
+
     // Terms the children from the last one, gives their block back and clears the value.
     void Term() {
         for (AkInt32 i = (AkInt32)m_children.m_length - 1; i >= 0; --i) {
@@ -51,14 +96,14 @@ struct TUnk_E5B5A0Node {
     TKey m_key;
     TValue m_value;
     bool m_bValueSet;
-    AkNodeArray<TChild> m_children;
+    AkNodeSortedKeyArray<TChild, typename TChild::KeyType> m_children;
 };
 
 typedef TUnk_E5B5A0LastNode<AkUInt8, TUnk_E5B720*, void*> TUnk_E5B5A0NoteNode;
 typedef TUnk_E5B5A0Node<AkUInt8, TUnk_E5B720*, TUnk_E5B5A0NoteNode> TUnk_E5B5A0ChannelNode;
 typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0ChannelNode> TUnk_E5B5A0TargetNode;
 typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0TargetNode> TUnk_E5B5A0PlayingNode;
-typedef TUnk_E5B5A0Node<AkUInt64, TUnk_E5B720*, TUnk_E5B5A0PlayingNode> TUnk_E5B5A0ObjectNode;
+typedef TUnk_E5B5A0Node<TUnk_A70410*, TUnk_E5B720*, TUnk_E5B5A0PlayingNode> TUnk_E5B5A0ObjectNode;
 typedef TUnk_E5B5A0Node<AkUInt64, TUnk_E5B720*, TUnk_E5B5A0ObjectNode> TUnk_E5B5A0Tree;
 
 // What slot 9 is given (lead, inferred: the SDK's modulator trigger parameters; +0x8 reads like a MIDI event's type
@@ -150,6 +195,9 @@ public:
 
     // Whether the modulator applies (false for kind 0, else property 1, true when unset). Callers: fn_7100A32660.
     bool fn_7100A2CC60();
+    // The value of the context kept for the key (its m_fValue; the key is narrowed to the level that answered), 0 and
+    // false when there is none (fn_7100A2C460; the switch manager's fn_7100A15060 passes its key copy).
+    bool fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue);
 
     // Slot 6 (fn_7100A2BB30): takes two property blocks from bank data, then the rest (fn_7100A2BC80). Not written.
     virtual AKRESULT fn_7100A2BB30();

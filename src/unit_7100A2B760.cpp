@@ -1,4 +1,5 @@
 #include "unit_7100A2B760.h"
+#include "unit_7100A31FE0.h"  // TUnk_E5B720
 
 bool TUnk_E5B600::fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) {
     // Both bytes read up front: the parameter is tested before the type (tst, then ccmp with 0x90).
@@ -60,4 +61,14 @@ bool TUnk_E5B5A0::fn_7100A2CC60() {
         return false;
     }
     return m_props.GetPropValue(1, 1) != 0;
+}
+
+bool TUnk_E5B5A0::fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue) {
+    TUnk_E5B720** ppCtx = m_ctxs.Get(io_key);
+    if (ppCtx && *ppCtx) {
+        out_fValue = (*ppCtx)->m_fValue;
+        return true;
+    }
+    out_fValue = 0.0f;
+    return false;
 }

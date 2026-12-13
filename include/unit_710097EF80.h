@@ -53,12 +53,12 @@ public:
     TUnk_E55D20() : m_pCtx(0) {
         m_arg.m_groupID = 0;
         m_arg.m_eGroupType = 8;
-        m_rtpcKey.m_pGameObj = 0;
-        m_rtpcKey.m_playingID = 0;
-        m_rtpcKey.m_uTarget = 0;
-        m_rtpcKey.m_uChannel = 0xFF;
-        m_rtpcKey.m_uNote = 0xFF;
-        m_rtpcKey.m_pVoice = 0;
+        m_rtpcKey.GameObj() = 0;
+        m_rtpcKey.PlayingID() = 0;
+        m_rtpcKey.Target() = 0;
+        m_rtpcKey.Channel() = 0xFF;
+        m_rtpcKey.Note() = 0xFF;
+        m_rtpcKey.Voice() = 0;
     }
     TUnk_SwitchRtpcKey* fn_710097F0C0() override;  // slot 0: the key it registered with
     // slot 1: a new switch value (*in_pValue) for the group; the context then re-resolves its path (fn_710097F0E0; the

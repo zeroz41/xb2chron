@@ -162,12 +162,12 @@ void TUnk_E5AA88::fn_7100A126C0() {
     fn_7100A16EE0();
     m_watches.m_length = 0;
     if (m_args.m_length == 0) {
-        m_rtpcKey.m_pGameObj = 0;
-        m_rtpcKey.m_playingID = 0;
-        m_rtpcKey.m_uTarget = 0;
-        m_rtpcKey.m_uChannel = 0xFF;
-        m_rtpcKey.m_uNote = 0xFF;
-        m_rtpcKey.m_pVoice = 0;
+        m_rtpcKey.GameObj() = 0;
+        m_rtpcKey.PlayingID() = 0;
+        m_rtpcKey.Target() = 0;
+        m_rtpcKey.Channel() = 0xFF;
+        m_rtpcKey.Note() = 0xFF;
+        m_rtpcKey.Voice() = 0;
     }
     if (m_pParam) {
         m_pParam->Term(&g_pool6PluginAlloc);
