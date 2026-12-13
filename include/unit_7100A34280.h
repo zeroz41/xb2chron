@@ -33,6 +33,10 @@ public:
     // the bus's and the layer container's call it; lead, inferred: the SDK's CAkModulatorMgr::Trigger).
     void fn_7100A34460(const TUnk_A34460Subscriber& in_subscriber, TUnk_A6AAE0* in_pEntries,
                        const TUnk_9FA500Record& in_params, TUnk_A39CA0* io_pData);
+    // The same for the switch group in_groupID of a kind-4 group (0x1FC bytes, not written; fn_7100A34460 calls it for
+    // its kind-4 entries, the layer container's slot 46 for a layer's group).
+    void fn_7100A34600(const TUnk_A34460Subscriber& in_subscriber, AkUInt32 in_groupID,
+                       const TUnk_9FA500Record& in_params, TUnk_A39CA0* io_pData);
 };
 
 // Looks in_id up in the index at g_pIndex +0x2C8 (under its read lock) and answers the found object's bool at +0x94

@@ -1,4 +1,7 @@
 #include "unit_7100A48490.h"
+#include "unit_71009CF7B0.h"  // g_pRenderHook
+#include "unit_71009F6DB0.h"  // TUnk_9FA500Record
+#include "unit_7100A34280.h"  // TUnk_1CA668
 
 // Wwise (Audiokinetic) 2024.1 sound engine: the node hierarchy's root TUnk_A4BE10 (it reads like the SDK's
 // CAkParameterNodeBase; inferred). No symbols, RTTI or donor: names are placeholders. Its own translation unit: in
@@ -129,4 +132,25 @@ AkUInt32 TUnk_A4BE10::fn_7100A4CE70() {
 
 AkUInt32 TUnk_A4BE10::fn_7100A4CE80() {
     return 2;
+}
+
+void TUnk_A4BE10::fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A4CE90Scope& in_scope,
+                                TUnk_A39CA0* io_pData) {
+    {  // the subscriber's own block: the original gives its stack slot to the scope copy below
+        TUnk_A34460Subscriber subscriber(this, this, 0);
+        g_pRenderHook->fn_7100A34460(subscriber, &m_ownedEntries, in_params, io_pData);
+    }
+    TUnk_A4CE90Scope scope = in_scope;
+    scope.m_uNodeID = m_key;
+    scope.m_bIsTarget = m_key == in_params.m_uTargetNodeID;
+    TUnk_A4BE10* pParent = fn_7100975EB0();
+    if (in_scope.m_bBusCheck && m_pOutputBus) {
+        scope.m_bBusCheck = false;
+        if (pParent) {
+            pParent->fn_7100A4CE90(in_params, scope, io_pData);
+        }
+        m_pOutputBus->fn_7100A4CE90(in_params, scope, io_pData);
+    } else if (pParent) {
+        pParent->fn_7100A4CE90(in_params, scope, io_pData);
+    }
 }

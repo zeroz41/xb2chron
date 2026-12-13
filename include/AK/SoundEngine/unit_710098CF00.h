@@ -79,7 +79,14 @@ public:
     void fn_71009785B0() override;                         // slot 17: forwarded to the walker
     void* fn_710097EED0() override;                       // slot 27: the node
     bool fn_710098DCB0() override;                         // slot 34: m_bSlot34
+    // Slot 35 (fn_710098E300): while the walker is valid, whether fn_710098E090 gives an item other than the last.
+    bool fn_710098B4E0() override;
     TUnk_ChainItem* fn_710098B960() override;              // slot 37: clears the flags, then the base's
+    // The next item of the playlist (null when none; out_bFlag cleared first, then set from the walk; 0x254 bytes, not
+    // written; slots 35, 36, 38 and fn_710098DF50 call it). Role unproven.
+    TUnk_ChainItem* fn_710098E090(bool& out_bFlag);
+    // Slot 39 (fn_710098EB00): hands the walker's current block to the parent's slot 20 under the node's key.
+    void fn_7100982550() override;
     void fn_7100982560(TUnk_ChainItem* in_pItem) override;  // slot 40: empty
 
 private:
@@ -200,8 +207,12 @@ class TUnk_E56D40 : public TUnk_CtxRuleBase {
 public:
     AkUInt32 fn_710098CCC0() override;  // slot 2: 1
 
+    // +0x18: the child context the rule is about (TUnk_E56CD0::fn_710098CFE0 drops the entries holding a leaving
+    // child; role name, not the original's)
+    TUnk_E54098* m_pChild;
+
 private:
-    unsigned char pad_18[0x10];
+    unsigned char pad_20[0x8];
 };
 
 // table 0x7100E56CD0: the rule list a TUnk_E56BF8 holds at +0x60 (its constructor stores the table over
@@ -217,9 +228,10 @@ public:
 // An entry of TUnk_E56BF8's voice list (pool 0, given back without a destructor; next at +0x18). Role names, not the
 // original's.
 struct TUnk_E56BF8Item {
-    unsigned char pad_0[0x8];
+    TUnk_E55D50Entry* m_pEntry;  // +0x0: the track's curve the entry follows (role name)
     TUnk_E54EE0* m_pVoice;  // +0x8: compared as a child context (fn_710098FE80)
-    unsigned char pad_10[0x8];
+    AkInt32 m_iStart;  // +0x10: subtracted from the position before the curve is read (role unproven)
+    unsigned char pad_14[0x4];
     TUnk_E56BF8Item* m_pNext;  // +0x18
 };
 
@@ -245,6 +257,10 @@ public:
     void fn_710098EE10(AkInt32 in_iOffset);     // sets m_iOffset
     // Slot 14 runs it the first time (0x668 bytes, not written; it makes a TUnk_E56CF0 rule list entry).
     void fn_710098EEE0();
+    // Counts the context up, runs fn_710098F700 (from m_uMinTime while state bit 1 is set), hands each voice its
+    // curve's value at the position, then releases the count (TUnk_E56738::fn_710098BC40 calls it).
+    void fn_710098F600(AkInt32 in_iPosition, AkInt32 in_iOffset, AkReal32 in_fValue);
+    void fn_710098F700(AkInt32 in_iPosition, AkInt32 in_iOffset, AkReal32 in_fValue);  // 0x5F4 bytes, not written
     void fn_710098FE80(TUnk_E54098* in_pChild);  // a child voice leaves: its rules and list entries go
     // Gives two offsets for a child voice (out_uA, out_uB); false when there are none (not written).
     bool fn_710098FF20(TUnk_E5BE80* in_pVoice, AkUInt32* out_uA, AkUInt32* out_uB);

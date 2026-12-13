@@ -10,6 +10,31 @@ AkCodecDescriptor AkOpusWemCodecDescriptor = {fn_71009908E0, fn_71009908E0, fn_7
 AK::PluginRegistration AkOpusCodecRegistration(AKCOMPANYID_AUDIOKINETIC, 19, AkOpusCodecDescriptor);
 AK::PluginRegistration AkOpusWemCodecRegistration(AKCOMPANYID_AUDIOKINETIC, 20, AkOpusWemCodecDescriptor);
 
+void TUnk_CtxRuleList::fn_710098CF00(TUnk_E54098* in_pChild) {
+    TUnk_CtxRuleBase* pPrev = 0;
+    TUnk_CtxRuleBase* pRule = m_pFirst;
+    while (pRule) {
+        TUnk_E56858* pChildRule = static_cast<TUnk_E56858*>(pRule);
+        if (pRule->fn_710098CCC0() == 1 && pChildRule->m_pChild == in_pChild) {
+            TUnk_CtxRuleBase* pNext = pRule->m_pNext;
+            if (m_pFirst == pRule) {
+                m_pFirst = pNext;
+            } else {
+                pPrev->m_pNext = pNext;
+            }
+            if (m_pLast == pRule) {
+                m_pLast = pPrev;
+            }
+            pRule->~TUnk_CtxRuleBase();
+            fn_710096C3B0(0, pRule);
+            pRule = pNext;
+        } else {
+            pPrev = pRule;
+            pRule = pRule->m_pNext;
+        }
+    }
+}
+
 TUnk_98D0C0::TUnk_98D0C0() {}
 
 TUnk_98D0C0::~TUnk_98D0C0() {}
@@ -117,6 +142,16 @@ void* TUnk_E56A60::fn_710097EED0() {
 
 bool TUnk_E56A60::fn_710098DCB0() {
     return m_bSlot34;
+}
+
+bool TUnk_E56A60::fn_710098B4E0() {
+    if (m_iterator.m_bValid) {
+        TUnk_ChainItem* pLast = m_pLastItem;
+        bool bFlag;
+        TUnk_ChainItem* pItem = fn_710098E090(bFlag);
+        return pItem != pLast && pItem;
+    }
+    return false;
 }
 
 TUnk_ChainItem* TUnk_E56A60::fn_710098B960() {

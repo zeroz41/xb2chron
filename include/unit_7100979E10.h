@@ -407,6 +407,9 @@ public:
     TUnk_ChainItem* fn_710098B0C0(AkInt64 in_iTime, TUnk_E56738* in_pCtx);
     // An item time (m_iTime of an item) as a time of this chain (inline; the name is not the original's).
     AkInt64 toChainTime(AkInt64 in_iTime) const { return in_iTime - m_uChainValue; }
+    // The parent as the chain context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
+    // original's).
+    TUnk_E565A0* parentCtx() const { return static_cast<TUnk_E565A0*>(m_pParent); }
     // Unlinks the first item of the chain, if any (the SDK's AkListBare::RemoveFirst, inferred).
     void removeFirstItem() {
         TUnk_ChainItem* pFirst = m_pFirstItem;
@@ -841,6 +844,9 @@ public:
     void fn_710097BC80() override;
     void fn_710097B780() override;
     void fn_710097B7A0() override;
+    // Applies a track curve's value of kind in_eKind (0..4; unit_7100979E10, 0x214 bytes, not written; TUnk_E56BF8's
+    // fn_710098F600/F700 call it).
+    void fn_710097B370(AkUInt32 in_eKind, AkReal32 in_fValue);
 
 private:
     AkUInt8 pad_3A0[0x20];

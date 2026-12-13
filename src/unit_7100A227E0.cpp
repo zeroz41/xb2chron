@@ -5,6 +5,7 @@
 #include "AK/SoundEngine/unit_7100B60DF0.h"
 #include "AkAudiolib/Common/TUnk_E5ACF8.h"
 #include "unit_71009CF7B0.h"
+#include "unit_7100A34280.h"  // TUnk_1CA668 (g_pRenderHook)
 #include "unit_71009D4A80.h"  // TUnk_E58100
 #include "unit_7100A3BD60.h"
 #include "unit_7100A987D0.h"
@@ -68,6 +69,26 @@ TUnk_E5ACF8::~TUnk_E5ACF8() {
 
 TUnk_E5ACF8* TUnk_E5ACF8::fn_7100A25970() {
     return AkNew(2, TUnk_E5ACF8());
+}
+
+void TUnk_E5ACF8::fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A4CE90Scope& in_scope,
+                                TUnk_A39CA0* io_pData) {
+    for (TUnk_E5B138 **it = m_layers.m_items, **end = m_layers.m_items + m_layers.m_length; it != end; ++it) {
+        TUnk_E5B138& layer = **it;
+        if (layer.m_children.Exists(in_scope.m_uNodeID)) {
+            bool bFound;
+            BinarySearchChild(in_scope.m_uNodeID, bFound);
+            if (bFound) {
+                TUnk_E54410& owner = layer;  // the layer as the owner (a reference: no null test)
+                TUnk_A34460Subscriber subscriber(this, &owner, 0);
+                g_pRenderHook->fn_7100A34460(subscriber, &layer.m_rtpcs, in_params, io_pData);
+                if (layer.m_group.m_eGroupType == 4) {
+                    g_pRenderHook->fn_7100A34600(subscriber, layer.m_group.m_groupID, in_params, io_pData);
+                }
+            }
+        }
+    }
+    TUnk_A4BE10::fn_7100A4CE90(in_params, in_scope, io_pData);
 }
 
 AkUInt32 TUnk_E5ACF8::fn_71009772D0(AkNodeActionParams& io_params) {

@@ -15,24 +15,16 @@ struct TUnk_E55D50Source {
     TUnk_A6F9E0* m_pSource;
 };
 
-// An item of TUnk_E55D50's list at +0xF0 (32 bytes): a pool-0 block and the state the destructor resets.
+// An item of TUnk_E55D50's list at +0xF0 (32 bytes): a curve of one kind for one of the track's items (inferred: the
+// SDK's AkClipAutomation; TUnk_E56BF8::fn_710098EEE0 looks entries up by id and kind, fn_710098F600 hands the curve's
+// value to the voice with the kind). Role names, not the original's.
 struct TUnk_E55D50Entry {
-    AkUInt8 pad_0[0x8];
-    void* m_pBlock;
-    AkUInt32 m_uSize;
-    AkUInt8 m_bFlag;
-    AkUInt32 m_uState;  // reset to 1
+    AkUInt32 m_uId;    // +0x0
+    AkUInt32 m_eKind;  // +0x4 (0, 1, 2, 3 and 4 seen)
+    TUnk_9DA4A0::Curve m_curve;  // +0x8
 
-    // Gives the block back and resets the entry.
-    void reset() {
-        if (m_pBlock) {
-            fn_710096C3B0(0, m_pBlock);
-        }
-        m_pBlock = 0;
-        m_uSize = 0;
-        m_bFlag = 0;
-        m_uState = 1;
-    }
+    // Gives the points back and resets the curve (the destructor).
+    void reset() { m_curve.Unset(); }
 };
 
 // What TUnk_E55D50 keeps at +0x128: an id and a list (0x20 bytes from pool 2).

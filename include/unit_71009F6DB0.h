@@ -157,11 +157,26 @@ public:
         // inferred CAkConversionTable::Set): AK_Success when they changed, AK_PartialSuccess when equal (TUnk_E5B138
         // keeps its ranges then), else a failure.
         AKRESULT fn_7100984B20(Point* in_pPoints, AkUInt32 in_uNumPoints, AkUInt8 in_eScaling);
+        // The curve's value at in_fValue, starting the point search at io_uIndex and leaving the found point there
+        // (unit_71009743E0, 0x2F0 bytes, not written; 22 callers; inferred CAkConversionTable::Convert).
+        void fn_71009779E0(AkReal32 in_fValue, AkUInt32& io_uIndex, AkReal32& out_fValue);
+        // Inline (no copy): fn_71009779E0 from the last point (m_uState), 0 without points; TUnk_E56BF8::fn_710098F600
+        // and TUnk_SwitchMgr::fn_7100A14C60 inline it. Role name, not the original's.
+        AkReal32 Convert(AkReal32 in_fValue) {
+            if (m_pPoints) {
+                AkUInt32 uIndex = m_uState;
+                AkReal32 fValue = 0.0f;
+                fn_71009779E0(in_fValue, uIndex, fValue);
+                m_uState = uIndex;
+                return fValue;
+            }
+            return 0.0f;
+        }
 
         Point* m_pPoints;      // +0x0
         AkUInt32 m_uNumPoints;  // +0x8
         AkUInt8 m_eScaling;    // +0xC: 0 when unset (role unproven; the name is not the original's)
-        AkUInt32 m_uState;     // +0x10: 1 when unset (role unproven; the name is not the original's)
+        AkUInt32 m_uState;     // +0x10: 1 when unset; fn_71009779E0's last point (role name, not the original's)
     };
 
     TUnk_9DA4A0();  // fn_71009F7670
