@@ -15,6 +15,7 @@
 
 class TUnk_A70410;
 class TUnk_E55BC0;
+class TUnk_E5ACE0;  // classes/TUnk_A17B50.h
 
 // TUnk_SwitchRtpcKey moved to unit_7100A13620.h (TUnk_E5ACA8 holds one; that header cannot include this one).
 
@@ -38,6 +39,11 @@ public:
     AkUInt32 fn_7100A144C0(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
     // Unregisters it (fn_7100A14860).
     void fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
+    // Takes a game-parameter watcher out of the parameter's listener list (group kind 4: the parameter object's +0x30
+    // list), else out of the manager's own list for the kind; the watcher's maker (fn_7100A19340), the entry's
+    // destructor (fn_7100A17BA0) and fn_7100A18950 call it with the watcher's m_arg (fn_7100A14680, unit_7100A13620;
+    // the result is never read).
+    AKRESULT fn_7100A14680(TUnk_SwitchArg in_arg, TUnk_E5ACE0* in_pWatcher);
     // The group's current value for a key (fn_7100A16260; lead: GetSwitch).
     AkUInt32 fn_7100A16260(TUnk_SwitchRtpcKey* in_pKey, TUnk_SwitchArg in_arg);
     // The group's value for a key as a float (fn_7100A14C60; fn_7100A16260 and TUnk_E5B138::fn_7100A28220 call it

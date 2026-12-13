@@ -10,6 +10,7 @@
 #include "unit_7100A2B760.h"  // TUnk_E5B5A0Node, TUnk_E5B5A0List
 #include "unit_710097EF80.h"  // TUnk_SwitchAware
 #include "unit_7100A90F00.h"  // TUnk_E5C0D8
+#include "unit_71009F6DB0.h"  // TUnk_9DA4A0::Curve
 
 // The value index kept per game-object key in a switch group's entry (TUnk_A17B50's +0x40 tree): the levels of
 // TUnk_E5B5A0's tree (object, playing id, target id, channel, note, then leaves keyed by the voice) with a 16-bit
@@ -21,6 +22,24 @@ typedef TUnk_E5B5A0Node<AkUInt32, AkUInt16, TUnk_A17B50MidiChannelNode> TUnk_A17
 typedef TUnk_E5B5A0Node<AkUInt32, AkUInt16, TUnk_A17B50TargetNode> TUnk_A17B50PlayingNode;
 typedef TUnk_E5B5A0Node<TUnk_A70410*, AkUInt16, TUnk_A17B50PlayingNode> TUnk_A17B50ObjectNode;
 struct TUnk_A17B50Values;
+class TUnk_A17B50;
+
+// table 0x7100E5ACE0 (this unit's .data; one slot, no destructor slot): a switch group driven by a game parameter (0x30
+// bytes from pool 16, made by fn_7100A19340 for the switch manager's fn_7100A15C20). Its curve turns the parameter's
+// value into the group's switch value, which it sets on its owner; the switch manager's fn_7100A14680 takes it out of
+// the parameter's listener list (lead, inferred: the SDK's game-parameter-to-switch conversion). Named after its
+// table; the names are not the original's.
+class TUnk_E5ACE0 {
+public:
+    // slot 0: the parameter changed for a key (old and new value); converts the new one through the curve and sets it
+    // on the owner (fn_7100A19450, not written).
+    virtual void fn_7100A19450(TUnk_SwitchArg in_param, TUnk_SwitchRtpcKey* in_pKey, const AkReal32* in_pOldValue,
+                               const AkReal32* in_pValue);
+
+    TUnk_9DA4A0::Curve m_curve;  // +0x8
+    TUnk_A17B50* m_pOwner;       // +0x20
+    TUnk_SwitchArg m_arg;        // +0x28: the game parameter
+};
 
 // The tree's root (TUnk_A17B50's +0x40): the root level, and the unset that gives the values it drops back to the
 // entry's value pool. The root's own key is never read; it is at most 2 bytes (the value is at +0x2 of the root):
@@ -70,6 +89,18 @@ struct TUnk_A17B50Values {
     // Terms the tree, gives every value's transition user back and empties its subscribers, then the values; no free
     // index is left (fn_7100A17D20; the entry's fn_7100A17BA0 calls it).
     void fn_7100A17D20();
+    // The entry's destructor (fn_7100A17BA0) runs Clear again after fn_7100A17D20.
+    ~TUnk_A17B50Values() { Clear(); }
+    // Gives every value's transition user back and empties its subscribers, then the values; no free index is left
+    // (inlined into fn_7100A17D20 and fn_7100A17BA0). Role name, not the original's.
+    void Clear() {
+        for (TUnk_A17B50Value* pValue = m_values.Begin(); pValue != m_values.End(); ++pValue) {
+            pValue->ReleaseFade();
+            pValue->m_subscribers.m_items.removeAll();
+        }
+        m_values.term();
+        m_uFreeHead = 0xFFFF;
+    }
 
     // The value at a pool index (the index is read before the array: fn_7100A185F0).
     TUnk_A17B50Value& At(AkUInt16 in_uIndex) { return m_values.m_items[in_uIndex]; }
@@ -81,6 +112,9 @@ struct TUnk_A17B50Values {
 // (+0x70). Named after its constructor; role names, not the original's.
 class TUnk_A17B50 {
 public:
+    // fn_7100A17BA0 (AkDelete(16) in fn_7100A13C00 and fn_7100A15550's failure path): the watcher goes first, then
+    // the values.
+    ~TUnk_A17B50();
     // Subscribes in_pSubscriber to the value kept for its key, else to m_listA (once); AK_InsufficientMemory when the
     // list cannot grow (fn_7100A17E80; the switch manager's fn_7100A144C0 calls it; twin of TUnk_E5B5A0::fn_7100A2BF40).
     AKRESULT fn_7100A17E80(TUnk_SwitchAware* in_pSubscriber);
@@ -101,11 +135,17 @@ public:
 
     TUnk_A17B50* m_pNext;  // +0x0: the next entry of the manager's bucket
     TUnk_SwitchArg m_arg;  // +0x8: the group
-    AkUInt8 pad_10[0x18];
+    AkUInt8 pad_10[0x10];
+    // +0x20: the game-parameter watcher that sets this group's values (taken off the switch manager and freed by the
+    // destructor; role unproven)
+    TUnk_E5ACE0* m_pWatcher;
     TUnk_A17B50Values m_values;                     // +0x28
     TUnk_E5B5A0List<TUnk_SwitchAware> m_listA;      // +0x58: subscribers with no value for their key (role unproven)
     AkUInt32 m_uDefault;                            // +0x70: the group's default value (role unproven)
-    AkUInt8 pad_74[0x14];
+    AkUInt8 pad_74[0x4];
+    // +0x78: told of value changes: their slot 0 gets (m_arg, the key, &old, &new) (fn_7100A17480; same role as
+    // TUnk_E5B5A0's m_listB; role unproven)
+    TUnk_E5B5A0List<TUnk_E5B5A0Listener> m_listeners;
 };
 
 #endif

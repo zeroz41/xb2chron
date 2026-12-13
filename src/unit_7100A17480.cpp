@@ -51,12 +51,7 @@ TUnk_A17B50Value::~TUnk_A17B50Value() {
 
 void TUnk_A17B50Values::fn_7100A17D20() {
     m_tree.Term();
-    for (TUnk_A17B50Value* pValue = m_values.Begin(); pValue != m_values.End(); ++pValue) {
-        pValue->ReleaseFade();
-        pValue->m_subscribers.m_items.removeAll();
-    }
-    m_values.term();
-    m_uFreeHead = 0xFFFF;
+    Clear();
 }
 
 AKRESULT TUnk_A17B50::fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const void* in_pArg, bool in_bNotify) {
@@ -79,4 +74,15 @@ AKRESULT TUnk_A17B50::fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const void* in_p
         m_values.fn_7100A17D20();
     }
     return AK_Success;
+}
+
+TUnk_A17B50::~TUnk_A17B50() {
+    TUnk_E5ACE0* pWatcher = m_pWatcher;
+    if (pWatcher) {
+        g_pSwitchMgr->fn_7100A14680(pWatcher->m_arg, pWatcher);
+        // No destructor runs (the original does not store the table again): the curve is emptied, the block given back.
+        pWatcher->m_curve.Unset();
+        fn_710096C3B0(16, pWatcher);
+    }
+    m_values.fn_7100A17D20();
 }
