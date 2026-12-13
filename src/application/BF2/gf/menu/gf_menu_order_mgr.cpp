@@ -8,6 +8,11 @@
 
 namespace gf {
 
+GfMenuOrderMgr::GfMenuOrderMgr(const GfSetupParam&) : m_state(0) {
+    m_initialized = true;
+    m_logs.clear();
+}
+
 GfMenuOrderMgr::~GfMenuOrderMgr() {}
 
 void GfMenuOrderMgr::cancelOrder(int channel) {
@@ -44,7 +49,7 @@ void GfMenuOrderMgr::finishOrder(int channel) {
 
 void GfMenuOrderMgr::build(const GfSetupParam& param) {
 #line 67
-    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuOrderMgr;
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuOrderMgr(param);
 }
 
 void GfMenuOrderMgr::destroy() {

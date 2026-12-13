@@ -11,11 +11,9 @@ namespace gf {
 // nothing in 1.0.0 names it), built by GfDataManager's constructor after GfDataStore::build
 class GfDataAoc : public mm::mtl::PtrSingleton<GfDataAoc> {
 public:
-    // inline: build constructs it in place and tail-calls the loader (initialize leaves the parameter unused, so
-    // build passes it as undefined)
-    GfDataAoc(const GfSetupParam& param) : m_ready(false) {
-        initialize(param);
-    }
+    // out of line on Switch 2 (fn_7100265C00, build's only callee): sets the singleton, clears m_ready and
+    // tail-calls the loader (initialize leaves the parameter unused)
+    GfDataAoc(const GfSetupParam& param);
     virtual ~GfDataAoc();  // slot 0 (the key function)
 
     // allocates (gf_data_aoc.cpp line 43) the singleton (GfDataManager's constructor passes its setup parameter;

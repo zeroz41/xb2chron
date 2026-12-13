@@ -21,6 +21,12 @@
 
 namespace ui {
 
+UIInputPointer::UIInputPointer(unsigned int id, unsigned int handle, const PointerSetup& setup)
+    : UIInputLayer(id, handle, setup), m_pointerSpeed(setup.m_pointerSpeed), m_snap(setup.m_snap),
+      m_selectText(setup.m_selectText), m_keySort(setup.m_keySort), m_pos(0, 0), m_dir(0.0f, 0.0f),
+      m_snapped(false), m_scale(1.0f), m_eventExt(0), m_posChanged(false), m_scaleChanged(false),
+      m_regionScale(1.0f), m_rectChanged(false), m_speedScale(1.0f) {}
+
 UIInputPointer::~UIInputPointer() {
     if (m_selection.m_list != nullptr) {
         m_selection.m_list->release();

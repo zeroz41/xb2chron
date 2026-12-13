@@ -7,6 +7,9 @@
 
 namespace gf {
 
+GfMenuMsgList::GfMenuMsgList()
+    : ::ui::UIListInfo< ::gf::MsgID>(getAllocator(ALLOCATOR(0))), m_dataBdat(nullptr), m_msgBdat(nullptr) {}
+
 GfMenuMsgList::~GfMenuMsgList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }

@@ -11,6 +11,10 @@
 
 namespace gf {
 
+GfFieldZoneScript::GfFieldZoneScript(const GfSetupParam& param) {
+    initialize(param);
+}
+
 GfFieldZoneScript::~GfFieldZoneScript() {
     ;  // the original body has a statement the build compiles away; an empty one would drop the table store
 }

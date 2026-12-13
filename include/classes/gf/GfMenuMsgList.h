@@ -19,7 +19,7 @@ public:
 // table 0x7100B5F6A8
 class GfMenuMsgList : public ::ui::UIListInfo< ::gf::MsgID> {
 public:
-    GfMenuMsgList() : m_dataBdat(nullptr), m_msgBdat(nullptr) {}
+    GfMenuMsgList();  // out of line on Switch 2 (create calls it)
     virtual ~GfMenuMsgList();  // slot 0
     static GfMenuMsgList* create();
     void setBdat(unsigned int dataBdat, unsigned int msgBdat);

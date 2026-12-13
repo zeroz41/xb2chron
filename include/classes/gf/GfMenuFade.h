@@ -11,7 +11,8 @@ namespace gf {
 // table 0x7100B5E548; its destructor is its singleton's
 class GfMenuFade : public ::mm::mtl::PtrSingleton<GfMenuFade> {
 public:
-    GfMenuFade() : m_initialized(false), m_fading() {}
+    // out of line on Switch 2: build passes its parameter (x1 kept for the call), which it leaves unused
+    GfMenuFade(const GfSetupParam& param);
     virtual ~GfMenuFade();  // slot 0
     static void build(const GfSetupParam& param);
     static void destroy();

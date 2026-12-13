@@ -25,10 +25,8 @@ public:
         int m_priority;  // setOrder: from the channel's table entry (0x71009B7A1C); inserts before lower ones
     };
 
-    GfMenuOrderMgr() : m_state(0) {
-        m_initialized = true;
-        m_logs.clear();
-    }
+    // out of line on Switch 2: build passes its parameter (x1 kept for the call), which it leaves unused
+    GfMenuOrderMgr(const GfSetupParam& param);
     virtual ~GfMenuOrderMgr();  // slot 0
     static void build(const GfSetupParam& param);
     static void destroy();

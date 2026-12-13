@@ -589,6 +589,17 @@ unsigned int GfObjAcc::getEnRscId() const {
     return enemy->m_bdatId;
 }
 
+// getEnRscId's form, returning the enemy setup's m_enParamId
+unsigned int GfObjAcc::getEnParamId() const {
+    if (m_obj == nullptr || m_obj->m_type != 5) {
+        return 0;
+    }
+    GfObjSetup* setup = GfObjManager::getObjInfo(getHandle())->m_setup;
+    GfObjSetupEnemy* enemy =
+        setup->getRTTI()->isKindOf(&GfObjSetupEnemy::m_rtti) ? static_cast<GfObjSetupEnemy*>(setup) : nullptr;
+    return enemy->m_enParamId;
+}
+
 unsigned int GfObjAcc::getPcWeaponId() const { return getBdatId(); }
 
 bool GfObjAcc::isLoadedWaitOK() const {

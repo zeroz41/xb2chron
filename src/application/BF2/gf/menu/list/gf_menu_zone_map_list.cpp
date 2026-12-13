@@ -3,6 +3,9 @@
 
 namespace gf {
 
+GfMenuZoneMapList::GfMenuZoneMapList()
+    : ::ui::UIListInfo< ::gf::MenuZoneMapInfo>(getAllocator(ALLOCATOR(0))), m_groupMode(false) {}
+
 GfMenuZoneMapList::~GfMenuZoneMapList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }
