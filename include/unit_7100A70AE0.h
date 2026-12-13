@@ -32,6 +32,12 @@ public:
     void fn_7100A73E00(TUnk_A72000* in_pArg, AkUInt32 in_uKey, AkReal32 in_fGain);
     // Whether the tracker holds an entry for a key (TUnk_9FA300::fn_71009FAC30's value).
     bool fn_7100A74440(AkUInt32 in_uKey);
+    // Read by the spatial-audio component TUnk_E60678 (unit_7100B28E90) through its game object's m_pTracker.
+    bool fn_7100A71D30();      // +0x5C > 0 and (+0xD0 > 0 or +0x58 != 0)
+    bool fn_7100A71D70();      // +0xD4 > 0
+    bool fn_7100A71D80();      // +0xD8 > 0
+    AkReal32 fn_7100A71F20();
+    void fn_7100A737C0();
 
     TUnk_A70410* m_pGameObj;  // +0x8
     AkUInt8 pad_10[0x100];
