@@ -22,6 +22,14 @@ inline void AkMemCpy(void* pDest, const void* pSrc, AkUInt32 uSize) {
     memcpy(pDest, pSrc, uSize);
 }
 
+// Copies at most in_uDestMaxNumChars - 1 characters and terminates the copy (the stream task's SetStreamName,
+// unit_7100B66060: strncpy of min(max - 1, strlen + 1) bytes, then a 0 at that index of the destination).
+inline void SafeStrCpy(char* in_pDest, const char* in_pSrc, size_t in_uDestMaxNumChars) {
+    size_t iSizeCopy = AkMin(in_uDestMaxNumChars - 1, strlen(in_pSrc) + 1);
+    strncpy(in_pDest, in_pSrc, iSizeCopy);
+    in_pDest[iSizeCopy] = '\0';
+}
+
 }  // namespace AKPLATFORM
 
 #endif
