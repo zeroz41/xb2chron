@@ -46,4 +46,30 @@ void fn_710096CC40(int pool);
 // and a name: the lower engine's "ProcessVoicesAsync" block; inferred AkMalign with a debug name, role unproven).
 void* fn_710096CE40(int pool, int in_iArg, unsigned long size, unsigned long align, const char* name);
 
+// The memory manager's heap statistics (0x80 bytes; fn_710096C1C0 returns them all zero in this build). The roles
+// are not proven: fn_7100969720 sums the field at +0x18 over the heaps as the total reserved size.
+struct TUnk_96C1C0 {
+    unsigned long uStat0;             // +0x0 (role unproven)
+    unsigned long uStat8;             // +0x8 (role unproven)
+    unsigned long uStat10;            // +0x10 (role unproven)
+    unsigned long uReserved;          // +0x18: summed as the total reserved size (role inferred)
+    unsigned long uMoreStats[12];     // +0x20 (roles unproven)
+};
+
+// A memory manager heap (0x2000 bytes; two in unit_71009691D0's .bss, lbl_71011C5E70 / lbl_71011C7E70; inferred the
+// SDK's TLSF-based heap). Its functions are unit_710096A780's; the names are not the original's.
+class TUnk_1C5E70 {
+public:
+    void fn_710096BA00();                                       // term (fn_7100969810)
+    unsigned int fn_710096BA60(void* in_pAddress);              // a block's size (header word & ~7)
+    void* fn_710096BAA0(unsigned long in_uSize);                // malloc
+    void* fn_710096BCB0(unsigned long in_uSize, unsigned int in_uAlignment);  // malign
+    void* fn_710096BEF0(void* in_pAddress, unsigned long in_uSize);           // realloc
+    void fn_710096BFA0(void* in_pAddress);                                    // free
+    void* fn_710096C110(void* in_pAddress, unsigned long in_uSize, unsigned int in_uAlignment);  // realloc aligned
+    TUnk_96C1C0 fn_710096C1C0();                                // statistics (all zero)
+
+    unsigned char m_control[0x2000];  // layout not mapped (fn_710096BA60 reads +0x1888, +0x1890, +0x19A8)
+};
+
 #endif

@@ -21,6 +21,9 @@ public:
     virtual AKRESULT Init(AK::IAkPluginMemAlloc* in_pAllocator, AK::IAkEffectPluginContext* in_pEffectPluginContext,
                           AK::IAkPluginParam* in_pParams, AkAudioFormat& io_rFormat);
     virtual void Execute(AkAudioBuffer* io_pBuffer);
+    // Slot after Execute, returns 45 (AK_DataReady); inferred TimeSkip. Defined in the class: emitted after the
+    // IAkPlugin media-relocation defaults, as in the original.
+    virtual AKRESULT fn_7100948750() { return AK_DataReady; }
 
 private:
     TUnk_9487C0 m_FXState;             // 0x08: inferred SDK CAkDelayFXDSP
