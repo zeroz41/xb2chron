@@ -7,6 +7,8 @@
 #include "unit_7100A227E0.h"
 #include "unit_7100ACD620.h"
 #include "unit_7100B49580.h"  // SpatialArray
+#include "unit_71009743E0.h"
+#include "unit_7100A48490.h"
 
 // Wwise (Audiokinetic) 2024.1 code with no symbols, no RTTI: known by its tables and strings only. The class and
 // field names are not the original's; the SDK roles in the comments are inferred.
@@ -157,6 +159,20 @@ public:
     void fn_71009DCE90(bool in_bFlag);
     void fn_71009DEED0();  // performs, unless rendering offline (the audio thread's loop calls it)
     void fn_71009E3800();  // stops the audio thread, or else ends the performing in this thread (inferred StopThread)
+    // On the pending actions of a node (fn_71009E1280 stop, fn_71009E1560 pause, fn_71009E18C0 resume,
+    // fn_71009E1BE0 break).
+    void fn_71009E1280(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
+    void fn_71009E1560(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
+    void fn_71009E18C0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
+    void fn_71009E1BE0(TUnk_A4BE10* in_pNode, AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID);
+    // On all pending actions but the excepted objects' (fn_71009E2760 pause, fn_71009E2BA0 stop, fn_71009E3240
+    // resume).
+    void fn_71009E2760(AkNodeGameObject* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+                       AkUInt32 in_playingID);
+    void fn_71009E2BA0(AkNodeGameObject* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList,
+                       AkUInt32 in_playingID);
+    void fn_71009E3240(AkNodeGameObject* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+                       AkUInt32 in_playingID);
 
 private:
     TUnk_1CA618Frame m_frame;                 // +0x0
@@ -178,6 +194,8 @@ private:
     bool m_bState;                            // +0xDC: not used in this unit (role unproven)
     SpatialArray<TUnk_1CA618Handler, 0> m_handlers;  // +0xE0
 };
+
+extern TUnk_1CA618* g_pAudioMgr;  // lbl_71011CA618 (the name is not the original's)
 
 // The sizes of the queued messages the sound-engine API reserves (inferred the SDK's AkQueuedMsg::Sizeof_* role):
 // each caller reserves its message type (the number after the caller) with this size through fn_71009DCB40.

@@ -339,6 +339,17 @@ class TUnk_A56450;
 // it by playing id (the name is not the original's).
 extern TUnk_A56450* g_pPlayingIdRegistry;
 
+struct AkNodeGameObject;
+class TUnk_A4BE10;
+
+// What an action's slot 9 runs on (lead: the SDK's AkPendingAction; inferred): the playing id and the game object the
+// action was posted with. Role names, not the original's.
+struct AkActionPending {
+    AkUInt8 pad_0[0x38];
+    AkUInt32 m_playingID;         // +0x38
+    AkNodeGameObject* m_pGameObj;  // +0x40: null for a global action
+};
+
 // An indexed object of index 3 (vtable lbl_7100E58508, 0x38 bytes, type number 16; constructor fn_71009E59C0 out of
 // line, destructor inline: the 25 derived destructors here and in unit_7100A02D00 inline it). Slot 6 fn_71009E5AB0
 // stores the id at +0x30 and a flag bit; fn_71009E5AE0 / fn_71009E5D80 fill the property bundles (defaults from
@@ -364,16 +375,28 @@ public:
     virtual void fn_71009E5AB0();
     virtual void fn_71009E5AE0();
     virtual void fn_71009E5D80();
-    virtual AKRESULT fn_7100A02DD0() = 0;  // slot 9, named after TUnk_E5A180's
-    virtual void fn_71009E6520();
-    virtual void fn_71009E6530();
+    // Slot 9: runs the action (lead: Execute), named after TUnk_E5A180's.
+    virtual AKRESULT fn_7100A02DD0(AkActionPending* in_pAction) = 0;
+    // Slot 10: reads the action's parameters from a bank stream (lead: SetActionParams); AK_Success here.
+    virtual AKRESULT fn_71009E6520(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize);
+    // Slot 11: reads the action-specific part (lead: SetActionSpecificParams); AK_Success here.
+    virtual AKRESULT fn_71009E6530(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize);
+
+    // The target node, its reference count raised, or null (fn_71009E6540, unit_71009E6540; lead: GetAndRefTarget).
+    TUnk_A4BE10* fn_71009E6540();
+    // The transition time of the action (fn_71009E6000, unit_71009E5A10; read from the property bundles).
+    AkInt32 fn_71009E6000();
 
     unsigned char pad_18[8];
     // +0x20: a property bundle in pool 1 (a count byte, the ids, then 4-byte aligned values; the name is not the
     // original's).
     AkUInt8* m_props;
     AkUInt8* m_rangeProps;  // +0x28: a second bundle in pool 1 (the name is not the original's)
-    unsigned char pad_30[8];
+    AkUInt32 m_ulElementID;  // +0x30: the target's id (the name is not the original's)
+    AkUInt16 m_eActionType;  // +0x34: the constructor's argument (high byte the kind, low byte the scope)
+    AkUInt8 m_eFadeCurve : 5;  // +0x36 bits 0..4 (the name is not the original's)
+    AkUInt8 pad_36_5 : 3;
+    unsigned char pad_37[1];
 };
 
 // The release build's stub of the monitor's string post (inferred AK::Monitor::PostString: message, error level,

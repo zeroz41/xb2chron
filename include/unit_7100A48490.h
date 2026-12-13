@@ -293,8 +293,14 @@ struct AkNodeActionParams {
     AkUInt32 m_playingID;           // +0x10
     AkInt32 m_transitionTime;       // +0x14
     AkUInt32 m_eFadeCurve;          // +0x18
-    AkUInt32 m_targetPlayingID;     // +0x1C: 0 from all three
-    bool m_bIsFromBus;              // +0x20: false from all three
+    // +0x1C..+0x20: five flags, false from all three (the SDK's ActionParams flags, inferred from the actions of
+    // unit_71009E9980: +0x1D is set for an action with no game object, the stop / pause / resume actions' slot 12
+    // fills +0x1E..+0x20 from their own flags). Role names, not the original's.
+    bool m_bIsFromBus;                // +0x1C
+    bool m_bIsMasterCall;             // +0x1D
+    bool m_bIsMasterResume;           // +0x1E
+    bool m_bApplyToStateTransitions;  // +0x1F
+    bool m_bApplyToDynamicSequence;   // +0x20
     TUnk_A4BE10* m_pTargetNode;     // +0x28: null from all three
 };
 
@@ -331,6 +337,25 @@ struct AkNodeChildData {
 // table holds slots 0..86 of every node class (sub-tables at +0x2D8, +0x2F0 and +0x338 for its bases at +8, +0x10 and
 // +0x28). Slots are named after TUnk_E5C258's table entries; a pure slot is named after the first overrider seen
 // (TUnk_E5C258's, else TUnk_E54528's, else TUnk_E58FB0's). It reads like the SDK's CAkParameterNodeBase (inferred).
+struct AkNodeObjectKey;  // unit_71009743E0.h
+
+// The parameters with a list of excepted objects (+0x30; the SDK's ActionParamsExcept, inferred). Role names, not the
+// original's.
+struct AkNodeActionParamsExcept : AkNodeActionParams {
+    AkNodeArray<AkNodeObjectKey>* m_pExceptList;  // +0x30
+};
+
+// A seek's parameters (kind 4, built by the seek action of unit_71009E9980; the SDK's SeekActionParams, inferred).
+// Role names, not the original's.
+struct AkNodeSeekActionParams : AkNodeActionParamsExcept {
+    union {
+        AkInt32 m_iSeekTime;      // +0x38: milliseconds
+        AkReal32 m_fSeekPercent;  // +0x38: a fraction of the duration (m_bIsSeekRelativeToDuration)
+    };
+    AkUInt8 m_bIsSeekRelativeToDuration : 1;  // +0x3C
+    AkUInt8 m_bSnapToNearestMarker : 1;
+};
+
 class TUnk_A4BE10 : public TUnk_E5CA98, public TUnk_E54410, public TUnk_E54428, public TUnk_E54470 {
 public:
     TUnk_A4BE10();  // fn_7100A4BE10

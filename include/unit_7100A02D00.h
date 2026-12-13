@@ -413,7 +413,7 @@ public:
     TUnk_E5A180(AkUInt16 in_uArg);  // fn_7100A02D00
     virtual ~TUnk_E5A180();         // fn_7100A02D40, D0 fn_7100A02DA0
     // Looks its object up (fn_71009E6540), passes it to fn_7100A01190, releases it; not written.
-    virtual AKRESULT fn_7100A02DD0();
+    AKRESULT fn_7100A02DD0(AkActionPending* in_pAction) override;
 };
 
 // An entry of TUnk_E5A598's list (reference counted: +0x14, released through slot 5; the next entry at +0x18); declared

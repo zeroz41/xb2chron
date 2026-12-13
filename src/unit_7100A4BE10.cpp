@@ -50,9 +50,12 @@ bool TUnk_A4BE10::fn_7100A4CC90(AkNodeGameObject* in_pGameObj, AkUInt32 in_playi
     AkNodeActionParams params;
     params.m_pGameObj = in_pGameObj;
     params.m_pTargetNode = 0;
+    params.m_bApplyToDynamicSequence = false;
     params.m_bIsFromBus = false;
+    params.m_bIsMasterCall = false;
+    params.m_bIsMasterResume = false;
+    params.m_bApplyToStateTransitions = false;
     params.m_eFadeCurve = in_eFadeCurve;
-    params.m_targetPlayingID = 0;
     // The kind before the ids here (not in the two siblings): the original stores it before them.
     params.m_eType = 0;
     params.m_playingID = in_playingID;
@@ -65,9 +68,12 @@ bool TUnk_A4BE10::fn_7100A4CCE0(AkNodeGameObject* in_pGameObj, AkUInt32 in_playi
     AkNodeActionParams params;
     params.m_pGameObj = in_pGameObj;
     params.m_pTargetNode = 0;
-    params.m_bIsFromBus = false;
+    params.m_bApplyToDynamicSequence = false;
     params.m_eFadeCurve = in_eFadeCurve;
-    params.m_targetPlayingID = 0;
+    params.m_bIsFromBus = false;
+    params.m_bIsMasterCall = false;
+    params.m_bIsMasterResume = false;
+    params.m_bApplyToStateTransitions = false;
     params.m_playingID = in_playingID;
     params.m_transitionTime = in_transitionTime;
     params.m_eType = 1;
@@ -79,9 +85,12 @@ bool TUnk_A4BE10::fn_7100A4CD30(AkNodeGameObject* in_pGameObj, AkUInt32 in_playi
     AkNodeActionParams params;
     params.m_pGameObj = in_pGameObj;
     params.m_pTargetNode = 0;
-    params.m_bIsFromBus = false;
+    params.m_bApplyToDynamicSequence = false;
     params.m_eFadeCurve = in_eFadeCurve;
-    params.m_targetPlayingID = 0;
+    params.m_bIsFromBus = false;
+    params.m_bIsMasterCall = false;
+    params.m_bIsMasterResume = false;
+    params.m_bApplyToStateTransitions = false;
     params.m_playingID = in_playingID;
     params.m_transitionTime = in_transitionTime;
     params.m_eType = 2;
