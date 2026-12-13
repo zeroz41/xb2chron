@@ -287,7 +287,7 @@ private:
 // unit_710098AC20); 0x90 bytes. It implements TUnk_E54930's pure slots 22..30 (named after lbl_7100E55A28's entries);
 // lbl_7100E565A0 could not be read with `zkit data`.
 class TUnk_E5BE80;
-class TUnk_AC88A0;  // what TUnk_E5BE80::m_pSourceNode points to (members in unit_7100ABA820, not declared yet)
+class TUnk_1CBB20Item;  // unit_7100A987D0.h: what TUnk_E5BE80::m_pSourceNode points to
 
 // An item of TUnk_E565A0's chain (0x48 bytes, pool 0; constructor fn_7100971350, destructor fn_71009713B0 in
 // unit_7100971350): the next item, its time in the chain and the track context it plays (the constructor counts the
@@ -579,7 +579,7 @@ public:
     // +0x298: the node the voice forwards to while set (fn_7100A43E50, fn_7100A43E70, fn_7100A45820, fn_7100A45830
     // call its members fn_7100AC9320, fn_7100AC9420, fn_7100AC88A0, fn_7100AC9B20 in unit_7100ABA820 when it is not
     // null; the constructor and slot 18 clear it). Inferred the SDK's CAkPBI::m_pCbx; the names are not the original's.
-    TUnk_AC88A0* m_pSourceNode;
+    TUnk_1CBB20Item* m_pSourceNode;
 
     // What the node slots of unit_7100A6F280 call on their voices: fn_7100A45830 (slot 3) and fn_7100A43E70 (slot 34)
     // forward to m_pSourceNode's fn_7100AC9B20 / fn_7100AC9420 when it is set; fn_7100A45F40 (slot 30) walks the
@@ -588,7 +588,7 @@ public:
     void fn_7100A43E70();
     void fn_7100A45F40();
     // Slots 2, 32 and 33 of those nodes pass their arguments on: fn_7100A45820 and fn_7100A43E50 forward them to
-    // m_pSourceNode's fn_7100AC88A0 / fn_7100AC9320 when it is set; fn_7100A43E40 keeps the flag at +0x140.
+    // m_pSourceNode's fn_7100AC88A0 / fn_7100AC9320 when it is set; fn_7100A43E40 keeps the flag in m_uSourceFlag.
     void fn_7100A45820(AkUInt8 in_index);
     void fn_7100A43E40(bool in_bFlag);
     void fn_7100A43E50(AkUInt32 in_uValue, bool in_bFlag);
@@ -636,7 +636,11 @@ public:
     AkUInt8 m_bWaitBuffering : 1;
     AkUInt8 m_eOffsetState : 2;   // 1 once the offsets are set (the name is not the original's)
     AkUInt8 m_bOffsetsStale : 1;  // +0x306 bit 0: cleared when the offsets are set (the name is not the original's)
-    AkUInt8 pad_306_1 : 6;
+    AkUInt8 pad_306_1 : 1;
+    // +0x306 bit 2: fn_7100A45F40 counts each limiter's m_uCountedVoices down when set (role unproven; the name is not
+    // the original's).
+    AkUInt8 m_bCountedInLimiters : 1;
+    AkUInt8 pad_306_3 : 4;
     // +0x306 bit 7: from bit 1 of the parameters' +0x2F0 byte; fn_7100A44420's record kind is 0 without it (role
     // unproven; the name is not the original's).
     AkUInt8 m_bKeepsKind : 1;

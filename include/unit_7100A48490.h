@@ -765,9 +765,19 @@ public:
     void fn_7100A4B680(TUnk_E5BE80* in_pVoice);
     // A voice's priority changed (the voice's fn_7100A45200 calls it for each of its limiters before storing it).
     void fn_7100A4B890(AkReal32 in_fPriority, TUnk_E5BE80* in_pVoice);
+    // Removes a voice (the voice's fn_7100A45F40 calls it for each of its limiters).
+    void fn_7100A4B700(TUnk_E5BE80* in_pVoice);
 
 private:
-    AkUInt8 pad_0[0x30];
+    AkUInt8 pad_0[0x2A];
+
+public:
+    // +0x2A: the voice's fn_7100A45F40 counts it down for each limiter it leaves while its m_bCountedInLimiters is set
+    // (role unproven; the name is not the original's).
+    AkUInt16 m_uCountedVoices;
+
+private:
+    AkUInt8 pad_2C[0x4];
 };
 
 #endif

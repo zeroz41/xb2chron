@@ -320,7 +320,10 @@ public:
     AkReal32 m_fVolumeDB;  // +0xE8
     AkUInt8 pad_EC[0x28];
     AkUInt32 m_uTrackKey;  // +0x114
-    AkUInt8 pad_118[0x12];
+    AkUInt8 pad_118[0x10];
+    // +0x128: the flag the voice's fn_7100A43E40 keeps (node slot 33 passes it on; stored as 16 bits; role unproven,
+    // the name is not the original's)
+    AkUInt16 m_uSourceFlag;
     AkUInt16 m_bAlwaysTracked : 1;  // +0x12A bit 0
     AkUInt16 pad_12A_1 : 15;
     AkUInt8 pad_12C[0x14];

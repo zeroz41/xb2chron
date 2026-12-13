@@ -65,16 +65,75 @@ struct LEngineArray {
     AkUInt32 m_uReserved;
 };
 
+// LEngineArray kept sorted by a key (items carry it in m_key; inferred: the SDK's AkSortedKeyArray, whose
+// BinarySearch this is). Role name, not the original's.
+template <typename T, typename T_KEY>
+struct LEngineKeyArray : LEngineArray<T> {
+    // The item with the key (out_bFound set), else where it would go.
+    T* BinarySearch(T_KEY in_key, bool& out_bFound) {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = this->m_uLength;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            T* pPivot = this->m_pItems + iPivot;
+            T_KEY pivotKey = pPivot->m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return pPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_pItems + iBase;
+    }
+    T* Exists(T_KEY in_key) {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        return bFound ? pItem : 0;
+    }
+};
+
 // A voice of the lower engine's voice list (lbl_71011CBB20; its type is not recovered). Named after that global; the
-// names are not the original's.
+// names are not the original's. The voices (TUnk_E5BE80) keep theirs as m_pSourceNode (inferred: the SDK's
+// CAkVPLSrcCbxNode, which both CAkLEngine's source list and CAkPBI::m_pCbx hold): fn_7100AC9420, which the voice's
+// fn_7100A43E70 calls on it, reads m_pSource at +0xD0 as the list's voices do.
 class TUnk_1CBB20Item {
 public:
+    // What m_outputs' entries point to (type not recovered; the names are not the original's).
+    struct Output {
+        AkUInt8 pad_0[0xDA];
+        AkUInt16 m_uValue;  // +0xDA: set by fn_7100AC9320 and fn_7100AC9420 (role unproven)
+    };
+    // An entry of m_outputs (16 bytes): sorted by the 8-bit key (the names are not the original's).
+    struct OutputEntry {
+        AkUInt8 m_key;
+        Output* m_pOutput;  // +0x8
+    };
+
+    // What the voice's forwarders call (fn_7100A45820, fn_7100A43E50, fn_7100A43E70, fn_7100A45830; roles unproven):
+    // fn_7100AC88A0 adds or removes the entry of in_uID (an id of -1 is ignored); fn_7100AC9320 sets in_uValue on
+    // the entry of in_uID's output.
+    void fn_7100AC88A0(AkUInt32 in_uID);
+    void fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue);
+    void fn_7100AC9420();
+    void fn_7100AC9B20();
+
     // Sends the hardware source's commands (fn_7100ACA140, unit_7100ABA820; the PostProcess job calls it for each
     // voice whose source's slot 31 answers 1; role unproven).
     void fn_7100ACA140();
 
 private:
-    AkUInt8 pad_0[0xD0];
+    AkUInt8 pad_0[0xA8];
+
+public:
+    LEngineKeyArray<OutputEntry, AkUInt8> m_outputs;  // +0xA8 (role unproven; the name is not the original's)
+
+private:
+    AkUInt8 pad_B8[0x18];
 
 public:
     // +0xD0 / +0xD8: the voice's sources (fn_7100ACA140 calls TUnk_E5FD28's slots 23, 30 and 33 on them; the second

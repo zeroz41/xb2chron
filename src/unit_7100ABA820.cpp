@@ -1,6 +1,7 @@
 // Wwise (Audiokinetic) voice pipeline mixing nodes (no symbols, no RTTI): TUnk_E5F2D0 and TUnk_E5F358. The names
 // are not the original's.
 #include "unit_7100ABA820.h"
+#include "unit_7100A987D0.h"  // TUnk_1CBB20Item
 
 TUnk_E5F2D0::~TUnk_E5F2D0() {}
 
@@ -49,6 +50,15 @@ TUnk_A6C1C0* TUnk_E5F358::fn_7100ABE340() {
     return fn_7100A6C150();
 }
 
+AkUInt32 TUnk_E5F358::fn_7100AC3D10() {
+    TUnk_A2AB10OutDevice* pDevice = m_output.m_pDevice;
+    return pDevice ? pDevice->m_uValue : 0;
+}
+
+void TUnk_E5F358::fn_7100AC3D40(AkUInt32 in_uValue) {
+    m_uMixerSetting = in_uValue;
+}
+
 AkUInt16 TUnk_E5F358::fn_7100ABE360() {
     return 0;
 }
@@ -87,4 +97,11 @@ AkInt32 TUnk_E5F870::fn_7100ACEA00() {
 AkInt32 TUnk_E5F870::fn_7100ACEA10(AkReal32 in_fDistance) {
     TUnk_E5BE80* pVoice = static_cast<TUnk_E5BE80*>(m_pCtx);
     return pVoice->fn_7100A45320(in_fDistance);
+}
+
+void TUnk_1CBB20Item::fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue) {
+    OutputEntry* pEntry = m_outputs.Exists((AkUInt8)in_uID);
+    if (pEntry && pEntry->m_pOutput) {
+        pEntry->m_pOutput->m_uValue = in_uValue;
+    }
 }

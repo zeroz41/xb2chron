@@ -87,7 +87,11 @@ public:
 // contexts' slot 14 hands out its +0x50 value and the 14-byte record at +0x80. The names are not the original's.
 class TUnk_E5F2D0;  // below
 
+// Polymorphic (table lbl_7100E5BDF0 holds only its destructors; 0x300 bytes, constructor fn_7100A3AE90 in
+// unit_7100A3AE50, which also has its destructors).
 struct TUnk_A3FA40 {
+    virtual ~TUnk_A3FA40();  // fn_7100A3B040 (D0 fn_7100A3B2D0)
+
     // fn_7100A3CA30 (unit_7100A3BD60): its +0x20 as the device plug-in, its +0x1C (0 when the +0x2F7 flag is set)
     // as the output id; AK_Success.
     AKRESULT fn_7100A3CA30(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
@@ -110,7 +114,6 @@ struct TUnk_A3FA40 {
         return m_uDevicePluginID == in_pluginID && uKey == in_id;
     }
 
-    AkUInt8 pad_0[8];
     bool m_bFlag;  // +0x8: fn_7100A3B730 sets it (fn_7100A9A7A0's flag for the matching devices; role unproven)
     AkUInt8 pad_9[7];
     // +0x10: the next device of the list g_outputDevices (inferred the SDK's AkListBareNextItem; the name is not the
@@ -175,7 +178,17 @@ public:
     TUnk_A2AB10 m_output;  // +0x68 (the name is not the original's)
 
 private:
-    AkUInt8 pad_80[0x18];
+    AkUInt8 pad_80[0x10];
+
+public:
+    AkUInt16 pad_90_0 : 2;
+    // +0x90 bits 2..6: what fn_7100AC3D40 (TUnk_E5F358, slot 26 of its TUnk_AA0A00 table) sets (role unproven; the
+    // name is not the original's)
+    AkUInt16 m_uMixerSetting : 5;
+    AkUInt16 pad_90_7 : 9;
+
+private:
+    AkUInt8 pad_92[6];
 };
 
 struct TUnk_AA0A20Out;  // slot 18's out record of the mixer context (type not read here)
@@ -231,6 +244,9 @@ public:
     AkUInt32 fn_7100AC3D10() override;
     AkUInt16 fn_7100ABE360() override;
     TUnk_E60148* fn_7100AC3D30() override;
+    // fn_7100AC3D40: slot 26 of the TUnk_AA0A00 table (thunk fn_7100AC3DA0; not declared virtual until that table's
+    // slots 16..28 are): keeps in_uValue in m_uMixerSetting.
+    void fn_7100AC3D40(AkUInt32 in_uValue);
 
     // What the mixer context's slots 6, 18, 19 and 23 forward to with its id (roles unproven).
     void fn_7100ABD220(AkUInt32 in_uID, void*& out_rpData, AkUInt32& out_rDataSize);
