@@ -200,19 +200,33 @@ class TUnk_A55350;
 // Its first byte is a MIDI status (0x80/0x90, the voice's constructor tests it; inferred the SDK's AkMidiEventEx).
 // The names are not the original's.
 struct TUnk_E5BE80Event {
-    AkUInt32 m_uA;
+    AkUInt8 m_byType;  // +0x0: the MIDI status (0 for none)
+    AkUInt8 m_byChan;  // +0x1: the channel (0xFF for none; TUnk_9FA500Record's constructor sets both)
+    AkUInt8 pad_2[0x2];
     AkUInt32 m_uB;
     AkUInt32 m_uC;
 };
 
 // What the voice context's slot 13 fills (fn_71009FA500 the game object and the kind; the voice's fn_7100A44420 all
-// of it; inferred the SDK's AkModulatorTriggerParams). The names are not the original's.
+// of it; inferred the SDK's AkModulatorTriggerParams). The node root's slot 46 takes one (TUnk_E56BF8's slots 7 and
+// 14 build it with the constructor below). The names are not the original's.
 struct TUnk_9FA500Record {
+    // The defaults TUnk_E56BF8's slots 7/14 store (0xFF00 into the event's first two bytes, zeroes elsewhere).
+    TUnk_9FA500Record()
+        : m_pGameObj(nullptr), m_pNote(nullptr), m_uTargetKey(0), m_uTargetNodeID(0), m_playingID(0),
+          m_uSeekPosition(0), m_eKind(0) {
+        m_event.m_byType = 0;
+        m_event.m_byChan = 0xFF;
+        m_pVoice = nullptr;  // in the body: the callers store +0x28 before +0x38
+    }
+
     TUnk_A70410* m_pGameObj;   // +0x0
     TUnk_E5BE80Event m_event;  // +0x8: the voice's m_event
     TUnk_9CD6A0* m_pNote;      // +0x18: the voice's m_pNote
     AkUInt32 m_uTargetKey;     // +0x20: the context's m_rtpcKey.m_uTarget
-    AkUInt8 pad_24[0x4];
+    // +0x24: the node root's slot 46 compares the node's id with it (TUnk_E56BF8's slot 14 stores its slot 13's
+    // answer; role unproven).
+    AkUInt32 m_uTargetNodeID;
     AkUInt32 m_playingID;      // +0x28: the voice's m_playingID
     AkUInt32 m_uSeekPosition;  // +0x2C: the voice's m_uSeekPosition
     AkUInt32 m_eKind;          // +0x30: 1 or 2 (0 from a voice without bit 7 of +0x306) (role unproven)

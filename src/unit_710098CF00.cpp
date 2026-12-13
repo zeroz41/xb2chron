@@ -1,6 +1,7 @@
 // The end of the Opus decoder unit: the two Opus codecs' descriptors and registrations (ids 19 and 20).
 #include "AK/SoundEngine/unit_710098CF00.h"
 #include "ogg/ogg.h"
+#include "unit_71009F6DB0.h"  // TUnk_9FA500Record (slot 46's parameters)
 
 // lbl_7100E8FFA8 / lbl_7100E8FFC8; lbl_71011CA338 / lbl_71011CA3A8 (the names are not the original's).
 AkCodecDescriptor AkOpusCodecDescriptor = {fn_7100990860, fn_7100990860, fn_71009908A0, NULL};
@@ -156,6 +157,21 @@ void TUnk_E56BF8::fn_710098EE10(AkInt32 in_iOffset) {
     m_iOffset = in_iOffset;
 }
 
+void TUnk_E56BF8::fn_71009739F0() {
+    TUnk_E53FC0::fn_71009739F0();
+    TUnk_9FA500Record params;
+    params.m_pGameObj = parentCtx()->fn_710098BC20();
+    params.m_playingID = parentCtx()->fn_710098CB20();
+    params.m_eKind = 1;
+    params.m_uTargetNodeID = fn_710097EEE0(0);
+    TUnk_A4CE90Scope scope;
+    m_pTrack->fn_7100A4CE90(params, scope, &m_trackArg);
+    if (!m_bStarted) {
+        fn_710098EEE0();
+        m_bStarted = true;
+    }
+}
+
 void TUnk_E56BF8::fn_7100973B40() {
     while (TUnk_E56BF8Item* pItem = m_pFirstItem) {
         m_pFirstItem = pItem->m_pNext;
@@ -197,6 +213,15 @@ void TUnk_E56BF8::fn_710098FE80(TUnk_E54098* in_pChild) {
 
 void TUnk_E56BF8::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
     TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+}
+
+void TUnk_E56BF8::fn_710097BC80() {
+    TUnk_9FA500Record params;
+    params.m_pGameObj = parentCtx()->fn_710098BC20();
+    params.m_playingID = parentCtx()->fn_710098CB20();
+    params.m_eKind = 2;
+    TUnk_A4CE90Scope scope;
+    m_pTrack->fn_7100A4CE90(params, scope, &m_trackArg);
 }
 
 AkUInt32 TUnk_E56BF8::fn_710097EEE0(AkUInt32 in_uValue) {

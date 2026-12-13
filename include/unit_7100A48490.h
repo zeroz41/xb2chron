@@ -392,6 +392,19 @@ struct AkNodeChildData {
 // +0x28). Slots are named after TUnk_E5C258's table entries; a pure slot is named after the first overrider seen
 // (TUnk_E5C258's, else TUnk_E54528's, else TUnk_E58FB0's). It reads like the SDK's CAkParameterNodeBase (inferred).
 struct AkNodeObjectKey;  // unit_71009743E0.h
+struct TUnk_9FA500Record;  // unit_71009F6DB0.h
+class TUnk_A39CA0;         // unit_7100A39CA0.h
+
+// The second argument of the node root's slot 46 (8 bytes, by reference): each node hands its own copy on with its
+// id and whether that id is the record's m_uTargetNodeID. Role names, not the original's.
+struct TUnk_A4CE90Scope {
+    // What TUnk_E56BF8's slots 7/14 pass (their stores: a word 0, then the halfword 1 over both flags).
+    TUnk_A4CE90Scope() : m_uNodeID(0), m_bBusCheck(true), m_bIsTarget(false) {}
+
+    AkUInt32 m_uNodeID;  // +0x0: the id of the node that hands it on (role unproven)
+    bool m_bBusCheck;    // +0x4: slot 46 also runs on the output bus when set (cleared for both; role unproven)
+    bool m_bIsTarget;    // +0x5 (role unproven)
+};
 
 // The parameters with a list of excepted objects (+0x30; the SDK's ActionParamsExcept, inferred). Role names, not the
 // original's.
@@ -470,7 +483,12 @@ public:
     virtual AkUInt32 fn_7100A4CE80();  // 2
     virtual void fn_7100A4CC40();
     virtual void fn_7100A4CC50();
-    virtual void fn_7100A4CE90();
+    // Slot 46: hands in_params to the modulator manager (g_pRenderHook's fn_7100A34460) for this node, then runs on
+    // the parent (slot 8) with the node's id in its copy of in_scope, and on the output bus when in_scope.m_bBusCheck
+    // is set (both then without it). Callers: TUnk_E56BF8's slots 7/14 (their m_trackArg), TUnk_E5ACF8's override.
+    // Lead (inferred, not applied): the SDK's CAkParameterNodeBase::TriggerModulators.
+    virtual void fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A4CE90Scope& in_scope,
+                               TUnk_A39CA0* io_pData);
     AKRESULT fn_7100A4CFA0(AkNodeArray<TUnk_A34BC0Item>* io_pOut, AkUInt32 in_uID) override;  // slot 47; fn_7100A4CFD0 is its +8 thunk
     virtual void fn_7100A488A0() = 0;
     // Slot 49: hands the property change to fn_7100A4D400 for in_pGameObj's entry (fn_7100A4E110, made on demand).

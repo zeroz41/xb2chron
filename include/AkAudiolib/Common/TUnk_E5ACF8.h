@@ -28,7 +28,10 @@ public:
     void fn_7100A4AE90() override;                               // slot 38: fn_7100A265A0 (not written)
     bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;      // slot 39: fn_7100A267A0 (not written)
     void fn_7100A52140(bool in_bBoth) override;                  // slot 40: fn_7100A26800 (not written)
-    void fn_7100A4CE90() override;                               // slot 46: fn_7100A25800 (not written)
+    // Slot 46 (fn_7100A25800): for every layer whose list holds in_params' id (+0) and that is in m_contexts, hands
+    // in_params to the modulator manager for the layer; then the base's.
+    void fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A4CE90Scope& in_scope,
+                       TUnk_A39CA0* io_pData) override;
     void fn_7100A488A0() override;                               // slot 48: fn_7100A25180 (not written)
     AkUInt32 fn_71009F7400() override;                           // slot 87: fn_7100A25D60 (not written)
     // Marks the contexts (m_contexts) io_params selects by its type, game object and playing id (+0x78 set to 1);

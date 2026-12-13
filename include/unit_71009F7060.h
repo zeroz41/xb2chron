@@ -64,6 +64,10 @@ public:
     // Slot 39: counts the bus's users (both kinds), then the output bus's; never the parent's (fn_7100A010C0).
     bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;
     void fn_7100A52140(bool in_bBoth) override;  // slot 40 (fn_7100A01110): the reverse
+    // Slot 46 (fn_71009FF1C0, not written): the modulator manager for the bus when its +0x50 block says so, then the
+    // output bus's slot 46 (with the bus's id) when in_scope.m_bBusCheck is set or the output bus passes its tests.
+    void fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A4CE90Scope& in_scope,
+                       TUnk_A39CA0* io_pData) override;
     void fn_7100A488A0() override;  // slot 48
     void fn_7100A49250(AkUInt32 in_propID, TUnk_A70410* in_pGameObj, AkUInt32 in_eValueMeaning,
                        AkReal32 in_fTargetValue, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 49

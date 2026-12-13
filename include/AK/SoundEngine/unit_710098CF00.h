@@ -232,14 +232,19 @@ public:
     TUnk_E56BF8(TUnk_E56738* in_pParent, TUnk_E55D50* in_pTrack, AkUInt32 in_uIndex);  // fn_710098EC50
     ~TUnk_E56BF8() override;                                                         // fn_710098ECF0
     void fn_710097B6B0() override;                                // slot 3: the base's (fn_710098F5F0)
+    void fn_710097BC80() override;  // slot 7 (fn_71009900C0): the track's slot 46 with kind 2
     void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's (fn_7100990150)
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the parent's answer (fn_7100990160)
+    // Slot 14 (fn_710098EE20): the base's, the track's slot 46 with kind 1, then fn_710098EEE0 once (m_bStarted).
+    void fn_71009739F0() override;
     void fn_7100973B40() override;                        // slot 15 (fn_710098F560)
 
     // pool 0; null when out of memory (the track context's fn_710098BD00)
     static TUnk_E56BF8* fn_710098EBF0(TUnk_E56738* in_pParent, TUnk_E55D50* in_pTrack, AkUInt32 in_uIndex);
     void fn_710098EE00();                       // links the context into its parent's list (fn_7100973680)
     void fn_710098EE10(AkInt32 in_iOffset);     // sets m_iOffset
+    // Slot 14 runs it the first time (0x668 bytes, not written; it makes a TUnk_E56CF0 rule list entry).
+    void fn_710098EEE0();
     void fn_710098FE80(TUnk_E54098* in_pChild);  // a child voice leaves: its rules and list entries go
     // Gives two offsets for a child voice (out_uA, out_uB); false when there are none (not written).
     bool fn_710098FF20(TUnk_E5BE80* in_pVoice, AkUInt32* out_uA, AkUInt32* out_uB);
