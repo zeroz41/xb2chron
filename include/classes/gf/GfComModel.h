@@ -91,6 +91,9 @@ public:
     // Switch 2 only (0x71005C7660, its name unknown): hands both bools to the model's ml::ScnObjAccResNode
     // (fn_71007AF3E0); CharaPlayMotion::stop calls it after fn_71005C75E0
     void fn_71005C7660(bool, bool);
+    // Switch 2 only (0x71005C76C0, its name unknown): true without a model; otherwise the model interface's
+    // ml::ScnObjAccResMdlInfo answer (fn_71007AF2D0), true when the info has no resource (GfGameUtil::fn_710034AD00)
+    bool fn_71005C76C0();
     bool isRender() const;
     // the model's scale, every axis the same (GfObjAcc::setModelScale forwards to it)
     void setModelScale(float scale);

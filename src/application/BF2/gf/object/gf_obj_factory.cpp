@@ -61,6 +61,26 @@
 #include "classes/gf/GfInitParamDriver.h"
 #include "classes/gf/GfComAsm.h"
 #include "classes/gf/GfComSound.h"
+#include "classes/gf/GfComVisible.h"
+#include "classes/gf/GfComBehaviorNpc.h"
+#include "classes/gf/GfComBehaviorMob.h"
+#include "classes/gf/GfComBehaviorEnemy.h"
+#include "classes/gf/GfComPropertyEnemy.h"
+#include "classes/gf/GfComBehaviorWaveEnemy.h"
+#include "classes/gf/unit_71005B6980.h"
+#include "classes/gf/GfComBehaviorSalvage.h"
+#include "classes/gf/GfComEnvSensor.h"
+#include "classes/gf/GfComIK.h"
+#include "classes/gf/GfComWind.h"
+#include "classes/gf/GfComBehaviorPc.h"
+#include "classes/gf/GfComPropertyPc.h"
+#include "classes/gf/GfComCollider.h"
+#include "classes/gf/unit_71005BA290.h"
+#include "classes/gf/unit_71005A7230.h"
+#include "classes/gf/GfComBehaviorUI.h"
+#include "classes/gf/unit_71005A9AF0.h"
+#include "classes/gf/unit_71005BD540.h"
+#include "classes/gf/GfComPackAnim.h"
 #include "classes/gf/GfComProperty.h"
 #include "gf/GfEnvProperty.h"
 #include "fw/SoundResTrigger.h"
@@ -554,6 +574,16 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkTbox(const CBdatWrapper& bdat, int row) {
     param.m_objId = rscId;
     param.m_bdat = &fp;
     param.m_gimmickType = GimmickType(1);
+    return createMapObj(param);
+}
+
+GF_OBJ_HANDLE* GfObjFactory::fn_7100607A80(const CBdatWrapper& bdat, int row) {
+    CBdatWrapper fp(GfDataBdat::getFP(BDAT_RSC_MPlusGmkList));
+    unsigned short rscId = Bdat::getValCheck(bdat.m_fp, "RSC_ID", row, 2);
+    GfInitParamGimmick param;
+    param.m_objId = rscId;
+    param.m_bdat = &fp;
+    param.m_gimmickType = GimmickType(2);
     return createMapObj(param);
 }
 
@@ -1139,6 +1169,776 @@ unsigned int GfInitParamEnWeapon::getEnArrangeID() const {
     return m_enArrangeId;
 }
 
+void fn_710061EE80(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorSalvage::m_rtti)) {
+        obj->getComponent<GfComBehaviorSalvage>(gf::GFCOM_SLOT_BEHAVIOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR]->getRTTI()->isKindOf(&GfComEnvSensor::m_rtti)) {
+        obj->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_IK] != nullptr && obj->m_components[gf::GFCOM_SLOT_IK]->getRTTI()->isKindOf(&GfComIK::m_rtti)) {
+        obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorSalvage::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR]->getRTTI()->isKindOf(&GfComEnvSensor::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ENV_SENSOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_IK] != nullptr && obj->m_components[gf::GFCOM_SLOT_IK]->getRTTI()->isKindOf(&GfComIK::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_IK);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_710061F2F0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorUI::m_rtti)) {
+        obj->getComponent<GfComBehaviorUI>(gf::GFCOM_SLOT_BEHAVIOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorUI::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_710061F6E0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfGameUtil::resetFormationParam(handle);
+    if (obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR]->getRTTI()->isKindOf(&GfComEnvSensor::m_rtti)) {
+        obj->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_WIND] != nullptr && obj->m_components[gf::GFCOM_SLOT_WIND]->getRTTI()->isKindOf(&GfComWind::m_rtti)) {
+        obj->getComponent<GfComWind>(gf::GFCOM_SLOT_WIND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorPc::m_rtti)) {
+        obj->getComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComPropertyPc::m_rtti)) {
+        obj->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_COLLIDER] != nullptr && obj->m_components[gf::GFCOM_SLOT_COLLIDER]->getRTTI()->isKindOf(&GfComCollider::m_rtti)) {
+        obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_IK] != nullptr && obj->m_components[gf::GFCOM_SLOT_IK]->getRTTI()->isKindOf(&GfComIK::m_rtti)) {
+        obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR]->getRTTI()->isKindOf(&GfComEnvSensor::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ENV_SENSOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_WIND] != nullptr && obj->m_components[gf::GFCOM_SLOT_WIND]->getRTTI()->isKindOf(&GfComWind::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_WIND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorPc::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComPropertyPc::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_COLLIDER] != nullptr && obj->m_components[gf::GFCOM_SLOT_COLLIDER]->getRTTI()->isKindOf(&GfComCollider::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_COLLIDER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_IK] != nullptr && obj->m_components[gf::GFCOM_SLOT_IK]->getRTTI()->isKindOf(&GfComIK::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_IK);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_710061FD20(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorUI::m_rtti)) {
+        obj->getComponent<GfComBehaviorUI>(gf::GFCOM_SLOT_BEHAVIOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorUI::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_7100620110(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfGameUtil::resetFormationParam(handle);
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&TUnk_E3FD40::m_rtti)) {
+        obj->getComponent<TUnk_E3FD40>(gf::GFCOM_SLOT_PROPERTY)->fn_71005BB1D0();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorWavePlayer::m_rtti)) {
+        obj->getComponent<GfComBehaviorWavePlayer>(gf::GFCOM_SLOT_BEHAVIOR)->fn_71005A7D00();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR]->getRTTI()->isKindOf(&GfComEnvSensor::m_rtti)) {
+        obj->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_WIND] != nullptr && obj->m_components[gf::GFCOM_SLOT_WIND]->getRTTI()->isKindOf(&GfComWind::m_rtti)) {
+        obj->getComponent<GfComWind>(gf::GFCOM_SLOT_WIND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorPc::m_rtti)) {
+        obj->getComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComPropertyPc::m_rtti)) {
+        obj->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_COLLIDER] != nullptr && obj->m_components[gf::GFCOM_SLOT_COLLIDER]->getRTTI()->isKindOf(&GfComCollider::m_rtti)) {
+        obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_IK] != nullptr && obj->m_components[gf::GFCOM_SLOT_IK]->getRTTI()->isKindOf(&GfComIK::m_rtti)) {
+        obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&TUnk_E3FD40::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorWavePlayer::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_ENV_SENSOR]->getRTTI()->isKindOf(&GfComEnvSensor::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ENV_SENSOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_DYNAMICS] != nullptr && obj->m_components[gf::GFCOM_SLOT_DYNAMICS]->getRTTI()->isKindOf(&GfComDynamics::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_WIND] != nullptr && obj->m_components[gf::GFCOM_SLOT_WIND]->getRTTI()->isKindOf(&GfComWind::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_WIND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorPc::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComPropertyPc::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_COLLIDER] != nullptr && obj->m_components[gf::GFCOM_SLOT_COLLIDER]->getRTTI()->isKindOf(&GfComCollider::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_COLLIDER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_IK] != nullptr && obj->m_components[gf::GFCOM_SLOT_IK]->getRTTI()->isKindOf(&GfComIK::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_IK);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_7100620850(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfComSound* sound = obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
+    GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
+    GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* anim = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
+    if (dynamics != nullptr) {
+        dynamics->cleanup();
+    }
+    if (sound != nullptr) {
+        sound->cleanup();
+    }
+    if (caster != nullptr) {
+        caster->cleanup();
+    }
+    if (anim != nullptr) {
+        anim->cleanup();
+    }
+    if (model != nullptr) {
+        model->cleanup();
+    }
+    if (transform != nullptr) {
+        transform->cleanup();
+    }
+    if (dynamics != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (sound != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (caster != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (property != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (anim != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (model != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (transform != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_7100620AB0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfComSound* sound = obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
+    GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
+    GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
+    GfComPropertyEnemy* enemyProperty = obj->getComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
+    GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
+    GfComAsm* anim = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK);
+    GfComEnvSensor* sensor = obj->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
+    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
+    GfComWind* wind = obj->getComponent<GfComWind>(gf::GFCOM_SLOT_WIND);
+    GfComBehaviorWaveEnemy* waveBehavior = obj->getComponent<GfComBehaviorWaveEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
+    GfComPropertyWaveEnemy* waveProperty = obj->getComponent<GfComPropertyWaveEnemy>(gf::GFCOM_SLOT_PROPERTY);
+    if (waveProperty != nullptr) {
+        waveProperty->fn_71005B7CC0();
+    }
+    if (waveBehavior != nullptr) {
+        waveBehavior->fn_71005A44D0();
+    }
+    if (dynamics != nullptr) {
+        dynamics->cleanup();
+    }
+    if (wind != nullptr) {
+        wind->cleanup();
+    }
+    if (sensor != nullptr) {
+        sensor->cleanup();
+    }
+    if (sound != nullptr) {
+        sound->cleanup();
+    }
+    if (caster != nullptr) {
+        caster->cleanup();
+    }
+    if (behavior != nullptr) {
+        behavior->cleanup();
+    }
+    if (enemyProperty != nullptr) {
+        enemyProperty->cleanup();
+    }
+    if (ik != nullptr) {
+        ik->cleanup();
+    }
+    if (collider != nullptr) {
+        collider->cleanup();
+    }
+    if (anim != nullptr) {
+        anim->cleanup();
+    }
+    if (model != nullptr) {
+        model->cleanup();
+    }
+    if (transform != nullptr) {
+        transform->cleanup();
+    }
+    if (waveProperty != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (waveBehavior != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (dynamics != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (wind != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_WIND);
+    }
+    if (sensor != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ENV_SENSOR);
+    }
+    if (sound != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (caster != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (behavior != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (enemyProperty != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (ik != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_IK);
+    }
+    if (collider != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_COLLIDER);
+    }
+    if (anim != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (model != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (transform != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_7100620FC0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfComSound* sound = obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
+    GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
+    GfComBehaviorNpc* behavior = obj->getComponent<GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR);
+    GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
+    GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+    GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK);
+    GfComAsm* anim = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    GfComVisible* visible = obj->getComponent<GfComVisible>(gf::GFCOM_SLOT_MODEL);
+    GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
+    GfComWind* wind = obj->getComponent<GfComWind>(gf::GFCOM_SLOT_WIND);
+    if (dynamics != nullptr) {
+        dynamics->cleanup();
+    }
+    if (wind != nullptr) {
+        wind->cleanup();
+    }
+    if (sound != nullptr) {
+        sound->cleanup();
+    }
+    if (caster != nullptr) {
+        caster->cleanup();
+    }
+    if (behavior != nullptr) {
+        behavior->cleanup();
+    }
+    if (collider != nullptr) {
+        collider->cleanup();
+    }
+    if (ik != nullptr) {
+        ik->cleanup();
+    }
+    if (anim != nullptr) {
+        anim->cleanup();
+    }
+    if (model != nullptr) {
+        model->cleanup();
+    } else if (visible != nullptr) {
+        visible->cleanup();
+    }
+    if (transform != nullptr) {
+        transform->cleanup();
+    }
+    if (dynamics != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (wind != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_WIND);
+    }
+    if (sound != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (caster != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (behavior != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (property != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (collider != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_COLLIDER);
+    }
+    if (ik != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_IK);
+    }
+    if (anim != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (model != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    } else if (visible != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (transform != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_7100621420(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfComSound* sound = obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
+    GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* anim = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
+    if (dynamics != nullptr) {
+        dynamics->cleanup();
+    }
+    if (sound != nullptr) {
+        sound->cleanup();
+    }
+    if (anim != nullptr) {
+        anim->cleanup();
+    }
+    if (model != nullptr) {
+        model->cleanup();
+    }
+    if (transform != nullptr) {
+        transform->cleanup();
+    }
+    if (dynamics != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (sound != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (property != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (anim != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (model != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (transform != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_7100621630(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfComEnvSensor* sensor = obj->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
+    GfComSound* sound = obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
+    GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
+    GfComBehaviorMob* behavior = obj->getComponent<GfComBehaviorMob>(gf::GFCOM_SLOT_BEHAVIOR);
+    GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+    GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
+    GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK);
+    GfComAsm* anim = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    GfComVisible* visible = obj->getComponent<GfComVisible>(gf::GFCOM_SLOT_MODEL);
+    GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
+    GfComWind* wind = obj->getComponent<GfComWind>(gf::GFCOM_SLOT_WIND);
+    if (dynamics != nullptr) {
+        dynamics->cleanup();
+    }
+    if (wind != nullptr) {
+        wind->cleanup();
+    }
+    if (sensor != nullptr) {
+        sensor->cleanup();
+    }
+    if (sound != nullptr) {
+        sound->cleanup();
+    }
+    if (caster != nullptr) {
+        caster->cleanup();
+    }
+    if (behavior != nullptr) {
+        behavior->cleanup();
+    }
+    if (collider != nullptr) {
+        collider->cleanup();
+    }
+    if (ik != nullptr) {
+        ik->cleanup();
+    }
+    if (anim != nullptr) {
+        anim->cleanup();
+    }
+    if (model != nullptr) {
+        model->cleanup();
+    } else if (visible != nullptr) {
+        visible->cleanup();
+    }
+    if (transform != nullptr) {
+        transform->cleanup();
+    }
+    if (dynamics != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_DYNAMICS);
+    }
+    if (wind != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_WIND);
+    }
+    if (sensor != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ENV_SENSOR);
+    }
+    if (sound != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (caster != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (behavior != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (property != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (collider != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_COLLIDER);
+    }
+    if (ik != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_IK);
+    }
+    if (anim != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (model != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    } else if (visible != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (transform != nullptr) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+}
+
+void fn_7100621AE0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfObjUtil::unmountFromBone(handle);
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorWaveWeapon::m_rtti)) {
+        obj->getComponent<GfComBehaviorWaveWeapon>(gf::GFCOM_SLOT_BEHAVIOR)->fn_71005AA0C0();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComPropertyWaveWeapon::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorWaveWeapon::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr && obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorWeapon::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+}
+
 void fn_7100621EB0(GF_OBJ_HANDLE* handle) {
     GfObj* obj = GfObjUtil::getObj(handle);
     if (obj == nullptr) {
@@ -1181,6 +1981,82 @@ void fn_7100621EB0(GF_OBJ_HANDLE* handle) {
     if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr &&
         obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorWeapon::m_rtti)) {
         obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
+    }
+}
+
+void fn_71006221D0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfObjUtil::unmountFromBone(handle);
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComPackAnim::m_rtti)) {
+        obj->getComponent<GfComPackAnim>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComPackAnim::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
+    }
+}
+
+void fn_7100622440(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    GfObjUtil::unmountFromBone(handle);
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
+    }
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
     }
 }
 

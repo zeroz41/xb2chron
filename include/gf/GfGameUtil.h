@@ -187,6 +187,9 @@ public:
     // its two (bool, bool) placeholders fn_71005C7660 and fn_71005C75E0; GfAppendWire passes (false, false) on
     // startWireWithClose and (true, false) on a retract with m_closeNotify; event::CharaObj/CharaTurnRot call it too
     static void fn_71003436E0(gf::GF_OBJ_HANDLE* handle, bool, bool);
+    // Switch 2 only (placeholder name): fn_71003436E0(flag, false) on the wire object of the handle's GfAppendWire
+    // (GfGameScene::getAppendControl); GfGameSalvage::fn_710037FFF0 calls it with the salvage model's handle
+    static void fn_7100343640(gf::GF_OBJ_HANDLE* handle, bool flag);
     // stops or resumes the object's update layer (GfGameSalvage::setPartyNpcMove stops the party's members with it)
     static void changeStopLayer(gf::GF_OBJ_HANDLE* handle, bool stop);
     // the objects of an enemy arrange id: live ones plus ones still set up
@@ -383,6 +386,9 @@ public:
     // together, one held (+4) and the other newly pressed (+0); TitleMain::update queues the screen_shot request
     // (GfReqCommand::fn_7100640A90) on it.
     static bool fn_710034AD70();
+    // Switch 2 only (placeholder name): the object's GfComModel answer fn_71005C76C0, true for an object without
+    // one; event::CharaTurnRot::update asks it
+    static bool fn_710034AD00(gf::GF_OBJ_HANDLE* handle);
     // 2.0.0's symbols name it. What it does: when GfGameManager::isGameTypeIra holds, whether game condition 0xE86 does
     // not hold (GfGameCond::isGameCond); else whether GfDataUtil::getScenarioFlag() is below 5048.
     // GfMenuObjUtil::getFaceIconID and isIraSinMaskOff test it.

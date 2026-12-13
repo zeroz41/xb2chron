@@ -796,6 +796,14 @@ bool GfGameUtil::getNowHpForUi(GF_OBJ_HANDLE* handle, unsigned int* hp) {
     return true;
 }
 
+void GfGameUtil::fn_7100343640(GF_OBJ_HANDLE* handle, bool flag) {
+    if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
+        if (GfAppendWire* wire = scene->getAppendControl(handle)) {
+            fn_71003436E0(wire->m_wire, flag, false);
+        }
+    }
+}
+
 void GfGameUtil::fn_71003436E0(GF_OBJ_HANDLE* handle, bool flag1, bool flag2) {
     if (GfObj* obj = GfObjUtil::getObj(handle)) {
         if (GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
@@ -1926,6 +1934,26 @@ void fn_7100355160(unsigned int exp) {
     }
 }
 
+void fn_710033DA40(int point) {
+    mm::mtl::FixedVector<unsigned short, 32> drivers;
+    fn_710033C440(drivers);
+    for (unsigned short* it = drivers.begin(); it != drivers.end(); ++it) {
+        for (unsigned int type = 1; type < 38; type++) {
+            if (type != 27) {
+                GfGameUtil::addWp(*it, type, point);
+            }
+        }
+    }
+}
+
+void fn_710033DDC0(int sp) {
+    mm::mtl::FixedVector<unsigned short, 32> drivers;
+    fn_710033C440(drivers);
+    for (unsigned short* it = drivers.begin(); it != drivers.end(); ++it) {
+        GfGameUtil::addSp(*it, sp);
+    }
+}
+
 void GfGameUtil::addExpBattle(unsigned int driver, unsigned int exp) {
     if (exp == 0) {
         return;
@@ -2836,6 +2864,18 @@ bool GfGameUtil::getDriverAcceList(mm::mtl::FixedVector<unsigned short, 32>& lis
         }
     }
     return !list.empty();
+}
+
+bool GfGameUtil::fn_710034AD00(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return true;
+    }
+    GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
+    if (model == nullptr) {
+        return true;
+    }
+    return model->fn_71005C76C0();
 }
 
 bool GfGameUtil::fn_710034AD70() {

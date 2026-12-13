@@ -81,6 +81,11 @@ void fn_7100355160(unsigned int exp);
 // 1-37 but 27 (DataParamAcc::addWeaponPoint, unless isScenarioMask; driver 0 stands for the party leader),
 // fn_710033DDC0 SP (GfGameUtil::addSp). GfMenuObjMnu320Amiibo::fn_7100400AE0 gives an amiibo's reward through them.
 void fn_710033CC60(unsigned int exp);
+// Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it. A free function because its address is in
+// GfWeapon's unit among free placeholders (no this). What it does: the party's drivers for fn_710033CC60,
+// fn_710033DA40 and fn_710033DDC0: GfPartySelect::getDriverList's lists 2 and 5, without drivers 7 and 8 and
+// without the drivers not attached to the party (GfDataDriver::isAttachedParty).
+void fn_710033C440(mm::mtl::FixedVector<unsigned short, 32>& drivers);
 void fn_710033DA40(int point);
 void fn_710033DDC0(int sp);
 }  // namespace gf
