@@ -2,7 +2,7 @@
 #include "unit_71009AF7A0.h"
 #include "unit_710096A780.h"
 
-TUnk_E56E60::TUnk_E56E60(void* in_pCtx)
+TUnk_E56E60::TUnk_E56E60(TUnk_E5BE80* in_pCtx)
     : TUnk_E5F058(in_pCtx), m_pHandle(0), m_uPendingSeek(-1), m_uDataOffset(0), m_bNotReady(true), m_pBuffer(0),
       m_uBufferSize(0) {}
 
@@ -69,4 +69,11 @@ void TUnk_E56D98::fn_7100991E80() {
     if (m_buffer.pData) {
         m_buffer.fn_7100A04380();
     }
+}
+
+AKRESULT TUnk_E56E60::fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) {
+    m_bNotReady = false;
+    AKRESULT eResult = TUnk_E5F058::fn_7100AAE5C0(in_eBehavior, in_bUseSourceOffset);
+    m_bNotReady = eResult != AK_Success;
+    return eResult;
 }

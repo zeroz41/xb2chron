@@ -66,7 +66,7 @@ public:
     AkReal32 fn_7100AAE050() override;                      // slot 17: fn_7100ACDE40
     AKRESULT fn_7100AADEC0() override;                      // slot 18: fn_7100ACE020
     AKRESULT fn_7100AAF6A0() override;                      // slot 28: fn_7100ACE040
-    void fn_7100AAE550() override;  // slot 34: fn_7100ACE960
+    void fn_7100AAE550(TUnk_BufferPosInfo& out_info) override;  // slot 34: fn_7100ACE960 (leaves it as is)
 
     void* fn_7100ACDF20() override;  // slot 35
     void* fn_7100ACDFE0() override;

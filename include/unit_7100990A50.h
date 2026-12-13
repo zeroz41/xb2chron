@@ -15,7 +15,7 @@ class TUnk_9B4CC0;
 // tell, close) read the base's streamed data.
 class TUnk_E56E60 : public TUnk_E5F058 {
 public:
-    TUnk_E56E60(void* in_pCtx);  // fn_7100992050
+    TUnk_E56E60(TUnk_E5BE80* in_pCtx);  // fn_7100992050
     virtual ~TUnk_E56E60();      // fn_71009920A0 (D0 fn_71009920F0)
     virtual void fn_7100AAE5A0() {}
     virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior);  // fn_7100993210
@@ -24,7 +24,7 @@ public:
     virtual void fn_7100AADEB0();  // fn_7100992A40: frees the handle and the buffer
     virtual void fn_7100992120();
     AKRESULT fn_7100AAF6A0() override { return fn_7100AAF170(); }
-    virtual void fn_7100AAE600();  // fn_71009932C0
+    AKRESULT fn_7100AAE600(bool in_bEnd) override;  // fn_71009932C0
     virtual void fn_7100992F80();
     virtual bool fn_7100993200() { return false; }
     virtual void fn_7100AAEE20();  // fn_7100992F10

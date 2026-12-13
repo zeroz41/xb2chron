@@ -42,7 +42,7 @@ AKRESULT TUnk_E5FE50::fn_7100AADEC0() {
     return AK_Fail;
 }
 
-void TUnk_E5FE50::fn_7100AAE550() {}
+void TUnk_E5FE50::fn_7100AAE550(TUnk_BufferPosInfo& out_info) {}
 
 void* TUnk_E5FE50::fn_7100ACE610() {
     if (g_pPlayingIdRegistry && m_pCtx) {
