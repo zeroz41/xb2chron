@@ -1,4 +1,5 @@
 #include "unit_7100A02D00.h"
+#include "unit_7100A0C9D0.h"
 
 #include <string.h>
 
@@ -151,6 +152,126 @@ AkUInt32 TUnk_E5A830::fn_7100A12EC0() {
 
 void TUnk_E5AB90::fn_7100A08420() {
     fn_7100A1F340(this, 10);
+}
+
+AkUInt32 TUnk_E5AA88::fn_7100A126A0() {
+    return m_pFx ? m_pFx->m_paramPluginID : 0;
+}
+
+void TUnk_E5AA88::fn_7100A126C0() {
+    fn_7100A16EE0();
+    m_watches.m_length = 0;
+    if (m_args.m_length == 0) {
+        m_rtpcKey.m_pGameObj = 0;
+        m_rtpcKey.m_playingID = 0;
+        m_rtpcKey.m_uTarget = 0;
+        m_rtpcKey.m_uChannel = 0xFF;
+        m_rtpcKey.m_uNote = 0xFF;
+        m_rtpcKey.m_pVoice = 0;
+    }
+    if (m_pParam) {
+        m_pParam->Term(&g_pool6PluginAlloc);
+        m_pParam = 0;
+    }
+    TUnk_E5A620* pFx = m_pFx;
+    if (pFx) {
+        pFx->m_lock.Lock();
+        TUnk_E5AA88* pPrev = 0;
+        TUnk_E5AA88* pUser = pFx->m_pFirstUser;
+        while (pUser != 0 && pUser != this) {
+            pPrev = pUser;
+            pUser = pUser->m_pNextUser;
+        }
+        if (pUser != 0) {
+            TUnk_E5AA88* pNext = pUser->m_pNextUser;
+            if (pFx->m_pFirstUser == pUser) {
+                pFx->m_pFirstUser = pNext;
+            } else {
+                pPrev->m_pNextUser = pNext;
+            }
+            pFx->m_lock.Unlock();
+            pFx->Release();
+        } else {
+            pFx->m_lock.Unlock();
+        }
+        m_pFx = 0;
+    }
+    m_params.term();
+    m_items.term();
+}
+
+TUnk_E5AA88& TUnk_E5AA88::operator=(const TUnk_E5AA88& in_rOther) {
+    return *this;
+}
+
+void TUnk_E5AAE0::fn_7100A126C0() {
+    if (m_pPlugin) {
+        m_pPlugin->Term(&g_pool6PluginAlloc);
+        m_pPlugin = 0;
+    }
+    TUnk_E5AA88::fn_7100A126C0();
+}
+
+void TUnk_E5AAE0::fn_7100A12860(TUnk_E5AAE0* in_pOther) {
+    AK::IAkPlugin* pPlugin = in_pOther->m_pPlugin;
+    in_pOther->m_pPlugin = 0;
+    fn_7100A126C0();
+    m_pParam = in_pOther->m_pParam;
+    m_pFx = in_pOther->m_pFx;
+    if (m_args.m_length == 0) {
+        m_rtpcKey = in_pOther->m_rtpcKey;
+    }
+    TUnk_E5A620* pFx = m_pFx;
+    if (pFx) {
+        pFx->m_lock.Lock();
+        if (pFx->m_pFirstUser == 0) {
+            pFx->m_pFirstUser = this;
+            m_pNextUser = 0;
+        } else {
+            m_pNextUser = pFx->m_pFirstUser;
+            pFx->m_pFirstUser = this;
+        }
+        pFx->m_lock.Unlock();
+        pFx->AddRef();
+    }
+    in_pOther->m_pParam = 0;
+    in_pOther->fn_7100A126C0();
+    m_pPlugin = pPlugin;
+}
+
+void TUnk_E5AB38::fn_7100A126C0() {
+    if (m_pPlugin) {
+        m_pPlugin->Term(&g_pool6PluginAlloc);
+        m_pPlugin = 0;
+    }
+    TUnk_E5AA88::fn_7100A126C0();
+}
+
+void TUnk_E5AB38::fn_7100A12980(TUnk_E5AB38* in_pOther) {
+    AK::IAkPlugin* pPlugin = in_pOther->m_pPlugin;
+    in_pOther->m_pPlugin = 0;
+    fn_7100A126C0();
+    m_pParam = in_pOther->m_pParam;
+    m_pFx = in_pOther->m_pFx;
+    if (m_args.m_length == 0) {
+        m_rtpcKey = in_pOther->m_rtpcKey;
+    }
+    TUnk_E5A620* pFx = m_pFx;
+    if (pFx) {
+        pFx->m_lock.Lock();
+        if (pFx->m_pFirstUser == 0) {
+            pFx->m_pFirstUser = this;
+            m_pNextUser = 0;
+        } else {
+            m_pNextUser = pFx->m_pFirstUser;
+            pFx->m_pFirstUser = this;
+        }
+        pFx->m_lock.Unlock();
+        pFx->AddRef();
+    }
+    in_pOther->m_pParam = 0;
+    in_pOther->fn_7100A126C0();
+    m_pPlugin = pPlugin;
 }
 
 bool TUnk_E5ABD0::fn_7100A12E00() {

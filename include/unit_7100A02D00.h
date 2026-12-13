@@ -225,9 +225,9 @@ struct TUnk_E5A620Entry {
     AkReal32 m_fValue;  // +0x4 (the name is not the original's)
 };
 
-// An object that uses a TUnk_E5A620's parameters (fn_7100A10860 clones them and links it into the list at +0x90
-// through its +0x80); declared when it is written.
-class TUnk_A10860;
+// A plug-in context that uses a TUnk_E5A620's parameters (fn_7100A10860 clones them and links it into the list at
+// +0x90 through its +0x80); unit_7100A0C9D0.h.
+class TUnk_E5AA88;
 
 struct TUnk_E5EBB8Media;  // unit_7100A9FDC0.h
 
@@ -258,7 +258,7 @@ public:
     TUnk_A6AAE0 m_list50;                       // +0x50 (the name is not the original's)
     AkNodeArray<TUnk_E5A620Entry> m_entries;    // +0x60
     CAkLock m_lock;                             // +0x70: guards the users' list
-    TUnk_A10860* m_pFirstUser;                  // +0x90 (the name is not the original's)
+    TUnk_E5AA88* m_pFirstUser;                  // +0x90 (the name is not the original's)
 };
 
 // The index-10 kind of TUnk_E5A620 (vtable lbl_7100E5A728, 0x98 bytes, type number 18; constructor fn_7100A0FF60).
