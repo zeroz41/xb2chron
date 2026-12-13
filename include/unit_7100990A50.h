@@ -20,7 +20,7 @@ public:
     virtual void fn_7100AAE5A0() {}
     virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior);  // fn_7100993210
     virtual AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset);  // fn_7100993280
-    virtual void fn_7100AAEAD0();  // fn_7100992A90
+    virtual AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize);  // fn_7100992A90
     virtual void fn_7100AADEB0();  // fn_7100992A40: frees the handle and the buffer
     virtual void fn_7100992120();
     AKRESULT fn_7100AAF6A0() override { return fn_7100AAF170(); }

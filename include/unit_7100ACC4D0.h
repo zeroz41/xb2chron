@@ -49,8 +49,13 @@ public:
     virtual AKRESULT fn_7100ACD470();
     virtual AkReal32 fn_7100993B60();  // reads a float at +0xA4 of the voice context
     virtual void fn_7100ACD490(TUnk_ACADC0* in_pInput);  // ignores it (a source has no input)
-    virtual void fn_7100ACD170();
-    virtual void fn_7100AAEAD0() = 0;
+    // Slot 12: stops the source (slot 14), lets the frame ticker drop it and, unless in_eReason is 2, hands
+    // in_eReason to the voice context's slot 18 and forgets the context (inferred the SDK's Term(AkCtxDestroyReason);
+    // the grain codec passes 0).
+    virtual void fn_7100ACD170(AkUInt32 in_eReason);
+    // Slot 13: starts the source on in_pBuffer (in_uBufferSize bytes; the in-memory sources' media, the streamed
+    // sources ignore both) and answers AK_Success when it can play (inferred the SDK's StartStream).
+    virtual AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) = 0;
     virtual void fn_7100AADEB0() = 0;
     virtual void fn_7100992120() = 0;
     virtual AkUInt32 fn_7100ACD4A0();

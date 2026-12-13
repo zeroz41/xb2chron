@@ -77,7 +77,7 @@ public:
     virtual ~TUnk_E5F058();
     void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;                                 // fn_7100AAF200
     AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) override;  // fn_7100AAF350
-    void fn_7100AAEAD0() override;
+    AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;
     // Destroys the stream, then runs TUnk_E5EF18's (frees the cues).
     void fn_7100AADEB0() override;      // fn_7100AAEBF0
     AKRESULT fn_7100AADEC0() override;  // fn_7100AAEC40

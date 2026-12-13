@@ -2,6 +2,7 @@
 #define UNIT_7100B6D5C0_H
 
 #include "unit_7100AA8E90.h"
+#include "unit_7100B6EB00.h"
 
 // Wwise (Audiokinetic) 2024.1 Vorbis decoder classes of unit_7100B6D5C0 (codec id 4, see
 // AK/SoundEngine/unit_7100B6A800.h), no symbols or RTTI: known by their tables only. The names are not the original's.
@@ -10,14 +11,17 @@
 // not at the 8-byte aligned end; the extent and the roles are unproven, the names are not the original's). The table lbl_71011CEA20 removes its entry by its +0x90 value.
 struct TUnk_E618D8State {
     AkUInt32 m_uPending;  // +0x0 (TUnk_E618D8 +0x60): slot 3 (inferred ReleaseBuffer) clears it (role unproven)
-    AkUInt8 pad_4[0x24];
-    // +0x28 (+0x88): set when the entry is in the table lbl_71011CEA20 (the destructor removes it then; role unproven)
-    void* m_pEntry;
-    AkUInt8 pad_30[0x24];
-    AkUInt32 m_uLoopCountCopy;  // +0x54 (+0xB4): slot 18 copies m_uLoopCountInit into it (role unproven)
-    AkUInt8 pad_58[0x2E];
+    AkUInt8 pad_4[0xC];
+    // +0x10 (+0x70): the decoder state (its m_pEntry is set when the entry is in the table lbl_71011CEA20, slot 18
+    // copies m_uLoopCountInit into its m_uLoopCountCopy)
+    TUnk_B6F070Vorbis m_dsp;
+    AkUInt8 pad_60[0x26];
     AkUInt16 m_uLoopCountInit;  // +0x86 (+0xE6) (role unproven)
-    AkUInt8 pad_88[0x28];
+    AkUInt8 pad_88[0x18];
+    // +0xA0 (+0x100): pool 5 memory slot 14 frees; the grain codec's slot 5 walks it as (16-bit, 16-bit) pairs
+    // (inferred: the seek table; role unproven)
+    AkUInt16* m_pSeekTable;
+    AkUInt8 pad_A8[0x8];
     // +0xB0/+0xB8 (+0x110/+0x118): two positions in the media (slot 25 moves both with it; roles unproven)
     AkUInt8* m_pMediaPos;
     AkUInt8* m_pMediaCursor;
@@ -46,10 +50,12 @@ public:
     virtual ~TUnk_E618D8();
 
     void fn_7100AAE5A0() override;                                                      // 3: fn_7100B6DC60
-    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;                                 // 5: fn_7100B6E290
+    // 5: fn_7100B6E290: for in_eBehavior 0 or 1 frees the decoder state and the media.
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;
     AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) override;  // 6: fn_7100B6E2E0
-    void fn_7100AAEAD0() override;                                                      // 13: fn_7100B6DC70
-    void fn_7100AADEB0() override;                                                      // 14: fn_7100B6E210
+    AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;     // 13: fn_7100B6DC70
+    // 14: fn_7100B6E210: frees the decoder state, the seek table and the media, then runs TUnk_E5EF18's.
+    void fn_7100AADEB0() override;
     void fn_7100992120() override;                                                      // 15: fn_7100B6DBA0
     AkUInt32 fn_7100ACD4A0() override;                                                  // 16: fn_7100B6E100
     AKRESULT fn_7100AADEC0() override;                                                  // 18: fn_7100B6E280
@@ -75,14 +81,14 @@ class TUnk_E61A18 {
 public:
     TUnk_E61A18();
     // Inline: its D0 (fn_7100B6EAC0) has the body inlined; D2 fn_7100B6EAA0. Both come with the table, whose key
-    // function is slot 2 (not written yet).
+    // function is slot 2.
     virtual ~TUnk_E61A18() {}
-    virtual AKRESULT fn_7100B6E7C0();                          // 2: runs m_source's slot 13 (not written)
+    // 2: starts m_source on in_pBuffer (its slot 13); on AK_Success clears its loop count, else stops it (slot 14).
+    virtual AKRESULT fn_7100B6E7C0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize);
     virtual AKRESULT fn_7100B6E860(TUnk_B6E860Arg* in_pArg);  // 3 (not written)
     virtual void fn_7100B6E960();                              // 4: m_source's slot 3
     virtual AKRESULT fn_7100B6E980(AkUInt32 in_uArg);          // 5 (not written)
-    // 6: m_source's slot 12 (fn_7100ACD170) with 0 (not written: TUnk_E5FD28's declaration lacks the argument).
-    virtual void fn_7100B6EA90();
+    virtual void fn_7100B6EA90();  // 6: m_source's slot 12 (fn_7100ACD170) with 0
 
     TUnk_E618D8 m_source;  // +0x8
 };

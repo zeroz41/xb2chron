@@ -12,6 +12,13 @@
 struct TUnk_E5B720Item;   // what the +0x48 array holds (not recovered)
 struct TUnk_E5B720Entry;  // what the +0x90 array holds (fn_7100A6B5C0 adds to it; not recovered)
 
+// What +0xA8 points to (only its +0x8 and +0xC are read; type not recovered, the names are not the original's).
+struct TUnk_E5B720Point {
+    AkUInt8 pad_0[0x8];
+    AkInt32 m_iValue;    // +0x8: -1 for none
+    AkReal32 m_fValue;  // +0xC
+};
+
 // What slots 6 and 7 hand out (+0xE0, 0x18 bytes up to the derived classes' fields; not recovered).
 struct TUnk_E5B720Target {
     AkUInt8 pad_0[0x18];
@@ -33,7 +40,9 @@ public:
     void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC, const AkUInt32* in_pValue) override;
     // Slot 4: sets the parameter in_paramID to in_fValue; whether it is one of the class's (types unproven).
     virtual bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) = 0;
-    virtual void fn_7100A33E40(AkUInt32 in_uFrames);  // slot 5 (not written)
+    // Slot 5: in state 3 or below the end, takes the point's values and counts in_uFrames (fn_7100A33E40; inline in
+    // the original: its one copy follows the deleting destructors; not written).
+    virtual void fn_7100A33E40(AkUInt32 in_uFrames);
     virtual TUnk_E5B720Target* fn_7100A33E90() = 0;  // slot 6: &m_target in all three
     virtual TUnk_E5B720Target* fn_7100A33EA0() = 0;  // slot 7: &m_target in all three
     virtual void fn_7100A33370() = 0;                 // slot 8: sets m_uFrames
@@ -54,13 +63,31 @@ public:
     AkNodeArray<TUnk_E5B720Entry*> m_entries;  // +0x90 (role unproven)
 
 private:
-    AkUInt8 pad_A0[0x34];
+    AkUInt8 pad_A0[0x8];
 
 public:
-    AkUInt32 m_uFrames;  // +0xD4: slot 8 sets it (a frame count; role unproven)
+    TUnk_E5B720Point* m_pPoint;  // +0xA8: slot 5 takes its values while set (role unproven)
+    AkUInt32 m_uIdle;            // +0xB0: TUnk_E5B7E0's slot 9 clears it at a non-zero level (role unproven)
+    // +0xB4: the constructor sets 0x7FFFFFFF; TUnk_E5B7E0's parameter 14 sets attack + decay + its samples there
+    // (inferred: the frame the release starts at; role unproven)
+    AkUInt32 m_uReleaseStart;
+    AkUInt32 m_uElapsed;  // +0xB8: slot 5 adds the frames (role unproven)
 
 private:
-    AkUInt8 pad_D8[0x4];
+    AkUInt8 pad_BC[0x4];
+
+public:
+    AkInt32 m_iPointValue;  // +0xC0: slot 5 copies the point's unless it is -1 (role unproven)
+    AkInt32 m_eState;       // +0xC4: the constructor's third argument; slot 5 runs in state 3 (role unproven)
+    AkReal32 m_fOutput;     // +0xC8: the output (slot 5 copies the point's; TUnk_E5B780's slot 9 produces it)
+
+private:
+    AkUInt8 pad_CC[0x4];
+
+public:
+    AkInt32 m_iEnd;      // +0xD0: slot 5 runs while m_iCurrent is below it (role unproven)
+    AkUInt32 m_uFrames;  // +0xD4: slot 8 sets it (a frame count; role unproven)
+    AkInt32 m_iCurrent;  // +0xD8 (role unproven)
 
 public:
     AkInt16 m_sCount;  // +0xDC: slot 8 tests it for > 0 (role unproven)
@@ -70,6 +97,67 @@ private:
 
 public:
     TUnk_E5B720Target m_target;  // +0xE0
+};
+
+// The oscillator state TUnk_E5B780 keeps at +0x118 (0x20 bytes, zeroed by the factory; its fields are not recovered;
+// inferred: the SDK's LFO; the name is not the original's).
+struct TUnk_E5B780Osc {
+    // Produces in_uFrames values into out_pBuffer, the amplitude going from in_fFrom to in_fTo (pulse width
+    // in_fPWM); out_pFlag's role is unproven.
+    void fn_7100A33660(AkReal32* out_pBuffer, AkUInt32 in_uFrames, bool* out_pFlag, AkReal32 in_fFrom, AkReal32 in_fTo,
+                       AkReal32 in_fPWM);
+
+    AkUInt8 pad_0[0x20];
+};
+
+// table lbl_7100E5B780 (kind 0 of fn_7100A322C0, 0x140 bytes, pool 0, D0 fn_7100A33DA0): a watcher with parameters 2
+// to 7 (inferred: the SDK's LFO modulator context; the names are not the original's).
+class TUnk_E5B780 : public TUnk_E5B720 {
+public:
+    // Declared first: the key function while slots 4 and 8 are not written (they differ in instruction order only).
+    void fn_7100A33610() override;
+    bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) override;
+    TUnk_E5B720Target* fn_7100A33E90() override { return &m_target; }
+    TUnk_E5B720Target* fn_7100A33EA0() override { return &m_target; }
+    void fn_7100A33370() override;
+
+    AkReal32 m_fDepth;    // +0xF8: parameter 2 (a percentage; role unproven)
+    AkUInt32 m_uAttack;   // +0xFC: parameter 3 in samples (role unproven)
+
+private:
+    AkUInt8 pad_100[0x4];
+
+public:
+    AkUInt32 m_eWaveform;   // +0x104: parameter 5 (role unproven)
+    AkReal32 m_fFrequency;  // +0x108: parameter 4 (role unproven)
+    AkReal32 m_fSmoothing;  // +0x10C: parameter 6 (a percentage; role unproven)
+    AkReal32 m_fPWM;        // +0x110: parameter 7 (a percentage; role unproven)
+
+private:
+    AkUInt8 pad_114[0x4];
+
+public:
+    TUnk_E5B780Osc m_osc;  // +0x118
+    bool m_bDirty;         // +0x138: parameters 4..7 set it (role unproven)
+};
+
+// table lbl_7100E5B7E0 (kind 1 of fn_7100A322C0, 0x110 bytes, pool 0, D0 fn_7100A33EB0): a watcher with parameters
+// 10 to 15 (inferred: the SDK's envelope modulator context; the names are not the original's).
+class TUnk_E5B7E0 : public TUnk_E5B720 {
+public:
+    // Declared first: the key function while slots 4 and 8 are not written.
+    void fn_7100A33610() override;                                         // fn_7100A33D60
+    bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) override;  // fn_7100A333C0
+    TUnk_E5B720Target* fn_7100A33E90() override { return &m_target; }      // fn_7100A33F50
+    TUnk_E5B720Target* fn_7100A33EA0() override { return &m_target; }      // fn_7100A33F60
+    void fn_7100A33370() override;                                         // fn_7100A335A0
+
+    AkReal32 m_fLevel;        // +0xF8: slot 9 starts it at 1 or at the sustain level (role unproven)
+    AkUInt32 m_uAttack;       // +0xFC: parameter 10 in samples (role unproven)
+    AkReal32 m_fAttackCurve;  // +0x100: parameter 11 (a percentage; role unproven)
+    AkReal32 m_fSustain;      // +0x104: parameter 13 (a percentage; role unproven)
+    AkUInt32 m_uDecay;        // +0x108: parameter 12 in samples (role unproven)
+    AkUInt32 m_uRelease;      // +0x10C: parameter 15 in samples (role unproven)
 };
 
 // table lbl_7100E5B840 (kind 2 of fn_7100A322C0, 0x110 bytes, pool 0): a watcher with one parameter (0x13) of its

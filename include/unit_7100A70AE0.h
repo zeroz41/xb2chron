@@ -512,7 +512,7 @@ public:
     AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) override;  // fn_7100A851A0
     AKRESULT fn_7100ACD470() override;                // fn_7100A85410
     AkReal32 fn_7100993B60() override;                // fn_7100A854D0
-    void fn_7100AAEAD0() override;                    // fn_7100A84180
+    AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;  // fn_7100A84180
     void fn_7100AADEB0() override;                    // fn_7100A84CC0
     void fn_7100992120() override;                    // fn_7100A84D60
     AkReal32 fn_7100AAE050() override;                // fn_7100A85390

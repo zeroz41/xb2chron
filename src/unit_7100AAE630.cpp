@@ -47,12 +47,12 @@ void TUnk_E5F058::fn_7100AADEB0() {
     TUnk_E5EF18::fn_7100AADEB0();
 }
 
-void TUnk_E5F058::fn_7100AAEAD0() {
+AKRESULT TUnk_E5F058::fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) {
     TUnk_AutoStmBufSettings bufSettings;
     bufSettings.m_bufferSize = 0;
     bufSettings.m_minBufferSize = 2048;
     bufSettings.m_blockSize = 0;
-    fn_7100AAE710(bufSettings);
+    return fn_7100AAE710(bufSettings);
 }
 
 AKRESULT TUnk_E5F058::fn_7100AAF170() {
