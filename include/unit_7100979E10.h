@@ -424,7 +424,15 @@ public:
     AkInt32 fn_7100A45320(AkReal32 in_fDistance);
 
 private:
-    AkUInt8 pad_220[0x50];
+    AkUInt8 pad_220[0x10];
+
+public:
+    // +0x230: the next voice in the renderer's voice list (TUnk_1CBA30::s_voices, unit_7100A924E0; the SDK's
+    // pNextLightItem role, inferred; the name is not the original's).
+    TUnk_E5BE80* m_pNextVoice;
+
+private:
+    AkUInt8 pad_238[0x38];
 
 public:
     // +0x270: the id the playing-id registry (TUnk_A56450::fn_7100A57E20) files the voice under (the name is not the
