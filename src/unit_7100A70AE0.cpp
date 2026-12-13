@@ -45,6 +45,13 @@ bool TUnk_E5E048::fn_7100A71D90() {
     return fn_7100A71DC0();
 }
 
+void TUnk_E5E048::fn_7100A743E0(AkUInt32 in_uKey) {
+    TUnk_TrackerKeyFlag* pEntry = m_keyFlags.Exists(in_uKey);
+    if (pEntry) {
+        pEntry->m_bSet = false;
+    }
+}
+
 bool TUnk_E5E048::fn_7100A74440(AkUInt32 in_uKey) {
     for (TUnk_TrackerKeyFlag *it = m_keyFlags.m_pItems, *end = it + m_keyFlags.m_uLength; it != end; ++it) {
         if (it->m_uKey == in_uKey) {
@@ -58,6 +65,16 @@ bool TUnk_E5E048::fn_7100A74440(AkUInt32 in_uKey) {
     }
     return false;
 }
+
+AkReal32 TUnk_E5E048::fn_7100A745C0(const void* in_pKey) {
+    TUnk_TrackerPending* pEntry = m_pending.Exists(in_pKey);
+    if (pEntry) {
+        return pEntry->m_fGain;
+    }
+    return 0.0f;
+}
+
+void TUnk_E5E048::fn_7100A74620(const void* in_pKey) { m_pending.Unset(in_pKey); }
 
 bool TUnk_E5E048::fn_7100A746C0() { return m_pending.m_uLength != 0; }
 

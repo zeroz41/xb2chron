@@ -22,6 +22,12 @@ inline void AkMemCpy(void* pDest, const void* pSrc, AkUInt32 uSize) {
     memcpy(pDest, pSrc, uSize);
 }
 
+// The byte count is 32-bit: a sorted array's Erase passes (AkUInt32)(last - item) * sizeof(T) and the game shifts it
+// in 32 bits (`lsl w2, w9, #4`: unit_7100A70AE0 fn_7100A74620, unit_7100A61E00 fn_7100A63760).
+inline void AkMemMove(void* pDest, const void* pSrc, AkUInt32 uSize) {
+    memmove(pDest, pSrc, uSize);
+}
+
 // Copies at most in_uDestMaxNumChars - 1 characters and terminates the copy (the stream task's SetStreamName,
 // unit_7100B66060: strncpy of min(max - 1, strlen + 1) bytes, then a 0 at that index of the destination).
 inline void SafeStrCpy(char* in_pDest, const char* in_pSrc, size_t in_uDestMaxNumChars) {

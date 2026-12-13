@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AkAudiolib/Common/TUnk_A28B20.h"
 #include <string.h>
+#include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
 #include "unit_7100ACC4D0.h"
 #include "unit_7100A85790.h"
@@ -160,10 +161,10 @@ struct AkPoolSortedKeyArray : public AkPoolArray<T, TPool> {
         return bFound ? pItem : 0;
     }
     void Erase(T* in_pItem) {
+        T* pItemLast = this->m_pItems + (this->m_uLength - 1);
         in_pItem->~T();
-        T* pItemLast = this->m_pItems + this->m_uLength - 1;
         if (in_pItem < pItemLast) {
-            memmove(in_pItem, in_pItem + 1, (AkUInt32)(pItemLast - in_pItem) * sizeof(T));
+            AKPLATFORM::AkMemMove(in_pItem, in_pItem + 1, (AkUInt32)(pItemLast - in_pItem) * sizeof(T));
         }
         --this->m_uLength;
     }

@@ -9,6 +9,7 @@
 #include "unit_7100979E10.h"
 
 #include <string.h>
+#include "AK/Tools/NX/AkPlatformFuncs.h"
 
 // The SDK's assertion, empty in release builds (inferred AKASSERT). An asserting body is not a trivial one: the
 // play lists' destructors keep their vtable store because of it.
@@ -20,13 +21,6 @@
 #ifndef AkForceInline
 #define AkForceInline inline __attribute__((always_inline))
 #endif
-
-// The SDK's platform memmove (inferred AKPLATFORM::AkMemMove): the size is a 32-bit count of bytes.
-namespace AKPLATFORM {
-inline void AkMemMove(void* pDest, const void* pSrc, AkUInt32 uSize) {
-    memmove(pDest, pSrc, uSize);
-}
-}  // namespace AKPLATFORM
 
 // Wwise (Audiokinetic) 2024.1 code with no symbols or RTTI: the play lists of the random / sequence container. The
 // class names are placeholders (TUnk_<table>) and the member names roles: none is the original's.
@@ -196,15 +190,15 @@ template <typename T, typename T_KEY>
 struct AkNodeSortedKeyArray : AkNodeGrowArray<T> {
     // The item with the key (out_bFound set), else where it would go.
     T* BinarySearch(T_KEY in_key, bool& out_bFound) {
-        AkUInt32 uNumToSearch = this->m_length;
         AkInt32 iBase = 0;
-        AkInt32 iPivot = 0;
+        AkUInt32 uNumToSearch = this->m_length;
         while (uNumToSearch > 0) {
-            iPivot = iBase + (uNumToSearch >> 1);
-            T_KEY pivotKey = this->m_items[iPivot].m_key;
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            T* pPivot = this->m_items + iPivot;
+            T_KEY pivotKey = pPivot->m_key;
             if (pivotKey == in_key) {
                 out_bFound = true;
-                return this->m_items + iPivot;
+                return pPivot;
             }
             if (pivotKey < in_key) {
                 iBase = iPivot + 1;

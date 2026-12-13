@@ -6,6 +6,31 @@ AkUInt32 TUnk_E5CEB0::fn_7100A63620() const {
     return m_uMode;
 }
 
+void TUnk_E5CEB0::fn_7100A63760(AkUInt64 in_key) {
+    if (m_bInfosLocked) {
+        return;
+    }
+    if (in_key == 0) {
+        for (TUnk_RanSeqInfoEntry* it = m_infos.m_items; it != m_infos.m_items + m_infos.m_length; ++it) {
+            it->m_pInfo->fn_7100A60260();
+        }
+        m_infos.m_length = 0;
+        if (m_pGlobalInfo) {
+            m_pGlobalInfo->fn_7100A60260();
+            m_pGlobalInfo = 0;
+        }
+        return;
+    }
+    if (m_bGlobal) {
+        return;
+    }
+    TUnk_RanSeqInfoEntry* pEntry = m_infos.Exists(in_key);
+    if (pEntry) {
+        pEntry->m_pInfo->fn_7100A60260();
+        m_infos.Unset(in_key);
+    }
+}
+
 AkUInt32 TUnk_E5CEB0::fn_7100A638D0() {
     if (m_pPlayList) {
         return m_pPlayList->fn_7100A64B00();
