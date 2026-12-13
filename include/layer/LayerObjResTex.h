@@ -15,6 +15,9 @@ class LayerTextureObj;
 // m_addLists[s_nStkIdx] (the names are not the original's).
 class LayerObjResTex {
 public:
+    // Switch 2: out of line (0x71009218C0, LayerObjWork's and LayerObjTopPolyObj's constructors call it); it also
+    // clears m_stackFlags
+    LayerObjResTex();
     void setAddTexture(const void* res, unsigned int index);
     void setAddTexture(grlib::CGLibTextureBuffer& texture, unsigned int index);
     void clear();

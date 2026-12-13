@@ -1160,6 +1160,12 @@ void LayerObjPlace::placeAnm_Blend(LayerResNode* node, const unsigned char* data
     node->m_blend = key;
     node->m_flags |= 0x2;
 }
+LayerObjTopDef::LayerObjTopDef(const void* resource) : m_sortObj(this) {
+    m_resData = resource;
+    m_objType = 1;
+    m_stateFlags |= STATE_DISP;
+    workIconCreate();
+}
 const unsigned short LayerObjUtil::UNIFORM_BLOCK_SIZE[12] = {
     0x80, 0x180, 0x80, 0x50, 0x60, 0x80, 0x60, 0x50, 0x80, 0x120, 0x40, 0x20,
 };
@@ -1246,8 +1252,8 @@ void LayerObjTopDef::updateFast() {
 
 void LayerObjWork::setAddTexture(const void* texture, unsigned int index) {
     ml::CS cs(LayerObjManager::getCriticalSection());
-    static_cast<LayerObjTopDef*>(this)->m_resTex.resetAddTexutre(index);
-    static_cast<LayerObjTopDef*>(this)->m_resTex.setAddTexture(texture, index);
+    m_resTex.resetAddTexutre(index);
+    m_resTex.setAddTexture(texture, index);
 }
 
 void LayerObjTopDef::updateParams(LayerArgMdlRenInf& arg, const LayerRenderView* view) {
