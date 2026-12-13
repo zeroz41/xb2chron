@@ -164,7 +164,7 @@ float Line2::getNearestLength(const Line2& line, const Vec3& point) {
     }
     float startSq = (line.m_start - point).dot(line.m_start - point);
     float endSq = (line.m_end - point).dot(line.m_end - point);
-    return ::sqrtf(startSq < endSq ? startSq : endSq);
+    return ::sqrt(startSq < endSq ? startSq : endSq);
 }
 
 }  // namespace mm
