@@ -246,6 +246,8 @@ struct TUnk_E5A620Entry {
 // through its +0x80); declared when it is written.
 class TUnk_A10860;
 
+struct TUnk_E5EBB8Media;  // unit_7100A9FDC0.h
+
 // Plug-in parameters an object of index 9 to 11 owns (vtable lbl_7100E5A620, 0x98 bytes, abstract; inferred the SDK's
 // CAkFxBase role: a plug-in id and its IAkPluginParam, a media id array, the users' list behind a lock). The
 // constructor is inline (fn_7100A0FF60, fn_7100A100D0 and fn_7100A10730 build it). Named after its table; the name is
@@ -262,6 +264,10 @@ public:
     void fn_7100A0FA00(AkUInt16 in_id, bool in_bOn);
     // Passes every set entry's value to each user (0x7C bytes; not written).
     void fn_7100A0FB40();
+    // Fills a plug-in's media array from m_mediaIDs (the bank manager's media for each id; 63 passes through as a
+    // warning, other failures answer AK_Fail). The effect context (fn_7100AA0650) and the source plug-in node
+    // (fn_7100ACD8C0) pass their arrays; the last argument's role is unproven (both pass 0).
+    AKRESULT fn_7100A0FC80(AkNodeArray<TUnk_E5EBB8Media>& io_media, AkUInt32 in_uArg);
 
     AkUInt32 m_paramPluginID;                   // +0x30: the plug-in id m_pParam was made for (-1: none)
     AK::IAkPluginParam* m_pParam;               // +0x38
@@ -437,5 +443,10 @@ public:
 
     TUnk_A0DE20Item* m_pFirstItem;  // +0x18 (the name is not the original's)
 };
+
+// A plug-in media's data as the plug-in sees it: data that is not a "PLUG" container with a "hash" header passes
+// through (true); otherwise it narrows io_pData / io_uSize to the container's "data" chunk (false when there is
+// none or it overruns). The effect contexts' media slots call it.
+bool fn_7100A0E820(AkUInt8*& io_pData, AkUInt32& io_uSize);
 
 #endif

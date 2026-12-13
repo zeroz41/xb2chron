@@ -3,6 +3,8 @@
 #include <string.h>
 
 #include "unit_710096A780.h"
+#include "unit_71009F6DB0.h"
+#include "AK/Tools/Common/AkMath.h"
 
 // Wwise (Audiokinetic) code of unit_7100A9FDC0 with no symbols, no RTTI: a bit matrix, the plug-in contexts of the
 // effect and mixer nodes, and mixing routines. The names are not the original's.
@@ -65,14 +67,14 @@ TUnk_AA0020::~TUnk_AA0020() {
     term();
 }
 
-TUnk_E5ED38::TUnk_E5ED38(TUnk_AA0990* in_pOwner, AkUInt32 in_uID, TUnk_A2AB10* in_pTable)
+TUnk_E5ED38::TUnk_E5ED38(TUnk_E5F358* in_pOwner, AkUInt32 in_uID, TUnk_A2AB10* in_pTable)
     : m_pOwner(in_pOwner), m_pTable(in_pTable) {
     m_uID = in_uID;
 }
 
 TUnk_E5ED38::~TUnk_E5ED38() {}
 
-void TUnk_E5EC78::fn_7100AA06B0(TUnk_AA06B0* in_pOwner, AkUInt32 in_uID) {
+void TUnk_E5EC78::fn_7100AA06B0(TUnk_E5F870* in_pOwner, AkUInt32 in_uID) {
     m_pOwner = in_pOwner;
     m_uID = in_uID;
 }
@@ -93,6 +95,10 @@ AKRESULT TUnk_E5EBB8::fn_7100AA0300(const char* in_pszError, AkUInt32 in_eErrorL
 
 TUnk_A6C1C0* TUnk_E5EBB8::fn_7100AA0640() {
     return fn_7100A6C150();
+}
+
+AKRESULT TUnk_E5EBB8::fn_7100AA0650(TUnk_E5A620* in_pFx, AkUInt32 in_uArg) {
+    return in_pFx->fn_7100A0FC80(m_media, in_uArg);
 }
 
 TUnk_E5EC78::TUnk_E5EC78() : m_pOwner(0) {}
@@ -119,9 +125,65 @@ AKRESULT TUnk_E5EC78::fn_7100AA0300(const char* in_pszError, AkUInt32 in_eErrorL
     return AK_Fail;
 }
 
+AkUInt32 TUnk_E5EC78::fn_7100AA06D0() {
+    return m_pOwner->m_pCtx->fn_71009FAC30();
+}
+
+void TUnk_E5EC78::fn_7100AA0720(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) {
+    TUnk_E5EBB8Media* pMedia = m_media.Find(in_uIndex);
+    if (pMedia != m_media.End()) {
+        out_rDataSize = pMedia->m_media.m_uSize;
+        out_rpData = pMedia->m_media.m_pData;
+        if (fn_7100A0E820(out_rpData, out_rDataSize)) {
+            return;
+        }
+    }
+    out_rpData = 0;
+    out_rDataSize = 0;
+}
+
 void TUnk_E5EC78::fn_7100AA07D0(void*& out_rpData, AkUInt32& out_rDataSize) {
     out_rpData = 0;
     out_rDataSize = 0;
+}
+
+AKRESULT TUnk_E5EC78::fn_7100AA0890(AkChannelConfig& out_channelConfig) {
+    out_channelConfig = AkChannelConfig();
+    TUnk_A29DC0* pInput = m_pOwner->fn_7100AB81A0();
+    if (!pInput) {
+        return AK_Fail;
+    }
+    out_channelConfig = pInput->fn_7100A29DC0();
+    return AK_Success;
+}
+
+TUnk_E601B8* TUnk_E5EC78::fn_7100AA0960() {
+    return m_pOwner;
+}
+
+TUnk_E60148* TUnk_E5EC78::fn_7100AA0980() {
+    return m_pOwner;
+}
+
+AkUInt16 TUnk_E5ED38::fn_7100AA06C0() {
+    return m_pTable->fn_7100A2AB10();
+}
+
+AkUInt32 TUnk_E5ED38::fn_7100AA06D0() {
+    return m_pOwner->m_pCtx->fn_71009FAC30();
+}
+
+TUnk_AA0A00* TUnk_E5ED38::fn_7100AA0D00() {
+    return m_pOwner;
+}
+
+void TUnk_E5ED38::fn_7100AA0D20(AkUInt32& out_uValue) {
+    m_pOwner->fn_7100ABDE80(m_uID, out_uValue);
+}
+
+AKRESULT TUnk_E5ED38::fn_7100AA06E0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) {
+    m_pOwner->fn_7100ABAEF0(out_uOutputID, out_uDevicePlugin);
+    return AK_Success;
 }
 
 AKRESULT TUnk_E5ED38::fn_7100AA06F0(void* in_pData, AkUInt32 in_uDataSize) {
@@ -134,6 +196,54 @@ bool TUnk_E5ED38::fn_7100AA0700() {
 
 AKRESULT TUnk_E5ED38::fn_7100AA0300(const char* in_pszError, AkUInt32 in_eErrorLevel) {
     return AK_Fail;
+}
+
+void TUnk_E5ED38::fn_7100AA0720(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) {
+    TUnk_9EB340* pMedia = 0;
+    TUnk_E5EBB8Media* pEntry = m_media.Find(in_uIndex);
+    if (pEntry != m_media.End()) {
+        pMedia = &pEntry->m_media;
+    } else {
+        AkUInt32 uMediaID = ~0u;
+        m_pTable->fn_7100A2AAE0(m_uID, in_uIndex, uMediaID);
+        if (uMediaID != ~0u) {
+            pMedia = m_media.fn_7100AA00A0(in_uIndex, uMediaID, true);
+        }
+    }
+    if (pMedia) {
+        out_rDataSize = pMedia->m_uSize;
+        out_rpData = pMedia->m_pData;
+        if (fn_7100A0E820(out_rpData, out_rDataSize)) {
+            return;
+        }
+    }
+    out_rpData = 0;
+    out_rDataSize = 0;
+}
+
+void TUnk_E5ED38::fn_7100AA07D0(void*& out_rpData, AkUInt32& out_rDataSize) {
+    m_pOwner->fn_7100ABD220(m_uID, out_rpData, out_rDataSize);
+}
+
+AKRESULT TUnk_E5ED38::fn_7100AA0890(AkChannelConfig& out_channelConfig) {
+    return m_pOwner->fn_7100ABE140(out_channelConfig);
+}
+
+AKRESULT TUnk_E5ED38::fn_7100AA08E0(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) {
+    return m_pOwner->fn_7100ABE280(out_uValue, out_rRecord);
+}
+
+TUnk_E60148* TUnk_E5ED38::fn_7100AA0980() {
+    return m_pOwner;
+}
+
+void TUnk_E5ED38::fn_7100AA0CC0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
+                                AkUInt32 in_uArg5) {
+    m_pOwner->fn_7100ABEC80(in_uArg1, in_uArg2, in_uArg3, in_pArg4, in_uArg5);
+}
+
+void TUnk_E5ED38::fn_7100AA0CD0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, TUnk_AA0CC0Arg* in_pArg3) {
+    m_pOwner->fn_7100ABE440(in_uArg1, in_uArg2, in_pArg3);
 }
 
 void fn_7100AA1930(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal32 in_fGain, AkReal32 in_fStep) {

@@ -1,6 +1,8 @@
 #ifndef AKAUDIOLIB_COMMON_AKHASHTABLE_H
 #define AKAUDIOLIB_COMMON_AKHASHTABLE_H
 
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+
 // Wwise (Audiokinetic) sound engine code with no symbols, RTTI or donor; the unit is named after the
 // "D:/wwise/SDK/source/SoundEngine/AkAudiolib/Common/AkHashTable.cpp" string it holds. The functions here belong
 // to a lock-free job pool: 0x38-byte slots in a table of 0x1000 (pointer lbl_71011CAE10) addressed by 64-bit
@@ -104,5 +106,54 @@ void fn_7100A2B760(void* io_pTable, unsigned int in_uArg1);
 void fn_7100A2B920(void* io_pTable, void* in_pArg1);
 // Takes a pool slot for a job that waits for every job of deps and kicks it (a caller names it "CallGlobalExt WhenAll").
 AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* name, unsigned int type);
+
+class TUnk_E5F358;   // unit_7100ABA820.h
+struct TUnk_A3FA40;  // unit_7100ABA820.h
+
+// An input of a mixing node (TUnk_E5F250's m_pInputs list; type not recovered): the next one at +0x18, the node it
+// feeds at +0x140 and a state at +0x1A4 (0 for the input the effect contexts use). Named after its accessor; the
+// names are not the original's.
+class TUnk_A29DC0 {
+public:
+    // The channel configuration of the node it feeds.
+    AkChannelConfig fn_7100A29DC0();
+
+private:
+    AkUInt8 pad_0[0x18];
+
+public:
+    TUnk_A29DC0* m_pNext;  // +0x18
+
+private:
+    AkUInt8 pad_20[0x120];
+
+public:
+    TUnk_E5F358* m_pTarget;  // +0x140: the node it feeds (the name is not the original's)
+
+private:
+    AkUInt8 pad_148[0x5C];
+
+public:
+    AkUInt32 m_uState;  // +0x1A4 (role unproven; the name is not the original's)
+};
+
+class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type not recovered)
+
+// A mixing node's member at +0x68 (TUnk_E5F2D0; destroyed by fn_7100A2A770): an output device's handle (+0, null
+// when none) and what slot 66 gets beside it (+0x10). Named after its accessor; the names are not the original's.
+class TUnk_A2AB10 {
+public:
+    // The device's slot 66 for a plug-in media (the media id, -1 without a device).
+    void fn_7100A2AAE0(AkUInt32 in_uID, AkUInt32 in_uIndex, AkUInt32& out_uMediaID);
+    // 1 when the device's slot 90 answers 2, else 0 (0 without a device; the caller hands it out as a 16-bit value).
+    AkUInt16 fn_7100A2AB10();
+    // The output it is attached to (looked up in lbl_71011CB458's list; null when none).
+    TUnk_A3FA40* fn_7100A3FA40();
+
+    TUnk_A2AB10OutDevice* m_pDevice;  // +0x0 (the name is not the original's)
+
+private:
+    AkUInt8 pad_8[0x10];
+};
 
 #endif

@@ -5,6 +5,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A48490.h"
 #include "unit_7100A66EA0.h"
+#include "unit_7100ABA820.h"
 
 // Wwise (Audiokinetic) mixing routines with no symbols; placeholders of unit_7100A9FDC0. The plug-in services' mixer
 // (TUnk_E5CAE8 in AkPluginServices.h) forwards its entries here unchanged. Pointer parameters whose pointee type
@@ -75,16 +76,25 @@ struct TUnk_E5EBB8Media {
 class TUnk_AA0020 : public AkNodeArray<TUnk_E5EBB8Media> {
 public:
     ~TUnk_AA0020();
+
+    // The media of index in_uIndex, or the end.
+    TUnk_E5EBB8Media* Find(AkUInt32 in_uIndex) {
+        TUnk_E5EBB8Media* it = m_items;
+        for (TUnk_E5EBB8Media* end = m_items + m_length; it != end; ++it) {
+            if (it->m_uIndex == in_uIndex) {
+                break;
+            }
+        }
+        return it;
+    }
+    TUnk_E5EBB8Media* End() { return m_items + m_length; }
+
+    // Adds the media in_uMediaID as index in_uIndex (0x208 bytes; not written); null when it cannot.
+    TUnk_9EB340* fn_7100AA00A0(AkUInt32 in_uIndex, AkUInt32 in_uMediaID, bool in_bFlag);
 };
 
 class TUnk_E60148;  // unit_7100ACD620.h
 class TUnk_E601B8;  // unit_7100ACD620.h
-class TUnk_A2AB10;  // what fn_7100A2AB10 reads (the mixer's +0x68; type not recovered)
-struct TUnk_AA0CC0Arg;  // slot 23's fourth argument (type not read here)
-class TUnk_AA06B0;  // what the effect node hands its context (+0x20; type not recovered)
-class TUnk_AA0990;  // what the mixer's context belongs to (+0x20; unit_7100ABA820, type not recovered)
-class TUnk_AA0A00;  // the mixer's +0x98 base (slot 17's answer; type not recovered)
-struct TUnk_AA0A20Out;  // slot 18's out record (type not read here)
 
 // table lbl_7100E5EBB8 (lbl_7100E5EBA8 + 0x10; abstract: its deleting destructor fn_7100AA02D0 traps): the sound
 // engine's plug-in context base over the effect plug-in context interface, with the plug-in's media (+0x10). Slots
@@ -95,6 +105,9 @@ class TUnk_E5EBB8 : public AK::IAkEffectPluginContext {
 public:
     TUnk_E5EBB8() : m_uID(0) {}
     virtual ~TUnk_E5EBB8();  // fn_7100AA02B0
+
+    // Fills the media from the plug-in's parameters (the effect node's fn_7100ACBAD0).
+    AKRESULT fn_7100AA0650(TUnk_E5A620* in_pFx, AkUInt32 in_uArg);
 
     virtual TUnk_E60148* fn_7100AA0980() = 0;  // 3: the game object's information (lead)
     virtual AKRESULT fn_7100AA06E0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) = 0;  // 4
@@ -128,7 +141,7 @@ public:
     TUnk_E5EC78();
     virtual ~TUnk_E5EC78();  // an alias of the base's (empty body)
     // Sets the owner and the id (the effect node's fn_7100ACBAD0).
-    void fn_7100AA06B0(TUnk_AA06B0* in_pOwner, AkUInt32 in_uID);
+    void fn_7100AA06B0(TUnk_E5F870* in_pOwner, AkUInt32 in_uID);
 
     AK::IAkGlobalPluginContext* GlobalContext() const override { return fn_71009D2040(); }
     AkUInt16 fn_7100AA06C0() override;
@@ -148,14 +161,14 @@ public:
     AkUInt32 fn_7100AA0D10(AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord) override { return 0; }
     void fn_7100AA0D20(AkUInt32& out_uValue) override { out_uValue = 0; }
 
-    TUnk_AA06B0* m_pOwner;  // +0x20 (the name is not the original's)
+    TUnk_E5F870* m_pOwner;  // +0x20 (the name is not the original's)
 };
 
 // table lbl_7100E5ED38 (constructor fn_7100AA0990, 0x30 bytes, made by fn_7100ABBB40 from pool 5): the mixer's
 // plug-in context, three slots more (lead: the SDK's mixer plug-in context). The name is not the original's.
 class TUnk_E5ED38 : public TUnk_E5EBB8 {
 public:
-    TUnk_E5ED38(TUnk_AA0990* in_pOwner, AkUInt32 in_uID, TUnk_A2AB10* in_pTable);
+    TUnk_E5ED38(TUnk_E5F358* in_pOwner, AkUInt32 in_uID, TUnk_A2AB10* in_pTable);
     virtual ~TUnk_E5ED38();  // an alias of the base's (empty body)
 
     AK::IAkGlobalPluginContext* GlobalContext() const override { return fn_71009D2040(); }
@@ -181,7 +194,7 @@ public:
                                AkUInt32 in_uArg5);       // 23
     virtual void fn_7100AA0CD0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, TUnk_AA0CC0Arg* in_pArg3);  // 24
 
-    TUnk_AA0990* m_pOwner;   // +0x20 (the name is not the original's)
+    TUnk_E5F358* m_pOwner;   // +0x20 (the name is not the original's)
     TUnk_A2AB10* m_pTable;   // +0x28: the owner's +0x68 (the name is not the original's)
 };
 
