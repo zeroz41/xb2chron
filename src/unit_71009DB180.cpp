@@ -161,6 +161,19 @@ void TUnk_1CA618::fn_71009E3800() {
     }
 }
 
+AkActionPending::~AkActionPending() {
+    if (m_pGameObj) {
+        m_pGameObj->release();
+    }
+}
+
+AkUInt64 AkActionPending::fn_71009E3960() {
+    if (m_pGameObj) {
+        return m_pGameObj->m_id;
+    }
+    return (AkUInt64)-1;
+}
+
 // Inlined into the BeginPerform job only (no copy of its own).
 inline AkJobResult TUnk_1CA618::BeginPerform(bool in_bFlag) {
     if (in_bFlag) {

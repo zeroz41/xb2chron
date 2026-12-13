@@ -19,8 +19,6 @@ public:
     AkUInt32 m_uRefCount;  // +0x2C
 };
 
-// What TUnk_A70410::m_pPositions points to: the game object's positions (the source plug-in node's +0x30 slots read
-// the count, the kind bits and the scaling). The names are not the original's.
 // One position of the game object, handed out by TUnk_9FA300::fn_71009FAD10 (0x30 bytes, copied as a whole; inferred:
 // the SDK's AkWorldTransform with a 64-bit position). The names are not the original's.
 // The 64-bit position of TUnk_9FAD10Out (inferred: the SDK's AkVector64). The name is not the original's.
@@ -37,24 +35,15 @@ struct TUnk_9FAD10Out {
     TUnk_9FAD10Pos m_position;       // +0x18
 };
 
-// An entry of TUnk_A70410Positions::m_pEmitters (0x38 bytes: the stride fn_71009FAD10 indexes with; inferred: the
+// An entry of TUnk_A66440::m_pEmitters (0x38 bytes: the stride fn_71009FAD10 indexes with; inferred: the
 // SDK's AkChannelEmitter). The names are not the original's.
 struct TUnk_A70410PositionEntry {
     TUnk_9FAD10Out m_transform;  // +0x0
     AkUInt32 m_uInputChannels;   // +0x30 (role unproven)
 };
 
-class TUnk_A70410Positions {
-public:
-    AkUInt8 pad_0[0x20];
-    TUnk_A70410PositionEntry* m_pEmitters;  // +0x20: m_uNumPositions entries (fn_71009FAD10)
-    AkUInt8 pad_28[0x10];
-    AkUInt16 m_uNumPositions;  // +0x38
-    AkUInt8 m_eMultiPositionType : 3;  // +0x3A bits 0-2
-    AkUInt8 pad_3A_3 : 5;
-    AkUInt8 pad_3B[0x3D];
-    AkReal32 m_fScaling;  // +0x78
-};
+// What TUnk_A70410::m_pPositions points to (the game object's positions component, unit_7100A64F90).
+class TUnk_E5D3F0;
 
 // What TUnk_A70410::fn_7100A65590 hands out: a set whose +0x10 array holds 64-bit listener ids (the source plug-in
 // node's +0x30 slot 7 copies them out). The names are not the original's.
@@ -108,7 +97,7 @@ public:
     void fn_7100A138A0();
     void fn_7100A138C0();
 
-    TUnk_A70410Positions* m_pPositions;  // +0x8 (the name is not the original's)
+    TUnk_E5D3F0* m_pPositions;  // +0x8 (the name is not the original's)
     AkUInt8 pad_10[0x28];
     TUnk_E5E048* m_pTracker;  // +0x38
     AkUInt8 pad_40[0x10];

@@ -82,15 +82,16 @@ struct TUnk_A66440Item {
     AkNodeArray<AkUInt64> m_values;   // +0x8 (item type unproven)
 };
 
-// TUnk_E5D3F0's set at +0x20 (0x1B bytes used): a pool-5 block holding m_uBlockCount entries, an array of keyed items,
-// three flag bits (role names, not the original's).
+// TUnk_E5D3F0's set at +0x20 (0x1B bytes used): the game object's positions, a pool-5 block holding m_uNumPositions
+// entries (TUnk_9FA300::fn_71009FAD10 copies one out, the listener component follows the first), an array of keyed
+// items, the multi-position kind in three bits (role names, not the original's).
 struct TUnk_A66440 {
-    TUnk_A66440() : m_pBlock(NULL), m_uBlockCount(0) {}
+    TUnk_A66440() : m_pEmitters(NULL), m_uNumPositions(0) {}
     ~TUnk_A66440() {
-        if (m_pBlock) {
-            m_uBlockCount = 0;
-            fn_710096C3B0(5, m_pBlock);
-            m_pBlock = NULL;
+        if (m_pEmitters) {
+            m_uNumPositions = 0;
+            fn_710096C3B0(5, m_pEmitters);
+            m_pEmitters = NULL;
         }
         for (AkNodeGrowArray<TUnk_A66440Item>::Iterator it = m_items.Begin(); it != m_items.End(); ++it) {
             (*it).m_values.term();
@@ -100,10 +101,10 @@ struct TUnk_A66440 {
     // Rebuilds the set (fn_7100A66440; also reached from fn_7100A66240 with fn_7100A66820 / fn_7100A66AE0).
     void fn_7100A66440();
 
-    AkUInt8* m_pBlock;                         // +0x0
+    TUnk_A70410PositionEntry* m_pEmitters;     // +0x0
     AkNodeGrowArray<TUnk_A66440Item> m_items;  // +0x8
-    AkUInt16 m_uBlockCount;                    // +0x18
-    AkUInt8 m_uMode : 3;                       // +0x1A (role unproven)
+    AkUInt16 m_uNumPositions;                  // +0x18
+    AkUInt8 m_eMultiPositionType : 3;          // +0x1A (the source plug-in node's +0x30 slot reads it)
 };
 
 // An array with room for N bytes of items inside it; a bigger block comes from pool 4 (role name, not the original's).
@@ -132,9 +133,10 @@ struct AkNodePool4HybridArray {
     }
 };
 
-// table 0x7100E5D3F0 (constructor fn_7100A65C00, D2 fn_7100A65C80, D0 fn_7100A65DE0; 0x80 bytes): a component with
-// the set at +0x20, a pool-0 array, a small id array (fn_7100A66710 looks an id up in it with fn_71009DA1E0) and a
-// gain-like value 1.0 (role names, not the original's).
+// table 0x7100E5D3F0 (constructor fn_7100A65C00, D2 fn_7100A65C80, D0 fn_7100A65DE0; 0x80 bytes): the game object's
+// positions component (TUnk_A70410::m_pPositions: the listener component calls fn_7100A66710 / fn_7100A66760 on it,
+// TUnk_9FA300 and the source plug-in node read m_set and m_fScaling through it): the positions at +0x20, a pool-0 array,
+// a sorted id array (the listeners following it) and the scaling 1.0 (role names, not the original's).
 class TUnk_E5D3F0 : public TUnk_E5D460 {
 public:
     TUnk_E5D3F0();
@@ -142,12 +144,16 @@ public:
 
     // Marks the set dirty and rebuilds it (fn_7100A666F0, called by unit_7100A66EA0's fn_7100A695A0).
     void fn_7100A666F0();
+    // Adds in_id to m_ids (sorted, no duplicates): AK_Success, or AK_Fail when it cannot grow (fn_7100A66710).
+    AKRESULT fn_7100A66710(AkUInt64 in_id);
+    // Removes in_id from m_ids: AK_Success, or AK_Fail when it is not there (fn_7100A66760).
+    AKRESULT fn_7100A66760(AkUInt64 in_id);
 
     TUnk_A66440 m_set;                                   // +0x20
     AkNodeArray<AkUInt64> m_aux;                         // +0x40 (role and item type unproven)
-    AkNodePool4HybridArray<AkUInt64, 0x10> m_ids;        // +0x50 (item type unproven)
+    AkNodePool4HybridArray<AkUInt64, 0x10> m_ids;        // +0x50: the ids of the listeners following the object
     AkUInt64 m_uState;                                   // +0x70 (role unproven)
-    AkReal32 m_fScale;                                   // +0x78 (role unproven)
+    AkReal32 m_fScaling;                                 // +0x78: 1.0 from the constructor
     AkUInt8 m_bFlag : 1;                                 // +0x7C (role unproven)
 };
 

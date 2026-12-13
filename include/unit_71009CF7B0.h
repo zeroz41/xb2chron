@@ -595,10 +595,65 @@ extern TUnk_1CA668* g_pRenderHook;
 class TUnk_A70410;
 class TUnk_A4BE10;
 
+// A counted block a MIDI context shares (fn_71009D02E0, unit_71009CF7B0, drops a reference: at 0 it gives the block of
+// each 0x20-byte entry from +0x10 back to pool 0, then the block itself). The names are not the original's.
+struct TUnk_9D02E0 {
+    AkInt32 m_iRef;           // +0x0
+    AkUInt32 m_uNumEntries;   // +0x4
+
+    void fn_71009D02E0();
+};
+
+// What a MIDI context is made from (0x18 bytes; copied into TUnk_E57C70::m_source, adding a reference to m_pData).
+// 4-byte packed: it sits at +0x1C of a pending action (AkActionPending) and +0x25C of a voice. Only m_pData has an
+// initializer: the MIDI context's constructor stores 0 there alone (a constructor zeroing every field adds stores
+// there), while the pending action's constructor zeroes all 0x18 bytes (value-initialization). The names are not the
+// original's.
+#pragma pack(push, 4)
+struct TUnk_E57C70Source {
+    ~TUnk_E57C70Source() {
+        if (m_pData) {
+            m_pData->fn_71009D02E0();
+        }
+    }
+    TUnk_E57C70Source& operator=(const TUnk_E57C70Source& in_other) {
+        m_uC = in_other.m_uC;
+        m_uA = in_other.m_uA;
+        m_uB = in_other.m_uB;
+        TUnk_9D02E0* pData = in_other.m_pData;
+        if (pData) {
+            ++pData->m_iRef;
+        }
+        m_pData = pData;
+        return *this;
+    }
+
+    TUnk_9D02E0* m_pData = 0;  // +0x0
+    AkUInt64 m_uA;         // +0x8 (role unproven)
+    AkUInt32 m_uB;         // +0x10 (role unproven)
+    AkUInt32 m_uC;         // +0x14 (role unproven)
+};
+#pragma pack(pop)
+
 // What an action's slot 9 runs on (lead: the SDK's AkPendingAction; inferred): the playing id and the game object the
-// action was posted with. Role names, not the original's.
-struct AkActionPending {
-    AkUInt8 pad_0[0x38];
+// action was posted with. Table lbl_7100E58260 (slot 0 fn_71009E3980, destructor fn_71009E3870, D0 fn_71009E3930
+// deletes 0x48 bytes); constructor fn_71009E3820 (unit_71009DB180). Role names, not the original's.
+class AkActionPending {
+public:
+    // Takes a reference on in_pGameObj (when set); the playing id and the source block start at 0.
+    AkActionPending(TUnk_A70410* in_pGameObj);
+    // Slot 0 (lead: the SDK's ITransitionable::TransUpdateValue; inferred from the 0x1000000-step targets and the
+    // last-step flag); not written.
+    virtual void fn_71009E3980(AkUInt32 in_eTarget, AkReal32 in_fValue, bool in_bIsTerminated);
+    // Drops the reference on m_pGameObj.
+    virtual ~AkActionPending();
+
+    // The game object's id, or -1 for a global action (fn_71009E3960; lead: the SDK's GameObjID()).
+    AkUInt64 fn_71009E3960();
+
+    AkUInt8 pad_8[0x14];
+    TUnk_E57C70Source m_source;  // +0x1C (role unproven)
+    AkUInt8 pad_34[0x4];
     AkUInt32 m_playingID;         // +0x38
     TUnk_A70410* m_pGameObj;  // +0x40: null for a global action
 };

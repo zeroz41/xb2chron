@@ -66,6 +66,11 @@ void TUnk_E5D3F0::fn_7100A666F0() {
     m_set.fn_7100A66440();
 }
 
+AKRESULT TUnk_E5D3F0::fn_7100A66710(AkUInt64 in_id) {
+    bool bExists;
+    return m_ids.fn_71009DA1E0(in_id, bExists) ? AK_Success : AK_Fail;
+}
+
 TUnk_E5D3C8::~TUnk_E5D3C8() {
     for (TUnk_A659C0Node* it = m_entries.m_pFirst; it; it = it->m_pNext) {
         TUnk_A4BE10* pNode = fn_7100978260(it->m_key);

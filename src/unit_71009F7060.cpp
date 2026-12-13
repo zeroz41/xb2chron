@@ -1,4 +1,5 @@
 #include "unit_71009F7060.h"
+#include "unit_7100A64F90.h"  // TUnk_E5D3F0 (TUnk_A70410::m_pPositions)
 #include "unit_7100A54B80.h"
 #include "unit_71009F6DB0.h"
 #include "unit_7100A6FA10.h"
@@ -220,7 +221,7 @@ AkUInt32 TUnk_9FA300::fn_71009FAC50() {
     if (m_pVoiceTracker && m_pVoiceTracker->fn_7100A702F0()) {
         return 2;
     }
-    return m_pGameObj->m_pPositions->m_eMultiPositionType;
+    return m_pGameObj->m_pPositions->m_set.m_eMultiPositionType;
 }
 
 bool TUnk_9FA300::fn_71009FACB0() {
@@ -245,9 +246,9 @@ bool TUnk_9FA300::fn_71009FACF0() {
 }
 
 AKRESULT TUnk_9FA300::fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord) {
-    TUnk_A70410Positions* pPositions = m_pGameObj->m_pPositions;
-    if (in_uIndex < pPositions->m_uNumPositions) {
-        out_rRecord = pPositions->m_pEmitters[in_uIndex].m_transform;
+    TUnk_A66440& positions = m_pGameObj->m_pPositions->m_set;
+    if (in_uIndex < positions.m_uNumPositions) {
+        out_rRecord = positions.m_pEmitters[in_uIndex].m_transform;
         return AK_Success;
     }
     return AK_Fail;

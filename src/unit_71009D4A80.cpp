@@ -21,12 +21,31 @@ AKRESULT TUnk_E58100::fn_71009D4CA0(AkReal32 in_fScaling) {
 
 void TUnk_E58100::fn_71009D4D90() { fn_71009D4FD0(0); }
 
+void TUnk_E58100::fn_71009D4FD0(TUnk_A70410* in_pObj) {
+    if (m_pFollowed != in_pObj) {
+        if (m_pFollowed) {
+            m_pFollowed->m_pPositions->fn_7100A66760(m_pGameObj->m_id);
+            m_pFollowed->release();
+        }
+        m_pFollowed = in_pObj;
+        if (in_pObj) {
+            if (in_pObj->m_pPositions->fn_7100A66710(m_pGameObj->m_id) == AK_Success) {
+                m_pFollowed->addRef();
+            } else {
+                m_pFollowed = 0;
+            }
+        }
+        bool bExists;
+        g_listenerChangedIDs.fn_71009DA1E0(m_pGameObj->m_id, bExists);
+    }
+}
+
 TUnk_9FAD10Pos TUnk_E58100::fn_71009D50F0() {
     TUnk_9FAD10Pos pos = m_transform.m_position;
     if (m_pFollowed) {
-        TUnk_A70410Positions* pPositions = m_pFollowed->m_pPositions;
-        if (pPositions->m_uNumPositions) {
-            pos = pPositions->m_pEmitters[0].m_transform.m_position;
+        TUnk_A66440& positions = m_pFollowed->m_pPositions->m_set;
+        if (positions.m_uNumPositions) {
+            pos = positions.m_pEmitters[0].m_transform.m_position;
         }
     }
     return pos;

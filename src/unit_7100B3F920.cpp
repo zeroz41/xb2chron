@@ -1,15 +1,16 @@
 #include "AK/SoundEngine/unit_7100B28E90.h"
+#include "unit_7100A64F90.h"  // TUnk_E5D3F0 (TUnk_A70410::m_pPositions)
 
 void TUnk_E607D0::fn_7100B3F800(SpatialTaskTally* io_pTally) {
     TUnk_E60678* pSubject = m_pSubject;
     if (pSubject->fn_7100B3CFA0() || pSubject->fn_7100B3CE60())
-        io_pTally->m_counts[2] += m_pSubject->m_pGameObj->m_pPositions->m_uNumPositions;
+        io_pTally->m_counts[2] += m_pSubject->m_pGameObj->m_pPositions->m_set.m_uNumPositions;
 }
 
 void TUnk_E60838::fn_7100B3F800(SpatialTaskTally* io_pTally) {
     TUnk_E60678* pSubject = m_pSubject;
     if (pSubject->fn_7100B3CFA0() || pSubject->fn_7100B3CE60())
-        io_pTally->m_counts[2] += m_pSubject->m_pGameObj->m_pPositions->m_uNumPositions;
+        io_pTally->m_counts[2] += m_pSubject->m_pGameObj->m_pPositions->m_set.m_uNumPositions;
 }
 
 void TUnk_E60970::fn_7100B3F800(SpatialTaskTally* io_pTally) { ++io_pTally->m_counts[0]; }

@@ -2,6 +2,7 @@
 #define UNIT_71009CAE20_H
 
 #include "unit_71009F6DB0.h"
+#include "unit_71009CF7B0.h"  // TUnk_E57C70Source
 
 // Wwise (Audiokinetic) 2024.1 MIDI code with no symbols, no RTTI: known by its tables only. The class and field names
 // are not the original's; the SDK roles in the comments are inferred (the status-byte tests 0x80/0x90/0xB0..0xFB0 with
@@ -20,42 +21,6 @@ struct TUnk_9CB180Event {
 // The event list fn_71009CB180 adds to (its 0x28-byte entries come from pool 0, sorted by frame); its layout is not
 // recovered. The name is not the original's.
 class TUnk_9CB180List;
-
-// A counted block a MIDI context shares (fn_71009D02E0, unit_71009CF7B0, drops a reference: at 0 it gives the block of
-// each 0x20-byte entry from +0x10 back to pool 0, then the block itself). The names are not the original's.
-struct TUnk_9D02E0 {
-    AkInt32 m_iRef;           // +0x0
-    AkUInt32 m_uNumEntries;   // +0x4
-
-    void fn_71009D02E0();
-};
-
-// What a MIDI context is made from (0x18 bytes; copied into TUnk_E57C70::m_source, adding a reference to m_pData).
-// The names are not the original's.
-struct TUnk_E57C70Source {
-    TUnk_E57C70Source() : m_pData(0) {}
-    ~TUnk_E57C70Source() {
-        if (m_pData) {
-            m_pData->fn_71009D02E0();
-        }
-    }
-    TUnk_E57C70Source& operator=(const TUnk_E57C70Source& in_other) {
-        m_uC = in_other.m_uC;
-        m_uA = in_other.m_uA;
-        m_uB = in_other.m_uB;
-        TUnk_9D02E0* pData = in_other.m_pData;
-        if (pData) {
-            ++pData->m_iRef;
-        }
-        m_pData = pData;
-        return *this;
-    }
-
-    TUnk_9D02E0* m_pData;  // +0x0
-    AkUInt64 m_uA;         // +0x8 (role unproven)
-    AkUInt32 m_uB;         // +0x10 (role unproven)
-    AkUInt32 m_uC;         // +0x14 (role unproven)
-};
 
 // table 0x7100E57C70: the MIDI context base (inferred the SDK's CAkMidiBaseCtx; constructor fn_71009CAFB0, destructor
 // fn_71009CB050; abstract: its deleting destructor fn_71009CB130 is a trap); 0x58 bytes. Counted (m_iRef: 1 from the

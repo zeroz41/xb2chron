@@ -1,4 +1,5 @@
 #include "unit_7100ACD620.h"
+#include "unit_7100A64F90.h"  // TUnk_E5D3F0 (TUnk_A70410::m_pPositions)
 
 #include "AK/Tools/Common/AkMath.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
@@ -197,11 +198,11 @@ AKRESULT TUnk_E5FE50::fn_7100ACEA40(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRec
 }
 
 AkUInt16 TUnk_E5FE50::fn_7100ACEA50() {
-    return m_pCtx->m_pGameObj->m_pPositions->m_uNumPositions;
+    return m_pCtx->m_pGameObj->m_pPositions->m_set.m_uNumPositions;
 }
 
 AkUInt32 TUnk_E5FE50::fn_7100ACEA70() {
-    return m_pCtx->m_pGameObj->m_pPositions->m_eMultiPositionType;
+    return m_pCtx->m_pGameObj->m_pPositions->m_set.m_eMultiPositionType;
 }
 
 AkReal32 TUnk_E5FE50::fn_7100ACEA90() {
