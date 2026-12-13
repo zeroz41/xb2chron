@@ -1,6 +1,7 @@
 #ifndef UNIT_7100A48490_H
 #define UNIT_7100A48490_H
 
+#include "AK/SoundEngine/Common/AkIndexable.h"
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
 
@@ -131,23 +132,6 @@ public:
     virtual AKRESULT fn_7100A4CFA0(AkNodeArray<TUnk_A34BC0Item>* io_pOut, AkUInt32 in_uID) = 0;
 };
 
-// The node root's base at +0x10 (table lbl_7100E5C0F0; sub-table lbl_7100E54428 of TUnk_E54108): destructors (out of
-// line: fn_7100A466C0, an empty body, and fn_7100A466D0), then the two type slots every node class answers (3 and its
-// own type id), then three slots the bases implement. The inline constructor sets the count at +0x14 to 1 (it reads
-// like the SDK's CAkIndexable: next item, key, reference count; inferred, the names are not the original's). Its
-// layout and slots 2..5 are those of TUnk_A1F340 (AkIndexable.h): a lead for deriving it from that class (the slot
-// names would follow TUnk_A1F340's, renaming the overriders in unit_7100979E10/unit_71009F6DB0/unit_71009743E0).
-// The index fields under TUnk_E54428 (next item, key, count): a base without a table, so that the constructor stores
-// them before TUnk_E54428's table pointer, as the original does (the count is volatile: stored alone). Role names, not
-// the original's.
-struct AkIndexableFields {
-    AkIndexableFields() : m_pNextItem(0), m_key(0), m_lRef(1) {}
-
-    AkIndexableFields* m_pNextItem;  // +0x0 (role unproven)
-    AkUInt32 m_key;                  // +0x8 (role unproven)
-    volatile AkInt32 m_lRef;         // +0xC: 1 from the constructor (role unproven)
-};
-
 class TUnk_E5BE80;
 
 // What the +0x10 base's slot fn_7100A466E0 gets and hands to the voice it makes (types not recovered; the voice's
@@ -160,26 +144,20 @@ struct AkNodeVoiceParams {
     AkUInt32 m_eKind;  // +0x0: the random/sequence container makes a TUnk_E5A360 for kind 1 (role unproven)
 };
 
-class TUnk_E54428 : public AkIndexableFields {
+// The node root's base at +0x10 (table lbl_7100E5C0F0; sub-table lbl_7100E54428 of TUnk_E54108): an indexed object
+// (TUnk_E5AB90, so TUnk_A1F340's next item, key and reference count) with its own destructor (out of line:
+// fn_7100A466C0, a bare return, and fn_7100A466D0), the two type slots every node class answers (3 and its own type
+// id), TUnk_E5AB90's slot 4 body, its own slot 5 (index 0) and a slot 6. The index's node lookups give the node back as
+// a static_cast from TUnk_A1F340 (found - 0x10).
+class TUnk_E54428 : public TUnk_E5AB90 {
 public:
     virtual ~TUnk_E54428();  // fn_7100A466C0
-    virtual AkUInt32 fn_710097AF50() const = 0;  // 3 in every class of this unit (role unknown)
-    virtual AkUInt32 fn_710097AF60() const = 0;  // the class's own type id
-    virtual void fn_7100A4C3D0();  // the base's own body fn_7100A1F2F0; the root's slot 6 overrides it (thunk fn_7100A4C430)
-    virtual void fn_71009771D0();
+    // TUnk_A1F340's slot 2 answers 3 in every class of the node unit, slot 3 the class's own type id; slot 4 is
+    // TUnk_E5AB90's (the root's slot 6 overrides it, thunk fn_7100A4C430).
+    void fn_7100A08420() override;  // fn_71009771D0: index 0
     // Slot 6: a voice (TUnk_E5BE80, pool 0) for the parameters; the random/sequence container overrides it.
     virtual TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
                                        AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority);
-
-    // Reference counting on m_lRef (the SDK's CAkIndexable::AddRef/Release roles; inline: a context's constructor and
-    // destructor run them on its node, fn_71009818C0 on a node it looks up; at 0 slot 5 gives it back). Role names,
-    // not the original's.
-    void addRef() { __atomic_fetch_add(&m_lRef, 1, __ATOMIC_SEQ_CST); }
-    void release() {
-        if (__atomic_fetch_sub(&m_lRef, 1, __ATOMIC_SEQ_CST) == 1) {
-            fn_71009771D0();
-        }
-    }
 };
 
 // The node's base at +0x28 (sub-table lbl_7100E54470 of TUnk_E54108): destructors and 19 slots the bases implement.
@@ -364,7 +342,7 @@ public:
     virtual ~TUnk_A4BE10();
     void fn_7100A12F10() override;  // slot 4 (fn_7100975E90): calls slot 54 with 0, 0
     virtual void fn_7100A4BFC0();  // slot 5: unlinks the node and gives its blocks back
-    void fn_7100A4C3D0() override;  // slot 6: marks the node, runs slot 5, destroys it and gives it back to pool 2
+    void fn_7100A083E0() override;  // slot 6: marks the node, runs slot 5, destroys it and gives it back to pool 2
     virtual void fn_7100A4C490();
     virtual TUnk_A4BE10* fn_7100975EB0();  // slot 8: m_pParent (body fn_7100975EB0)
     virtual void fn_7100A4C530();
@@ -640,7 +618,7 @@ public:
 // with its own node's key). Role names, not the original's.
 struct AkNodeParamTarget {
     AkUInt8 pad_0[0x5];
-    bool m_bKindIs4;      // +0x5: the node's slot fn_710097AF50 answers 4 (role unproven)
+    bool m_bKindIs4;      // +0x5: the node's slot fn_7100A083C0 answers 4 (role unproven)
     AkUInt8 pad_6[0x2];
     AkUInt32 m_nodeKey;   // +0x8: the node's m_key (role unproven)
 };

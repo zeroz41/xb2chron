@@ -566,7 +566,8 @@ struct AkIndexHashList {
         if (!m_buckets.m_length) {
             return 0;
         }
-        TUnk_A1F340* pItem = m_buckets.m_items[in_key % m_buckets.m_length];
+        AkUInt32 uBucket = in_key % m_buckets.m_length;
+        TUnk_A1F340* pItem = m_buckets.m_items[uBucket];
         while (pItem) {
             if (pItem->m_key == in_key) {
                 return pItem;
@@ -604,11 +605,17 @@ struct AkIndexHashList {
     AkUInt32 m_uCount;                    // +0x10
 };
 
+// The SDK's forced inlining (inferred AkForceInline; as in unit_7100A61E00.h).
+#ifndef AkForceInline
+#define AkForceInline inline __attribute__((always_inline))
+#endif
+
 // One entry of the engine's index (0x78 bytes): the objects of one kind by key, under a reader/writer lock (inferred
 // the SDK's CAkIndexItem). Role names, not the original's.
 struct AkIndexItem {
-    // The object with the key, its reference count raised, or null (read-locked).
-    TUnk_A1F340* GetPtrAndAddRef(AkUInt32 in_key) {
+    // The object with the key, its reference count raised, or null (read-locked). Forced inline: the node lookup
+    // fn_7100978260 inlines both entries' copies.
+    AkForceInline TUnk_A1F340* GetPtrAndAddRef(AkUInt32 in_key) {
         m_lock.LockRead();
         TUnk_A1F340* pItem = m_list.Exists(in_key);
         if (pItem) {

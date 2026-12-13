@@ -43,7 +43,7 @@ void TUnk_A4BE10::fn_7100A4F410() {
 void TUnk_A4BE10::fn_7100A4F0C0(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, TUnk_A70410* in_pGameObj,
                                 AkReal32 in_fValue, AkReal32 in_fDelta) {
     io_pTarget->m_nodeKey = m_key;
-    io_pTarget->m_bKindIs4 = fn_710097AF50() == 4;
+    io_pTarget->m_bKindIs4 = fn_7100A083C0() == 4;
     AkUInt64 uBit = 1ULL << in_id;
     AkNodeAuxEntry* it = m_pAuxData->m_entries.fn_7100A46E00(in_pGameObj);
     AkNodeAuxEntry* end = m_pAuxData->m_entries.End();
@@ -66,7 +66,7 @@ void TUnk_A4BE10::fn_7100A4F0C0(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, T
 void TUnk_A4BE10::fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
                                 AkReal32 in_fDelta) {
     io_pTarget->m_nodeKey = m_key;
-    io_pTarget->m_bKindIs4 = fn_710097AF50() == 4;
+    io_pTarget->m_bKindIs4 = fn_7100A083C0() == 4;
     AkUInt64 uBit = 1ULL << in_id;
     for (AkNodeAuxEntry *it = m_pAuxData->m_entries.Begin(), *end = m_pAuxData->m_entries.End(); it != end; ++it) {
         if (it->m_uIdMask & uBit) {

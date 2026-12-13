@@ -71,7 +71,7 @@ TUnk_E5D3C8::~TUnk_E5D3C8() {
         TUnk_A4BE10* pNode = fn_7100978260(it->m_key);
         if (pNode) {
             pNode->fn_7100A4CA80(m_pGameObj);
-            pNode->release();
+            pNode->Release();
         }
     }
     m_entries.fn_7100A659C0();

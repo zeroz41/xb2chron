@@ -61,7 +61,7 @@ AKRESULT TUnk_E58BF8::fn_7100A02DD0(AkActionPending* in_pAction) {
         if (pNode) {
             AKRESULT eResult = fn_71009E9890(0, pGameObj, in_pAction->m_playingID);
             g_pAudioMgr->fn_71009E1280(pNode, pGameObj, in_pAction->m_playingID);
-            pNode->release();
+            pNode->Release();
             return eResult;
         }
         break;
@@ -104,7 +104,7 @@ AKRESULT TUnk_E58C70::fn_7100A02DD0(AkActionPending* in_pAction) {
         if (pNode) {
             AKRESULT eResult = fn_71009E9890(2, pGameObj, in_pAction->m_playingID);
             g_pAudioMgr->fn_71009E18C0(pNode, pGameObj, m_bIsMasterResume, in_pAction->m_playingID);
-            pNode->release();
+            pNode->Release();
             return eResult;
         }
         break;
@@ -152,7 +152,7 @@ AKRESULT TUnk_E58CE8::fn_7100A02DD0(AkActionPending* in_pAction) {
         if (pNode) {
             eResult = fn_71009E9890(1, pGameObj, in_pAction->m_playingID);
             g_pAudioMgr->fn_71009E1560(pNode, pGameObj, m_bIncludePendingResume, in_pAction->m_playingID);
-            pNode->release();
+            pNode->Release();
         }
         break;
     }
@@ -227,10 +227,10 @@ AKRESULT TUnk_E58E40::fn_7100A02DD0(AkActionPending* in_pAction) {
     }
     TUnk_A4BE10* pNode = fn_71009E6540();
     if (pNode) {
-        if (pNode->fn_710097AF60() == 5) {
+        if (pNode->fn_7100A083D0() == 5) {
             static_cast<TUnk_E5CEB0*>(pNode)->fn_7100A63760(pGameObj);
         }
-        pNode->release();
+        pNode->Release();
     }
     return AK_Success;
 }

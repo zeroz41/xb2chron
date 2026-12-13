@@ -76,7 +76,7 @@ public:
     // Slots 87 and 91 stay pure here (the node classes below implement them; the deleting destructors fn_71009745B0..
     // fn_71009745D0 trap), and so does the +0x10 base's type-id slot (the classes below add it as slot 95).
     virtual void fn_710097A540();             // slot 92 (named after lbl_7100E54A90's entry)
-    AkUInt32 fn_710097AF50() const override;  // slot 93 (the +0x10 base's slot): 3 (fn_71009771B0, thunk fn_71009771C0)
+    AkUInt32 fn_7100A083C0() override;  // slot 93 (the +0x10 base's slot): 3 (fn_71009771B0, thunk fn_71009771C0)
     virtual void fn_71009758A0();             // slot 94
 
     // Gives the list at +0x110 back (inline in the destructor and two members).
@@ -169,8 +169,8 @@ public:
     AkUInt32 fn_710097D3A0();  // m_count less the last item's position
     AkUInt32 fn_710097D3C0();  // the last item's position less the first's
 
-    virtual AkUInt32 fn_710097AF50() const;
-    virtual AkUInt32 fn_710097AF60() const;
+    virtual AkUInt32 fn_7100A083C0();
+    virtual AkUInt32 fn_7100A083D0();
     AkUInt32 fn_71009F7400() override;
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
 
@@ -225,8 +225,8 @@ public:
     void fn_7100A485C0() override;                                   // slot 58
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59
 
-    virtual AkUInt32 fn_710097AF50() const;
-    virtual AkUInt32 fn_710097AF60() const;
+    virtual AkUInt32 fn_7100A083C0();
+    virtual AkUInt32 fn_7100A083D0();
     AkUInt32 fn_71009F7400() override;
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
 

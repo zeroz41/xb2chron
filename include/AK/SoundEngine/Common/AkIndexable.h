@@ -25,6 +25,13 @@ public:
     // Raises the reference count (the SDK's CAkIndexable::AddRef role, inferred; the engine's index runs it on the
     // object it finds).
     void AddRef() { __atomic_fetch_add(&m_lRef, 1, __ATOMIC_SEQ_CST); }
+    // Lowers it; at 0 slot 5 gives the object back to its index (the SDK's CAkIndexable::Release role, inferred; inline:
+    // a context's destructor runs it on its node).
+    void Release() {
+        if (__atomic_fetch_sub(&m_lRef, 1, __ATOMIC_SEQ_CST) == 1) {
+            fn_7100A08420();
+        }
+    }
 
     TUnk_A1F340* m_pNextItem;  // +0x8
     AkUInt32 m_key;            // +0x10
@@ -32,8 +39,11 @@ public:
     volatile AkInt32 m_lRef;   // +0x14
 };
 
-// The abstract base of the index-10 objects (vtable lbl_7100E5AB90, 0x18 bytes; its constructor and destructor are
-// inline: the derived constructors store its table first). Named after its table; the name is not the original's.
+// The abstract base of the index-10 objects and of the audio nodes (vtable lbl_7100E5AB90, 0x18 bytes; TUnk_E54428's
+// table repeats its slot 4 body fn_7100A1F2F0). Its constructor and destructor are inline: the derived constructors
+// store its table first, the node base's destructor fn_7100A466C0 is a bare return, and lbl_7100E5E928
+// (unit_7100A96280) holds fn_7100A12F60 for its own destructor (the inline destructors resolve to TUnk_A1F340's D2).
+// Named after its table; the name is not the original's.
 class TUnk_E5AB90 : public TUnk_A1F340 {
 public:
     // Inline and empty: no derived destructor calls it (fn_7100A12F60 has no callers; TUnk_E5B138's and

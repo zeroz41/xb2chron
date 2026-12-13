@@ -91,7 +91,7 @@ TUnk_E5B198::~TUnk_E5B198() {}
 // check): not past 0xFFFF children, only the categories 3, 5, 6 and 7, not while it has a parent, not when m_children
 // already holds its key, not itself.
 AKRESULT TUnk_E5B198::fn_71009F7340(TUnk_A4BE10* child) {
-    AkUInt32 category = child->fn_710097AF60();
+    AkUInt32 category = child->fn_7100A083D0();
     if (fn_71009771A0() >= 0xFFFF) {
         return AK_MaxReached;
     }

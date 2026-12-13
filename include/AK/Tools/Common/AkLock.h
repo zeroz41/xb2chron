@@ -70,18 +70,20 @@ public:
         }
     }
     void UnlockRead() {
-        AkInt32 lCount;
-        do {
-            lCount = __atomic_load_n(&m_lCount, __ATOMIC_SEQ_CST);
+        for (;;) {
+            AkInt32 lCount = __atomic_load_n(&m_lCount, __ATOMIC_SEQ_CST);
             if (lCount < 0) {
-                m_mutex.Unlock();
+                break;
+            }
+            AkInt32 lNew = lCount - 1;
+            if (__atomic_compare_exchange_n(&m_lCount, &lCount, lNew, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
+                if (lNew == 0 && __atomic_load_n(&m_lWaiters, __ATOMIC_SEQ_CST) > 0) {
+                    nn::os::SignalEvent(&m_event);
+                }
                 return;
             }
-        } while (!__atomic_compare_exchange_n(&m_lCount, &lCount, lCount - 1, false, __ATOMIC_SEQ_CST,
-                                              __ATOMIC_SEQ_CST));
-        if (lCount - 1 == 0 && __atomic_load_n(&m_lWaiters, __ATOMIC_SEQ_CST) > 0) {
-            nn::os::SignalEvent(&m_event);
         }
+        m_mutex.Unlock();
     }
 
     AkInt32 m_lCount;               // +0x0

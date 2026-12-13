@@ -237,13 +237,13 @@ struct TUnk_RanSeqInfoEntry {
 
 // table 0x7100E5CEB0 (in unit_7100A610B0's data; constructor fn_7100A61220, destructor fn_7100A61980, deleting
 // destructor fn_7100A61AA0): the random / sequence container (inferred SDK CAkRanSeqCntr); 0x130 bytes; type id 5
-// (slot fn_710097AF60), 1 from fn_710097AF50. Its play logic (fn_7100A61E00..fn_7100A64450) is in unit_7100A61E00.
+// (slot fn_7100A083D0), 1 from fn_7100A083C0. Its play logic (fn_7100A61E00..fn_7100A64450) is in unit_7100A61E00.
 class TUnk_E5CEB0 : public TUnk_E5B198 {
 public:
     TUnk_E5CEB0();           // fn_7100A61220
     virtual ~TUnk_E5CEB0();  // fn_7100A61980
-    AkUInt32 fn_710097AF50() const override;  // 1
-    AkUInt32 fn_710097AF60() const override;  // 5
+    AkUInt32 fn_7100A083C0() override;  // 1
+    AkUInt32 fn_7100A083D0() override;  // 5
     AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A638F0 (not written)
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A63740
     // The +0x10 base's slot 6: a TUnk_E5A360 for kind-1 parameters, else the base's voice (fn_7100A64450; +0x10

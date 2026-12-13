@@ -28,7 +28,7 @@ struct TUnk_SwitchParam;
 struct TUnk_SwitchContext;
 
 // table 0x7100E5E418 (constructor fn_7100A8C500, destructor fn_7100A8C570, deleting destructor fn_7100A8C720; made by
-// fn_7100A8D7E0 from pool 2); 0x148 bytes; type id 6 (slot fn_710097AF60), 1 from fn_710097AF50.
+// fn_7100A8D7E0 from pool 2); 0x148 bytes; type id 6 (slot fn_7100A083D0), 1 from fn_7100A083C0.
 class TUnk_E5E418 : public TUnk_E5B8A0 {
 public:
     TUnk_E5E418();
@@ -36,8 +36,8 @@ public:
     static TUnk_E5E418* fn_7100A8D7E0();
 
     bool fn_7100A3A190() override;  // slot 92: m_bFlag
-    AkUInt32 fn_710097AF50() const override { return 1; }
-    AkUInt32 fn_710097AF60() const override { return 6; }
+    AkUInt32 fn_7100A083C0() override { return 1; }
+    AkUInt32 fn_7100A083D0() override { return 6; }
     AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A8D820 (not written)
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A8F0C0
 

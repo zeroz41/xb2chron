@@ -12,7 +12,7 @@ TUnk_A4BE10::TUnk_A4BE10()
 
 TUnk_A4BE10::~TUnk_A4BE10() {}
 
-void TUnk_A4BE10::fn_7100A4C3D0() {
+void TUnk_A4BE10::fn_7100A083E0() {
     m_bDestroying = 1;
     fn_7100A4BFC0();
     this->~TUnk_A4BE10();

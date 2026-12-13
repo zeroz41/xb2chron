@@ -133,10 +133,10 @@ AkUInt64 TUnk_9FA300::fn_71009FD660() const {
 
 void TUnk_9FA300::fn_7100A45200(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation) {}
 
-AkUInt32 TUnk_E58FB0::fn_710097AF50() const {
+AkUInt32 TUnk_E58FB0::fn_7100A083C0() {
     return 0;
 }
 
-AkUInt32 TUnk_E58FB0::fn_710097AF60() const {
+AkUInt32 TUnk_E58FB0::fn_7100A083D0() {
     return 4;
 }

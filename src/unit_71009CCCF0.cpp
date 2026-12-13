@@ -29,7 +29,7 @@ TUnk_9CD990::TUnk_9CD990(TUnk_E57C70* in_pCtx, TUnk_A4BE10* in_pNode)
         m_pCtx->fn_71009CB350();
     }
     if (m_pNode) {
-        m_pNode->addRef();
+        m_pNode->AddRef();
     }
 }
 
@@ -38,7 +38,7 @@ TUnk_9CD990::~TUnk_9CD990() {
         m_pCtx->fn_71009CB370();
     }
     if (m_pNode) {
-        m_pNode->release();
+        m_pNode->Release();
     }
     if (m_pVoices) {
         m_pVoices->fn_71009CD930();

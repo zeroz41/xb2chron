@@ -38,11 +38,11 @@ AkUInt32 TUnk_E5CEB0::fn_7100A638D0() {
     return 0;
 }
 
-AkUInt32 TUnk_E5CEB0::fn_710097AF50() const {
+AkUInt32 TUnk_E5CEB0::fn_7100A083C0() {
     return 1;
 }
 
-AkUInt32 TUnk_E5CEB0::fn_710097AF60() const {
+AkUInt32 TUnk_E5CEB0::fn_7100A083D0() {
     return 5;
 }
 

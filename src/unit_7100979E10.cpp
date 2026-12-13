@@ -28,11 +28,11 @@ AkUInt32 TUnk_E551D8::fn_710097D3C0() {
     return m_items.Last().m_uPosition - m_items.m_items[0].m_uPosition;
 }
 
-AkUInt32 TUnk_E551D8::fn_710097AF50() const {
+AkUInt32 TUnk_E551D8::fn_7100A083C0() {
     return 3;
 }
 
-AkUInt32 TUnk_E551D8::fn_710097AF60() const {
+AkUInt32 TUnk_E551D8::fn_7100A083D0() {
     return 10;
 }
 
@@ -68,11 +68,11 @@ void TUnk_E55600::fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) {
     TUnk_E56158::fn_7100A48740(in_id, in_value);
 }
 
-AkUInt32 TUnk_E55600::fn_710097AF50() const {
+AkUInt32 TUnk_E55600::fn_7100A083C0() {
     return 3;
 }
 
-AkUInt32 TUnk_E55600::fn_710097AF60() const {
+AkUInt32 TUnk_E55600::fn_7100A083D0() {
     return 12;
 }
 

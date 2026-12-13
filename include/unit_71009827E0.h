@@ -64,8 +64,8 @@ public:
     void fn_7100A4CC40() override;  // slot 44: fn_7100983B20 (empty)
     void fn_7100A4CC50() override;  // slot 45: fn_7100983B30 (empty)
     AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100983EB0 (0)
-    AkUInt32 fn_710097AF50() const override;  // slot 90 (the +0x10 base's slot): 0
-    AkUInt32 fn_710097AF60() const override;  // slot 91 (the +0x10 base's slot): 9
+    AkUInt32 fn_7100A083C0() override;  // slot 90 (the +0x10 base's slot): 0
+    AkUInt32 fn_7100A083D0() override;  // slot 91 (the +0x10 base's slot): 9
 
     // The source of a key, null when none has it.
     TUnk_A6F9E0* fn_7100984180(AkUInt32 in_uKey);

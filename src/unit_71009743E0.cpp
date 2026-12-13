@@ -1,5 +1,6 @@
 #include "unit_71009743E0.h"
 #include "unit_7100979E10.h"
+#include "unit_71009CF7B0.h"
 
 // Wwise (Audiokinetic) 2024.1 interactive music: the child/music context bases and the music node base
 // (TUnk_E54108), plus the out-of-line copies of the node bases' inline members this unit emits. No symbols, RTTI or
@@ -56,7 +57,7 @@ void TUnk_E54108::fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) {
     fn_7100977300(in_bFlag, in_uValue);
 }
 
-AkUInt32 TUnk_E54108::fn_710097AF50() const {
+AkUInt32 TUnk_E54108::fn_7100A083C0() {
     return 3;
 }
 
@@ -64,6 +65,10 @@ AkUInt32 TUnk_E54108::fn_710097AF50() const {
 
 AkUInt16 TUnk_E54528::fn_71009771A0() {
     return m_children.m_length;
+}
+
+void TUnk_E54428::fn_7100A08420() {
+    fn_7100A1F340(this, 0);
 }
 
 TUnk_E54428* TUnk_E54470::fn_71009771E0() const {
@@ -103,6 +108,16 @@ void TUnk_E54930::fn_7100973B40() {
     if (!m_pParent && m_pShared) {
         m_pShared->fn_71009723C0();
     }
+}
+
+TUnk_A4BE10* fn_7100978260(const AkNodeObjectKey& in_key) {
+    TUnk_A1F340* pItem;
+    if (!in_key.m_bIsBus) {
+        pItem = g_pIndex->m_items[0].GetPtrAndAddRef(in_key.m_id);
+    } else {
+        pItem = g_pIndex->m_items[1].GetPtrAndAddRef(in_key.m_id);
+    }
+    return static_cast<TUnk_A4BE10*>(pItem);
 }
 
 void TUnk_E54930::fn_71009785A0(TUnk_971F40* in_pShared) {

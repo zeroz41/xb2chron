@@ -64,13 +64,13 @@ class TUnk_E56D68 : public TUnk_E5ACA8 {
 public:
     TUnk_E56D68(TUnk_E56738* in_pCtx, TUnk_E55D50* in_pTrack)
         : m_pCtx(in_pCtx), m_pTrack(in_pTrack), m_uSwitch(0), m_uPrevSwitch(0) {
-        m_pTrack->addRef();
+        m_pTrack->AddRef();
     }
     // Inline: the deleting destructor (fn_71009907D0) repeats the body instead of calling fn_7100990750.
     virtual ~TUnk_E56D68() {
         fn_7100A16EE0();
         m_indices.term();
-        m_pTrack->release();
+        m_pTrack->Release();
         m_pTrack = 0;
     }
     // slot 1: keeps the previous value, takes the new one, rebuilds the indices and tells the context

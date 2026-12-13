@@ -10,7 +10,7 @@ AK::PluginRegistration AkOpusWemCodecRegistration(AKCOMPANYID_AUDIOKINETIC, 20, 
 
 TUnk_E568C8::TUnk_E568C8(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent) : TUnk_E565A0(in_pParent), m_pNode(in_pNode) {
     if (m_pNode) {
-        m_pNode->addRef();
+        m_pNode->AddRef();
         m_pNode->fn_7100975C20();
     }
 }
@@ -18,7 +18,7 @@ TUnk_E568C8::TUnk_E568C8(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent) : TUnk_
 TUnk_E568C8::~TUnk_E568C8() {
     if (m_pNode) {
         m_pNode->fn_7100975C30();
-        m_pNode->release();
+        m_pNode->Release();
     }
 }
 
@@ -43,7 +43,7 @@ bool TUnk_E568C8::fn_710098DCB0() {
 TUnk_E56A60::TUnk_E56A60(TUnk_E54108* in_pNode, TUnk_E565A0* in_pParent)
     : TUnk_E565A0(in_pParent), m_pNode(in_pNode), m_bSlot34(true) {
     if (m_pNode) {
-        m_pNode->addRef();
+        m_pNode->AddRef();
         m_pNode->fn_7100975C20();
     }
 }
@@ -52,7 +52,7 @@ TUnk_E56A60::~TUnk_E56A60() {
     m_iterator.fn_71009875C0();
     if (m_pNode) {
         m_pNode->fn_7100975C30();
-        m_pNode->release();
+        m_pNode->Release();
     }
 }
 

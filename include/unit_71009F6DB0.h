@@ -359,7 +359,7 @@ public:
 };
 
 // table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot
-// fn_710097AF60), 0 from fn_710097AF50. A node with children (TUnk_E54528) adding no fields. Its slots 2, 23, 24,
+// fn_7100A083D0), 0 from fn_7100A083C0. A node with children (TUnk_E54528) adding no fields. Its slots 2, 23, 24,
 // 26..28, 30..34 are the same functions TUnk_E54108's table holds (a shared intermediate class is a lead, not
 // applied); slots 21 (fn_71009F7520), 87 and 91 are its own.
 class TUnk_E58FB0 : public TUnk_E54528 {
@@ -381,8 +381,8 @@ public:
     void fn_7100976E20() override;
     AkUInt32 fn_71009F7400() override;  // slot 87: 0
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
-    AkUInt32 fn_710097AF50() const override;
-    AkUInt32 fn_710097AF60() const override;
+    AkUInt32 fn_7100A083C0() override;
+    AkUInt32 fn_7100A083D0() override;
 };
 
 #endif
