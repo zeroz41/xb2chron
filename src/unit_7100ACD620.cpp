@@ -243,7 +243,7 @@ AKRESULT TUnk_E60248::fn_7100ACEDA0(TUnk_E5BE80* in_pCtx) {
 }
 
 void TUnk_E60248::fn_7100ACEDB0(TUnk_E5F870State* io_pState) {
-    if (io_pState->m_pData && m_pCtx->m_pParamSet) {
+    if (io_pState->m_pData && m_pCtx->m_paramSet.m_pShared) {
         fn_7100ACEDD0(io_pState);
     }
 }

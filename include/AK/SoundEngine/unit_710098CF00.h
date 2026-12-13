@@ -258,6 +258,7 @@ public:
     TUnk_E55D50* m_pTrack;           // +0x80: referenced while the context lives
     AkUInt32 m_uIndex;               // +0x88: the rule's switch list index (role unproven)
     TUnk_A39CA0 m_trackArg;          // +0x90: passed to the track's slot 46 (role unproven)
+    AkUInt8 pad_A0[0x8];             // not set by the constructor
     AkInt32 m_iOffset;               // +0xA8: the node's first item position plus the rule's end offset (role unproven)
     AkUInt8 m_bStarted : 1;          // +0xAC bit 0: slot 14 set it once fn_710098EEE0 ran (role unproven)
     AkUInt8 m_bStopped : 1;          // +0xAC bit 1: slot 15 set it before its last count release (role unproven)

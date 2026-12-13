@@ -110,7 +110,7 @@ TUnk_E5DE88* TUnk_E5DE88::fn_7100A70160(TUnk_9FA300* in_pOwner) {
             pObj = AkNew(0, TUnk_E5DF68);
     }
     if (!pObj) {
-        if (!in_pOwner->m_bTrackable || in_pOwner->m_eKind == 2)
+        if (!in_pOwner->m_bTrackable || in_pOwner->m_positioning.m_eKind == 2)
             return NULL;
         pObj = AkNew(0, TUnk_E5DFD8);
         if (!pObj)

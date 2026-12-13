@@ -187,6 +187,8 @@ TUnk_E5EE00::TUnk_E5EE00(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode)
     m_pNextVoice = 0;
 }
 
+TUnk_E5EE00::~TUnk_E5EE00() {}
+
 inline TUnk_E59980* TUnk_E5EE00::GetBus() const {
     return static_cast<TUnk_E59980*>(m_pNode);
 }

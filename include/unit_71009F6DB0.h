@@ -4,6 +4,8 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_7100A48490.h"
 #include "unit_7100A13620.h"  // TUnk_E5ACA8 (base of TUnk_E5BF98)
+#include "unit_7100A17480.h"  // TUnk_A1ECE0 (TUnk_9FA300::m_positioning)
+#include "unit_7100A39CA0.h"  // TUnk_A39CA0 (TUnk_9FA300::m_paramSet)
 #include "AK/SoundEngine/Common/AkIndexable.h"
 
 // Wwise (Audiokinetic) 2024.1 code of unit_71009F6DB0 with no symbols, no RTTI. The class and field names are not
@@ -377,10 +379,11 @@ private:
 };
 
 // The voice context's second base, at its +0x68 (sub-table lbl_7100E5C068 of TUnk_E5BE80): destructors and five
-// inline slots.
+// inline slots. The destructor is inline and empty: ~TUnk_9FA300 (fn_71009F95A0) goes from its members straight to
+// ~TUnk_E5BF98, and the binary has no table of this class's own.
 class TUnk_E5C068 {
 public:
-    virtual ~TUnk_E5C068();
+    virtual ~TUnk_E5C068() {}
     virtual AKRESULT fn_710097BD40() { return AK_Fail; }
     virtual void* fn_710097BD50() { return 0; }
     virtual AKRESULT fn_710097BD60() { return AK_Fail; }
@@ -389,7 +392,23 @@ public:
 };
 
 class TUnk_A44420;  // below
-class TUnk_A39640;  // what fn_7100A39640 (unit_7100A35800) reads (layout not recovered)
+
+class TUnk_E5AA88;  // the plug-in context (unit_7100A0C9D0.h)
+
+// An item of TUnk_9FA300's +0x190 and +0x1A8 arrays (trivially destroyed; no reader found in the context's unit, so
+// neither its type nor its size is recovered: the size here is a placeholder). The name is not the original's.
+struct TUnk_9FA300Item {
+    AkUInt8 pad_0[0x8];
+};
+
+// TUnk_9FA300's member at +0xF0: an array whose own destructor ends it (the context's destructor ends it after
+// m_positioning, as a member; items not read in the context's unit, type not recovered). The name is not the
+// original's.
+struct TUnk_9FA300List {
+    ~TUnk_9FA300List() { m_items.term(); }
+
+    AkNodeArray<TUnk_9FA300Item> m_items;
+};
 
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
@@ -397,6 +416,9 @@ public:
     // The voice passes its parameters' +0x10 and its node, fn_7100ABF370 the same two; the body stores in_pNode at
     // m_pNode, counts it (+0x24: its TUnk_A1F340 count) and m_rtpcKey's game object (TUnk_A70410::addRef).
     TUnk_9FA300(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode);
+    // fn_71009F95A0 (out of line: TUnk_E5BE80's and TUnk_E5EE00's destructors call it): drops the owned entries'
+    // groups, lists the context again, unregisters its groups, then ends the arrays and members.
+    ~TUnk_9FA300() override;
     // The key of the context's entry (reads +0x20 of the object at +0x1C0).
     AkUInt32 fn_71009FAC30();
     // The attenuation when m_bScaleDistance is set (cached at +0x188, else looked up by the id at +0x16C under the
@@ -454,12 +476,13 @@ public:
     // original's)
     TUnk_A44420* m_pNextVoice;
     // +0x78: what fn_7100A39640, fn_7100A39760 and fn_7100A398A0 (unit_7100A35800) read for the voice's
-    // pass-through node (TUnk_E60248::fn_7100ACEDB0 skips the voice without it; type not recovered, role unproven,
-    // the name is not the original's)
-    TUnk_A39640* m_pParamSet;
-    AkUInt8 pad_80[0x68];
+    // pass-through node through m_pShared (TUnk_E60248::fn_7100ACEDB0 skips the voice without it); the constructor
+    // builds it (fn_7100A39CA0), the destructor ends it (fn_7100A39CC0) (role unproven, the name is not the original's)
+    TUnk_A39CA0 m_paramSet;
+    AkUInt8 pad_88[0x60];
     AkReal32 m_fVolumeDB;  // +0xE8
-    AkUInt8 pad_EC[0x14];
+    AkUInt8 pad_EC[0x4];
+    TUnk_9FA300List m_list;  // +0xF0 (role unproven)
     // +0x100: the product of the voice's gains and fades, at least 0 (the voice's slot 15 and the context level's slot
     // 16 compute it; inferred the SDK's fade ratio; the name is not the original's).
     AkReal32 m_fFadeRatio;
@@ -483,26 +506,28 @@ public:
     // +0x154: the lower-engine voice's fn_7100ACA320 sets 101.0f when the voice is in state 0x2E (role unproven; the
     // name is not the original's)
     AkReal32 m_fStoppedValue;
-    AkUInt8 pad_158[0x18];
-    AkReal32 m_fDistanceScale;  // +0x170: applies when m_bScaleDistance is set
-    AkUInt8 pad_174[0xC];
-    AkUInt16 m_eKind : 3;          // +0x180 bits 0-2 (also the mixer-input context's slot 9)
-    AkUInt16 m_eSpatialMode : 3;   // +0x180 bits 3-5: the mixer-input context's slot 15 (role unproven)
-    AkUInt16 m_bScaleDistance : 1;  // +0x180 bit 6
-    AkUInt16 pad_180_7 : 2;
-    AkUInt16 m_bReported : 1;  // +0x180 bit 9: TUnk_E5DFD8 slots 7 and 8 answer it (kinds other than 1 and 2)
-    AkUInt16 pad_180_10 : 6;
-    AkUInt8 pad_182[0x3E];
+    AkUInt8 pad_158[0x10];
+    TUnk_A1ECE0 m_positioning;  // +0x168: the attenuation and the kind bits (role unproven; the name is not the original's)
+    // +0x190, +0x1A8: arrays the destructor ends first (items not read in the context's unit; role unproven)
+    AkNodeArray<TUnk_9FA300Item> m_listA;
+    AkUInt8 pad_1A0[0x8];
+    AkNodeArray<TUnk_9FA300Item> m_listB;  // +0x1A8
+    AkUInt8 pad_1B8[0x8];
     // +0x1C0: the node the context plays (its m_key is fn_71009FAC30's value; inferred: the SDK's sound node) (role
     // name, not the original's).
     TUnk_A4BE10* m_pNode;
     TUnk_E5DE88* m_pVoiceTracker;  // +0x1C8
-    AkUInt8 pad_1D0[0x14];
+    // +0x1D0: entries of m_entries the context owns: the destructor takes each out (fn_7100A6B620) and unregisters its
+    // group when no other entry uses it (role unproven; the name is not the original's)
+    AkNodeArray<TUnk_A6B620Item> m_ownedEntries;
+    AkUInt8 pad_1E0[0x4];
     // +0x1E4: the key the mixing nodes' mixer-context slots (TUnk_E5F358, unit_7100ABA820) hand the panner with (slots
     // 27 / 28) or the direct speaker volumes (slot 17, anonymous output configurations only) (role unproven; the name is
     // not the original's).
     AkUInt32 m_uPannerKey;
-    AkUInt8 pad_1E8[0x10];
+    // +0x1E8: the plug-in contexts fn_71009FA140 builds in place (0x98 bytes each, grown by fn_71009FDCC0); the
+    // destructor destroys them (role unproven; the name is not the original's)
+    AkNodeArray<TUnk_E5AA88> m_fxContexts;
     // +0x1F8: bit 0 is cleared whenever a setting it depends on changes (fn_71009FAA50, TUnk_E54EE0's id-0x21 slot);
     // bit 2 is fn_71009FAA50's flag (the names are not the original's).
     AkUInt8 m_bCacheValid : 1;

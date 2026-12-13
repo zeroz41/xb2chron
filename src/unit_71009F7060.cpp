@@ -7,6 +7,7 @@
 #include "unit_71009F3A30.h"
 #include "unit_7100A987D0.h"
 #include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_E614D0
+#include "unit_7100A0C9D0.h"  // TUnk_E5AA88 (TUnk_9FA300::m_fxContexts)
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -177,6 +178,26 @@ AKRESULT TUnk_9F8B00::fn_71009F9240(AkUInt32 in_uSize, AkUInt32& out_uSkipped) {
 
 void TUnk_9F8B00::fn_71009F9380(TUnk_StreamInfo& out_info) {
     m_pStream->fn_7100B669C0(out_info);
+}
+
+TUnk_9FA300::~TUnk_9FA300() {
+    // declared first: the mask then takes the frame's free slot and the flag the local area, as in the original
+    AkUInt64 uMask;
+    bool bGroupUsed = true;
+    for (TUnk_A6B620Item* pEntry = m_ownedEntries.Begin(); pEntry != m_ownedEntries.End(); ++pEntry) {
+        m_entries.fn_7100A6B620(pEntry->m_pItem, &bGroupUsed);
+        if (!bGroupUsed) {
+            fn_7100A16DE0(pEntry->m_group);
+        }
+    }
+    m_ownedEntries.removeAll();
+    uMask = fn_71009FD660();
+    fn_7100A47790(&uMask, fn_71009CAE10());
+    fn_7100A16EE0();
+    m_listA.term();
+    m_listB.term();
+    m_fxContexts.term();
+    m_ownedEntries.term();
 }
 
 void TUnk_9FA300::fn_71009FA300() {

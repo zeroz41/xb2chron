@@ -245,9 +245,8 @@ class TUnk_E59980;  // unit_71009F7060.h
 class TUnk_E5EE00 : public TUnk_9FA300 {
 public:
     TUnk_E5EE00(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode);  // fn_7100AA0D70
-    // fn_7100AA0DC0 (D0 fn_7100AA0DE0; thunks fn_7100AA0DD0 / fn_7100AA0E10 from the +0x68 base). Not defined yet:
-    // its D2 tail-calls an out-of-line ~TUnk_9FA300 (fn_71009F95A0), which the base does not declare yet; defining it
-    // here would inline the base's. It is the key function, so the table is not emitted until then.
+    // fn_7100AA0DC0 (D0 fn_7100AA0DE0; thunks fn_7100AA0DD0 / fn_7100AA0E10 from the +0x68 base): empty, its D2
+    // tail-calls ~TUnk_9FA300 (fn_71009F95A0). The key function: the table comes out with it.
     ~TUnk_E5EE00() override;
     // Slots 5/6 (fn_7100AA0FF0 / fn_7100AA1010): clear m_bCacheValid and set bits 4 and 5 of the bus's +0x18C.
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override;

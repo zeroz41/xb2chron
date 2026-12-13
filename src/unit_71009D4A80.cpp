@@ -78,13 +78,13 @@ void TUnk_E58128::fn_71009D99E0(TUnk_E58128Pos& out_position) {
 
 bool TUnk_E58128::fn_71009D9A40() { return m_pCtx->m_bTrackable; }
 
-AkUInt8 TUnk_E58128::fn_71009D9A50() { return m_pCtx->m_eKind; }
+AkUInt8 TUnk_E58128::fn_71009D9A50() { return m_pCtx->m_positioning.m_eKind; }
 
 bool TUnk_E58128::fn_71009D9E50(AkReal32& out_fMaxDistance) {
     return m_pCtx->m_pNode->fn_7100A53C40(out_fMaxDistance);
 }
 
-AkUInt8 TUnk_E58128::fn_71009D9E70() { return m_pCtx->m_eSpatialMode; }
+AkUInt8 TUnk_E58128::fn_71009D9E70() { return m_pCtx->m_positioning.m_eSpatialMode; }
 
 AKRESULT TUnk_E58100::fn_71009D4C00(const TUnk_9FAD10Out& in_transform) {
     m_transform = in_transform;
