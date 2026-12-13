@@ -48,6 +48,8 @@ void OnAssertionFailure(AssertionType type, const char* condition, const char* f
 void LogImpl(const LogMetaData& metaData, const char* format, ...);
 // what NN_ABORT_UNLESS calls (the release build passes empty texts and line 0)
 [[noreturn]] void AbortImpl(const char* condition, const char* functionName, const char* fileName, int lineNumber);
+// the Switch 2 SDK's NN_ABORT_UNLESS: no texts at all (the movie player's property reads)
+[[noreturn]] void AbortImpl();
 // the same for a failed result (ml::DevFileNxTh::initializeSave's save mount)
 [[noreturn]] void AbortImpl(const char* condition, const char* functionName, const char* fileName, int lineNumber,
                             const ::nn::Result* result, const char* format, ...);

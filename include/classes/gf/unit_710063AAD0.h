@@ -20,6 +20,9 @@ class GfComSound;
 // symbol, RTTI or donor names it (the class and field names are not the original's).
 class WaveAttackHitInfo {
 public:
+    // fn_710063BE30: no handles (-1), everything else empty or zero, its attack part by its constructor
+    WaveAttackHitInfo();
+
     GF_OBJ_HANDLE* m_owner;   // 0x0: the shooter's handle (its object's 0xF8)
     GF_OBJ_HANDLE* m_target;  // 0x8: Homing: the property's first target
     GfComSound* m_sound;      // 0x10: the shooter's sound component

@@ -63,5 +63,9 @@ public:
     bool m_isOtherPartsOff;  // applyPartsRatio sets the other parts' ratios to 0
     bool pad_71;             // cleared by the constructor, set by createDead
 };
+// Switch 2 only (out of line in gf_req_scom.cpp, after Switch 1's inline checkVFadeEffect there): the effect type a
+// volume fade of obj takes for effect: 2..8 and 16 as they are, 1 becomes 16 for an object
+// GfDataUtil::isEffectKagutsuchi accepts, 0 for any other; WaveWeaponFade::fn_71005C06E0 calls it
+VFEFF fn_7100647F40(VFEFF effect, GF_OBJ_HANDLE* obj);
 }  // namespace gf
 #endif

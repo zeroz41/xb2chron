@@ -12,10 +12,10 @@ namespace gf {
 class LipSyncPlugin : public ::gf::Plugin {
 public:
     LipSyncPlugin();
-    // what a behavior's plugin manager makes it with (inline: GfComBehaviorNpc's unit emits it, citing this header)
+    // what a behavior's plugin manager makes it with (inline: Switch 2 keeps one copy, the wave player's unit's,
+    // passing no file name and line 0)
     static Plugin* create() {
-#line 23 "D:/Monolithsoft/BF2/prog/application/BF2\\gf/object/component/behavior/plugin/gf_lip_sync_plugin.h"
-        return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LipSyncPlugin;
+        return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LipSyncPlugin;
     }
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~LipSyncPlugin() {}  // slot 1

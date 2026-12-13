@@ -31,9 +31,14 @@ public:
     // table 0x7100B65F28; the constructor builds one at 0x54f0 (a member, so defined here; Listener.h includes this)
     class Listener {
     public:
+        // inline: the behavior's constructor stores the table and clears the owner
+        Listener() : m_owner(nullptr) {}
         virtual void onWkStandbyLogout();  // slot 0
         GfComBehaviorEnemy* m_owner;  // the behavior it listens for (the name is not the original's)
     };
+    // GfObjFactory's enemy component (fn_71006172D0, fn_7100618AF0 call it on a new object): Switch 2 has it out of
+    // line (the symbols leave it unnamed: fn_7100590F80; 2.0.0 names it)
+    GfComBehaviorEnemy();
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     // the table's key function: takes the enemy out of its battle lock's count, cleans up, then the members go
     virtual ~GfComBehaviorEnemy();  // slot 1
@@ -83,7 +88,7 @@ public:
     void setStateId(gf::enemy::STATE_ID state);
     // takes its object out of targeting (GfObj flag bit 2, m_field.pad_52a8) and makes it invincible while its data
     // says it is no target, in states 6, 7 and 13, or while its squad gimmick's invincible condition holds (a battle
-    // lock's member that is not pad_550c is a target and invincible)
+    // lock's member that is not m_waveBattleSet is a target and invincible)
     void updateInvincible();
     // whether the enemy may go into battle now: a valid object, battles allowed (GfGameManager, btl::Utility), not a
     // siren battle setup's pad_b1 enemy; after reqChangeBattleAfterIdle (pad_54e2) only in the S_idle / S_move
@@ -168,14 +173,16 @@ public:
     mm::Vec3 pad_54d0;  // what it answers MsgObjectGetVelocity (0x1000049) with
     // set while the enemy is counted in its sensor's battle lock (GmkBattleLock::m_enemyCount); update counts it in and
     // out, the destructor takes it out
-    bool pad_54e0;
+    bool m_inBattleLock;  // the name is not the original's
     bool m_waitBattleInWalk;  // StateFieldWalk::leave clears it (the name is not the original's)
     bool m_reqChangeBattleAfterIdle;  // reqChangeBattleAfterIdle sets it (the name is not the original's)
     // set by reqChangeBattle (the name is not the original's)
     bool m_reqChangeBattle;
-    bool pad_54e4;  // recieveMessage sets it on message 0x1000044 (before the damage it hands its sender)
+    // recieveMessage sets it on message 0x1000044 (before the battle-trigger damage it hands its sender);
+    // gf_game_obj's battle pair check returns early while it is set (the name is not the original's)
+    bool m_triggeredBattle;
     unsigned char pad_54e5[0x3];
-    void* pad_54e8;  // its Listener clears it on a standby logout
+    void* m_standbyWork;  // its Listener clears it on a standby logout (the name is not the original's)
     // the constructor's listener (the name is not the original's)
     Listener m_listener;
     // bit 0: the right, bit 1: the left weapon object whose alpha updateWeapon still has to set
@@ -186,8 +193,12 @@ public:
     // sets state 0 (setStateId; the name is not the original's)
     float m_battleDelayDuration;
     float m_battleDelayTimer;  // setStateId clears it on entering battle (the name is not the original's)
-    bool pad_550c;  // zeroed by the constructor; gmk::GmkEnemyInstsWaveExtension::setBattleStateEnemy sets it
-    bool pad_550d;  // onPopped: set for pop action types 5 and 6
+    // zeroed by the constructor; gmk::GmkEnemyInstsWaveExtension::setBattleStateEnemy sets it, and updateInvincible
+    // then leaves the lock member open (the name is not the original's)
+    bool m_waveBattleSet;
+    // onPopped: set for pop action types 5 and 6; StateFieldSquadMember then goes on to getNextFieldStateId (the
+    // name is not the original's)
+    bool m_popToField;
 };
 }  // namespace gf
 

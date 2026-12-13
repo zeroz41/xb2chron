@@ -77,7 +77,7 @@ bool fn_7100569ED0(gf::GF_OBJ_HANDLE* handle, bool mode, float distance);
 // moveStop (AI_MoveStop)
 bool fn_710056A190(gf::GF_OBJ_HANDLE* handle, bool flag);
 // turnTarget (AI_TurnTarget)
-void fn_7100569880(gf::GF_OBJ_HANDLE* handle);
+bool fn_7100569880(gf::GF_OBJ_HANDLE* handle);
 // isArts (AI_IsEnableArts) / isDriverArts (AI_IsEnableArtsByID)
 bool fn_710056A6C0(gf::GF_OBJ_HANDLE* handle, int arts, int arg);
 bool fn_710056A8A0(gf::GF_OBJ_HANDLE* handle, int id, int arg);

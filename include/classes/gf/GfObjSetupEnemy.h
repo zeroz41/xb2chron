@@ -34,7 +34,9 @@ public:
     unsigned char pad_b0;  // 0xb8
     bool m_isBattleOnPop;  // the name is not the original's
     unsigned char pad_b2;
-    unsigned char pad_sw2_bb;  // Switch 2 only: the init param's pad_sw2_a0
+    // Switch 2 only: the init param's pad_sw2_a0; when set, the party calls out as the enemy appears (the wave
+    // battle's GfWaveBattleObjWatcher::fn_7100559470 has each party member try voice 4; the name is not the original's)
+    unsigned char m_partyVoice;  // 1: set
     unsigned int pad_b4;  // 0xbc
     unsigned int m_bladeId;  // 0xc0
     unsigned char pad_c4[0x4];

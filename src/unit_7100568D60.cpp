@@ -248,6 +248,23 @@ int fn_7100569780() {
     return num;
 }
 
+// AI_TurnTarget's twin: the enemy turns to its target, flattened onto the ground plane
+bool fn_7100569880(GF_OBJ_HANDLE* handle) {
+    GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
+    if (enemy == nullptr) {
+        return false;
+    }
+    const mm::Vec3& pos = enemy->fn_71005B7DE0();
+    GfObjAcc acc(GfObjUtil::getObj(enemy->m_target->m_target));
+    mm::Vec3 offset = acc.getWorldTransform().position - pos;
+    offset.y = 0.0f;
+    // taken whole from the vector (vec()): the y store stays a lane insert, not a store and reload
+    mm::Vec3 dir(offset.vec());
+    dir.normalizeEst();
+    enemy->fn_71005B9A10(dir);
+    return true;
+}
+
 // AI_StartMoveTarget's twin: chase the target at distance
 bool fn_7100569990(GF_OBJ_HANDLE* handle, float distance, float speed) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);

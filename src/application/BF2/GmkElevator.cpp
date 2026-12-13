@@ -11344,7 +11344,7 @@ void GmkEnemyInstsWaveExtension::setBattleStateEnemy(gf::GF_OBJ_HANDLE* handle, 
     } else {
         behavior->setStateId(gf::enemy::STATE_ID(0));
     }
-    behavior->pad_550c = true;
+    behavior->m_waveBattleSet = true;
 }
 
 void GmkEnemyInstsWaveExtension::createPopupEffect(gf::GF_OBJ_HANDLE* handle, unsigned char popActType,

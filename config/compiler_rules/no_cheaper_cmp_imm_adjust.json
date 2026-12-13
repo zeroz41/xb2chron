@@ -1,0 +1,98 @@
+{
+ "about": [
+  "build.clang_patches rule `no-cheaper-cmp-imm-adjust`: AArch64 instruction selection moves a compare's constant by one",
+  "(`x > C` to `x >= C+1`, `x < C` to `x <= C-1`, and the signed forms) only when the new constant is a legal `cmp`",
+  "immediate, as LLVM 19, 20 and 21 did, not also when it looks cheaper to materialize. LLVM 22 added the cost test to",
+  "getAArch64Cmp (AArch64ISelLowering.cpp: `NumImmForC > numberOfInstrToLoadImm(C +- 1)`), and its cost counts only",
+  "the low 32 bits (`expandMOVImm(Imm, 32, ...)`, fixed upstream later in 03a091220f38, #249199), so a vector's",
+  "`n > max_size()` (`0x02aaaaaaaaaaaaaa`) stays `hi` where the game has `movk #0xaaab` and `hs` on `max_size() + 1`,",
+  "and `capacity() >= max_size() / 2` becomes `hs 0x0555555555555555` where the game has `and #0x0ffffffffffffffc`",
+  "and `hi` on `0x0555555555555554`. The edits make the cost test false: Linux returns 0 from numberOfInstrToLoadImm",
+  "(only getAArch64Cmp calls it), Windows sets NumImmForC to 0 (the helper is inlined there), macOS clears the result",
+  "of each of the six `NumImmForC > ...` tests (three copies are inlined there).",
+  "It follows `no-nsw-signed-cmn` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use, no-usubsat-one-lowering,",
+  "no-coalescer-terminal-rule, shift-pair-mask-for-loads, no-rev16-any-extend, no-csel-one-csinc,",
+  "pow2-switch-unreachable-default, no-ctpop-pow2-unfold, v1-mispredict-penalty-10 and no-nsw-signed-cmn, in that order)",
+  "made from the official release. It checks each edit's `old` bytes first and the result against `patched_sha256`",
+  "(build.patched_clang). Offsets are file offsets; each `why` names the instruction (virtual address) it changes. A",
+  "macOS copy's ad hoc code signature gets the changed page's hash after the edits (build.refresh_code_signature), so its",
+  "`patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn`",
+   "sha256": "34b9445158d66d7160db05ac308ccf78ca99e3b43fe0c3a3b2f2af4e946f9455",
+   "patched_sha256": "19a31202af194f9581fabd35259a5cfc385b965d894907e5fa0d265358eee56a",
+   "edits": [
+    {
+     "offset": "0x72662e0",
+     "old": "837f0841",
+     "new": "31c0c390",
+     "why": "0x72672e0 `xor eax, eax; ret` at the entry of numberOfInstrToLoadImm (AArch64ISelLowering.cpp; its only caller is getAArch64Cmp), so every `NumImmForC > numberOfInstrToLoadImm(C +- 1)` test is false and the constant moves only to a legal immediate, as in LLVM 21"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn`",
+   "sha256": "9a6536aa2b58d78b5d67e622d0caef28fbde6cb97cb96c8d6efb9a4a134d7d63",
+   "patched_sha256": "414b2b30a69b15dd1869125be4a55e5c0c0f21dfc060fc76b14e003e0992d7a4",
+   "edits": [
+    {
+     "offset": "0x1508f69",
+     "old": "418b7508",
+     "new": "31f66690",
+     "why": "0x141509b69 `xor esi, esi` instead of `mov esi, [r13+8]` (the size of the instruction list expandMOVImm made for C, i.e. NumImmForC, inlined numberOfInstrToLoadImm) in getAArch64Cmp (AArch64ISelLowering.cpp), so the four `cmp esi, ebp; jbe` tests never adjust and the constant moves only to a legal immediate, as in LLVM 21"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn`",
+   "sha256": "5b76c78bc6206b6942c8668f17c300f12a7a7b304676ca77e7c273c5e053bca9",
+   "patched_sha256": "2121f9ce7848e6fcaafbbce8701830ba768150a5f6961696d995c286eb2335a3",
+   "edits": [
+    {
+     "offset": "0xce69e0",
+     "old": "fa979f1a",
+     "new": "1a008052",
+     "why": "0x100ce69e0 `mov w26, #0` instead of `cset w26, hi` after a `NumImmForC > numberOfInstrToLoadImm(C +- 1)` compare in getAArch64Cmp (AArch64ISelLowering.cpp), so the constant moves only to a legal immediate, as in LLVM 21"
+    },
+    {
+     "offset": "0xce6ac8",
+     "old": "fa979f1a",
+     "new": "1a008052",
+     "why": "0x100ce6ac8 `mov w26, #0` instead of `cset w26, hi` after a `NumImmForC > numberOfInstrToLoadImm(C +- 1)` compare in getAArch64Cmp (AArch64ISelLowering.cpp), so the constant moves only to a legal immediate, as in LLVM 21"
+    },
+    {
+     "offset": "0xce6c64",
+     "old": "fa979f1a",
+     "new": "1a008052",
+     "why": "0x100ce6c64 `mov w26, #0` instead of `cset w26, hi` after a `NumImmForC > numberOfInstrToLoadImm(C +- 1)` compare in getAArch64Cmp (AArch64ISelLowering.cpp), so the constant moves only to a legal immediate, as in LLVM 21"
+    },
+    {
+     "offset": "0xce6cf4",
+     "old": "fa979f1a",
+     "new": "1a008052",
+     "why": "0x100ce6cf4 `mov w26, #0` instead of `cset w26, hi` after a `NumImmForC > numberOfInstrToLoadImm(C +- 1)` compare in getAArch64Cmp (AArch64ISelLowering.cpp), so the constant moves only to a legal immediate, as in LLVM 21"
+    },
+    {
+     "offset": "0xce722c",
+     "old": "fa979f1a",
+     "new": "1a008052",
+     "why": "0x100ce722c `mov w26, #0` instead of `cset w26, hi` after a `NumImmForC > numberOfInstrToLoadImm(C +- 1)` compare in getAArch64Cmp (AArch64ISelLowering.cpp), so the constant moves only to a legal immediate, as in LLVM 21"
+    },
+    {
+     "offset": "0xce72d0",
+     "old": "fa979f1a",
+     "new": "1a008052",
+     "why": "0x100ce72d0 `mov w26, #0` instead of `cset w26, hi` after a `NumImmForC > numberOfInstrToLoadImm(C +- 1)` compare in getAArch64Cmp (AArch64ISelLowering.cpp), so the constant moves only to a legal immediate, as in LLVM 21"
+    }
+   ]
+  }
+ ]
+}

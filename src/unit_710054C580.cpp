@@ -232,7 +232,7 @@ void GfGameWaveBattle::fn_710054D340() {
     m_flags |= 1;
 }
 
-unsigned int GfGameWaveBattle::fn_710054D350() {
+bool GfGameWaveBattle::fn_710054D350() {
     return m_flags & 1;
 }
 

@@ -5,6 +5,7 @@
 // game carries (MovieDecoderPlayer) reaches.
 
 #include "nn/os.h"
+#include "nn/movie.h"
 
 namespace movie {
 
@@ -140,8 +141,17 @@ void SetCoreMask(unsigned long coreMask);
 
 // a decoded video frame (the Switch 2 VideoHandler acquires them from its decoder; the results are the library's
 // status codes)
+enum PixelStorageType {};
+enum VideoDecoderOutputFormat {};
+enum VideoCodecMode {};
+enum AudioDecoderOutputFormat {};
+enum AudioCodecMode {};
+
 class VideoFrame {
 public:
+    VideoFrame();
+    int SetPixelStorageType(PixelStorageType type);
+    int SetBuffer(void* buffer, unsigned long size);
     int GetEndOfStreamState(bool* endOfStream);
     int GetTimeStamp(nn::TimeSpan* timeStamp);
     int SetEndOfStreamState(bool endOfStream);
@@ -150,13 +160,43 @@ public:
 // the Switch 2 SDK's decoders (the movie player's Finalize calls Finalize; VideoHandler acquires and releases frames)
 class VideoDecoder {
 public:
+    VideoDecoder();
+    ~VideoDecoder();
+    int Initialize(void* buffer, unsigned long size, nn::movie::MediaMimeType mimeType,
+                   VideoDecoderOutputFormat outputFormat, VideoCodecMode codecMode);
+    int Configure(const nn::movie::MediaProperty* property, const void* config, unsigned long size);
+    int GetVideoFrameRequirements(nn::movie::MediaProperty* requirements);
+    int RegisterVideoFrame(VideoFrame** frames, int count);
+    int GetInputReadyEvent(nn::os::SystemEventType** event);
+    int GetOutputReadyEvent(nn::os::SystemEventType** event);
     void Finalize();
+    int Start();
+    int Flush();
     int AcquireVideoFrame(VideoFrame** frame);
     int ReleaseVideoFrame(VideoFrame* frame);
 };
+// a decoded audio frame (0x60 bytes; the movie player gives each an nn::movie::Buffer)
+class AudioFrame {
+public:
+    AudioFrame();
+    int SetBuffer(nn::movie::Buffer* buffer);
+    int SetChannelCount(int count);
+};
+
 class AudioDecoder {
 public:
+    AudioDecoder();
+    ~AudioDecoder();
+    int Initialize(void* buffer, unsigned long size, nn::movie::MediaMimeType mimeType,
+                   AudioDecoderOutputFormat outputFormat, AudioCodecMode codecMode);
+    int Configure(const nn::movie::MediaProperty* property, const void* config, unsigned long size);
+    int GetAudioFrameRequirements(nn::movie::MediaProperty* requirements);
+    int RegisterAudioFrame(AudioFrame** frames, int count);
+    int GetInputReadyEvent(nn::os::SystemEventType** event);
+    int GetOutputReadyEvent(nn::os::SystemEventType** event);
     void Finalize();
+    int Start();
+    int Flush();
 };
 
 }  // namespace movie

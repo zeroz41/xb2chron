@@ -42,10 +42,13 @@ public:
 };
 
 // Switch 2 only (Mercenaries Plus): one timed battle sound of an attack (0x40 bytes; its constructor fn_71005AC600 and
-// empty destructor fn_71005AC740 are out of line in unit_71005AC450). Fields as fn_71005AC600 fills them (the class
+// empty destructor fn_71005AC740 are out of line in unit_71005AC470). Fields as fn_71005AC600 fills them (the class
 // and field names are not the original's).
 class WaveAttackSe {
 public:
+    // the sound of MP_Bl_Skill row id ("SePack"'s BDAT 0x3B tag and "SeSlot"; m_disabled without a slot), played
+    // through player; index (the attack's part) is unused (fn_71005AC600)
+    WaveAttackSe(unsigned int id, unsigned int index, IWaveAttackSePlayer* player);
     ~WaveAttackSe();  // fn_71005AC740
 
     mm::mtl::FixStr<32> m_name;     // 0x0: the sound's name ("btl_%s_%03d")

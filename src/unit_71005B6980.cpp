@@ -73,8 +73,8 @@ const mm::Vec3& GfComPropertyWaveEnemy::fn_71005B7DE0() {
     return m_transform->m_frame->getWorldTransform().position;
 }
 
-const mm::Vec3& GfComPropertyWaveEnemy::fn_71005B7E10() {
-    return m_transform->m_frame->getWorldTransform().position;
+const fw::Transform& GfComPropertyWaveEnemy::fn_71005B7E10() {
+    return m_transform->m_frame->getWorldTransform();
 }
 
 void GfComPropertyWaveEnemy::fn_71005B7E40(const mm::Vec3& position) {
@@ -134,6 +134,15 @@ bool GfComPropertyWaveEnemy::fn_71005B8530(mm::Vec3& out) const {
         out = frame->getWorldTransform().position + m_followOffset;
     }
     return obj != nullptr;
+}
+
+const mm::Vec3* GfComPropertyWaveEnemy::fn_71005B86B0() const {
+    GfObj* obj = GfObjUtil::getObj(m_target->m_target);
+    if (obj == nullptr) {
+        return nullptr;
+    }
+    fw::ReferenceFrame* frame = obj->getComponent<GfComTransform>(GFCOM_SLOT_TRANSFORM)->m_frame.get();
+    return &frame->getWorldTransform().position;
 }
 
 float GfComPropertyWaveEnemy::fn_71005B8720() const {

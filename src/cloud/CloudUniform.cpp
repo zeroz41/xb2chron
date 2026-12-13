@@ -339,7 +339,10 @@ void CloudObjMdl::renderLastPoli() {
     shd->setTexture(orgDep, *calc->m_pDepthTarget0->m_pSubTexture, (CloudSamplerType)1);
     m_mdlUniform.setUniformBlock(mdl);
     reduction->m_counter[3].setUniformBlock(count);
-    for (CloudMdlParts* parts = m_partsList.m_pTop; parts != nullptr; parts = parts->m_pNext) {
+    // declared before the loop: a for-init declaration puts the code after the loop ahead of its body, and the
+    // last m_isEnable test then reads as tbz instead of the original's cmp #1
+    CloudMdlParts* parts;
+    for (parts = m_partsList.m_pTop; parts != nullptr; parts = parts->m_pNext) {
         if (parts->isDisp()) {
             parts->m_uniform.setUniformBlock(col);
             parts->bindVertex();

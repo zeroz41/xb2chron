@@ -17,8 +17,6 @@
 #include "mm/MMStdBase.h"
 #include "mm/mtl/IntrusivePtr.h"
 #include "mm/mtl/Map.h"
-#include "mm/mtl/MTRand.h"
-#include "nn/os.h"
 
 #define ANM_STATE_MACHINE_PATH "D:/Monolithsoft/BF2/prog/libs/anmlib/src/anmlib/statemachine/playback/anm_state_machine.cpp"
 
@@ -266,20 +264,6 @@ bool StateMachine::doTrans(const char* state, const TransInfo& trans, const Inte
     return true;
 }
 
-// inline: its static is reached through the GOT, and it sits after clearState, its first user's callee
-inline float rand() {
-    static mm::mtl::MTRand sRand(nn::os::GetSystemTick().GetInt64Value());
-    if (--sRand.m_left <= 0) {
-        sRand.nextMt();
-    }
-    unsigned int y = *sRand.m_next++;
-    y ^= y >> 11;
-    y ^= (y << 7) & 0x9d2c5680;
-    y ^= (y << 15) & 0xefc60000;
-    y ^= y >> 18;
-    return y * (1.0 / 4294967296.0);
-}
-
 bool StateMachine::setState(const char* state, StartFrameType type) {
     StateMap::iterator n = m_states.find(state);
     if (n == m_states.end()) {
@@ -449,97 +433,6 @@ bool StateMachine::setAdditiveStateSpeed(const char* state, float speed) {
         pState->onSetSpeed();
     }
     return true;
-}
-
-SimplexState::SimplexState(const ResStateData* pRes, mm::mtl::IAllocator& allocator) : AsmState(pRes, allocator) {
-    m_clip.createControl(pRes->m_clips[0], allocator);
-}
-
-SimplexState::~SimplexState() {
-    m_clip.destroyControl();
-}
-
-void SimplexState::attach(AsmBlender* blender) {
-    blender->addClip(m_clip);
-}
-
-void SimplexState::dettach(AsmBlender* blender) {
-    blender->removeClip(m_clip);
-}
-
-void SimplexState::onEnter(AsmListener* listener) {
-    initLoopCount();
-    m_speed = 1.0f;
-    onSetSpeed();
-    notifyEnter(listener);
-}
-
-void AsmState::initLoopCount() {
-    const ResState* pInfo = m_pRes->m_pInfo;
-    const Binding* pBinding = m_pRes->m_clips[0].m_pBinding;
-    m_loop = 0;
-    const ResLoopCount* pLoopCount = pInfo->m_pLoopCount;
-    if (pLoopCount != nullptr) {
-        m_loopCount = pLoopCount->m_min + static_cast<unsigned int>(pLoopCount->m_range * rand());
-    } else if (pBinding != nullptr && Util::getPlayMode(*pBinding) == PLAY_MODE_ONCE) {
-        m_loopCount = 1;
-    } else {
-        m_loopCount = 0;
-    }
-}
-
-void AsmState::notifyEnter(AsmListener* listener) {
-    for (int kind = 0; kind < 5; kind++) {
-        if (listener != nullptr && m_pRes->m_enterAnnotations[kind].size() != 0) {
-            CallBackDetector::execute(*listener, AsmListener::CALLBACK_ENTER, m_pRes->m_enterAnnotations[kind]);
-        }
-        const Array<ResClipData>& clips = m_pRes->m_clips;
-        for (unsigned int i = 0; i < clips.size(); i++) {
-            const ResClipData& clip = clips[i];
-            if (listener != nullptr && clip.m_frameAnnotations[kind].size() != 0) {
-                CallBackDetector::executeStartFrame(*listener, clip.m_start, clip.m_frameAnnotations[kind]);
-            }
-        }
-    }
-}
-
-void SimplexState::onLeave(AsmListener* listener) {
-    notifyLeave(listener);
-}
-
-void AsmState::notifyLeave(AsmListener* listener) {
-    if (listener == nullptr) {
-        return;
-    }
-    for (int kind = 0; kind < 5; kind++) {
-        if (m_pRes->m_leaveAnnotations[kind].size() != 0) {
-            CallBackDetector::execute(*listener, AsmListener::CALLBACK_LEAVE, m_pRes->m_leaveAnnotations[kind]);
-        }
-    }
-}
-
-void SimplexState::update(float dt, AsmListener* listener) {
-    countLoop(m_clip.update(dt, listener));
-}
-
-void SimplexState::onSetSpeed() {
-    m_clip.setSpeed(m_speed);
-}
-
-void SimplexState::onSetWeight() {
-    m_clip.setWeight(m_weight);
-}
-
-void SimplexState::setLocalTime(float time) {
-    m_clip.setLocalTime(time);
-}
-
-float SimplexState::getLocalTime() const {
-    return m_clip.getLocalTime();
-}
-
-AsmClip* SimplexState::getBaseClip() const {
-    return const_cast<AsmClip*>(&m_clip);
 }
 
 }  // namespace anm

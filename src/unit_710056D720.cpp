@@ -1,6 +1,8 @@
 // Switch 2 only (Mercenaries Plus): the mission rewards GfMenuMissionAdapter shows for an MP_MissionList row and the
 // wave battle's result (see the header); the rest of the unit (not written) belongs to classes not declared yet.
 #include "unit_710056D720.h"
+#include "classes/gf/unit_710056CEA0.h"
+#include "classes/gf/unit_7100639270.h"
 #include "classes/gf/GfBdatMP.h"
 #include "classes/gf/GfDataBdat.h"
 #include "gf/GfDataMercenaries.h"
@@ -9,6 +11,35 @@
 #include "plugin/Bdat.h"
 
 namespace gf {
+
+// (the projectile list's tail: its other functions are unit_710056CEA0's)
+void GfWaveBattleProjectileList::fn_710056D720(const ::fw::UpdateInfo& info) {
+    m_impl->fn_710056D740(info);
+}
+
+void GfWaveBattleProjectileList::Impl::fn_710056D740(const ::fw::UpdateInfo& info) {
+    m_flags |= 2;
+    for (GfWaveBattleProjectileBase* projectile : m_projectiles) {
+        projectile->update(info);
+    }
+    m_flags &= ~2;
+    if (m_pendingRemoves.size() != 0) {
+        for (GfWaveBattleProjectileBase*& projectile : m_pendingRemoves) {
+            ProjectileSet::iterator it = m_projectiles.find(projectile);
+            if (it != m_projectiles.end()) {
+                m_projectiles.erase(it);
+            }
+            projectile->release();
+        }
+        m_pendingRemoves.clear();
+    }
+    if (m_pendingAdds.size() != 0) {
+        for (GfWaveBattleProjectileBase*& projectile : m_pendingAdds) {
+            m_projectiles.insert(projectile);
+        }
+        m_pendingAdds.clear();
+    }
+}
 
 GfWaveBattleResult::GfWaveBattleResult(GfAllocator*)
     : m_missionRow(0), m_basePoints(), m_points(), m_bonus(false) {}

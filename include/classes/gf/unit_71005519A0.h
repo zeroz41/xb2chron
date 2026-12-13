@@ -11,8 +11,8 @@ struct WaveEffectParam {
     int m_base[6];
 };
 
-// Switch 2 only (Mercenaries Plus): 0x100 bytes, no table: what fn_71005533E0 (unit_7100551F90, through
-// fn_71005533C0) news on its allocator and keeps by id (constructor fn_7100550C00, unit_710054ECC0: the allocator,
+// Switch 2 only (Mercenaries Plus): 0x100 bytes, no table: what fn_71005533E0 (unit_7100552060, through
+// fn_71005533C0) news on its allocator and keeps by id (constructor fn_7100550C00, unit_7100550C00: the allocator,
 // six base values copied from a parameter block, seven vectors on that allocator with room for eight each). A wave
 // party member's property keeps it (TUnk_E3FD40::m_effectWork); the party's shared gauge sums every member's first
 // value (fn_71005BBFD0). No symbol, RTTI or donor names it (the class and field names are not the original's).
@@ -23,6 +23,16 @@ public:
         int m_amount;
         bool m_on;
     };
+
+    // fn_7100550C00 (unit_7100550C00): the allocator, the six base values from param, seven lists with room for eight
+    // each; GfWaveBattleEffectWorks::fn_71005533E0 news it
+    WaveEffectWork(mm::mtl::IAllocator* allocator, const WaveEffectParam& param);
+    // fn_7100550FA0 (unit_7100550C00): deletes the modifiers of the seven lists (GfWaveBattleEffectWorks::fn_7100552600
+    // deletes the works)
+    ~WaveEffectWork();
+    // fn_71005511F0 (unit_7100550C00): news a modifier of a bond row's type, value and coefficient into its list and
+    // returns it (GfWaveBattleEffectWorks::fn_71005533E0 files it under the bond's blades)
+    Modifier* fn_71005511F0(unsigned char type, unsigned short value, float coefficient);
 
     // a base value plus the amounts of the modifiers of its list that are on
     int fn_71005519A0() const;

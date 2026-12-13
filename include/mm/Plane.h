@@ -10,18 +10,11 @@ namespace mm {
 class Plane {
 public:
     Plane() : normal(Vec3::zero), d(0.0f) {}
-    // through pos, facing normal (made length 1; one too short becomes zero), GfInfo::initialize's planes. The
-    // normal is copied first and scaled in place (GfComEnvSensor::flushGroundSingle's register order needs it)
+    // through pos, facing normal (made length 1 by the estimate; one too short becomes zero), GfInfo::initialize's
+    // planes. Switch 2 normalizes with the NEON estimate where Switch 1 divided by the length (gf::EnviromentSensor's
+    // constructor, its inlined ground and water planes)
     Plane(const Vec3& normal, const Vec3& pos) : normal(normal) {
-        float length = this->normal.length();
-        if (length <= 1e-6f) {
-            this->normal = Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            this->normal.x = scale * this->normal.x;
-            this->normal.y = scale * this->normal.y;
-            this->normal.z = scale * this->normal.z;
-        }
+        this->normal.normalizeEst();
         d = -this->normal.dot(pos);
     }
 

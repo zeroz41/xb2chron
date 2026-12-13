@@ -32,6 +32,9 @@
 #include "classes/gf/GfObjManager.h"
 #include "classes/gf/SCOM_FADE.h"
 #include "mm/Col4.h"
+#include "classes/ui/UIObjectAcc.h"
+#include "classes/gf/GfMenuManager.h"
+#include "nn/album.h"
 
 namespace gf {
 
@@ -337,6 +340,34 @@ void GfReqCommand::execStartScript(const GfReqParam* param) {
     }
 }
 
+unsigned int GfReqCommand::fn_7100640A90(bool flag, int value) {
+    if (GfReqManager::fn_71006415A0(fn_7100640B10)) {
+        return static_cast<unsigned int>(-1);
+    }
+    ReqScreenshotParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqScreenshotParam;
+    param->m_keepMenu = flag;
+    param->m_object = value;
+    return GfReqManager::addCommand(param, fn_7100640B10);
+}
+
+void GfReqCommand::fn_7100640B10(const GfReqParam* param) {
+    const ReqScreenshotParam* shot = static_cast<const ReqScreenshotParam*>(param);
+    if (shot->m_object != 0) {
+        ui::UIObjectAcc acc(shot->m_object);
+        acc.setDisp(false);
+    } else if (!shot->m_keepMenu) {
+        GfMenuManager::setDispAll(false);
+    }
+    GfSleep(4);
+    nn::album::SaveCurrentScreenshot(static_cast<nn::album::AlbumReportOption>(3));
+    if (shot->m_object != 0) {
+        ui::UIObjectAcc acc(shot->m_object);
+        acc.setDisp(true);
+    } else if (!shot->m_keepMenu) {
+        GfMenuManager::setDispAll(true);
+    }
+}
+
 // Placeholder name (no symbol names it; execRebuildPartyWeapon calls it for both sets). What it does: the objects
 // of one set (second) of the party member's weapon destroyed, then waited for until none is valid.
 void fn_7100640BE0(unsigned int index, int set, bool second) {
@@ -359,6 +390,27 @@ void fn_7100640BE0(unsigned int index, int set, bool second) {
             GfSleep(1);
         }
     } while (valid);
+}
+
+// Placeholder name (no symbol names it; execRebuildPartyWeapon calls it after the rebuild). What it does: waits, at
+// most 300 frames, until every object of one set (second) of the party member's weapon is a loaded game object.
+void fn_7100640E00(unsigned int index, int set, bool second) {
+    GfAppendHandles handles = *GfGameParty::getHandleWeapon(index, set);
+    handles.m_useSecond = second;
+    GF_OBJ_HANDLE* const* objs = handles.getObjHandles();
+    for (int wait = 300; wait > 0; wait--) {
+        bool loaded = true;
+        for (int i = 0; i < 10; i++) {
+            if (objs[i] != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && !GfGameObj::isValidGameObj(objs[i], true, nullptr)) {
+                loaded = false;
+                break;
+            }
+        }
+        if (loaded) {
+            break;
+        }
+        GfSleep(1);
+    }
 }
 
 }  // namespace gf

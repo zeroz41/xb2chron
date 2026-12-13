@@ -7,6 +7,8 @@
 #include "mm/mtl/Map.h"
 #include "mm/mtl/Vector.h"
 #include "classes/mm/mtl/IAllocator.h"
+#include "mm/mtl/MTRand.h"
+#include "nn/os.h"
 
 namespace anm { class ResASM; struct ResStateData; struct TransInfo; struct InterpolateInfo; class AsmListener; class Variable; }
 namespace mm { namespace mtl { class IAllocator; } }
@@ -91,8 +93,21 @@ public:
     unsigned long m_blockSize;
     TUnk_E4FB18 m_blockAllocator;
 };
-// a random number in [0, 1) from the state machines' own Mersenne Twister, seeded by the system tick
-float rand();
+// a random number in [0, 1) from the state machines' own Mersenne Twister, seeded by the system tick. Inline: its
+// static is reached through the GOT, anm_state_machine.cpp emits it after clearState (its first user's callee) and
+// AsmState::initLoopCount (SimplexState.cpp) inlines it
+inline float rand() {
+    static mm::mtl::MTRand sRand(nn::os::GetSystemTick().GetInt64Value());
+    if (--sRand.m_left <= 0) {
+        sRand.nextMt();
+    }
+    unsigned int y = *sRand.m_next++;
+    y ^= y >> 11;
+    y ^= (y << 7) & 0x9d2c5680;
+    y ^= (y << 15) & 0xefc60000;
+    y ^= y >> 18;
+    return y * (1.0 / 4294967296.0);
+}
 }  // namespace anm
 
 #endif

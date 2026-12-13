@@ -135,6 +135,10 @@ public:
     // with GfSequentialPlay::fn_710038EDB0 (GfPlayComMapjumpForLeaveMercenariesPlus); false while the game is left for
     // debugging
     static bool fn_710038DD70(const GfMapjumpInfo& info);
+    // Switch 2 only: the wave battle's defense object, accessed (the defense object's behavior, unit_71005A6720, calls
+    // it for the bound gimmick and tells the gimmick when it is true; its commands: isInnerState, pushState,
+    // addWaitBattleEnd, pushPause, popPause, popState, play)
+    static bool fn_710038DDE0(GF_OBJ_HANDLE* handle);
 };
 }  // namespace gf
 

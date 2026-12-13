@@ -216,7 +216,7 @@ void StateFieldSpawn::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&) {
     if (!isIdle) {
         return;
     }
-    if (owner->pad_550d) {
+    if (owner->m_popToField) {
         requestState(owner->getNextFieldStateId());
     } else {
         requestState(1);

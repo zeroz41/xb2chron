@@ -5,20 +5,11 @@
 #include <functional>
 #include <vector>
 #include "nn/os.h"
+#include "nn/audio.h"
 #include "classes/mm/mtl/IAllocator.h"
 #include "nn/movie.h"
 
 namespace movie { class AudioFrame; }
-
-// The object behind fn_7100723FC0 (unit cmovie_nx_7100723030): it keeps (event, callback) pairs in a vector at
-// 0x240 and allocates them from the allocator at 0x298. Role name; the name is not the original's.
-class MovieEventCallbacks {
-public:
-    // registers callback to run when event is signaled; 0x11 when the entry cannot be allocated
-    int fn_7100723FC0(nn::os::EventType* event, const std::function<void()>& callback);
-    // the same for a timer event (VideoHandler's Initialize registers its timer event with it)
-    int fn_71007242A0(nn::os::TimerEventType* event, const std::function<void()>& callback);
-};
 
 // Up to N events behind one mutex (AudioHandler 4 at 0x2A8, the movie player 2 at 0x3B8); inlined at every use.
 // Role name; the name is not the original's.
@@ -64,6 +55,111 @@ struct MovieEventSlots {
     int m_count;
 };
 
+// The object behind fn_7100723FC0 (unit cmovie_nx_7100723030): a thread ("MovieEventHandler", the name its
+// Initialize gives the thread) waits on a multi-wait for the events registered with it and runs each event's
+// callback. Role name; the name is not the original's (the thread name suggests MovieEventHandler).
+class MovieEventCallbacks {
+public:
+    // one registered event: its callback, and the system event to clear before the callback runs (0x40 bytes from
+    // the allocator; the holder's user data points at it)
+    struct Entry {
+        std::function<void()> m_callback;    // 0x0
+        bool m_clearSystemEvent;             // 0x30
+        nn::os::SystemEventType* m_systemEvent;  // 0x38
+    };
+
+    MovieEventCallbacks();   // fn_7100723B60: the movie player constructs it in 0x2A0 bytes from its allocator
+    ~MovieEventCallbacks();  // fn_7100723C10: the movie player's matching cleanup calls it
+    void fn_7100723C80();  // Finalize: stops the thread, frees the entries and holders
+    int fn_7100723E20(mm::mtl::IAllocator* allocator);  // Initialize (the movie player passes its allocator)
+    // registers callback to run when event is signaled; 0x11 when the entry cannot be allocated
+    int fn_7100723FC0(nn::os::EventType* event, const std::function<void()>& callback);
+    static void fn_7100724290(void* arg);  // the thread entry: runs fn_7100724C20 on the object passed
+    // the same for a timer event (VideoHandler's Initialize registers its timer event with it)
+    int fn_71007242A0(nn::os::TimerEventType* event, const std::function<void()>& callback);
+    // registers callback to run when a decoder's or the extractor's system event is signaled
+    int fn_7100724570(nn::os::SystemEventType* event, const std::function<void()>& callback);
+    // registers callback for TUnk_E4CB38's event (fn_7100723B50); the same code as fn_7100724570 on the wrapper
+    int fn_7100724850(nn::os::SystemEvent* event, const std::function<void()>& callback);
+    int fn_7100724B40();  // starts the thread and waits until it runs (0x12 on time-out)
+    int fn_7100724C00();  // returns 0 (the movie player's fn_710071EF00 calls it first)
+    void fn_7100724C20();  // the thread's body
+
+    nn::os::MultiWaitType m_multiWait;           // 0x0
+    void* m_threadStack;                         // 0x30: 0x10000 bytes from m_allocator
+    bool m_threadCreated;                        // 0x38
+    std::atomic<bool> m_threadRunning;           // 0x39: the thread sets it when it starts
+    int m_waitStepMs;                            // 0x3C: fn_7100724B40's sleep step
+    int m_waitTimeoutMs;                         // 0x40
+    bool m_finalized;                            // 0x44: Finalize sets it and does nothing once it is set
+    nn::os::ThreadType m_thread;                 // 0x48
+    std::atomic<bool> m_exit;                    // 0x208: the thread's loop ends once it is set
+    nn::os::EventType m_exitEvent;               // 0x210: its callback sets m_exit
+    std::vector<Entry*> m_entries;               // 0x238
+    std::vector<nn::os::MultiWaitHolderType*> m_holders;  // 0x250
+    MovieEventSlots<1> m_eventSlots;             // 0x268
+    mm::mtl::IAllocator* m_allocator;            // 0x298
+};
+
+// The 0x40-byte object the movie player keeps at 0x268 and passes to AudioHandler and VideoHandler (unit
+// MsWrapper constructs it: fn_7100724E80; its mutex is its first member, so the player's cleanup destroys it with one
+// FinalizeMutex). Placeholder name; fields are not known beyond the mutex.
+class TUnk_724E80 {
+public:
+    TUnk_724E80();  // fn_7100724E80
+    nn::os::Mutex m_mutex;
+    unsigned char pad_20[0x20];
+};
+
+// The 0x2F8-byte object the movie player keeps at 0x270 (table lbl_7100E4CB38; unit cmovie_nx_7100723030):
+// fn_710071E790 creates and configures it with the audio track's sample rate, channel count and output size.
+// It opens an audio out, resamples and widens the decoded audio to it and keeps four 0x1000-aligned buffers queued.
+// Placeholder name; fields are named by role (the names are not the original's).
+class TUnk_E4CB38 {
+public:
+    TUnk_E4CB38();  // fn_7100723050
+    virtual ~TUnk_E4CB38();
+    virtual void fn_71007231C0();  // Finalize: closes once
+    int fn_71007231B0(mm::mtl::IAllocator* allocator);
+    int fn_7100723200();  // Close: closes the audio out, frees the buffers
+    // Open: the audio track's sample rate and channel count (outputBufferSize is not read)
+    int fn_71007232F0(int sampleRate, int channelCount, int outputBufferSize);
+    // converts size bytes of input to the audio out's rate and channels into output; *outSize = the bytes written
+    int fn_7100723640(short* output, short* input, unsigned long size, unsigned long* outSize);
+    int fn_71007239A0();  // Start: starts the audio out (0x12 when it fails)
+    // the next buffer the audio out has played, with its data and size (7 when not started, 0x17 when none)
+    int fn_71007239E0(nn::audio::AudioOutBuffer** buffer, void** data, unsigned long* size);
+    // queues buffer again with size bytes of data (7 when not started, 1 when the audio out refuses it)
+    int fn_7100723A80(nn::audio::AudioOutBuffer* buffer, void* data, void* check, unsigned long size);
+    int fn_7100723B00();  // Stop
+    int fn_7100723B50(nn::os::SystemEvent** event);  // *event = the audio out's event at 0x2B0
+
+    mm::mtl::IAllocator* m_allocator;            // 0x8
+    int m_sampleRate = 48000;                    // 0x10: the audio out's
+    int m_channelCount = 2;                      // 0x14: the audio out's at least
+    unsigned long m_sizeHint = 0x1000;           // 0x18: the constructor sets it; not read here (role inferred)
+    int m_outChannelCount = 2;                   // 0x20: the opened audio out's
+    int m_inChannelCount = 2;                    // 0x24: Open's argument
+    bool m_started = false;                      // 0x28
+    bool m_opened = false;                       // 0x29
+    void* m_userData = nullptr;                  // 0x30: fn_71007231B0 clears it; not read here (role inferred)
+    unsigned long m_sampleSize = 0x10;           // 0x38: bytes per sample of the audio out's format
+    unsigned long m_bufferSize = 0x1000;         // 0x40: each queued buffer's size
+    void* m_bufferData[4];                       // 0x48
+    nn::audio::AudioOutBuffer m_buffers[4];      // 0x68
+    nn::audio::AudioOut m_audioOut{};            // 0x108
+    nn::audio::SampleFormat m_sampleFormat{};    // 0x270
+    nn::audio::ResamplerType m_resampler{};      // 0x278
+    void* m_resamplerBuffer = nullptr;           // 0x298
+    bool m_resample = false;                     // 0x2A0: Open sets it when the rates differ
+    unsigned long m_resampleSize = 0x1000;       // 0x2A8: the resampler's output buffer size
+    nn::os::SystemEvent m_event;                 // 0x2B0: OpenAudioOut's
+    void* m_eventData = nullptr;                 // 0x2E0: after the event; not read here (role inferred)
+    bool m_finalized = false;                    // 0x2E8
+    bool m_widen = false;                        // 0x2E9: Open sets it when the input has fewer channels
+    void* m_widenBuffer = nullptr;               // 0x2F0
+};
+
 // The Switch 2 movie player's audio side (unit 0x7100719F30). The class name comes from the thread name its
 // Initialize (fn_710071A320) gives the thread it creates on itself ("AudioHandler"); no symbol names it.
 // Function names are placeholders; fields are named by role (the names are not the original's).
@@ -71,6 +167,7 @@ class AudioHandler {
 public:
     // the thread entry: runs fn_710071AAC0 on the handler passed as its argument
     static void fn_710071A5B0(void* arg);
+    AudioHandler();   // fn_7100719F30: the movie player constructs it in 1000 (0x3E8) bytes from its allocator
     ~AudioHandler();  // fn_710071A0A0
     void fn_710071A120();  // Finalize: stops the thread, frees what Initialize allocated
     // posts a command to the handler thread's queue (the command values are the thread's own switch cases)
@@ -89,7 +186,7 @@ public:
     int fn_710071A8C0();  // posts 7 and waits for its acknowledgement
     int fn_710071A9B0();
     int fn_710071A9C0();  // posts 11 and waits for its acknowledgement
-    int fn_710071AAB0(void** out);
+    int fn_710071AAB0(long* posUs);  // *posUs = m_positionUs
 
     void* m_threadStack;                    // 0x0: 0x10000 bytes from m_allocator
     bool m_threadCreated;                   // 0x8
@@ -121,7 +218,7 @@ public:
     std::vector<movie::AudioFrame*> m_vector368;  // 0x368: element type not seen (8 bytes; freed like 0x338)
     int m_frameLimit;                         // 0x380
     unsigned char m_reserved384[0x4];       // 0x384
-    void* m_outputValue;                       // 0x388
+    long m_positionUs;                         // 0x388: the player's position (CMovie::pos reads it in microseconds)
     unsigned char m_reserved390[0x12];      // 0x390
     std::atomic<bool> m_ackCommand11;       // 0x3A2
     unsigned char m_reserved3A3;            // 0x3A3

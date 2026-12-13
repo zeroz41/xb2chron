@@ -928,16 +928,5 @@ CGLibSmaa::~CGLibSmaa() {
     }
 }
 
-CGLibDlss::CGLibDlss() : m_method(0), m_preset(5), m_changed(false), m_pStorage(nullptr), m_isInit(false) {}
-
-CGLibDlss::~CGLibDlss() {
-    nvnDlssNetworkFinalize(&m_network);
-    if (m_pStorage != nullptr) {
-        ::mtl::MemManager::deallocate(m_pStorage, 0, 0);
-        m_pStorage = nullptr;
-    }
-    m_isInit = false;
-}
-
 }}  // namespace grlib::context
 

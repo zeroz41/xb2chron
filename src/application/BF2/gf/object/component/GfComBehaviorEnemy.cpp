@@ -103,7 +103,7 @@ void GfFieldEnemySensor::createBy_CHR_EnArrange() {
 }
 
 fw::ColiMoveObject* GfBehaviorEnemyField::getColiObject() const {
-    GfObjAcc acc(m_handle);
+    GfObjAcc acc(m_info.m_handle);
     GfObj* obj = acc.getObj();
     if (obj != nullptr) {
         const GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
@@ -119,9 +119,9 @@ fw::ColiMoveObject* GfBehaviorEnemyField::getColiObject() const {
 }
 
 gmk::GmkRouteNavi* GfBehaviorEnemyField::getGmkRouteNavi() const {
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(m_info.m_handle);
     if (gmk != nullptr && gmk->getGmkType() == gmk::GmkRoutedEnemy::TYPE) {
-        return static_cast<gmk::GmkRoutedEnemy*>(gmk)->findRouteNavi(m_handle);
+        return static_cast<gmk::GmkRoutedEnemy*>(gmk)->findRouteNavi(m_info.m_handle);
     }
     return nullptr;
 }
@@ -134,11 +134,11 @@ void GfBehaviorEnemyField::dispose() {
     m_squadNavi.dispose();
     fw::NaviManager::sys()->releaseObject(m_navObj);
     m_navObj = nullptr;
-    m_owner = nullptr;
-    m_handle = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
-    pad_18 = 1.0f;
-    pad_1c = 2.0f;
-    pad_20 = 0;
+    m_info.m_owner = nullptr;
+    m_info.m_handle = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    m_info.m_radius = 1.0f;
+    m_info.m_height = 2.0f;
+    m_info.m_actType = 0;
 }
 
 namespace {
@@ -156,7 +156,7 @@ inline GfObjSetupEnemy* getEnemySetup(GF_OBJ_HANDLE* handle) {
 
 void GfBehaviorEnemyField::createSquadNavi() {
     m_squadNavi.dispose();
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(m_info.m_handle);
     if (gmk == nullptr) {
         return;
     }
@@ -171,9 +171,9 @@ void GfBehaviorEnemyField::createSquadNavi() {
     default:
         break;
     }
-    info.m_handle = m_handle;
+    info.m_handle = m_info.m_handle;
     // the setup is looked up but not used
-    GfObjSetupEnemy* setup = getEnemySetup(m_handle);
+    GfObjSetupEnemy* setup = getEnemySetup(m_info.m_handle);
     (void)setup;
     if (info.m_squad != nullptr && info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         m_squadNavi.create(info);
@@ -181,20 +181,20 @@ void GfBehaviorEnemyField::createSquadNavi() {
 }
 
 void GfBehaviorEnemyField::update(float dt) {
-    if (m_owner == nullptr || m_handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+    if (m_info.m_owner == nullptr || m_info.m_handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return;
     }
     m_velocity.z = 0.0f;
     m_velocity.x = 0.0f;
     fw::ColiMoveObject* coli = getColiObject();
-    if (coli != nullptr && !coli->testAttribute(fw::ColiAtrr(0)) && coli->m_followType != 0 && pad_90) {
+    if (coli != nullptr && !coli->testAttribute(fw::ColiAtrr(0)) && coli->m_followType != 0 && m_useGravity) {
         m_velocity.y += dt * -9.8f;
     } else {
         m_velocity.y = 0.0f;
     }
-    pad_b0 = 0.0f;
+    m_turnSpeed = 0.0f;
     updateNaviMeshObj(dt);
-    m_sensor.update(m_handle, *m_owner);
+    m_sensor.update(m_info.m_handle, *m_info.m_owner);
     m_moveSpeed.update(dt);
     GfFieldLocalSteer::UpdateInfo info;
     info.pad_0 = m_goalPos;
@@ -203,7 +203,7 @@ void GfBehaviorEnemyField::update(float dt) {
     if (m_elapsedTimer < m_elapsedTimerLimit) {
         m_elapsedTimer += dt;
     }
-    GfObjAcc acc(m_handle);
+    GfObjAcc acc(m_info.m_handle);
     GfObj* obj = acc.getObj();
     if (obj == nullptr) {
         return;
@@ -213,25 +213,25 @@ void GfBehaviorEnemyField::update(float dt) {
     bool inWater = property->getWaterHeight(water);
     float chest = property->getChestHeight();
     if (!GfGameManager::isControlFree() || acc.isEnemyBlade()) {
-        pad_52a9 = false;
+        m_outOfHabitat = false;
         return;
     }
-    DataParamAcc param(m_handle);
+    DataParamAcc param(m_info.m_handle);
     switch (param.getSDataEnemy()->m_actType) {
     case 0:
-        pad_52a9 = inWater;
+        m_outOfHabitat = inWater;
         break;
     case 1:
-        pad_52a9 = !inWater;
+        m_outOfHabitat = !inWater;
         if (water < chest) {
-            pad_90 = true;
+            m_useGravity = true;
         } else {
-            pad_90 = false;
+            m_useGravity = false;
             m_velocity.y = (water - chest) * 0.1f;
         }
         break;
     case 2:
-        pad_52a9 = inWater && chest < water;
+        m_outOfHabitat = inWater && chest < water;
         break;
     }
 }
@@ -241,8 +241,8 @@ void GfBehaviorEnemyField::update(float dt) {
 // tests and the estimate)
 inline void GfBehaviorEnemyField::getMoveDir(mm::Vec3& dir) const {
     if (!getMoveVec(dir, m_navObj)) {
-        dir = m_goalPos - m_owner->getTransform().position;
-        if (pad_20 != 3) {
+        dir = m_goalPos - m_info.m_owner->getTransform().position;
+        if (m_info.m_actType != 3) {
             dir.y = 0.0f;
         }
     }
@@ -252,7 +252,7 @@ inline void GfBehaviorEnemyField::getMoveDir(mm::Vec3& dir) const {
 void GfBehaviorEnemyField::updateNaviMeshObj(float dt) {
     if (m_navObj != nullptr && (m_navObj->m_flags & 2) && m_moveSpeed.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) &&
         !isArrivedToGoal()) {
-        const mm::Vec3& pos = m_owner->getTransform().position;
+        const mm::Vec3& pos = m_info.m_owner->getTransform().position;
         m_navObj->setBeginPos(pos);
         m_navObj->setEndPos(m_goalPos);
         float speed = m_moveSpeed.m_speed * 0.2777778f;
@@ -266,23 +266,23 @@ bool GfBehaviorEnemyField::isArrivedToGoal() const {
     if (m_localSteer.isTimeOutCollide()) {
         return true;
     }
-    const mm::Vec3& pos = m_owner->getTransform().position;
+    const mm::Vec3& pos = m_info.m_owner->getTransform().position;
     float dy = m_goalPos.y - pos.y;
-    if (pad_1c < dy) {
+    if (m_info.m_height < dy) {
         return false;
     }
     float dx = m_goalPos.x - pos.x;
     float dz = m_goalPos.z - pos.z;
-    if (pad_20 != 3) {
+    if (m_info.m_actType != 3) {
         dy = 0.0f;
     }
     float dist = dx * dx + dy * dy + dz * dz;
-    return !(pad_18 * pad_18 < dist);
+    return !(m_info.m_radius * m_info.m_radius < dist);
 }
 
 void GfBehaviorEnemyField::moveToGoal(float) {
     float speed = m_moveSpeed.m_speed * 0.2777778f;
-    GfObjSetup* setup = GfObjManager::getObjInfo(m_handle)->m_setup;
+    GfObjSetup* setup = GfObjManager::getObjInfo(m_info.m_handle)->m_setup;
     const GfObjSetupEnemy* enemy =
         setup->getRTTI()->isKindOf(&GfObjSetupEnemy::m_rtti) ? static_cast<GfObjSetupEnemy*>(setup) : nullptr;
     float scale = enemy->m_initialScale.x;
@@ -297,7 +297,7 @@ void GfBehaviorEnemyField::moveToGoal(float) {
     }
     if (getColiObject() != nullptr) {
         float goal = atan2f(m_velocity.x, m_velocity.z);
-        GfObjAcc acc(m_handle);
+        GfObjAcc acc(m_info.m_handle);
         float cur = 0.0f;
         if (acc.isValidTransform()) {
             mm::Vec3 front = acc.getWorldTransform().rotation.rotate(mm::Vec3::unitZ);
@@ -309,8 +309,8 @@ void GfBehaviorEnemyField::moveToGoal(float) {
         }
         float diff = mm::normalizeRadian(goal - cur);
         float step = diff * 0.1f;
-        pad_b0 = step;
-        if (pad_2c < fabsf(diff) && fabsf(diff) <= pad_30) {
+        m_turnSpeed = step;
+        if (m_dirLine < fabsf(diff) && fabsf(diff) <= m_dirCurve) {
             float half = mm::normalizeRadian(cur + step - goal) * 0.5f;
             mm::Quat rot(0.0f, sinf(half), 0.0f, cosf(half));
             m_velocity = rot.rotate(m_velocity);
@@ -332,11 +332,11 @@ void GfBehaviorEnemyField::applyLinearVelocityAndRotY(float dt) {
             }
             coli->setDir(m_velocity * dt);
         }
-        GfObjAcc acc(m_handle);
+        GfObjAcc acc(m_info.m_handle);
         if (GfObj* obj = acc.getObj()) {
             GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
             mm::Quat& q = transform->getFrame()->getWorldTransformForWrite().rotation;
-            float half = pad_b0 * 0.5f;
+            float half = m_turnSpeed * 0.5f;
             float s = ::sinf(half);
             float c = ::cosf(half);
             float x = s * q.z + c * q.x;
@@ -374,7 +374,7 @@ void GfBehaviorEnemyField::applyFieldMoveSpeed(MoveSpeed from, MoveSpeed to, GfC
         speed = getRunSpeed();
         break;
     }
-    const EnemeyMoveParam* param = getEnemeyMoveParam(pad_36);
+    const EnemeyMoveParam* param = getEnemeyMoveParam(m_fldEneParam);
     float rate;
     switch (from) {
     case 0:
@@ -411,7 +411,7 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
         break;
     case MsgUnk_1000044::ID:
         if (sender != nullptr) {
-            pad_54e4 = true;
+            m_triggeredBattle = true;
             MsgObjectDamage damage(1, 0);
             damage.m_isBattleTrigger = true;
             sender->sendMessage(getObj(), damage);
@@ -426,9 +426,15 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
     return true;
 }
 
+GfComBehaviorEnemy::GfComBehaviorEnemy()
+    : m_hfsm(fw::Allocator::getProcAllocator()), m_buildingFsm(true), m_menuContext(nullptr), m_field(nullptr),
+      m_undulator(nullptr), m_fieldDmg(nullptr), m_inBattleLock(false), m_waitBattleInWalk(false),
+      m_reqChangeBattleAfterIdle(false), m_reqChangeBattle(false), m_triggeredBattle(false), m_standbyWork(nullptr),
+      m_waveBattleSet(false), m_popToField(false) {}
+
 GfComBehaviorEnemy::~GfComBehaviorEnemy() {
-    if (pad_54e0) {
-        pad_54e0 = false;
+    if (m_inBattleLock) {
+        m_inBattleLock = false;
         if (m_field.m_sensor.m_gmkAcc.isValid()) {
             static_cast<gmk::GmkBattleLock*>(m_field.m_sensor.m_gmkAcc.m_gmk)->m_enemyCount--;
         }
@@ -715,7 +721,7 @@ void GfComBehaviorEnemy::execTurnCmd(float rotY) {
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
     info.handle = getObj()->m_handle;
     info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
-    info.pad_c = m_field.pad_30;
+    info.pad_c = m_field.m_dirCurve;
     m_turnCmd.create(info);
     if (!m_turnCmd.m_turnEnd) {
         m_field.m_moveSpeed.setSpeedKmph(m_field.m_moveSpeed.m_speedMin, 0.0f);
@@ -761,7 +767,7 @@ bool GfComBehaviorEnemy::isOtherMemberHome() const {
 
 template <typename T>
 bool GfComBehaviorEnemy::isOtherMemberHome() const {
-    if (!m_field.pad_37) {
+    if (!m_field.m_partyFlag) {
         return false;
     }
     gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
@@ -802,7 +808,7 @@ void GfComBehaviorEnemy::updateField(const fw::UpdateInfo& info) {
             setStateId(static_cast<enemy::STATE_ID>(0));
         }
     }
-    if (getStateId() != 13 && m_field.pad_52a9) {
+    if (getStateId() != 13 && m_field.m_outOfHabitat) {
         m_hfsm.setState(13);
     }
 }
@@ -834,7 +840,7 @@ void GfComBehaviorEnemy::updateInvincible() {
                 case gmk::GmkEnemy::TYPE: {
                     int lockId = m_field.m_sensor.m_info.m_lockId;
                     int lockIndex = m_field.m_sensor.m_info.m_lockIndex;
-                    if (lockId >= 0 && lockIndex >= 0 && !pad_550c) {
+                    if (lockId >= 0 && lockIndex >= 0 && !m_waveBattleSet) {
                         target = true;
                         invincible = true;
                     } else {
@@ -882,7 +888,7 @@ void GfComBehaviorEnemy::setStateId(enemy::STATE_ID state) {
             getObj()->m_attribute |= 4;
             GfObjUtil::setInvincible(getObj()->m_handle, false, false);
         }
-        if (m_field.pad_37) {
+        if (m_field.m_partyFlag) {
             reqChangeBattleToOtherMember<gmk::GmkEnemy>();
             reqChangeBattleToOtherMember<gmk::GmkRoutedEnemy>();
         }
@@ -918,7 +924,7 @@ void GfComBehaviorEnemy::reqChangeBattleToOtherMember() const {
 
 template <typename T>
 bool GfComBehaviorEnemy::isOtherMemberBattle() const {
-    if (!m_field.pad_37) {
+    if (!m_field.m_partyFlag) {
         return false;
     }
     gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
@@ -990,8 +996,8 @@ void GfComBehaviorEnemy::onPopped() {
                     state = static_cast<enemy::STATE_ID>(1);
                     break;
                 }
-                pad_550d = popType == 5 || popType == 6;
-                if (m_field.pad_37 &&
+                m_popToField = popType == 5 || popType == 6;
+                if (m_field.m_partyFlag &&
                     (isOtherMemberBattle<gmk::GmkEnemy>() || isOtherMemberBattle<gmk::GmkRoutedEnemy>())) {
                     state = static_cast<enemy::STATE_ID>(0);
                 }
@@ -1147,7 +1153,7 @@ void GfComBehaviorEnemy::procAnimCallback(GfComAsm* asmCom, const CallBackCache&
 }
 
 void GfComBehaviorEnemy::Listener::onWkStandbyLogout() {
-    m_owner->pad_54e8 = nullptr;
+    m_owner->m_standbyWork = nullptr;
 }
 // turns the object by at most the turn's step this frame toward m_info.pad_8 (about the y axis)
 template <typename T>

@@ -5109,24 +5109,32 @@ unit_71004B01A0.cpp:
 	.bss         start:0x011B1620 end:0x011B1640
 
 unit_71004B01E0.cpp:
-	.text        start:0x004B01E0 end:0x004B47C0
+	.text        start:0x004B01E0 end:0x004B25AC
 	.rodata      start:0x00C00B8D end:0x00C00BB1
 	.rodata      start:0x00C066BD end:0x00C066DD
 	.rodata      start:0x00C09473 end:0x00C09489
-	.rodata      start:0x00C0C0F0 end:0x00C0C106
-	.rodata      start:0x00C106F5 end:0x00C1072E
-	.rodata      start:0x00C11E21 end:0x00C11E3B
+	.rodata      start:0x00C0C0F0 end:0x00C0C0FA
+	.rodata      start:0x00C106F5 end:0x00C10704
 	.rodata      start:0x00C14DD4 end:0x00C14DF4
-	.rodata      start:0x00C16563 end:0x00C16581
+	.rodata      start:0x00C16563 end:0x00C16579
 	.rodata      start:0x00C1ABB7 end:0x00C1ABC5
 	.rodata      start:0x00C1EF2F end:0x00C1EF3E
 	.rodata      start:0x00C24864 end:0x00C24873
-	.rodata      start:0x00C28856 end:0x00C28875
-	.rodata      start:0x00C2A15F end:0x00C2A17D
+	.rodata      start:0x00C2A15F end:0x00C2A16D
 	.rodata      start:0x00C2B9E4 end:0x00C2B9FA
 	.rodata      start:0x00C2CF72 end:0x00C2CF80
+	.data        start:0x00E39AC0 end:0x00E39CE0
+
+unit_71004B25B0.cpp:
+	.text        start:0x004B25B0 end:0x004B47C0
+	.rodata      start:0x00C0C0FA end:0x00C0C106
+	.rodata      start:0x00C10704 end:0x00C1072E
+	.rodata      start:0x00C11E21 end:0x00C11E3B
+	.rodata      start:0x00C16579 end:0x00C16581
+	.rodata      start:0x00C28856 end:0x00C28875
+	.rodata      start:0x00C2A16D end:0x00C2A17D
 	.init_array  start:0x00E167C8 end:0x00E167D0
-	.data        start:0x00E39AC0 end:0x00E39D78
+	.data        start:0x00E39CE0 end:0x00E39D78
 	.bss         start:0x011B1640 end:0x011B1660
 
 unit_71004B47C0.cpp:
@@ -5165,30 +5173,40 @@ unit_71004B47C0.cpp:
 	.bss         start:0x011B1660 end:0x011B1680
 
 unit_71004BDBA0.cpp:
-	.text        start:0x004BDBA0 end:0x004C2FC0
+	.text        start:0x004BDBA0 end:0x004C0C6C
 	.rodata      start:0x00C04E9E end:0x00C04EAB
 	.rodata      start:0x00C06716 end:0x00C0674F
 	.rodata      start:0x00C094B3 end:0x00C094C0
-	.rodata      start:0x00C0AB14 end:0x00C0AB40
 	.rodata      start:0x00C0C12F end:0x00C0C13C
-	.rodata      start:0x00C0D590 end:0x00C0D5DC
+	.rodata      start:0x00C0D590 end:0x00C0D5B0
 	.rodata      start:0x00C11E58 end:0x00C11E6B
-	.rodata      start:0x00C1358B end:0x00C135A0
-	.rodata      start:0x00C17DA3 end:0x00C17DAE
 	.rodata      start:0x00C194FF end:0x00C19516
-	.rodata      start:0x00C1ABC5 end:0x00C1ABED
-	.rodata      start:0x00C1D83D end:0x00C1D867
-	.rodata      start:0x00C1EF55 end:0x00C1EF8A
-	.rodata      start:0x00C20407 end:0x00C20437
-	.rodata      start:0x00C23115 end:0x00C2314B
+	.rodata      start:0x00C1ABC5 end:0x00C1ABDB
+	.rodata      start:0x00C1D83D end:0x00C1D84E
+	.rodata      start:0x00C1EF55 end:0x00C1EF80
+	.rodata      start:0x00C23115 end:0x00C2313B
 	.rodata      start:0x00C24882 end:0x00C24895
 	.rodata      start:0x00C272C8 end:0x00C272D4
-	.rodata      start:0x00C288AD end:0x00C288D9
+	.rodata      start:0x00C288AD end:0x00C288BC
 	.rodata      start:0x00C2A1CD end:0x00C2A1F3
 	.rodata      start:0x00C2CFD3 end:0x00C2CFE1
 	.rodata      start:0x00C31D20 end:0x00C31DB0
+	.data        start:0x00E3A028 end:0x00E3A200
+
+unit_71004C0C70.cpp:
+	.text        start:0x004C0C70 end:0x004C2FC0
+	.rodata      start:0x00C0AB14 end:0x00C0AB40
+	.rodata      start:0x00C0D5B0 end:0x00C0D5DC
+	.rodata      start:0x00C1358B end:0x00C135A0
+	.rodata      start:0x00C17DA3 end:0x00C17DAE
+	.rodata      start:0x00C1ABDB end:0x00C1ABED
+	.rodata      start:0x00C1D84E end:0x00C1D867
+	.rodata      start:0x00C1EF80 end:0x00C1EF8A
+	.rodata      start:0x00C20407 end:0x00C20437
+	.rodata      start:0x00C2313B end:0x00C2314B
+	.rodata      start:0x00C288BC end:0x00C288D9
 	.init_array  start:0x00E167D8 end:0x00E167E0
-	.data        start:0x00E3A028 end:0x00E3A378
+	.data        start:0x00E3A200 end:0x00E3A378
 	.bss         start:0x011B1680 end:0x011B16A0
 
 unit_71004C2FC0.cpp:
@@ -6118,15 +6136,19 @@ unit_710053D9F0.cpp:
 	.text        start:0x0053D9F0 end:0x0053D9F8
 
 unit_710053DA00.cpp:
-	.text        start:0x0053DA00 end:0x00540734
+	.text        start:0x0053DA00 end:0x0053EF00
+	.data        start:0x00E3C738 end:0x00E3C760
+
+unit_710053EF00.cpp:
+	.text        start:0x0053EF00 end:0x00540734
 	.rodata      start:0x00C2BBD7 end:0x00C2BBE8
-	.data        start:0x00E3C738 end:0x00E3C828
+	.data        start:0x00E3C760 end:0x00E3C828
 
 unit_7100540740.cpp:
-	.text        start:0x00540740 end:0x00540B08
+	.text        start:0x00540740 end:0x00540CE8
 
 unit_7100540B20.cpp:
-	.text        start:0x00540B20 end:0x00541764
+	.text        start:0x00540CF0 end:0x00541764
 	.data        start:0x00E3C828 end:0x00E3C988
 
 unit_7100541770.cpp:
@@ -6165,10 +6187,10 @@ unit_71005460A0.cpp:
 	.bss         start:0x011B2050 end:0x011B2070
 
 unit_7100547F50.cpp:
-	.text        start:0x00547F50 end:0x0054A644
+	.text        start:0x00547F50 end:0x005491B8
 
 unit_710054A650.cpp:
-	.text        start:0x0054A650 end:0x0054C580
+	.text        start:0x005491C0 end:0x0054C580
 	.init_array  start:0x00E16948 end:0x00E16950
 	.bss         start:0x011B2070 end:0x011B2090
 
@@ -6199,16 +6221,16 @@ unit_710054EC60.cpp:
 	.text        start:0x0054EC60 end:0x0054ECA4
 
 unit_710054ECC0.cpp:
-	.text        start:0x0054ECC0 end:0x00551998
+	.text        start:0x0054ECC0 end:0x00550BF8
 
-unit_71005519A0.cpp:
-	.text        start:0x005519A0 end:0x00551D64
+unit_7100550C00.cpp:
+	.text        start:0x00550C00 end:0x00551D38
 
-unit_7100551D70.cpp:
-	.text        start:0x00551D70 end:0x00551F88
+unit_7100551D40.cpp:
+	.text        start:0x00551D40 end:0x00552058
 
-unit_7100551F90.cpp:
-	.text        start:0x00551F90 end:0x00554268
+unit_7100552060.cpp:
+	.text        start:0x00552060 end:0x00554268
 	.rodata      start:0x00C00E94 end:0x00C00EB1
 	.rodata      start:0x00C09753 end:0x00C09763
 	.rodata      start:0x00C0C2D6 end:0x00C0C2E3
@@ -6284,14 +6306,11 @@ unit_710055F200.cpp:
 	.bss         start:0x011B2170 end:0x011B2190
 
 unit_710055FFC0.cpp:
-	.text        start:0x0055FFC0 end:0x00566080
+	.text        start:0x0055FFC0 end:0x00568D60
 	.rodata      start:0x00C120CF end:0x00C120E3
 	.rodata      start:0x00C1801A end:0x00C18020
 	.rodata      start:0x00C2065C end:0x00C20662
 	.rodata      start:0x00C321A8 end:0x00C321CC
-
-unit_7100566080.cpp:
-	.text        start:0x00566080 end:0x00568D60
 	.init_array  start:0x00E16990 end:0x00E16998
 	.bss         start:0x011B2190 end:0x011B21B0
 
@@ -6352,7 +6371,10 @@ unit_710056EE00.cpp:
 	.data        start:0x00E3CE38 end:0x00E3D058
 
 unit_7100570000.cpp:
-	.text        start:0x00570000 end:0x005719B0
+	.text        start:0x00570000 end:0x005710E0
+
+unit_71005710E0.cpp:
+	.text        start:0x005710E0 end:0x005719B0
 	.rodata      start:0x00C1DB48 end:0x00C1DB4F
 	.rodata      start:0x00C2743F end:0x00C27458
 	.init_array  start:0x00E169B8 end:0x00E169C0
@@ -6365,7 +6387,7 @@ unit_7100571AA0.cpp:
 	.text        start:0x00571AA0 end:0x00571C48
 
 unit_7100571C60.cpp:
-	.text        start:0x00571C60 end:0x005767D0
+	.text        start:0x00571C60 end:0x00575E94
 	.rodata      start:0x00C0520D end:0x00C05214
 	.rodata      start:0x00C06A7E end:0x00C06A85
 	.rodata      start:0x00C080BA end:0x00C080C5
@@ -6378,6 +6400,9 @@ unit_7100571C60.cpp:
 	.rodata      start:0x00C2A4C4 end:0x00C2A4E0
 	.rodata      start:0x00C2BBFD end:0x00C2BC14
 	.rodata      start:0x00C32278 end:0x00C32410
+
+unit_7100575EA0.cpp:
+	.text        start:0x00575EA0 end:0x005767D0
 
 unit_71005767D0.cpp:
 	.text        start:0x005767D0 end:0x00576BE0
@@ -6454,8 +6479,11 @@ application/BF2/gf/object/component/behavior/movement/gf_move_brake.cpp:
 application/BF2/gf/object/component/behavior/movement/gf_move_fall.cpp:
 	.text        start:0x0057F760 end:0x0057F78C
 
+unit_710057F790.cpp:
+	.text        start:0x0057F790 end:0x005800B4
+
 application/BF2/gf/object/component/behavior/movement/gf_move_water_rise.cpp:
-	.text        start:0x0057F790 end:0x0058012C
+	.text        start:0x005800C0 end:0x0058012C
 
 application/BF2/gf/object/component/behavior/movement/gf_move_water_sink.cpp:
 	.text        start:0x00580130 end:0x005808CC
@@ -6709,7 +6737,11 @@ application/BF2/gf/object/component/gimmick/gf_com_behavior_gmk.cpp:
 	.bss         start:0x011B2610 end:0x011B2650
 
 application/BF2/gf/object/component/GfComBehaviorMapLodAnim.cpp:
-	.text        start:0x005A3BC0 end:0x005A6720
+	.text        start:0x005A3BC0 end:0x005A3CDC
+	.data        start:0x00E3EB38 end:0x00E3EB98
+
+unit_71005A3CE0.cpp:
+	.text        start:0x005A3CE0 end:0x005A6720
 	.rodata      start:0x00C00ED7 end:0x00C00EF6
 	.rodata      start:0x00C0D8A1 end:0x00C0D8B3
 	.rodata      start:0x00C138CC end:0x00C138D9
@@ -6717,7 +6749,7 @@ application/BF2/gf/object/component/GfComBehaviorMapLodAnim.cpp:
 	.rodata      start:0x00C233B0 end:0x00C233C2
 	.rodata      start:0x00C3252E end:0x00C32538
 	.init_array  start:0x00E16A60 end:0x00E16A68
-	.data        start:0x00E3EB38 end:0x00E3EC20
+	.data        start:0x00E3EB98 end:0x00E3EC20
 	.bss         start:0x011B2650 end:0x011B2690
 
 unit_71005A6720.cpp:
@@ -6753,21 +6785,22 @@ unit_71005AA300.cpp:
 unit_71005AB250.cpp:
 	.text        start:0x005AB250 end:0x005AB9F0
 	.init_array  start:0x00E16A88 end:0x00E16A90
-	.data        start:0x00E3EDC8 end:0x00E3EE28
+	.data        start:0x00E3EDC8 end:0x00E3EE18
 	.bss         start:0x011B27B0 end:0x011B27F0
 
 unit_71005AB9F0.cpp:
-	.text        start:0x005AB9F0 end:0x005AC450
-	.data        start:0x00E3EE28 end:0x00E3EE88
+	.text        start:0x005AB9F0 end:0x005AC468
+	.data        start:0x00E3EE18 end:0x00E3EE88
 
-unit_71005AC450.cpp:
-	.text        start:0x005AC450 end:0x005AC744
+unit_71005AC470.cpp:
+	.text        start:0x005AC470 end:0x005AC744
 
 unit_71005AC750.cpp:
-	.text        start:0x005AC750 end:0x005ACA7C
+	.text        start:0x005AC750 end:0x005ACB68
 
-unit_71005ACA80.cpp:
-	.text        start:0x005ACA80 end:0x005AD0D0
+unit_71005ACB70.cpp:
+	.text        start:0x005ACB70 end:0x005AD0D0
+
 	.rodata      start:0x00C0F164 end:0x00C0F173
 	.rodata      start:0x00C26032 end:0x00C26048
 	.rodata      start:0x00C274CB end:0x00C274DA
@@ -9087,7 +9120,10 @@ libs/anmlib/src/anmlib/animation/ReferencePoseAnimation.cpp:
 	.text        start:0x00794800 end:0x00794B00
 
 libs/anmlib/src/anmlib/anm_util.cpp:
-	.text        start:0x00794B00 end:0x007970B0
+	.text        start:0x00794B00 end:0x007965E8
+
+libs/anmlib/src/anmlib/SpaceResolveUtil.cpp:
+	.text        start:0x007965F0 end:0x007970B0
 
 libs/anmlib/src/anmlib/base/anm_thread_pool.cpp:
 	.text        start:0x007970C0 end:0x00797E98
@@ -9192,10 +9228,14 @@ unit_71007A43C0.cpp:
 	.text        start:0x007A43C0 end:0x007A4478
 
 libs/anmlib/src/anmlib/statemachine/playback/anm_state_machine.cpp:
-	.text        start:0x007A4480 end:0x007A8128
+	.text        start:0x007A4480 end:0x007A7A24
 	.rodata      start:0x00C334C8 end:0x00C334F2
-	.data        start:0x00E4FB18 end:0x00E4FBB8
+	.data        start:0x00E4FB18 end:0x00E4FB48
 	.bss         start:0x011C3030 end:0x011C3A10
+
+libs/anmlib/src/anmlib/statemachine/playback/SimplexState.cpp:
+	.text        start:0x007A7A30 end:0x007A8128
+	.data        start:0x00E4FB48 end:0x00E4FBB8
 
 libs/anmlib/src/anmlib/statemachine/playback/FrozenState.cpp:
 	.text        start:0x007A8130 end:0x007A82E8
@@ -9726,15 +9766,19 @@ grlib/CGLibUniBaseUtility.cpp:
 	.data        start:0x00E8F2D0 end:0x00E8F570
 
 grlib/context/CGLibSystemContext.cpp:
-	.text        start:0x008E8850 end:0x008EE0DC
+	.text        start:0x008E8850 end:0x008EDB94
 	.rodata      start:0x00C346C4 end:0x00C346D4
 	.rodata      start:0x00C346DC end:0x00C346EC
 	.data        start:0x00E528B0 end:0x00E52930
 	.bss         start:0x011C4F4C end:0x011C4F99
 
+grlib/context/CGLibDlss.cpp:
+	.text        start:0x008EDBA0 end:0x008EE35C
+	.rodata      start:0x00C34AB0 end:0x00C34AD4
+
 grlib/CGLibUtilObj.cpp:
-	.text        start:0x008EE0E0 end:0x008EE59C
-	.rodata      start:0x00C34AB0 end:0x00C36B20
+	.text        start:0x008EE360 end:0x008EE59C
+	.rodata      start:0x00C34AD4 end:0x00C36B20
 
 grlib/CGLibVtxIndex_71008EE5A0.cpp:
 	.text        start:0x008EE5A0 end:0x008EF0AC

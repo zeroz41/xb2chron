@@ -87,6 +87,54 @@ void GfMenuObjMnu320Amiibo::update(const fw::UpdateInfo& info) {
     GfMenuObject::update(info);
 }
 
+void GfMenuObjMnu320Amiibo::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
+    ui::UIObjectAcc acc(handle);
+    switch (event.m_type) {
+    case 1: {
+        GfMenuObjOperationInfo::add(handle, 0, 0, 0);
+        GfMenuObjMainMenu2::setSubIndexText(0x20);
+        GfMenuObjOperationInfo::setGuideText(0x4A, 0);
+        setFadeIn(handle, 1);
+        break;
+    }
+    case 3:
+        if (event.m_param0 == 1) {
+            m_owner->startRead();
+        } else if (event.m_param0 == 2) {
+            GfMenuObject::returnFSSubLayer(m_owner);
+        }
+        break;
+    case 8:
+        if (event.m_paramShort[2] == 2) {
+            m_owner->m_seq.clear();
+            GfMenuObjUtil::playSECommonFromInput(event.m_param1);
+            sendEvent(handle, 0x22, 0);
+        }
+        break;
+    case 0x22: {
+        if (m_owner->m_callContext != nullptr && m_owner->m_callContext->isActive()) {
+            break;
+        }
+        GfMenuObjOperationInfo::remove(handle, 0, 0, 0);
+        GfMenuObjMainMenu2::setCloseKeyEnable(false);
+        setFadeOut(handle, 2);
+        break;
+    }
+    case 0x101:
+        GfMenuObjMainMenu2::setCloseKeyEnable(true);
+        GfMenuObject::enableInput(handle);
+        m_owner->startRead();
+        break;
+    case 0x102:
+        m_owner->m_seq.clear();
+        m_owner->m_seq.addJob(&GfMenuObjMnu320Amiibo::fn_71003FFE70);
+        // fall through: the base listener sees the close too
+    default:
+        UIObjectListener::reciveEvent(event, handle);
+        break;
+    }
+}
+
 bool GfMenuObjMnu320Amiibo::fn_71003FFE70(float deltaTime) {
     if (m_callContext == nullptr || m_callContext->isActive()) {
         return false;
@@ -118,6 +166,24 @@ void GfMenuObjMnu320Amiibo::ReadListener::reciveEvent(ui::EventData const& event
         UIObjectListener::reciveEvent(event, handle);
         break;
     }
+}
+
+bool GfMenuObjMnu320Amiibo::fn_71004000C0(float deltaTime) {
+    float time = m_readTime += deltaTime;
+    float rate = time;
+    if (time > 1.0f) {
+        ui::UIObjectAcc acc(m_handle, "LAY_main");
+        setFadeOut(acc.searchChild("LAY_read"), 4);
+        rate = 1.0f;
+    }
+    int number = rate * 100.0f;
+    if (m_readNumber != nullptr) {
+        m_readNumber->setNumber(number);
+    }
+    if (m_readGauge != nullptr) {
+        m_readGauge->setNumber(number);
+    }
+    return time > 1.0f;
 }
 
 bool GfMenuObjMnu320Amiibo::fn_7100400200(float deltaTime) {

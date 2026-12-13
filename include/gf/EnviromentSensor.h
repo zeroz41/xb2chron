@@ -4,6 +4,8 @@
 #include "mm/Vec3.h"
 #include "mm/Plane.h"
 #include "mm/Col4.h"
+#include "fw/ColiDamage.h"
+#include <new>
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfEnvProperty; }
@@ -19,7 +21,12 @@ public:
     // the ground under the object
     class GroundInfo {
     public:
-        GroundInfo();
+        // inline on Switch 2: no out-of-line copy is left, the sensor's constructor builds both of its own
+        GroundInfo()
+            : m_pos(mm::Vec3::zero), m_attr(0), m_obj(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
+              m_velocity(mm::Vec3::zero), pad_50(mm::Col4::white), pad_60(0) {
+            new (&m_plane) mm::Plane(mm::Vec3::unitY, mm::Vec3::zero);
+        }
 
         mm::Vec3 m_pos;          // the point found (the constructor: zero)
         mm::Plane m_plane;       // the ground's plane (the constructor: facing unit Y through zero)
@@ -36,6 +43,10 @@ public:
     };
     // the water around the object; the name is not the original's (StateUtil::getWaterInfo returns it)
     struct WaterInfo {
+        WaterInfo()
+            : m_height(0.0f), m_plane(mm::Vec3::unitY, mm::Vec3::zero), m_damageId(fw::COLI_INVALID_DAMAGE_ID),
+              m_kind(0), pad_38(0) {}
+
         float m_height;          // the water surface's height
         unsigned char pad_4[0xC];
         // the water surface's plane (VerticalData's constructor: facing unit Y through zero; the name is not the
@@ -56,18 +67,25 @@ public:
     // leans further from level than the AI's obstacleAngle, and lets the PC jump onto it when its target is at
     // least enableJumpOffset above it (the name is not the original's)
     struct ObstacleInfo {
+        ObstacleInfo() : m_normal(mm::Vec3::zero), m_planeDist(0.0f) {}
+
         mm::Vec3 m_normal;  // the face's plane: its normal
         float m_planeDist;  // and the plane's distance term
     };
     // what a vertical search finds (its constructor builds the ground info first); 0x120 bytes:
     // TaskFieldCheckWarpBattleWaterDead::update keeps one on its stack right below its search packet
     struct VerticalData {
-        VerticalData();
+        // inline: Switch 2 builds it within the sensor's constructor (TaskFieldCheckWarpBattleWaterDead keeps an
+        // out-of-line copy)
+        VerticalData() : m_ceilHeight(0.0f), pad_110(0) {
+            new (&m_ceilPlane) mm::Plane(mm::Vec3::unitY, mm::Vec3::zero);
+        }
 
         GroundInfo m_ground;
         WaterInfo m_water;
         DeadPlaneInfo m_deadPlane;
-        unsigned char pad_b8[0x28];
+        unsigned char pad_b8[0x8];
+        mm::Plane pad_c0;  // the constructor: default (zero)
         // with m_flags bit 3: the height of what is above the object (TaskFieldSensor::update allows no jump while it
         // is within the AI's enableJumpCeil above the PC; the name is not the original's)
         float m_ceilHeight;
@@ -114,7 +132,9 @@ public:
     unsigned char pad_28[0x8];
     VerticalData m_vertical;
     ObstacleInfo m_obstacle;  // with m_flags bit 4
-    unsigned char pad_170[0x40];
+    unsigned char pad_170[0x10];
+    mm::Plane pad_180;  // the constructor: default (zero)
+    unsigned char pad_1a0[0x10];
     // with m_flags bit 6, the wall found by the object (GfPropertyField keeps one; the names are not the original's)
     struct WallInfo {
         mm::Plane m_plane;     // the wall's plane (GfPropertyField::flashWallInfo hands it to the target property)
@@ -131,7 +151,8 @@ public:
     unsigned char pad_1e8[0x8];
     // a second ground the constructor builds (what it holds is not known yet; the name is not the original's)
     GroundInfo m_ground2;
-    unsigned char pad_260[0x30];
+    mm::Plane pad_260;  // the constructor: default (zero)
+    unsigned char pad_280[0x10];
     float pad_290;  // the constructor: 1
 };
 

@@ -321,7 +321,9 @@ unsigned int TitleMain::getChapterIdFromSaveData() {
     if (scenario == 0) {
         return 0;
     }
-    return mm::clamp<unsigned int>(scenario / 1000, 1, 10);
+    unsigned int chapter = scenario / 1000;
+    mm::clampSelf(chapter, 1u, 10u);
+    return chapter;
 }
 
 void TitleMain::playTitleEvent(unsigned int eventID) {

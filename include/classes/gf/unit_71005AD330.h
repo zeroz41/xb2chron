@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AD330_H
 #define CLASSES_GF_UNIT_71005AD330_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 #include "classes/gf/unit_71005AB9F0.h"
 
@@ -17,6 +18,7 @@ namespace gf {
 // MP_En_Skill rows; state 5 when the animation ends. The owner its slots get is the enemy's behavior component.
 class EnemyStateAttackUpdate : public EnemyStateBase, public IWaveAttackHitListener {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateAttackUpdate; }
     EnemyStateAttackUpdate();  // fn_71005AD330
     virtual ~EnemyStateAttackUpdate();
     // the entry: finds the components, plays the arts animation of the property's m_actIndex and builds the timeline

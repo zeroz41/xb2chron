@@ -71,7 +71,7 @@ public:
     ScriptTable m_scriptTable;   // the name is not the original's
 };
 
-// GfWaveBattleCamera's objects (its code follows the AI list's, from 0x710053EF00). No symbol, RTTI or donor names
+// GfWaveBattleCamera's objects (its code, unit_710053EF00, follows the AI list's). No symbol, RTTI or donor names
 // any of them (the names are not the original's).
 
 // what GfWaveBattleCamera::fn_710053F050 hands its controller (fn_71005A5B70 and fn_71005A8D00 build it on the

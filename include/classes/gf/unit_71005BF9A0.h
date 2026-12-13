@@ -29,7 +29,9 @@ public:
     // the ids fn_71005BFC20 adds (the name is not the original's)
     std::unordered_set<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int>,
                        mm::mtl::StlAllocator<unsigned int> > m_ids;
-    unsigned int pad_40;
+    // 0x40: the count at 0x28 of the party's object (fn_71005BFAB0): the value EnemyStateBattle's target pick
+    // (fn_71005ADC20) compares with the party members' (the name is not the original's)
+    int m_targetValue;
     // the count at 0x2A of the party's object (fn_71005BFAB0 sets both; the names are not the original's)
     unsigned int m_restNum;   // 0x44
     unsigned int m_totalNum;  // 0x48
@@ -153,7 +155,8 @@ public:
     // one step of the volume fade (the object's volume fade user flag is set while it runs)
     void fn_71005C0510(const fw::UpdateInfo& info);
     // starts an alpha fade to 1 (in) or 0 over duration from the object's alpha, unless one to the same end runs
-    void fn_71005C0640(float duration, bool in);
+    // (kind is not read; GfComBehaviorWavePlayer::procAnimCallback passes it as to fn_71005C06E0)
+    void fn_71005C0640(float duration, bool in, int kind);
     // starts a volume fade to 1 (in) or 0 over duration with the effect type fn_7100647F40 picks for kind, unless one
     // to the same end runs
     void fn_71005C06E0(float duration, bool in, int kind);

@@ -1,6 +1,8 @@
 // The wave battle's hit shapes: a box, a capsule and a sphere (Switch 2 only). No symbol, RTTI or donor names
 // them: the names are not the original's.
 #include "classes/gf/unit_71005439D0.h"
+#include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_71005A7230.h"
 
 namespace gf {
 
@@ -9,6 +11,12 @@ void GfWaveBattleHitShape::fn_7100540CF0() {
     m_hit = false;
     fn_7100540EC0();
     fn_7100541220(m_bounds);
+}
+
+void GfWaveBattleHitShape::fn_7100540D40(GfWaveBattleHitShape* shape, GfWaveBattleHitShape* other) {
+    if (m_user != nullptr) {
+        static_cast<IWaveHitListener*>(m_user)->fn_71005A8D00(shape, other);
+    }
 }
 
 GfWaveBattleHitBox::~GfWaveBattleHitBox() {

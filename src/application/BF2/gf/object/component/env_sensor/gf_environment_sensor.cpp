@@ -42,12 +42,6 @@
 
 namespace gf {
 
-EnviromentSensor::GroundInfo::GroundInfo()
-    : m_pos(mm::Vec3::zero), m_attr(0), m_obj(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_velocity(mm::Vec3::zero),
-      pad_50(mm::Col4::white), pad_60(0) {
-    new (&m_plane) mm::Plane(mm::Vec3::unitY, mm::Vec3::zero);
-}
-
 EnviromentSensor::EnviromentSensor() : m_checkFlags(0), m_flags(0) {
     pad_290 = 1.0f;
 }

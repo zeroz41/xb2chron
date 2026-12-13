@@ -5,6 +5,7 @@
 #include "classes/gf/GfFieldEnemySensor.h"
 #include "gf/SDataEnemy.h"
 #include "classes/gf/GfFieldLocalSteer.h"
+#include "classes/gf/GfFieldLocalSteer/TIsTargetNotSameSquad.h"
 #include "classes/gmk/GmkSquadNavi.h"
 #include "gf/GfFieldMoveSpeed.h"
 #include "gf/GfFieldPitchRollController.h"
@@ -33,7 +34,10 @@ public:
     };
     // what create takes (GfComBehaviorEnemy::createBehField fills it; the names are not the original's)
     struct CreateInfo {
-        CreateInfo() : m_radius(1.0f), m_height(2.0f), m_actType(0) {}
+        // GfBehaviorEnemyField's constructor stores these defaults into its m_info, dispose resets it to them
+        CreateInfo()
+            : m_owner(nullptr), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_radius(1.0f), m_height(2.0f),
+              m_actType(0) {}
         IGfBehFieldOwner* m_owner;
         GF_OBJ_HANDLE* m_handle;
         // half the horizontal diagonal of its collision box (else the BDAT collision radius), at least 1
@@ -42,6 +46,9 @@ public:
         float m_height;
         unsigned char m_actType;  // SDataEnemy::m_actType
     };
+    // its defaults, then create(*info) when given one (GfComBehaviorEnemy's constructor passes none; the symbols
+    // name it)
+    GfBehaviorEnemyField(const CreateInfo* info);
     // its table's key function: disposes, then its members go (the D2 copy follows TFieldExecCmdTurn's)
     virtual ~GfBehaviorEnemyField();  // slot 0
     void create(const CreateInfo& info);
@@ -53,7 +60,7 @@ public:
     void createSensor();
     // advances the field movement by dt (GfComBehaviorEnemy::updateField calls it each frame)
     void update(float dt);
-    // whether the enemy reached its goal (pad_c0) within pad_18, or its local steer timed out colliding
+    // whether the enemy reached its goal (m_goalPos) within m_info.m_radius, or its local steer timed out colliding
     bool isArrivedToGoal() const;
     // the route navigation of its gimmick, none without one
     gmk::GmkRouteNavi* getGmkRouteNavi() const;
@@ -85,51 +92,56 @@ public:
     }
     // its object's walk and run speeds (SDataEnemy's; 1.0.0's names, inline in this build)
     float getWalkSpeed() const {
-        DataParamAcc acc(m_handle);
+        DataParamAcc acc(m_info.m_handle);
         return acc.getSDataEnemy()->m_walkSpeed;
     }
     float getRunSpeed() const {
-        DataParamAcc acc(m_handle);
+        DataParamAcc acc(m_info.m_handle);
         return acc.getSDataEnemy()->m_runSpeed;
     }
     void applyFieldMoveSpeed(MoveSpeed speed, GfComBehaviorEnemy& owner);
     void applyFieldMoveSpeed(MoveSpeed speed, MoveSpeed speed2, GfComBehaviorEnemy& owner);
-    // its owner and the owner's object (the names are not the original's)
-    IGfBehFieldOwner* m_owner;
-    GF_OBJ_HANDLE* m_handle;
-    // how near the goal counts as arrived (isArrivedToGoal compares the squared distance with its square;
-    // StateFieldAreaWalk::isCondMatch with a type 0 gimmick's first float)
-    float pad_18;
-    // how far above the goal still counts (isArrivedToGoal)
-    float pad_1c;
-    // 3 (flying, SDataEnemy::m_actType's value) counts the height in isArrivedToGoal's distance
-    unsigned char pad_20;
-    unsigned char pad_21[0xb];
-    // moveToGoal turns its velocity toward the facing only while the angle between them is above this (and at
-    // most pad_30)
-    float pad_2c;
-    // the turn threshold GfComBehaviorEnemy::execTurnCmd(float) passes to its turn command (CreateInfo::pad_c)
-    float pad_30;
-    unsigned char pad_34[0x2];
-    // its getEnemeyMoveParam index (applyFieldMoveSpeed)
-    unsigned char pad_36;
-    // set while the enemy belongs to a squad gimmick's members (GfComBehaviorEnemy::isOtherMemberHome)
-    unsigned char pad_37;
-    unsigned char pad_38[0x8];
+    // what create was given (create copies it whole: 0x19 bytes, the struct's data size; the constructor and
+    // dispose store CreateInfo's defaults). m_radius: how near the goal counts as arrived (isArrivedToGoal compares
+    // the squared distance with its square; StateFieldHome's type 0 gimmick check); m_height: how far above the
+    // goal still counts; m_actType 3 (flying) counts the height in isArrivedToGoal's distance. The name is not
+    // the original's
+    CreateInfo m_info;
+    // 0x28..0x36: create reads them from the enemy's row of BDAT table 0x6e by these column names when the
+    // setup has one (the member names follow the columns; they are not the original's)
+    unsigned char m_dirPer;  // "Dir_Per"
+    // "Dir_Line" in degrees, kept in radians: moveToGoal turns its velocity toward the facing only while the angle
+    // between them is above this (and at most m_dirCurve)
+    float m_dirLine;
+    // "Dir_Curve" in radians; also the turn threshold GfComBehaviorEnemy::execTurnCmd(float) passes to its turn
+    // command
+    float m_dirCurve;
+    unsigned char m_disMin;  // "Dis_Min"
+    unsigned char m_disMax;  // "Dis_Max"
+    // "fldEne_Param": its getEnemeyMoveParam index (applyFieldMoveSpeed)
+    unsigned char m_fldEneParam;
+    // its gimmick row's "party_flag" (create): the enemy belongs to a squad gimmick's members
+    // (GfComBehaviorEnemy::isOtherMemberHome; GfWeapon's link reads it). The name is not the original's
+    unsigned char m_partyFlag;
+    // its gimmick row's "noNaviMesh" flag, else BDAT table 0x8d's "NoNaviMesh" flag: create makes no navigation
+    // mesh object with it (the name is not the original's)
+    bool m_noNaviMesh;
+    unsigned char pad_39[0x7];
     // its navigation mesh object (StateFieldAreaWalk::seqMoveToGoal asks canGetMoveVec of it)
     navi::NvmshAcObj* m_navObj;  // the name is not the original's
     unsigned char pad_48[0x8];
     // its place in its squad (the name is not the original's)
     gmk::GmkSquadNavi m_squadNavi;
-    // cleared while the enemy floats at the water surface (update with SDataEnemy::m_actType 1); gravity pulls
-    // only while set
-    bool pad_90;
+    // whether gravity pulls the enemy (update): create sets it for act types 0 and 2, clears it for 1 and 3;
+    // update clears it while a type 1 enemy floats at the water surface (the name is not the original's)
+    bool m_useGravity;
     unsigned char pad_91[0xf];
     // the velocity applyLinearVelocityAndRotY moves its collision object by (update clears x and z each frame and
     // lets gravity act on y; the name is not the original's)
     mm::Vec3 m_velocity;
-    // the turn speed applyLinearVelocityAndRotY turns the object by (update clears it)
-    float pad_b0;
+    // the turn speed applyLinearVelocityAndRotY turns the object by (update clears it, moveToGoal sets it; the
+    // name is not the original's)
+    float m_turnSpeed;
     unsigned char pad_b4[0xc];
     // the goal position (isArrivedToGoal; updateNaviMeshObj hands it to its navigation mesh object as the end
     // position, so it is a Vec3; the name is not the original's)
@@ -138,16 +150,17 @@ public:
     GfFieldEnemySensor m_sensor;
     GfEnemyFieldMoveSpeed m_moveSpeed;
     GfFieldLocalSteer m_localSteer;
-    // the local steer's TIsTargetNotSameSquad<GfComBehaviorEnemy> (the constructor stores its table here)
-    unsigned char pad_5260[0x8];
+    // the filter create hands its local steer (GfFieldLocalSteer::CreateInfo; the constructor stores its table
+    // here, as GfComBehaviorMob's keeps its own; the name is not the original's)
+    GfFieldLocalSteer::TIsTargetNotSameSquad<GfComBehaviorEnemy> m_steerFilter;
     GfFieldPitchRollController m_pitchRoll;
     // update counts m_elapsedTimer up by dt while it is below m_elapsedTimerLimit (the names are not the original's)
     float m_elapsedTimerLimit;
     float m_elapsedTimer;
     unsigned char m_isTargetable;  // the name is not the original's
     // set when the enemy is where its act type cannot stay (out of water for 1, in it for 0, under it for 2;
-    // update), GfComBehaviorEnemy::updateField's state 13 condition
-    bool pad_52a9;
+    // update), GfComBehaviorEnemy::updateField's state 13 condition (the name is not the original's)
+    bool m_outOfHabitat;
     unsigned char pad_52aa[0x6];
 };
 }  // namespace gf

@@ -23,13 +23,17 @@
 #include "classes/gf/GfSequentialPlay.h"  // StateResultReward deletes its signal
 #include "mm/Vec3.h"
 #include "mm/mtl/FixedList.h"
+#include "classes/mm/mtl/List.h"  // GfWaveBattleSePlayer's played sounds
 #include "classes/fw/ParamList.h"
 #include "classes/gf/GfGameTarget.h"  // GfWaveBattleFsmCtrl reads GfGameTarget's parameters
 #include "classes/gf/GfSound.h"  // GfWaveBattleSoundCategory's category handle
 #include "gf/SoundHandle.h"
 #include "gf/GfReqParam.h"  // GfWaveBattleOwnerData keeps a GfPartyPosInfo
+#include "classes/gf/unit_71005519A0.h"  // GfWaveBattleEffectWorks files WaveEffectWork's modifiers
 
-namespace fw { class Message; }
+namespace fw { class Message; class SoundResource; }
+class CBdatWrapper;
+
 namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
@@ -38,12 +42,14 @@ namespace gf { class GfWaveBattleResult; }
 namespace gf { enum CV_PRIO : int; }
 namespace gf { class GfWaveBattleProjectileList; class GfComSound; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
+namespace gf { struct GF_PAUSE_HANDLE; }
 namespace gf { class GF_SEARCH_OBJ; class GfSearchInfo; }
 namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
 namespace gf { class GfWaveBattleArtsScene; class GfComProperty; }
 namespace gf { class TUnk_E3FD40; }
 namespace gf { class WaveEffectWork; struct WaveEffectParam; class IWaveEffectListener; }
+namespace gf { class MsgGameWaveBattle; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for GfGameWaveBattle (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -72,7 +78,12 @@ class GfWaveBattleMsgObj : public ::fw::MessageObject {
 public:
     explicit GfWaveBattleMsgObj(GfGameWaveBattle* owner);
     virtual ~GfWaveBattleMsgObj();
+    // MsgGameWaveBattle goes to fn_710055DF40 (GfArenaBattle::recieveMessage's twin)
     virtual bool recieveMessage(::fw::MessageObject* sender, ::fw::Message& msg);
+    // GfArenaBattle::procMsgGameBtlArena's twin, by the message's type: 1 the owner data's fn_710055DEF0, 2 the
+    // battle's fn_710054CCC0, 3 its fn_710054D2A0, 4 keeps the value as the wave id and requests state 14 when
+    // fn_710054D310 holds, else makes the work (fn_710054CCE0, fn_710054D570) and requests state 4
+    void fn_710055DF40(::fw::MessageObject* sender, MsgGameWaveBattle& msg);
 
     GfGameWaveBattle* m_owner;  // the constructor's argument (the name is not the original's)
 };
@@ -96,6 +107,9 @@ public:
     // while running: the first step only clears m_first; later ones add dt to the time, and once it reaches the
     // duration it stops and is finished
     void fn_710055F370(float dt);
+    // finished or running (inline: EnemyStateRisingSmash's step tests both bytes through one boolean value, as
+    // WaveStepTimer::fn_71005C0010 does out of line; the name is not the original's)
+    bool isActive() const { return m_finished || m_running; }
 
     float m_duration;  // 0x0
     float m_time;      // 0x4
@@ -109,8 +123,8 @@ public:
 // table lbl_7100E3C778 (fw::Camera's slots, 0xC0 bytes): the camera GfWaveBattleWork pushes on the camera manager's
 // first layer (fn_710054D1B0) and pops (fn_710054D120 / its destructor). Its constructor is fn_710053EF00 (camera
 // priority 0x37; it takes the allocator and the work's 0x10/0x18 objects). The name is not the original's.
-// Its m_rtti (lbl_7100E3C760) has the empty name; getName returns "CameraController". Its code and vtable are in
-// unit_710053DA00 (from 0x710053EF00); its 0x10 and 0x170 objects are declared in classes/gf/unit_710053DA00.h.
+// Its m_rtti (lbl_7100E3C760) has the empty name; getName returns "CameraController". Its code and vtable are
+// unit_710053EF00's; its 0x10 and 0x170 objects are declared in classes/gf/unit_710053DA00.h.
 class GfWaveBattleCameraWork;
 struct GfWaveBattleCameraShake;
 
@@ -214,10 +228,34 @@ public:
     // takes target as the current target (in its range, unit_7100556D40; -1: none); unit_71005BA290's pad listener
     // passes its property's target on pad enable and -1 on reset_target
     void fn_7100558C20(GF_OBJ_HANDLE* target);
+    // while it is active, shows or hides handle's party member (TUnk_E3FD40::fn_71005BCBC0; bit 0x400 of its m_state
+    // set while hidden); GfWaveBattleArtsScene::fn_71005467C0 calls it
+    void fn_7100558B80(GF_OBJ_HANDLE* handle, bool on);
+    // while it is active, removes the two effects of each of the six party slots' properties (TUnk_E3FD40::
+    // fn_71005BCCF0, fn_71005BCD30); GfWaveBattleArtsScene::fn_71005467C0 calls it
+    void fn_7100557F90();
+    // when handle's enemy setup asks for it (GfObjSetupEnemy::m_partyVoice), each of the six party slots' properties
+    // may call out (TUnk_E3FD40::fn_71005BC700); fn_7100558D50 calls it
+    void fn_7100559470(GF_OBJ_HANDLE* handle);
+    // keeps handle in the first free one of slots 67..76 (its index the slot's id) when its gimmick is of kind 3,
+    // unless one of them holds it already (GfWaveBattleObjListener::fn_710055B090's form); listenerGfObj calls it
+    void fn_7100559570(GF_OBJ_HANDLE* handle);
+    // the same for a gimmick of kind 0x12 in slots 77..86
+    void fn_7100559740(GF_OBJ_HANDLE* handle);
+    // listenerGfObj's for an object of kind 5 (event 1): an enemy setup made as kind 7 or 8 has the party call out
+    // (fn_7100559470) and takes the first free one of the enemy slots 6..35 (an enemy blade: 36..65) unless one holds
+    // handle; only the handle is kept (event 2 fills the property)
+    void fn_7100558D50(GF_OBJ_HANDLE* handle);
     // false while one of the 30 slots from the seventh holds a handle whose property passes fn_71005B8800, true
     // otherwise or while it is not active (unit_7100556D40's range; GmkMplus::fn_71006AC180 calls it on
     // GfGameWaveBattle::fn_710054D630's result)
     bool fn_7100557E60();
+    // true unless, while it is active, the object at 0x640 (its handle at 0x638 not -1) is up and its property keeps
+    // HP (its 0x44 above 0); GfWaveBattleParty::fn_7100556BC0 reads it as a lost defense (unit_7100556D40's range)
+    bool fn_7100557EE0();
+    // true unless, while it is active, one of the six party slots' properties (TUnk_E3FD40) passes fn_71005BC0F0:
+    // GfWaveBattleParty::fn_7100556BC0 reads it as the party down (unit_7100556D40's range)
+    bool fn_7100557D20();
     // whether, while it is active, one of the party's properties (TUnk_E3FD40) in the first slots is up and has
     // element attr (unit_7100556D40's range; WaveComboBalls::fn_71005BDE00 skips the balls a party member counters)
     bool fn_7100557B20(unsigned char attr);
@@ -232,6 +270,11 @@ public:
     // has each of the six party slots' properties look for a target (TUnk_E3FD40::fn_71005BBD80; StateStartWave's
     // step; in unit_7100556D40's range)
     void fn_7100558C90();
+    // the elements (bit element-1) the party's members up have (in unit_7100556D40's range; the element voice)
+    unsigned int fn_7100557540();
+    // the elements (bit element-1) of the enemies up in the 30 slots from the seventh, the ORed
+    // GfComPropertyWaveEnemy::fn_71005B88B0 of those passing fn_71005B8800 (in unit_7100556D40's range)
+    unsigned int fn_71005574A0();
 
     struct Slot;
     // the slot at index, none past the 87 (GfMenuWaveSlotAdapter's members look their slot up by it)
@@ -250,6 +293,20 @@ public:
     // (fn_7100557260); the party property's target searches (fn_71005BBBC0, fn_71005BBD80, fn_71005BC700) ask them
     void fn_7100557120(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
     void fn_7100557260(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
+    // the first party slot holding a property that is up, has an enabled pad slot of pad number 0 (the guide's
+    // conditions ask it)
+    Slot* fn_7100556F70();
+    // while it is active: whether a party member's first sound trigger is ready
+    bool fn_7100557770();
+    // while it is active: whether an enemy slot's property passes fn_71005B8800 and lies within radius of pos
+    bool fn_7100557A40(float radius, const ::mm::Vec3& pos);
+    // while it is active: whether an enemy slot's property passes fn_71005B8800 and fn_71005B8F30
+    bool fn_7100557900();
+    // while it is active: whether an enemy slot's property passes fn_71005B8800 and has kind 2 or 3 (its 0x3C)
+    bool fn_71005579A0();
+    // slot 66 (the field gimmick's, its property a TUnk_E3FD08) into out when it holds a handle (EnemyStateBattle's
+    // target pick, fn_71005ADC20)
+    void fn_7100557390(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
 
     // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
     // controller the first six that hold a handle (the names are not the original's)
@@ -316,17 +373,76 @@ public:
     HandleSet m_otherDropItems;  // 0x70: fn_71002E1560's
 };
 
-// 8 bytes tying the watcher to the hash table (constructor fn_71005491C0; destructor fn_71005495B0)
+// 8 bytes tying the watcher to the hash table (constructor fn_71005491C0; destructor fn_71005495B0). Its code, the
+// template instances it makes and the static init are one TU (unit_710054A650; its split starts at 0x71005491C0).
 class GfWaveBattleObjLink {
 public:
+    // 0x150 bytes (constructor fn_7100549230; destructor fn_7100549600): each step (fn_7100549A20) it takes the
+    // watcher's party slots, gives each party member and the target it heads for (an enemy or a kind 1/2 gimmick) a
+    // circle, pushes the circles of members heading for one target out of that target and out of each other, and keeps
+    // each member's resulting goal position and whether it is still on its way (for 0.1 seconds). No symbol, RTTI or donor
+    // names it (the class, member and field names are not the original's).
+    class Impl {
+    public:
+        // one party member's circle (0x40 bytes, made per step on the allocator)
+        struct Member {
+            int m_slot;               // 0x0: the property's party slot
+            float m_radius;           // 0x4: 0.1 heading for a gimmick, else 1.0
+            bool m_reached;           // 0x8: within the target's circle
+            bool m_unused9;           // 0x9: (no reader)
+            bool m_fixed;             // 0xA: (no writer seen) kept in place when pushing
+            bool m_pushed;            // 0xB: moved by a neighbour this step
+            ::mm::Vec3 m_position;    // 0x10
+            ::mm::Vec3 m_start;       // 0x20
+            ::mm::Vec3 m_goal;        // 0x30
+        };
+        // one target's circle (0x20 bytes, kept per handle)
+        struct Target {
+            GF_OBJ_HANDLE* m_handle;  // 0x0
+            float m_radius;           // 0x8
+            ::mm::Vec3 m_position;    // 0x10
+        };
+        typedef std::vector<GfWaveBattleObjWatcher::Slot*, ::mm::mtl::StlAllocator<GfWaveBattleObjWatcher::Slot*> >
+            SlotList;
+        typedef std::vector<Member*, ::mm::mtl::StlAllocator<Member*> > MemberList;
+        typedef std::unordered_map<GF_OBJ_HANDLE*, Target*, std::hash<GF_OBJ_HANDLE*>, std::equal_to<GF_OBJ_HANDLE*>,
+                                   ::mm::mtl::StlAllocator<std::pair<GF_OBJ_HANDLE* const, Target*> > >
+            TargetMap;
+        typedef std::unordered_map<GF_OBJ_HANDLE*, MemberList, std::hash<GF_OBJ_HANDLE*>, std::equal_to<GF_OBJ_HANDLE*>,
+                                   ::mm::mtl::StlAllocator<std::pair<GF_OBJ_HANDLE* const, MemberList> > >
+            GroupMap;
+
+        Impl(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleHashTable* table);
+        ~Impl();
+        // forgets every member, target and group (deleting them)
+        void fn_7100549740();
+        void fn_7100549A20(const ::fw::UpdateInfo& info);
+
+        GfAllocator* m_allocator;             // 0x0
+        GfWaveBattleObjWatcher* m_watcher;    // 0x8
+        GfWaveBattleHashTable* m_hashTable;   // 0x10
+        SlotList m_slots;                     // 0x18: the watcher's party slots this step
+        MemberList m_members;                 // 0x38
+        TargetMap m_targets;                  // 0x58
+        GroupMap m_groups;                    // 0x90: the members heading for each target
+        bool m_moving[6];                     // 0xC8: per slot: its member has not reached its target (cleared 0.1
+                                              // seconds after the last step that set it)
+        ::mm::Vec3 m_goals[6];                // 0xD0: per slot
+        float m_movingTimers[6];              // 0x130: per slot: what is left of m_moving's 0.1 seconds
+    };
+
     GfWaveBattleObjLink(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleHashTable* table);
     ~GfWaveBattleObjLink();
-    // m_impl's per-slot goal position and whether it is set (in unit_710054A650; the party property's
-    // fn_71005BB610 / fn_71005BC550 ask them for its m_slot)
+    // the slot's goal position and whether its member is still on its way (the party property's fn_71005BB610 / fn_71005BC550 ask them
+    // for its m_slot)
     const ::mm::Vec3& fn_710054A650(int slot);
     bool fn_710054A660(int slot);
+    // StateExecBattle's step calls fn_7100549A00 then fn_7100549720, its onLeave tail-calls fn_71005499F0
+    void fn_7100549720();
+    void fn_71005499F0();
+    void fn_7100549A00(const ::fw::UpdateInfo& info);
 
-    void* m_impl;  // (the name is not the original's)
+    Impl* m_impl;  // (the name is not the original's)
 };
 
 // table lbl_7100E3CD50 (0xF8 bytes): a second GfObjManager listener (constructor fn_710055AD50): it keeps the wave
@@ -531,7 +647,10 @@ struct WavePartyChrData {
     // attack's events from m_mpIds, m_mpIds2 or m_mpIds3 by the property's m_count)
     mm::mtl::FixedVector<unsigned int, 16> m_mpIds2;
     mm::mtl::FixedVector<unsigned int, 16> m_mpIds3;
-    unsigned char pad_158[0x4C];
+    // 0x158: a fourth such list (GfWaveBattleStorage's destructor clears the count of all four; what reads it is not
+    // known, the name is not the original's)
+    mm::mtl::FixedVector<unsigned int, 16> m_mpIds4;
+    unsigned char pad_1A0[0x4];
     // 0x1A4: 1, 2 or 3 (fn_71005BC1D0 picks the "EtherCube" rows of the GfDataBdat sheet by it)
     unsigned char m_role;
     unsigned char pad_1A5[0x1B];
@@ -551,31 +670,110 @@ public:
     unsigned char pad_A80[0x2580];
 };
 
+// Switch 2 only (Mercenaries Plus): 0x48 bytes at GfWaveBattleSoundCtrl's 0x18 (constructor fn_710056EDD0 takes the
+// allocator, the watcher and the sound control). It calls out the party's element advantage: per element 1-8 of the
+// enemies up (the watcher's fn_71005574A0 mask) it keeps the time since that element showed up, and once it is 4 s
+// old and a party member has the countering element (fn_7100557540) it requests that element's voice (ids 6-13).
+// No symbol, RTTI or donor names it or its fields (the names are not the original's).
+class GfWaveBattleElementVoice {
+public:
+    // the time an enemy element has been up (0x8 bytes, a map value; constructor fn_710056EDC0 takes the element)
+    struct Element {
+        explicit Element(unsigned char element);
+        unsigned char m_element;
+        float m_time;
+    };
+
+    GfWaveBattleElementVoice(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleSoundCtrl* owner);
+    // the per-frame step (GfWaveBattleSoundCtrl::fn_710056F980 passes the frame's delta time)
+    void fn_710056EE00(float deltaTime);
+
+    GfWaveBattleObjWatcher* m_watcher;  // 0x0
+    GfWaveBattleSoundCtrl* m_owner;     // 0x8
+    // 0x10: the enemy elements up and their times, by element
+    std::unordered_map<unsigned char, Element, std::hash<unsigned char>, std::equal_to<unsigned char>,
+                       ::mm::mtl::StlAllocator<std::pair<const unsigned char, Element> > >
+        m_elements;
+};
+
 // 0xD0 bytes with a SoundHandle (constructor fn_710056F4C0 takes the allocator and the watcher; destructor
-// fn_710056F760)
+// fn_710056F760): plays the mercenary voices of the 34-entry table lbl_7100E3CE38 by id, one at a time by priority,
+// some once per battle, some no more often than their group's interval
 class GfWaveBattleSoundCtrl {
 public:
+    // a voice group's wait: the time since one of its voices played and how long the group waits (0x8 bytes, a map
+    // value; constructor fn_710056F4B0; the names are not the original's)
+    struct Interval {
+        explicit Interval(float interval);
+        float m_time;
+        float m_interval;
+    };
+    // a voice of the table: its path, whether it plays once per battle, its priority (a voice cuts a playing one
+    // of lower priority) and its group (the group waits, 0 for none); 0x10 bytes (the names are not the original's)
+    struct VoiceInfo {
+        const char* m_name;
+        bool m_once;
+        signed char m_priority;
+        unsigned char m_group;
+    };
+
     GfWaveBattleSoundCtrl(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher);
     ~GfWaveBattleSoundCtrl();
-    // GfGameWaveBattle::fn_710054D0E0 calls it second
+    // GfGameWaveBattle::fn_710054D0E0 calls it second: forgets the voices played once and restarts the group waits
     void fn_710056F860();
     // a sound request by id (in its range, unit_710056EE00; it may stop the playing voice first); true once made.
     // unit_71005BA290's TUnk_E3FD88 asks 25 and 26
     bool fn_710056F260(int id);
+    // whether voice id may play: not yet played if it plays once, its group's wait over
+    bool fn_710056FA00(unsigned char id);
+    // the per-frame step (the end-wave and exec-battle states' steps pass the frame's info): the element voice,
+    // then the group waits
+    void fn_710056F980(const fw::UpdateInfo& info);
 
-    unsigned char pad_0[0xD0];
+    SoundHandle m_handle;            // 0x0: the voice playing
+    unsigned char m_playingId;       // 0x10: its id, 0 for none
+    GfWaveBattleElementVoice m_elementVoice;  // 0x18
+    // 0x60: the once-only voices already played
+    std::unordered_set<unsigned char, std::hash<unsigned char>, std::equal_to<unsigned char>,
+                       ::mm::mtl::StlAllocator<unsigned char> >
+        m_played;
+    // 0x98: the voice groups' waits, by group
+    std::unordered_map<unsigned char, Interval, std::hash<unsigned char>, std::equal_to<unsigned char>,
+                       ::mm::mtl::StlAllocator<std::pair<const unsigned char, Interval> > >
+        m_intervals;
 };
 
 // 0x38 bytes: plays sound effects (bdat "volume"; constructor fn_71005710E0 takes the GfGameWaveBattle; destructor
 // fn_7100571240)
 class GfWaveBattleSePlayer {
 public:
+    // a sound played once per key: the (pack, slot, key) fn_71005713E0 / fn_7100571600 played and the time since,
+    // dropped by fn_7100571880 once it reaches m_interval (0x10 bytes, a list node's value; the names are not the
+    // original's)
+    struct PlayedSe {
+        unsigned int m_pack;
+        unsigned int m_slot;
+        int m_key;
+        float m_time;
+    };
+
     explicit GfWaveBattleSePlayer(GfGameWaveBattle* owner);
     ~GfWaveBattleSePlayer();
-    // GfWaveBattleWork's slot 2 calls it with 9
-    void fn_71005717E0(int id);
+    // the constructor's tail: m_interval from MP_Common row 55's "Value" %, then requests "/sound/se/se_btl_mer.xsp"
+    // (category 4, max 8 sounds) and loads its sound bank ("<file>.bnk")
+    void fn_7100571130();
+    // the destructor's head: forgets the played sounds, unloads the bank and releases m_resource
+    void fn_71005712C0();
+    // plays BTL_SE "volume" row id of m_resource's pack (category 0); true when it played. GfWaveBattleWork's slot 2
+    // calls it with 9
+    bool fn_71005717E0(int id);
+    // ages the played sounds by the frame's time, dropping those at m_interval (the running battle states' step)
+    void fn_7100571880(const ::fw::UpdateInfo& info);
+    // fn_71005713E0's twin for a source of m_resource's own pack (pack 0xE2): plays source id's name
+    bool fn_7100571600(GfComSound* sound, unsigned int id, int attribute, unsigned char volumeKind,
+                       const mm::Vec3& offset, int key, bool withoutSlow);
     // waits a frame at a time (the owner's fn_710054CBE0(0)) until the object at its 0x30 is gone or its slot 3
-    // answers true (StateSetupBattle's step; in unit_7100570000's range)
+    // answers true (StateSetupBattle's step; in unit_71005710E0's range)
     void fn_7100571920();
     // plays the battle sound of the "tag" row (pack, slot) with sound at offset, its attribute variable set to
     // attribute meanwhile; volumeKind 1 takes MP_Common row 0x1C's "Value" %, 2 the row's "volume", others 0.8.
@@ -584,7 +782,11 @@ public:
     bool fn_71005713E0(GfComSound* sound, unsigned int pack, unsigned int slot, int attribute,
                        unsigned char volumeKind, const mm::Vec3& offset, int key, bool withoutSlow);
 
-    unsigned char pad_0[0x38];
+    // the names are not the original's
+    GfGameWaveBattle* m_owner;  // the constructor's
+    float m_interval;  // how long a keyed sound stays played (fn_7100571130)
+    mm::mtl::List<PlayedSe> m_played;  // over gf::getAllocator(0)
+    ::fw::SoundResource* m_resource;  // se_btl_mer.xsp
 };
 
 // 0x270 bytes: the GfBdatMP "Group" rows (constructor fn_7100571AE0 takes the allocator; destructor fn_7100571C60)
@@ -690,6 +892,11 @@ public:
     // removes id from its list of ids at 0x250 (when there; code in unit_7100571C60); the wave property's
     // fn_71005BB1D0 passes its third bdat value (TUnk_E3FD40::m_params[2])
     void fn_7100573820(unsigned int id);
+    // pushes the nonzero voice numbers of row id onto list: column's own value, or with count > 1 the values of
+    // "<column>1" .. "<column><count>" (fn_71005729A0's helper). fn_71005729A0 has the count-1 calls inlined with the
+    // table pointer kept in a register, which a file-local inline helper gives (lane q5b wip); a member until
+    // fn_71005729A0 is written, so that it is emitted
+    static void fn_71005735A0(const CBdatWrapper& bdat, const char* column, int count, int id, VoiceList* list);
 
     GfAllocator* m_allocator;  // 0x0: the constructor's; the timers and the voice lists are made on it
     // the timer maps by the voice kinds fn_71005740C0 keeps them for (the names are not the original's)
@@ -900,12 +1107,33 @@ public:
 // donor names it (the name is not the original's).
 class GfWaveBattleMenuCaller {
 public:
+    // makes the call context, no pause, and room for 8 requests
+    explicit GfWaveBattleMenuCaller(GfGameWaveBattle* owner);  // fn_710056C9E0
+    // releases the call context
+    ~GfWaveBattleMenuCaller();  // fn_710056CAC0
+    // clears m_stopped (StateExecBattle's onLeave)
+    void fn_710056CB40();
+    // StateExecBattle's step: notes whether the frame's time step is zero, then runs the menu it shows: with none,
+    // pauses (GfPause kind 26) and opens the first request (1: the help HUD; 2: common window 313, whose choice 2
+    // lists the tips and 0 ends the battle (the owner's fn_710054CCC0); 3..21: the tip of id kind - 1); once the
+    // menu is done, lets the pause go
+    void fn_710056CB50(const ::fw::UpdateInfo& info);
     // whether a menu is open (its handle is set or its list is not empty)
     bool fn_710056CD00() const;
-    // opens menu kind
+    // queues menu kind (once)
     void fn_710056CD20(int kind);
 
-    unsigned char pad_0[0x40];
+    // the "no pause" handle (GfPause: -1 for none)
+    static GF_PAUSE_HANDLE* noPause() { return reinterpret_cast<GF_PAUSE_HANDLE*>(-1); }
+
+    // (the names are not the original's)
+    GfGameWaveBattle* m_owner;    // 0x0
+    GfMenuCallContext* m_context;  // 0x8: the menus' call context (GfMenuCallContext::create)
+    GF_PAUSE_HANDLE* m_pause;     // 0x10: while a menu is shown
+    std::vector<unsigned char, mm::mtl::StlAllocator<unsigned char> > m_requests;  // 0x18: the menu kinds queued
+    unsigned char m_kind;          // 0x38: the kind shown
+    unsigned char m_state;         // 0x39: 0 none shown, 1 shown, 2 the tips list over the common window
+    bool m_stopped;                // 0x3A: the frame's time step is zero
 };
 
 // what GfWaveBattleParty's constructor news at 0x8 (constructor fn_7100540860): a list of {id, count} pairs
@@ -931,6 +1159,12 @@ public:
     int fn_7100540C80(unsigned short id) const;
     // deletes every entry and empties the list (StateEndBattle's onEnter; code in unit_7100540B20)
     void fn_7100540B20();
+    // adds count to the count of every entry for id (fn_71002DFC30)
+    void fn_7100540BA0(int id, int count);
+    // whether the list has entries (GfWaveBattleParty::fn_7100556BC0)
+    bool fn_7100540BE0() const;
+    // whether the objective is met: every entry (m_needAll) or one entry reached its target; false when empty
+    bool fn_7100540C00() const;
 
     mm::mtl::IAllocator* m_allocator;
     std::vector<Entry*, mm::mtl::StlAllocator<Entry*> > m_entries;
@@ -1083,6 +1317,23 @@ public:
     GfWaveBattleMenuContexts* m_menuContexts;  // 0x20
 };
 
+// Switch 2 only (Mercenaries Plus): the wave's object to defend, one MP_DefenseMission row (0x40 bytes; filled by
+// fn_7100555EE0, deleted by the objective's destructor through fn_7100555FD0). The defense object's behavior
+// (unit_71005A6720) makes its hit component from the collider columns, TUnk_E3FF08::fn_71005BFAB0 takes "Hate" and
+// "ObjHP". No symbol, RTTI or donor names it (the struct and field names are not the original's; the columns are).
+struct GfWaveBattleDefense {
+    mm::mtl::FixStr<32> m_objId;     // 0x0: "DefObjID"
+    unsigned short m_objType;        // 0x24: "DefObjType"
+    unsigned short m_resourceId;     // 0x26: "RSC_ID"
+    unsigned short m_hate;           // 0x28: "Hate"
+    unsigned short m_objHp;          // 0x2A: "ObjHP"
+    unsigned short m_colliderShape;  // 0x2C: "ColliderShape": 0 box, 1 capsule, 2 sphere
+    unsigned short m_colliderId;     // 0x2E: "ColliderID"
+    mm::Vec3 m_colliderOffset;       // 0x30: "ColliderOffsetX/Y/Z"
+
+    ~GfWaveBattleDefense();  // out of line, empty (fn_7100555FD0, unit_7100554280)
+};
+
 // Switch 2 only (Mercenaries Plus): the wave's objective GfWaveBattleParty keeps at 0x80 (its constructor clears it).
 // No symbol, RTTI or donor names it (the class and field names are not the original's).
 class GfWaveBattleObjective {
@@ -1093,33 +1344,130 @@ public:
         unsigned short m_enemyId;  // GfWaveBattleCountList's id
         unsigned char pad_4[0x4];
         const char* m_text;
+
+        ~Condition();  // out of line, empty (fn_7100555ED0, unit_7100554280)
     };
+
+    // fn_7100555FE0 (unit_7100554280): GfWaveBattleParty::fn_7100556A60 calls it on its new 0x38 bytes with the wave
+    // id and the allocator; it fills the fields from the wave's MP rows
+    GfWaveBattleObjective(unsigned int waveId, GfAllocator* allocator);
+    // deletes the conditions and the defense object (fn_7100556340, unit_7100556340)
+    ~GfWaveBattleObjective();
 
     // 0x0: its MP_MissionList row (StateEndBattle's onEnter hands it to GfWaveBattleResult::fn_710056E220, which
     // reads the row's mission and reward)
     unsigned short m_missionRow;
-    unsigned char pad_2[0x8];
+    unsigned char pad_2[0x2];
+    // 0x4: the map jump the wave plays on (GfWaveBattleParty passes it to fn_710055FFC0 as its mapJump and to the
+    // owner data's fn_710055DC40; the name is not the original's)
+    unsigned short m_mapJump;
+    unsigned char pad_6[0x4];
     unsigned short m_messageId;  // 0xA: its menu_mercenaries_plus_ms row; 0 hides the objective text
     unsigned char m_cleared;     // 0xC: not 0 shows the cleared mark instead of the open one
     // 0xD: whether all conditions are needed, not just one (GfWaveBattleCountList's; the name is not the original's)
     bool m_needAll;
     std::vector<Condition*, mm::mtl::StlAllocator<Condition*> > m_conditions;  // 0x10
+    GfWaveBattleDefense* m_defense;  // 0x30: a defense mission's object (0x38 bytes in all: GfWaveBattleParty::fn_7100556A60)
 };
 
-// Switch 2 only (Mercenaries Plus): what GfWaveBattleParty keeps at 0x50: its members' effect works by chara id (a
-// hash table: fn_71005538C0 erases the entry of an id; the wave property's fn_71005BB270 has fn_71005533C0 make one
-// for its chara data's id). Its code is unit_7100551F90's. No symbol, RTTI or donor names it (the name is not the
+// Switch 2 only (Mercenaries Plus): what GfWaveBattleParty keeps at 0x50 (0x130 bytes, constructor fn_7100552060,
+// table lbl_7100E3CD00): its members' effect works by chara id, the bond rows fn_7100552BA0 reads, the modifiers of the
+// works filed by the blades they act on, the members' effect listeners and the kizuna lines between members (Link).
+// fn_71005538C0 drops the entry of an id; the wave property's fn_71005BB270 has fn_71005533C0 make one for its chara
+// data's id. Its code is unit_7100552060's. No symbol, RTTI or donor names it (the class and field names are not the
 // original's).
 class GfWaveBattleEffectWorks {
 public:
-    // drops the entry of id (the wave player's PlayerStateDeadEnd passes the member's blade id, the wave property's
-    // fn_71005BB1D0 its chara data's id)
-    void fn_71005538C0(unsigned short id);
-    // makes the effect work of id with the base values and the listener (the wave property's fn_71005BB270; code in
-    // unit_7100551F90)
-    WaveEffectWork* fn_71005533C0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
-    // the per-frame step the running battle states call (code in unit_7100551F90)
+    // 0x10 bytes: one bond row (fn_7100552BA0; the field names are the table's column names: Blade1ID..Blade3ID, the
+    // efficacy row's Type, Value and Coefficient)
+    struct Bond {
+        unsigned short m_id;  // the blade whose work the row acts on
+        unsigned short m_blades[3];
+        unsigned char m_type;
+        unsigned short m_value;
+        float m_coefficient;
+    };
+
+    // 0x10 bytes, no table: a kizuna line between two ids' effect positions (the owner's fn_7100554160 gives each
+    // id's listener; fw::EffectManager's createKizunaLine / updateKizunaLine / destroyKizunaLine draw it). Its code
+    // is unit_7100551D40's (fn_7100551D40 to fn_7100551F90). The names are not the original's.
+    class Link {
+    public:
+        // fn_7100551D40
+        Link(GfWaveBattleEffectWorks* owner, unsigned short id, unsigned short other);
+        // fn_7100551D60: empty, out of line
+        ~Link();
+        // makes the line unless it has one, its ends at the two listeners' positions (or above them / the origin)
+        unsigned int fn_7100551D70();
+        // destroys the line if it has one; whether it had one
+        bool fn_7100551F40();
+        // moves the line's ends to the two listeners' positions (count 6) while it has one and both are there
+        void fn_7100551F90();
+        // whether it joins a and b (either way round; inline in fn_7100553D20, both ids read before the test; the name is
+        // not the original's)
+        bool joins(unsigned short a, unsigned short b) const {
+            return (m_id == a && m_other == b) || (m_id == b && m_other == a);
+        }
+
+        GfWaveBattleEffectWorks* m_owner;  // 0x0
+        unsigned short m_id;  // 0x8
+        unsigned short m_other;  // 0xA
+        unsigned int m_line;  // 0xC: the kizuna line's handle, 0 for none
+    };
+
+    typedef std::vector<WaveEffectWork::Modifier*, ::mm::mtl::StlAllocator<WaveEffectWork::Modifier*> > ModifierList;
+    typedef std::vector<Link*, ::mm::mtl::StlAllocator<Link*> > LinkList;
+    typedef std::unordered_map<unsigned short, WaveEffectWork*, std::hash<unsigned short>,
+                               std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, WaveEffectWork*> > >
+        WorkMap;
+    typedef std::unordered_map<unsigned short, ModifierList*, std::hash<unsigned short>, std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, ModifierList*> > >
+        ModifierListMap;
+    typedef std::unordered_map<unsigned short, IWaveEffectListener*, std::hash<unsigned short>,
+                               std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, IWaveEffectListener*> > >
+        ListenerMap;
+    typedef std::unordered_map<unsigned short, LinkList*, std::hash<unsigned short>, std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, LinkList*> > >
+        LinkListMap;
+
+    // fn_7100552060 (GfWaveBattleParty's constructor passes gf's allocator 0)
+    explicit GfWaveBattleEffectWorks(::mm::mtl::IAllocator* allocator);
+    // fn_7100552460 (slot 0)
+    virtual ~GfWaveBattleEffectWorks();
+    // fn_7100554160 (slot 2): the listener of id, null for none (Link asks it for its ends)
+    virtual IWaveEffectListener* fn_7100554160(unsigned short id);
+
+    // deletes the works, the lists and the lines and empties every table (the destructor; fn_710065A1E0)
+    void fn_7100552600();
+    // the per-frame step the running battle states call: moves every line
     void fn_7100552B60();
+    // makes the effect work of id with the base values and the listener (the wave property's fn_71005BB270)
+    WaveEffectWork* fn_71005533C0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
+    // fn_71005533C0's body: the work of id (made, with its bonds' modifiers, listener and lines, unless there)
+    WaveEffectWork* fn_71005533E0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
+    // drops the entry of id (the wave player's PlayerStateDeadEnd passes the member's blade id, the wave property's
+    // fn_71005BB1D0 its chara data's id): turns its modifiers off, destroys its lines, then fn_7100553B80
+    void fn_71005538C0(unsigned short id);
+    // destroys the lines of id
+    void fn_7100553A20(unsigned short id);
+    // kills and drops the listener of every work none of whose modifiers is on
+    void fn_7100553B80();
+    // makes the lines between id and the other blades of a bond row and files them under id
+    void fn_7100553D20(unsigned short id, const unsigned short (&blades)[3]);
+
+    // keeps listener as id's and has it make its effect (inline in fn_71005533E0: its by-value copies of id and listener
+    // come first in that frame; the name is not the original's)
+    inline void addListener(unsigned short id, IWaveEffectListener* listener);
+
+    ::mm::mtl::IAllocator* m_allocator;  // 0x8: the constructor's; the works, lists and lines are made on it
+    std::vector<Bond, ::mm::mtl::StlAllocator<Bond> > m_bonds;  // 0x10
+    WorkMap m_works;  // 0x30
+    ModifierListMap m_modifierLists;  // 0x68: by the blade the modifiers act on
+    LinkList m_links;  // 0xA0
+    ListenerMap m_listeners;  // 0xC0
+    LinkListMap m_linkLists;  // 0xF8: the lines of each id
 };
 
 // Switch 2 only (Mercenaries Plus): 0x40 bytes at GfWaveBattleParty's 0x70 (constructor fn_7100578140 in
@@ -1129,11 +1477,61 @@ public:
 // names it (the class and field names are not the original's).
 class GfWaveBattleGuide {
 public:
+    // 0x28 bytes the constructor news: what the conditions read and the shown entries' bits
+    struct Context {
+        // inline in fn_7100578140: sets the local flag 0xE046, marks entry 0 shown unless the owner's
+        // fn_710054D4A0 holds and each entry whose local flag 0xE045 + m_flag is set
+        Context(GfGameWaveBattle* owner, GfWaveBattleObjWatcher* watcher, GfWaveBattleFever* fever,
+                GfWaveBattleObjListener* listener, bool flagE043Clear);
+
+        GfGameWaveBattle* m_owner;            // 0x0
+        GfWaveBattleObjWatcher* m_watcher;    // 0x8
+        GfWaveBattleFever* m_fever;           // 0x10
+        GfWaveBattleObjListener* m_listener;  // 0x18
+        // 0x20: GfGameWaveBattle::fn_710054D4A0 (local flag 0xE043 clear) at construction; most conditions fail
+        // while it is set
+        bool m_flagE043Clear;
+        // 0x24: bit id per entry shown (local flag 0xE045 + m_flag set at construction, or its condition held)
+        unsigned int m_shown;
+    };
+    // one guide entry (lbl_7100E3D808 holds 20, indexed by m_id)
+    struct Entry {
+        unsigned char m_id;        // 0x0
+        unsigned char m_menuKind;  // 0x1: what fn_7100578440 opens (GfWaveBattleMenuCaller::fn_710056CD20)
+        int m_flag;                // 0x4: local flag 0xE045 + m_flag remembers it was shown
+        bool (*m_condition)(Context* context);  // 0x8
+    };
+    // lbl_7100E3D808 (.data, read through the GOT: a global; the name is not the original's)
+    static Entry s_entries[20];
+    // the menu kind of entry id, 0 past the table (inline in fn_7100578440; the name is not the original's)
+    static int menuKindOf(unsigned int id) { return id < 20 ? s_entries[id].m_menuKind : 0; }
+
+    // fn_7100578140 (GfWaveBattleParty's constructor passes getAllocator(0), the owner, the watcher, the fever,
+    // the object listener and the menu caller)
+    GfWaveBattleGuide(mm::mtl::IAllocator* allocator, GfGameWaveBattle* owner, GfWaveBattleObjWatcher* watcher,
+                      GfWaveBattleFever* fever, GfWaveBattleObjListener* listener,
+                      GfWaveBattleMenuCaller* menuCaller);
+    ~GfWaveBattleGuide();  // fn_71005783D0
+    // StateExecBattle's step: unless a menu is open, opens the menu kind of each pending entry not shown whose
+    // condition holds
+    void fn_7100578440(const ::fw::UpdateInfo& info);  // info unused; StateExecBattle passes it (x1)
+    // the entries' conditions (s_entries): always / a party member's enemy in its level range / a party member's
+    // first sound trigger ready / bonus counted / second sound trigger ready / fever gauge full and not running /
+    // flag clear / gimmicks kept / an enemy passing fn_71005B8F30 / effect made / an enemy of kind 2 or 3
+    static bool fn_7100578510(Context* context);
+    static bool fn_7100578520(Context* context);
+    static bool fn_7100578590(Context* context);
+    static bool fn_71005785A0(Context* context);
+    static bool fn_71005785F0(Context* context);
+    static bool fn_7100578630(Context* context);
+    static bool fn_7100578650(Context* context);
+    static bool fn_7100578660(Context* context);
+    static bool fn_71005786A0(Context* context);
+    static bool fn_71005786E0(Context* context);
+    static bool fn_7100578730(Context* context);
+
     GfGameWaveBattle* m_owner;                // 0x0
     GfWaveBattleMenuCaller* m_menuCaller;     // 0x8
-    // 0x28 bytes the constructor news: what the conditions read (the owner, the watcher, the fever, ...) and the
-    // shown entries' bits at its 0x24
-    struct Context;
     Context* m_context;  // 0x10
     // 0x18: the constructor takes GfGameWaveBattle::fn_710054D4A0; StateResultWin's onEnter clears it
     bool m_enabled;
@@ -1153,7 +1551,8 @@ public:
     void fn_7100556B50(unsigned int& waveId);
     // GfGameWaveBattle::fn_710054D0E0 calls it first
     void fn_7100556CD0();
-    // clears the battle time (0x94, GfMenuReference::setBattleTime(0), GfMenuObjBtlTime::reset), 0x90 and 0x98;
+    // clears the battle time (m_time, GfMenuReference::setBattleTime(0), GfMenuObjBtlTime::reset), m_outcome and
+    // m_bgmId (ChallengeBattleManager::ResetData's order);
     // StateStartBattle's onEnter calls it (code in unit_7100556340)
     void fn_7100556B70();
     // tells the sound category to stop, stops the battle BGM, creates SCOM_BATTLE_BGM(0); the retry state's
@@ -1166,6 +1565,10 @@ public:
     int fn_7100556C80();
     // clears it alone (StateStartWave's onEnter calls it)
     void fn_7100556BB0();
+    // sets m_outcome (1..4) from the count list, the watcher, GmkMplus::sm_battleStatus and the owner (code in
+    // unit_7100556340); the end-wave and exec-battle states' steps call it unless the owner's fn_710054D290 or
+    // fn_710054D2E0 holds
+    void fn_7100556BC0();
 
     GfGameWaveBattle* m_owner;  // 0x0: the constructor's owner (the name is not the original's)
     // 0x8: the constructor news it (fn_7100540860) (the name is not the original's)
@@ -1208,7 +1611,12 @@ public:
     // 0x90: fn_7100556BC0 sets it (1..4), fn_7100556B70 clears it, fn_7100556C80 returns it (the name is not the
     // original's)
     int m_outcome;
-    unsigned char pad_94[0x6];
+    // 0x94: the battle time, cleared with GfMenuReference::setBattleTime(0) by fn_7100556B70 (the twin of
+    // ChallengeBattleManager::ResetData's m_time; the name is not the original's)
+    float m_time;
+    // 0x98: cleared with a halfword store right after GfMenuObjBtlTime::reset, as ResetData clears its unsigned
+    // short m_bgmId there (the twin's name; no reader found, the name is not the original's)
+    unsigned short m_bgmId;
     // 0x9A: fn_7100556A60 takes it from fn_7100563C40 with the wave; the retry and setup-battle states' steps pass it
     // to the bonus's fn_7100559DB0 as its reset (the name is not the original's)
     bool m_bonusReset;
@@ -1290,7 +1698,8 @@ public:
     void fn_710054D320();
     void fn_710054D330();
     void fn_710054D340();
-    unsigned int fn_710054D350();
+    // bit 0 of m_flags (bool: GfWaveBattleParty::fn_7100556BC0 tests the result's bit 0)
+    bool fn_710054D350();
     // state ID tests: != 0, [4, 11), [4, 14), [11, 15), 5, 7, 8, 10, 1
     bool fn_710054D360();
     bool fn_710054D380();
@@ -1333,6 +1742,9 @@ public:
     GfWaveBattleSePlayer* fn_710054D6C0();
     GfWaveBattleGroupTable* fn_710054D6D0();
     GfWaveBattleMenuContexts* fn_710054D6E0();
+    // inline: GfWaveBattleMsgObj::fn_710055DF40 reads the battle before the message's value (the name is not the
+    // original's)
+    void setWaveId(unsigned int id) { m_waveId = id; }
 
     ::ai::Fsm m_fsm;  // the wave-battle states (IDs 0..14)
     // bits 0..4 (the name is not the original's)

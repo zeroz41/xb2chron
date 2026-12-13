@@ -314,7 +314,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupWeapon* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupWeapon(param);
     info->m_setup = setup;
-    setup->m_bladeSet = param.pad_94;
+    setup->m_bladeSet = param.m_bladeSet;
     setup->m_mountIndex = param.pad_98.getMountIndex();
     setup->m_secondList = param.pad_98.m_secondList;
     return setup;
@@ -462,7 +462,7 @@ void GfInitParamWeapon::setupForEvent(unsigned int driverId, unsigned int bladeI
     }
     pad_90 = false;
     pad_40 = 9;
-    pad_128 = driverId;
+    m_driverId = driverId;
     pad_81 = false;
     m_bladeId = bladeId;
 }
@@ -498,7 +498,7 @@ void GfInitParamWeapon::setupBladeForEventLeftCS(unsigned int bladeId) {
 GfObjSetupEnemy::GfObjSetupEnemy(const GfInitParamEnemy& param)
     : GfObjSetup(5, param), pad_6c(param.m_arrangeId), m_enArrangeId(param.m_paramId), pad_sw2_74(param.m_popId),
       pad_sw2_78(0), m_stateName(), pad_98(false), m_sdata(nullptr), m_actMoveId(0), pad_ac(0), pad_b0(0),
-      m_isBattleOnPop(false), pad_b2(0), pad_sw2_bb(param.pad_sw2_a0), pad_b4(0), m_bladeId(param.m_bladeId), pad_c0(nullptr) {
+      m_isBattleOnPop(false), pad_b2(0), m_partyVoice(param.pad_sw2_a0), pad_b4(0), m_bladeId(param.m_bladeId), pad_c0(nullptr) {
     m_stateName = "S_idle";
     if (m_bladeId != 0) {
 #line 662

@@ -2,6 +2,8 @@
 #include "gf/GfObjUtil.h"
 #include "gf/MsgObjectForceWeaponMount.h"
 #include "classes/gf/GfComAsm.h"
+#include "classes/gf/GfComModel.h"
+#include "classes/gf/GfComSlot.h"
 #include "classes/gf/SCOM_OBJ_ALPHA.h"
 #include "classes/gf/GfComBehaviorWeapon.h"
 #include "anm/AsmAnnotetion.h"
@@ -87,16 +89,20 @@ GfComBehaviorWeapon::GfComBehaviorWeapon() : m_commands(getAllocator(ALLOCATOR(0
 GfComBehaviorWeapon::~GfComBehaviorWeapon() {}
 
 void GfComBehaviorWeapon::update(const fw::UpdateInfo& info) {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    if (asmCom == nullptr) {
-        return;
-    }
-    for (unsigned int i = 0; i < m_commands.size(); i++) {
-        if (!asmCom->execCmd(m_commands[i], AnimLayer(0))) {
-            asmCom->getStateName(AnimLayer(0));
+    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+        for (unsigned int i = 0; i < m_commands.size(); i++) {
+            if (!asmCom->execCmd(m_commands[i], AnimLayer(0))) {
+                asmCom->getStateName(AnimLayer(0));
+            }
         }
+        m_commands.clear();
     }
-    m_commands.clear();
+    // Switch 2: the model shown as the asm says; the original tests both components against GfComponent's m_rtti only
+    GfComponent* model = m_owner->getComponent<GfComponent>(gf::GFCOM_SLOT_MODEL);
+    GfComponent* anim = m_owner->getComponent<GfComponent>(gf::GFCOM_SLOT_ANIM);
+    if (model != nullptr && anim != nullptr) {
+        static_cast<GfComModel*>(model)->fn_71005C75D0(static_cast<GfComAsm*>(anim)->fn_710057CE00());
+    }
 }
 
 void GfComBehaviorWeapon::changeLayer(unsigned int, unsigned int) {}

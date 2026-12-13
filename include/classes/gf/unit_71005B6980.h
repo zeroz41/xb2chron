@@ -13,7 +13,7 @@
 #include "classes/gf/unit_71005BF9A0.h"
 #include "classes/gf/unit_71005BA290.h"
 
-namespace fw { class ReferenceFrame; class UpdateInfo; }
+namespace fw { class ReferenceFrame; class Transform; class UpdateInfo; }
 namespace gf { class GfComTransform; }
 namespace navi { class NvmshAcObj; }
 // (the names below are not the original's) the chara data fn_710055ED80/fn_710055EE80 (unit_710055DF00) find for
@@ -112,6 +112,8 @@ public:
     };
     // entry index (no bounds check)
     Entry& fn_71005BF3B0(int index);
+    // fills the entries from 16 arts ids (bdat 6 "ActNo" of each; a 0 id leaves its entry)
+    void fn_71005BF0C0(const unsigned short* ids);
 
     Entry m_entries[16];
 };
@@ -130,7 +132,9 @@ public:
     void fn_71005B7C70(bool on);
     // the world position of the object's frame
     const mm::Vec3& fn_71005B7DE0();
-    const mm::Vec3& fn_71005B7E10();
+    // the world transform of the object's frame (fn_71005A5470 hands it to fn_7100561740, which reads its position
+    // and rotation)
+    const fw::Transform& fn_71005B7E10();
     // sets the world position of the object's frame
     void fn_71005B7E40(const mm::Vec3& position);
     // the world rotation of the object's frame
@@ -151,6 +155,8 @@ public:
     void fn_71005B7FE0();
     // steps the hop (paused while bit 0x20 or 0x40 of m_flags)
     void fn_71005B89A0(float dt);
+    // one step of the property (not written; GfComBehaviorWaveEnemy::update calls it while the battle runs)
+    void fn_71005B8A20(const fw::UpdateInfo& info);
     // the entry of m_actParams in use (m_actIndex): its value and offsets
     float fn_71005B89C0() const;
     const mm::Vec3& fn_71005B89E0() const;
@@ -226,6 +232,9 @@ public:
     // starts the AI move m_moveType asks for (syncs m_followTarget's frame, then fn_71005B81E0); the move functions
     // of unit_7100568D60 (mpAiData's moveChaseTarget, moveDirectionTarget, moveStepBack, moveSatellite) call it
     void fn_71005B9A50();
+    // a move step (m_navi and m_transform; fn_71005B81E0 again); the wave enemy's move state calls it every step
+    // and ignores its answer
+    bool fn_71005B9B20();
     // creates the "cmn_000_011" effect (m_effect) for a kind-1 chara data or one with m_effectKind 1, unless there
     // is one, and hands it to the object's effect caster
     void fn_71005B7D40();
@@ -237,6 +246,15 @@ public:
     void fn_71005B93C0();
     // the position of m_followTarget's frame plus m_followOffset; whether there is that object
     bool fn_71005B8530(mm::Vec3& out) const;
+    // the world position of the target (GfComProperty::m_target) object's frame, none without that object
+    // (fn_710063AAF0 calls it)
+    // the unit direction from this enemy to the target (GfComProperty::m_target) object; whether there is that
+    // object (fn_71005ACEB0 calls it)
+    bool fn_71005B85C0(mm::Vec3& out) const;
+    const mm::Vec3* fn_71005B86B0() const;
+    // the first and last MP_En_Skill rows of arts entry act from the enemy's GfBdatChrEnMP row (the attack states'
+    // entries walk them)
+    void fn_71005B79C0(unsigned char act, unsigned int* first, unsigned int* last);
     // the unit direction from this enemy to the followed position (fn_71005B8530's), zero where they meet
     bool fn_71005B8430(mm::Vec3& out) const;
     // takes element attr off the object's enemy property's shown elements
@@ -252,13 +270,17 @@ public:
     // bits: 0x10 set when an arts entry is taken (fn_71005B9940), 0x20000 by fn_71005B99C0, 0x20/0x40 pause the hop,
     // 0x200/0x400 set at setup when the chara data's 0x98 float is positive; fn_71005B7CC0 clears 0x1 and 0x80000
     unsigned int m_flags;  // 0x38
-    unsigned char m_reservedA;  // 0x3C: the constructor clears it; nothing in this unit reads it
+    // 0x3C: the constructor clears it; EnemyStateAttackBegin's entry sets 3 when one of the arts' MP_En_Skill rows
+    // blows away, 2 when one knocks back far enough; the attack end state clears it
+    unsigned char m_reservedA;
     unsigned char m_reservedB;  // 0x3D: the constructor clears it; nothing in this unit reads it
     unsigned char m_gaugeKind;  // 0x3E: what fn_71005B8930 reports (1 trunk, 2 m_gaugeA, 3 m_gaugeB)
     unsigned char m_reservedD;  // 0x3F: the constructor leaves it; nothing in this unit reads it
     unsigned char m_actIndex;   // 0x40: the taken arts entry's ActNo - 1, the m_actParams entry in use
     unsigned short m_artsId;    // 0x42: the taken arts entry's id
-    unsigned int m_reservedC;   // 0x44: the constructor clears it; nothing in this unit reads it
+    // 0x44: the turn blend (WaveMoveTurn::m_blend) the move and attack-begin states carry from step to step; their
+    // onLeave clears it
+    float m_turnBlend;
     float m_valueA;   // 0x48: MP "Value" row 41 at setup
     float m_rateB;    // 0x4C: the enemy's GfBdatChrEnMP value (1 when not positive) at setup
     float m_rateA;    // 0x50: MP "Value" row 24 / 100 at setup

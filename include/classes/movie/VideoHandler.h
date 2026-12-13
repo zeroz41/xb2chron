@@ -23,7 +23,7 @@ public:
     // its frame count and its two frame buffers); 0x11 when an allocation fails, 0x1F when the thread is not created
     int fn_7100721D60(mm::mtl::IAllocator* allocator, void* valueA, movie::VideoDecoder* videoDecoder, int index, int mode,
                       void* valueB, MovieEventCallbacks* callbacks, int width, int height, int frameLimit,
-                      void* const* frames, void* valueC);
+                      void* const* frames, long frameSize);
     // the thread entry: runs fn_7100722460 on the handler passed as its argument
     static void fn_7100721F10(void* arg);
     void fn_7100722460();  // the thread's body
@@ -39,7 +39,7 @@ public:
     int fn_7100722260();  // resumes: posts 6 and waits for its acknowledgement
     int fn_7100722350();
     int fn_7100722360();  // posts 11 and waits for its acknowledgement
-    int fn_7100722450(void** out);  // *out = m_outputValue (as AudioHandler::fn_710071AAB0)
+    int fn_7100722450(long* posUs);  // *posUs = m_positionUs (as AudioHandler::fn_710071AAB0)
     // acquires the next decoded frame and queues it (0 at the end of the stream or when none is ready, 0x7B)
     int fn_7100722A50();
 
@@ -59,7 +59,7 @@ public:
     MovieEventCallbacks* m_callbacks;       // 0x278
     int m_initIndex;                        // 0x280
     unsigned char pad_284[0x4];
-    void* m_outputValue;                    // 0x288
+    long m_positionUs;                      // 0x288: the player's position (CMovie::pos reads it in microseconds)
     unsigned char pad_290[0x8];
     void* m_initValueB;                     // 0x298
     unsigned char pad_2a0[0x18];
@@ -89,7 +89,7 @@ public:
     void* m_frames[2];                      // 0x348: Initialize copies them from the player
     bool m_frameFlags[2];                   // 0x358: set when a frame is written to the buffer
     unsigned char pad_35a[0x6];
-    void* m_initValueC;                     // 0x360
+    long m_frameSize;                       // 0x360: the movie player's frame size (MoviePlayer::m_frameSize)
     int m_width;                            // 0x368
     int m_height;                           // 0x36C
     nn::movie::Buffer* m_buffer;            // 0x370: Finalize frees its storage, then it, through m_allocator

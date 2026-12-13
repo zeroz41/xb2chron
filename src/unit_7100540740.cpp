@@ -1,5 +1,4 @@
 // GfWaveBattleValueTable's getters and GfWaveBattleCountList (Switch 2 only; the class names are not the original's).
-// The count list's other functions (fn_7100540B20..fn_7100540CD0) follow in unit_7100540B20.
 #include "classes/gf/unit_710054C580.h"
 
 #include "classes/mm/mtl/IAllocator.h"
@@ -38,6 +37,37 @@ void GfWaveBattleCountList::fn_71005408A0(const GfWaveBattleObjective& objective
         Entry* entry = new (m_allocator, 16, MM_NEW_FILE, MM_NEW_LINE) Entry((*it)->m_enemyId, (*it)->m_count);
         m_entries.push_back(entry);
     }
+}
+
+void GfWaveBattleCountList::fn_7100540B20() {
+    for (Entry*& entry : m_entries) {
+        if (entry != nullptr) {
+            delete entry;
+            entry = nullptr;
+        }
+    }
+    m_entries.clear();
+}
+
+void GfWaveBattleCountList::fn_7100540BA0(int id, int count) {
+    for (Entry* entry : m_entries) {
+        if (entry->m_id == id) {
+            entry->m_count += count;
+        }
+    }
+}
+
+bool GfWaveBattleCountList::fn_7100540BE0() const {
+    return m_entries.size() != 0;
+}
+
+int GfWaveBattleCountList::fn_7100540C80(unsigned short id) const {
+    for (auto it = m_entries.begin(); it != m_entries.end(); ++it) {
+        if ((*it)->m_id == id) {
+            return (*it)->m_count;
+        }
+    }
+    return -1;
 }
 
 }  // namespace gf
