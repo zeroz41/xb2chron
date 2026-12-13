@@ -8026,12 +8026,12 @@ TUnk_71B820.cpp:
 	.rodata      start:0x00C1F3CF end:0x00C1F3D5
 	.rodata      start:0x00C28D48 end:0x00C28D54
 	.rodata      start:0x00C2A612 end:0x00C2A624
-	.data        start:0x00E4BFB0 end:0x00E4CB00
+	.data        start:0x00E4BFB0 end:0x00E4CAF0
 
 unit_7100721A80.cpp:
 	.text        start:0x00721A80 end:0x00723048
 	.rodata      start:0x00C16A74 end:0x00C16A81
-	.data        start:0x00E4CB00 end:0x00E4CB38
+	.data        start:0x00E4CAF0 end:0x00E4CB38
 
 application/BF2/libs/movie/cmovie_nx_7100723030.cpp:
 	.text        start:0x00723050 end:0x00724DF8
@@ -10712,22 +10712,37 @@ AkAudiolib/Ounce/AkSink.cpp:
 	.data        start:0x00E602F0 end:0x00E604B8
 	.bss         start:0x011CBFE0 end:0x011CE730
 
+TUnk_E604B8.cpp:
+	.text        start:0x00ADFE40 end:0x00AF71B0
+	.data        start:0x00E604B8 end:0x00E604D8
+	.bss         start:0x011CE750 end:0x011CE7B0
+
+TUnk_E60558.cpp:
+	.text        start:0x00AF71C0 end:0x00B0E1C0
+	.rodata      start:0x00C29152 end:0x00C2918D
+	.data        start:0x00E604D8 end:0x00E60598
+	.bss         start:0x011CE7B0 end:0x011CE820
+
 source/SpatialAudio/Common/AkGeometrySet.cpp:
-	.text        start:0x00ADFE40 end:0x00B28E88
+	.text        start:0x00B0E1C0 end:0x00B28E88
 	.rodata      start:0x00C26504 end:0x00C2650D
 	.rodata      start:0x00C27AB0 end:0x00C27AEA
-	.rodata      start:0x00C29152 end:0x00C2918D
 	.init_array  start:0x00E17000 end:0x00E17008
-	.data        start:0x00E604B8 end:0x00E60678
-	.bss         start:0x011CE750 end:0x011CE880
+	.data        start:0x00E60598 end:0x00E60678
+	.bss         start:0x011CE820 end:0x011CE880
 
 unit_7100B28E90.cpp:
-	.text        start:0x00B28E90 end:0x00B60DF0
+	.text        start:0x00B28E90 end:0x00B49580
 	.rodata      start:0x00C239B4 end:0x00C239CC
-	.rodata      start:0x00C2C0D4 end:0x00C2C10F
 	.rodata      start:0x00C2D750 end:0x00C2D75F
-	.data        start:0x00E60678 end:0x00E60C08
-	.bss         start:0x011CE880 end:0x011CE960
+	.data        start:0x00E60678 end:0x00E60BB0
+	.bss         start:0x011CE880 end:0x011CE920
+
+unit_7100B49580.cpp:
+	.text        start:0x00B49580 end:0x00B60DF0
+	.rodata      start:0x00C2C0D4 end:0x00C2C10F
+	.data        start:0x00E60BB0 end:0x00E60C08
+	.bss         start:0x011CE920 end:0x011CE960
 
 unit_7100B60DF0.cpp:
 	.text        start:0x00B60DF0 end:0x00B62A1C
@@ -10863,20 +10878,24 @@ libs/monolib_mm/source/ClockLap.cpp:
 	.text        start:0x00BC2540 end:0x00BC3D74
 	.data        start:0x00E64598 end:0x00E645C8
 
+libs/monolib_mm/source/unit_7100BC3D80.cpp:
+	.text        start:0x00BC3D80 end:0x00BC42D0
+	.rodata      start:0x00C1B2FF end:0x00C1B305
+	.rodata      start:0x00C1E136 end:0x00C1E13F
+	.rodata      start:0x00C291A0 end:0x00C291A7
+	.rodata      start:0x00C5B810 end:0x00C62388
+	.bss         start:0x011DA030 end:0x011DAC60
+
 libs/monolib_mm/source/WinView.cpp:
-	.text        start:0x00BC3D80 end:0x00BCBBA0
+	.text        start:0x00BC42D0 end:0x00BCBBA0
 	.rodata      start:0x00C040A9 end:0x00C040B4
 	.rodata      start:0x00C070AB end:0x00C070AF
 	.rodata      start:0x00C0C708 end:0x00C0C711
 	.rodata      start:0x00C16DA7 end:0x00C16DAB
-	.rodata      start:0x00C1B2FF end:0x00C1B305
-	.rodata      start:0x00C1E136 end:0x00C1E13F
 	.rodata      start:0x00C24F5D end:0x00C24F65
-	.rodata      start:0x00C291A0 end:0x00C291A7
-	.rodata      start:0x00C5B810 end:0x00C62388
 	.init_array  start:0x00E17040 end:0x00E17048
 	.data        start:0x00E645C8 end:0x00E64BB0
-	.bss         start:0x011DA030 end:0x011DAD80
+	.bss         start:0x011DAC60 end:0x011DAD80
 
 libs/monolib_mm/source/work/work_cpu.cpp:
 	.text        start:0x00BCBBA0 end:0x00BD4E5C
