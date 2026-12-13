@@ -201,7 +201,7 @@ public:
     virtual ~TUnk_E58FB0();
     static TUnk_E58FB0* fn_71009F7300();
 
-    void fn_7100975C60() override;
+    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
     void fn_71009764A0() override;
     void fn_7100975180() override;
     void fn_7100976540() override;

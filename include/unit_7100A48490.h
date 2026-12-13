@@ -3,6 +3,8 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
+#include "unit_7100A66EA0.h"
+#include "unit_7100A6C1C0.h"
 
 // Wwise (Audiokinetic) 2024.1 sound-engine node classes, no symbols or RTTI: known by their tables only, the names are
 // not the original's.
@@ -35,34 +37,72 @@ struct AkNodeArray {
     }
 };
 
-// The node hierarchy's root at +0: its constructor fn_7100A4BE10, its destructor fn_7100A4BEE0 (the one call that
-// ends the node classes' destructors: the secondary bases' destructors are inline and empty). Deeper bases (constructor
-// fn_7100A46750) are not split out.
-class TUnk_A4BE10 {
+class TUnk_A4BE10;
+
+// The interface of the node root (table lbl_7100E5CA98: destructors fn_7100A53EF0 / fn_7100A53F00, a pure slot and two
+// empty ones, all inline: TUnk_A4BE10's constructor installs the table first). It is TUnk_E5A830's base at +0x98, whose
+// sub-table holds the same two empty slots fn_7100977320 and fn_7100A12F10 (the linker kept one copy of each). The
+// pure slot is named after TUnk_E5A830's overrider (unit_7100A02D00). Named after its table; the name is not the
+// original's. Moved here from unit_7100A02D00.h: the node root derives from it.
+class TUnk_E5CA98 {
 public:
-    TUnk_A4BE10();  // fn_7100A4BE10
-    virtual ~TUnk_A4BE10();
+    virtual ~TUnk_E5CA98() {}
+    // The second argument is unused by the known overrider (TUnk_E5A830's passes null); its type is not known.
+    virtual void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) = 0;
+    virtual void fn_7100977320() {}
+    virtual void fn_7100A12F10() {}
 };
 
-// The node's base at +8: one slot and no destructor (sub-table lbl_7100E54410 of TUnk_E54108).
+// The block TUnk_A0B2C0 keeps at +8 (laid out in unit_7100A02D00.h).
+struct TUnk_A0B320;
+
+// A member of TUnk_E5A830 at +0xA0 and of the node root TUnk_A4BE10 at +0xA0 (0x10 bytes: the object that holds it, a
+// pool-2 block with a sorted entry list, read from a bank by fn_7100A0B320). Named after its destructor; the name is
+// not the original's. Moved here from unit_7100A02D00.h: the node root holds one.
+class TUnk_A0B2C0 {
+public:
+    TUnk_A0B2C0(TUnk_E5CA98* in_pOwner) : m_pOwner(in_pOwner), m_pBlock(0) {}
+    ~TUnk_A0B2C0();  // fn_7100A0B2C0
+    // Reads the entries from a bank stream (0x164 bytes; 52 when pool 2 runs out); not written.
+    AKRESULT fn_7100A0B320(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
+    void fn_7100A0C220();  // the node root's slot 41 forwards to it
+
+    TUnk_E5CA98* m_pOwner;  // +0x0
+    TUnk_A0B320* m_pBlock;  // +0x8
+};
+
+// The node root's base at +8 (table lbl_7100E5CAD0: one pure slot, no destructor; sub-table lbl_7100E54410 of
+// TUnk_E54108). The root's slot 47 overrides it: fn_7100A4CFD0 is that override's +8 thunk.
 class TUnk_E54410 {
 public:
-    virtual void fn_7100A4CFD0();
+    virtual void fn_7100A4CFA0() = 0;
 };
 
-// The node's base at +0x10 (sub-table lbl_7100E54428 of TUnk_E54108): destructors, then the two type slots every
-// node class answers (3 and its own type id), then three slots the bases implement.
-class TUnk_E54428 {
+// The node root's base at +0x10 (table lbl_7100E5C0F0; sub-table lbl_7100E54428 of TUnk_E54108): destructors (out of
+// line: fn_7100A466C0, an empty body, and fn_7100A466D0), then the two type slots every node class answers (3 and its
+// own type id), then three slots the bases implement. The inline constructor sets the count at +0x14 to 1 (it reads
+// like the SDK's CAkIndexable: next item, key, reference count; inferred, the names are not the original's). Its
+// layout and slots 2..5 are those of TUnk_A1F340 (AkIndexable.h): a lead for deriving it from that class (the slot
+// names would follow TUnk_A1F340's, renaming the overriders in unit_7100979E10/unit_71009F6DB0/unit_71009743E0).
+// The index fields under TUnk_E54428 (next item, key, count): a base without a table, so that the constructor stores
+// them before TUnk_E54428's table pointer, as the original does (the count is volatile: stored alone). Role names, not
+// the original's.
+struct AkIndexableFields {
+    AkIndexableFields() : m_pNextItem(0), m_key(0), m_lRef(1) {}
+
+    AkIndexableFields* m_pNextItem;  // +0x0 (role unproven)
+    AkUInt32 m_key;                  // +0x8 (role unproven)
+    volatile AkInt32 m_lRef;         // +0xC: 1 from the constructor (role unproven)
+};
+
+class TUnk_E54428 : public AkIndexableFields {
 public:
-    virtual ~TUnk_E54428() {}
-    virtual AkUInt32 fn_710097AF50() const;  // 3 in every class of this unit (role unknown)
-    virtual AkUInt32 fn_710097AF60() const;  // the class's own type id
-    virtual void fn_7100A4C430();
+    virtual ~TUnk_E54428();  // fn_7100A466C0
+    virtual AkUInt32 fn_710097AF50() const = 0;  // 3 in every class of this unit (role unknown)
+    virtual AkUInt32 fn_710097AF60() const = 0;  // the class's own type id
+    virtual void fn_7100A4C3D0();  // the base's own body fn_7100A1F2F0; the root's slot 6 overrides it (thunk fn_7100A4C430)
     virtual void fn_71009771D0();
     virtual void fn_7100A466E0();
-
-private:
-    unsigned char pad_8[0x10];
 };
 
 // The node's base at +0x28 (sub-table lbl_7100E54470 of TUnk_E54108): destructors and 19 slots the bases implement.
@@ -70,7 +110,10 @@ class TUnk_E5C258;
 
 class TUnk_E54470 {
 public:
-    virtual ~TUnk_E54470() {}
+    // Out of line: the node root's constructor and destructor call them (its table lbl_7100E5C138; the constructor
+    // runs TUnk_E5E320's first, the destructor ends in TUnk_E5E320's).
+    TUnk_E54470();           // fn_7100A46750
+    virtual ~TUnk_E54470();  // fn_7100A46790
     virtual void fn_7100A46A60();
     virtual void fn_7100A46AC0();
     virtual void fn_7100A87630();
@@ -125,34 +168,78 @@ struct AkNodeHybridArray {
     }
 };
 
-// table 0x7100E5C258 (constructor fn_7100A48490, destructor fn_7100A484F0); 0xE0 bytes. The node level under
-// TUnk_E54528. Primary slots 2..89 are named after this table's entries; a pure slot is named after the first
-// overrider seen (TUnk_E54528's, else TUnk_E58FB0's). It derives from the node root and its three secondary bases
-// the way TUnk_E54108 does.
-class TUnk_E5C258 : public TUnk_A4BE10, public TUnk_E54410, public TUnk_E54428, public TUnk_E54470 {
+// The node root's block at +0x88: data from pool 0 that the root's destructor gives back, a 64-bit mask (+0x90) and
+// a count (+0x98) the property slots update (role names, not the original's).
+struct AkNodePropBlock {
+    AkUInt8* m_pData;
+    AkUInt64 m_uMask;
+    AkUInt32 m_uCount;
+
+    AkNodePropBlock() : m_pData(0), m_uMask(0), m_uCount(0) {}
+    ~AkNodePropBlock() {
+        if (m_pData) {
+            fn_710096C3B0(0, m_pData);
+        }
+        m_pData = 0;
+    }
+};
+
+// What fn_7100A4CE20 returns in x0/x1: the first node up the parent chain with an output bus, and that bus (role
+// names, not the original's).
+struct AkNodeAndBus {
+    TUnk_A4BE10* m_pNode;
+    TUnk_A4BE10* m_pBus;
+};
+
+// The game object an action targets (opaque here; role name, not the original's).
+struct AkNodeGameObject;
+
+// What slot 21 (fn_7100977330) runs: built on the stack by fn_7100A4CC90 / fn_7100A4CCE0 / fn_7100A4CD30, which differ
+// only in the kind (0, 1, 2). It reads like the SDK's ActionParams (stop / pause / resume); inferred, role names.
+struct AkNodeActionParams {
+    AkUInt32 m_eType;               // +0x0
+    AkNodeGameObject* m_pGameObj;   // +0x8
+    AkUInt32 m_playingID;           // +0x10
+    AkInt32 m_transitionTime;       // +0x14
+    AkUInt32 m_eFadeCurve;          // +0x18
+    AkUInt32 m_targetPlayingID;     // +0x1C: 0 from all three
+    bool m_bIsFromBus;              // +0x20: false from all three
+    TUnk_A4BE10* m_pTargetNode;     // +0x28: null from all three
+};
+
+struct TUnk_A1EFB0;
+struct AkNodeAuxData;
+struct AkNodeAuxList;
+struct AkNodeChildData;
+
+// table 0x7100E5C6B8: the node hierarchy's root (constructor fn_7100A4BE10, destructor fn_7100A4BEE0, D1 thunks
+// fn_7100A4BF70/fn_7100A4BF80; abstract: its deleting destructors fn_7100A4BF90/A0/B0 are traps); 0xD0 bytes. Its
+// table holds slots 0..86 of every node class (sub-tables at +0x2D8, +0x2F0 and +0x338 for its bases at +8, +0x10 and
+// +0x28). Slots are named after TUnk_E5C258's table entries; a pure slot is named after the first overrider seen
+// (TUnk_E5C258's, else TUnk_E54528's, else TUnk_E58FB0's). It reads like the SDK's CAkParameterNodeBase (inferred).
+class TUnk_A4BE10 : public TUnk_E5CA98, public TUnk_E54410, public TUnk_E54428, public TUnk_E54470 {
 public:
-    TUnk_E5C258();
-    virtual ~TUnk_E5C258();
-    virtual void fn_7100975C60() = 0;  // slot 2
-    virtual void fn_7100977320();
-    virtual void fn_7100975E90();
-    virtual void fn_7100A4BFC0();
-    virtual void fn_7100A4C3D0();
+    TUnk_A4BE10();  // fn_7100A4BE10
+    virtual ~TUnk_A4BE10();
+    void fn_7100A12F10() override;  // slot 4 (fn_7100975E90): calls slot 54 with 0, 0
+    virtual void fn_7100A4BFC0();  // slot 5: unlinks the node and gives its blocks back
+    void fn_7100A4C3D0() override;  // slot 6: marks the node, runs slot 5, destroys it and gives it back to pool 2
     virtual void fn_7100A4C490();
     virtual void fn_7100975EB0();
     virtual void fn_7100A4C530();
     virtual void fn_7100A4CA80();
-    virtual void fn_7100A4CB50();
-    virtual void fn_7100A4CB60();
-    virtual void fn_7100A4CB70();
+    virtual AkUInt32 fn_7100A4CB50();  // 0
+    virtual AkUInt32 fn_7100A4CB60();  // 0
+    virtual void fn_7100A4CB70(TUnk_A4BE10* in_pChild);  // empty; slots 5/17 call it on the parent and the bus with
+                                                         // the node (a child removal)
     virtual void fn_7100A4CB80();
     virtual void fn_7100A4CBA0();
     virtual void fn_7100A4CC30();
-    virtual void fn_7100A4CC60();
+    virtual void fn_7100A4CC60();  // tells the output bus (slot 13) the node leaves it
     virtual void fn_7100A4CC80();
-    virtual void fn_7100A4B310();
+    virtual void fn_7100A4B310() {}  // inline: its one copy (fn_7100A4B310) sits in TUnk_E5C258's unit
     virtual AkUInt32 fn_7100976490();  // 1 (fn_7100976490)
-    virtual AkUInt32 fn_7100977330();  // 0
+    virtual bool fn_7100977330(AkNodeActionParams& io_params);  // false here
     virtual AkUInt32 fn_71009772D0();  // 0
     virtual void fn_71009764A0() = 0;  // slot 23
     virtual void fn_7100975180() = 0;  // slot 24
@@ -168,45 +255,45 @@ public:
     virtual void fn_7100976E20() = 0;  // slot 34
     virtual void fn_7100A53C40();
     virtual void fn_7100A4CDF0();
-    virtual void fn_7100A4ACF0();
-    virtual void fn_7100A4AE90();
+    virtual void fn_7100A4ACF0() = 0;
+    virtual void fn_7100A4AE90() = 0;
     virtual void fn_7100A52050();
     virtual void fn_7100A52140();
-    virtual void fn_7100A4CE60();
-    virtual void fn_7100A4CE70();
-    virtual void fn_7100A4CE80();
+    virtual void fn_7100A4CE60();  // forwards to the +0xA0 member
+    virtual AkUInt32 fn_7100A4CE70();  // 1
+    virtual AkUInt32 fn_7100A4CE80();  // 2
     virtual void fn_7100A4CC40();
     virtual void fn_7100A4CC50();
     virtual void fn_7100A4CE90();
-    virtual void fn_7100A4CFA0();
-    virtual void fn_7100A488A0();
-    virtual void fn_7100A49250();
+    void fn_7100A4CFA0() override;  // slot 47; fn_7100A4CFD0 is its +8 thunk
+    virtual void fn_7100A488A0() = 0;
+    virtual void fn_7100A49250() = 0;
     virtual void fn_7100A512A0();
-    virtual void fn_7100A492F0();
+    virtual void fn_7100A492F0() = 0;
     virtual void fn_7100A51460();
-    virtual void fn_7100A49450();
-    virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (fn_7100975E90 passes 0, 0)
+    virtual void fn_7100A49450() = 0;
+    virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (slot 4 passes 0, 0)
     virtual void fn_71009772F0(AkUInt32 in_uA, AkUInt32 in_uB);
     virtual void fn_7100977300(AkUInt32 in_uA, AkUInt32 in_uB);
-    virtual void fn_7100A4AF80();
+    virtual void fn_7100A4AF80() = 0;
     virtual void fn_7100A485C0();
     virtual void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value);  // slot 59: TUnk_E55600 handles id 0x3D
     virtual void fn_7100A4FFA0();
     virtual void fn_7100A50000();
     virtual void fn_7100A50220();
     virtual void fn_7100A50320();
-    virtual void fn_7100A4AA70();
-    virtual void fn_7100A4A9F0();
-    virtual void fn_7100A4ABE0();
+    virtual void fn_7100A4AA70() = 0;
+    virtual void fn_7100A4A9F0() = 0;
+    virtual void fn_7100A4ABE0() = 0;
     virtual void fn_7100A51730();
     virtual void fn_7100A51820();
     virtual void fn_7100A518C0();
     virtual void fn_7100976FC0();
     virtual void fn_7100977080();
     virtual void fn_7100977110();
-    virtual void fn_7100A4A3E0();
-    virtual void fn_7100A4A540();
-    virtual void fn_7100A4A720();
+    virtual void fn_7100A4A3E0() = 0;
+    virtual void fn_7100A4A540() = 0;
+    virtual void fn_7100A4A720() = 0;
     virtual void fn_7100A50760();
     virtual void fn_7100A4A890();
     virtual void fn_7100A4EF90();
@@ -218,14 +305,70 @@ public:
     virtual void fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB);
     virtual void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB);
     virtual void fn_7100A53120();
+
+    // Slot 21 with a kind-0/1/2 action for the game object (stop / pause / resume by the inferred SDK roles).
+    bool fn_7100A4CC90(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+                       AkUInt32 in_eFadeCurve);
+    bool fn_7100A4CCE0(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+                       AkUInt32 in_eFadeCurve);
+    bool fn_7100A4CD30(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+                       AkUInt32 in_eFadeCurve);
+    AkNodeAndBus fn_7100A4CE20();  // walks up the parents to the first output bus
+
+    // Role names below are inferred from use; none is the original's.
+    TUnk_A6AAE0 m_ownedEntries;   // +0x40: the destructor empties it
+    AkNodeAuxData* m_pAuxData;    // +0x50 (role unproven)
+    AkNodeAuxList* m_pAuxList;    // +0x58: slot 5 gives it back (fn_7100A4BE00, then pool 2) (role unproven)
+    TUnk_A1EFB0* m_pSubscriber;   // +0x60: fn_7100A537B0 hands it to fn_7100A1F070 (role unproven)
+    AkNodeChildData* m_pChildData;  // +0x68: slot 5 runs fn_7100A4C1C0 while it is set (role unproven)
+    TUnk_A4BE10* m_pParent;       // +0x70 (role unproven)
+    TUnk_A4BE10* m_pOutputBus;    // +0x78: fn_7100A4CE20 stops at the first node that has one (role unproven)
+    AkUInt8* m_pPositioning;      // +0x80: from pool 2 (role unproven)
+    AkNodePropBlock m_props;      // +0x88
+    TUnk_A0B2C0 m_childList;      // +0xA0 (role unproven)
+    TUnk_A6C5A0 m_childIndex;     // +0xB0 (role unproven)
+    AkUInt16 m_uSlotFlags;        // +0xC8: not set by the constructor (role unproven)
+    // +0xCA: bit fields read and written as one 32-bit word; the constructor zeroes bits 0..14 and 16..26 and sets bit
+    // 13 (role names unproven).
+    AkUInt32 m_uNodeFlags : 12;
+    AkUInt32 m_bOverrideParent : 1;  // fn_7100A4A820 stops walking up the parents when set
+    AkUInt32 m_bActive : 1;          // 1 from the constructor
+    AkUInt32 m_bPending : 1;
+    AkUInt32 : 1;
+    AkUInt32 m_uStateFlags : 10;
+    AkUInt32 m_bDestroying : 1;  // slot 6 sets it before slot 5 runs; fn_7100A4C490 does nothing while it is set
+};
+
+// table 0x7100E5C258 (constructor fn_7100A48490, destructor fn_7100A484F0); 0xE0 bytes. The node level under
+// TUnk_E54528, over the node root. It overrides the root's slots 37, 38, 48, 49, 51, 53, 57..59, 64..66, 70, 71,
+// 73..75 and 77 and adds slots 87..89.
+class TUnk_E5C258 : public TUnk_A4BE10 {
+public:
+    TUnk_E5C258();
+    virtual ~TUnk_E5C258();
+    void fn_7100A4ACF0() override;  // slot 37
+    void fn_7100A4AE90() override;
+    void fn_7100A488A0() override;  // slot 48
+    void fn_7100A49250() override;
+    void fn_7100A492F0() override;  // slot 51
+    void fn_7100A49450() override;  // slot 53
+    void fn_7100A4AF80() override;  // slot 57
+    void fn_7100A485C0() override;
+    void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: TUnk_E55600 handles id 0x3D
+    void fn_7100A4AA70() override;  // slot 64
+    void fn_7100A4A9F0() override;
+    void fn_7100A4ABE0() override;
+    void fn_7100976FC0() override;  // slot 70
+    void fn_7100977080() override;
+    void fn_7100A4A3E0() override;  // slot 73
+    void fn_7100A4A540() override;
+    void fn_7100A4A720() override;
+    void fn_7100A4A890() override;  // slot 77
     virtual AkUInt32 fn_71009F7400() = 0;  // slot 87
     virtual void fn_7100A49360();
     virtual void fn_7100977160();
 
     void fn_7100A537B0();  // the destructor's first call (unit_7100A4F7A0): hands the object at +0x60 to fn_7100A1F070
-
-private:
-    unsigned char pad_40[0x90];
 
 protected:
     // +0xD0: a block from pool 2 that slots 58/59 (fn_7100A485C0, fn_7100A48740) grow with fn_710096C390 and the

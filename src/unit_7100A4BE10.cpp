@@ -1,0 +1,120 @@
+#include "unit_7100A48490.h"
+
+// Wwise (Audiokinetic) 2024.1 sound engine: the node hierarchy's root TUnk_A4BE10 (it reads like the SDK's
+// CAkParameterNodeBase; inferred). No symbols, RTTI or donor: names are placeholders. Its own translation unit: in
+// one file with TUnk_E5C258's constructor and destructor, clang inlines the root's into them, the original calls them.
+
+TUnk_A4BE10::TUnk_A4BE10()
+    : m_pAuxData(0), m_pAuxList(0), m_pSubscriber(0), m_pChildData(0), m_pParent(0), m_pOutputBus(0),
+      m_pPositioning(0), m_childList(this), m_childIndex(&m_childList), m_uNodeFlags(0), m_bOverrideParent(0),
+      m_bActive(1), m_bPending(0), m_uStateFlags(0), m_bDestroying(0) {}
+
+TUnk_A4BE10::~TUnk_A4BE10() {}
+
+void TUnk_A4BE10::fn_7100A4C3D0() {
+    m_bDestroying = 1;
+    fn_7100A4BFC0();
+    this->~TUnk_A4BE10();
+    fn_710096C3B0(2, this);
+}
+
+AkUInt32 TUnk_A4BE10::fn_7100A4CB50() {
+    return 0;
+}
+
+AkUInt32 TUnk_A4BE10::fn_7100A4CB60() {
+    return 0;
+}
+
+void TUnk_A4BE10::fn_7100A4CB70(TUnk_A4BE10* in_pChild) {}
+
+void TUnk_A4BE10::fn_7100A4CB80() {}
+
+void TUnk_A4BE10::fn_7100A4CC30() {}
+
+void TUnk_A4BE10::fn_7100A4CC40() {}
+
+void TUnk_A4BE10::fn_7100A4CC50() {}
+
+void TUnk_A4BE10::fn_7100A4CC60() {
+    if (m_pOutputBus) {
+        m_pOutputBus->fn_7100A4CB70(this);
+    }
+}
+
+void TUnk_A4BE10::fn_7100A4CC80() {}
+
+bool TUnk_A4BE10::fn_7100A4CC90(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+                                AkUInt32 in_eFadeCurve) {
+    AkNodeActionParams params;
+    params.m_pGameObj = in_pGameObj;
+    params.m_pTargetNode = 0;
+    params.m_bIsFromBus = false;
+    params.m_eFadeCurve = in_eFadeCurve;
+    params.m_targetPlayingID = 0;
+    // The kind before the ids here (not in the two siblings): the original stores it before them.
+    params.m_eType = 0;
+    params.m_playingID = in_playingID;
+    params.m_transitionTime = in_transitionTime;
+    return fn_7100977330(params);
+}
+
+bool TUnk_A4BE10::fn_7100A4CCE0(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+                                AkUInt32 in_eFadeCurve) {
+    AkNodeActionParams params;
+    params.m_pGameObj = in_pGameObj;
+    params.m_pTargetNode = 0;
+    params.m_bIsFromBus = false;
+    params.m_eFadeCurve = in_eFadeCurve;
+    params.m_targetPlayingID = 0;
+    params.m_playingID = in_playingID;
+    params.m_transitionTime = in_transitionTime;
+    params.m_eType = 1;
+    return fn_7100977330(params);
+}
+
+bool TUnk_A4BE10::fn_7100A4CD30(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
+                                AkUInt32 in_eFadeCurve) {
+    AkNodeActionParams params;
+    params.m_pGameObj = in_pGameObj;
+    params.m_pTargetNode = 0;
+    params.m_bIsFromBus = false;
+    params.m_eFadeCurve = in_eFadeCurve;
+    params.m_targetPlayingID = 0;
+    params.m_playingID = in_playingID;
+    params.m_transitionTime = in_transitionTime;
+    params.m_eType = 2;
+    return fn_7100977330(params);
+}
+
+void TUnk_A4BE10::fn_7100A4CDF0() {
+    if (m_pOutputBus) {
+        m_pOutputBus->fn_7100A4CDF0();
+    } else if (m_pParent) {
+        m_pParent->fn_7100A4CDF0();
+    }
+}
+
+AkNodeAndBus TUnk_A4BE10::fn_7100A4CE20() {
+    if (m_pOutputBus) {
+        AkNodeAndBus result = {this, m_pOutputBus};
+        return result;
+    }
+    if (m_pParent) {
+        return m_pParent->fn_7100A4CE20();
+    }
+    AkNodeAndBus none = {0, 0};
+    return none;
+}
+
+void TUnk_A4BE10::fn_7100A4CE60() {
+    m_childList.fn_7100A0C220();
+}
+
+AkUInt32 TUnk_A4BE10::fn_7100A4CE70() {
+    return 1;
+}
+
+AkUInt32 TUnk_A4BE10::fn_7100A4CE80() {
+    return 2;
+}

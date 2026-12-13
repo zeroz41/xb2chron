@@ -12,3 +12,4 @@ TUnk_E5C258::~TUnk_E5C258() {
     }
     m_pPropBundle = 0;
 }
+

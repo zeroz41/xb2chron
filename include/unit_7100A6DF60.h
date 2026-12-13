@@ -19,7 +19,7 @@ class TUnk_E5DA90 : public TUnk_E5C258 {
 public:
     TUnk_E5DA90();
     ~TUnk_E5DA90() override;
-    void fn_7100975C60() override;  // slot 2: fn_7100A6F500
+    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_7100A6F500
     void fn_7100977320() override;  // slot 3: fn_7100A6F5A0
     void fn_71009764A0() override;  // slot 23: fn_7100A6EFC0
     void fn_7100975180() override;  // slot 24: fn_7100A6F100

@@ -54,7 +54,7 @@ public:
     void fn_7100A4F200(AkUInt32 in_id) override;  // slot 83: fn_7100975650
     void fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 84: fn_7100977140 (forwards to slot 55)
     void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 85: fn_7100977150 (forwards to slot 56)
-    void fn_7100975C60() override;
+    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
     void fn_71009764A0() override;
     void fn_7100975180() override;
     void fn_7100976540() override;
