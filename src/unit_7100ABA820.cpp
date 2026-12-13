@@ -2,6 +2,7 @@
 // are not the original's.
 #include "unit_7100ABA820.h"
 #include "unit_7100A987D0.h"  // TUnk_1CBB20Item
+#include "AK/Tools/Common/AkMath.h"  // FastdBToLin
 
 TUnk_E5F2D0::~TUnk_E5F2D0() {}
 
@@ -44,6 +45,10 @@ bool TUnk_E5F358::fn_7100ABDFB0() {
 
 AKRESULT TUnk_E5F358::fn_7100ABDFD0(const char* in_pszError, AkUInt32 in_eErrorLevel) {
     return AK_Fail;
+}
+
+AkReal32 TUnk_E5F358::fn_7100ABDFF0() {
+    return AK::FastdBToLin(m_fVolumeDB);
 }
 
 TUnk_A6C1C0* TUnk_E5F358::fn_7100ABE340() {

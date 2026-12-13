@@ -9,6 +9,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A66EA0.h"
 #include "unit_7100A9FDC0.h"  // TUnk_AA0020 (that header includes this one at its end)
+#include "unit_7100A0C9D0.h"  // TUnk_E5AA88
 
 // Wwise (Audiokinetic) voice pipeline nodes that unit_7100ABA820 builds (their bodies are in unit_7100ACAA40). No
 // symbols, no RTTI; the names are not the original's.
@@ -59,9 +60,20 @@ public:
     bool m_bFirstRun;  // +0xF2: set by the init (role inferred; the name is not the original's)
 };
 
+// The plug-in context the effect-like nodes keep at +0x38 (table lbl_7100E5F930+0x10, 0xA0 bytes: D0 fn_7100ACA9C0 frees
+// 0xA0; its own destructor is empty, so slot 0 is TUnk_E5AA88's fn_7100A12A50; every other slot is TUnk_E5AA88's).
+// Built inline by fn_7100AC8F80, which sets m_uID to -1. The name is not the original's.
+class TUnk_E5F930 : public TUnk_E5AA88 {
+public:
+    AkUInt32 m_uID;  // +0x98: -1 when built (role unproven; the name is not the original's)
+
+private:
+    AkUInt8 pad_9C[4];
+};
+
 // A node base of the effect-like nodes (vtable lbl_7100E5FA68; abstract: its deleting destructor fn_7100ACBC80 traps;
-// built inline by fn_7100AC8F80 for lbl_7100E5FB18). Its members at +0x10 (table lbl_7100E5EBB8) and +0x38 (table
-// lbl_7100E5AA88, unit_7100A02D00) are not declared yet. Slots 13..19 stay pure (named after lbl_7100E5FB18's).
+// built inline by fn_7100AC8F80 for lbl_7100E5FB18). Its destructor (fn_7100ACBC00) runs the +0x38 context's
+// (TUnk_E5AA88's, inline) and then TUnk_E5EBB8's D2 on +0x10. Slots 13..19 stay pure (named after lbl_7100E5FB18's).
 class TUnk_E5FA68 : public TUnk_ACADC0 {
 public:
     virtual ~TUnk_E5FA68();  // fn_7100ACBC00
@@ -78,9 +90,39 @@ public:
     virtual void fn_7100ACC220() = 0;
     virtual void fn_7100ACC170() = 0;
 
-    AkUInt8 pad_10[0xC8];
+    TUnk_E5EC78 m_ctx;  // +0x10: its plug-in context (fn_7100AC8F80 builds it; the name is not the original's)
+    TUnk_E5F930 m_fx;   // +0x38: its plug-in and parameters (the name is not the original's)
     bool m_bEnded;  // +0xD8: the effect ran out of data (the name is not the original's)
     AkUInt8 pad_D9[7];
+};
+
+// table lbl_7100E5FB18+0x10 (0xF8 bytes, D0 fn_7100ACC180; its own destructor is empty, so slot 0 is TUnk_E5FA68's
+// fn_7100ACBC00): the effect-like node fn_7100AC89C0 makes (constructor inline: fn_7100AC8F80). Its slots and key
+// function are in unit_7100ACBCC0 (bodies not written; signatures not recovered for slots 13..19). The name is not the
+// original's.
+class TUnk_E5FB18 : public TUnk_E5FA68 {
+public:
+    void fn_7100AAE5A0() override;                          // slot 3: fn_7100ACBE90
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // slot 4: fn_7100ACC0D0
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // slot 5: fn_7100ACBF40
+    AKRESULT fn_7100ACD470() override;                      // slot 7: fn_7100ACBEF0
+    void fn_7100ACBAD0() override;                          // slot 12: fn_7100ACBFA0
+    void fn_7100ACC030() override;
+    void fn_7100ACC070() override;
+    void fn_7100ACC210() override;
+    void fn_7100ACBC90() override;
+    void fn_7100ACBCC0() override;
+    void fn_7100ACC220() override;
+    void fn_7100ACC170() override;
+
+private:
+    AkUInt8 pad_E0[0x10];
+
+public:
+    AkUInt32 m_uState;  // +0xF0: 0 when built (fn_7100AC8F80; role unproven, the name is not the original's)
+
+private:
+    AkUInt8 pad_F4[4];
 };
 
 // What TUnk_A2AB10::fn_7100A3FA40 finds (an output in lbl_71011CB458's list; type not recovered): the effect
@@ -264,7 +306,14 @@ public:
                        AkUInt64 in_uArg5);
 
 private:
-    AkUInt8 pad_A0[0x88];
+    AkUInt8 pad_A0[0x10];
+
+public:
+    // +0xB0: what slot 11 (fn_7100ABE140) hands out when the node has no input (the name is not the original's)
+    AkChannelConfig m_channelConfig;
+
+private:
+    AkUInt8 pad_B4[0x74];
 
 public:
     TUnk_AA0020 m_media;  // +0x128: the plug-in media of the mixer's contexts (the name is not the original's)
