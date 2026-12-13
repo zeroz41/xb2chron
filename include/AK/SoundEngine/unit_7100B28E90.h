@@ -41,6 +41,17 @@ struct SpatialComponentList {
             m_pFirst = pNext;
         --m_uCount;
     }
+
+    // Links a new component in front (the components' constructors, e.g. unit_7100A64F90's fn_7100A65C00).
+    void AddFirst(T* in_pItem) {
+        in_pItem->m_pNext = m_pFirst;
+        if (m_pLast == NULL)
+            m_pLast = in_pItem;
+        else
+            m_pFirst->m_pPrev = in_pItem;
+        m_pFirst = in_pItem;
+        ++m_uCount;
+    }
 };
 
 // table 0x7100E606C8 (no RTTI): a component kept in the list s_list (lbl_71011CE6A0, in AkSink.cpp's unit .bss);
