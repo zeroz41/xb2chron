@@ -583,6 +583,29 @@ public:
     virtual AkUInt32 fn_71009771A0();  // the number of children (m_children's length)
     virtual AKRESULT fn_71009F7340(TUnk_A4BE10* child) = 0;
 
+    // Inline (no copy): the child with in_key in m_children, else where it would go (inferred: the SDK's
+    // AkSortedKeyArray::BinarySearch; TUnk_E58FB0::fn_71009F7340 runs it). Role name, not the original's.
+    TUnk_A4BE10** BinarySearchChild(AkUInt32 in_key, bool& out_bFound) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = m_children.m_length;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            TUnk_A4BE10** pPivot = m_children.m_items + iPivot;
+            AkUInt32 pivotKey = (*pPivot)->m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return pPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_children.m_items + iBase;
+    }
+
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_children;  // +0xE0 (role name)
 };
 

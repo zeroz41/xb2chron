@@ -1,4 +1,5 @@
 #include "unit_71009F6DB0.h"
+#include "unit_7100A6FA10.h"
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -8,9 +9,104 @@ TUnk_E58FB0* TUnk_E58FB0::fn_71009F7300() {
     return AkNew(2, TUnk_E58FB0());
 }
 
+// Whether in_pChild can become a child (inferred: the SDK's CAkParentNode::CanAddChild): not while it has a parent,
+// not when m_children already holds its key, not itself.
+AKRESULT TUnk_E58FB0::fn_71009F7340(TUnk_A4BE10* child) {
+    if (child->fn_7100975EB0()) {
+        return AK_ChildAlreadyHasAParent;
+    }
+    AkUInt32 key = child->m_key;
+    bool bFound;
+    BinarySearchChild(key, bFound);
+    if (bFound) {
+        return AK_AlreadyConnected;
+    }
+    if (m_key == key) {
+        return AK_CannotAddItseflAsAChild;
+    }
+    return AK_Success;
+}
+
 AkUInt32 TUnk_E58FB0::fn_71009F7400() {
     return 0;
 }
+
+void TUnk_9FA300::fn_71009FA300() {
+    m_pVoiceTracker = TUnk_E5DE88::fn_7100A70160(this);
+}
+
+void TUnk_9FA300::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
+    io_pRecord->m_pGameObj = m_pGameObj;
+    io_pRecord->m_eKind = in_bFlag ? 1 : 2;
+}
+
+void TUnk_9FA300::fn_71009FAA30() {
+    if (m_pVoiceTracker) {
+        m_pVoiceTracker->fn_7100A702C0();
+    }
+}
+
+void TUnk_9FA300::fn_71009FAA50(bool in_bFlag, bool in_bUnused) {
+    m_bCacheValid = false;
+    if (in_bFlag) {
+        m_bHeld = true;
+    }
+}
+
+void TUnk_9FA300::fn_7100A43D40() {
+    m_bBit4 = false;
+}
+
+AkUInt32 TUnk_9FA300::fn_71009FAC30() {
+    return m_pNode->m_key;
+}
+
+void TUnk_9FA300::fn_71009FAC40() {
+    m_pNode->fn_7100A4CDF0();
+}
+
+AkUInt32 TUnk_9FA300::fn_71009FAC50() {
+    if (m_pVoiceTracker && m_pVoiceTracker->fn_7100A702F0()) {
+        return 2;
+    }
+    return m_pGameObj->m_pPositions->m_eMultiPositionType;
+}
+
+bool TUnk_9FA300::fn_71009FACB0() {
+    if (m_pVoiceTracker) {
+        return m_pVoiceTracker->fn_7100A702F0();
+    }
+    return false;
+}
+
+bool TUnk_9FA300::fn_71009FACD0() {
+    if (m_pVoiceTracker) {
+        return m_pVoiceTracker->fn_7100A70A30();
+    }
+    return false;
+}
+
+bool TUnk_9FA300::fn_71009FACF0() {
+    if (m_pVoiceTracker) {
+        return m_pVoiceTracker->fn_7100A70A20();
+    }
+    return false;
+}
+
+AKRESULT TUnk_9FA300::fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord) {
+    TUnk_A70410Positions* pPositions = m_pGameObj->m_pPositions;
+    if (in_uIndex < pPositions->m_uNumPositions) {
+        out_rRecord = pPositions->m_pEmitters[in_uIndex].m_transform;
+        return AK_Success;
+    }
+    return AK_Fail;
+}
+
+AkUInt64 TUnk_9FA300::fn_71009FD660() const {
+    return 0x0103FFFA47FFFFFFull;
+}
+
+void TUnk_9FA300::fn_7100A45200() {}
 
 AkUInt32 TUnk_E58FB0::fn_710097AF50() const {
     return 0;

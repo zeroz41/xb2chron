@@ -20,9 +20,26 @@ public:
 
 // What TUnk_A70410::m_pPositions points to: the game object's positions (the source plug-in node's +0x30 slots read
 // the count, the kind bits and the scaling). The names are not the original's.
+// One position of the game object, handed out by TUnk_9FA300::fn_71009FAD10 (0x30 bytes, copied as a whole; inferred:
+// the SDK's AkWorldTransform with a 64-bit position). The names are not the original's.
+struct TUnk_9FAD10Out {
+    double m_position[3];            // +0x0
+    AkReal32 m_orientationFront[3];  // +0x18
+    AkReal32 m_orientationTop[3];    // +0x24
+};
+
+// An entry of TUnk_A70410Positions::m_pEmitters (0x38 bytes: the stride fn_71009FAD10 indexes with; inferred: the
+// SDK's AkChannelEmitter). The names are not the original's.
+struct TUnk_A70410PositionEntry {
+    TUnk_9FAD10Out m_transform;  // +0x0
+    AkUInt32 m_uInputChannels;   // +0x30 (role unproven)
+};
+
 class TUnk_A70410Positions {
 public:
-    AkUInt8 pad_0[0x38];
+    AkUInt8 pad_0[0x20];
+    TUnk_A70410PositionEntry* m_pEmitters;  // +0x20: m_uNumPositions entries (fn_71009FAD10)
+    AkUInt8 pad_28[0x10];
     AkUInt16 m_uNumPositions;  // +0x38
     AkUInt8 m_eMultiPositionType : 3;  // +0x3A bits 0-2
     AkUInt8 pad_3A_3 : 5;
@@ -119,9 +136,16 @@ public:
 // (their one copy is in unit_7100979E10).
 // Out records of TUnk_9FA300's lookups (types not read here).
 struct TUnk_9FAEF0Out;
-struct TUnk_9FAD10Out;
 struct TUnk_9FAD60Out;
 struct TUnk_9FAE20Out;
+
+// What the voice context's slot 13 fills (fn_71009FA500): the game object at +0 and a kind at +0x30. The names are
+// not the original's.
+struct TUnk_9FA500Record {
+    TUnk_A70410* m_pGameObj;  // +0x0
+    AkUInt8 pad_8[0x28];
+    AkUInt32 m_eKind;         // +0x30: 1 or 2 (role unproven)
+};
 
 // table 0x7100E5C1F0: the base of every context the node root lists (11 slots, constructor fn_7100A47060, destructor
 // fn_7100A470C0, deleting destructor fn_7100A47150 a trap: abstract; code in unit_7100A46060); 0x68 bytes. Derived:
@@ -183,6 +207,15 @@ public:
     AKRESULT fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord);
     AKRESULT fn_71009FAD60(AkUInt64 in_id, TUnk_9FAD60Out& out_rRecord);
     AKRESULT fn_71009FAE20(AkUInt64 in_id, TUnk_9FAE20Out& out_rRecord);
+    // Members of unit_71009F7060 (placeholders; roles from the bodies, the names are not the original's):
+    void fn_71009FA300();  // m_pVoiceTracker = TUnk_E5DE88's factory result for this context
+    void fn_71009FAA30();  // m_pVoiceTracker's slot 4 (fn_7100A702C0) when there is one
+    void fn_71009FAC40();  // m_pNode's slot 36 (fn_7100A4CDF0)
+    // m_pVoiceTracker's slot 7 answer (2), else m_pGameObj's multi-position type.
+    AkUInt32 fn_71009FAC50();
+    bool fn_71009FACB0();  // m_pVoiceTracker's slot 7 (fn_7100A702F0), false without one
+    bool fn_71009FACD0();  // m_pVoiceTracker's slot 11 (fn_7100A70A30), false without one
+    bool fn_71009FACF0();  // m_pVoiceTracker's slot 10 (fn_7100A70A20), false without one
 
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
     void fn_710097BCB0(bool in_bFlag, AkUInt64 in_uValue) override { fn_71009FAA50(in_bFlag, false); }
@@ -193,12 +226,13 @@ public:
     // entries; table E59818 has its own entries at 11..13 and 16..18 and pure slots 14 and 15).
     virtual AKRESULT fn_7100A422C0();             // slot 11
     virtual void fn_7100A425A0(bool in_bFlag);     // slot 12
-    virtual void fn_7100A44420();
+    // Slot 13 (base body fn_71009FA500): fills the game object and a kind (1 with in_bFlag, else 2) into io_pRecord.
+    virtual void fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag);
     virtual void fn_7100A445A0();  // slot 14
     virtual void fn_7100A45020();
-    virtual void fn_7100A43D40();
+    virtual void fn_7100A43D40();  // slot 16 (base body fn_71009FAA70): clears m_bBit4
     virtual void fn_7100A46000();
-    virtual void fn_7100A45200();
+    virtual void fn_7100A45200();  // slot 18 (base body fn_71009FD670): empty
     virtual void* fn_710097BCF0() { return 0; }          // slot 19
     virtual AKRESULT fn_710097BD00() { return AK_Fail; }  // slot 20
     virtual AKRESULT fn_710097BD10() { return AK_Fail; }
@@ -225,7 +259,10 @@ public:
     AkUInt16 pad_180_7 : 2;
     AkUInt16 m_bReported : 1;  // +0x180 bit 9: TUnk_E5DFD8 slots 7 and 8 answer it (kinds other than 1 and 2)
     AkUInt16 pad_180_10 : 6;
-    AkUInt8 pad_182[0x46];
+    AkUInt8 pad_182[0x3E];
+    // +0x1C0: the node the context plays (its m_key is fn_71009FAC30's value; inferred: the SDK's sound node) (role
+    // name, not the original's).
+    TUnk_A4BE10* m_pNode;
     TUnk_E5DE88* m_pVoiceTracker;  // +0x1C8
     AkUInt8 pad_1D0[0x28];
     // +0x1F8: bit 0 is cleared whenever a setting it depends on changes (fn_71009FAA50, TUnk_E54EE0's id-0x21 slot);
@@ -233,7 +270,9 @@ public:
     AkUInt8 m_bCacheValid : 1;
     AkUInt8 pad_1F8_1 : 1;
     AkUInt8 m_bHeld : 1;
-    AkUInt8 pad_1F8_3 : 5;
+    AkUInt8 pad_1F8_3 : 1;
+    AkUInt8 m_bBit4 : 1;  // bit 4: slot 16's base body clears it (role unproven)
+    AkUInt8 pad_1F8_5 : 3;
     AkUInt8 pad_1F9[0xF];
 };
 

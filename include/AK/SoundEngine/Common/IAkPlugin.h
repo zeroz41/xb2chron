@@ -27,9 +27,13 @@ enum AKRESULT {
     AK_Fail = 2,
     AK_PartialSuccess = 3,  // TUnk_A6F9E0::fn_7100A6FC70: the description matched, its owned data was dropped
     AK_NotCompatible = 4,  // an effect context's output id (TUnk_E5EC78::fn_7100AA06E0); the monitor stub fn_71009D4340
+    // TUnk_E58FB0::fn_71009F7340 (a node's child check; the SDK's CAkParentNode::CanAddChild results, inferred).
+    AK_AlreadyConnected = 5,
     AK_InvalidFile = 7,     // TUnk_A6F9E0::fn_7100A6FC70: a different description is already set
     AK_NoMoreData = 17,
+    AK_ChildAlreadyHasAParent = 21,   // TUnk_E58FB0::fn_71009F7340
     AK_InvalidLanguage = 22,
+    AK_CannotAddItseflAsAChild = 23,  // TUnk_E58FB0::fn_71009F7340 (the SDK's spelling)
     AK_InvalidParameter = 31,
     // The low-level IO sample code's results (unit_7100195770): a missing folder when creating a file, a failed
     // allocation, a missing file, any other file system failure, a full path longer than AK_MAX_PATH. The values are
