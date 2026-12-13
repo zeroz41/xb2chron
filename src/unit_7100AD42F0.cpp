@@ -171,3 +171,21 @@ void SpatialPairRecord::fn_7100ADF110() {
     m_second.fn_7100ADE120();
     g_spatialPairLock.UnlockWrite();
 }
+
+SpatialVec3f TUnk_ADF580::fn_7100ADF760(const SpatialVec3f& in_v) const {
+    const SpatialScaledTransform* p = m_pTransform;
+    SpatialVec3f scale = p->m_scale;
+    // the inverse rotation: by the conjugate (-X, -Y, -Z)
+    AkReal32 ux = -p->m_rotation.X, uy = -p->m_rotation.Y, uz = -p->m_rotation.Z;
+    AkReal32 tx = uy * in_v.Z - uz * in_v.Y;
+    AkReal32 ty = uz * in_v.X - ux * in_v.Z;
+    AkReal32 tz = ux * in_v.Y - uy * in_v.X;
+    tx += tx;
+    ty += ty;
+    tz += tz;
+    SpatialVec3f r;
+    r.X = (in_v.X + (p->m_rotation.W * tx + (uy * tz - uz * ty))) / scale.X;
+    r.Y = (in_v.Y + (p->m_rotation.W * ty + (uz * tx - ux * tz))) / scale.Y;
+    r.Z = (in_v.Z + (p->m_rotation.W * tz + (ux * ty - uy * tx))) / scale.Z;
+    return r;
+}

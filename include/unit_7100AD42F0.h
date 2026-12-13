@@ -7,6 +7,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A66EA0.h"
 #include "AkAudiolib/Common/AkHashTable.h"  // AkJobResult
+#include "source/SpatialAudio/Common/AkGeometrySet.h"  // SpatialVec3f, SpatialVec3d
 
 // Wwise (Audiokinetic) spatial-audio file after the hardware Opus file unit_7100AD1A60 (settings helpers, the manager
 // job fn_7100AD43A0, the handlers fn_7100AD6D00 registers, component builders, out-of-line template instances), with
@@ -144,6 +145,39 @@ public:
     SpatialPairEntry* m_pEntry;   // +0x0
     AkUInt64* m_pValue;           // +0x8
     SpatialPairArray* m_pArray;   // +0x10
+};
+
+// A rotation as a quaternion: the scalar part first (fn_7100ADF6D0 computes W*W - (X*X + Y*Y + Z*Z); role name,
+// not the original's; inferred: the SDK's AkQuaternion).
+struct SpatialQuat {
+    AkReal32 W;
+    AkReal32 X;
+    AkReal32 Y;
+    AkReal32 Z;
+};
+// A placement: rotation, 64-bit position and per-axis scale (role names, not the original's; read by the helpers of
+// TUnk_ADF580 only so far).
+struct SpatialScaledTransform {
+    AkUInt8 pad_0[0x10];
+    SpatialQuat m_rotation;  // +0x10
+    SpatialVec3d m_position;  // +0x20
+    SpatialVec3f m_scale;     // +0x38
+};
+// A 16-byte value passed by value to fn_7100B4BDF0 / fn_7100B51460 (copied whole), whose second word is a placement;
+// its helpers map points and directions between the placement's local space and the world (callers in
+// unit_7100B49580). Role names, not the original's.
+struct TUnk_ADF580 {
+    // The world point of local point in_v: scaled, rotated, then moved by the position.
+    SpatialVec3d fn_7100ADF580(const SpatialVec3f& in_v) const;
+    // The local point of world point in_v: moved back, rotated by the inverse, then divided by the scale.
+    SpatialVec3f fn_7100ADF630(const SpatialVec3d& in_v) const;
+    // The world direction of local direction in_v: scaled, then rotated.
+    SpatialVec3f fn_7100ADF6D0(const SpatialVec3f& in_v) const;
+    // The local direction of world direction in_v: rotated by the inverse, then divided by the scale.
+    SpatialVec3f fn_7100ADF760(const SpatialVec3f& in_v) const;
+
+    AkUInt64 m_uKey;                      // +0x0 (role unproven)
+    SpatialScaledTransform* m_pTransform;  // +0x8
 };
 
 // Unreferenced external functions over g_spatialSettings.m_fMaxAngleDegrees (roles inferred):
