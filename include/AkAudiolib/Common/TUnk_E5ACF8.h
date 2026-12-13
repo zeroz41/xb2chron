@@ -23,7 +23,7 @@ public:
 
     void fn_7100A4BFC0() override;                               // slot 5: fn_7100A24420 (not written)
     bool fn_7100977330(AkNodeActionParams& io_params) override;  // slot 21: fn_7100A259C0 (not written)
-    AkUInt32 fn_71009772D0() override;                           // slot 22: fn_7100A25D50 (not written)
+    AkUInt32 fn_71009772D0(AkNodeActionParams& io_params) override;  // slot 22: fn_7100A25D50, fn_7100A25AE0's
     void fn_7100A4ACF0() override;                               // slot 37: fn_7100A26420 (not written)
     void fn_7100A4AE90() override;                               // slot 38: fn_7100A265A0 (not written)
     bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;      // slot 39: fn_7100A267A0 (not written)
@@ -31,6 +31,9 @@ public:
     void fn_7100A4CE90() override;                               // slot 46: fn_7100A25800 (not written)
     void fn_7100A488A0() override;                               // slot 48: fn_7100A25180 (not written)
     AkUInt32 fn_71009F7400() override;                           // slot 87: fn_7100A25D60 (not written)
+    // Marks the contexts (m_contexts) io_params selects by its type, game object and playing id (+0x78 set to 1);
+    // 1 when one was found (0x264 bytes, not written; slots 21 and 22 call it; role unproven).
+    AkUInt32 fn_7100A25AE0(AkNodeActionParams& io_params);
     AkUInt32 fn_7100A083C0() override { return 1; }
     AkUInt32 fn_7100A083D0() override { return 7; }
 

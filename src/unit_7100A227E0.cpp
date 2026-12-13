@@ -5,13 +5,21 @@
 #include "AK/SoundEngine/unit_7100B60DF0.h"
 #include "AkAudiolib/Common/TUnk_E5ACF8.h"
 #include "unit_71009CF7B0.h"
+#include "unit_71009D4A80.h"  // TUnk_E58100
 #include "unit_7100A3BD60.h"
+#include "unit_7100A987D0.h"  // TUnk_1CBB20Item
+#include "unit_7100ABA820.h"  // TUnk_A3FA40
 #include "unit_7100ACD620.h"
 
 void fn_7100A22840() {}
 
 void fn_7100A22850() {
     fn_7100A3E540();
+}
+
+void fn_7100A228D0(TUnk_1CBB20Item* in_pVoice, AkUInt32 in_uUnused, AkUInt32 in_uArg) {
+    in_pVoice->fn_7100AC54B0(in_uArg);
+    AkDelete(5, in_pVoice);
 }
 
 void fn_7100A22860(TUnk_1CB120* io_pSettings) {
@@ -26,11 +34,23 @@ void fn_7100A22860(TUnk_1CB120* io_pSettings) {
     }
 }
 
+void fn_7100A22920(AkUInt64 in_deviceID, AkUInt8 in_ePanningRule) {
+    TUnk_A3FA40* pDevice = fn_7100A3FC40(in_deviceID);
+    if (pDevice) {
+        pDevice->m_ePanningRule = in_ePanningRule;
+        TUnk_E58100::fn_71009D4EE0();
+    }
+}
+
 void fn_7100A22960(TUnk_A22960& out_settings) {
     out_settings.m_uShareSetID = 0;
     out_settings.m_uDeviceID = 0;
     out_settings.m_ePanningRule = 0;
     out_settings.m_channelConfig = AkChannelConfig();
+}
+
+void fn_7100A22970() {
+    fn_7100A3ED70();
 }
 
 void fn_7100A22980() {}
@@ -48,4 +68,15 @@ TUnk_E5ACF8::~TUnk_E5ACF8() {
 
 TUnk_E5ACF8* TUnk_E5ACF8::fn_7100A25970() {
     return AkNew(2, TUnk_E5ACF8());
+}
+
+AkUInt32 TUnk_E5ACF8::fn_71009772D0(AkNodeActionParams& io_params) {
+    return fn_7100A25AE0(io_params);
+}
+
+bool TUnk_E5ACF8::fn_7100A52050(AkUInt16 in_uForwardFlags) {
+    if (!TUnk_E5B8A0::fn_7100A52050(in_uForwardFlags)) {
+        return false;
+    }
+    return fn_7100A4D340() == AK_Success;
 }

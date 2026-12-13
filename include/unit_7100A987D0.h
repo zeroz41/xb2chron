@@ -126,8 +126,15 @@ public:
     // voice whose source's slot 31 answers 1; role unproven).
     void fn_7100ACA140();
 
+    // Slot 0 (the class has a table: fn_7100A228D0 runs slot 0 before giving the voice back to pool 5; body not
+    // written).
+    virtual ~TUnk_1CBB20Item();
+    // Hands in_uArg to both sources' slot 12, deletes the first (pool 5), runs fn_7100AC91A0, sets bit 0 of +0x58,
+    // then does the same for the second (unit_7100ABA820, not written; role unproven).
+    void fn_7100AC54B0(AkUInt32 in_uArg);
+
 private:
-    AkUInt8 pad_0[0xA8];
+    AkUInt8 pad_8[0xA0];
 
 public:
     LEngineKeyArray<OutputEntry, AkUInt8> m_outputs;  // +0xA8 (role unproven; the name is not the original's)

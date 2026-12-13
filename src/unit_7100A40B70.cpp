@@ -32,7 +32,7 @@ void TUnk_E5BE80::fn_7100A43650() {
 
 void TUnk_E5BE80::fn_7100A44200() {}
 
-void TUnk_E5BE80::fn_7100A44230() {}
+void TUnk_E5BE80::fn_7100A44230(bool in_bFlag) {}
 
 void TUnk_E5BE80::fn_7100A44240() {}
 

@@ -40,6 +40,6 @@ AkUInt16 TUnk_E5BCB0::fn_7100A3AE30() {
     return g_platformInitSettings.uMaxBuffersPerPerform;
 }
 
-bool TUnk_E5BCB0::fn_7100A3AE40() {
-    return m_pDevice->m_bSinkFlag;
+AkUInt8 TUnk_E5BCB0::fn_7100A3AE40() {
+    return m_pDevice->m_ePanningRule;
 }

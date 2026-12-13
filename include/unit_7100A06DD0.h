@@ -23,4 +23,20 @@ public:
     bool m_bActive;               // +0x1C (role unproven)
 };
 
+// A reference-counted list of 0x28-byte items (no table; items at +0x0, count +0x8, capacity +0xC, count of references
+// +0x10, not atomic). TUnk_E5A360 (the voice for kind-1 parameters) keeps one. Inferred the SDK's CAkContinuationList
+// role; named after its release function, the name is not the original's.
+class TUnk_A06E20 {
+public:
+    void fn_7100A06E10();  // adds a reference (not written)
+    // Drops a reference; at 0 each item's two engine objects go to fn_7100A3A2C0, the items are destroyed
+    // (fn_7100A06C30), the array and the list go back to pool 0 (not written).
+    void fn_7100A06E20();
+
+private:
+    AkUInt8 pad_0[0x10];
+
+public:
+    AkInt32 m_iRefCount;  // +0x10 (the name is not the original's)
+};
 #endif

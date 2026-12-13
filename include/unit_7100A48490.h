@@ -399,7 +399,7 @@ public:
     virtual void fn_7100A4B310() {}  // inline: its one copy (fn_7100A4B310) sits in TUnk_E5C258's unit
     virtual AkUInt32 fn_7100976490();  // 1 (fn_7100976490)
     virtual bool fn_7100977330(AkNodeActionParams& io_params);  // false here
-    virtual AkUInt32 fn_71009772D0();  // 0
+    virtual AkUInt32 fn_71009772D0(AkNodeActionParams& io_params);  // 0 (the layer container reads io_params)
     virtual void fn_71009764A0() = 0;  // slot 23
     virtual void fn_7100975180() = 0;  // slot 24
     virtual void fn_7100A4CD80();
@@ -517,6 +517,9 @@ public:
     // m_childIndex's entry for the key and this node (made when in_bCreate is set).
     TUnk_A6C680* fn_7100A4E110(const void* in_pKey, bool in_bCreate);
     // Members of unit_7100A4D340 (a42d; placeholders, roles from the bodies, names not the original's):
+    // Adds the node to the renderer's node list (TUnk_1CBA30::fn_7100A92740) once, then sets bit 1 of m_pChildData's
+    // +0xC8 byte; AK_Success without child data or when the bit is already set (not written).
+    AKRESULT fn_7100A4D340();
     // Sets item in_uIndex of m_pAuxList (id and flag) when in_iPriority is at least the list's priority, which it takes.
     AKRESULT fn_7100A4D850(AkUInt32 in_uIndex, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iPriority);
     AkInt32 fn_7100A4D8A0();  // the sum fn_7100A4D8E0 gathers, from 0

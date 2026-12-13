@@ -287,6 +287,7 @@ private:
 // unit_710098AC20); 0x90 bytes. It implements TUnk_E54930's pure slots 22..30 (named after lbl_7100E55A28's entries);
 // lbl_7100E565A0 could not be read with `zkit data`.
 class TUnk_E5BE80;
+class TUnk_A06E20;  // the continuation list (unit_7100A06DD0.h)
 class TUnk_1CBB20Item;  // unit_7100A987D0.h: what TUnk_E5BE80::m_pSourceNode points to
 
 // An item of TUnk_E565A0's chain (0x48 bytes, pool 0; constructor fn_7100971350, destructor fn_71009713B0 in
@@ -523,7 +524,7 @@ public:
     virtual void fn_710097BC10(bool in_bFlag) { fn_71009FAA50(in_bFlag, false); }  // slot 13
     virtual void fn_710097BC20(bool in_bFlag) { fn_71009FAA50(in_bFlag, false); }  // slot 14
     virtual void fn_7100A43C40();  // slot 15
-    virtual void fn_7100A44230();
+    virtual void fn_7100A44230(bool in_bFlag);  // slot 16: empty here
     virtual void fn_7100A44250();
     // Slot 18 (shared with TUnk_E54EE0 and TUnk_E5A360): drops m_pSourceNode and, unless in_eArg is 3, queues command 4
     // with it for the voice (TUnk_1CBA30::fn_7100A94700; role unproven).
@@ -573,7 +574,16 @@ public:
     AkUInt32 m_playingID;
 
 private:
-    AkUInt8 pad_274[0x24];
+    AkUInt8 pad_274[0x14];
+
+public:
+    // +0x288: the indexed object the parameters name at +0x8 (the constructor stores it; TUnk_E5A360's constructor adds
+    // a reference and its destructor releases it). Inferred the SDK's CAkPBI::m_pInstigator role (unproven); the name is
+    // not the original's.
+    TUnk_A1F340* m_pInstigator;
+
+private:
+    AkUInt8 pad_290[0x8];
 
 public:
     // +0x298: the node the voice forwards to while set (fn_7100A43E50, fn_7100A43E70, fn_7100A45820, fn_7100A45830
@@ -630,7 +640,11 @@ public:
     AkUInt8 m_eSourceState : 4;
     AkUInt8 pad_302_7 : 1;
     AkUInt8 pad_303_0 : 8;
-    AkUInt8 pad_304_0 : 8;
+    AkUInt8 pad_304_0 : 4;
+    // +0x304 bit 4 (bit 20 of the run): set by slot 0 (fn_7100A433C0) the first time it runs; TUnk_E5A360's slot 0
+    // does nothing once it is set (inferred the SDK's CAkPBI::m_bWasStopped role; the name is not the original's).
+    AkUInt8 m_bWasStopped : 1;
+    AkUInt8 pad_304_5 : 3;
     AkUInt8 pad_305_0 : 5;
     // +0x305 bit 5: copied to the streamed source's m_bWaitBuffering (TUnk_E5F058::fn_7100AAF5D0; role unproven).
     AkUInt8 m_bWaitBuffering : 1;
@@ -710,6 +724,10 @@ class TUnk_E5A360 : public TUnk_E5BE80 {
 public:
     TUnk_E5A360(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
                 const AkNodeVoicePriority& in_rPriority);
+    // Slot 0 (fn_7100A0AC90): once (m_bWasStopped), gives the continuation list back, then the voice's slot 0.
+    void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;
+    // fn_7100A09CA0: releases m_pInstigator and the continuation list.
+    ~TUnk_E5A360() override;
     bool fn_710097BC00() override;  // slot 5 (fn_7100A0B040): true here
     // slot 10 (fn_7100A0A300): the voice's fn_7100A436B0 once fn_7100A0A360 answers true.
     void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) override;
@@ -719,8 +737,32 @@ public:
     // fn_7100A0A360 (0xF8 bytes, not written; reads TUnk_E5CEB0::fn_7100A63620): gates slot 13 (role unproven).
     bool fn_7100A0A360();
 
+    // Slot 16 (fn_7100A0B020): keeps in_bFlag in m_bSlot16Flag (role unproven).
+    void fn_7100A44230(bool in_bFlag) override;
+    // Slot 30, the class's own (0x314 bytes, not written): walks the continuation list's items unless bit 6 of
+    // +0x3E0 is set (role unproven).
+    virtual void fn_7100A0A4C0(bool in_bFlag);
+
+    // +0x388: the continuation list the parameters' block (+0x88) holds at +0x18, a reference added (inferred the SDK's
+    // CAkContinuousPBI::m_pContinuationList role; the name is not the original's).
+    TUnk_A06E20* m_pContinuationList;
+
 private:
-    AkUInt8 pad_388[0x60];
+    AkUInt8 pad_390[0x4C];
+
+public:
+    // +0x3DC: the +0x20 word of the list item last taken (slot 30), handed to a slot of the node; slot 0 clears it
+    // (role unproven; the name is not the original's).
+    AkUInt32 m_uItemValue;
+    AkUInt8 pad_3E0_0 : 5;
+    AkUInt8 m_bSlot16Flag : 1;  // +0x3E0 bit 5: slot 16's flag (role unproven; the name is not the original's)
+    // +0x3E0 bit 6: set by slot 0 when it gives the continuation list back; slot 30 then leaves the list alone (role
+    // unproven; the name is not the original's).
+    AkUInt8 m_bListReleased : 1;
+    AkUInt8 pad_3E0_7 : 1;
+
+private:
+    AkUInt8 pad_3E1[0x7];
 };
 
 // table 0x7100E54EE0: a voice that is also a child context (constructor fn_710097AFC0, destructor fn_710097B0A0);

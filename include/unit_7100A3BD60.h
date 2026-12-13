@@ -63,7 +63,7 @@ public:
     // 18 (fn_7100A40630, unit_7100A3BD60, not written): hands its arguments, 0 and the device's +0x108 to
     // fn_7100A76BC0 (argument types unproven).
     virtual AKRESULT fn_7100A40630(void* in_pArg, AkUInt32 in_uArg1, AkUInt32 in_uArg2, void* in_pArg3);
-    virtual bool fn_7100A3AE40();      // 19 (unit_7100A39CA0): the device's m_bSinkFlag
+    virtual AkUInt8 fn_7100A3AE40();   // 19 (unit_7100A39CA0): the device's m_ePanningRule
 
     AkUInt32 m_uOutputID;     // +0x8 (role unproven; the name is not the original's)
     AkUInt32 m_uDeviceID;     // +0xC: ~0 at first (role unproven; the name is not the original's)
@@ -113,4 +113,10 @@ void fn_7100A404E0();
 // the engine has none, fn_71009D1AC0 calls it; role unproven).
 void fn_7100A3E540();
 
+// The output device of in_deviceID in g_outputDevices (for id 0 the first device whose +0x2F5 flag is set; 0xE8
+// bytes, not written; fn_7100A22920 calls it; role unproven).
+TUnk_A3FA40* fn_7100A3FC40(AkUInt64 in_deviceID);
+// fn_7100A3ED80 (0x4D8 bytes; reads g_iAudioWaitTimeMs and g_uOutputState) with a first argument of 0 (8 bytes, not
+// written; fn_7100A22970 tail-calls it; role unproven).
+void fn_7100A3ED70();
 #endif

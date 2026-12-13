@@ -44,6 +44,13 @@ struct TUnk_A22960 {
 // Clears an output's settings (fn_7100AD0300 tail-calls it; inferred the lower engine's GetDefaultOutputSettings).
 void fn_7100A22960(TUnk_A22960& out_settings);
 
+// Sets the panning rule of the output device in_deviceID (fn_7100A3FC40), then refreshes every listener
+// (TUnk_E58100::fn_71009D4EE0); nothing without the device (lead: the SDK's SetPanningRule; role unproven).
+void fn_7100A22920(AkUInt64 in_deviceID, AkUInt8 in_ePanningRule);
+
+// Tail-calls fn_7100A3ED70 (TUnk_1CA618::fn_71009DED20 calls it first; role unproven).
+void fn_7100A22970();
+
 // Empty, with no direct caller (role unproven).
 void fn_7100A22980();
 

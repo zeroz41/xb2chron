@@ -130,9 +130,10 @@ struct TUnk_A3FA40 {
     AkUInt8 pad_54[0x2C];
     TUnk_ACE5D0Out m_record;  // +0x80 (role unproven)
     AkUInt8 pad_8E[0xAA];
-    // +0x138: the sink context TUnk_E5BCB0's slot 19 (fn_7100A3AE40) hands it out (role unproven; the name is not the
-    // original's)
-    bool m_bSinkFlag;
+    // +0x138: a byte fn_7100A22920 stores unmasked (then it refreshes every listener); the sink context TUnk_E5BCB0's
+    // slot 19 (fn_7100A3AE40) hands it out. Lead: the SDK's per-device panning rule (role unproven; the name is not the
+    // original's).
+    AkUInt8 m_ePanningRule;
     AkUInt8 pad_139[0x127];
     AK::IAkSinkPlugin* m_pSink;  // +0x260: the device's sink plug-in (null when none; the name is not the original's)
     AkUInt8 pad_268[0x80];
