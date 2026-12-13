@@ -6,6 +6,7 @@
 #include "ml/DrPixlPostObj.h"
 
 namespace grlib { class CGLibTextureBuffer; }
+namespace mm { class Vec2; }
 namespace ml { class DrPixlDeferred; }
 namespace ml { class DrPixlPostMan; }
 namespace ml { class DrMan; }
@@ -31,6 +32,31 @@ public:
     void fn_710083F280(int);
     // afterUpdate (mode 0): requests the upscale pass for this frame
     void fn_710083F450();
+    // fn_710084D250 (DrPixlMan): keeps the 0x904 setting in m_reserved18, hands 0/1 to the DLSS network
+    // (CGLibSystemContext::fn_71008EAC00) and asks for a resize
+    void fn_710083F710(unsigned int value);
+    // fn_710084D250: hands 1..5 (else 0) to CGLibSystemContext::fn_71008EAC10 and asks for a resize
+    void fn_710083F760(unsigned int value);
+    // fn_710084D250: sets m_mode and asks for a resize
+    void fn_710083F7B0(int mode);
+    // fn_710084D250: sets m_reserved20
+    void fn_710083F7C0(int value);
+    // DrPixlPostMan::render: the upscale pass while m_requested is set (fn_710083F540, then fn_710083F7D0 for
+    // modes 1..3), then the main render target; steps m_jitterIdx
+    void fn_710083F460();
+    // fn_710083F460: hands the frame's targets and jitter to CGLibSystemContext::fn_71008EAC20
+    void fn_710083F540();
+    // DrCalcViewWork::begin: the Halton(2,3) sub-pixel jitter of m_jitterIdx + 1, centred (-0.5..0.5)
+    mm::Vec2 fn_710083F660() const;
+    // fn_710083F460 (modes 1..3): the viewport and the scale pass (CGLibSystemContext::fn_71008EA960)
+    void fn_710083F7D0();
+    // modes 1..3 scale to DrPixlMan::m_outputWidth/Height (the name is not the original's)
+    bool isScaleMode() const { return m_mode >= 1 && m_mode <= 3; }
+
+    // the render size the constructor starts from: CGLibSystemContext::DLSS_OUTPUT_WIDTH/HEIGHT, copied by this
+    // unit's static initializer; DrPixlMemMan::setupMemBuff reads the height (proposed names, lbl_71011C4210/4214)
+    static unsigned int s_initWidth;
+    static unsigned int s_initHeight;
 
     int m_reserved18;  // 0x18, the constructor clears it (the name is not the original's)
     int m_mode;  // 0x1C, 1..3 scale to DrPixlMan::m_outputWidth/Height (2 also passes four DrPixlMan words)
@@ -132,6 +158,12 @@ public:
                      bool);
     void setMainSRGBRenderTarget();
     void resetRenderTarget();
+    // SW2 only (0x710084D250; DrMan's constructor and beginSetup pass DrMan::m_pixlSetupFlag/m_pixlSetupValue): the
+    // upscale settings. DLSS off (m_upscaleDlss), quality 2 while the flag is set else 5 (m_upscaleQuality), and the
+    // scale mode by the value (0: 0.5, 1: 0.333334, 2: mode 3 at 0.485, m_upscaleMode/m_upscaleRate); quality modes
+    // 1, 4 and 5 (DrMan::m_qualityMode) take mode 1. Each change is handed to m_upscale when it exists.
+    // (body not matched yet: session63 lane a17 wip/DrPixlMan_ctor_250_occd.cpp)
+    void fn_710084D250(bool flag, unsigned short mode);
     void alphaRenderTarget();
     void setMainRenderTarget();
     void setupGodRay();
@@ -217,12 +249,21 @@ public:
     // SW2: m_cate grows to 0x880 (the constructor's memset), so the fields above sit 0xA0 later (m_cateIdx at 0x900);
     // the constructor also sets fields at 0x904..0x92C. sizeof 0x930: DrMan's constructor news it and its
     // destructor deletes it with that size
-    unsigned char pad_904[0xC];
+    // 0x904..0x90C, 0x928: fn_710084D250's settings, each handed to m_upscale when it changes (the names are not the
+    // original's)
+    int m_upscaleDlss;  // 0x904, cleared and handed to DrPixlPostObjUpscale::fn_710083F710
+    int m_upscaleQuality;  // 0x908, 2 or 5, handed to DrPixlPostObjUpscale::fn_710083F760
+    int m_upscaleMode;  // 0x90C, 0, 1 or 3, handed to DrPixlPostObjUpscale::fn_710083F7B0
     int m_upscaleType;  // 0x910, the upscale pass (fn_710083F7D0) passes it on and tests it for 7 (name inferred)
     int m_outputWidth;  // 0x914, the constructor sets 3200; DrPixlPostObjUpscale scales to it (name inferred)
     int m_outputHeight;  // 0x918, the constructor sets 1800
     DrPixlPostObjUpscale* m_upscale;  // 0x920, SW2 only (see the class)
-    unsigned char pad_928[0x8];
+    // 0x928: the render scale of m_upscaleMode (the constructor sets 0.5); DrPixlPostObjDepthofField::renderDofPass
+    // scales by it instead of 0.5 while m_upscale exists (the name is not the original's)
+    float m_upscaleRate;
+    // 0x92C: the constructor and createColorBuffer (before it makes m_upscale) clear it; no reader is known yet (the
+    // name is not the original's)
+    int m_upscaleReserved;
 };
 }  // namespace ml
 

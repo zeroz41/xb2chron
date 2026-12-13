@@ -69,7 +69,7 @@ void AttrTransform::clear() {
     m_scl = mm::Vec3(1.0f, 1.0f, 1.0f);
     m_mat = mm::Mat44(mm::Mat44::identity);
     m_worldMat = mm::Mat44(mm::Mat44::identity);
-    pad_B0 = mm::Mat44(mm::Mat44::identity);
+    m_viewMat = mm::Mat44(mm::Mat44::identity);
     m_posGbl = mm::Vec3::zero;
     m_flags = 0;
     m_rot = mm::Vec3::zero;

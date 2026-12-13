@@ -16,6 +16,7 @@
 #include "classes/gf/GfMenuCharDataAdapter/ReferenceBladeSetConverter.h"
 #include "classes/gf/GfMenuCharDataAdapter/BladeListOwnerDriverConverter.h"
 #include "classes/gf/GfMenuCharDataAdapter/BladeListSetDriverConverter.h"
+#include "classes/gf/GfMenuCharDataAdapter/TUnk_E311E0.h"
 #include "classes/gf/GfMenuCharDataAdapter/IraDriverListFormConverter.h"
 #include "classes/gf/GfMenuCharDataAdapter/NpcIDListConverter.h"
 #include "classes/gf/GfGameManager.h"
@@ -1894,6 +1895,12 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromBladeListSetDriver(unsig
     return createFromCoverter(handle, kind, converter, changed);
 }
 
+GfMenuCharDataAdapter* GfMenuCharDataAdapter::fn_71003AAA20(unsigned int handle, unsigned int kind,
+                                                            const GfMenuBladeList* list, int index, bool changed) {
+    TUnk_E311E0* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E311E0(list, index);
+    return createFromCoverter(handle, kind, converter, changed);
+}
+
 bool GfMenuCharDataAdapter::update_EN_Genus(const DataParamAcc& acc) {
     if (acc.getObjType() != 5) {
         return false;
@@ -2235,6 +2242,33 @@ void GfMenuCharDataAdapter::BladeListSetDriverConverter::getCharData(unsigned ch
     if (index != -1 && index < m_list->getSize()) {
         objType = 3;
         objId = GfDataBlade::getSetDriver(m_list->getContents(m_list->getPageIndex(index)).m_blade);
+    }
+}
+
+void GfMenuCharDataAdapter::TUnk_E311E0::getCharData(unsigned char& objType, unsigned int& objId) {
+    int index = m_index;
+    if (index == -1) {
+        index = m_list->getIndex(true);
+    }
+    if (index != -1 && index < m_list->getSize()) {
+        objType = 4;
+        objId = 0;
+        unsigned int blade = m_list->getContents(m_list->getPageIndex(index)).m_blade;
+        unsigned char* skills = GfDataBdat::getFP(BDAT_MP_Bl_LinkSkill_List);
+        if (skills == nullptr) {
+            return;
+        }
+        int top = Bdat::getIdTop(skills);
+        int end = Bdat::getIdEnd(skills);
+        for (int id = top; id <= end; id++) {
+            if (blade == static_cast<unsigned short>(Bdat::getVal(skills, "Blade1ID", id))) {
+                unsigned int partner = static_cast<unsigned short>(Bdat::getVal(skills, "Blade2ID", id));
+                if (!isUnuseBlade(partner)) {
+                    objId = partner;
+                }
+                return;
+            }
+        }
     }
 }
 

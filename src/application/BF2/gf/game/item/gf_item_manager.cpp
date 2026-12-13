@@ -46,6 +46,4 @@ const ::mm::mtl::FixedVector<RecipeInfo::Item, 8>& RecipeInfo::getResultItems() 
     return m_resultItems;
 }
 
-GfItemBox::~GfItemBox() {}
-
 }  // namespace gf

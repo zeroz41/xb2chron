@@ -15,8 +15,22 @@
 // initialize's last step, terminate's first, and fn_7100BD7BF0's tail call (sets up a 0xF00000000-byte range)
 void fn_7100BDDB50();
 void fn_7100BDDB80();
+// Switch 2: more of that code. fn_7100BDDB40 sets the system allocator up (fn_7100BD7BF0's tail call), fn_7100BDDBC0
+// reads its figures (allocate_section), fn_7100BDDC00 and fn_7100BDDCC0 are fn_7100BDAAE0's and fn_7100BDAAD0's
+// tail calls
+void fn_7100BDDB40();
+void fn_7100BDDBC0();
+float fn_7100BDDC00();
+bool fn_7100BDDCC0();
 
 namespace mtl {
+
+// Switch 2: forwarders to the code after this unit (the names are not known): fn_7100BD7BF0 sets the system allocator
+// up (nninitStartup, nnMain), fn_7100BDAAD0 and fn_7100BDAAE0 read it (ml::WorkRootMem::initialize,
+// ml::ProcDesktop::fn_7100BC53D0)
+void fn_7100BD7BF0();
+bool fn_7100BDAAD0();
+float fn_7100BDAAE0();
 
 // Switch 2: the lock every allocation and deallocation holds to read the regions (MemManager::allocate,
 // deallocate, the operators new and delete) and that a new region holds to write them (fn_7100BD8180): readers wait
@@ -51,13 +65,46 @@ public:
 };
 
 // Switch 2's allocator kind 3 (getType() 3): createAllocator makes it in 0x80 bytes of the manager's heap with the
-// constructor fn_7100BDDCD0 (table lbl_7100E654B8, code after this unit, not split yet). Only what MemManager reads
-// or writes is declared; the class's and members' names are not the original's
+// constructor fn_7100BDDCD0 (table lbl_7100E654B8, 24 slots; its code follows MemManager's at 0x7100BDDB40..BDE228,
+// the split gives it to yvm2 today). It hands out the system allocator's blocks (fn_7100B792A0, tagged with the
+// allocator) and only counts them: the memory create gets is not used. The class's and members' names are not the
+// original's
 class Kind3Allocator : public IMemAllocator {
 public:
-    unsigned char pad_8[0x44];
+    Kind3Allocator();
+    virtual ~Kind3Allocator();  // slot 0: destroy's resets, then m_cs's destructor
+    virtual void create(void* p, unsigned long size, const char* pszName);  // slot 2
+    virtual void destroy();  // slot 3
+    virtual AllocatorType getType() const { return static_cast<AllocatorType>(3); }  // slot 4
+    virtual void* allocate(unsigned long size, unsigned long alignment);  // slot 5
+    virtual void* allocate(unsigned long size, unsigned long alignment, const char* file, int line);  // slot 6
+    virtual void deallocate(void* p, unsigned long size);  // slot 8
+    virtual void* reallocate(void* p, unsigned long size) { return nullptr; }  // slot 9
+    virtual void log(MemoryInfo* info, bool flag) const;  // slot 10
+    virtual void log_callSTack(void* p) const;  // slot 11
+    virtual void checkLeakMemory();  // slot 12
+    virtual const char* getName() const { return m_name.m_str; }  // slot 13
+    virtual bool hasMemory(const void* p) const;  // slot 14
+    virtual unsigned long getAllocSize(const void* p) const;  // slot 15
+    virtual unsigned long fn_7100BD7A30(const void* p) const;  // slot 16
+    virtual void memoryInfo(MemoryInfo* info) const;  // slot 17
+    virtual void getMemImage(MEMIMAGE_HEAD* head) const;  // slot 18
+    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const;  // slot 19
+    virtual bool empty() const { return false; }  // slot 20
+    virtual bool valid() const { return true; }  // slot 21
+    virtual bool dummy() const { return false; }  // slot 22
+    virtual void fn_7100BDB6A0(MemManager::Region* region) { m_region = region; }  // slot 23
+
+    ml::CriticalSectionNC m_cs;  // 0x8 (constructed and destroyed only)
+    unsigned long m_usedSize;  // 0x30: bytes handed out (atomic)
+    unsigned long m_totalSize;  // 0x38: create's size
+    unsigned long m_limit;  // 0x40: create's size again; allocate refuses past it while m_anySwitchOff (atomic)
+    int m_count;  // 0x48: blocks handed out (atomic)
     // setHaltAlloc, setWarnAlloc and setLogAlloc store whether any of the region's three switches is off
     bool m_anySwitchOff;  // 0x4C
+    bool m_flag;  // 0x4D: cleared with m_anySwitchOff, never read here (role unproven)
+    mm::mtl::FixStr<32> m_name;  // 0x50
+    MemManager::Region* m_region;  // 0x78: told of every block given and taken back
 };
 
 // Switch 2: what a region holds of its allocator: the allocator, its memory and figures and the region's name

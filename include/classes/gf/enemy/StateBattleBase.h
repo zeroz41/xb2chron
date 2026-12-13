@@ -7,6 +7,7 @@ namespace ai { class State; }
 namespace btl { class BattleCharacter; }
 namespace fw { class UpdateInfo; }
 namespace gf { class GfComBehaviorEnemy; }
+namespace gf { namespace enemy { class GfEnemyBattleProperty; } }
 
 namespace gf { namespace enemy {
 // table 0x7100B65B30
@@ -21,6 +22,10 @@ public:
     virtual void Update(btl::BattleCharacter*, gf::GfComBehaviorEnemy*, fw::UpdateInfo const&);  // slot 11
     virtual void AfterUpdate(btl::BattleCharacter*, gf::GfComBehaviorEnemy*, fw::UpdateInfo const&);  // slot 12
     virtual bool IsBattleActionState() const { return false; }  // slot 13
+    // Switch 2 only, out of line after the constructor: the owner's property component's battle property (its
+    // slot assumed to hold a GfComPropertyEnemy). StateBattle::CheckReturnHome calls it; 2.0.0 has
+    // GetBattleProperty and GetBattlePropertyConst with this body, which one it is is not known
+    GfEnemyBattleProperty* fn_71005899E0();
     // the owner while a slot runs (onEnter/onLeave/onStep/recieveMessage set it and clear it after; the name is
     // not the original's)
     void* m_owner;

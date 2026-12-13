@@ -3,6 +3,8 @@
 
 #include "mm/Col3.h"
 
+namespace ml { class DrMan; }
+
 namespace ml {
 // table 0x7100B7B508
 class DrFogObjGbl {
@@ -13,7 +15,8 @@ public:
     // Fields set by DrEnvironmentAnim::envfog_parm_<name>, list links as DrLightObj's (the names are not the original's).
     DrFogObjGbl* m_prev;  // 0x8
     DrFogObjGbl* m_next;  // 0x10, DrFogMan::releaseAll walks the list through it
-    unsigned char pad_18[0x8];
+    // 0x18 the constructor's (2.0.0's DrFogObjGbl(DrMan*), Switch 2's 0x71007F1F70; the name is not the original's)
+    DrMan* m_drMan;
     // 0x20..0x68: DrFogMan::update copies them from its first fog (the colours as whole Col3s)
     mm::Col3 m_color;  // 0x20
     mm::Col3 m_sideColor;  // 0x2C

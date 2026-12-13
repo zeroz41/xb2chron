@@ -63,8 +63,8 @@ void GfTrinityAttack::startAttack() {
     unsigned int partyId = GfGameParty::getPartyId(GfGameManager::getPartyLeaderDriver());
     param.m_createType = GF_CREATE_TYPE_TRINITY;
     param.m_objId = bladeId;
-    param.pad_40 = 4;
-    param.pad_81 = false;
+    param.m_layer = 4;
+    param.m_fadeIn = false;
     param.pad_20 = partyId;
     param.pad_a0 = 3;
     param.pad_50 = 0.0f;

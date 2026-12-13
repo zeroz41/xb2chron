@@ -59,7 +59,7 @@ public:
     };
 
     GfFobjDropitem(GF_OBJ_HANDLE* handle);
-    virtual ~GfFobjDropitem();  // slot 0
+    virtual ~GfFobjDropitem() {}  // slot 0
     void initialize();
     void destroy();
     void update(const fw::UpdateInfo& info);

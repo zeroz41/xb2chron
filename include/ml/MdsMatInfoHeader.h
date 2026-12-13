@@ -11,7 +11,9 @@ struct MdsMatInfoHeader {
         unsigned short m_type;        // 0x4: createUniformBlock starts render pass 0 for types 0, 7 and 8, else 4
         unsigned short m_uniformIdx;  // 0x6: its block in MdoWrkMatRes::m_pMatUniformArray
     };
-    unsigned char pad_0[0x4];
+    // 0x00, from MdoWrkMatRes::m_pMatData: the material's name (DrMdoMat::resetBaseMapMaterial passes it to
+    // DrResMdoMat::setName; name inferred)
+    unsigned int m_nameOfs;
     // 0x04, bit 15: the shadow and pre-pass shader setters pick the second fetch table (DrMdoShdSetShadow::
     // s_pShwFethcTbl[1], 1.0.0's s_pShwFethcMof) and pass 1 to DrResShdPrePass::setupShader (name inferred)
     unsigned int m_shdFlags;

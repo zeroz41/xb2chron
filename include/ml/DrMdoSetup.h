@@ -42,6 +42,10 @@ public:
     void setupPrePassShader(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx);
     // The same for the thickness passes: pass type 2 for the first pass, 3 for the second.
     void setupThicknessShader(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, bool first);
+    // Switch 2 (0x7100816340): the current view's clip test of the bound sphere (m_center, m_length), asked twice
+    // and the second answer returned; true without a calculation or clip manager. ScnObjAccResMdlInfo::
+    // fn_71007AF2D0 asks it of any draw model (no type test), so it is declared with the fields it reads.
+    bool fn_7100816340();
 
     // Static texture callbacks: s_pStaticTexture[id] binds texture id at the shader location.
     void varStTex_ColorTex(const MdsMatInfoHeader* info, unsigned int location, unsigned int matIdx);

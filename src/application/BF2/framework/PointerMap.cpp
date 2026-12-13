@@ -164,7 +164,7 @@ float Line2::getNearestLength(const Line2& line, const Vec3& point) {
     }
     float startSq = (line.m_start - point).dot(line.m_start - point);
     float endSq = (line.m_end - point).dot(line.m_end - point);
-    return ::sqrtf(startSq < endSq ? startSq : endSq);
+    return ::sqrt(startSq < endSq ? startSq : endSq);
 }
 
 }  // namespace mm
@@ -206,6 +206,11 @@ void RenderParam::setMotionBlur(bool enable, CAMERA_TYPE type) {
 void RenderParam::setTime(unsigned int hour, unsigned int minute, CAMERA_TYPE type) {
     ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setTimeVal(static_cast<float>(hour * 60 + minute) / 1440.0f);
+}
+
+void RenderParam::fn_710018FA70(int value) {
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
+    acc.fn_71007B2AB0(value);
 }
 
 void RenderParam::setWeather(unsigned int weather, float sec, CAMERA_TYPE type) {

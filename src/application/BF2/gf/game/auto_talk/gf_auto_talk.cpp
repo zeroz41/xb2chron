@@ -181,6 +181,10 @@ void GfAutoTalk::createMenuObj() {
     GfMenuObjBalloon::openAutoTalk(m_context, param);
 }
 
+GfComBehaviorMob* GfObj::fn_71002ECA60() const {
+    return getComponent<GfComBehaviorMob>(GFCOM_SLOT_BEHAVIOR);
+}
+
 // Switch 2: the vector takes its allocator here; create only resizes it
 GfAutoTalkList::GfAutoTalkList(const CreateInfo* info) : m_info(), m_talks(fw::FrameworkMemory::getAllocator(5)) {
     if (info != nullptr) {
@@ -285,10 +289,6 @@ void GfAutoTalkManager::seqUpdate(float dt) {
     for (mm::mtl::IntrusiveList<GfAutoTalkList>::iterator it = m_lists.begin(); it != m_lists.end(); ++it) {
         it->update(dt);
     }
-}
-
-GfAutoTalkList::~GfAutoTalkList() {
-    dispose();
 }
 
 }  // namespace gf

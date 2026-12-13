@@ -32,7 +32,7 @@ public:
         float ratio;  // calcIK scales the angles by it before the first bone's limits
     };
 
-    SpineRotateIKSolver() : m_firstBone(0xFFFF), m_secondBone(0xFFFF), m_angleX(0.0f), m_angleY(0.0f) {}
+    SpineRotateIKSolver();  // out of line on Switch 2 (create calls it)
     virtual ~SpineRotateIKSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void calcIK(fw::UpdateInfo const&);  // slot 7

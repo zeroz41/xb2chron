@@ -342,6 +342,13 @@ unsigned int DataParamAcc::getPArmor(bool flag) const {
     return 0;
 }
 
+unsigned int DataParamAcc::fn_7100263C50(bool flag) const {
+    if (isValid()) {
+        return m_obj->fn_7100270FB0(flag);
+    }
+    return 0;
+}
+
 unsigned int DataParamAcc::getEArmor(bool flag) const {
     if (isValid()) {
         return m_obj->getEArmor(flag);
@@ -349,9 +356,23 @@ unsigned int DataParamAcc::getEArmor(bool flag) const {
     return 0;
 }
 
+unsigned int DataParamAcc::fn_7100263D10(bool flag) const {
+    if (isValid()) {
+        return m_obj->fn_7100270FD0(flag);
+    }
+    return 0;
+}
+
 unsigned int DataParamAcc::getCriticalRate(bool flag) const {
     if (isValid()) {
         return m_obj->getCriticalRate(flag);
+    }
+    return 0;
+}
+
+unsigned int DataParamAcc::fn_7100263DD0(bool flag) const {
+    if (isValid()) {
+        return m_obj->fn_7100270FF0(flag);
     }
     return 0;
 }

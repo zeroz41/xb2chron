@@ -9,6 +9,7 @@ namespace ml { class EventView; }
 namespace ml { class Scn; }
 namespace mm { class Mat44; }
 namespace mm { class Vec3; }
+namespace mm { template <typename> class Pnt; }
 
 namespace ml {
 // the manipulator kinds: ScnDebugManipu::createTrans makes a 0, createRot a 1 (the enumerator names are not the
@@ -37,8 +38,12 @@ public:
     virtual void setRadius(float) = 0;  // slot 5
     virtual void update() = 0;  // slot 6
     virtual void render(ml::DebDraw*) = 0;  // slot 7
+    // slot 8 (Switch 2): whether the manipulator is under the screen position (Rot's 0x7100BB6FF0 and Trans's
+    // 0x7100BBA480 pick against the current camera); the base's returns false (0x7100BBEB30, shared with
+    // ScnRender::attachModel's bytes). The parameter type is inferred from the callees' int pair (not the original's)
+    virtual bool fn_7100BB6FF0(const mm::Pnt<int>& pos) { return false; }
 
-    unsigned char pad_8[0x8];
+    Scn* m_scn;  // 0x8 the constructor's scene; slot 8 asks it for the current camera (the name is not the original's)
     int m_type;  // 0x10 the SCNMANIPU it was made as: 1.0.0's ScnDebugManipu::getType returns it (the name is not the original's)
     unsigned char pad_14[0x4];
     int m_pick;  // 0x18 non-zero while picked: 1.0.0's ScnDebugManipu::isPick tests it (the name is not the original's)
@@ -47,6 +52,11 @@ public:
     unsigned char pad_21[0x8F];
     threadval<RENDER_INFO> m_info;  // its destructor's (the name is not the original's)
 };
+
+// mask 1: the out-of-line constructor (fn_7100BBECB0, after ScnRender::tail in Scn's unit; ScnDebugManipuObj's
+// constructor calls it) takes no argument and stores the 1 itself, as Scn's ScnObjLight copy stores its 4
+template <>
+threadval<ScnDebugManipuObj::RENDER_INFO>::threadval();
 }  // namespace ml
 
 #endif

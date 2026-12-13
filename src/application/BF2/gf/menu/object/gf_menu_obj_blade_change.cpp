@@ -28,10 +28,10 @@ bool GfMenuObjBladeChange::s_DrSolo;
 
 GfMenuObjBladeChange::GfMenuObjBladeChange(unsigned int handle)
     : GfMenuObject(handle), m_ctrlSlot(-1), pad_28(-1), m_awakeMoved(false), pad_2D(false), pad_2E(false), m_seqActive(false), m_slots(),
-      pad_48(-1), pad_4C(-1), m_seq(this) {
-    for (int i = 0; i < 2; i++) {
-        pad_50[i] = -1;
-    }
+      pad_48(-1), m_seq(this) {
+    m_spareSlots[0] = -1;
+    m_spareSlots[1] = -1;
+    m_spareSlots[2] = -1;
 }
 
 GfMenuObjBladeChange::~GfMenuObjBladeChange() {}

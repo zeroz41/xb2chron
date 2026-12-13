@@ -14,7 +14,7 @@ public:
     // inline: 3.0.1 has no out-of-line copy (UpdatableObjectManager::initialize holds its stores)
     UpdatableObjectFactory(mm::mtl::IAllocator* allocator, fw::UpdatableObjectManager* manager)
         : m_allocator(allocator), m_manager(manager) {}
-    virtual ~UpdatableObjectFactory();  // slot 0
+    virtual ~UpdatableObjectFactory() {}  // slot 0
 
     // initialize's allocator and manager (the names are not the original's)
     mm::mtl::IAllocator* m_allocator;

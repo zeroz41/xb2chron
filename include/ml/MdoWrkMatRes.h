@@ -95,7 +95,15 @@ struct MdoMdlData {
     unsigned int m_infoTotal;
     unsigned char pad_58[0xC];
     unsigned int m_subMeshOfs;  // 0x64
-    unsigned char pad_68[0x2C];
+    unsigned char pad_68[0xC];
+    // 0x74: with m_flags bit 1 or 2, three (offset, count) entries; DrMdoMat::resetBaseMapMaterial points
+    // MdoWrkMatRes::m_pExtUniform (bit 1: the first two) and m_pInstOcc (bit 2: the third) at their offsets
+    // (the name is not the original's)
+    unsigned int m_extEntryOfs;
+    // 0x78: with m_flags bit 3, the block of MdoWrkMatRes::m_pEtcRef (resetBaseMapMaterial; the name is not the
+    // original's)
+    unsigned int m_etcOfs;
+    unsigned char pad_7C[0x18];
     unsigned char m_vanishEffectMax;  // 0x94, DrMdoMat::getVanishEffectMax returns at least 1
 };
 
@@ -212,10 +220,53 @@ struct MdsMatDataHeader {
     // the original's)
     unsigned int m_matInfoOfs;
     unsigned char pad_4[0xC];
-    unsigned int m_mpfParamOfs;  // 0x10, from the header's start: the MpfMatParam array
+    // 0x10, from the header's start: the MpfMatParam array; DrMdoMat::resetBaseMapMaterial points
+    // MdoWrkMatRes::m_pMatVal at it when m_mpfParamNum is not 0
+    unsigned int m_mpfParamOfs;
     int m_mpfParamNum;  // 0x14
-    unsigned char pad_18[0x24];
+    unsigned char pad_18[0x8];
+    // 0x20, from the header's start (0: none): MdoWrkMatRes::m_pCallBackTbl (resetBaseMapMaterial; the name is
+    // not the original's)
+    unsigned int m_callBackTblOfs;
+    unsigned char pad_24[0x4];
+    // 0x28, from the header's start: MdoWrkMatRes::m_pTechnique (resetBaseMapMaterial; the name is not the
+    // original's)
+    unsigned int m_techniqueOfs;
+    unsigned char pad_2C[0x8];
+    // 0x34, from the header's start (0: none): MdoWrkMatRes::m_pExtData's m_pData (resetBaseMapMaterial; the name
+    // is not the original's)
+    unsigned int m_extDataOfs;
+    unsigned char pad_38[0x4];
     unsigned int m_texEntryOfs;  // 0x3C, from the header's start: the MdsMatTexEntry array
+    unsigned char pad_40[0x4];
+    // 0x44: bit 1 m_listTblOfs is set, bit 2 m_pairTblOfs, bit 3 m_avatarOfs (resetBaseMapMaterial; the name is not
+    // the original's)
+    unsigned int m_flags;
+    unsigned char pad_48[0x4];
+    // 0x4C/0x50, from the header's start: the tables MdoWrkMatRes::m_pListTbl and m_pPairTbl point into (the names
+    // are not the original's)
+    unsigned int m_listTblOfs;
+    unsigned int m_pairTblOfs;
+    // 0x54, from the header's start: a word holding the offset of MdoWrkMatRes::m_pAvatarMap (the name is not the
+    // original's)
+    unsigned int m_avatarOfs;
+};
+// What MdsMatDataHeader::m_listTblOfs points at: a count and its data (DrMdoMat::initBaseMapMaterial copies it into
+// MdoWrkMatRes::m_pListTbl). The type and field names are not the original's.
+struct MdsMatListTbl {
+    int m_num;  // 0x0
+    unsigned int m_dataOfs;  // 0x4, from MdsMatDataHeader
+};
+// What MdsMatDataHeader::m_pairTblOfs points at: two blocks and an entry count (DrMdoMat::initBaseMapMaterial copies
+// it into MdoWrkMatRes::m_pPairTbl). The type and field names are not the original's.
+struct MdsMatPairTbl {
+    unsigned int m_dataOfs[2];  // 0x0, from MdsMatDataHeader
+    int m_num;  // 0x8
+};
+// What MdoMdlData::m_extEntryOfs points at (the type and field names are not the original's)
+struct MdsMdlExtEntry {
+    unsigned int m_ofs;  // 0x0, from MdoMdlData
+    unsigned char pad_4[0x4];
 };
 // One texture entry of the material data, 8 bytes: DrMdoShdSet::setOneTexShaderSet binds texture m_texIdx with
 // sampler m_samplerMip when the texture has mipmaps, else m_samplerNoMip. The type and field names are not the
@@ -342,8 +393,31 @@ struct MdoWrkMatRes {
     struct ExtUniform {
         void* pad_0;
         grlib::CGLibUniformArray<grlib::CGLibDblUniformBlock>* m_pUniformArray;  // 0x8
+        unsigned char pad_10[0x8];
+        // 0x18/0x20: DrMdoMat::resetBaseMapMaterial points them at MdoMdlData::m_extEntryOfs's first two entries
+        // (the names are not the original's)
+        const unsigned char* m_pData[2];
     }* m_pExtUniform;
-    unsigned char pad_128[0x18];
+    // 0x128: with MdsMatDataHeader::m_extDataOfs, a 0x10-byte block initBaseMapMaterial places in the work (the
+    // type and the names are not the original's)
+    struct ExtData {
+        const unsigned char* m_pData;  // 0x0, MdsMatDataHeader + m_extDataOfs
+        unsigned char pad_8[0x8];
+    }* m_pExtData;
+    // 0x130: with MdsMatDataHeader::m_flags bit 1, MdsMatListTbl's count, work and data (the type and the names are
+    // not the original's)
+    struct ListTbl {
+        int m_num;  // 0x0
+        unsigned char pad_4[0x4];
+        void* m_pWork;  // 0x8, m_num 8-byte entries after this block
+        const unsigned char* m_pData;  // 0x10, MdsMatDataHeader + MdsMatListTbl::m_dataOfs
+    }* m_pListTbl;
+    // 0x138: with MdsMatDataHeader::m_flags bit 2, MdsMatPairTbl's blocks and the entries built from the second (the
+    // type and the names are not the original's)
+    struct PairTbl {
+        const unsigned char* m_pData[2];  // 0x0, MdsMatDataHeader + MdsMatPairTbl::m_dataOfs
+        void* m_pEntries;  // 0x10
+    }* m_pPairTbl;
     MdoFlagWaveRes* m_pFlagWave;  // 0x140, DrMdoMat::getFlagWaveRes (the name is not the original's)
     // 0x148: DrMdoShdSetShadow::shwShd_InstMot binds DrMdlMan::m_etcUniform's block m_etcIdx (the type and the
     // names are not the original's)
@@ -351,7 +425,11 @@ struct MdoWrkMatRes {
         // 0x0: DrMdoAnim::getNodeAnmHermiteAttr finds an MdsMdlNodeAnmInfo's keys at m_keyOfs from it (the name is
         // not the original's)
         const unsigned char* m_pData;
-        unsigned char pad_8[0x18];
+        // 0x8 and 0x18: DrMdoMat::resetBaseMapMaterial sets them to m_pData and to m_pData plus its second word (the
+        // names are not the original's)
+        const unsigned char* m_pBase;
+        unsigned char pad_10[0x8];
+        const unsigned char* m_pSubData;
         int m_etcIdx;  // 0x20, passed to DrResEtcUniformObj::setUniformBlock as its short index
     }* m_pEtcRef;
     unsigned char pad_150[0x8];
@@ -360,7 +438,10 @@ struct MdoWrkMatRes {
     // 0x168: per-instance occlusion boxes; DrMdoCtlNom::occRender passes them to DrPixlOccQuery::occRenderPosAABB
     // (the type and field names are not the original's)
     struct InstOcc {
-        unsigned char pad_0[0x18];
+        unsigned char pad_0[0x10];
+        // 0x10: DrMdoMat::resetBaseMapMaterial points it at MdoMdlData::m_extEntryOfs's third entry (the name is not
+        // the original's)
+        const unsigned char* m_pData;
         int m_num;  // 0x18
         unsigned char pad_1C[0x4];
         const mm::Mat44* m_mtx;  // 0x20

@@ -64,8 +64,9 @@ class WinViewFrame {
 public:
     // grey frame colours, focus state 8 and a frame 4 pixels wide (1.0.0 has it out of line in this file)
     WinViewFrame();
-    // names the view framed (1.0.0's name; the WinView constructor passes itself)
-    void setInfo(WinView* view);
+    // names the view framed (2.0.0 has it out of line, 0x710087B418: one store; Switch 2's WinView constructor
+    // inlines it, passing itself)
+    void setInfo(WinView* view) { m_view = view; }
     void render(WinView* view) const;
     // the client's offset inside the frame: none while the view has no frame or is full screen, else the frame width
     // across and the width (plus twice it and the 22-pixel title bar while the view has one) down (inline: written
@@ -90,8 +91,8 @@ public:
     unsigned char pad_62[0x6];
 };
 
-// table 0x7100B78828; base FontLayer at 0x1A8 (the font commands' flushes print through getView(false) + 0x1A8 as
-// FontLayer::font's this)
+// table 0x7100B78828; base FontLayer at 0x1A0 (Switch 2's constructor, 0x7100BC6380; the font commands' flushes
+// print through getView(false)'s FontLayer as FontLayer::font's this)
 class WinView : public ::ml::WorkObj, public ::ml::FontLayer {
 public:
     // named name under parent (WinProc::pssCreateView makes it; the parameter names are not the original's)
@@ -106,8 +107,8 @@ public:
     void initializeClientScreen(bool skip);
     // what each bank of m_renderInfo holds (the field names are not the original's)
     struct RENDER_INFO {
-        // both sizes the root's, no offsets (WinView.cpp)
-        RENDER_INFO();
+        // implicit constructor: threadval<RENDER_INFO>'s constructor (0x7100BC66D0) inlines each copy's, calling
+        // WinViewPort's and WinViewFrame's and building the split frame inline
         WinViewPort m_viewPort;  // 0x00 (the name is not the original's)
         WinSplitFrame m_splitFrame;  // 0x28 applyRect applies it
         WinViewFrame m_frame;  // 0x48 the frame renderView draws (WinViewFrame::render's this)
@@ -215,6 +216,12 @@ inline mm::Pnt<int> WinViewFrame::getClientOfs() const {
         height = width * 2 + 22;
     }
     return mm::Pnt<int>(width, height);
+}
+
+// mask 1: the out-of-line constructor (0x7100BC66D0; WinView's constructor passes no mask) stores it itself
+template <>
+inline threadval<WinView::RENDER_INFO>::threadval() {
+    initialize(1);
 }
 }  // namespace ml
 

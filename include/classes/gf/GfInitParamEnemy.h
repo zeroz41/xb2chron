@@ -17,6 +17,8 @@ public:
     virtual unsigned int fn_7100147020() const { return m_popId; }  // slot 3 (0x7100147070)
     void setupForEvent(unsigned int arrangeId);
     void setupBlade(const GfInitParamEnemy& param);
+    // Switch 2 only (placeholder name): setupBlade with create type GF_CREATE_TYPE_SW2_8; fn_7100609CC0 calls it
+    void fn_7100632760(const GfInitParamEnemy& param);
     void setupForUi(unsigned int arrangeId, VIEWCAM camera);
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
@@ -24,13 +26,13 @@ public:
         : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), m_popId(0), m_bladeId(0), pad_a4(0),
           pad_sw2_a0(0) {
         m_assetSetup = nullptr;
-        pad_a8 = 0;
+        m_actMoveId = 0;
         pad_ac = 1;
         pad_ae = 0;
         pad_af = 0;
         pad_b0 = 0;
         m_createType = GF_CREATE_TYPE_4;
-        pad_82 = 1;
+        m_cameraFade = 1;
     }
     // Switch 2 orders the fields otherwise and adds two (GfObjFactory::createGmkEnemy's stack stores, setupBlade,
     // GfObjSetupEnemy's constructor); the comments are in the Switch 1 layout below. pad_a4 moves to 0x90
@@ -43,7 +45,9 @@ public:
     unsigned int m_popId;
     unsigned int m_bladeId;  // 0x8c
     unsigned int pad_a4;  // 0x90
-    unsigned int pad_a8;  // 0x94 (setupBlade sets it)
+    // 0x94: the enemy setup's act-move id when not 0 (GfObjSetup::createSetupParam copies it to
+    // GfObjSetupEnemy::m_actMoveId); setupBlade sets 1 (the name is not the original's)
+    unsigned int m_actMoveId;
     unsigned short pad_ac;  // 0x98
     signed char pad_ae;
     unsigned char pad_af;

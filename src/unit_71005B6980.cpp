@@ -1,5 +1,6 @@
 // Switch 2 only: the wave-battle enemy property (GfComPropertyWaveEnemy; see its header) and its hop. No symbol, RTTI
 // or donor names the classes or this unit.
+#include "gf/FileStaticVec3.h"  // Switch 2: this unit constructs its two constants ahead of m_rtti
 #include "classes/gf/unit_71005B6980.h"
 #include "classes/gf/GfComTransform.h"
 #include "classes/gf/GfAllocator.h"

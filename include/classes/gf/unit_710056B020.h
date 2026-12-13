@@ -30,6 +30,9 @@ public:
     };
     Settings* fn_710056B7F0();
     void fn_710056B800(const Settings& settings);
+    // destroys the objects of the wave's party members (their TUnk_E3FD40 properties) and appends each destroyed
+    // handle to handles (TUnk_E456C8::exec waits for them, as SCOM_DESTROY_PARTY_OBJ's with GfGameUnit::destroyParty)
+    void fn_710056BB90(mm::mtl::FixedVector<GF_OBJ_HANDLE*, 32>* handles);
     int fn_710056C980(int index);
     bool fn_710056C990(int index);
     // the battle's current member index (fn_7100545C60 of the battle's +0xA0 object's +0x78 one's +0x18, at most 5)

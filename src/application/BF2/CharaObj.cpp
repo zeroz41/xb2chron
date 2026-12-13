@@ -1092,6 +1092,50 @@ void CharaPlayEvaEff::term() {
     }
 }
 
+void CharaHideWpn::setWeaponHidden(bool hide) {
+    ObjectList* scene = mm::mtl::Singleton<ObjectManager>::getPtr()->m_current;
+    if (scene != nullptr && scene->m_categories[0] != nullptr) {
+        unsigned int id = m_id;
+        for (Object* obj = scene->m_categories[0]->m_child; obj != nullptr; obj = obj->m_next) {
+            if (obj->m_type == 2) {
+                ObjectChara* chara = static_cast<ObjectChara*>(obj);
+                gf::GfObjAcc acc(chara->m_chara->m_gfHandle);
+                if (acc.getType() == 3 && acc.getBdatId() == id) {
+                    chara->m_chara->setHideWeapon(static_cast<WPNHIDEID>(2), hide, m_flags & 2);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+int CharaHideWpn::update(const ICmd::Param& param) {
+    if (!(m_flags & 1)) {
+        return 1;
+    }
+    float step = static_cast<CharaObj*>(param.m_param.val(0).getUserdata())->m_frameInfo.m_step;
+    if (param.m_frame <= 0) {
+        setWeaponHidden(true);
+        m_time = param.m_param.val(1).getF32();
+        m_flags |= 4;
+        if (m_time <= 0.0f) {
+            m_flags |= 8;
+        } else {
+            m_flags &= ~8u;
+        }
+    }
+    if (m_flags & 8) {
+        return 2;
+    }
+    m_time -= step;
+    if (!(m_time < 0.0f)) {
+        return 2;
+    }
+    setWeaponHidden(false);
+    m_flags &= ~4u;
+    return 1;
+}
+
 void CharaHideWpn::term() {
     if (m_flags & 4) {
         ObjectList* scene = mm::mtl::Singleton<ObjectManager>::getPtr()->m_current;
@@ -4762,11 +4806,6 @@ void CharaObj::playVolumeFade(CharaEffectPlayer::VF_TYPE type, int a, const mm::
                               float e, int f, float g) {
     m_effectPlayer.playVolumeFade(type, a, b, c, d, e, f, g);
 }
-}  // namespace event
-
-template mm::mtl::PtrSingleton<event::Manager>::~PtrSingleton();
-
-namespace event {
 
 void CharaObj::playVolumeFadeAnim(CharaEffectPlayer::VF_TYPE type, float time, float delay) {
     m_effectPlayer.playVolumeFadeAnim(type, time, delay);
@@ -4789,6 +4828,13 @@ void CharaObj::setExtDisp(const char* name, bool disp) {
         return;
     }
     m_partUpdater.setExtDisp(name, disp);
+}
+
+void CharaObj::setExtDispWeapon(const char* name, bool disp) {
+    if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
+        return;
+    }
+    m_partUpdater.setExtDispWeapon(name, disp);
 }
 
 void CharaObj::setExtParam(const char* name, float value) {
@@ -9347,13 +9393,13 @@ void UIManager::OnEventProc(event::MSG_TYPE msg) {
 // a model made from a name: loads its mdo (m_flags bit 2) and arc (bit 3) files, which OnResEvent receives, and
 // opens its stream
 ModelObj::ModelObj()
-    : m_kind(3), m_type(), m_id(0), pad_5c(0), m_stmReader(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)),
+    : m_kind(3), m_type(), m_id(0), m_viewCam(0), m_stmReader(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)),
       m_model(nullptr), m_busyWait(-1), m_reserve(0) {
     m_flags = 2;
 }
 
 ModelObj::ModelObj(const char* name, bool flag, unsigned int arg)
-    : m_flags(0), m_kind(0), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), pad_5c(arg),
+    : m_flags(0), m_kind(0), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), m_viewCam(arg),
       m_stmReader(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1),
       m_reserve(0) {
     if (flag) {
@@ -9375,7 +9421,7 @@ ModelObj::ModelObj(const char* name, bool flag, unsigned int arg)
 
 // a model made from two files already in memory
 ModelObj::ModelObj(const char* name, const DESC& desc, bool flag, unsigned int arg)
-    : m_flags(0), m_kind(1), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), pad_5c(arg),
+    : m_flags(0), m_kind(1), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), m_viewCam(arg),
       m_stmReader(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1),
       m_reserve(0) {
     m_desc = desc;
@@ -9395,9 +9441,9 @@ void ModelObj::setupModel(const DESC& desc) {
     }
     gf::GfInitParamEventObj param;
     param.m_createType = gf::GF_CREATE_TYPE_EVENT_MODEL;
-    param.pad_81 = false;
+    param.m_fadeIn = false;
     param.m_assetSetup = &setup;
-    param.pad_24 = pad_5c;
+    param.m_viewCam = m_viewCam;
     m_model = gf::GfGameEvent::createEventObj(param);
     m_busyWait = 2;
     m_handle = m_model->m_handle;
@@ -9406,7 +9452,7 @@ void ModelObj::setupModel(const DESC& desc) {
 // Switch 2 only: in the events qst650504 and bf01080100 the model gets bit 5 of m_flags (what it does is not known
 // yet)
 ModelObj::ModelObj(MODEL_TYPE type, unsigned int id, const OPTION& option, bool flag, unsigned int arg)
-    : m_flags(0), m_kind(2), m_type(type), m_id(id), pad_5c(arg), m_stmReader(nullptr),
+    : m_flags(0), m_kind(2), m_type(type), m_id(id), m_viewCam(arg), m_stmReader(nullptr),
       m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1), m_reserve(0) {
     Manager* manager = mm::mtl::PtrSingleton<Manager>::sys();
     if (strcmp(manager->m_eventName.m_str, "qst650504") == 0 || strcmp(manager->m_eventName.m_str, "bf01080100") == 0) {
@@ -9419,6 +9465,126 @@ ModelObj::ModelObj(MODEL_TYPE type, unsigned int id, const OPTION& option, bool 
     }
     m_option = option;
     setupModel(type, id, m_option);
+}
+
+void ModelObj::setupModel(MODEL_TYPE type, unsigned int id, const OPTION& option) {
+    gf::GfEvtModel* model;
+    switch (type) {
+    case 1:
+        // Torna's mode builds the driver without a blade and without the debug manager's settings
+        if (gf::GfGameManager::isGameTypeIra()) {
+            gf::GfInitParamDriver param;
+            if (m_flags & 1) {
+                param.setupForEventCS(id, 0);
+            } else {
+                param.m_createType = gf::GF_CREATE_TYPE_EVENT;
+                param.m_fadeIn = false;
+                param.m_cameraFade = 0;
+                param.m_layer = 7;
+                param.m_objId = id;
+                param.m_bladeId = 0;
+            }
+            param.m_viewCam = m_viewCam;
+            model = gf::GfGameEvent::createDriver(param);
+        } else {
+            unsigned int bladeId = option.bladeId;
+            if (bladeId == 0) {
+                DebugManager* debug = mm::mtl::Singleton<DebugManager>::getPtr();
+                bladeId = id - 1 < 15 ? debug->m_driverBlades[id] : 0;
+            }
+            gf::GfInitParamDriver param;
+            if (mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(10)) {
+                param.m_dbModel = true;
+            }
+            if (m_flags & 1) {
+                param.setupForEventCS(id, bladeId);
+            } else {
+                param.m_createType = gf::GF_CREATE_TYPE_EVENT;
+                param.m_fadeIn = false;
+                param.m_cameraFade = 0;
+                param.m_layer = 7;
+                param.m_objId = id;
+                param.m_bladeId = bladeId;
+            }
+            param.m_viewCam = m_viewCam;
+            model = gf::GfGameEvent::createDriver(param);
+        }
+        break;
+    case 2: {
+        gf::GfInitParamBlade param;
+        bool cs = m_flags & 1;
+        param.setupForEvent(id, option.bladeFlag);
+        if (cs) {
+            param.m_createType = gf::GF_CREATE_TYPE_EVENT_CS;
+        }
+        param.m_viewCam = m_viewCam;
+        model = gf::GfGameEvent::createBlade(param);
+        break;
+    }
+    case 3: {
+        gf::GfInitParamNpc param;
+        param.m_createType = (m_flags & 1) ? gf::GF_CREATE_TYPE_EVENT_CS : gf::GF_CREATE_TYPE_EVENT;
+        param.m_layer = 7;
+        param.m_objId = id;
+        param.m_viewCam = m_viewCam;
+        model = gf::GfGameEvent::createNpc(param);
+        break;
+    }
+    case 4: {
+        gf::GfInitParamEnemy param;
+        bool cs = m_flags & 1;
+        param.setupForEvent(id);
+        if (cs) {
+            param.m_createType = gf::GF_CREATE_TYPE_EVENT_CS;
+        }
+        param.m_viewCam = m_viewCam;
+        model = gf::GfGameEvent::createEnemy(param);
+        break;
+    }
+    case 5:
+        if (gf::GfGameManager::isGameTypeIra()) {
+            gf::GfInitParamWeapon param;
+            if (id <= 1000) {
+                bool left = option.left;
+                param.setupForEvent(id, 0);
+                param.m_createType = gf::GF_CREATE_TYPE_EVENT_CS;
+                if (left) {
+                    param.m_leftOnly = true;
+                } else {
+                    param.m_rightOnly = true;
+                }
+            }
+            param.m_viewCam = m_viewCam;
+            model = gf::GfGameEvent::createWeapon(param);
+        } else {
+            gf::GfInitParamWeapon param;
+            if (mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(10)) {
+                param.m_dbModel = true;
+            }
+            bool left = option.left;
+            if (id <= 1000) {
+                param.setupForEvent(id, option.bladeId);
+                param.m_createType = gf::GF_CREATE_TYPE_EVENT_CS;
+                if (left) {
+                    param.m_leftOnly = true;
+                } else {
+                    param.m_rightOnly = true;
+                }
+            } else if (left) {
+                param.setupBladeForEventLeftCS(id);
+            } else {
+                param.setupBladeForEventRightCS(id);
+            }
+            param.m_viewCam = m_viewCam;
+            model = gf::GfGameEvent::createWeapon(param);
+        }
+        break;
+    default:
+        return;
+    }
+    m_model = model;
+    m_busyWait = 2;
+    m_handle = model->m_handle;
 }
 
 ModelObj::~ModelObj() {
@@ -10193,8 +10359,6 @@ void HideManager::OnEventProc(MSG_TYPE msg) {
 namespace event {
 
 LodManager::LodManager() {}
-
-LodManager::~LodManager() {}
 
 // 1.0.0's LodManager::searchObj
 inline LodManager::Obj* LodManager::searchObj(unsigned int id) {
@@ -11935,6 +12099,13 @@ void RandCalc::listupParty(mm::mtl::FixedVector<int, 1024>& out, mm::mtl::FixedV
     }
 }
 
+void StatusManager::setExtDispWeapon(unsigned int id, const char* name, bool disp) const {
+    Object* found = RandUtil::searchByID(id);
+    if (found != nullptr && found->m_type == 2) {
+        static_cast<ObjectChara*>(found)->m_chara->setExtDispWeapon(name, disp);
+    }
+}
+
 unsigned int StatusManager::getDriverByBladeId(unsigned int bladeId) const {
     return gf::GfDataBlade::getCreator(bladeId);
 }
@@ -12805,6 +12976,32 @@ int SeqManager::start_change::update(const ICmd::Param& param) {
         }
     }
     return true;
+}
+
+// breaks the screen glass for val(1) frames; fades out at frame val(2) and ends one frame later (two at 60 fps)
+int SeqManager::exec_grass::update(const ICmd::Param& param) {
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Manager>::sys()->m_scn->m_renderDrSys, 0);
+    if (param.m_frame <= 0) {
+        SeqManager* manager = static_cast<SeqManager*>(param.m_param.val(0).getUserdata());
+        int time = param.m_param.val(1).getS32();
+        if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipVolume() ||
+            mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(4)) {
+            mm::mtl::Singleton<FadeManager>::getPtr()->play(true, 0, static_cast<FadeCtrl::PRIO>(0), nullptr);
+            return 1;
+        }
+        acc.setGlassBr(true, time);
+        manager->m_seqName = "exec grass";
+    }
+    int frame = param.m_param.val(2).getS32();
+    if (param.m_frame == frame) {
+        mm::mtl::Singleton<FadeManager>::getPtr()->play(true, 0, static_cast<FadeCtrl::PRIO>(0), nullptr);
+    }
+    int end = frame + (ml::DevGraph::fn_7100B871A0() >= 60 ? 2 : 1);
+    if (param.m_frame > end) {
+        acc.setGlassBr(false, 0);
+        return 1;
+    }
+    return 0;
 }
 
 int SeqManager::end_change::update(const ICmd::Param& param) {

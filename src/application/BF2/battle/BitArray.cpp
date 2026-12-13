@@ -1342,7 +1342,7 @@ bool Utility::AI_CheckState(gf::GF_OBJ_HANDLE* handle, CHECK_STATE state, int ar
     case 8:
         return ChainAttackManager::sys()->IsProc(false);
     case 9:
-        return chr->pad_DD4 >= 0;
+        return chr->m_turnAnimState >= 0;
     case 10:
         return chr->IsMove();
     case 11:

@@ -22,6 +22,11 @@ public:
     virtual void finalize();  // slot 3
     virtual void update(const fw::UpdateInfo& info);  // slot 4
     bool seqOpenImage(float deltaTime);
+    // Switch 2 only (placeholder name): operation 0xC (the favourite) of handle enabled for a valid blade and its
+    // text by the blade's lock, disabled without a blade (GfMenuObjMnu308MercenaryPlusForm::fn_71004B88C0's body)
+    // (ListListener::reciveEvent calls it; the label refreshBladeInfo(ui::UIObjectAcc&, unsigned int) at its
+    // address is 2.0.0's 4-byte empty function, not this one)
+    static void fn_7100423180(unsigned int handle, unsigned int blade);
     bool seqConfirmRelease(float deltaTime);
     bool seqSubMenuOpen(float deltaTime);
     bool seqEffReleaseA(float deltaTime);

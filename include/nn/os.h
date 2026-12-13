@@ -57,16 +57,42 @@ private:
 
 namespace nn { namespace os {
 
-// 8-aligned (the SDK's holds the owner thread's pointer): ssd::Mutex, the type and two flags, is 0x28 bytes
-// (OutStreamLock's .bss, MemoryManager's flag at 0x30 after its lock at 0x8)
-struct alignas(8) MutexType {
-    unsigned char pad_0[0x20];  // mm::threading::CriticalSection's flag follows it at 0x20
+struct ThreadType;
+
+// 0x20 bytes (ssd::Mutex, the type and two flags, is 0x28: OutStreamLock's .bss, MemoryManager's flag at 0x30 after
+// its lock at 0x8; mm::threading::CriticalSection's flag follows it at 0x20). Fields after the NintendoSDK's: the
+// Switch 2 movie classes value-initialize one with {} before InitializeMutex (MovieEventCallbacks's at 0x268:
+// strh 0x0, 8 bytes at 0x4, 8 at 0x10, 4 at 0x18, the 4 tail bytes skipped)
+struct MutexType {
+    unsigned char _state;
+    bool _isRecursive;
+    int _lockLevel;
+    int _nestCount;
+    ThreadType* _ownerThread;
+    unsigned int _mutex;  // the internal critical section's storage
 };
 struct ReaderWriterLockType {
     unsigned char pad_0[0x30];  // ml::DevFileNxTh's entries end 0x30 after the one they hold
 };
+
+// 0x1C0 bytes: mm::threading::ThreadNx holds one at 0x30, its EventWait follows at 0x1F0. The Switch 2 movie
+// classes value-initialize theirs with {} (AudioHandler's at 0x20, MovieEventCallbacks's at 0x48, MoviePlayer's at
+// 0x418): bytes 0x0..0x1F and 0x40..0x1BF are cleared, 0x20..0x3F are left alone. Field names after the
+// NintendoSDK's where the store pattern shows them.
 struct alignas(8) ThreadType {
-    unsigned char pad_0[0x1C0];  // mm::threading::ThreadNx holds one at 0x30, its EventWait follows at 0x1F0
+    void* _allThreadsListNode[2];   // 0x0
+    void* _multiWaitObjectList[2];  // 0x10
+    // 0x20: 0x20 reserved bytes, declared as unnamed bit-fields: aggregate initialization does not write them (as
+    // in the originals) and the type stays trivial (a member with an empty constructor did the same but changed
+    // mm::threading::ThreadNx's constructor, which default-initializes one)
+    unsigned long : 64;
+    unsigned long : 64;
+    unsigned long : 64;
+    unsigned long : 64;
+    // 0x40: 0 until the thread is created (the sound engine's thread helpers clear it and test it for a live thread:
+    // the I/O thread base fn_7100B6B7E0/fn_7100B6B8E0/fn_7100B6BAD0)
+    unsigned char _state;
+    unsigned char pad_41[0x17F];    // 0x41: cleared with _state as one block
 };
 
 // 8-aligned (it holds pointers); 0x48 bytes: MovieDecoderPlayer::Initialize sets the audio queue's buffer pointer at
@@ -104,9 +130,18 @@ long GetSystemTickFrequency();
 TimeSpan ConvertToTimeSpan(Tick tick);
 Tick ConvertToTick(TimeSpan span);
 
-// 0x28 bytes: ssd::Thread holds one at 0x20, its ThreadType follows at 0x48
-struct alignas(8) EventType {
-    unsigned char pad_0[0x28];
+// 0x28 bytes: ssd::Thread holds one at 0x20, its ThreadType follows at 0x48. Fields after the NintendoSDK's: the
+// Switch 2 movie classes value-initialize theirs with {} (8, 8, 8, 8, 4 bytes, the 4 tail bytes skipped)
+struct EventType {
+    void* _multiWaitObjectList[2];  // 0x0
+    bool _signalState;              // 0x10
+    bool _initiallySignaled;        // 0x11
+    unsigned char _clearMode;       // 0x12
+    unsigned char _state;           // 0x13
+    unsigned int _broadcastCounterLower;  // 0x14
+    unsigned int _broadcastCounterUpper;  // 0x18
+    unsigned int _csEvent;          // 0x1C: the internal critical section's storage
+    unsigned int _cvSignaled;       // 0x20: the internal condition variable's storage
 };
 enum EventClearMode {
     EventClearMode_ManualClear,
@@ -116,6 +151,17 @@ enum EventClearMode {
 void FlushDataCache(const void* address, unsigned long size);
 
 void InitializeEvent(EventType* event, bool initiallySignaled, EventClearMode clearMode);
+// 0x28 bytes (the NintendoSDK's layout; the Wwise memory manager heaps hold one at +0x19C0).
+struct SemaphoreType {
+    void* _multiWaitObjectList[2];  // 0x0
+    unsigned char _state;           // 0x10
+    int _count;                     // 0x14
+    int _maxCount;                  // 0x18
+    unsigned int _csSemaphore;      // 0x1C: the internal critical section's storage
+    unsigned int _cvNotZero;        // 0x20: the internal condition variable's storage
+};
+void InitializeSemaphore(SemaphoreType* semaphore, int initialCount, int maxCount);
+void FinalizeSemaphore(SemaphoreType* semaphore);
 void FinalizeEvent(EventType* event);
 void SignalEvent(EventType* event);
 void ClearEvent(EventType* event);
@@ -130,11 +176,22 @@ void LinkMultiWaitHolder(MultiWaitType* multiWait, MultiWaitHolderType* holder);
 MultiWaitHolderType* WaitAny(MultiWaitType* multiWait);
 void UnlinkMultiWaitHolder(MultiWaitHolderType* holder);
 
-// the SDK's timer event (ml::pad_detail::g_TimerEvent drives the vibration node thread); 0x40 bytes: the Switch 2
-// movie player's VideoHandler (0x3C8 bytes) holds one at 0x378, its constructor clears 0x378..0x3B7 and an int
-// follows at 0x3B8
-struct alignas(8) TimerEventType {
-    unsigned char pad_0[0x40];
+// the SDK's timer event (ml::pad_detail::g_TimerEvent drives the vibration node thread); 0x40 bytes. Fields after the
+// NintendoSDK's (as Atmosphere lays it out): the Switch 2 movie player's VideoHandler value-initializes its one with {} (8, 8, 8, 4 bytes, the 4
+// bytes before the first time span skipped, then 8 x4)
+struct TimerEventType {
+    void* _multiWaitObjectList[2];  // 0x0
+    unsigned char _state;           // 0x10: the four bytes in the order of Atmosphere's TimerEventType
+    unsigned char _clearMode;       // 0x11
+    bool _signalState;              // 0x12
+    unsigned char _timerState;      // 0x13
+    unsigned int _broadcastCounterLower;  // 0x14
+    unsigned int _broadcastCounterUpper;  // 0x18
+    long _nextTimeToWakeup;         // 0x20: TimeSpan storage (nanoseconds)
+    long _first;                    // 0x28
+    long _interval;                 // 0x30
+    unsigned int _csTimerEvent;     // 0x38: the internal critical section's storage
+    unsigned int _cvSignaled;       // 0x3C: the internal condition variable's storage
 };
 void InitializeTimerEvent(TimerEventType* event, EventClearMode clearMode);
 void FinalizeTimerEvent(TimerEventType* event);
@@ -189,7 +246,9 @@ void FinalizeMutex(MutexType* mutex);
 void LockMutex(MutexType* mutex);
 void UnlockMutex(MutexType* mutex);
 
-// the SDK's C++ wrapper over MutexType (inline: constructed with InitializeMutex, destroyed with FinalizeMutex)
+// the SDK's C++ wrapper over MutexType (inline: constructed with InitializeMutex, destroyed with FinalizeMutex). Its
+// MutexType is value-initialized first: every Switch 2 movie class clears its mutexes field by field right before
+// InitializeMutex, and the members that follow a mutex are stored after that call (MovieEventCallbacks 0x268)
 class Mutex {
 public:
     Mutex(bool recursive, int lockLevel) { InitializeMutex(&m_Mutex, recursive, lockLevel); }
@@ -202,9 +261,21 @@ public:
     MutexType* GetBase() { return &m_Mutex; }
 
 private:
-    MutexType m_Mutex;
+    MutexType m_Mutex{};
 };
 bool IsMutexLockedByCurrentThread(const MutexType* mutex);
+
+// 8 bytes after the NintendoSDK's (the state and the internal condition variable's storage); the stream device
+// keeps two, each after the mutex it is waited with (TUnk_E61320 +0x208 and +0x240).
+struct ConditionVariableType {
+    unsigned char _state;
+    unsigned int _condition;  // the internal condition variable's storage
+};
+void InitializeConditionVariable(ConditionVariableType* condition);
+void FinalizeConditionVariable(ConditionVariableType* condition);
+void SignalConditionVariable(ConditionVariableType* condition);
+void BroadcastConditionVariable(ConditionVariableType* condition);
+void WaitConditionVariable(ConditionVariableType* condition, MutexType* mutex);
 
 void SendMessageQueue(MessageQueueType* queue, unsigned long data);
 void ReceiveMessageQueue(unsigned long* data, MessageQueueType* queue);

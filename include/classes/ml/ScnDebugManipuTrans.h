@@ -20,6 +20,8 @@ public:
     virtual void setRadius(float);  // slot 5
     virtual void update();  // slot 6
     virtual void render(ml::DebDraw*);  // slot 7
+    // slot 8 (0x7100BBA480, not written): the axis arrows' then the planes' pick at the position's screen point
+    virtual bool fn_7100BB6FF0(const mm::Pnt<int>& pos);
 
     unsigned char pad_360[0x20];
     // checkMouseButtonDown's picked screen position less the mouse's; checkMouseMove adds it back (the name is not

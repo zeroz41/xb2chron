@@ -12,6 +12,10 @@ public:
     virtual int update(event::ICmd::Param const&);  // slot 3
     virtual void term();  // slot 4
 
+    // hides or shows the weapon of the character m_id in the current scene (update's two loops; the name is not
+    // the original's)
+    void setWeaponHidden(bool hide);
+
     // CharaObj holds one at 0x938, the next command at +0x18; the names are not the original's
     // bit 0: update acts at all; bit 1: passed on to setHideWeapon; bit 2: the weapon is hidden (update sets it,
     // term shows the weapon again while it is set); bit 3: the time was not positive (hidden until term)

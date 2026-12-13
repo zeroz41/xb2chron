@@ -147,18 +147,21 @@ void GfMenuManyObjects::add(unsigned int index, T info, void (*close)(unsigned i
         queue->push_back(info);
     }
 }
+// noinline: the original keeps an out-of-line copy that remove and removeBlade call; our build would inline it
 template <typename T>
-bool GfMenuManyObjects::removeIndex(unsigned int index, unsigned int position) {
-    if (index < 8) {
-        mm::mtl::Vector<T>* queue = getQueue<T>(index);
-        if (queue != nullptr && !queue->empty()) {
-            for (typename mm::mtl::Vector<T>::iterator it = queue->begin(); it != queue->end(); ++it, --position) {
-                if (position == 0) {
-                    (*it).dispose();
-                    queue->erase(it);
-                    return true;
-                }
-            }
+__attribute__((noinline)) bool GfMenuManyObjects::removeIndex(unsigned int index, unsigned int position) {
+    if (index >= 8) {
+        return false;
+    }
+    mm::mtl::Vector<T>* queue = getQueue<T>(index);
+    if (queue == nullptr || queue->empty()) {
+        return false;
+    }
+    for (typename mm::mtl::Vector<T>::iterator it = queue->begin(); it != queue->end(); ++it, --position) {
+        if (position == 0) {
+            (*it).dispose();
+            queue->erase(it);
+            return true;
         }
     }
     return false;

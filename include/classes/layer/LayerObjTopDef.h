@@ -14,9 +14,10 @@ namespace layer {
 class LayerObjTopDef : public ::layer::LayerObjMesh {
 public:
     // an object of a "LAHD" resource: m_objType 1, displayed, then workIconCreate last (Switch 2: out of line,
-    // 0x710091ACE0; LayerObjManager::createStaticObj calls it; not written: the LayerObjWork table it installs
-    // before its m_resTex-like member at 0x4B0 is built is not placed yet)
+    // 0x710091ACE0; LayerObjManager::createStaticObj calls it)
     explicit LayerObjTopDef(const void* resource);
+    // builds the object's work from its resource (0x710091ADC0; 2.0.0 names it)
+    void workIconCreate();
     virtual ~LayerObjTopDef();  // slot 0
     void finalRender();
     virtual void resourceInit();  // slot 3
@@ -33,8 +34,8 @@ public:
 
     // its resource head is LayerActDef::ResData
 
-    LayerObjResTex m_resTex;  // 0x2C0: ~LayerObjTopDef clears it (the name is not the original's)
-    LayerObjSortDef m_sortObj;  // 0x308: what setDrawList puts in the sort lists (the name is not the original's)
+    // its added textures are LayerObjWork::m_resTex
+    LayerObjSortDef m_sortObj;  // 0x518: what setDrawList puts in the sort lists (the name is not the original's)
 };
 }  // namespace layer
 

@@ -1,0 +1,561 @@
+#ifndef UNIT_7100ABA820_H
+#define UNIT_7100ABA820_H
+
+#include "unit_7100ACAA40.h"
+#include "unit_7100AA8E90.h"
+#include "unit_7100A02D00.h"
+#include "unit_7100AB7B20.h"
+#include "AkAudiolib/Common/AkHashTable.h"
+#include "unit_71009CF7B0.h"
+#include "unit_7100A66EA0.h"
+#include "unit_7100A9FDC0.h"  // TUnk_AA0020 (that header includes this one at its end)
+#include "unit_7100A0C9D0.h"  // TUnk_E5AA88
+
+// Wwise (Audiokinetic) voice pipeline nodes that unit_7100ABA820 builds (their bodies are in unit_7100ACAA40). No
+// symbols, no RTTI; the names are not the original's.
+
+class TUnk_9FA300;  // the voice context (unit_71009F6DB0.h); inferred: the same object the sources keep at +0x18
+class TUnk_E5F870;  // below
+struct TUnk_A4AA70Result;  // unit_7100A48490.h: the effect description slot 12 reads
+
+// A pass-through node (vtable lbl_7100E5F988, 0x38 bytes; made by fn_7100AC52C0): forwards to its input, and resets
+// its state before going virtual.
+class TUnk_E5F988 : public TUnk_ACADC0 {
+public:
+    virtual ~TUnk_E5F988() {}  // fn_7100ACAEE0 (D0 fn_7100ACAF00)
+    virtual void fn_7100993B50(TUnk_ACD4B0State& io_state) override;  // fn_7100ACAE50: does nothing
+    virtual void fn_7100AAE5A0() override;  // fn_7100ACAE60
+    virtual AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACAE80
+    virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;  // fn_7100ACAE90
+
+    TUnk_AAF810 m_state;  // +0x10 (the name is not the original's)
+};
+
+// A resampling node (vtable lbl_7100E5F9F8, 0xF8 bytes; made by fn_7100AC7780; inferred SDK CAkVPLPitchNode): pulls
+// its input's buffer into m_inputBuffer and resamples it into m_outputBuffer.
+class TUnk_E5F9F8 : public TUnk_ACADC0 {
+public:
+    virtual ~TUnk_E5F9F8() {}  // fn_7100ACBA10 (D0 fn_7100ACBA30)
+    virtual void fn_7100AAE5A0() override;  // fn_7100ACB4D0
+    virtual AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACB540
+    virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;  // fn_7100ACB710
+    // fn_7100ACB7C0: behavior 1 drops the input buffer's frames; AK_Success once the input ended.
+    virtual AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) override;
+    virtual AKRESULT fn_7100ACD470() override;  // fn_7100ACB7F0
+    virtual void fn_7100993B70(AkUInt32 in_uFrames) override;  // fn_7100ACB880
+
+    // Init: keeps the voice context, then sets the resampler up for the format.
+    AKRESULT fn_7100ACB8C0(const AkAudioFormat& in_format, TUnk_9FA300* in_pCtx, AkUInt32 in_uSampleRate);
+    // Moves the input buffer's data pointer by the distance its memory moved (body: wip near miss).
+    void fn_7100ACB930(AkUInt8* in_pNewBase, AkUInt8* in_pOldBase);
+    // Takes the input's channel index function for the resampler's table.
+    void fn_7100ACB9B0(const AkAudioFormat& in_format);
+
+    TUnk_AA8F70 m_resampler;     // +0x10 (the name is not the original's)
+    TUnk_A04380 m_inputBuffer;   // +0x80: the input's buffer (the name is not the original's)
+    TUnk_A04380 m_outputBuffer;  // +0xB0: handed out, released by slot 3 (the name is not the original's)
+    AkUInt8 pad_E0[8];
+    TUnk_9FA300* m_pCtx;  // +0xE8: set by the init (the name is not the original's)
+    // +0xF0: set when the input answered AK_NoMoreData; stops forwarding VirtualOff (the name is not the original's)
+    bool m_bInputEnded;
+    AkUInt8 pad_F1;
+    bool m_bFirstRun;  // +0xF2: set by the init (role inferred; the name is not the original's)
+};
+
+// The plug-in context the effect-like nodes keep at +0x38 (table lbl_7100E5F930+0x10, 0xA0 bytes: D0 fn_7100ACA9C0 frees
+// 0xA0; its own destructor is empty, so slot 0 is TUnk_E5AA88's fn_7100A12A50; every other slot is TUnk_E5AA88's).
+// Built inline by fn_7100AC8F80, which sets m_uID to -1. The name is not the original's.
+class TUnk_E5F930 : public TUnk_E5AA88 {
+public:
+    TUnk_E5F930() : m_uID(-1) {}
+
+    AkUInt32 m_uID;  // +0x98: -1 when built (role unproven; the name is not the original's)
+
+private:
+    AkUInt8 pad_9C[4];
+};
+
+// A node base of the effect-like nodes (vtable lbl_7100E5FA68; abstract: its deleting destructor fn_7100ACBC80 traps;
+// built inline by fn_7100AC8F80 for lbl_7100E5FB18). Its destructor (fn_7100ACBC00) runs the +0x38 context's
+// (TUnk_E5AA88's, inline) and then TUnk_E5EBB8's D2 on +0x10. Slots 13..19 stay pure (named after lbl_7100E5FB18's).
+// Lead (inferred, not applied): the SDK's CAkVPLFilterNodeBase; slots 16/17 follow its GetBuffer / ConsumeBuffer.
+class TUnk_E5FA68 : public TUnk_ACADC0 {
+public:
+    // Inline: TUnk_E5FC78's deleting destructor fn_7100ACD020 holds its whole body. D2 fn_7100ACBC00 (one copy,
+    // unit_7100ACAA40, with the table).
+    virtual ~TUnk_E5FA68() {}
+    // fn_7100ACBA70: behavior 0 clears m_bEnded; otherwise nothing once ended.
+    virtual void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;
+    // fn_7100ACBAA0: AK_Success once ended.
+    virtual AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) override;
+    // Slot 12: sets the node up for in_pPlugin (the subclasses keep it at +0xE0) from the effect description
+    // in_fxDesc (its object's +0x30 is kept in m_fx.m_uID), the index in_uFXIndex, the voice node in_pCbx and the
+    // format (inferred the SDK's Init(IAkPlugin*, const AkFXDesc&, AkUInt32, CAkVPLSrcCbxNode*, AkAudioFormat&)).
+    virtual AKRESULT fn_7100ACBAD0(AK::IAkPlugin* in_pPlugin, const TUnk_A4AA70Result& in_fxDesc,
+                                   AkUInt32 in_uFXIndex, TUnk_E5F870* in_pCbx, AkAudioFormat& io_format);
+    virtual void fn_7100ACC030() = 0;
+    virtual void fn_7100ACC070() = 0;
+    // Slot 15: AK_Success (both subclasses; TUnk_E5FC78's releases its input's buffer first).
+    virtual AKRESULT fn_7100ACC210() = 0;
+    // Slots 16 and 17: fill io_state (TUnk_E5FC78's slot 16 keeps io_state.uMaxFrames, answers AK_NoMoreData once
+    // ended; both hand io_state on to slot 17).
+    virtual void fn_7100ACBC90(TUnk_ACD4B0State& io_state) = 0;
+    virtual void fn_7100ACBCC0(TUnk_ACD4B0State& io_state) = 0;
+    virtual AK::IAkPlugin* fn_7100ACC220() = 0;    // slot 18: the plug-in (+0xE0 in both subclasses)
+    virtual AkChannelConfig fn_7100ACC170() = 0;   // slot 19: the output's channel configuration
+    // fn_7100ACBBA0: once, fills m_ctx's media from m_fx's parameters object; m_bMediaReady on AK_Success (slot 12's
+    // tail).
+    AKRESULT fn_7100ACBBA0();
+    // fn_7100ACBBF0: m_fx's fn_7100A126C0 (the subclasses' slot 13 calls it after their plug-in's term).
+    void fn_7100ACBBF0();
+
+    TUnk_E5EC78 m_ctx;  // +0x10: its plug-in context (fn_7100AC8F80 builds it; the name is not the original's)
+    TUnk_E5F930 m_fx;   // +0x38: its plug-in and parameters (the name is not the original's)
+    bool m_bEnded;  // +0xD8: the effect ran out of data (the name is not the original's)
+    AkUInt8 pad_D9;
+    // +0xDA: tested as 16 bits with the voice's m_uSourceFlag: when either is set, TUnk_E5FC78's slot 4 skips the
+    // plug-in (cleared by slot 12; role unproven, inferred bypass; the name is not the original's).
+    AkUInt16 m_uBypass;
+    // +0xDC: cleared with m_uBypass and m_bMediaReady by slot 12 (role unproven; the name is not the original's)
+    bool m_bBypassChanged;
+    bool m_bMediaReady;  // +0xDD: fn_7100ACBBA0 filled the media (the name is not the original's)
+    AkUInt8 pad_DE[2];
+};
+
+// table lbl_7100E5FB18+0x10 (0xF8 bytes, D0 fn_7100ACC180; its own destructor is empty, so slot 0 is TUnk_E5FA68's
+// fn_7100ACBC00): the effect-like node fn_7100AC89C0 makes (constructor inline: fn_7100AC8F80). Its slots and key
+// function are in unit_7100ACBCC0 (bodies not written). The name is not the original's.
+class TUnk_E5FB18 : public TUnk_E5FA68 {
+public:
+    TUnk_E5FB18();  // fn_7100AC8F80 (out of line; fn_7100AC89C0 calls it)
+    void fn_7100AAE5A0() override;                          // slot 3: fn_7100ACBE90
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // slot 4: fn_7100ACC0D0
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // slot 5: fn_7100ACBF40
+    AKRESULT fn_7100ACD470() override;                      // slot 7: fn_7100ACBEF0
+    // slot 12: fn_7100ACBFA0
+    AKRESULT fn_7100ACBAD0(AK::IAkPlugin* in_pPlugin, const TUnk_A4AA70Result& in_fxDesc, AkUInt32 in_uFXIndex,
+                           TUnk_E5F870* in_pCbx, AkAudioFormat& io_format) override;
+    void fn_7100ACC030() override;
+    void fn_7100ACC070() override;
+    AKRESULT fn_7100ACC210() override;
+    void fn_7100ACBC90(TUnk_ACD4B0State& io_state) override;
+    void fn_7100ACBCC0(TUnk_ACD4B0State& io_state) override;
+    AK::IAkPlugin* fn_7100ACC220() override;
+    AkChannelConfig fn_7100ACC170() override;
+
+private:
+    AkUInt8 pad_E0[0x10];
+
+public:
+    AkUInt32 m_uState;  // +0xF0: 0 when built (fn_7100AC8F80; role unproven, the name is not the original's)
+
+private:
+    AkUInt8 pad_F4[4];
+};
+
+class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
+
+// fn_7100ACBF90 (unit_7100ACBCC0): an empty body; TUnk_E5FC78's slot 12 calls it with the voice, the failed result
+// and the plug-in id when its plug-in does not start (inferred a compiled-out error report).
+void fn_7100ACBF90(TUnk_E5BE80* in_pVoice, AKRESULT in_eResult, AkUInt32 in_uPluginID);
+
+// table lbl_7100E5FC78+0x10 (0x168 bytes: D0 fn_7100ACD020 frees 0x168; its own destructor is empty, so slot 0 is
+// TUnk_E5FA68's fn_7100ACBC00): the effect node over an out-of-place plug-in (constructor inline: fn_7100AC90C0).
+// Its slots and table are in unit_7100ACC4D0. Lead (inferred, not applied): the SDK's CAkVPLFilterNodeOutOfPlace.
+// The name is not the original's.
+class TUnk_E5FC78 : public TUnk_E5FA68 {
+public:
+    // Slot 3 is declared first: it is the key function (slot 2's body is not written), so this unit emits the table.
+    void fn_7100AAE5A0() override;                          // slot 3: frees the output buffer (pool 5)
+    // Slot 2: after the plug-in ran, hands the output buffer on in io_state once it is ready (and the input's
+    // position, rescaled by the averaged frame ratio, when the voice asked for the play position); releases the
+    // input's buffer once consumed (not written: fn_7100A294C0 and the voice node's +0xF0 are untyped).
+    void fn_7100993B50(TUnk_ACD4B0State& io_state) override;
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // slot 4: the plug-in's TimeSkip, then the input's
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // slot 5: resets the plug-in unless in_eBehavior is 2
+    AKRESULT fn_7100ACD470() override;                      // slot 7: resets the plug-in and the input buffer
+    void fn_7100993B70(AkUInt32 in_uFrames) override;       // slot 9
+    AKRESULT fn_7100ACBAD0(AK::IAkPlugin* in_pPlugin, const TUnk_A4AA70Result& in_fxDesc, AkUInt32 in_uFXIndex,
+                           TUnk_E5F870* in_pCbx, AkAudioFormat& io_format) override;  // slot 12
+    void fn_7100ACC030() override;   // slot 13: terms the plug-in (slot 14) and the context, frees the output
+    void fn_7100ACC070() override;   // slot 14: terms the plug-in (g_pool6PluginAlloc)
+    AKRESULT fn_7100ACC210() override;
+    void fn_7100ACBC90(TUnk_ACD4B0State& io_state) override;
+    // Slot 17: runs the plug-in from the input's buffer into the output's (1160 bytes; not written).
+    void fn_7100ACBCC0(TUnk_ACD4B0State& io_state) override;
+    AK::IAkPlugin* fn_7100ACC220() override;
+    AkChannelConfig fn_7100ACC170() override;
+
+    AK::IAkOutOfPlaceEffectPlugin* m_pEffect;  // +0xE0 (the name is not the original's)
+    AkUInt16 m_uRequestedFrames;  // +0xE8: io_state.uMaxFrames of the last slot 16 (the name is not the original's)
+    AkUInt8 pad_EA[6];
+    TUnk_A04380 m_bufferIn;   // +0xF0: the input's buffer (the name is not the original's)
+    TUnk_A04380 m_bufferOut;  // +0x120: the plug-in's output, pool 5 data (the name is not the original's)
+    // +0x150 / +0x154: frame counts slot 2 reads (role unproven; the names are not the original's)
+    AkUInt32 m_uInOffset;
+    AkUInt32 m_uInFrames;
+    // +0x158 / +0x15C: running averages (7/8 old + 1/8 new) of the input frames consumed and the output frames
+    // made per output buffer; 1.0f after slot 12 (role unproven; the names are not the original's)
+    AkReal32 m_fAvgInFrames;
+    AkReal32 m_fAvgOutFrames;
+    AkUInt32 m_uConsumedFrames;  // +0x160: input frames consumed since the last output (the name is not the original's)
+    AkUInt8 pad_164[4];
+};
+
+// What TUnk_A2AB10::fn_7100A3FA40 finds (an output in lbl_71011CB458's list; type not recovered): the effect
+// contexts' slot 14 hands out its +0x50 value and the 14-byte record at +0x80. The names are not the original's.
+class TUnk_E5F2D0;  // below
+
+// Polymorphic (table lbl_7100E5BDF0 holds only its destructors; 0x300 bytes, constructor fn_7100A3AE90 in
+// unit_7100A3AE50, which also has its destructors).
+struct TUnk_A3FA40 {
+    virtual ~TUnk_A3FA40();  // fn_7100A3B040 (D0 fn_7100A3B2D0)
+
+    // fn_7100A3CA30 (unit_7100A3BD60): its +0x20 as the device plug-in, its +0x1C (0 when the +0x2F7 flag is set)
+    // as the output id; AK_Success.
+    AKRESULT fn_7100A3CA30(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
+    // fn_7100A3CA00 (unit_7100A3BD60): AK_Fail without a sink, else m_panner's speaker angles (lead: the SDK's
+    // GetSpeakerAngles; the mixing nodes' mixer-context slot 16 forwards here).
+    AKRESULT fn_7100A3CA00(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles, AkReal32& out_fHeightAngle);
+    // fn_7100A3C9B0 (unit_7100A3BD60): AK_InvalidParameter for a zero height angle while m_uValue has bits of
+    // 0xFF9C0000 set, else m_panner's fn_7100A82CC0 (lead: the SDK's SetSpeakerAngles; TUnk_1CA618::fn_71009DD060
+    // calls it).
+    AKRESULT fn_7100A3C9B0(const AkReal32* in_pfSpeakerAngles, AkUInt32 in_uNumAngles, AkReal32 in_fHeightAngle);
+    // fn_7100A3C7A0 (unit_7100A3BD60, 0x208 bytes, not written): fn_7100A404E0 calls it on every device.
+    void fn_7100A3C7A0();
+
+    // fn_7100A3D320 (unit_7100A3BD60): when the device has a sink and its +0x2F9 flag is set, hands m_record to the
+    // sink's slot 13 (role unproven). fn_7100A9DE40 calls it for every device each frame.
+    void fn_7100A3D320();
+    // fn_7100A3DCA0, fn_7100A3B730, fn_7100A3DDE0 (unit_7100A3BD60): what fn_7100A9A720, fn_7100A9A7A0 and
+    // fn_7100A9A820 call on each matching device with their remaining arguments (roles unproven).
+    void fn_7100A3DCA0(AkUInt8 in_index);
+    void fn_7100A3B730(bool in_bFlag);
+    // fn_7100A3B7E0 (unit_7100A3AE50, 0x56C bytes, not written): fn_7100A40360 calls it on every device with false
+    // and keeps the first result other than AK_Success (argument type and role unproven).
+    AKRESULT fn_7100A3B7E0(bool in_bArg);
+    void fn_7100A3DDE0(AkUInt8 in_index, bool in_bValue);
+    // fn_7100A3B590 (unit_7100A3AE50): drops m_pCaptureNode and clears m_bCaptureDone (fn_7100A99BA0, fn_7100A9B8A0,
+    // fn_7100A9C300, fn_7100A9DA40 call it; roles unproven).
+    void fn_7100A3B590();
+    // The device of plug-in in_pluginID with key in_id (inlined in fn_7100A9A720, fn_7100A9A7A0, fn_7100A9A820: both
+    // fields are loaded before the compares, as from a member; the name is not the original's).
+    bool IsDevice(AkUInt32 in_pluginID, AkUInt32 in_id) const {
+        AkUInt32 uKey = m_uDeviceKey;  // read first: the original gives the key the earlier register (w8 vs w9)
+        return m_uDevicePluginID == in_pluginID && uKey == in_id;
+    }
+
+    bool m_bFlag;  // +0x8: fn_7100A3B730 sets it (fn_7100A9A7A0's flag for the matching devices; role unproven)
+    AkUInt8 pad_9[7];
+    // +0x10: the next device of the list g_outputDevices (inferred the SDK's AkListBareNextItem; the name is not the
+    // original's)
+    TUnk_A3FA40* m_pNextItem;
+    // +0x18 / +0x20: what fn_7100A9A720, fn_7100A9A7A0 and fn_7100A9A820 look a device up by (their second and first
+    // arguments); +0x1C: the output id fn_7100A3CA30 hands out (+0x20 there as the device plug-in). The names are not
+    // the original's.
+    AkUInt32 m_uDeviceKey;
+    AkUInt32 m_uOutputID;
+    AkUInt32 m_uDevicePluginID;
+    AkUInt8 pad_24[0x2C];
+    AkUInt32 m_uValue;  // +0x50 (role unproven)
+    AkUInt8 pad_54[0x2C];
+    TUnk_ACE5D0Out m_record;  // +0x80 (role unproven)
+    AkUInt8 pad_8E[0x7A];
+    // +0x108: the device's panner block (the constructor builds it with fn_7100A82990; its +0x30 byte is what the
+    // device's panning rule calls were written against). The mixing nodes' mixer-context slots (TUnk_AA0A00 16..28)
+    // pan through it. The name is not the original's.
+    TUnk_A82990 m_panner;
+    AkUInt8 pad_198[0xC8];
+    AK::IAkSinkPlugin* m_pSink;  // +0x260: the device's sink plug-in (null when none; the name is not the original's)
+    AkUInt8 pad_268[0x80];
+    // +0x2E8: a mixing node of the device (unit_7100A3AE50's fn_7100A3B4F0 destroys it from pool 5; fn_7100A3B450
+    // clears it when it destroys that node; role unproven, the name is not the original's).
+    TUnk_E5F2D0* m_pCaptureNode;
+    // +0x2F0: fn_7100A40400 sets 2 on every device not in state 2 and then wakes the audio manager (role unproven;
+    // the name is not the original's)
+    AkUInt32 m_eDeviceState;
+    bool m_bCaptureDone;  // +0x2F4: fn_7100A3B4F0 sets it, fn_7100A3B590 clears it (role unproven)
+    // +0x2F5: the sink context's slot 15 (fn_7100A3ADD0) hands it out; slot 16 (fn_7100A3ADE0) wakes the audio thread
+    // only when it is set (inferred the SDK's IsPrimary flag; the name is not the original's)
+    bool m_bPrimary;
+    AkUInt8 pad_2F6[1];
+    // +0x2F7: fn_7100A3CA30 hands out output id 0 while it is set (role unproven; the name is not the original's)
+    bool m_bNoOutputID;
+    // +0x2F8: the capture of fn_7100A3C430 takes its channel setup from m_record instead of m_uValue while it is set
+    // (role unproven; the name is not the original's)
+    bool m_bRecordConfig;
+    // +0x2F9: fn_7100A3D320 has the sink fill m_record while it is set (role unproven; the name is not the original's)
+    bool m_bSinkRecord;
+};
+
+// The state part of a lower-engine voice (TUnk_E5F870 +0x110, 0x30 bytes) that fn_7100AC7F40 and fn_7100ACA320 take;
+// its +0x2C is the voice's state (the names are not the original's).
+struct TUnk_E5F870State {
+    // +0x0: tested non-null before the +0xB8 node's fn_7100ACEDB0 runs (role unproven; the name is not the original's)
+    void* m_pData;
+    AkUInt8 pad_8[0x24];
+    AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
+};
+
+// table lbl_7100E5F860+0x10 (D2 fn_7100AC53B0, D0 fn_7100AC5440; second base TUnk_E601B8 at +0x60, sub-table +0x98;
+// 0x150 bytes): a voice of the lower engine's voice list (g_lengineVoices, lbl_71011CBB20): fn_7100A9B120 takes 0x150
+// bytes from pool 5, builds it (fn_7100AC52C0, inline constructor) and adds it to that list. A mixing node over
+// TUnk_E5F250 whose plug-in context is TUnk_E5EC78 (its owner). It overrides TUnk_E5F250's slots 12 and 13
+// (fn_7100ACA8C0, fn_7100ACA8D0) and adds slots 14..16 (fn_7100ACA900..fn_7100ACA940). The voices (TUnk_E5BE80) keep
+// it as m_pSourceNode (inferred: the SDK's CAkVPLSrcCbxNode, which both CAkLEngine's source list and CAkPBI::m_pCbx
+// hold): fn_7100AC9420, which the voice's fn_7100A43E70 calls on it, reads m_pSource at +0xD0 as the list's voices
+// do. The name is not the original's.
+class TUnk_E5F870 : public TUnk_E5F250, public TUnk_E601B8 {
+public:
+    // What m_outputs' entries point to (type not recovered; the names are not the original's).
+    struct Output {
+        AkUInt8 pad_0[0xDA];
+        AkUInt16 m_uValue;  // +0xDA: set by fn_7100AC9320 and fn_7100AC9420 (role unproven)
+    };
+    // An entry of m_outputs (16 bytes): sorted by the 8-bit key (the names are not the original's).
+    struct OutputEntry {
+        AkUInt8 m_key;
+        Output* m_pOutput;  // +0x8
+    };
+
+    // Slot 0: fn_7100A228D0 runs it before giving the voice back to pool 5.
+    virtual ~TUnk_E5F870();
+    TUnk_E601B8* fn_7100ABA7F0() override;  // slot 12: fn_7100ACA8C0
+    // slot 13: fn_7100ACA8D0 (m_pSource's slot 29 with a 16-bit value at +0x92 of the object at +0xE0, else 0; not
+    // written)
+    AkReal32 fn_7100ABA800() override;
+    // TUnk_E601B8's slots (fn_7100ACA900, fn_7100ACA920, fn_7100ACA940), answered from the voice.
+    AkUInt32 fn_7100ACE9F0() override;
+    AkInt32 fn_7100ACEA00() override;
+    AkInt32 fn_7100ACEA10(AkReal32 in_fDistance) override;
+
+    // What the voice's forwarders call (fn_7100A45820, fn_7100A43E50, fn_7100A43E70, fn_7100A45830; roles unproven):
+    // fn_7100AC88A0 adds or removes the entry of in_uID (an id of -1 is ignored); fn_7100AC9320 sets in_uValue on
+    // the entry of in_uID's output.
+    void fn_7100AC88A0(AkUInt32 in_uID);
+    void fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue);
+    // fn_7100AC93A0: adds in_uDelta to that value instead (no caller found; role unproven).
+    void fn_7100AC93A0(AkUInt32 in_uID, AkUInt16 in_uDelta);
+    void fn_7100AC9420();
+    void fn_7100AC9B20();
+
+    // Sends the hardware source's commands (the PostProcess job calls it for each voice whose source's slot 31
+    // answers 1; role unproven).
+    void fn_7100ACA140();
+
+    // Hands in_uArg to both sources' slot 12, deletes the first (pool 5), runs fn_7100AC91A0, sets bit 0 of +0x58,
+    // then does the same for the second (not written; role unproven).
+    void fn_7100AC54B0(AkUInt32 in_uArg);
+
+    // fn_7100ACA320, fn_7100AC86C0, fn_7100AC86D0, fn_7100AC7F40: the "CAkLEngine::SoftwarePerformEpilogue" job's
+    // clean-up calls them on every voice: the first in state 0x2E (it marks the voice context, in_pState unread), the
+    // second (m_passThrough's slot 3, the buffer release) unless in state 0x2C or 0x2E, the third (the inputs'
+    // reset, fn_7100AB8000) always (roles unproven).
+    void fn_7100ACA320(TUnk_E5F870State* in_pState);
+    void fn_7100AC86C0();
+    void fn_7100AC86D0();
+    void fn_7100AC7F40(TUnk_E5F870State* in_pState);
+
+private:
+    AkUInt8 pad_68[8];
+
+public:
+    TUnk_E5F988 m_passThrough;  // +0x70: a pass-through node (the name is not the original's)
+    LEngineKeyArray<OutputEntry, AkUInt8> m_outputs;  // +0xA8 (role unproven; the name is not the original's)
+    TUnk_E60248 m_voiceNode;  // +0xB8: the node that keeps the voice (TUnk_E5BE80; the name is not the original's)
+    // +0xD0 / +0xD8: the voice's sources (fn_7100ACA140 calls TUnk_E5FD28's slots 23, 30 and 33 on them; the second
+    // may be null; inferred the SDK's CAkVPLSrcCbxNode sources; the names are not the original's).
+    TUnk_E5FD28* m_pSource;
+    TUnk_E5FD28* m_pNextSource;
+
+private:
+    AkUInt8 pad_E0[0x8];
+
+public:
+    AkUInt32 m_eReleaseState;  // +0xE8: 2 when the epilogue removes the voice from the list (role unproven)
+
+private:
+    AkUInt8 pad_EC[0x24];
+
+public:
+    TUnk_E5F870State m_state;  // +0x110
+
+private:
+    AkUInt8 pad_140[0x10];
+};
+
+// table lbl_7100E5F2C0+0x10 (abstract: slot 14 is pure; D2 fn_7100ABAEA0, D0 fn_7100ABAEE0): a mixing node over
+// TUnk_E5F250 with an output handle at +0x68 (destroyed by fn_7100A2A770). The name is not the original's.
+class TUnk_E5F2D0 : public TUnk_E5F250 {
+public:
+    virtual ~TUnk_E5F2D0();
+    virtual void fn_7100ABCFC0() = 0;  // slot 14 (named after TUnk_E5F358's overrider; signature not recovered)
+
+    // Answers the output id and device for the plug-in context's slot 4 (both -1 without an output).
+    void fn_7100ABAEF0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
+    // The lower engine (unit_7100A987D0) calls these on the nodes of its node list (lbl_71011CBB10): the job to wait
+    // for before the node is processed (handle -1 when none), and the node's own processing step (roles unproven).
+    AkJobResult fn_7100AC0040();
+    void fn_7100AC1520();
+    // The "CAkLEngine::ReleaseBuffersAndFeedback" job calls fn_7100ABFAE0 on every node (last first), then
+    // fn_7100AC0640 when g_bLengineReleaseFeedback is set (roles unproven).
+    void fn_7100ABFAE0();
+    void fn_7100AC0640();
+
+private:
+    AkUInt8 pad_60[8];
+
+public:
+    TUnk_A2AB10 m_output;  // +0x68 (the name is not the original's)
+
+private:
+    AkUInt8 pad_80[0x10];
+
+public:
+    AkUInt16 pad_90_0 : 2;
+    // +0x90 bits 2..6: what fn_7100AC3D40 (TUnk_E5F358, slot 26 of its TUnk_AA0A00 table) sets (role unproven; the
+    // name is not the original's)
+    AkUInt16 m_uMixerSetting : 5;
+    AkUInt16 pad_90_7 : 9;
+
+private:
+    AkUInt8 pad_92[6];
+};
+
+class TUnk_A95170;     // AkAudiolib/Common/AkVBAP.h: the spherical VBAP map slots 20..22 make, use and destroy (the SDK
+                       // passes it as void*)
+struct TUnk_AA0A20Out;  // slot 18's out record of the mixer context (type not read here)
+struct TUnk_AA0CC0Arg;  // the mixer context's slot 23 passes it (type not read here)
+
+// The base TUnk_E5F358 keeps at +0x98 (sub-table lbl_7100E5F4B0+0x10, 29 slots; an interface: no table of its own
+// is emitted, its destructor stores nothing): what the mixer context's slot 17 hands out. Slots 3..15 line up with
+// TUnk_E5EBB8's (lead: the SDK's IAkPluginContextBase slots after GlobalContext; slots 16..28 a mixer plug-in
+// context's). Slots are named after TUnk_E5F358's overriders. The name is not the original's.
+class TUnk_AA0A00 : public AK::IAkPluginContextBase {
+protected:
+    virtual ~TUnk_AA0A00() {}
+
+public:
+    virtual TUnk_E60148* fn_7100AC3D30() = 0;                                                    // 3 (lead)
+    virtual AKRESULT fn_7100ABD050(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) = 0;     // 4
+    virtual void fn_7100ABD100(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) = 0;  // 5: media
+    virtual void fn_7100ABD1F0(void*& out_rpData, AkUInt32& out_rDataSize) = 0;  // 6 (lead: custom game data)
+    virtual AKRESULT fn_7100ABDF90(void* in_pData, AkUInt32 in_uDataSize) = 0;   // 7 (lead: monitor data)
+    virtual bool fn_7100ABDFB0() = 0;                                            // 8
+    virtual AKRESULT fn_7100ABDFD0(const char* in_pszError, AkUInt32 in_eErrorLevel) = 0;  // 9 (lead)
+    virtual AkReal32 fn_7100ABDFF0() = 0;                                    // 10 (lead: downstream gain)
+    virtual AKRESULT fn_7100ABE140(AkChannelConfig& out_channelConfig) = 0;  // 11 (lead: parent channel config)
+    virtual TUnk_A6C1C0* fn_7100ABE340() = 0;                                // 12
+    virtual AkUInt32 fn_7100AC3D10() = 0;                                    // 13
+    virtual AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) = 0;  // 14
+    virtual AkUInt16 fn_7100ABE360() = 0;                                    // 15
+    // Slots 16..28: the mixer plug-in context's (leads from the bodies and the SDK's IAkMixerPluginContext order:
+    // GetSpeakerAngles, ComputeSpeakerVolumesDirect, ComputeSpeakerVolumesPanner, ComputePlanarVBAPGains,
+    // InitSphericalVBAP, ComputeSphericalVBAPGains, TermSphericalVBAP, two Compute3DPositioning, ..., EnableMetering).
+    virtual AKRESULT fn_7100ABE380(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles,
+                                   AkReal32& out_fHeightAngle) = 0;  // 16
+    virtual AKRESULT fn_7100ABE440(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                                   AkReal32 in_fCenterPerc, AkReal32* out_pVolumes) = 0;  // 17
+    virtual AKRESULT fn_7100ABE5C0(AkUInt32 in_ePannerType, const AkReal32* in_pPosition, AkReal32 in_fCenterPerc,
+                                   AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                                   AkReal32* out_pVolumes) = 0;  // 18
+    virtual AKRESULT fn_7100ABE7A0(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                                   AkReal32* out_pVolumes) = 0;  // 19
+    virtual AKRESULT fn_7100ABE880(AK::IAkPluginMemAlloc* in_pAllocator, const void* in_pPoints,
+                                   AkUInt32 in_uNumPoints, TUnk_A95170*& out_pPannerData) = 0;  // 20
+    virtual AKRESULT fn_7100ABEA00(TUnk_A95170* in_pPannerData, AkReal32 in_fAzimuth, AkReal32 in_fElevation,
+                                   AkUInt32 in_uNumChannels, AkReal32* out_pVolumes) = 0;  // 21
+    virtual AKRESULT fn_7100ABEA60(AK::IAkPluginMemAlloc* in_pAllocator, TUnk_A95170* in_pPannerData) = 0;  // 22
+    virtual AKRESULT fn_7100ABEDE0(AkReal32 in_fAngle, AkReal32 in_fElevation, AkReal32 in_fSpread, AkReal32 in_fFocus,
+                                   AkChannelConfig in_inputConfig, AkUInt32 in_uInputChanSel,
+                                   AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                                   AkReal32* out_pVolumes) = 0;  // 23 (body not written)
+    virtual AKRESULT fn_7100ABF000(const void* in_pEmitter, const void* in_pListener, AkReal32 in_fCenterPerc,
+                                   AkReal32 in_fSpread, AkReal32 in_fFocus, AkChannelConfig in_inputConfig,
+                                   AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig,
+                                   AkReal32* out_pVolumes) = 0;  // 24 (body not written)
+    virtual AKRESULT fn_7100ABF270(const void* in_pSource, AkChannelConfig in_inputConfig,
+                                   AkChannelConfig in_outputConfig, AkReal32* out_pVolumes) = 0;  // 25
+    virtual void fn_7100AC3D40(AkUInt32 in_uValue) = 0;                                          // 26
+    virtual AKRESULT fn_7100ABEB00(AkUInt32 in_uKey, const void* in_pLayout) = 0;                 // 27
+    virtual void fn_7100ABEBE0(AkUInt32 in_uKey) = 0;                                            // 28
+};
+
+// table lbl_7100E5F348+0x10 (D2 fn_7100ABAF60, D0 fn_7100ABB120; second base TUnk_AA0A00 at +0x98, sub-table +0x178;
+// lbl_7100E5F5A8+0x10's class derives from it): the mixing node fn_7100ABBB40 makes a TUnk_E5ED38 plug-in context
+// for (its owner). Slots 15..17 are what that context forwards its slots 11, 14 and 24 to. Its primary slots 15..42
+// are TUnk_AA0A00's overriders in this order (slot 22 is its own), so declaration order matters. The name is not the
+// original's.
+class TUnk_E5F358 : public TUnk_E5F2D0, public TUnk_AA0A00 {
+public:
+    virtual ~TUnk_E5F358();
+    void fn_7100ABCFC0() override;
+    AKRESULT fn_7100ABE140(AkChannelConfig& out_channelConfig) override;                 // slot 15
+    AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) override;  // slot 16
+    AKRESULT fn_7100ABE440(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                           AkReal32* out_pVolumes) override;  // slot 17 (not written: branch form differs)
+    AKRESULT fn_7100ABEDE0(AkReal32 in_fAngle, AkReal32 in_fElevation, AkReal32 in_fSpread, AkReal32 in_fFocus,
+                           AkChannelConfig in_inputConfig, AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig,
+                           AkReal32 in_fCenterPerc, AkReal32* out_pVolumes) override;  // slot 18 (not written)
+    AKRESULT fn_7100ABF000(const void* in_pEmitter, const void* in_pListener, AkReal32 in_fCenterPerc,
+                           AkReal32 in_fSpread, AkReal32 in_fFocus, AkChannelConfig in_inputConfig,
+                           AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig,
+                           AkReal32* out_pVolumes) override;  // slot 19 (not written)
+    AKRESULT fn_7100ABF270(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                           AkReal32* out_pVolumes) override;  // slot 20
+    AkUInt64 fn_7100ACEA20() override;  // slot 2 (TUnk_E60148's): fn_7100AC3CE0, the output's game object id
+    AK::IAkGlobalPluginContext* GlobalContext() const override;  // slot 21: fn_7100AC3CF0
+    virtual AkUInt32 fn_7100AC3D00();  // slot 22: g_uNumSamplesPerFrame (lead: GetMaxBufferLength)
+    AKRESULT fn_7100ABD050(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) override;
+    void fn_7100ABD100(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) override;
+    void fn_7100ABD1F0(void*& out_rpData, AkUInt32& out_rDataSize) override;
+    AKRESULT fn_7100ABDF90(void* in_pData, AkUInt32 in_uDataSize) override;
+    bool fn_7100ABDFB0() override;
+    AKRESULT fn_7100ABDFD0(const char* in_pszError, AkUInt32 in_eErrorLevel) override;
+    AkReal32 fn_7100ABDFF0() override;
+    TUnk_A6C1C0* fn_7100ABE340() override;
+    AkUInt32 fn_7100AC3D10() override;
+    AkUInt16 fn_7100ABE360() override;
+    AKRESULT fn_7100ABE380(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles,
+                           AkReal32& out_fHeightAngle) override;  // slot 33
+    AKRESULT fn_7100ABE5C0(AkUInt32 in_ePannerType, const AkReal32* in_pPosition, AkReal32 in_fCenterPerc,
+                           AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                           AkReal32* out_pVolumes) override;  // slot 34 (not written: register swap)
+    AKRESULT fn_7100ABE7A0(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                           AkReal32* out_pVolumes) override;
+    AKRESULT fn_7100ABE880(AK::IAkPluginMemAlloc* in_pAllocator, const void* in_pPoints, AkUInt32 in_uNumPoints,
+                           TUnk_A95170*& out_pPannerData) override;
+    AKRESULT fn_7100ABEA00(TUnk_A95170* in_pPannerData, AkReal32 in_fAzimuth, AkReal32 in_fElevation,
+                           AkUInt32 in_uNumChannels, AkReal32* out_pVolumes) override;
+    AKRESULT fn_7100ABEA60(AK::IAkPluginMemAlloc* in_pAllocator, TUnk_A95170* in_pPannerData) override;  // slot 38
+    TUnk_E60148* fn_7100AC3D30() override;
+    // fn_7100AC3D40: slot 26 of the TUnk_AA0A00 table (thunk fn_7100AC3DA0): keeps in_uValue in m_uMixerSetting.
+    void fn_7100AC3D40(AkUInt32 in_uValue) override;
+    AKRESULT fn_7100ABEB00(AkUInt32 in_uKey, const void* in_pLayout) override;  // slot 41
+    void fn_7100ABEBE0(AkUInt32 in_uKey) override;                             // slot 42
+
+    // What the mixer context's slots 6, 18, 19 and 23 forward to with its id (roles unproven).
+    void fn_7100ABD220(AkUInt32 in_uID, void*& out_rpData, AkUInt32& out_rDataSize);
+    AkUInt32 fn_7100ABD9C0(AkUInt32 in_uID, AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord);
+    void fn_7100ABDE80(AkUInt32 in_uID, AkUInt32& out_uValue);
+    void fn_7100ABEC80(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt64 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
+                       AkUInt64 in_uArg5);
+
+private:
+    AkUInt8 pad_A0[0x10];
+
+public:
+    // +0xB0: what slot 11 (fn_7100ABE140) hands out when the node has no input (the name is not the original's)
+    AkChannelConfig m_channelConfig;
+
+private:
+    AkUInt8 pad_B4[0x74];
+
+public:
+    TUnk_AA0020 m_media;  // +0x128: the plug-in media of the mixer's contexts (the name is not the original's)
+
+private:
+    AkUInt8 pad_138[8];
+};
+
+#endif

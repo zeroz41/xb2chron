@@ -12,6 +12,7 @@
 #include "gf/GfObjAcc.h"
 #include "gf/MsgObjectDamage.h"
 #include "plugin/Bdat.h"
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 

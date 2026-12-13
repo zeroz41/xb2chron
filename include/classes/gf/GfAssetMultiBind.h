@@ -12,7 +12,7 @@ class GfAssetMultiBind {
 public:
     // the parameter names are not the original's: the id goes to m_id, the flag to m_flag
     GfAssetMultiBind(unsigned int id, bool flag);
-    virtual ~GfAssetMultiBind();  // slot 0
+    virtual ~GfAssetMultiBind() {}  // slot 0
 
     // every object bound and every bound object's asset loaded (1.0.0's reads m_bindObj's size, m_objNum and
     // m_loadedObj's size; GfObjManager::isValidMultiBind tail-calls it)

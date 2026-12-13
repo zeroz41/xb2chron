@@ -41,6 +41,10 @@ public:
     // symbols name it)
     static bool makeAssetNameWpnType(mm::mtl::FixStr<128>& name, GfAssetType type, unsigned int driver,
                                      unsigned int weaponType, unsigned int blade);
+    // the weapon type's added animation name with "_<attribute file name>" for the effect asset name; false without
+    // one (2.0.0's symbols name it; blade is not read, the parameter names are not the original's)
+    static bool makeAssetNameWpnTypeEff(mm::mtl::FixStr<128>& name, GfAssetType type, unsigned int driver,
+                                        unsigned int weaponType, unsigned int blade, unsigned int attribute);
     // for an Ira driver: the "IraD" and "IraB" SE packs (CHR_Dr's Ira SE files, slots 54 and 55) named after the
     // driver's model (1.0.0's symbols name it; void is inferred)
     void requestIraSePackFile(GfAssetFilesInfo& info);

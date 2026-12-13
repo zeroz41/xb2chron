@@ -37,15 +37,15 @@ AKRESULT CAkFlangerFXParams::Init(AK::IAkPluginMemAlloc* in_pAllocator, const vo
         m_Params.RTPC.fDryLevel = 0.0f;
         m_Params.RTPC.fFfwdLevel = 0.0f;
         m_Params.RTPC.fFbackLevel = 0.0f;
-        m_Params.RTPC.eWaveform = 0;
-        m_Params.RTPC.fFrequency = 1.0f;
+        m_Params.RTPC.modParams.eWaveform = 0;
+        m_Params.RTPC.modParams.fFrequency = 1.0f;
         m_Params.RTPC.fModDepth = 0.5f;
         m_Params.NonRTPC.bEnableLFO = true;
         m_Params.RTPC.fOutputLevel = 1.0f;
         m_Params.NonRTPC.bProcessCenter = false;
-        m_Params.RTPC.fPhaseOffset = 0.0f;
-        m_Params.RTPC.ePhaseMode = 0;
-        m_Params.RTPC.fPhaseSpread = 0.0f;
+        m_Params.RTPC.modParams.fPhaseOffset = 0.0f;
+        m_Params.RTPC.modParams.ePhaseMode = 0;
+        m_Params.RTPC.modParams.fPhaseSpread = 0.0f;
         fn_71009496A0(true);
         return AK_Success;
     }
@@ -64,16 +64,16 @@ AKRESULT CAkFlangerFXParams::SetParamsBlock(const void* in_pParamsBlock, AkUInt3
     m_Params.RTPC.fFfwdLevel = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
     m_Params.RTPC.fFbackLevel = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
     m_Params.RTPC.fModDepth = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_Params.RTPC.fFrequency = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_Params.RTPC.eWaveform = AK::ReadBankData<AkUInt32>(pParamsBlock, in_ulBlockSize);
-    m_Params.RTPC.fPWM = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_Params.RTPC.fSmooth = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_Params.RTPC.fPhaseOffset = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_Params.RTPC.ePhaseMode = AK::ReadBankData<AkUInt32>(pParamsBlock, in_ulBlockSize);
-    m_Params.RTPC.fPhaseSpread = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    m_Params.RTPC.modParams.fFrequency = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    m_Params.RTPC.modParams.eWaveform = AK::ReadBankData<AkUInt32>(pParamsBlock, in_ulBlockSize);
+    m_Params.RTPC.modParams.fPWM = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    m_Params.RTPC.modParams.fSmooth = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    m_Params.RTPC.modParams.fPhaseOffset = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    m_Params.RTPC.modParams.ePhaseMode = AK::ReadBankData<AkUInt32>(pParamsBlock, in_ulBlockSize);
+    m_Params.RTPC.modParams.fPhaseSpread = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
     m_Params.RTPC.fModDepth *= 0.01f;
-    m_Params.RTPC.fPWM *= 0.01f;
-    m_Params.RTPC.fSmooth *= 0.01f;
+    m_Params.RTPC.modParams.fPWM *= 0.01f;
+    m_Params.RTPC.modParams.fSmooth *= 0.01f;
     m_Params.RTPC.fOutputLevel = AK::dBToLin(AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize));
     m_Params.RTPC.fWetDryMix = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize) * 0.01f;
     m_Params.NonRTPC.bEnableLFO = AK::ReadBankData<bool>(pParamsBlock, in_ulBlockSize);
@@ -94,7 +94,7 @@ AKRESULT CAkFlangerFXParams::SetParam(AkPluginParamID in_paramID, const void* in
         m_Params.NonRTPC.bHasChanged = true;
         break;
     case 19:
-        m_Params.RTPC.fSmooth = AK::AkClamp(*pfValue, 0.0f, 100.0f) * 0.01f;
+        m_Params.RTPC.modParams.fSmooth = AK::AkClamp(*pfValue, 0.0f, 100.0f) * 0.01f;
         m_Params.RTPC.bHasChanged = true;
         break;
     case 16:
@@ -106,7 +106,7 @@ AKRESULT CAkFlangerFXParams::SetParam(AkPluginParamID in_paramID, const void* in
         m_Params.RTPC.bHasChanged = true;
         break;
     case 18:
-        m_Params.RTPC.fPWM = AK::AkClamp(*pfValue, 0.0f, 100.0f) * 0.01f;
+        m_Params.RTPC.modParams.fPWM = AK::AkClamp(*pfValue, 0.0f, 100.0f) * 0.01f;
         m_Params.RTPC.bHasChanged = true;
         break;
     case 1:
@@ -130,18 +130,18 @@ AKRESULT CAkFlangerFXParams::SetParam(AkPluginParamID in_paramID, const void* in
         m_Params.NonRTPC.bHasChanged = true;
         break;
     case 8:
-        m_Params.RTPC.eWaveform = static_cast<AkUInt32>(*pfValue);
+        m_Params.RTPC.modParams.eWaveform = static_cast<AkUInt32>(*pfValue);
         m_Params.RTPC.bHasChanged = true;
         break;
     case 9:
-        m_Params.RTPC.fFrequency = *pfValue;
+        m_Params.RTPC.modParams.fFrequency = *pfValue;
         m_Params.RTPC.bHasChanged = true;
         break;
     case 20:
-        m_Params.RTPC.fPhaseOffset = AK::AkClamp(*pfValue, -180.0f, 180.0f);
+        m_Params.RTPC.modParams.fPhaseOffset = AK::AkClamp(*pfValue, -180.0f, 180.0f);
         break;
     case 21:
-        m_Params.RTPC.ePhaseMode = static_cast<AkUInt32>(*pfValue);
+        m_Params.RTPC.modParams.ePhaseMode = static_cast<AkUInt32>(*pfValue);
         break;
     case 14:
         m_Params.NonRTPC.bEnableLFO = *pbValue != 0;
@@ -152,7 +152,7 @@ AKRESULT CAkFlangerFXParams::SetParam(AkPluginParamID in_paramID, const void* in
         m_Params.RTPC.bHasChanged = true;
         break;
     case 22:
-        m_Params.RTPC.fPhaseSpread = AK::AkClamp(*pfValue, 0.0f, 360.0f);
+        m_Params.RTPC.modParams.fPhaseSpread = AK::AkClamp(*pfValue, 0.0f, 360.0f);
         break;
     }
     return AK_Success;

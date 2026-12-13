@@ -19,7 +19,7 @@ struct MEMIMAGE_HEAD;
 // are inline defaults (emitted after the unit's functions)
 class IMemAllocator {
 public:
-    virtual ~IMemAllocator();  // slot 0
+    virtual ~IMemAllocator() {}  // slot 0
     virtual void create(void* p, unsigned long size, const char* pszName) = 0;  // slot 2
     virtual void destroy() = 0;  // slot 3
     virtual AllocatorType getType() const = 0;  // slot 4

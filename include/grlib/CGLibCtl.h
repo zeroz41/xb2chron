@@ -4,7 +4,7 @@
 #include "grlib/GrlTypes.h"
 
 namespace grlib { class CGLibDecShader; class CGLibSampler; class CGLibTextureBuffer; class CGLibVtxFetch; }
-namespace grlib { class CGLibVtxVertex; class CGLibVtxInstans; class CGLibVtxOneInstans; class CGLibVtxStmOut; class CGLibOneUniformBlock; class CGLibDblUniformBlock; }
+namespace grlib { class CGLibVtxVertex; class CGLibVtxInstans; class CGLibVtxOneInstans; class CGLibVtxStmOut; class CGLibOneUniformBlock; class CGLibDblUniformBlock; class CGLibEtcUniformBlock; }
 namespace grlib { class CGLibColorBuffer; class CGLibDecShader; class CGLibDecShdExtTbl; class CGLibDepthBuffer; }
 namespace mtl { class ALLOC_HANDLE; }
 namespace mm { struct Col4; }
@@ -23,6 +23,9 @@ public:
     static void setUniformVertex(CGLibOneUniformBlock& block, int stride, int offset, int slot, unsigned int divisor);
     // binds the frame's buffer of the block (CGLibManager::s_nDblNowIdx) from offset bytes on as stream slot
     static void setUniformVertex(CGLibDblUniformBlock& block, int stride, int offset, int slot, unsigned int divisor);
+    // SW2: binds the block's part of the global uniform buffer from offset bytes on, up to the buffer's end (its
+    // only callers, ml::DrMdoCtl's partsDefRender/mpfZPrePassRender/mpfDrawRender, pass a CGLibEtcUniformBlock)
+    static void setUniformVertex(CGLibEtcUniformBlock& block, int stride, int offset, int slot, unsigned int divisor);
     static void setStreamOutVertex(CGLibVtxStmOut& vertex, int stride, int offset, int slot, unsigned int divisor);
     // draws count vertices of the bound vertex buffer, from vertex first on, as the primitive type (Switch 2 adds
     // first: its name is not the original's, and all 12 of the original's calls pass 0)

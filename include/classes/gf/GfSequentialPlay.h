@@ -108,6 +108,9 @@ public:
     static void addHoodHomuraBattou();
     static void startSignal(GfSequentialPlaySignal* signal);
     static void endSignal(GfSequentialPlaySignal* signal);
+    // Switch 2 only (Mercenaries Plus), last in the unit: addCommand(GfPlayComMPlusFieldGimmick::create(handle)), as
+    // addFieldTbox does for its command; GfPlayFactory::fn_710038DDE0 calls it. No symbol names it.
+    static void fn_7100391190(GF_OBJ_HANDLE* handle);
     static bool isInnerPause(unsigned int pause);
     static void addOpenMenu(unsigned int menu);
     static void addOpenMenu2(unsigned int menu, MAINMENU main);

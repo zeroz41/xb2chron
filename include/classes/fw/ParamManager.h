@@ -38,7 +38,7 @@ public:
     // first unit linked)
     // inline (Framework::createManager inlines it): both maps take their nodes from the debug allocator
     ParamManager() : m_refInfos(Allocator::getDebAllocator()), m_paramInfos(Allocator::getDebAllocator()) {}
-    virtual ~ParamManager();  // slot 0
+    virtual ~ParamManager() {}  // slot 0
     // 128 more references its destructor releases (their type is not known yet; the name is not the original's)
     mm::mtl::IntrusivePtr<mm::mtl::ReferenceObject> m_references[128];
     mm::mtl::IntrusivePtr<ParamList> m_paramLists[128];  // ParamBuilder::create(binary, index, name) sets index's

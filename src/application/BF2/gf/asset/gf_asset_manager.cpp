@@ -103,11 +103,6 @@ AssetPackInfo* GfAssetManager::getAssetPackInfo(GF_ASSET_HANDLE* handle) {
     unsigned int mask = 1u << (index & 0x1F);
     return (infos.m_pBits[word] & mask) != 0 ? info : nullptr;
 }
-}  // namespace gf
-
-template ml::fixed_size_alloc_inside<gf::AssetPackInfo, 1024>::~fixed_size_alloc_inside();
-
-namespace gf {
 
 void GfAssetManager::destroy(GF_ASSET_HANDLE* handle) {
     AssetPackInfo* info = getAssetPackInfo(handle);

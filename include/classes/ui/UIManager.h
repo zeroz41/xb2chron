@@ -79,7 +79,8 @@ public:
     void fn_71007880A0();
     // Switch 2 only: m_resource made for the named layout and loaded (GfMenuManager::setupGame passes
     // "MNU_PreloadImage", or "MNU_PreloadImageIra" in Torna); the name is not the original's
-    void fn_7100787F90(const char* name);
+    // true when the resource loaded valid (kept); otherwise it is released and m_resource stays empty
+    bool fn_7100787F90(const char* name);
 
     mm::mtl::FixedArray<UIGroup, 8> m_groups;
     mm::mtl::FixedVector<LayerInfo, 64> m_layers;

@@ -44,6 +44,7 @@ public:
     class IraCharFormConverter;
     class ReferenceBladeSetConverter;
     class ReferenceDriverConverter;
+    class TUnk_E311E0;
     struct TypeSetup {
         bool (GfMenuCharDataAdapter::*func)(const DataParamAcc&);
         GfMenuAdapter::PluginSetup plugin;
@@ -98,6 +99,11 @@ public:
     static GfMenuCharDataAdapter* createFromBladeListSetDriver(unsigned int handle, unsigned int kind,
                                                                const GfMenuBladeList* list, unsigned int index,
                                                                bool changed);
+    // Switch 2 only (no symbol names it), after createFromBladeListSetDriver in the unit and in its form: news a
+    // 0x18-byte TUnk_E311E0 holding the blade list and index (-1: the list's index): the blade linked to the entry's
+    // blade in MP_Bl_LinkSkill_List (type 4). Caller: unit_71004B47C0's fn_71004B6080.
+    static GfMenuCharDataAdapter* fn_71003AAA20(unsigned int handle, unsigned int kind, const GfMenuBladeList* list,
+                                                int index, bool changed);
     // an adapter on the handle for an enemy book list's entry at an index (its base enemy)
     static GfMenuCharDataAdapter* createFromEnBookList(unsigned int handle, unsigned int kind, const GfMenuIDList* list,
                                                        int index, bool changed);

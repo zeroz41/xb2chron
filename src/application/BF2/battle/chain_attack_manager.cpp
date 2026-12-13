@@ -21,6 +21,7 @@
 #include "mm/mtl/Vector.h"
 #include "mm/Math.h"
 #include <math.h>
+#include "gf/FileStaticVec3.h"
 
 namespace btl {
 
@@ -108,7 +109,9 @@ int ChainAttackManager::GetIraChainAttackSlotByBdatID(int index, unsigned int bd
     const SP_ATTACK_DATA& data = m_spAttacks[index];
     for (int i = 0; i < 3; i++) {
         const SP_ATTACK_DATA::ENTRY& entry = data.entries[i];
-        if (entry.IsValid() && entry.id == bdatId) {
+        // the original tests the id before the validity it reads first: held in a local, the order matches
+        bool valid = entry.IsValid();
+        if (entry.id == bdatId && valid) {
             return i;
         }
     }
@@ -149,10 +152,10 @@ void ChainAttackManager::ModifyPositionBackward(gf::GF_OBJ_HANDLE* driver, gf::G
         return;
     }
     mm::Vec3 driverPos;
-    if (!driverChr->pad_F00_5) {
+    if (!driverChr->m_hasWarpPos) {
         driverPos = driverChr->m_pos;
     } else {
-        driverPos = driverChr->pad_20;
+        driverPos = driverChr->m_warpPos;
     }
     BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(m_targetHandle);
     if (target == nullptr) {

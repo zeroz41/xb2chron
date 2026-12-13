@@ -467,8 +467,4 @@ int GfQuestInfo::getQuestTaskTimeInfo(const QuestTaskParam& param) {
     return -1;
 }
 
-unsigned int GfQuestReward::Param::getDevelopZone() const {
-    return GfDataMap::getDevelopMapId(m_value >> 16);
-}
-
 }  // namespace gf

@@ -176,6 +176,10 @@ bool GfComBehaviorEvent::recieveMessage(fw::MessageObject*, fw::Message& msg) {
 
 GfComBehaviorEvent::~GfComBehaviorEvent() {}
 
+GfComEvtAnim* GfObj::fn_710059DD10() const {
+    return getComponent<GfComEvtAnim>(GFCOM_SLOT_ANIM);
+}
+
 // whether the command's state is already the current one ("S_..." for "C_...") or the component executes it
 template <typename T>
 bool TFieldExecCmd<T>::execCmd(T& com, const char* name) const {

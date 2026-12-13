@@ -37,6 +37,8 @@ bool RotateIkSolver::setup(const char* boneName, mm::mtl::IntrusivePtr<Reference
     return true;
 }
 
+RotateIkSolver::RotateIkSolver() : m_rotation(mm::Vec3::zero), m_bone(0) {}
+
 RotateIkSolver::~RotateIkSolver() {}
 
 RotateLocalIkSolver* RotateLocalIkSolver::create(const char* boneName, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,

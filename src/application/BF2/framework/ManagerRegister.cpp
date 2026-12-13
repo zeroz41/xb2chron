@@ -8,34 +8,30 @@ ManagerRegister::ManagerRegister() {}
 
 ManagerRegister::~ManagerRegister() {}
 
-void ManagerRegister::regist(ManagerObject* object) {
-    if (object == nullptr) {
-        return;
-    }
-    mm::mtl::FixedVector<ManagerObject*, 256>::iterator it = m_objects.begin();
-    for (; it != m_objects.end(); ++it) {
+// the objects' search (Switch 2 keeps this hand loop's form, as Framework's pause trigger search)
+static inline ManagerObject** findObject(mm::mtl::FixedVector<ManagerObject*, 256>& objects, ManagerObject* object) {
+    for (ManagerObject** it = objects.begin(); it != objects.end(); ++it) {
         if (*it == object) {
-            break;
+            return it;
         }
     }
-    if (it != m_objects.end()) {
-        return;
+    return objects.end();
+}
+
+void ManagerRegister::regist(ManagerObject* object) {
+    if (object != nullptr) {
+        if (findObject(m_objects, object) == m_objects.end()) {
+            m_objects.push_back(object);
+        }
     }
-    m_objects.push_back(object);
 }
 
 void ManagerRegister::remove(ManagerObject* object) {
-    if (object == nullptr) {
-        return;
-    }
-    mm::mtl::FixedVector<ManagerObject*, 256>::iterator it = m_objects.begin();
-    for (; it != m_objects.end(); ++it) {
-        if (*it == object) {
-            break;
+    if (object != nullptr) {
+        ManagerObject** it = findObject(m_objects, object);
+        if (it != m_objects.end()) {
+            m_objects.erase(it);
         }
-    }
-    if (it != m_objects.end()) {
-        m_objects.erase(it);
     }
 }
 

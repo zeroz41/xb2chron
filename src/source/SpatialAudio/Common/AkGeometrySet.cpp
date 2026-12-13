@@ -4,6 +4,178 @@
 
 #include <new>
 
+SpatialGraphNode::~SpatialGraphNode() {
+    fn_7100B10580();
+    while (m_children.m_length) {
+        m_children.Last()->fn_7100B10580();
+    }
+    m_children.term();
+    m_shapes.term();
+}
+
+void SpatialGraphNode::fn_7100B10580() {
+    if (m_parent) {
+        m_parent->m_children.Unset(this);
+        fn_7100B10E60();
+        m_parent = 0;
+        m_dirty = true;
+    }
+}
+
+unsigned long long SpatialGraphNode::fn_7100B106A0() {
+    return fn_7100B106C0()->m_owner->m_key;
+}
+
+SpatialGraphNode* SpatialGraphNode::fn_7100B106C0() {
+    return m_parent ? m_parent->fn_7100B106C0() : this;
+}
+
+const SpatialGraphNode* SpatialGraphNode::fn_7100B106E0() const {
+    return m_parent ? m_parent->fn_7100B106E0() : this;
+}
+
+SpatialGraphNode* SpatialGraphNode::fn_7100B10700() {
+    return m_parent;
+}
+
+const SpatialGraphNode* SpatialGraphNode::fn_7100B10710() const {
+    return m_parent;
+}
+
+bool SpatialGraphNode::fn_7100B10720(unsigned long long in_key) {
+    bool bFound = false;
+    fn_7100B10760(bFound, in_key);
+    return bFound;
+}
+
+void SpatialGraphNode::fn_7100B10760(bool& io_bFound, const unsigned long long& in_key) {
+    io_bFound |= m_owner->m_key == in_key;
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100B10760(io_bFound, in_key);
+    }
+}
+
+SpatialNodeOwner* SpatialGraphNode::fn_7100B107E0() const {
+    return m_owner;
+}
+
+SpatialPodArray<SpatialNodeShape*, 9>* SpatialGraphNode::fn_7100B107F0() {
+    if (m_dirty) {
+        fn_7100B10840();
+    }
+    return m_children.m_length == 0 ? &m_owner->m_shapes : &m_shapes;
+}
+
+bool SpatialGraphNode::fn_7100B10990(unsigned long long in_key, SpatialNodeOwner** out_path,
+                                     unsigned int& out_uCount) {
+    out_uCount = 0;
+    return fn_7100B109A0(in_key, out_path, out_uCount);
+}
+
+// Whether in_pOwner is among the first in_uCount entries of in_path (inlined into fn_7100B109A0; role name).
+static bool IsInPath(SpatialNodeOwner** in_path, unsigned int in_uCount, SpatialNodeOwner* in_pOwner) {
+    for (unsigned int i = 0; i < in_uCount; ++i) {
+        if (in_path[i] == in_pOwner) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool SpatialGraphNode::fn_7100B109A0(unsigned long long in_key, SpatialNodeOwner** io_path,
+                                     unsigned int& io_uCount) {
+    unsigned int uIndex = io_uCount;
+    io_path[uIndex] = m_owner;
+    io_uCount++;
+    if (m_owner->m_key == in_key) {
+        return true;
+    }
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        SpatialGraphNode* pChild = *it;
+        if (!IsInPath(io_path, io_uCount, pChild->m_owner) && pChild->fn_7100B109A0(in_key, io_path, io_uCount)) {
+            return true;
+        }
+    }
+    if (m_parent && !IsInPath(io_path, io_uCount, m_parent->m_owner) &&
+        m_parent->fn_7100B109A0(in_key, io_path, io_uCount)) {
+        return true;
+    }
+    --io_uCount;
+    return false;
+}
+
+bool SpatialGraphNode::fn_7100B10B30(SpatialNodeShape* in_pShape, SpatialNodeOwner** out_path,
+                                     unsigned int& out_uCount) {
+    out_uCount = 0;
+    return fn_7100B10B40(in_pShape, out_path, out_uCount);
+}
+
+bool SpatialGraphNode::fn_7100B10B40(SpatialNodeShape* in_pShape, SpatialNodeOwner** io_path,
+                                     unsigned int& io_uCount) {
+    unsigned int uIndex = io_uCount;
+    io_path[uIndex] = m_owner;
+    io_uCount++;
+    SpatialPodArray<SpatialNodeShape*, 9>& shapes = m_owner->m_shapes;
+    for (SpatialNodeShape** it = shapes.m_items; it != shapes.m_items + shapes.m_length; ++it) {
+        if (*it == in_pShape) {
+            return true;
+        }
+    }
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        SpatialGraphNode* pChild = *it;
+        if (!IsInPath(io_path, io_uCount, pChild->m_owner) && pChild->fn_7100B10B40(in_pShape, io_path, io_uCount)) {
+            return true;
+        }
+    }
+    if (m_parent && !IsInPath(io_path, io_uCount, m_parent->m_owner) &&
+        m_parent->fn_7100B10B40(in_pShape, io_path, io_uCount)) {
+        return true;
+    }
+    --io_uCount;
+    return false;
+}
+
+AKRESULT SpatialGraphNode::fn_7100B10CE0(SpatialNodeOwner* in_pParent) {
+    SpatialGraphNode* pParent = &in_pParent->m_node;
+    for (SpatialGraphNode* pNode = pParent; pNode; pNode = pNode->m_parent) {
+        if (pNode == this) {
+            return AK_Fail;
+        }
+    }
+    fn_7100B10580();
+    bool bExists;
+    if (!pParent->m_children.Set(this, bExists)) {
+        return AK_Fail;
+    }
+    m_parent = pParent;
+    fn_7100B10E60();
+    m_shapes.term();
+    m_dirty = false;
+    return AK_Success;
+}
+
+void SpatialGraphNode::fn_7100B10E60() {
+    fn_7100B106C0()->m_dirty = true;
+}
+
+void SpatialGraphNode::fn_7100B10FA0(SpatialPodArray<SpatialNodeShape*, 9>& io_shapes) {
+    SpatialPodArray<SpatialNodeShape*, 9>& shapes = m_owner->m_shapes;
+    for (SpatialNodeShape** it = shapes.m_items; it != shapes.m_items + shapes.m_length; ++it) {
+        SpatialNodeShape* pShape = *it;
+        if (pShape->fn_7100AECBA0()) {
+            io_shapes.AddLast(pShape);
+        }
+    }
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100B10FA0(io_shapes);
+    }
+}
+
+AKRESULT SpatialItemOwner::fn_7100B15DB0() {
+    m_lastItem = fn_7100B15DF0();
+    return m_lastItem ? AK_Success : AK_InsufficientMemory;
+}
+
 SpatialItemB8* SpatialItemOwner::fn_7100B15DF0() {
     void* block = fn_710096C370(9, sizeof(SpatialItemB8));
     SpatialItemB8* item = 0;

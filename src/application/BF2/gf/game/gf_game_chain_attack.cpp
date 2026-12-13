@@ -26,10 +26,10 @@ void GfChainAttack::createPartyDriver() {
             GfInitParamDriver param;
             param.m_createType = GF_CREATE_TYPE_CHAIN_ATTACK;
             param.m_objId = id;
-            param.pad_24 = 1;
-            param.pad_40 = 10;
-            param.pad_81 = false;
-            param.pad_82 = 0;
+            param.m_viewCam = 1;
+            param.m_layer = 10;
+            param.m_fadeIn = false;
+            param.m_cameraFade = 0;
             param.pad_50 = 0.0f;
             GF_OBJ_HANDLE* handle = GfObjFactory::createDriver(param);
             if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {

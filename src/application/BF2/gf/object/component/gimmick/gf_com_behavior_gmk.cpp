@@ -225,7 +225,7 @@ void GfComBehaviorGmk::createMenuObj() {
     disposeMenuObj();
     GfObjSetupGimmick* setup =
         mm::mtl::rttiCast<GfObjSetupGimmick>(GfObjManager::getObjInfo(getObj()->m_handle)->m_setup);
-    if (!setup->pad_a1) {
+    if (!setup->m_hasMenuObj) {
         return;
     }
     GfMenuObjTargetInfo::OpenOtherParam param;

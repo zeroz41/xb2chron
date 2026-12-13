@@ -109,7 +109,10 @@ void createWorldMatrixUniform(grlib::CGLibDblUniformBlock*& uniform, const mm::M
 void calcDispInfo(LayerResDispInfo& disp, const LayerResMatrix& matrix, const LayerResRenderInfo& info);
 // the screen bounds of a layout drawn with the matrix and render info
 void calcLayoutDispInfo(LayerResDispInfo& disp, const LayerResMatrix& matrix, const LayerResRenderInfo& info);
-void updatePosMatrixUniformBlock(float* buff, const LayerResMatrix* matrix, const LayerResMatrix& view, float z, bool raw);
+// inline (LayerObj.cpp defines it over the next one; no copy of it exists out of line: call_uniform_icon/noImage
+// inline both)
+inline void updatePosMatrixUniformBlock(float* buff, const LayerResMatrix* matrix, const LayerResMatrix& view, float z,
+                                        bool raw);
 // the same, keeping the combined matrix (matrix then view) in out
 void updatePosMatrixUniformBlock(float* buff, LayerResMatrix& out, const LayerResMatrix* matrix, const LayerResMatrix& view,
                                  float z, bool raw);

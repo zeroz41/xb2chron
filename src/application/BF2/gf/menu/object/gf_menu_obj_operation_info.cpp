@@ -16,6 +16,8 @@ namespace gf {
 
 GfMenuObjOperationInfo::GfMenuObjOperationInfo(unsigned int handle) : GfMenuObject(handle) {}
 
+GfMenuObjOperationInfo::~GfMenuObjOperationInfo() {}
+
 void GfMenuObjOperationInfo::initialize() {
     ui::UIObjectAcc acc(m_handle);
     unsigned int main = acc.searchChild("LAY_main");
@@ -45,28 +47,27 @@ void GfMenuObjOperationInfo::createIconTable(ui::UIObjectAcc& acc, mm::mtl::Fixe
     unsigned int prev = acc.searchChild("IMG_bg");
     ui::UIObjectAcc moveAcc(move);
     bool first = true;
-    bool next = true;
-    for (unsigned int i = 0; next && i < 16; i++) {
+    for (unsigned int i = 0; i < 16; i++) {
         unsigned int dup = moveAcc.duplicateChild("LAY_item");
         ui::UIObjectAcc dupAcc(dup);
-        if (dupAcc.m_object != nullptr) {
-            ui::UIObjectDockPlugin* dock = ui::UIObjectDockPlugin::create(dup, -24, 0, prev);
-            dock->m_side = first;
-            dock->m_inside = first;
-            dock->release();
-            DupItem item;
-            item.m_handle = dup;
-            item.m_key = 0;
-            item.m_text = 0;
-            item.m_order = 0;
-            item.m_used = false;
-            items.push_back(item);
-            dupAcc.setDisp(false);
-            first = false;
-            prev = dup;
-        } else {
-            next = false;
+        if (dupAcc.m_object == nullptr) {
+            break;
         }
+        ui::UIObjectDockPlugin* dock = ui::UIObjectDockPlugin::create(dup, -24, 0, prev);
+        dock->m_side = first;
+        dock->m_inside = first;
+        dock->release();
+        DupItem item;
+        item.m_handle = dup;
+        item.m_key = 0;
+        item.m_text = 0;
+        item.m_order = 0;
+        item.m_used = false;
+        items.push_back(item);
+        dupAcc.fn_7100789700(2, true, true);
+        dupAcc.setDisp(false);
+        first = false;
+        prev = dup;
     }
 }
 

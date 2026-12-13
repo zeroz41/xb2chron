@@ -128,7 +128,7 @@ bool UITagParser::callTagEnd(const char* tag) {
         if (strcmp((*it)->getTagName(), tag) == 0) {
             const char* str = (*it)->convEnd();
             if (str == nullptr) {
-                return false;
+                break;
             }
             stockString(str);
             return true;

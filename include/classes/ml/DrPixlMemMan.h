@@ -43,7 +43,10 @@ public:
         // 0x1BC: DrPixlPostObjTSSAO::resetColorBuff's targets: [i] m_ssaoBuff[i], [2 + i] m_historyBuff[i],
         // [4] m_workBuff, [5] m_blurBuffA, [6] m_blurBuffB, [7] m_outBuff
         unsigned int m_ssaoOfs[8];
-        unsigned char pad_1DC[0x54];  // the record is 0x230 bytes (the users' index multiplier)
+        unsigned char pad_1DC[0x34];
+        // 0x210 (SW2): DrPixlPostObjUpscale::fn_710083F280's m_target (the name is not the original's)
+        unsigned int m_upscaleOfs;
+        unsigned char pad_214[0x1C];  // the record is 0x230 bytes (the users' index multiplier)
     };
     unsigned char pad_8[0x8];
     ViewMem m_viewMem[2];  // 0x10
@@ -58,6 +61,7 @@ public:
     unsigned int getTMAAOfs(unsigned int i) const { return m_viewMem[DrMan::getIns()->m_postParmIdx].m_tmaaOfs[i]; }
     unsigned int getSSROfs(unsigned int i) const { return m_viewMem[DrMan::getIns()->m_postParmIdx].m_ssrOfs[i]; }
     unsigned int getSSAOOfs(unsigned int i) const { return m_viewMem[DrMan::getIns()->m_postParmIdx].m_ssaoOfs[i]; }
+    unsigned int getUpscaleOfs() const { return m_viewMem[DrMan::getIns()->m_postParmIdx].m_upscaleOfs; }
 };
 }  // namespace ml
 

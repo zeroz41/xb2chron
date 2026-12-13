@@ -1,0 +1,109 @@
+#ifndef UNIT_7100A66EA0_H
+#define UNIT_7100A66EA0_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_710096A780.h"
+
+// Wwise (Audiokinetic) code of unit_7100A66EA0 with no symbols, no RTTI. The names are not the original's.
+
+// The object fn_7100A6C150 hands out: a function-local static (lbl_71011CB560, guard lbl_71011CB558) built by
+// fn_7100A6C1C0 on first use; 0x18 bytes, never destroyed (no destructor: the static registers none). Its five
+// slots (table lbl_7100E5D4D8) live in unit_7100A6C1C0; their signatures are not known yet.
+class TUnk_A6C1C0 {
+public:
+    TUnk_A6C1C0();  // fn_7100A6C1C0
+    virtual void fn_7100A6C220();
+    virtual void fn_7100A6C210();
+    virtual void fn_7100A6C1E0();
+    virtual void fn_7100A6C1F0();
+    virtual void fn_7100A6C200();
+
+    AkUInt8 pad_8[0x10];
+};
+
+// Hands out the TUnk_A6C1C0 singleton (the source plug-in node's +0x28 slot 10 returns it).
+TUnk_A6C1C0* fn_7100A6C150();
+
+// One owned entry of TUnk_A6AAE0 (0x30 bytes from pool 2 with a pool-0 block at +0x18). Only the fields
+// TUnk_A6AAE0 resets are declared; the names are roles, not the original's.
+struct TUnk_A6AAE0Item {
+    // Gives the block back and resets the state (the owning array does it before giving the entry back).
+    void reset() {
+        if (m_pBlock) {
+            fn_710096C3B0(0, m_pBlock);
+        }
+        m_pBlock = 0;
+        m_uBlockSize = 0;
+        m_bReady = false;
+        m_uState = 1;
+    }
+
+    // The group it switches on (TUnk_E5BF98::fn_7100A47A80 rebuilds a TUnk_SwitchArg from +0x0 and +0xD, and
+    // fn_7100A6B620 matches both with an entry's group; role names, unproven).
+    AkUInt32 m_groupID;     // +0x0
+    AkUInt32 m_id;          // +0x4: matched with TUnk_A6B620Item::m_itemID (role unproven)
+    AkUInt32 m_uValue;      // +0x8: 0 and 5 are special for kind 4 (fn_7100A47A00, fn_7100A34BC0; role unproven)
+    AkUInt8 pad_C[0x1];
+    AkUInt8 m_eGroupType;   // +0xD: also the entry's kind (4: fn_7100A47A00, fn_7100A34BC0)
+    AkUInt8 pad_E[0x2];
+    AkUInt32 m_uUseCount;   // +0x10: TUnk_E5BF98::fn_7100A47680 drops the entries whose item has 0 (role unproven)
+    AkUInt8 pad_14[0x4];
+    void* m_pBlock;         // +0x18 (pool 0)
+    AkUInt32 m_uBlockSize;  // +0x20
+    bool m_bReady;          // +0x24
+    AkUInt32 m_uState;      // +0x28 (1 after a reset)
+    AkUInt8 pad_2C[0x4];
+};
+
+// An array of owned entries (items +0, length +8, reserved +0xC; the block from pool 0). Its destructor fn_7100A6AAE0
+// and fn_7100A6ABC0 have one body: pop every entry (the last one moves into its place), reset it and give it back to
+// pool 2, then give the block back. A member of TUnk_E5A620 (unit_7100A02D00) at +0x50 and of the node root
+// TUnk_A4BE10 (unit_7100A48490); named after its destructor.
+template <typename T>
+struct AkNodeArray;  // unit_7100A48490.h
+
+// What TUnk_A6AAE0::fn_7100A34BC0 appends (12 bytes): 0, 1.0 and the matching entry's value. Role names, not the
+// original's.
+struct TUnk_A34BC0Item {
+    AkUInt32 m_uBase;   // +0x0: 0 (role unproven)
+    AkReal32 m_fScale;  // +0x4: 1.0 (role unproven)
+    AkUInt32 m_uValue;  // +0x8: the entry's +0x8 (role unproven)
+};
+
+class TUnk_A6AAE0 {
+public:
+    TUnk_A6AAE0() : m_items(0), m_length(0), m_reserved(0) {}
+    ~TUnk_A6AAE0();       // fn_7100A6AAE0
+    void fn_7100A6ABC0();  // empties it (the destructor's body)
+    // Takes the entry with id in_id (its +4) out of the array (the later ones move down) into out_pItem; false when none
+    // has it.
+    bool fn_7100A6B120(AkUInt32 in_id, TUnk_A6AAE0Item*& out_pItem);
+    // For each entry of kind 4 with id in_uID (and a value other than 0 and 5), evaluates its curve (fn_7100A34EB0) and
+    // appends a TUnk_A34BC0Item to io_pOut (unit_7100A34280; the TUnk_E54410 slot of the node root and of TUnk_E5B138
+    // forward to it).
+    void fn_7100A34BC0(AkUInt32 in_uID, AkNodeArray<TUnk_A34BC0Item>* io_pOut);
+
+    TUnk_A6AAE0Item** m_items;  // +0x0
+    AkUInt32 m_length;          // +0x8
+    AkUInt32 m_reserved;        // +0xC
+};
+
+// The object registry behind lbl_71011CA628 (g_pObjectRegistry; named after its global, no vtable seen). Only what
+// the audio manager calls. The name is not the original's.
+class TUnk_A70410;
+class TUnk_1CA628 {
+public:
+    // Once a perform rendered buffers, the ProcessPlayCmds job calls it after fn_71009D4E80 (role unproven).
+    void fn_7100A69DC0();
+    // The registered game object of in_id, or null (fn_7100A67720: looked up under the read lock at +0x48; the
+    // spatial-audio handlers of unit_7100ADA550 call it; inferred: the SDK's GetObjectPtr).
+    TUnk_A70410* fn_7100A67720(AkUInt64 in_id);
+    // fn_7100A67720 on g_pObjectRegistry (the callers pass the registry as this; the body reads the global again).
+    TUnk_A70410* fn_7100A69EB0(AkUInt64 in_id);
+    // What a game object's first reference past the registry's / its last one hands the registry (TUnk_A70410's
+    // fn_7100A138A0 / fn_7100A138C0 tail-call them with the object; bodies in unit_7100A66EA0, not written).
+    void fn_7100A67C20(TUnk_A70410* in_pObj);
+    void fn_7100A67D20(TUnk_A70410* in_pObj);
+};
+
+#endif

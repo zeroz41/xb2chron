@@ -18,6 +18,10 @@ public:
     ~DrEnvironmentMan();
     DrEnvironmentObj* createObj(const void* resource);
     void update();
+    // update's first step (0x71007EC770): with no light argument, shows the camera light's object while DrMan's
+    // m_cameraLight is set (made once through createObj from DrIniSys::m_camLight's data, which it AddRefs) and
+    // hides it otherwise
+    void fn_71007EC770();
 
     // a head/tail list of environment objects (the destructor deletes each through its table, walking m_next)
     struct ObjList {
@@ -46,7 +50,9 @@ public:
     // 0x28: objects by DrMan::s_nDblStockIdx (createObj appends there), then two more lists (names not the original's)
     ObjList m_objList[2];        // 0x28
     ObjList m_subList[2];        // 0x48
-    void* m_extra;               // 0x68, when set the destructor releases DrIniSys::m_camLight
+    // 0x68 the camera light's object (fn_71007EC770); when set the destructor releases DrIniSys::m_camLight (the name
+    // is not the original's)
+    DrEnvironmentObj* m_camLightObj;
 };
 }  // namespace ml
 

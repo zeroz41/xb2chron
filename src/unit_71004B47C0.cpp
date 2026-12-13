@@ -43,6 +43,7 @@
 #include "classes/gf/GfDataBdat.h"
 #include "plugin/Bdat.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: this unit constructs its two constants
+#include "unit_710055FFC0.h"
 
 namespace gf {
 
@@ -360,12 +361,54 @@ void GfMenuObjMnu308MercenaryPlusForm::MainListener::reciveEvent(const ui::Event
     }
 }
 
-inline void GfMenuObjMnu308MercenaryPlusForm::sendOpenEvent(unsigned int handle, int param, float delay) {
+// Switch 2 keeps it out of line (0x71004B7960, the unit listener calls it), so it is not declared inline here
+void GfMenuObjMnu308MercenaryPlusForm::sendOpenEvent(unsigned int handle, int param, float delay) {
     unsigned int target = handle != 0 ? handle : ui::UIObjectAcc(m_handle, "LAY_form_main").m_handle;
     ui::EventData open;
     open.m_type = 0x21;
     open.m_param0 = param;
     GfMenuObject::sendEvent(target, open, delay);
+}
+
+bool GfMenuObjMnu308MercenaryPlusForm::seqLeaveBlade(float deltaTime) {
+    ui::UIObjectAcc image(m_handle, "LAY_bl_img");
+    bool done;
+    if (!m_seqStep) {
+        {
+            ui::EventData event;
+            event.m_type = 0x101;
+            GfMenuObject::sendEvent(image.m_handle, event, 0.0f);
+        }
+        mm::mtl::FixStr<32> motion;
+        for (unsigned int i = 0; i < m_unitSelect->getSize(); i++) {
+            motion.format("mnu090_anim_sub_%d", i + 1);
+            GfMenuObjUtil::CtrlParam param;
+            param.m_methods = 0x10000000;
+            param.m_motionLib = motion.m_str;
+            param.m_motion = "end";
+            GfMenuObjUtil::startCtrl(m_unitSelect->getObject(i), param, nullptr);
+        }
+        {
+            ui::UIObjectAcc effect(m_handle, "IMG_start_eff");
+            effect.setDisp(true);
+            effect.startAnimation("end", false);
+        }
+        done = false;
+        m_seqStep = true;
+        m_leaveRequest = false;
+    } else {
+        if (m_leaveVoice != reinterpret_cast<GF_SCOM_HANDLE*>(-1) && GfMenuObjUtil::isVoiceSkip()) {
+            GfGameVoice::playStop(m_leaveVoice);
+            m_leaveVoice = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
+        }
+        bool busy = GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle));
+        if (!busy) {
+            m_seq.addJob(&GfMenuObjMnu308MercenaryPlusForm::seqDepartureEnd);
+            m_seqStep = false;
+        }
+        done = !busy;
+    }
+    return done;
 }
 
 inline void GfMenuObjMnu308MercenaryPlusForm::sendCloseEvent(unsigned int handle, int param, float delay) {
@@ -420,6 +463,24 @@ void GfMenuObjMnu308MercenaryPlusForm::FormListener::reciveEvent(const ui::Event
     }
 }
 
+void GfMenuObjMnu308MercenaryPlusForm::fn_71004B88C0(unsigned int handle, unsigned int blade) {
+    if (blade == 0) {
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, false);
+    } else {
+        bool valid = GfMenuObjUtil::isValidBlade(blade);
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, valid);
+        if (valid) {
+            GfMenuObjOperationInfo::changeText(handle, 0xC, GfDataBlade::isBladeLock(blade));
+        }
+    }
+}
+
+void GfMenuObjMnu308MercenaryPlusForm::fn_71004B9B00(bool apply) {
+    fn_7100562260(GfMenuObjUtil::fn_710052F800(GfMenuReference::getReferenceMissionID()), m_pairList, m_unitBlades);
+    updateBladeCount(false, apply);
+    refreshBladeList();
+}
+
 bool GfMenuObjMnu308MercenaryPlusForm::chkUnitBladeList(unsigned int blade) {
     for (unsigned int i = 0; i < m_unitBlades->getSize(); i++) {
         if (m_unitBlades->getContents(i).m_blade == blade) {
@@ -430,6 +491,30 @@ bool GfMenuObjMnu308MercenaryPlusForm::chkUnitBladeList(unsigned int blade) {
         }
     }
     return false;
+}
+
+// the twin's seqReturnMissionSelect without its blade-set revert (Switch 2: common window 0x145)
+bool GfMenuObjMnu308MercenaryPlusForm::seqReturnMissionSelect(float deltaTime) {
+    ui::UIObjectAcc acc(m_handle, "LAY_main");
+    bool done;
+    if (!m_seqStep) {
+        GfMenuManager::openCommonWindow(0x145);
+        done = false;
+        m_seqStep = true;
+    } else if (GfMenuManager::isOpenCommonWindow()) {
+        done = false;
+    } else {
+        short result = GfMenuManager::getCommonWindowResult();
+        if (result == 0) {
+            GfMenuObject::returnFSSubLayer(this);
+        } else {
+            GfMenuObjMainMenu2::setCloseKeyEnable(true);
+            sendOpenEvent(acc.searchSibiling("LAY_form_list_bl"), 0, 0.0f);
+        }
+        done = true;
+        m_seqStep = false;
+    }
+    return done;
 }
 
 void GfMenuObjMnu308MercenaryPlusForm::ApplyListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

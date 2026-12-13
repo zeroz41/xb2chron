@@ -6774,6 +6774,11 @@ unsigned long AllocatorWrapper::fn_7100BD7BD0(const void* p) const {
     return m_allocator->fn_7100BD7A30(p);
 }
 
+// nninitStartup's and nnMain's first step: the system allocator (fn_7100BDDB40)
+void fn_7100BD7BF0() {
+    fn_7100BDDB40();
+}
+
 void MemManager::initialize() {
     s_allocatorHeap.create(s_allocatorHeapBuffer, sizeof(s_allocatorHeapBuffer), "");
     _region = new (s_allocatorHeap.allocate(sizeof(::mm::mtl::FixedObjectAllocator<Region, 512>), 8))
@@ -7700,12 +7705,6 @@ void operator delete[](void* p, const std::nothrow_t&) noexcept {
 
 namespace mtl {
 
-IMemAllocator::~IMemAllocator() {}
-
-}  // namespace mtl
-
-namespace mtl {
-
 void* MemManager::getTopAdr(const ALLOC_HANDLE& handle) {
     if (handle.m_handle == 0) {
         return nullptr;
@@ -7774,6 +7773,16 @@ void MemManager::setLogAlloc(ALLOC_HANDLE handle, bool flag) {
         static_cast<Kind3Allocator*>(region->m_wrapper.m_allocator)->m_anySwitchOff =
             (~region->m_flags & (Region::FLAG_HALT_ALLOC | Region::FLAG_WARN_ALLOC | Region::FLAG_LOG_ALLOC)) != 0;
     }
+}
+
+// ml::WorkRootMem::initialize's question (fn_7100BDDCC0)
+bool fn_7100BDAAD0() {
+    return fn_7100BDDCC0();
+}
+
+// ml::ProcDesktop::fn_7100BC53D0's figure (fn_7100BDDC00)
+float fn_7100BDAAE0() {
+    return fn_7100BDDC00();
 }
 
 void MemManager::Region::fn_7100BDAAF0(IMemAllocator* allocator, void* p, unsigned long size, unsigned long extra) {}

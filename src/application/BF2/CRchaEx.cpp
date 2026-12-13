@@ -120,22 +120,25 @@ bool CRchaEx::getWeaponSpMotion(float frame) const {
     return m_anm[index].getValueInt(frame) != 0;
 }
 
+// SW2: the anm array through a local (the original keeps its address in a register across the three calls)
 void CRchaEx::getWeaponPos(mm::Vec3& vec, float frame) const {
+    const RchaAnm* anm = m_anm;
     int index = m_anmIndex[ANM_WEAPON_TRANSLATE_X];
-    vec.x = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.x = index < 0 ? 0.0f : anm[index].getValue(frame);
     index = m_anmIndex[ANM_WEAPON_TRANSLATE_Y];
-    vec.y = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.y = index < 0 ? 0.0f : anm[index].getValue(frame);
     index = m_anmIndex[ANM_WEAPON_TRANSLATE_Z];
-    vec.z = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.z = index < 0 ? 0.0f : anm[index].getValue(frame);
 }
 
 void CRchaEx::getWeaponRot(mm::Vec3& vec, float frame) const {
+    const RchaAnm* anm = m_anm;
     int index = m_anmIndex[ANM_WEAPON_ROTATE_X];
-    vec.x = index < 0 ? 0.0f : m_anm[index].getValue(frame) * 0.0174532924f;
+    vec.x = index < 0 ? 0.0f : anm[index].getValue(frame) * 0.0174532924f;
     index = m_anmIndex[ANM_WEAPON_ROTATE_Y];
-    vec.y = index < 0 ? 0.0f : m_anm[index].getValue(frame) * 0.0174532924f;
+    vec.y = index < 0 ? 0.0f : anm[index].getValue(frame) * 0.0174532924f;
     index = m_anmIndex[ANM_WEAPON_ROTATE_Z];
-    vec.z = index < 0 ? 0.0f : m_anm[index].getValue(frame) * 0.0174532924f;
+    vec.z = index < 0 ? 0.0f : anm[index].getValue(frame) * 0.0174532924f;
 }
 
 void CRchaEx::getWeaponScl(float& value, float frame) const {
@@ -186,21 +189,23 @@ int CRchaEx::getEyeType(float frame) const {
 }
 
 void CRchaEx::getObjPos(mm::Vec3& vec, float frame) const {
+    const RchaAnm* anm = m_anm;
     int index = m_anmIndex[ANM_AO_TRANSLATE_X];
-    vec.x = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.x = index < 0 ? 0.0f : anm[index].getValue(frame);
     index = m_anmIndex[ANM_AO_TRANSLATE_Y];
-    vec.y = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.y = index < 0 ? 0.0f : anm[index].getValue(frame);
     index = m_anmIndex[ANM_AO_TRANSLATE_Z];
-    vec.z = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.z = index < 0 ? 0.0f : anm[index].getValue(frame);
 }
 
 void CRchaEx::getObjRot(mm::Vec3& vec, float frame) const {
+    const RchaAnm* anm = m_anm;
     int index = m_anmIndex[ANM_AO_ROTATE_X];
-    vec.x = index < 0 ? 0.0f : m_anm[index].getValue(frame) * 0.0174532924f;
+    vec.x = index < 0 ? 0.0f : anm[index].getValue(frame) * 0.0174532924f;
     index = m_anmIndex[ANM_AO_ROTATE_Y];
-    vec.y = index < 0 ? 0.0f : m_anm[index].getValue(frame) * 0.0174532924f;
+    vec.y = index < 0 ? 0.0f : anm[index].getValue(frame) * 0.0174532924f;
     index = m_anmIndex[ANM_AO_ROTATE_Z];
-    vec.z = index < 0 ? 0.0f : m_anm[index].getValue(frame) * 0.0174532924f;
+    vec.z = index < 0 ? 0.0f : anm[index].getValue(frame) * 0.0174532924f;
 }
 
 void CRchaEx::getObjScl(float& value, float frame) const {
@@ -217,12 +222,13 @@ bool CRchaEx::isTargetEnable(float frame) const {
 }
 
 void CRchaEx::getTarget(mm::Vec3& vec, float frame) const {
+    const RchaAnm* anm = m_anm;
     int index = m_anmIndex[ANM_AOTGT_TRANSLATE_X];
-    vec.x = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.x = index < 0 ? 0.0f : anm[index].getValue(frame);
     index = m_anmIndex[ANM_AOTGT_TRANSLATE_Y];
-    vec.y = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.y = index < 0 ? 0.0f : anm[index].getValue(frame);
     index = m_anmIndex[ANM_AOTGT_TRANSLATE_Z];
-    vec.z = index < 0 ? 0.0f : m_anm[index].getValue(frame);
+    vec.z = index < 0 ? 0.0f : anm[index].getValue(frame);
 }
 
 void CRchaEx::clear() {

@@ -168,7 +168,11 @@ public:
     grlib::CGLibRenderTarget* m_pRenderTarget;  // 0x360, getDefRenderTarget (the main one when null)
     grlib::CGLibTextureBuffer m_lut;  // 0x368, shaderRelease releases it
     // the constructor sets them to the identity (16-byte aligned: 0x3E0 on Switch 1, 0x400 on Switch 2)
-    mm::Mat44 pad_3E0[4];
+    mm::Mat44 pad_3E0[2];
+    // 0x480 (Switch 2): LayerObjUtil::createWorldMatrixUniform multiplies a 3D-space layer's world matrix by it
+    // (2.0.0 reads it at 0x460 there too; the name is not the original's, role unproven)
+    mm::Mat44 m_worldSpaceMatrix;
+    mm::Mat44 pad_4A0;
     unsigned char pad_4E0[0x10];
     LayerShdSelect m_select;   // 0x4F0, what the next draw asks for (setupShader selects by its shader type)
     // 0x4FE, what the select functions last set the shader up with (LayerShdSelect's values; plain members, not a

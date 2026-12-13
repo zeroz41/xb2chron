@@ -15,11 +15,22 @@ struct FileHandle {
 
 enum OpenMode {
     OpenMode_Read = 1,
+    OpenMode_Write = 2,
+    OpenMode_AllowAppend = 4,
+};
+
+// a write's options (flags 0: no flush)
+struct WriteOption {
+    int flags;
 };
 
 Result OpenFile(FileHandle* handle, const char* path, int mode);
 void CloseFile(FileHandle handle);
 Result GetFileSize(long* size, FileHandle handle);
+// creates an empty file of `size` bytes at path (the Wwise IO sample's open for writing)
+Result CreateFile(const char* path, long size);
+Result WriteFile(FileHandle handle, long offset, const void* buffer, unsigned long size, const WriteOption& option);
+Result FlushFile(FileHandle handle);
 Result ReadFile(unsigned long* readSize, FileHandle handle, long offset, void* buffer, unsigned long size);
 // reads size bytes at offset, failing unless all of them come (ml::detail::FileLoader::readFile)
 Result ReadFile(FileHandle handle, long offset, void* buffer, unsigned long size);
@@ -55,6 +66,18 @@ void Unmount(const char* name);
 // (gf::LoadIraSaveData::loadData)
 bool IsSaveDataExisting(ApplicationId id, const account::Uid& uid);
 Result MountSaveDataReadOnly(const char* name, ApplicationId id, const account::Uid& uid);
+
+// single results of the file system (module 2), matched on the module and description bits: a missing path, a path
+// that already exists, a target in use (the Wwise IO sample's open for writing; the SDK's names)
+struct ResultPathNotFound {
+    static bool Includes(Result result) { return (result.m_value & 0x3FFFFF) == 0x202; }
+};
+struct ResultPathAlreadyExists {
+    static bool Includes(Result result) { return (result.m_value & 0x3FFFFF) == 0x402; }
+};
+struct ResultTargetLocked {
+    static bool Includes(Result result) { return (result.m_value & 0x3FFFFF) == 0xE02; }
+};
 
 // the results of a lack of space (module 2, descriptions 30 to 45): EnsureSaveData's failure initializeSave gives
 // up on (the SDK's name for the range)

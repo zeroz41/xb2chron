@@ -59,9 +59,10 @@ public:
     bool pad_2E;               // updateFace reads it with a slot's flag bit 2
     bool m_seqActive;          // 0x2F: update runs the sequence only with it
     Slot m_slots[3];           // 0x30
-    unsigned int pad_48;       // the constructor sets 0x48-0x54 to -1, 0x50-0x54 as one 8-byte store after the
-    unsigned int pad_4C;       // sequence (an array its body fills)
-    unsigned int pad_50[2];
+    unsigned int pad_48;       // -1 from the constructor
+    // 0x4C: the constructor's body fills it with -1 (Switch 2 stores 0x4C-0x50 as one 8-byte store after the
+    // sequence, then 0x54); nothing else in this unit reads it (role unproven; the name is not the original's)
+    unsigned int m_spareSlots[3];
     GfMenuSequence<GfMenuObjBladeChange, 4> m_seq;  // 0x58
 };
 }  // namespace gf

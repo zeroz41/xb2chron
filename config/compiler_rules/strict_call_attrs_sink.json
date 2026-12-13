@@ -1,0 +1,71 @@
+{
+ "about": [
+  "build.clang_patches rule `strict-call-attrs-sink`: SimplifyCFG sinks two calls from the predecessors of a block into",
+  "one only when their attribute lists are equal, as LLVM 19 did, not when they merely have a common intersection.",
+  "LLVM 20 allowed the intersection (4d4beeb43c, `[SimplifyCFG] Supporting hoisting/sinking callbases with differing",
+  "attrs`): canSinkInstructions asks `I->isSameOperationAs(I0, Instruction::CompareUsingIntersectedAttrs)`, which",
+  "calls Instruction::hasSameSpecialState(I0, /*IgnoreAlignment=*/false, /*IntersectAttrs=*/true). The game's",
+  "optimiser (19.1.7) does not sink these calls; LLVM 22's backend does, in the AArch64 atomic-tidy simplifycfg",
+  "(sinkCommonInsts). Two calls that differ in one argument whose parameter attributes differ (`nonnull` on",
+  "`data + ofs` vs none on `nullptr`, `dereferenceable(920)` vs `(1712)`) stay two calls, as the game has them",
+  "(DrMdoCtlMpf::DrMdoCtlMpf, DrShdLgtHybrid::render, wnd::WindProbe::setAreaWind,",
+  "GfMenuMissionAdapter::update_MemberFieldSkillColor). The edits pass IntersectAttrs = false at that one call site",
+  "(Linux and macOS: the inlined isSameOperationAs's hasSameSpecialState call; Windows: the out-of-line",
+  "isSameOperationAs call's flags, 4 -> 0, whose other bits are 0 there). Hoisting, invoke merging and EarlyCSE keep",
+  "intersecting.",
+  "It follows `no-cheaper-cmp-imm-adjust` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use, no-usubsat-one-lowering,",
+  "no-coalescer-terminal-rule, shift-pair-mask-for-loads, no-rev16-any-extend, no-csel-one-csinc,",
+  "pow2-switch-unreachable-default, no-ctpop-pow2-unfold, v1-mispredict-penalty-10, no-nsw-signed-cmn and",
+  "no-cheaper-cmp-imm-adjust, in that order) made from the official release. It checks each edit's `old` bytes first and",
+  "the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the instruction",
+  "(virtual address) it changes. A macOS copy's ad hoc code signature gets the changed page's hash after the edits",
+  "(build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn` and `no-cheaper-cmp-imm-adjust`",
+   "sha256": "19a31202af194f9581fabd35259a5cfc385b965d894907e5fa0d265358eee56a",
+   "patched_sha256": "28e81384892cce9e77b2112f116cbc3333a3cf144cbc0aafcfac730cbfdb2ee8",
+   "edits": [
+    {
+     "offset": "0xc42a1f6",
+     "old": "b901000000",
+     "new": "b900000000",
+     "why": "0xc42a1f6 `mov ecx, 0` instead of `mov ecx, 1` (IntersectAttrs) before `call hasSameSpecialState` in canSinkInstructions (inlined in llvm::simplifyCFG: after the MMRAMetadata of I0 and the opcode, operand count, type and operand type compares of the inlined isSameOperationAs), so sunk calls need equal attributes, as in LLVM 19"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn` and `no-cheaper-cmp-imm-adjust`",
+   "sha256": "414b2b30a69b15dd1869125be4a55e5c0c0f21dfc060fc76b14e003e0992d7a4",
+   "patched_sha256": "aa1543c160eb53e3ed7b79e56ffce465177cf17dff5c11e180daba257b1dfae3",
+   "edits": [
+    {
+     "offset": "0x4c5986",
+     "old": "41b804000000",
+     "new": "41b800000000",
+     "why": "0x1404c6586 `mov r8d, 0` instead of `mov r8d, 4` (CompareUsingIntersectedAttrs) before `call isSameOperationAs` in canSinkInstructions (inlined in llvm::simplifyCFG: between the MMRAMetadata of I0 and that of I in the loop over the instructions), so sunk calls need equal attributes, as in LLVM 19"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn` and `no-cheaper-cmp-imm-adjust`",
+   "sha256": "2121f9ce7848e6fcaafbbce8701830ba768150a5f6961696d995c286eb2335a3",
+   "patched_sha256": "3f92991c2f1f31f9fb1d36838fc0bdfab121bd70fc8033fded9cf7e144686b7a",
+   "edits": [
+    {
+     "offset": "0x8c0edc",
+     "old": "23008052",
+     "new": "03008052",
+     "why": "0x1008c0edc `mov w3, #0` instead of `mov w3, #1` (IntersectAttrs) before `bl hasSameSpecialState` in canSinkInstructions (inlined in llvm::simplifyCFG: after the MMRAMetadata of I0 and the opcode, operand count, type and operand type compares of the inlined isSameOperationAs), so sunk calls need equal attributes, as in LLVM 19"
+    }
+   ]
+  }
+ ]
+}

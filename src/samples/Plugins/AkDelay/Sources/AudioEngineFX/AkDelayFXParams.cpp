@@ -13,14 +13,14 @@ AK::IAkPluginParam* CAkDelayFXParams::Clone(AK::IAkPluginMemAlloc* in_pAllocator
 AKRESULT CAkDelayFXParams::Init(AK::IAkPluginMemAlloc* in_pAllocator, const void* in_pParamsBlock,
                                 AkUInt32 in_ulBlockSize) {
     if (in_ulBlockSize == 0) {
-        m_ParamsNonRTPC.fDelayTime = 0.5f;
-        m_ParamsRTPC.fFeedback = 0.0f;
-        m_ParamsRTPC.fWetDryMix = 0.5f;
-        m_ParamsRTPC.fOutputLevel = 1.0f;
-        m_ParamsRTPC.bFeedbackEnabled = false;
-        m_ParamsNonRTPC.bProcessLFE = true;
-        m_ParamsRTPC.bHasChanged = true;
-        m_ParamsNonRTPC.bHasChanged = true;
+        NonRTPC.fDelayTime = 0.5f;
+        RTPC.fFeedback = 0.0f;
+        RTPC.fWetDryMix = 0.5f;
+        RTPC.fOutputLevel = 1.0f;
+        RTPC.bFeedbackEnabled = false;
+        NonRTPC.bProcessLFE = true;
+        RTPC.bHasChanged = true;
+        NonRTPC.bHasChanged = true;
         return AK_Success;
     }
     return SetParamsBlock(in_pParamsBlock, in_ulBlockSize);
@@ -33,17 +33,17 @@ AKRESULT CAkDelayFXParams::Term(AK::IAkPluginMemAlloc* in_pAllocator) {
 
 AKRESULT CAkDelayFXParams::SetParamsBlock(const void* in_pParamsBlock, AkUInt32 in_ulBlockSize) {
     const AkUInt8* pParamsBlock = static_cast<const AkUInt8*>(in_pParamsBlock);
-    m_ParamsNonRTPC.fDelayTime = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_ParamsRTPC.fFeedback = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_ParamsRTPC.fWetDryMix = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
-    m_ParamsRTPC.fOutputLevel = AK::dBToLin(AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize));
-    m_ParamsRTPC.bFeedbackEnabled = AK::ReadBankData<bool>(pParamsBlock, in_ulBlockSize);
-    m_ParamsNonRTPC.bProcessLFE = AK::ReadBankData<bool>(pParamsBlock, in_ulBlockSize);
+    NonRTPC.fDelayTime = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    RTPC.fFeedback = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    RTPC.fWetDryMix = AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize);
+    RTPC.fOutputLevel = AK::dBToLin(AK::ReadBankData<AkReal32>(pParamsBlock, in_ulBlockSize));
+    RTPC.bFeedbackEnabled = AK::ReadBankData<bool>(pParamsBlock, in_ulBlockSize);
+    NonRTPC.bProcessLFE = AK::ReadBankData<bool>(pParamsBlock, in_ulBlockSize);
     // Percent parameters to 0..1.
-    m_ParamsRTPC.fFeedback *= 0.01f;
-    m_ParamsRTPC.fWetDryMix *= 0.01f;
-    m_ParamsRTPC.bHasChanged = true;
-    m_ParamsNonRTPC.bHasChanged = true;
+    RTPC.fFeedback *= 0.01f;
+    RTPC.fWetDryMix *= 0.01f;
+    RTPC.bHasChanged = true;
+    NonRTPC.bHasChanged = true;
     return AK_Success;
 }
 
@@ -51,32 +51,32 @@ AKRESULT CAkDelayFXParams::SetParam(AkPluginParamID in_paramID, const void* in_p
     const AkReal32* pfValue = static_cast<const AkReal32*>(in_pValue);
     switch (in_paramID) {
     case 0:
-        m_ParamsNonRTPC.fDelayTime = *pfValue;
-        m_ParamsNonRTPC.bHasChanged = true;
+        NonRTPC.fDelayTime = *pfValue;
+        NonRTPC.bHasChanged = true;
         break;
     case 1: {
         AkReal32 fFeedback = AK::AkClamp(*pfValue, 0.0f, 100.0f);
-        m_ParamsRTPC.fFeedback = fFeedback * 0.01f;
-        m_ParamsRTPC.bHasChanged = true;
+        RTPC.fFeedback = fFeedback * 0.01f;
+        RTPC.bHasChanged = true;
         break;
     }
     case 2: {
         AkReal32 fWetDryMix = AK::AkClamp(*pfValue, 0.0f, 100.0f);
-        m_ParamsRTPC.fWetDryMix = fWetDryMix * 0.01f;
+        RTPC.fWetDryMix = fWetDryMix * 0.01f;
         break;
     }
     case 3: {
         AkReal32 fOutputLevel = AK::AkClamp(*pfValue, -96.3f, 0.0f);
-        m_ParamsRTPC.fOutputLevel = AK::dBToLin(fOutputLevel);
+        RTPC.fOutputLevel = AK::dBToLin(fOutputLevel);
         break;
     }
     case 4:
-        m_ParamsRTPC.bFeedbackEnabled = *pfValue != 0.0f;
-        m_ParamsRTPC.bHasChanged = true;
+        RTPC.bFeedbackEnabled = *pfValue != 0.0f;
+        RTPC.bHasChanged = true;
         break;
     case 5:
-        m_ParamsNonRTPC.bProcessLFE = *static_cast<const bool*>(in_pValue);
-        m_ParamsNonRTPC.bHasChanged = true;
+        NonRTPC.bProcessLFE = *static_cast<const bool*>(in_pValue);
+        NonRTPC.bHasChanged = true;
         break;
     default:
         return AK_InvalidParameter;

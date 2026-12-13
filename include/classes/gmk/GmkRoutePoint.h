@@ -22,6 +22,9 @@ public:
         mm::Vec3 pad_10;
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
+    // writable: the route point lists' createGmk move the points by the list's placement in place (the name is
+    // not the original's)
+    Data* getData() { return reinterpret_cast<Data*>(const_cast<unsigned char*>(m_createInfo.m_data)); }
     GmkRoutePoint() : pad_48(nullptr) {}  // inline: resize/extend construct in place with these stores
     // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
     virtual ~GmkRoutePoint() { dispose(); }  // slot 0

@@ -25,7 +25,7 @@ static const TUnk_E31EA8::TypeSetup s_typeSetups[] = {
     {&TUnk_E31EA8::fn_71003B91C0, {0, 0, 100}},
 };
 
-GfMenuAdapter* fn_71003B8DB0(unsigned int handle, unsigned int type, GF_OBJ_HANDLE* obj, bool changed) {
+TUnk_E31EA8* fn_71003B8DB0(unsigned int handle, unsigned int type, GF_OBJ_HANDLE* obj, bool changed) {
     ui::UIObjectAcc acc(handle);
     if (acc.m_object == nullptr) {
         return nullptr;

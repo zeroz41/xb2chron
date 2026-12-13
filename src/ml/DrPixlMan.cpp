@@ -360,10 +360,11 @@ DrPixlMan* DrPixlMan::get() { return s_pInstance; }
 DrPixlMan::~DrPixlMan() { releaseColorBuffer(); }
 
 void DrPixlMan::resetColorBuff(bool capture) {
-    // calcColorBuffer does not read its last two arguments: every caller leaves them unset
-    float unusedW;
-    float unusedH;
-    calcColorBuffer(m_objTbl, m_drMan->m_curViewInfo->m_width, m_drMan->m_curViewInfo->m_height, unusedW, unusedH);
+    if (m_cateIdx == 0 && m_upscale != nullptr) {
+        m_upscale->fn_710083F280(0);
+    }
+    calcColorBuffer(m_objTbl, m_drMan->m_curViewInfo->m_width, m_drMan->m_curViewInfo->m_height,
+                    m_drMan->m_curViewInfo->m_renderWidth, m_drMan->m_curViewInfo->m_renderHeight);
     m_objTbl->m_postMan->resetColorBuff();
     m_objTbl->m_deferred->resetColorBuff();
     if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_iblColorMode == 2) {
@@ -384,11 +385,11 @@ void DrPixlMan::resetColorBuff(bool capture) {
         }
     }
     m_objTbl->m_flags |= 0x40;  // SW2 moved this bit from 0x20 (updateShadowDisplayList clears it)
-    if ((m_objTbl->m_flags & 4) && m_objTbl->m_capture != nullptr) {
-        m_objTbl->m_capture->setTextureInfo(m_drMan->m_curViewInfo->m_renderWidth,
-                                            m_drMan->m_curViewInfo->m_renderHeight,
-                                            static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_RGBA_8), true,
-                                            DrPixlMemMan::get()->m_captureOfs);
+    DrPixlRenderTarget* captureObj = m_objTbl->m_capture;
+    if (captureObj != nullptr && (captureObj->m_width != m_drMan->m_curViewInfo->m_renderWidth ||
+                                  captureObj->m_height != m_drMan->m_curViewInfo->m_renderHeight)) {
+        captureObj->setTextureInfo(m_drMan->m_curViewInfo->m_renderWidth, m_drMan->m_curViewInfo->m_renderHeight,
+                                static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_RGBA_8), false, 0);
     }
 }
 
@@ -2567,7 +2568,9 @@ void DrPixlPostObjHistgram::resetMaxLuminance(float maxLum) {
     }
 }
 
-void DrPixlTileParm::update() { m_idx = DrMan::get()->m_qualityMode == 0; }
+// SW2 0x710085E060 (2.0.0 order: after the destructor, before DrPixlMdlSampler's constructor; caller DrMan::begin):
+// always the first set, no DrMan::m_qualityMode test any more
+void DrPixlTileParm::update() { m_idx = 0; }
 
 DrPixlMdlSampler::DrPixlMdlSampler() {
     // SW2 starts both samplers at 10 and 3 (SW1: 4 and 1)
@@ -2703,8 +2706,11 @@ bool DrPixlPostParm::updateSpec() {
     return false;
 }
 
+// SW2 0x710085F390: both products are float locals (both fmuls come before the conversions)
 void DrPixlPostParm::calcOfsRenderCheck(float x, float y) {
-    m_ofsRenderCheck = (unsigned int)(x * 100.0f) | ((unsigned int)(y * 100.0f) << 8);
+    float ofsX = x * 100.0f;
+    float ofsY = y * 100.0f;
+    m_ofsRenderCheck = (unsigned int)ofsX | ((unsigned int)ofsY << 8);
 }
 
 void DrPixlPostParm::calcReductionBuffer(int& width, int& height) {
@@ -2741,6 +2747,14 @@ void DrPixlPostParm::getRanDropLayerInfo(unsigned int layer, stRainDropLayerInfo
     info.m_param2 = m_rainDropLayer[2][layer];
     info.m_param3 = m_rainDropLayer[4][layer];
     info.m_param4 = m_rainDropLayer[3][layer];
+}
+
+bool DrPixlPostParm::fn_710085F4B0() const { return m_ssrGpuCheckOff || m_gpuCheckOffCount > 0; }
+
+void DrPixlPostParm::fn_710085F4D0() {
+    m_ssrGpuCheckOff = m_resetScene[DrMan::s_nDblIdx];
+    m_resetScene[DrMan::s_nDblIdx] = false;
+    m_gpuCheckOffCount = m_ssrGpuCheckOff ? 9 : (m_gpuCheckOffCount > 0 ? m_gpuCheckOffCount - 1 : 0);
 }
 
 void DrPixlPostParm::resetScene() { m_resetScene[DrMan::s_nDblStockIdx] = true; }
@@ -2794,9 +2808,8 @@ void DrPixlPostParm::setGlassBrk(bool enable, unsigned int arg) {
 
 bool DrPixlPostParm::getRainDropOn() const { return m_rainDrop; }
 
-float DrPixlPostParm::getTMAASharpness(unsigned int type) const {
-    return DrMan::getIns()->m_qualityMode == 0 ? m_tmaaSharpnessAlt[type] : m_tmaaSharpness[type];
-}
+// SW2 (0x710085F760, only caller DrPixlPostObjTMAA::renderSharpnessImpl): no m_qualityMode choice any more
+float DrPixlPostParm::getTMAASharpness(unsigned int type) const { return m_tmaaSharpness[type]; }
 
 bool DrPixlPostParm::getSSRWithTrans() const { return !DrMan::getIns()->m_autoResetScene; }
 
@@ -2819,6 +2832,10 @@ DrPixlRenderTarget::~DrPixlRenderTarget() { releaseWork(); }
 DrPixlRenderCubeMapMipMap::DrPixlRenderCubeMapMipMap(DrMan* drMan) { m_drMan = drMan; }
 
 DrPixlRenderCubeMapMipMap::~DrPixlRenderCubeMapMipMap() { releaseWork(); }
+
+DrPixlRenderCubeMapArrayMipMap::DrPixlRenderCubeMapArrayMipMap(DrMan* drMan) { m_drMan = drMan; }
+
+DrPixlRenderCubeMapArrayMipMap::~DrPixlRenderCubeMapArrayMipMap() { releaseWork(); }
 
 void DrPixlShadowCacheMan::buffUpdate() {
     createCacheBuff();

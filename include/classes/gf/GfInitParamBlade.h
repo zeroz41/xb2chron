@@ -29,7 +29,7 @@ public:
         pad_a4 = false;
         pad_a5 = false;
         pad_84 = 1;
-        pad_82 = 1;
+        m_cameraFade = 1;
     }
     // setupForParty: 1, and its bool argument
     // Switch 2 orders the fields otherwise (GfObjSetupBlade's constructor, isAllWeapon); the comments are in the

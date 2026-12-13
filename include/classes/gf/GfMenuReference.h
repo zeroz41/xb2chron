@@ -21,6 +21,15 @@ namespace gf {
 class GfMenuReference : public ::mm::mtl::PtrSingleton< ::gf::GfMenuReference> {
 public:
     static void setPartyStatusLock(unsigned int index, bool lock);  // 1.0.0 symbol
+    // whether any party status lock is set (2.0.0 symbol, out of line at 0x710045F6B8 there; Switch 2 has no copy:
+    // setPartyStatusLock inlines it)
+    static bool isPartyStatusLock() {
+        GfMenuReference* menu = get();
+        if (menu) {
+            return menu->m_partyStatusLock.any();
+        }
+        return false;
+    }
     // 1.0.0 symbol (GfMenuManager::gevBattleEnd passes 0 in 1.0.0 and 3.0.1); 3.0.1's copy still carries a
     // placeholder name (fn_71003670E4)
     static void setChainNum(unsigned int num);
@@ -297,7 +306,7 @@ public:
         // (record 0) or "LAY_gauge" (record 1) events (GfMenuObjPartyGauge::setLockSirenEN etc.); the names are not the
         // original's
         bool m_stateA;
-        unsigned char m_stateB;
+        unsigned char m_stateB;  // not a bool: GaugeListener::reciveEvent tests it with cbnz (a bool gives tbnz)
         // no explicit tail member: getIraSirenInfo's guarded dummy zeroes 7 bytes and is not merged with the file's
         // other statics, as the original's (an explicit pad byte here lets GlobalMerge take it)
     };
@@ -463,8 +472,10 @@ public:
     unsigned char pad_4CCEC[0x4];
     ui::UIStr m_referenceString[13];  // getReferenceString/setReferenceString
     ArtsPaletteSlot m_artsPaletteEx[6];  // slots 3..8
-    unsigned int m_partyStatusLock;  // setPartyStatusLock's locks; clearPartyStatusLock clears them
-    unsigned char pad_4CF1C[0x4];
+    ::mm::mtl::Bitflag<32> m_partyStatusLock;  // setPartyStatusLock's locks; clearPartyStatusLock clears them
+    // setPartyStatusLock: 0 when the first lock is set, 30 when the last one is cleared (a frame count before the
+    // party status unlocks, as it reads; the name is not the original's)
+    int m_partyStatusUnlockWait;
     // setBattleTime/getBattleTime's seconds (the name is not the original's): GfMenuBattleAdapter::update_BattleTime
     // shows them as minutes and seconds
     float m_timeSeconds;

@@ -67,6 +67,10 @@ public:
     virtual AKRESULT Term(AK::IAkPluginMemAlloc* in_pAllocator);
     virtual AKRESULT SetParamsBlock(const void* in_pParamsBlock, AkUInt32 in_ulBlockSize);
 
+    // Copies the parameters out (0x4A bytes; inferred SDK GetParams); the effect's Init calls it. Its code sits in
+    // unit_7100950A30.
+    void fn_7100950A30(AkHarmonizerFXParams* out_pParams);
+
     AK::AkFXParameterChangeHandler<AKHARMONIZER_NUM_PARAMS> m_paramChangeHandler;
     AkHarmonizerFXParams m_Params;
 };

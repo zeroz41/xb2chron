@@ -48,6 +48,4 @@ bool GfAssetMultiBind::unloadedAsset(GF_OBJ_HANDLE* handle) {
     return true;
 }
 
-GfAssetMultiBind::~GfAssetMultiBind() {}
-
 }  // namespace gf

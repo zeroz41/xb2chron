@@ -4,6 +4,7 @@
 #include "classes/fw/TUnk_E1D820.h"
 #include "classes/fw/FrameworkMemory.h"
 #include "classes/ml/DevFileNxTh.h"
+#include "ml/SystemErrorApplet.h"
 #include "classes/ml/WorkCpu.h"
 #include "classes/mm/mtl/IAllocator.h"
 #include "classes/mm/threading/Thread.h"
@@ -199,15 +200,15 @@ unsigned int TUnk_E1D820::fn_7100154950(void* argument) {
     if (manager->fn_7100154A30()) {
         nn::Result result = {0x16073};
         manager->m_errorShown = true;
-        fn_7100B7C870(result);
+        ml::SystemErrorApplet::showApplet(result);
     } else if (manager->fn_7100154A50()) {
         nn::Result result = {0x8073};
         manager->m_errorShown = true;
-        fn_7100B7C870(result);
+        ml::SystemErrorApplet::showApplet(result);
     } else if (manager->fn_7100154A70()) {
         nn::Result result = {0xA073};
         manager->m_errorShown = true;
-        fn_7100B7C870(result);
+        ml::SystemErrorApplet::showApplet(result);
     }
     return 0;
 }

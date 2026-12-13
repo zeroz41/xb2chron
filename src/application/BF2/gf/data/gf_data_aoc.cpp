@@ -25,6 +25,10 @@ static const int s_keys6[] = {1523903846, 0};
 // lbl_7100B4C860 (the name is not the original's)
 static const int* s_keyTables[6] = {s_keys1, s_keys2, s_keys3, s_keys4, s_keys5, s_keys6};
 
+GfDataAoc::GfDataAoc(const GfSetupParam& param) : m_ready(false) {
+    initialize(param);
+}
+
 void GfDataAoc::initialize(const GfSetupParam&) {
     for (int i = 0; i < 6; i++) {
         m_ids[i] = -1;

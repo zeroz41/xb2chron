@@ -1,0 +1,26 @@
+{
+ "about": [
+  "build.header_patches rule `piecewise-construct-inline`: std::piecewise_construct is an inline variable before",
+  "C++17 too, as in the SDK's libc++: code reaches it through the GOT (adrp + ldr of its slot, default visibility",
+  "under -fPIC) and the link keeps one copy, the first user's, in that unit's .rodata. libc++ 19 in C++14 mode makes",
+  "it an internal constexpr instead (adrp + add of a local copy in every unit), so every map/unordered_map",
+  "operator[] or try_emplace caller compiles otherwise. Not an extern object: libc++ itself is imported from the SDK",
+  "(its functions are PLT stubs), yet the object lies in the program's own .rodata, so a program unit defines it.",
+  "zkit edits a copy of the release's header whose SHA-256 is the patch's `sha256` and checks the result against",
+  "`patched_sha256` (build.patched_headers)."
+ ],
+ "file": "__utility/piecewise_construct.h",
+ "patches": [
+  {
+   "release": "libc++ 19.1.7, libcxx-19.1.7.src.tar.xz: include/__utility/piecewise_construct.h",
+   "sha256": "2477f8de88a6a87d87293eab9d3895c4c5acf8a3c139e19918b40b46216b2c03",
+   "patched_sha256": "5dff25edcf7467781fa62629d8b43a968152661144b1bd0623f9f32f20281b2c",
+   "edits": [
+    {
+     "old": "#elif !defined(_LIBCPP_CXX03_LANG)\nconstexpr piecewise_construct_t piecewise_construct = piecewise_construct_t();\n",
+     "new": "#elif !defined(_LIBCPP_CXX03_LANG)\n// the SDK's copy makes it an inline variable before C++17 too: one object, reached through the GOT\ninline constexpr piecewise_construct_t piecewise_construct = piecewise_construct_t();\n"
+    }
+   ]
+  }
+ ]
+}

@@ -11,6 +11,7 @@
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfMenuCallContext; }
 namespace gf { class GfMenuAdapter; }
+namespace gf { class TUnk_E31EA8; }
 namespace gf { class GfMenuBladeList; }
 namespace gf { class GfMenuReferenceNumber; }
 namespace gf { class GF_SCOM_HANDLE; }
@@ -288,14 +289,13 @@ public:
     static void fn_71004BF230();
     static void fn_71004BF2A0();
     static void fn_71004BF310();
-    // the listener's events 0x100 and 0x101 (not written: they call slot 3 of fn_71003B8DB0's adapter class, which
-    // is not declared yet): bind the battle watcher's party members to their parts' adapters and objects through
-    // the layout table lbl_7100C31D20, or unbind all (-1)
+    // the listener's events 0x100 and 0x101: bind the battle watcher's party members to their parts' adapters and
+    // objects (each member's row of the layout table lbl_7100C31D20 by the party size and its slot id), or unbind all (-1)
     void fn_71004C0380();
     void fn_71004C0570();
 
     // (the names are not the original's)
-    GfMenuAdapter* m_adapters[6][7];  // 0x28: per member, the adapters initialize made (fn_71003B8DB0), in order
+    TUnk_E31EA8* m_adapters[6][7];  // 0x28: per member, the adapters initialize made (fn_71003B8DB0), in order
     PcParts m_pcs[6];                 // 0x178
 };
 

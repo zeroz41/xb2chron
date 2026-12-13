@@ -168,6 +168,4 @@ const char* UpdatableObjectManager::getName() const {
     return "UpdatableObjectManager";
 }
 
-UpdatableObjectFactory::~UpdatableObjectFactory() {}
-
 }  // namespace fw

@@ -22,6 +22,9 @@ public:
     // out of line with no callers; the UIManager open*UI waits inline it with false (drop the skipping bit)
     void skip(bool skip, float frame);
     void setSkipVolume(bool);  // out of line
+    // bit 1: setSkipVolume(true) has started the skip volume (SeqManager::exec_grass::update fades out instead of
+    // breaking the glass while it is set); the name is not the original's
+    bool isSkipVolume() const { return m_flags & 2; }
 
 private:
     // bit 0: skipping (isSkip); the name is not the original's

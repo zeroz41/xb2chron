@@ -12,7 +12,7 @@ namespace fw {
 // table 0x7100B417A0
 class TransformManager : public ::mm::mtl::PtrSingleton< ::fw::TransformManager> {
 public:
-    virtual ~TransformManager();  // slot 0
+    virtual ~TransformManager() {}  // slot 0
     void update(unsigned int layerMask);  // Framework::update runs it per layer
 
     // updater linked last into layer's list (inline: GfComTransform::setup and changeLayer; the name is not the

@@ -10,8 +10,8 @@ namespace gf {
 // table 0x7100B6B900: the game's scripts, each a fw::ScriptManager script under a fixed id
 class GfScriptManager : public ::mm::mtl::PtrSingleton< ::gf::GfScriptManager> {
 public:
-    // out of line in 1.0.0; build inlines it in 3.0.1
-    GfScriptManager(const GfSetupParam& param) : m_initialized(false) { initialize(param); }
+    // out of line in 1.0.0 and on Switch 2 (fn_710065BE90); Switch 1's build inlines it
+    GfScriptManager(const GfSetupParam& param);
     virtual ~GfScriptManager();  // slot 0
     void initialize(const GfSetupParam& param);
     void finalize();

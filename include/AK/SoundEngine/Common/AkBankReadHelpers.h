@@ -14,6 +14,15 @@ inline T ReadBankData(const AkUInt8*& io_rptr, AkUInt32& io_rSize) {
     return value;
 }
 
+// The optimized build's form (no size to count down): the actions' parameter readers (unit_71009E9980) only move the
+// cursor.
+template <typename T>
+inline T ReadBankData(AkUInt8*& io_rptr) {
+    T value = *reinterpret_cast<const T*>(io_rptr);
+    io_rptr += sizeof(T);
+    return value;
+}
+
 }  // namespace AK
 
 #endif

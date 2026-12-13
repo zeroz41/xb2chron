@@ -21,7 +21,7 @@ public:
 
     // Switch 2 adds three fields (the constructor 0x7100632240 stores them; isFlyInsect 0x7100591550 reads
     // m_actMoveId at 0xb0); the comments are in the Switch 1 layout below
-    unsigned int pad_6c;
+    unsigned int m_enParamId;  // what GfObjAcc::getEnParamId returns (role from that getter; the name is not the original's)
     unsigned int m_enArrangeId;  // 0x70
     unsigned int pad_sw2_74;  // Switch 2 only: the init param's m_popId
     unsigned int pad_sw2_78;  // Switch 2 only (zeroed)

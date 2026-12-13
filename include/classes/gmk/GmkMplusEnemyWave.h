@@ -76,6 +76,8 @@ public:
     unsigned int getBindedEnemyNum() const { return getData()->m_enemyEnd - getData()->m_enemyBegin; }
     // inline (defined in GmkElevator.cpp's unit): GmkEnemyWave::getBindedEnemy's clone
     GmkEnemy* getBindedEnemy(unsigned int index);
+    // GmkEnemyWave::isPopCondMatched's clone without the Ira event test (by shape; its steps call it)
+    bool fn_71006AC8A0() const;
     // the step create starts with (GmkEnemyWave::seqWaitToValidLinkGmkList's clone, by shape)
     void fn_71006ACCC0(float dt);
     // GmkEnemyWave::reset's clone (by shape; fn_71006ACCC0 and fn_71006ADE80 call it)

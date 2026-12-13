@@ -1,0 +1,874 @@
+#ifndef UNIT_71009CF7B0_H
+#define UNIT_71009CF7B0_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/Common/IAkStreamMgr.h"  // g_pStreamMgr
+#include "AK/SoundEngine/unit_71009CF7B0.h"
+#include "unit_710096A780.h"
+#include "AK/SoundEngine/Common/AkIndexable.h"
+#include "AK/Tools/Common/AkLock.h"
+#include "unit_7100A5A300.h"  // TUnk_A5B150
+#include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_ThreadProperties
+
+// Wwise (Audiokinetic) data of unit_71009CF7B0 with no symbols.
+
+// State of the 64-bit linear congruential generator (x * 6364136223846793005 + 1) the plug-in services' random entries
+// (TUnk_E5CB50 in AkPluginServices.h) advance; the sound engine's code uses it widely.
+extern AkUInt64 g_akRandomSeed;  // lbl_71011CA678 (the name is not the original's)
+
+// The sound engine's settings in unsplit .data (proposed names; the SDK keeps them in AkAudioLibSettings).
+extern AkUInt32 g_uSampleRate;          // lbl_7100E900F4, 48000 (the name is not the original's)
+extern AkUInt32 g_uNumSamplesPerFrame;  // lbl_7100E90100, 512 (the name is not the original's)
+// A quarter of the buffer tick in milliseconds (fn_7100A6D590 sets it from the frame size and the sample rate; the audio
+// thread's loop fn_7100ACFFE0 waits four of them). Proposed name, lbl_7100E900FC; the name is not the original's.
+extern AkUInt32 g_uQuarterBufferTickMs;
+// Set while the engine renders offline (lbl_71011CA60C; the name is not the original's).
+extern bool g_bOfflineRendering;
+// A mode fn_71009CF680 sets (it calls fn_7100A99C80 when the value changes); at 1, TUnk_E5EE00's slot 15 resets
+// value slots 2, 3 and 12..23 before applying the offsets, and slot 10 files offsets instead of adding (lbl_71011CA680;
+// role unproven, the name is not the original's).
+extern AkUInt32 g_uParamMode;
+// The state manager (lbl_71011CA620; the sound engine's init fn_71009D1520 makes it, unit_7100A89490.h; the name is not
+// the original's).
+class TUnk_A89490;
+extern TUnk_A89490* g_pStateMgr;
+// Set once the engine is initialized (lbl_71011CA688; inferred AK::SoundEngine::IsInitialized's flag; the name is not
+// the original's).
+extern bool g_bInitialized;
+// The platform output object (lbl_71011CBFA0, unit_7100ACD620's .bss: fn_7100AD0370 makes a TUnk_E602B8 there,
+// fn_7100AD0480 deletes it; inferred the SDK's platform context; the name is not the original's).
+class TUnk_E602B8;  // unit_7100ACD620.h
+extern TUnk_E602B8* g_pPlatformContext;
+
+// The engine's init settings (0xB0 bytes; inferred AkInitSettings): only the fields read so far.
+struct TUnk_1CA690 {
+    AkUInt8 pad_0[0xC];
+    // +0xC: the bytes of the audio manager's message queue (fn_71009DC1E0 allocates them; inferred uCommandQueueSize)
+    AkUInt32 uMsgQueueSize;
+    bool bBankMgrFlag;  // +0x10: what the bank manager's game-sync member keeps (role unproven)
+    AkUInt8 pad_11[0x7];
+    // +0x18: the samples of one audio frame (fn_7100AD0310 hands it to the buffer settings fn_7100A6D590; inferred
+    // uNumSamplesPerFrame)
+    AkUInt32 uNumSamplesPerFrame;
+    AkUInt8 pad_1C[0x14];
+    // +0x30: the main output's speaker setup (fn_7100AD0370 acquires device notifications for a configuration type
+    // above 3 or an invalid one; inferred settingsMainOutput.channelConfig)
+    AkChannelConfig mainOutputChannelConfig;
+    AkUInt8 pad_34[0x2C];
+    // +0x60: how long the audio manager waits without buffers before resetting the output (its starvation check
+    // compares the elapsed milliseconds; inferred uMaxHardwareTimeoutMs)
+    AkUInt32 uMaxHardwareTimeoutMs;
+    AkUInt8 pad_64[0x1];
+    // +0x65: the engine performs on its own audio thread (fn_71009DCA00 wakes it, else performs in the caller;
+    // fn_71009E3800 stops it; inferred bUseLEngineThread)
+    bool bUseAudioThread;
+    AkUInt8 pad_66[0x22];
+    // +0x88: the least bytes of each half of the bank reader's read buffer (TUnk_9F8B00 allocates twice the larger
+    // of it and the stream's block size; inferred uBankReadBufferSize)
+    AkUInt32 uBankReadBufferSize;
+    AkUInt8 pad_8C[0x24];
+};
+
+// The engine's platform init settings (0xF8 bytes; inferred AkPlatformInitSettings): only the fields read so far.
+struct TUnk_1CB120 {
+    // +0x0: the settings of the audio thread "AK::EventManager" (fn_7100AD0070 creates it with them; inferred
+    // threadLEngine, the name is not the original's)
+    TUnk_ThreadProperties threadLEngine;
+    AkUInt8 pad_20[0xC4];
+    // +0xE4: the output's sample rate (48000 by default; fn_7100AD0310 hands it to the buffer settings fn_7100A6D590;
+    // inferred uSampleRate)
+    AkUInt32 uSampleRate;
+    // +0xE8: the most buffers one perform renders unless rendering offline (the ProcessPlayCmds job compares the
+    // buffers done with it; role inferred, the name is not the original's)
+    AkUInt16 uMaxBuffersPerPerform;
+    AkUInt8 pad_EA[0x1];
+    // +0xEB: in which of the lower engine's hardware-source jobs fn_7100AD05E0 runs fn_7100AD2810 (set: the
+    // PreProcess job; role unproven, the name is not the original's)
+    bool bHwSourcesInPreProcess;
+    AkUInt8 pad_EC[0x8];
+    // +0xF4: fn_7100AD06C0 reports the output device kind to fn_71009D2B00 only when set (role unproven, the name is
+    // not the original's)
+    bool bReportOutputDevice;
+    // +0xF5: fn_7100AD0370 acquires the output device notification only when set (role unproven, the name is not
+    // the original's)
+    bool bOutputDeviceNotification;
+    AkUInt8 pad_F6[0x2];
+};
+
+// The engine's init settings as Init copied them (layouts not written yet; inferred AkInitSettings and
+// AkPlatformInitSettings). The names are not the original's.
+extern TUnk_1CA690 g_initSettings;          // lbl_71011CA690 (0xB0 bytes)
+extern TUnk_1CB120 g_platformInitSettings;  // lbl_71011CB120 (0xF8 bytes, in AkHashTable.cpp's .bss range)
+
+// Registers a global callback on the plug-ins' lists (inferred AK::SoundEngine::RegisterGlobalCallback).
+AKRESULT fn_71009CF7F0(AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation, void* in_pCookie, AkPluginType in_eType,
+                       AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID);
+
+// The global plug-in context (vtable lbl_7100E57D28, 8 bytes: the vtable pointer only). fn_71009D2040 hands out its
+// one function-local static instance (inferred AK::SoundEngine::GetGlobalPluginContext). The name is not the
+// original's (inferred SDK role: the sound engine's AkGlobalPluginContextImpl).
+class TUnk_E57D28 : public AK::IAkGlobalPluginContext {
+public:
+    // Not constexpr: fn_71009D2040 stores the vtable pointer under the guard.
+    TUnk_E57D28() {}
+
+    virtual AK::IAkStreamMgr* fn_71009CF6E0() const;
+    virtual AkUInt16 fn_71009CF710() const;
+    virtual bool fn_71009CF730() const;
+    virtual AkUInt32 fn_71009CF720() const;
+    virtual AKRESULT fn_71009CF740(const char* in_pszError, AkUInt32 in_eErrorLevel);
+    virtual AKRESULT fn_71009CF750(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkCreatePluginCallback in_pCreateFunc, AkCreateParamCallback in_pCreateParamFunc);
+    virtual AKRESULT fn_71009CF770(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkCreateFileSourceCallback in_pFileCreateFunc,
+                                   AkCreateBankSourceCallback in_pBankCreateFunc);
+    virtual AKRESULT fn_71009CF7B0(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation, void* in_pCookie);
+    virtual AKRESULT fn_71009CF820(AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation);
+    virtual AK::IAkPluginMemAlloc* fn_71009CF970();
+    virtual AKRESULT fn_71009CF980(AkUInt32 in_rtpcID, AkReal32 in_value, AkUInt64 in_gameObjectID,
+                                   AkInt32 in_uValueChangeDuration, AkInt32 in_eFadeCurve,
+                                   bool in_bBypassInternalValueInterpolation);
+    virtual AKRESULT fn_71009CFBA0(AkUInt32 in_busID, AkUInt64 in_busObjectID, AkPluginType in_eType,
+                                   AkUInt32 in_uCompanyID, AkUInt32 in_uPluginID, const void* in_pData,
+                                   AkUInt32 in_uSizeInBytes);
+    virtual void fn_71009D0A10(AkReal32 in_fAzimuth, AkReal32 in_fElevation, AkChannelConfig in_cfgAmbisonics,
+                               AkReal32* out_pVolumes);
+    virtual AKRESULT fn_71009D0A20(void* in_pArg1, AkUInt64 in_uArg2, AkUInt64 in_uArg3, void* in_pArg4);
+    virtual const TUnk_E5E928Params* fn_71009D0CD0(AkUInt32 in_id);
+    virtual AKRESULT fn_71009D0CE0(void* in_pArg1, void* in_pArg2, void* in_pArg3);
+    virtual const TUnk_1CB120* fn_71009CF6F0() const;
+    virtual const TUnk_1CA690* fn_71009CF700() const;
+    virtual AKRESULT fn_71009CFCD0(TUnk_9CFCD0& out_audioSettings) const;
+    virtual AkUInt32 fn_71009CFD20(const char* in_pszString) const;
+    virtual AkUInt32 fn_71009CFDE0(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, AkUInt32 in_uFlags,
+                                   void* in_pCallback, void* in_pCookie);
+    virtual AkUInt32 fn_71009D0380(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, void* in_pPosts,
+                                   AkUInt16 in_uNumPosts, bool in_bAbsoluteOffsets, AkUInt32 in_uFlags,
+                                   void* in_pCallback, void* in_pCookie);
+    virtual AKRESULT fn_71009D0700(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, AkUInt32 in_playingID);
+    virtual TUnk_E602B8* fn_71009D0E90();
+    virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID);
+    virtual AkUInt32 fn_71009D0F20() const;
+    virtual AkUInt32 fn_71009D0900();
+    virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3);
+    virtual void fn_71009D0940(void* in_pArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, AkUInt32 in_uArg4,
+                               AkUInt32 in_uArg5);
+    virtual void fn_71009D09B0(void** io_ppArg1);
+    virtual AkUInt32 fn_71009D09E0() const;
+    virtual AkUInt32 fn_71009D09F0() const;
+    virtual AkUInt32 fn_71009D0A00() const;
+    virtual void fn_71009D0D50(AkUInt32 in_uArg1, AkUInt32 in_uArg2);
+    virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4);
+    virtual void* fn_71009D0F40();
+    virtual void fn_71009D0F50();
+};
+
+// A registered global callback (vtable lbl_7100E57E70, 0x20 bytes): the context the callback gets, holding the
+// callback, its cookie and the next item of its location's list. fn_71009D39E0 allocates them (pool 0x10) into
+// g_aGlobalCallbacks; fn_71009D0F60 calls each through a stack copy. The name is not the original's.
+class TUnk_E57E70 : public TUnk_E57D28 {
+public:
+    TUnk_E57E70(AkGlobalCallbackFunc in_pCallback, void* in_pCookie)
+        : m_pCallback(in_pCallback), m_pCookie(in_pCookie), m_pNextItem(NULL) {}
+
+    AkGlobalCallbackFunc m_pCallback;
+    void* m_pCookie;
+    TUnk_E57E70* m_pNextItem;
+};
+
+// The same for the engine's own callback lists g_aEngineCallbacks (vtable lbl_7100E57FB8, 0x20 bytes, items made by
+// fn_71009D3B80). The name is not the original's.
+class TUnk_E57FB8 : public TUnk_E57D28 {
+public:
+    AkGlobalCallbackFunc m_pCallback;
+    void* m_pCookie;
+    TUnk_E57FB8* m_pNextItem;
+};
+
+// One location's callback list (0x18 bytes): count, last, first (inferred SDK AkListBare with count and last
+// policies). The name is not the original's.
+struct TUnk_1CA740 {
+    void AddLast(TUnk_E57E70* in_pItem) {
+        if (m_pFirst == NULL) {
+            m_pFirst = in_pItem;
+        } else {
+            m_pLast->m_pNextItem = in_pItem;
+        }
+        m_pLast = in_pItem;
+        ++m_ulNumListItems;
+    }
+
+    AkUInt32 m_ulNumListItems;
+    TUnk_E57E70* m_pLast;
+    TUnk_E57E70* m_pFirst;
+};
+
+// The plug-ins' global callbacks, one list per location bit (lbl_71011CA740, 15 lists; the name is not the
+// original's).
+extern TUnk_1CA740 g_aGlobalCallbacks[15];
+
+// Adds a callback to every location of the mask (allocations from pool 0x10); calls it at once for the register
+// location (bit 0). 31 for no callback or a mask past bit 14, 52 when an allocation fails.
+AKRESULT fn_71009D39E0(TUnk_1CA740* io_pLists, AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation,
+                       void* in_pCookie, AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID);
+// Removes a callback from every location of the mask (inferred AK::SoundEngine::UnregisterGlobalCallback).
+AKRESULT fn_71009CF840(AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation);
+// The global context (inferred AK::SoundEngine::GetGlobalPluginContext).
+AK::IAkGlobalPluginContext* fn_71009D2040();
+
+// The SDK's pool new (inferred AkNew): a non-throwing allocation from a memory pool id (fn_710096C370), so the
+// result is tested before the constructor runs.
+inline void* operator new(size_t in_uSize, int in_poolId) throw() {
+    return fn_710096C370(in_poolId, in_uSize);
+}
+
+// The sound engine's scoped lock (an empty object on the stack: fn_7100A1F540 takes the engine's lock, fn_7100A1F590
+// gives it back; unit_7100A02D00). The name is not the original's.
+class TUnk_A1F540 {
+public:
+    TUnk_A1F540();   // fn_7100A1F540
+    ~TUnk_A1F540();  // fn_7100A1F590
+};
+
+// Calls the plug-ins' global callbacks registered for in_eLocation (2 at the perform prologue, 0x40 at its end;
+// inferred the SDK's global-callback dispatch); answers a job result.
+class AkJobResult;  // AkAudiolib/Common/AkHashTable.h
+AkJobResult fn_71009D1060(AkUInt32 in_eLocation);
+
+// Callees in other units (placeholders; the classes they belong to are not known yet).
+// unit_7100A02D00: registers a plug-in's factories (type, company, id, create, create params, device list).
+AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                       AkCreatePluginCallback in_pCreateFunc, AkCreateParamCallback in_pCreateParamFunc,
+                       AkGetDeviceListCallback in_pGetDeviceListFunc);
+// unit_7100A02D00: registers a codec's descriptor.
+AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const AkCodecDescriptor& in_rDescriptor);
+// unit_7100A70AE0: ambisonic encoding gains of a direction for a channel count (order from table lbl_7100C44B88).
+void fn_7100A777C0(AkReal32* out_pVolumes, AkUInt32 in_uNumChannels, AkReal32 in_fAzimuth, AkReal32 in_fElevation);
+// unit_7100A96280 (declared in its header): the index-12 object's parameters by id, its count raised, or null.
+const TUnk_E5E928Params* fn_7100A96BA0(AkUInt32 in_id);
+// unit_7100A02D00
+void fn_7100A03DB0(void* in_pArg0);
+// unit_7100A02D00: frees *io_ppArg1's block (the caller then clears the pointer).
+void fn_7100A039A0(void* in_pArg0);
+
+class TUnk_9F33E0;
+
+// A media handle (0x20 bytes: the entry +0x0, +0x8, the in-memory data +0x10 and its size +0x18; inferred from
+// fn_71009EB5E0). The name is not the original's.
+class TUnk_9EB340 {
+public:
+    // Releases what the handle holds.
+    void fn_71009EB340();
+    // Releases what it holds and takes in-memory data.
+    void fn_71009EB5E0(void* in_pData, AkUInt32 in_uSize);
+    // Takes an entry (a reference added; the previous one released under the bank manager's lock).
+    void fn_71009EB640(TUnk_9F33E0* in_pEntry);
+
+    // Releases on destruction (unit_7100A9FDC0's media arrays call fn_71009EB340 on each entry's handle).
+    ~TUnk_9EB340() { fn_71009EB340(); }
+
+private:
+    AkUInt8 pad_0[0x10];
+
+public:
+    AkUInt8* m_pData;  // +0x10: the in-memory data (the name is not the original's)
+    AkUInt32 m_uSize;  // +0x18: its size (the name is not the original's)
+};
+
+// A media entry of the bank manager's table (the value of its +0x88 hash list, keyed by source id; fn_71009F33E0 fills
+// a handle from one). The names are not the original's.
+class TUnk_9F33E0 {
+public:
+    // Fills a handle from the entry (true when it took it).
+    bool fn_71009F33E0(TUnk_9EB340* io_pHandle);
+
+private:
+    AkUInt8 pad_0[8];
+
+public:
+    AkUInt8* m_pData;           // +0x8: the media data once loaded (role unproven)
+    AkUInt32 m_uMediaID;        // +0x10: fn_71009EBBE0 hands it to the release list when the count drops to 0
+    AkUInt32 m_uRefCount : 30;  // +0x14
+    AkUInt32 m_bFlag30 : 1;     // +0x14 bit 30: fn_71009F3540 counts the entry as loaded when set (role unproven)
+};
+
+// The bank manager's bank reader at +0x8 (0x58 bytes; unit_71009F7060: constructor fn_71009F8B00, tear-down
+// fn_71009F8B30, destructor fn_71009F8B90). Inferred the SDK's CAkBankReader (its defaults: throughput 1048.576
+// kB/ms, priority 50); the names are not the original's.
+struct TUnk_StreamInfo;  // AK/SoundEngine/unit_7100B66060.h
+// It reads a file through a standard stream into two halves of one buffer (one is filled while the other is read), or
+// a bank already in memory. Field names are roles (inferred from the SDK), not the original's.
+class TUnk_9F8B00 {
+public:
+    TUnk_9F8B00();
+    ~TUnk_9F8B00();
+    // Destroys the stream, forgets the data and frees the read buffer (inferred Term).
+    void fn_71009F8B30();
+    // Opens a bank file by name, else by id (the id also goes in the flags), and starts its buffers at
+    // in_uFileOffset (inferred SetFile): AK_InvalidParameter for a name too long, AK_Fail for a stream without a
+    // block size. Not written yet.
+    AKRESULT fn_71009F8C10(const char* in_pszFileName, AkUInt32 in_fileID, AkUInt32 in_uFileOffset,
+                           AkUInt32 in_codecID, void* in_pCookie, bool in_bIsLanguageSpecific);
+    // Reads a bank already in memory (inferred SetFile from memory): AK_Success.
+    AKRESULT fn_71009F8BF0(const AkUInt8* in_pInMemoryFile, AkUInt32 in_uFileSize);
+    // Hands out in_uSize bytes: in place when they are buffered, else read into m_pTempData (inferred GetData).
+    const void* fn_71009F8DC0(AkUInt32 in_uSize);
+    // Reads in_uSize bytes into in_pBuffer, first moving the stream to in_uFileOffset unless it is -1 (and
+    // restarting the buffers); the bytes read out (inferred FillData). Not written yet.
+    AKRESULT fn_71009F8EE0(void* in_pBuffer, AkUInt32 in_uSize, AkUInt32& out_uRead, AkUInt32 in_uFileOffset);
+    // Frees what fn_71009F8DC0 read into m_pTempData (inferred ReleaseData).
+    void fn_71009F91B0();
+    // fn_71009F8EE0 without a seek: AK_BankReadError when fewer bytes came (inferred FillDataEx).
+    AKRESULT fn_71009F91F0(void* in_pBuffer, AkUInt32 in_uSize);
+    // Skips in_uSize bytes, the bytes skipped out (inferred Skip).
+    AKRESULT fn_71009F9240(AkUInt32 in_uSize, AkUInt32& out_uSkipped);
+    // The stream's info (the bank manager reads the file size from it; inferred GetStreamInfo).
+    void fn_71009F9380(TUnk_StreamInfo& out_info);
+
+    AkUInt8* m_pBuffers[2];      // +0x0: the halves of m_pBufferAlloc
+    AkUInt8* m_pReadPtr;         // +0x10: the next byte to hand out from the current half
+    AkUInt32 m_uSizeAvail[2];    // +0x18: the bytes left in each half
+    AkUInt32 m_uCurBuffer;       // +0x20: the half being read (0 or 1)
+    AkUInt32 m_uBufferSize;      // +0x24: the size of a half
+    AkUInt8* m_pBufferAlloc;     // +0x28: both halves (pool 0, 32-byte aligned)
+    AkUInt32 m_uBlockSize;       // +0x30: the stream's block size
+    AkUInt8* m_pTempData;        // +0x38: fn_71009F8DC0's copy when the data straddles the halves
+    TUnk_E614D0* m_pStream;      // +0x40
+    AkReal32 m_fThroughput;      // +0x48: 1048.576 (bytes per ms)
+    AkUInt8 m_priority;          // +0x4C: 50
+    const AkUInt8* m_pInMemory;  // +0x50: the bank in memory, else null
+};
+
+// What a bank command reports to (16 bytes the bank manager's slot 0 copies): a callback and its cookie. The callback
+// takes the bank id, the in-memory bank data, the result and the cookie (TUnk_9F6DB0::fn_71009F6DF0 calls it so;
+// inferred the SDK's AkBankCallbackFunc). The names are not the original's.
+typedef void (*TUnk_9F0040NotifyFunc)(AkUInt32 in_uBankID, const void* in_pInMemoryBank, AKRESULT in_eResult,
+                                      void* in_pCookie);
+struct TUnk_9F0040Notify {
+    TUnk_9F0040NotifyFunc m_pFunc;  // +0x0
+    void* m_pCookie;                // +0x8
+};
+
+// The bank manager's member at +0xE0 (8 bytes; unit_71009F6DB0: constructor fn_71009F6DB0, destructor fn_71009F6DC0).
+class TUnk_9F6DB0 {
+public:
+    TUnk_9F6DB0();
+    ~TUnk_9F6DB0();
+    // unit_71009F6DD0: registers a callback cookie (fn_71009F6FA0 with 16; role inferred from the bank manager's
+    // slot 8, which stops on a result other than AK_Success).
+    AKRESULT fn_71009F6DD0(void* in_pCookie);
+    // unit_71009F6DD0: calls a bank callback with its arguments when the cookie is still registered (fn_71009F7120),
+    // then drops the cookie (fn_71009F7060).
+    void fn_71009F6DF0(TUnk_9F0040NotifyFunc in_pFunc, AkUInt32 in_uBankID, AkUInt64 in_uInMemoryBank,
+                       AKRESULT in_eResult, void* in_pCookie);
+
+private:
+    AkUInt64 pad_0;  // 8-byte aligned: the bank manager keeps it at +0xE0 after a 32-bit field at +0xD8
+};
+
+// The bank manager's member at +0x80 (8 bytes, no constructor; fn_71009F3E60 in unit_71009F3E60 tears it down).
+class TUnk_9F3E60 {
+public:
+    void fn_71009F3E60();
+    void fn_71009F3900(AkUInt32 in_uID);
+
+private:
+    AkUInt8 pad_0[8];
+};
+
+// An item of a bank's media list (12 bytes; fn_71009EBBE0 releases the media of each id). The names are not the
+// original's.
+struct TUnk_9F6480Media {
+    AkUInt32 m_uMediaID;  // +0x0
+    AkUInt8 pad_4[8];
+};
+
+// A bank's key in the bank list (8 bytes, passed in one register; inferred the SDK's AkBankKey). The names are not the
+// original's.
+struct TUnk_9F67C0Key {
+    AkUInt32 m_uBankID;    // +0x0
+    AkUInt32 m_eBankType;  // +0x4
+};
+
+// A loaded bank (0x70 bytes from pool 0, constructor fn_71009EB7D0, both in unit_71009EB7D0; inferred the SDK's
+// CAkUsageSlot): an item of the bank list's chains. The names are not the original's.
+class TUnk_9EB7D0 {
+public:
+    // Drops a reference (all of them when in_bSkip is set) under the bank list's lock; at 0, unless still loading,
+    // releases the media, leaves the list, releases the loaded objects (256 at a time under the engine's lock) and frees
+    // itself.
+    void fn_71009EBA20(bool in_bSkip);
+    // Frees the media array when the slot owns it (flag bit 1) and clears it (unit_71009EB7D0; possibly the
+    // destructor: fn_71009EBA20 calls it right before freeing the slot).
+    void fn_71009EB820();
+
+    TUnk_9F67C0Key m_key;              // +0x0
+    AkUInt64 m_uMemoryKey;             // +0x8: the in-memory bank's data for in-memory loads, else 0 (third key part)
+    TUnk_9EB7D0* m_pNextItem;          // +0x10: the next slot of the chain
+    AkUInt8* m_pData;                  // +0x18: the bank's data (pool 0x20000003)
+    TUnk_9F6480Media* m_pMedia;        // +0x20: the bank's media list
+    AkUInt8 pad_28[4];
+    bool m_bUnloadQueued;              // +0x2C: set by fn_71009F3BA0 before it queues the slot (role unproven)
+    AkUInt8 pad_2D[3];
+    AkUInt32 m_uNumMedia;              // +0x30
+    AkUInt8 pad_34[4];
+    TUnk_9F0040Notify m_unloadCallback;  // +0x38: fn_71009F3BA0 keeps the unload's callback here
+    AkNodeArray<TUnk_A1F340*> m_loadedItems;  // +0x48: the objects the bank loaded (one reference each)
+    AkInt32 m_iLoadCount;              // +0x58: (role unproven) the slot stays while it is above 0
+    AkInt32 m_iRefCount;               // +0x5C (atomic)
+    AkUInt8 m_bFlag0 : 1;              // +0x60 bit 0 (role unproven)
+    AkUInt8 m_bOwnsMedia : 1;          // +0x60 bit 1: m_pMedia was allocated (pool 0)
+    AkUInt8 m_bMediaPrepared : 1;      // +0x60 bit 2: the media references are taken (role unproven)
+    AkUInt8 pad_61[0xF];
+};
+
+// The bank manager's bank list at +0xA0 (0x20 bytes; unit_71009F3E60: set-up fn_71009F6480 -> bool, tear-down
+// fn_71009F6650): chains of loaded banks keyed by (bank key, in-memory data), under the lock lbl_71011CAB10.
+class TUnk_9F6480 {
+public:
+    TUnk_9F6480() : m_pFirst(0), m_pSecond(0), m_uCount(0) {}
+    bool fn_71009F6480();
+    void fn_71009F6650();
+    // The slot of a key (locked), or 0.
+    TUnk_9EB7D0* fn_71009F67C0(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey);
+    // Takes the slot of a key out of its chain (locked).
+    void fn_71009F6880(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey);
+
+    // The bank list's lock (lbl_71011CAB10, unit_71009F3E60's .bss; recursive: fn_71009F67C0 takes it again inside
+    // fn_71009EFBA0's hold). The name is not the original's.
+    static CAkLock s_lock;
+
+    TUnk_9EB7D0* m_pFirst;   // +0x0 (role unproven)
+    TUnk_9EB7D0* m_pSecond;  // +0x8 (role unproven)
+    AkUInt32 m_uCount;   // +0x10 (role unproven)
+
+private:
+    AkUInt8 pad_14[0xC];
+};
+
+// A chained hash list keyed by 32-bit ids (the buckets in a pool-0 array; inferred the SDK's AkHashList: each item
+// holds the next item, the key and the value). The names are not the original's.
+template <typename T>
+struct AkIdHashList {
+    struct Item {
+        Item* pNextItem;  // +0x0
+        AkUInt32 key;     // +0x8
+        T item;           // +0x10 (8-byte aligned values)
+    };
+
+    AkIdHashList() : m_uCount(0) {}
+    ~AkIdHashList() { Term(); }
+    void Term() { m_buckets.term(); }
+    // The value of a key (its bucket is the key modulo the bucket count), or 0.
+    T* Exists(AkUInt32 in_key) {
+        if (!m_buckets.m_length) {
+            return 0;
+        }
+        AkUInt32 uIdx = in_key % m_buckets.m_length;
+        Item* pItem = m_buckets.m_items[uIdx];
+        while (pItem) {
+            if (pItem->key == in_key) {
+                return &pItem->item;
+            }
+            pItem = pItem->pNextItem;
+        }
+        return 0;
+    }
+
+    AkNodeArray<Item*> m_buckets;  // +0x0
+    AkUInt32 m_uCount;             // +0x10
+};
+
+// A bank command (0x50 bytes: slot 0's frame; built on the stack by fn_71009F0040; fn_71009EFBA0 keys the bank list with its id and
+// type). The names are not the original's.
+struct TUnk_9EFBA0Item {
+    TUnk_9EFBA0Item(AkUInt32 in_uBankID, AkUInt32 in_eBankType, const TUnk_9F0040Notify& in_callback)
+        : m_uArg0(~0u), m_eBankType(in_eBankType), m_uBankID(in_uBankID), m_pszName(0), m_bOwnsName(false),
+          m_callback(in_callback) {}
+
+    AkUInt32 m_uArg0;                 // +0x0: ~0 on creation (role unproven)
+    AkUInt32 m_eBankType;             // +0x4
+    AkUInt32 m_uBankID;               // +0x8
+    const char* m_pszName;            // +0x10: the file name (or 0)
+    bool m_bOwnsName;                 // +0x18: m_pszName was allocated (pool 0)
+    TUnk_9F0040Notify m_callback;   // +0x20
+    AkUInt32 m_eLoadKind;             // +0x30: fn_71009ED660 tests it against 2 (role unproven; not set by slot 0)
+    const void* m_pInMemoryData;      // +0x38: fn_71009ED660 hands it and m_uInMemorySize to the bank reader
+    AkUInt32 m_uInMemorySize;         // +0x40
+
+private:
+    AkUInt8 pad_44[0xC];
+};
+
+// The bank manager (lbl_71011CA630 holds it; vtable lbl_7100E58F28, 0x178 bytes, constructor fn_71009EBD10;
+// inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table (+0x88) keyed by source id. Slots 8..14 are
+// defined in unit_71009F3A30; TUnk_E5E8A0 (fn_7100A902A0) derives from it. The name is not the original's.
+struct TUnk_9F3A70Source;  // unit_71009F3A30.h
+
+class TUnk_9F3320 {
+public:
+    TUnk_9F3320();
+    // Queues the load of a bank by its id: the name from the +0xC0 list, with ".bnk" appended when it has none.
+    virtual AKRESULT fn_71009F0040(AkUInt32 in_uBankID, AkUInt32 in_eBankType, const TUnk_9F0040Notify& in_callback);
+    // Releases the loaded bank of an id and type (all its references), if any.
+    virtual void fn_71009F0220(AkUInt32 in_uBankID, AkUInt32 in_eBankType);
+    virtual void fn_71009F35A0(AkUInt32* in_pArg) { fn_71009F35C0(in_pArg); }
+    virtual void fn_71009F38E0(AkUInt32 in_uID) { fn_71009F3240(in_uID); }
+    virtual ~TUnk_9F3320();
+    // Set-up: the bank list, then the game-sync member (AK_InsufficientMemory when the list fails).
+    virtual AKRESULT fn_71009EBE60();
+    // Tear-down.
+    virtual void fn_71009EBEC0();
+    // Runs a bank command: registers its callback's cookie (when it has a callback), loads (fn_71009EC270), then
+    // frees an owned name.
+    virtual AKRESULT fn_71009F3D20(TUnk_9EFBA0Item* in_pItem);
+    virtual AKRESULT fn_71009F3DA0();  // AK_Success (parameters unproven)
+    // The last result kept at +0xD8 when in_eResult is AK_Success, else in_eResult (the first parameter's type is
+    // unproven).
+    virtual AKRESULT fn_71009F3DB0(TUnk_9EB7D0* in_pSlot, AKRESULT in_eResult);
+    virtual bool fn_71009F3DC0();  // false (types unproven)
+    virtual void fn_71009F3DD0();  // empty
+    virtual void fn_71009F3DE0();  // empty
+    // Unloads a slot (fn_71009EFAE0); with a callback, keeps the result at +0xD8 and reports it with the slot's
+    // bank id and in-memory data.
+    virtual AKRESULT fn_71009F3DF0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie);
+
+    // fn_71009EFCE0 (unit_71009EBA20, not written): fills io_pHandle with in-memory media under the +0x60 lock unless it
+    // already holds data (callers: TUnk_E5A620::fn_7100A0FC80, fn_7100AC9F80, TUnk_E5FD28::fn_7100ACD560).
+    AKRESULT fn_71009EFCE0(TUnk_9EB340* io_pHandle);
+
+    // Reads a source description from bank data (the cursor moves; the size drops by a plug-in source's parameter
+    // block only): AK_BankReadError for an unknown plug-in type or a codec's unknown stream type (inferred the SDK's
+    // CAkBankMgr::LoadSource; callers fn_7100982C00, fn_7100A6E8E0).
+    static AKRESULT fn_71009F3A70(AkUInt8*& io_pData, AkUInt32& io_uDataSize, TUnk_9F3A70Source& out_source);
+    // Releases a slot's loaded objects (255 at a time under the engine's lock, TUnk_A1F540), keeps the callback, and
+    // queues the slot to the audio manager (message type 26), which it then wakes. Does not read the bank manager:
+    // fn_71009EFAE0 (same translation unit) passes no object.
+    AKRESULT fn_71009F3BA0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie);
+    // unit_71009EBA20: unloads a slot and waits for it (a stack cookie registered in m_aux; role inferred).
+    AKRESULT fn_71009EFAE0(TUnk_9EB7D0* in_pSlot);
+    // unit_71009EBA20: loads the bank of a command (AK_InsufficientMemory or AK_Success; role inferred).
+    AKRESULT fn_71009EC270(TUnk_9EFBA0Item* in_pItem);
+
+    void fn_71009F35C0(AkUInt32* in_pArg);
+    void fn_71009F3240(AkUInt32 in_uID);
+    void fn_71009EBF40();
+    void fn_71009EC140();
+    // Drops a bank slot's media references (when it holds them), under the lock.
+    void fn_71009EBBE0(TUnk_9EB7D0* in_pSlot);
+    AKRESULT fn_71009EFBA0(TUnk_9EFBA0Item* in_pItem, AkUInt32 in_eArg, bool in_bArg4, bool in_bArg5);
+
+    // Fills a handle with the media of a source id under the lock (nothing for id ~0 or type 2); the two flags are
+    // not read in this build.
+    void fn_71009F3320(AkUInt32 in_uSourceId, AkUInt32 in_eType, TUnk_9EB340* io_pHandle, bool in_bFlag4,
+                       bool in_bFlag5);
+    // Whether the media of a source id is loaded (or flagged at +0x27 bit 6).
+    bool fn_71009F3540(AkUInt32 in_uSourceId);
+
+    TUnk_9F8B00 m_reader;                      // +0x8
+    CAkLock m_lock;                            // +0x60
+    TUnk_9F3E60 m_mediaRelease;                // +0x80: takes the ids of media whose count drops to 0 (role unproven)
+    AkIdHashList<TUnk_9F33E0> m_media;         // +0x88
+    TUnk_9F6480 m_bankList;                    // +0xA0
+    AkIdHashList<const char*> m_bankNames;     // +0xC0: bank names by id (fn_71009F0040 loads a bank by name from it)
+    AkUInt32 m_uState;                         // +0xD8: 1 on construction (role unproven)
+    TUnk_9F6DB0 m_aux;                         // +0xE0 (role unproven)
+    TUnk_A5B150 m_gameSync;                    // +0xE8
+
+private:
+    AkUInt8 pad_170[8];
+};
+
+// The bank manager (lbl_71011CA630; inferred the SDK's g_pBankManager).
+extern TUnk_9F3320* g_pBankManager;
+
+class TUnk_A56450;
+// lbl_71011CA658: the playing-id registry (TUnk_A56450, unit_7100A54B80); the source plug-in node looks voices up in
+// it by playing id (the name is not the original's).
+extern TUnk_A56450* g_pPlayingIdRegistry;
+// lbl_71011CA628: the object registry (TUnk_1CA628, unit_7100A66EA0; objects hand themselves to it, unit_71009F6DB0.h;
+// the audio manager's ProcessPlayCmds job updates it; proposed name).
+class TUnk_1CA628;
+extern TUnk_1CA628* g_pObjectRegistry;
+// lbl_71011CA640: an array the audio manager's ProcessAllCommands job hands the next buffer tick (TUnk_1CA640,
+// unit_7100A54B80; proposed name, role unproven).
+class TUnk_1CA640;
+extern TUnk_1CA640* g_pTickedArray;
+// lbl_71011CA668: the object the ProcessAllCommands and EndRender jobs call (TUnk_1CA668, unit_7100A34280; proposed
+// name, role unproven).
+class TUnk_1CA668;
+extern TUnk_1CA668* g_pRenderHook;
+
+class TUnk_A70410;
+class TUnk_A4BE10;
+
+// A counted block a MIDI context shares (fn_71009D02E0, unit_71009CF7B0, drops a reference: at 0 it gives the block of
+// each 0x20-byte entry from +0x10 back to pool 0, then the block itself). The names are not the original's.
+struct TUnk_9D02E0 {
+    AkInt32 m_iRef;           // +0x0
+    AkUInt32 m_uNumEntries;   // +0x4
+
+    void fn_71009D02E0();
+};
+
+// What a MIDI context is made from (0x18 bytes; copied into TUnk_E57C70::m_source, adding a reference to m_pData).
+// 4-byte packed: it sits at +0x1C of a pending action (AkActionPending) and +0x25C of a voice. Only m_pData has an
+// initializer: the MIDI context's constructor stores 0 there alone (a constructor zeroing every field adds stores
+// there), while the pending action's constructor zeroes all 0x18 bytes (value-initialization). The names are not the
+// original's.
+#pragma pack(push, 4)
+struct TUnk_E57C70Source {
+    ~TUnk_E57C70Source() {
+        if (m_pData) {
+            m_pData->fn_71009D02E0();
+        }
+    }
+    TUnk_E57C70Source& operator=(const TUnk_E57C70Source& in_other) {
+        m_uC = in_other.m_uC;
+        m_uA = in_other.m_uA;
+        m_uB = in_other.m_uB;
+        TUnk_9D02E0* pData = in_other.m_pData;
+        if (pData) {
+            ++pData->m_iRef;
+        }
+        m_pData = pData;
+        return *this;
+    }
+
+    TUnk_9D02E0* m_pData = 0;  // +0x0
+    AkUInt64 m_uA;         // +0x8 (role unproven)
+    AkUInt32 m_uB;         // +0x10 (role unproven)
+    AkUInt32 m_uC;         // +0x14 (role unproven)
+};
+#pragma pack(pop)
+
+// What an action's slot 9 runs on (lead: the SDK's AkPendingAction; inferred): the playing id and the game object the
+// action was posted with. Table lbl_7100E58260 (slot 0 fn_71009E3980, destructor fn_71009E3870, D0 fn_71009E3930
+// deletes 0x48 bytes); constructor fn_71009E3820 (unit_71009DB180). Role names, not the original's.
+class TUnk_E58508;
+class AkActionPending {
+public:
+    // Takes a reference on in_pGameObj (when set); the playing id and the source block start at 0.
+    AkActionPending(TUnk_A70410* in_pGameObj);
+    // Slot 0 (lead: the SDK's ITransitionable::TransUpdateValue; inferred from the 0x1000000-step targets and the
+    // last-step flag); not written.
+    virtual void fn_71009E3980(AkUInt32 in_eTarget, AkReal32 in_fValue, bool in_bIsTerminated);
+    // Drops the reference on m_pGameObj.
+    virtual ~AkActionPending();
+
+    // The game object's id, or -1 for a global action (fn_71009E3960; lead: the SDK's GameObjID()).
+    AkUInt64 fn_71009E3960();
+
+    // +0x8: the action that runs (the audio manager's fn_71009E36E0 reads its type at +0x34 and casts a 0x503 one
+    // to the play-and-continue action; lead: the SDK's pAction)
+    TUnk_E58508* m_pAction;
+    AkUInt8 pad_10[0xC];
+    TUnk_E57C70Source m_source;  // +0x1C (role unproven)
+    AkUInt8 pad_34[0x4];
+    AkUInt32 m_playingID;         // +0x38
+    TUnk_A70410* m_pGameObj;  // +0x40: null for a global action
+};
+
+// An indexed object of index 3 (vtable lbl_7100E58508, 0x38 bytes, type number 16; constructor fn_71009E59C0 out of
+// line, destructor inline: the 25 derived destructors here and in unit_7100A02D00 inline it). Slot 6 fn_71009E5AB0
+// stores the id at +0x30 and a flag bit; fn_71009E5AE0 / fn_71009E5D80 fill the property bundles (defaults from
+// lbl_7100C44958). Named after its table; the name is not the original's. Slot parameters are not read yet.
+class TUnk_E58508 : public TUnk_A1F340 {
+public:
+    TUnk_E58508(AkUInt16 in_uArg);  // fn_71009E59C0 (stored at +0x34)
+    // fn_71009E6790, D0 fn_71009E67F0.
+    virtual ~TUnk_E58508() {
+        if (m_rangeProps) {
+            fn_710096C3B0(1, m_rangeProps);
+        }
+        m_rangeProps = 0;
+        if (m_props) {
+            fn_710096C3B0(1, m_props);
+        }
+        m_props = 0;
+    }
+    virtual AkUInt32 fn_7100A083C0();  // fn_71009E55A0: 2
+    virtual AkUInt32 fn_7100A083D0();  // fn_71009E55B0: 16
+    virtual void fn_7100A083E0();      // fn_71009E55C0: destructor, then pool 1
+    virtual void fn_7100A08420();      // fn_71009E5600: index 3
+    virtual void fn_71009E5AB0();
+    virtual void fn_71009E5AE0();
+    virtual void fn_71009E5D80();
+    // Slot 9: runs the action (lead: Execute), named after TUnk_E5A180's.
+    virtual AKRESULT fn_7100A02DD0(AkActionPending* in_pAction) = 0;
+    // Slot 10: reads the action's parameters from a bank stream (lead: SetActionParams); AK_Success here.
+    virtual AKRESULT fn_71009E6520(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize);
+    // Slot 11: reads the action-specific part (lead: SetActionSpecificParams); AK_Success here.
+    virtual AKRESULT fn_71009E6530(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize);
+
+    // The target node, its reference count raised, or null (fn_71009E6540, unit_71009E6540; lead: GetAndRefTarget).
+    TUnk_A4BE10* fn_71009E6540();
+    // The transition time of the action (fn_71009E6000, unit_71009E5A10; read from the property bundles).
+    AkInt32 fn_71009E6000();
+
+    // +0x18: the next action of its event's list (TUnk_E5A598::m_pFirstItem; fn_7100A0E140 walks it, the event's
+    // destructor fn_7100A0DE20 unlinks and releases each). The name is not the original's.
+    TUnk_E58508* m_pNextEventAction;
+    // +0x20: a property bundle in pool 1 (a count byte, the ids, then 4-byte aligned values; the name is not the
+    // original's).
+    AkUInt8* m_props;
+    AkUInt8* m_rangeProps;  // +0x28: a second bundle in pool 1 (the name is not the original's)
+    AkUInt32 m_ulElementID;  // +0x30: the target's id (the name is not the original's)
+    AkUInt16 m_eActionType;  // +0x34: the constructor's argument (high byte the kind, low byte the scope)
+    AkUInt8 m_eFadeCurve : 5;  // +0x36 bits 0..4 (the name is not the original's)
+    // +0x36 bit 5: set once the play action's own parameters are read (fn_71009E5970); role unproven.
+    AkUInt8 m_bPlayParamsRead : 1;
+    AkUInt8 pad_36_6 : 2;
+    unsigned char pad_37[1];
+};
+
+// The release build's stub of the monitor's string post (inferred AK::Monitor::PostString: message, error level,
+// playing id, game object, node id, bus flag); it answers 4 without reading them. The name is not the original's.
+AKRESULT fn_71009D4340(const char* in_pszError, AkUInt32 in_eErrorLevel, AkUInt32 in_playingID, AkUInt64 in_gameObjID,
+                       AkUInt32 in_nodeID, bool in_bIsBus);
+
+// The chained hash of one index entry (0x18 bytes): the objects themselves are the chain (TUnk_A1F340: next item +8,
+// key +0x10), the buckets a pool-0 array; a key's bucket is the key modulo the bucket count (inferred the SDK's
+// AkHashListBare). Role names, not the original's.
+struct AkIndexHashList {
+    AkIndexHashList() : m_uCount(0) {}
+
+    // The object with the key, or null.
+    TUnk_A1F340* Exists(AkUInt32 in_key) {
+        if (!m_buckets.m_length) {
+            return 0;
+        }
+        AkUInt32 uBucket = in_key % m_buckets.m_length;
+        TUnk_A1F340* pItem = m_buckets.m_items[uBucket];
+        while (pItem) {
+            if (pItem->m_key == in_key) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+        return 0;
+    }
+    // Takes the object with the key out of its chain.
+    void Remove(AkUInt32 in_key) {
+        if (!m_buckets.m_length) {
+            return;
+        }
+        TUnk_A1F340** ppBucket = &m_buckets.m_items[in_key % m_buckets.m_length];
+        TUnk_A1F340* pPrev = 0;
+        for (TUnk_A1F340* pItem = *ppBucket; pItem; pItem = pItem->m_pNextItem) {
+            if (pItem->m_key == in_key) {
+                if (pPrev) {
+                    pPrev->m_pNextItem = pItem->m_pNextItem;
+                } else {
+                    *ppBucket = pItem->m_pNextItem;
+                }
+                --m_uCount;
+                return;
+            }
+            pPrev = pItem;
+        }
+    }
+
+    // Empties it and sizes the buckets to in_uSize, all null (false when they cannot be allocated; the index's
+    // fn_71009DB790 passes 11; inferred the SDK's AkHashListBare::Init).
+    bool fn_71009DBE60(AkUInt32 in_uSize);
+
+    AkNodeArray<TUnk_A1F340*> m_buckets;  // +0x0
+    AkUInt32 m_uCount;                    // +0x10
+};
+
+// The SDK's forced inlining (inferred AkForceInline; as in unit_7100A61E00.h).
+#ifndef AkForceInline
+#define AkForceInline inline __attribute__((always_inline))
+#endif
+
+// One entry of the engine's index (0x78 bytes): the objects of one kind by key, under a reader/writer lock (inferred
+// the SDK's CAkIndexItem). Role names, not the original's.
+struct AkIndexItem {
+    // The object with the key, its reference count raised, or null (read-locked). Forced inline: the node lookup
+    // fn_7100978260 inlines both entries' copies.
+    AkForceInline TUnk_A1F340* GetPtrAndAddRef(AkUInt32 in_key) {
+        m_lock.LockRead();
+        TUnk_A1F340* pItem = m_list.Exists(in_key);
+        if (pItem) {
+            pItem->AddRef();
+        }
+        m_lock.UnlockRead();
+        return pItem;
+    }
+
+    TUnk_96A5E0 m_lock;      // +0x0
+    AkIndexHashList m_list;  // +0x60
+};
+
+// The engine's index of its objects by kind (0x618 bytes from pool 16, zeroed, then constructed by fn_71009D43F0 and
+// destroyed by fn_71009D47D0, both implicit: the sound engine's init fn_71009D1520 and term fn_71009D1AC0 make and
+// delete it). Entry 0 holds the audio nodes, entry 1 the busses (fn_7100978260); fn_7100A1F340 takes an object out of
+// the entry its kind names (2, 3, 5, 9, 10, 11 seen). Inferred the SDK's CAkAudioLibIndex; named after its
+// constructor, the name is not the original's.
+class TUnk_9D43F0 {
+public:
+    // Sizes every entry's hash to 11 buckets; false when one fails (the sound engine's init fn_71009D1520; inferred
+    // CAkAudioLibIndex::Init).
+    bool fn_71009DB790();
+
+    AkIndexItem m_items[13];
+};
+
+// lbl_71011CA610: the engine's index (a proposed name: the SDK's g_pIndex, inferred).
+extern TUnk_9D43F0* g_pIndex;
+
+// lbl_71011CA660: the object the sound engine's init builds before the object registry (TUnk_1CA660,
+// unit_7100A5A300.h; fn_7100A9DE40 stores the frame tick into it while it has items; proposed name, role unproven).
+extern TUnk_1CA660* g_pFrameTicked;
+
+// The sound-engine API calls of this unit that post a message to the audio manager's queue (placeholders; each
+// answers 102 (AK_NotInitialized) before the engine runs; the SDK names are inferred from the arguments).
+// A state group's state (inferred AK::SoundEngine::SetState, the ids form).
+AKRESULT fn_71009D2830(AkUInt32 in_stateGroup, AkUInt32 in_state, bool in_bSkipTransition, bool in_bSkipExtension);
+// A switch of a game object by the names' ids; 14 (AK_InvalidID) for a name without one (inferred
+// AK::SoundEngine::SetSwitch, the names form).
+AKRESULT fn_71009D26E0(const char* in_pszSwitchGroup, const char* in_pszSwitchState, AkUInt64 in_gameObjectID);
+// Registers / unregisters a game object; 31 (AK_InvalidParameter) for the reserved ids from ~0x20 up (inferred
+// AK::SoundEngine::RegisterGameObj / UnregisterGameObj).
+AKRESULT fn_71009D32B0(AkUInt64 in_gameObjectID);
+AKRESULT fn_71009D3340(AkUInt64 in_gameObjectID);
+// Seeds the random generator (g_akRandomSeed; inferred AKRANDOM::AkRandomInit).
+void fn_71009D11F0(AkUInt64 in_uSeed);
+// Installs the external state handler g_pExternalStateHandler (unit_7100A89490.h; inferred).
+void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID));
+
+// Moves the sound an event plays on a game object to a position in milliseconds, by the event's id (inferred
+// AK::SoundEngine::SeekOnEvent; fn_71009D3180 is its by-name form).
+int fn_71009D2FC0(unsigned int eventId, unsigned long gameObject, int positionMs, bool seekToNearestMarker,
+                  unsigned int playingId);
+// Drops a playing id's callback, waiting for one running on another thread (g_pPlayingIdRegistry; inferred
+// AK::SoundEngine::CancelEventCallback).
+void fn_71009D31E0(AkUInt32 in_playingID);
+
+// A game object's position as fn_71009D20D0 takes it (0x30 bytes, copied whole into the message): the orientation's
+// front and top vectors (each must be near unit length and the two near perpendicular), then the 64-bit position
+// (inferred the SDK's AkSoundPosition, AkTransform with an AkVector64 position). The names are not the original's.
+struct TUnk_9D20D0Position {
+    AkReal32 orientationFront[3];  // +0x0
+    AkReal32 orientationTop[3];    // +0xC
+    double position[3];            // +0x18
+};
+// Sets a game object's position; 31 (AK_InvalidParameter) for the reserved ids from ~0x20 up (inferred
+// AK::SoundEngine::SetPosition; fw::SoundLibrary calls it), else posts it with fn_71009D20D0.
+AKRESULT fn_71009D20B0(AkUInt64 in_gameObjectID, const TUnk_9D20D0Position& in_position, AkUInt8 in_eFlags);
+// Posts the position (type 13); 31 for no emitter/listener flag (bits 0-1), a position that is not finite or an
+// orientation that is not orthonormal (inferred the SDK's internal SetPosition).
+AKRESULT fn_71009D20D0(AkUInt64 in_gameObjectID, const TUnk_9D20D0Position& in_position, AkUInt8 in_eFlags);
+// Stops a playing id over a transition (type 33; nothing for playing id 0; fn_710072F600 passes 0 ms and fade curve
+// 4, the SDK's AkCurveInterpolation_Linear: inferred AK::SoundEngine::StopPlayingID).
+void fn_71009D3E50(AkUInt32 in_playingID, AkInt32 in_uTransitionDuration, AkInt32 in_eFadeCurve);
+// Posts whether the system's audio output is the TV / external one (type 47; fn_7100AD06C0 passes true for the
+// outputs named "AudioTvOutput" / "AudioExternalOutput", and output device 0; role inferred).
+AKRESULT fn_71009D2B00(bool in_bExternalOutput, AkUInt64 in_outputDeviceID);
+// The default platform init settings (fn_7100AD0220 fills them; inferred
+// AK::SoundEngine::GetDefaultPlatformInitSettings; fn_710072EA60 calls it before the engine's init).
+void fn_71009D1FF0(TUnk_1CB120& out_settings);
+
+#endif

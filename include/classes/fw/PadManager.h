@@ -69,6 +69,9 @@ public:
     static void fn_710018D580(VibrationID id);
     // the control pad's vibration (2.0.0's playVibration, 0x71001C89A8, has the same body)
     static void playVibration(const ml::PadVibrationInfo& info);
+    // 2.0.0's stopVibration() (0x71001C785C) stops the control pad's vibration; Switch 2 takes a pad: its callers pass
+    // 0 or a pad number, and a nonzero one is stopped through ml::DevPad::stopVibration, 0 stops the control pad's
+    static void stopVibration(int padNo);
     // Switch 2 only (no symbol names it): playVibration on control pad slot slot's pad (the wave battle's party
     // members vibrate their own pads: gf::GfWaveBattleObjWatcher::fn_71005580A0)
     static void fn_710018D640(int slot, const ml::PadVibrationInfo& info);

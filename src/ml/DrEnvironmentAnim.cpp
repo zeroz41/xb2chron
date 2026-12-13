@@ -812,6 +812,17 @@ void DrEnvironmentObjLgt::debugRenderLgt() {
     }
 }
 
+void DrEnvironmentObjLgt::debugRenderLgt2D() {
+    if (!(m_flags & FLAG_HIDE) && m_lgtNum != 0 && (m_flags & FLAG_DEBUG_DISP_2D)) {
+        DrShdLgtMan* shdLgtMan = m_drMan->m_shdMan->m_lgtMan;
+        for (int i = 0; i < m_lgtNum; ++i) {
+            DrEnvironmentLgtList* lgt = &m_lgtList[i];
+            DrLightObj* light = lgt->m_light;
+            (this->*s_pCallLgtRender2D[lgt->m_data->m_type])(light, shdLgtMan);
+        }
+    }
+}
+
 bool DrEnvironmentObjLgt::callback_Chk_Ambinet_Directional(DrEnvironmentLgtList* list, DrCalcViewWork*,
                                                            const LgtObjData* data) {
     if (data->m_flags & 1) {
@@ -1173,7 +1184,7 @@ DrEnvironmentMan::DrEnvironmentMan(DrMan* drMan, DrLightMan* lightMan, DrFogMan*
 }
 
 DrEnvironmentMan::~DrEnvironmentMan() {
-    if (m_extra != nullptr) {
+    if (m_camLightObj != nullptr) {
         FileResTh* camLight = m_drMan->m_iniSys->m_camLight;
         if (camLight != nullptr) {
             camLight->Release();
@@ -1188,6 +1199,24 @@ DrEnvironmentMan::~DrEnvironmentMan() {
     }
     m_subList[1].deleteAll();
     m_subList[0].deleteAll();
+}
+
+void DrEnvironmentMan::fn_71007EC770() {
+    if (m_lgtArg != 0) {
+        return;
+    }
+    DrEnvironmentObj* obj = m_camLightObj;
+    if (m_drMan->m_cameraLight) {
+        if (obj == nullptr) {
+            FileResTh* camLight = m_drMan->m_iniSys->m_camLight;
+            camLight->AddRef();
+            obj = createObj(camLight->m_data);
+            m_camLightObj = obj;
+        }
+        obj->m_flags &= ~DrEnvironmentObj::FLAG_HIDE;
+    } else if (obj != nullptr) {
+        obj->m_flags |= DrEnvironmentObj::FLAG_HIDE;
+    }
 }
 
 DrEnvironmentObj* DrEnvironmentMan::createObj(const void* resource) {
@@ -1363,6 +1392,47 @@ void DrFogMan::releaseAll() {
     }
     m_head = nullptr;
     m_tail = nullptr;
+}
+
+// the first fog's parameters, after every fog updates (the defaults when there is none)
+void DrFogMan::update() {
+    m_fogOn = false;
+    m_color = mm::Col3(0.0f, 0.0f, 0.0f);
+    m_sideColor = mm::Col3(0.0f, 0.0f, 0.0f);
+    m_sunColor = mm::Col3(0.0f, 0.0f, 0.0f);
+    m_near = 10000.0f;
+    m_far = 1000000.0f;
+    m_str = 1.0f;
+    m_parmA = 1.0f;
+    m_pow = 1.0f;
+    m_parmB[0] = 1.0f;
+    m_parmB[1] = 1.0f;
+    m_parmB[2] = 0.0f;
+    m_parmB[3] = 1.0f;
+    DrFogObjGbl* obj = m_head;
+    if (obj == nullptr) {
+        return;
+    }
+    bool first = true;
+    for (; obj != nullptr; obj = obj->m_next) {
+        obj->update();
+        if (first) {
+            m_color = obj->m_color;
+            m_sideColor = obj->m_sideColor;
+            m_sunColor = obj->m_sunColor;
+            m_near = obj->m_near;
+            m_far = obj->m_far;
+            m_str = obj->m_str;
+            m_parmA = obj->m_parmA;
+            m_pow = obj->m_pow;
+            m_parmB[0] = obj->m_parmB[0];
+            m_parmB[1] = obj->m_parmB[1];
+            m_parmB[2] = obj->m_parmB[2];
+            m_parmB[3] = obj->m_parmB[3];
+        }
+        first = false;
+    }
+    m_fogOn = true;
 }
 
 bool DrFogMan::isFogOn() const {

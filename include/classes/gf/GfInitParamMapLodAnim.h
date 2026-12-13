@@ -12,7 +12,7 @@ public:
     // (GfInitParamDriver::operator=, GfObjSetupBlade's constructor)
     GfAssetSetup* m_assetSetup;
     // inline: no copy of it exists (GfObjFactory::createMapLodAnim builds it on the stack; Switch 2 stores its 0 for
-    // the base's pad_40 with the constructor's other zeroes)
+    // the base's m_layer with the constructor's other zeroes)
     GfInitParamMapLodAnim() : GfInitParam(1, 0) {
         m_assetSetup = nullptr;
         pad_90[0] = 0;

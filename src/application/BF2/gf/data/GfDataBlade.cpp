@@ -1908,6 +1908,30 @@ unsigned int GfDataDriver::getWeaponAnmFileIdx(int index) {
     return (index < 0 ? 0 : index) + 74;
 }
 
+// GfAssetSetupDriver::setup's attribute-resource check for the driver's blade: never for blade 1010; for a regular
+// blade (1001-1013) of driver 1 only the first three, weapon type 3 for drivers 2/3, else driver 6 unless type 7
+bool GfDataDriver::isNeedAttributeResource(unsigned int driver, unsigned int blade) {
+    bool need = true;
+    if (blade != 0) {
+        unsigned int index = GfDataBlade::getBladeIndex(blade);
+        unsigned char weaponType = GfDataManager::getDataGame()->m_blades[index].m_weaponType;
+        // why: the negated range and the second getBladeIndex give the original's cmn on blade-1014 and its branches
+        if (driver != 4 && !(blade < 1001 || blade > 1013)) {
+            if (driver == 1 && GfDataBlade::getBladeIndex(blade) < 3) {
+                need = true;
+            } else if ((driver == 2 || driver == 3) && weaponType == 3) {
+                need = true;
+            } else {
+                need = driver == 6 && weaponType != 7;
+            }
+        }
+    }
+    if (blade == 1010) {
+        need = false;
+    }
+    return need;
+}
+
 // GfAssetSetupDriver::setup's attribute-resource check for the driver's blade (death blow)
 bool GfDataDriver::isNeedAttributeResourceDeathBlow(unsigned int driver, unsigned int blade) {
     if (blade != 0) {
@@ -8300,10 +8324,7 @@ const char* GfDataBlade::getBaseEfbWeaponName(unsigned int blade) {
         return "";
     }
     unsigned int type = getSDataBlade(blade)->m_weaponType;
-    if (blade == 1004 || (blade >= 1005 && blade < 1008) || blade == 1010) {
-        return s_weaponNameSuffixes[type];
-    }
-    if (blade >= 1197 && blade <= 1422) {
+    if ((blade >= 1004 && blade < 1008) || blade == 1010 || (blade >= 1197 && blade <= 1422)) {
         return s_weaponNameSuffixes[type];
     }
     if (blade >= 1051 && blade <= 1072) {
@@ -9473,32 +9494,17 @@ unsigned int GfDataBlade::getIraDriver(unsigned int blade) {
 }
 
 const char* GfDataBlade::getName(const SDataBlade& data, unsigned int kind) {
+    unsigned char* bdat;
+    unsigned int id = kind;
     const char* name = nullptr;
-    unsigned int id = data.m_bladeId;
-    if (id != 0) {
-        unsigned int msg = kind;
-        unsigned char* fp;
-        if (kind != 0) {
-            if (id < GfBdatChrBl::get()->getChrBlEnd()) {
-                fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
-            } else {
-                fp = GfDataBdat::getFP(BDAT_bld_bladename);
-            }
-        } else if (data.m_nameMsg != 0) {
-            msg = data.m_nameMsg;
-            fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
-        } else {
-            msg = data.m_nameMsgAlt;
-            fp = GfDataBdat::getFP(BDAT_bld_bladename);
-        }
-        if (msg != 0) {
-            name = Bdat::getMSText(fp, msg);
-        }
+    if (getNameWithMsgID(bdat, id, data)) {
+        name = Bdat::getMSText(bdat, id);
     }
     return name == nullptr ? "" : name;
 }
 
-bool GfDataBlade::getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const SDataBlade& data) {
+// Switch 2 keeps no out-of-line copy: getName(data, kind) and fn_710027E010 inline it
+inline bool GfDataBlade::getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const SDataBlade& data) {
     unsigned int blade = data.m_bladeId;
     if (blade == 0) {
         return false;

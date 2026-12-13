@@ -39,6 +39,11 @@ namespace enemy {
 
 StateBattleBase::StateBattleBase() : m_owner(nullptr) {}
 
+GfEnemyBattleProperty* StateBattleBase::fn_71005899E0() {
+    return &static_cast<GfComBehaviorEnemy*>(m_owner)->m_owner->findComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY)
+                ->m_battleProperty;
+}
+
 bool StateBattleBase::Enter(GfComBehaviorEnemy*, ai::State*) { return true; }
 
 void StateBattleActionBase::BeforeUpdate(btl::BattleCharacter* chara, GfComBehaviorEnemy*, const fw::UpdateInfo& info) {
@@ -153,6 +158,10 @@ void StateBattle::Update(btl::BattleCharacter* chara, GfComBehaviorEnemy* behavi
 }
 
 }  // namespace enemy
+
+GfComPropertyEnemy* GfObj::fn_710058A500() const {
+    return getComponent<GfComPropertyEnemy>(GFCOM_SLOT_PROPERTY);
+}
 
 bool GfStateBase::onEvent(void* owner, void* event) {
     MessageEvent* message = static_cast<MessageEvent*>(event);

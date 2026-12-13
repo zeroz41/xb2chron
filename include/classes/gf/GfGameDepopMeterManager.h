@@ -14,7 +14,7 @@ class GfGameDepopMeterManager : public ::mm::mtl::PtrSingleton< ::gf::GfGameDepo
 public:
     // out of line on Switch 2 (create tail-calls it)
     explicit GfGameDepopMeterManager(unsigned int updateCount);
-    virtual ~GfGameDepopMeterManager();  // slot 0
+    virtual ~GfGameDepopMeterManager() {}  // slot 0
 
     // replaces the instance with one updating `updateCount` meters a frame
     static void create(unsigned int updateCount);

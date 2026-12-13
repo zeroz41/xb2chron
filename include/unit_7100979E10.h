@@ -1,0 +1,982 @@
+#ifndef UNIT_7100979E10_H
+#define UNIT_7100979E10_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_710096A780.h"
+#include "unit_71009F6DB0.h"
+#include "unit_7100A48490.h"
+#include "unit_71009743E0.h"
+#include "unit_7100A5D500.h"
+#include "unit_7100A54B80.h"
+
+// Wwise (Audiokinetic) sound-engine node classes with no symbols, RTTI or donor (neither Switch 1 nor the 2.0.0
+// dump holds them). The classes are known by their tables only (TUnk_<table>, or TUnk_<constructor> where no table
+// of the class itself is seen). Lead (inferred, not applied): the interactive-music library; the three node classes
+// report 11, 10 and 12 from their second type slot, the bank (HIRC) type ids of the music track, segment and switch.
+
+
+// An entry of TUnk_E54108's list at +0x110: 0x18 bytes; fn_7100974600 looks the id at +4 up in the node index
+// (lbl_71011CA610). Role names, not the original's.
+struct AkNodeListEntry {
+    AkUInt32 m_uKey;
+    AkUInt32 m_uNodeId;
+    AkUInt8 pad_8[0x10];
+};
+
+// TUnk_E54108's list at +0x110 (0x10 bytes; it and its items are given back to pool 2). Role names, not the
+// original's.
+struct AkNodeEntryList {
+    AkNodeListEntry* m_items;
+    AkUInt32 m_length;
+    AkUInt32 m_reserved;
+
+    void term() {
+        if (m_items) {
+            m_length = 0;
+            fn_710096C3B0(2, m_items);
+            m_items = 0;
+            m_reserved = 0;
+        }
+    }
+};
+
+// A music node's timing (0x14 bytes at +0xF8 of TUnk_E54108): a tempo (beats per minute), then the beat and bar
+// lengths fn_7100974800 computes in samples (240 * sample rate / (tempo * beat value), times the beats per bar) and two
+// millisecond values in samples (the chain item reports them as grid length and offset). Role names, not the original's.
+struct TUnk_NodeTiming {
+    TUnk_NodeTiming() : m_fTempo(0), m_uBeatSamples(0), m_uBarSamples(0), m_uGridSamples(0), m_uGridOffsetSamples(0) {}
+
+    AkReal32 m_fTempo;
+    AkUInt32 m_uBeatSamples;
+    AkUInt32 m_uBarSamples;
+    AkUInt32 m_uGridSamples;
+    AkUInt32 m_uGridOffsetSamples;
+};
+
+// table 0x7100E54108: the node base the classes below derive from (constructor fn_7100974440, destructor
+// fn_71009744B0, which restores lbl_7100E54528 and empties its m_children inline); 0x118 bytes. It implements the pure
+// slots of TUnk_E5C258/TUnk_E54528 and adds slots 92..95; slots 93 and 95 are the +0x10 base's type slots. Slots it
+// overrides are named after TUnk_E5C258's entries (its own entries: slot 41 fn_7100974600, 58 fn_7100975680,
+// 59 fn_7100975860).
+class TUnk_E54108 : public TUnk_E54528 {
+public:
+    TUnk_E54108();
+    virtual ~TUnk_E54108();
+    // The timing of the first node up the parents (slot 8) that has its own (m_bOwnTiming), else the top node's
+    // (unit_71009743E0, not written; the chain item reads it for the segment info).
+    const TUnk_NodeTiming* fn_7100974E80();
+    void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
+    void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
+    void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
+    void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
+                       AkReal32 in_fDelta) override;  // slot 83: fn_7100975650
+    void fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) override;  // slot 84: fn_7100977140 (forwards to slot 55)
+    // slot 85: fn_7100977150 (forwards to slot 56)
+    void fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) override;
+    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
+    void fn_71009764A0() override;
+    // Empty (4 bytes, unit_71009743E0): a context calls the first on its node when it takes it and the second before
+    // it lets it go (owner class unproven: this class or a base).
+    void fn_7100975C20();
+    void fn_7100975C30();
+    void fn_7100975180() override;
+    void fn_7100976540() override;
+    void fn_7100976700() override;
+    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
+    void fn_7100976980() override;
+    void fn_7100976A80() override;
+    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;
+    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;
+    void fn_7100A4CE60() override;  // slot 41: fn_7100974600
+    void fn_7100A485C0() override;  // slot 58: fn_7100975680
+    void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: fn_7100975860
+    // Slots 87 and 91 stay pure here (the node classes below implement them; the deleting destructors fn_71009745B0..
+    // fn_71009745D0 trap), and so does the +0x10 base's type-id slot (the classes below add it as slot 95).
+    virtual void fn_710097A540();             // slot 92 (named after lbl_7100E54A90's entry)
+    AkUInt32 fn_7100A083C0() override;  // slot 93 (the +0x10 base's slot): 3 (fn_71009771B0, thunk fn_71009771C0)
+    virtual void fn_71009758A0();             // slot 94
+
+    // Gives the list at +0x110 back (inline in the destructor and two members).
+    void releaseEntries() {
+        if (m_pEntries) {
+            m_pEntries->term();
+            if (m_pEntries) {
+                fn_710096C3B0(2, m_pEntries);
+            }
+            m_pEntries = 0;
+        }
+    }
+
+private:
+    // +0xF8..+0x10B: the timing fn_7100974800 reads from the bank data (TUnk_NodeTiming).
+    TUnk_NodeTiming m_timing;
+    // +0x10C: four flags read from the bank data's flag byte (bit 2 is set when the timing above is the node's own)
+    // (role names, not the original's).
+    AkUInt8 m_bOwnProp48 : 1;  // given with property 0x48 (fn_7100975B80)
+    AkUInt8 m_bOwnProp49 : 1;  // given with property 0x49 (fn_7100975AE0)
+    AkUInt8 m_bOwnTiming : 1;
+    AkUInt8 m_bProp49Extra : 1;  // given after property 0x49 (fn_7100975AE0)
+    AkUInt8 pad_10C_4 : 4;
+    AkUInt8 pad_10D[0x3];
+    AkNodeEntryList* m_pEntries;  // +0x110 (the name is not the original's)
+};
+
+// An item of TUnk_E56158's list at +0x118: 0x60 bytes; two id lists and a pool-2 block at +0x50 (inferred: an
+// interactive-music transition rule, source and destination ids and its transition object). Role names, not the
+// original's.
+struct AkNodeTransitionRule {
+    AkNodeArray<AkUInt32> m_srcIDs;
+    AkNodeArray<AkUInt32> m_destIDs;
+    AkUInt8 pad_20[0x30];
+    void* m_pTransObj;
+    AkUInt8 pad_58[0x8];
+
+    AkNodeTransitionRule() : m_pTransObj(0) {}
+    ~AkNodeTransitionRule() {
+        if (m_pTransObj) {
+            fn_710096C3B0(2, m_pTransObj);
+        }
+        m_srcIDs.term();
+        m_destIDs.term();
+    }
+};
+
+// table 0x7100E56158 (constructor fn_71009850D0, destructor fn_7100985120); 0x128 bytes. Its list's term() is
+// fn_7100985180 (out of line, called twice by the destructor).
+class TUnk_E56158 : public TUnk_E54108 {
+public:
+    TUnk_E56158();
+    virtual ~TUnk_E56158();
+    void fn_7100A4CE60() override;  // slot 41: fn_7100986260
+
+    // Empties the lists of the unit's default rule (lbl_71011CA2D8); called by fn_710096F600.
+    static void fn_71009861E0();
+
+private:
+    AkNodeOwnedArray<AkNodeTransitionRule> m_rules;  // +0x118 (the name is not the original's)
+};
+
+// An item of TUnk_E551D8's array: a 16-byte record owning a pool-2 block at +8 (role name, not the original's).
+struct AkNodeOwnedBlockItem {
+    AkUInt32 m_id;         // the name is not the original's
+    AkUInt32 m_uPosition;  // fn_710097D390/D3A0/D3C0 measure between items with it (the name is not the original's)
+    void* m_block;         // the name is not the original's
+
+    ~AkNodeOwnedBlockItem() {
+        if (m_block) {
+            fn_710096C3B0(2, m_block);
+        }
+    }
+};
+
+// table 0x7100E551D8 (constructor fn_710097C1C0, created by fn_710097C3A0); 0x130 bytes; type id 10.
+class TUnk_E551D8 : public TUnk_E54108 {
+public:
+    TUnk_E551D8();
+    virtual ~TUnk_E551D8();
+    static TUnk_E551D8* fn_710097C3A0();
+
+    AkUInt32 fn_710097D390();  // the first item's position
+    AkUInt32 fn_710097D3A0();  // m_count less the last item's position
+    AkUInt32 fn_710097D3C0();  // the last item's position less the first's
+
+    virtual AkUInt32 fn_7100A083C0();
+    virtual AkUInt32 fn_7100A083D0();
+    AkUInt32 fn_71009F7400() override;
+    AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
+
+private:
+    AkNodeArray<AkNodeOwnedBlockItem> m_items;  // the name is not the original's
+    AkUInt32 m_count;                           // the name is not the original's
+};
+
+// Member of TUnk_E55600 at +0x138 (constructor fn_7100A07570, destructor fn_7100A07590); 0x18 bytes.
+// fn_7100A07570 sets +0 to 0, +8 to null, +0x10 to 100 and +0x12 to 0; fn_7100A07590 gives the +8 block back to
+// pool 1. TUnk_E55600's slot 59 (fn_710097DED0) stores its id-0x3D value at +0x12.
+class TUnk_A07570 {
+public:
+    TUnk_A07570();
+    ~TUnk_A07570();
+
+    // Resolves a path of in_uDepth switch values to a node id (lead, inferred: the SDK's AkDecisionTree::ResolvePath);
+    // the switch context passes its node id, its monitors' values and 0, null, null (types of the last three unproven).
+    AkUInt32 fn_7100A07BB0(AkUInt32 in_nodeID, AkUInt32* in_pPath, AkUInt32 in_uDepth, AkUInt32 in_uMode,
+                           AkUInt32* out_pA, AkUInt32* out_pB);
+
+    // +0: the number of switch values a path holds (the switch context sizes its monitor array by it; the name is not
+    // the original's).
+    AkUInt32 m_uDepth;
+
+private:
+    unsigned char pad_4[0xE];
+
+public:
+    AkUInt8 m_value;  // set through id 0x3D (the name is not the original's)
+
+private:
+    unsigned char pad_13[0x5];
+};
+
+// TUnk_SwitchArg (one switch argument of TUnk_E55600) is in unit_7100A13620.h (reached through unit_71009F6DB0.h).
+
+class TUnk_E55BC0;
+
+// table 0x7100E55600 (constructor fn_710097D940, created by fn_710097DB10); 0x160 bytes; type id 12.
+class TUnk_E55600 : public TUnk_E56158 {
+public:
+    TUnk_E55600();
+    virtual ~TUnk_E55600();
+    static TUnk_E55600* fn_710097DB10();
+
+    void fn_7100A485C0() override;                                   // slot 58
+    void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59
+
+    virtual AkUInt32 fn_7100A083C0();
+    virtual AkUInt32 fn_7100A083D0();
+    AkUInt32 fn_71009F7400() override;
+    AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
+
+private:
+    // Its running contexts: slot 92 (fn_710097E060) appends the one it creates (the name is not the original's).
+    AkNodeArray<TUnk_E55BC0*> m_contexts;
+
+public:
+    TUnk_A07570 m_aux;  // the name is not the original's
+    TUnk_SwitchArg* m_pArguments;  // a pool-2 block (the name is not the original's)
+    AkUInt32 m_uArgumentCount;     // the name is not the original's
+
+private:
+    bool m_flag;            // set to true by the constructor (the name is not the original's)
+};
+
+// The common head of TUnk_E54EB8 (a leaf, slot 2 answers 1) and TUnk_E56578 (a node with children, slot 2 answers 0):
+// no table or constructor of its own is seen; fn_710097A6E0 builds both heads the same way (owner, 0, 1, 0, 50000).
+// TUnk_E56578's destructor deletes its children through slot 0 (lead, inferred: the music playlist's nodes). Role
+// name, not the original's.
+class TUnk_E56578;
+
+class TUnk_PlaylistNode {
+public:
+    virtual ~TUnk_PlaylistNode() {}
+    virtual AkUInt32 fn_710097AFB0() = 0;  // slot 2: whether the node is a leaf (role unproven)
+
+protected:
+    TUnk_E56578* m_pParent;  // +0x8: the node holding this one in its children (the name is not the original's)
+
+private:
+    unsigned char pad_10[0x10];
+};
+
+// table 0x7100E54EB8: three slots (destructors and one returning 1); 0x28 bytes (the deleting destructor's size).
+class TUnk_E54EB8 : public TUnk_PlaylistNode {
+public:
+    virtual ~TUnk_E54EB8() {}
+    AkUInt32 fn_710097AFB0() override;
+
+private:
+    unsigned char pad_20[0x8];
+};
+
+// table 0x7100E565A0 (constructor fn_710098AD80 -> fn_71009784A0, destructor fn_710098ADE0 -> fn_71009784F0;
+// unit_710098AC20); 0x90 bytes. It implements TUnk_E54930's pure slots 22..30 (named after lbl_7100E55A28's entries);
+// lbl_7100E565A0 could not be read with `zkit data`.
+class TUnk_E5BE80;
+struct TUnk_E57AD0Gain;  // unit_71009C9530.h
+class TUnk_A06E20;  // the continuation list (unit_7100A06DD0.h)
+class TUnk_E5F870;  // unit_7100ABA820.h: what TUnk_E5BE80::m_pSourceNode points to
+
+// An item of TUnk_E565A0's chain (0x48 bytes, pool 0; constructor fn_7100971350, destructor fn_71009713B0 in
+// unit_7100971350): the next item, its time in the chain and the track context it plays (the constructor counts the
+// context up and stores itself in the context's m_pItem). Lead (inferred): the SDK's scheduled item of a chain. Role
+// names, not the original's.
+class TUnk_E56738;
+
+// What fn_7100970C80 (the unit at 0x7100970940, AkMeterManager by address) looks up: the word pair at +8 of an entry
+// of its list lbl_71011CA2A8 (a state group and a state it passes to fn_71009D2830, inferred SetState: lead, a pending
+// state change of the music renderer). Not mapped (the name is not the original's).
+struct TUnk_970C80Key;
+void fn_7100970C80(TUnk_970C80Key* in_pKey);
+
+// A command queued on a chain item (m_pFirstCmd, linked through m_pNext; pool 0, destroyed through slot 0, the
+// complete destructor): its time in the item and a kind; kind 1 holds a key for fn_7100970C80 at +0x20 (TUnk_ChainCmd1).
+// No table or constructor seen yet; role names, not the original's.
+class TUnk_ChainCmd {
+public:
+    virtual ~TUnk_ChainCmd();
+
+    AkInt64 m_iTime;         // +0x8
+    TUnk_ChainCmd* m_pNext;  // +0x10
+    AkUInt32 m_eKind;        // +0x18
+};
+
+// A kind-1 chain command (the name is not the original's).
+class TUnk_ChainCmd1 : public TUnk_ChainCmd {
+public:
+    TUnk_970C80Key* m_pKey;  // +0x20: handed to fn_7100970C80 before the command goes
+};
+
+class TUnk_ChainItem {
+public:
+    TUnk_ChainItem(AkInt64 in_iTime, TUnk_E56738* in_pCtx);  // fn_7100971350
+    ~TUnk_ChainItem();                                        // fn_71009713B0
+    // Stops the item's work before it leaves the chain (unit_7100971350).
+    void fn_7100971820();
+    void fn_7100971900();  // called by the track context's slot 3: drops the kind-1 commands (unit_7100971350)
+    // Destroys the item and gives it back to pool 0 (fn_71009713B0, then fn_710096C3B0; unit_7100971C80).
+    void fn_7100971D40();
+    // Runs the item over a frame (chain time, frame length, flag, speed): pending start and stop, the context's own
+    // frame, then the commands due before the frame's end (unit_7100971350).
+    void fn_7100971400(AkInt64 in_iTime, AkUInt32 in_uFrames, bool in_bFlag, AkReal32 in_fSpeed);
+    // The segment timing at in_iPosition in milliseconds (zeroed without a context; inferred AkSegmentInfo); 1.
+    AKRESULT fn_7100971620(AkInt32 in_iPosition, AkReal32 in_fSpeed, TUnk_A56450::SegmentInfo* out_pInfo);
+    void fn_71009719A0(AkInt32 in_iOffset, AkInt32 in_iValue);  // sets the start offset through the context
+    void fn_7100971A00(AkInt32 in_iTime, AkUInt32 in_eCurve, AkInt32 in_iOffset);  // sets the start fade
+    void fn_7100971A20(AkInt32 in_iTime, AkUInt32 in_eCurve, AkInt32 in_iOffset);  // sets the stop
+    void fn_7100971AA0(bool in_bFlag);  // without a stop fade: the stop offset from the node's item positions
+    void fn_7100971B20(AkInt64 in_iTime);  // stops the context with a fade when it plays, else fn_7100971820
+
+    TUnk_ChainItem* m_pNext;     // +0x0
+    AkInt64 m_iTime;             // +0x8: the item's start in the chain
+    TUnk_ChainCmd* m_pFirstCmd;  // +0x10: the queued commands (cleared by the destructor)
+    TUnk_E56738* m_pCtx;         // +0x18
+    AkUInt32 m_uNodeValue;       // +0x20: the context's node's m_key (role unproven)
+    AkInt32 m_iStartOffset;      // +0x24: added to m_iTime for slot 26's first value (role unproven)
+    // +0x28: the fade fn_7100971400 starts the context with once m_iStartOffset is reached (fn_7100971A00 sets it).
+    TUnk_CtxFade m_startFade;
+    // +0x34/+0x38: where and how fn_7100971400 stops the context (fn_7100971A20 sets both, fn_7100971AA0 the offset).
+    AkInt32 m_iStopOffset;
+    TUnk_CtxTransition m_stopTransition;
+
+    // +0x40 bits 0..2 (cleared by the constructor): a start and a stop wait for fn_7100971400; bit 2 is set once the
+    // context was told to stop (or skipped its start).
+    AkUInt8 m_bStartPending : 1;
+    AkUInt8 m_bStopPending : 1;
+    AkUInt8 m_bBlocking : 1;  // bit 2: any item with it makes slot 28 answer false (role unproven)
+
+private:
+    AkUInt8 pad_40_3 : 5;
+    unsigned char pad_41[0x7];
+};
+
+// The position in a chain a playing window keeps (two words, at +0x108 of the window built by fn_7100989F80): the
+// current item and its chain context; the three conversions between chain and item times are out of line in
+// unit_710098AC20. Role names, not the original's.
+class TUnk_E565A0;
+class TUnk_ChainIter {
+public:
+    AkInt64 fn_710098AD20();                     // the item's start in its chain, not below 0
+    AkInt64 fn_710098AD40(AkInt64 in_iTime);    // a chain time made relative to the item
+    AkInt64 fn_710098AD60(AkInt64 in_iTime);    // an item time made relative to the chain
+
+    TUnk_ChainItem* m_pItem;  // +0x0
+    TUnk_E565A0* m_pCtx;      // +0x8
+};
+// The two objects TUnk_E565A0's slot 38 receives (fn_710098E350 reads flag bits 0..2 at +0x14 of the first and a count
+// at +0x10 of the second); not mapped yet (the names are not the original's).
+class TUnk_ChainRule;
+class TUnk_ChainDest;
+
+class TUnk_E565A0 : public TUnk_E54930 {
+public:
+    explicit TUnk_E565A0(TUnk_E565A0* in_pParent);  // fn_710098AD80 (unit_710098AC20)
+    virtual ~TUnk_E565A0();
+    void fn_710098B140() override;
+    void fn_710098B500() override;
+    void fn_710098B2E0() override;
+    void fn_710098B430() override;
+    void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;
+    bool fn_710098B880() override;
+    void fn_710098B8C0() override;
+    void fn_710098B4D0() override;
+    // Slots 34..40 (34 is pure here; named after lbl_7100E568C8's and lbl_7100E565A0's entries).
+    virtual bool fn_710098DCB0() = 0;                                         // slot 34
+    virtual bool fn_710098B4E0();                                             // slot 35: false
+    virtual void fn_710098B4F0(AkInt64 in_iTime);                             // slot 36: empty
+    virtual TUnk_ChainItem* fn_710098B960();                                  // slot 37: the last item
+    virtual AKRESULT fn_7100982540(AkUInt32 in_uValue, TUnk_ChainRule* in_pRule,
+                                   TUnk_ChainDest* in_pDest);                 // slot 38: AK_NotImplemented
+    virtual void fn_7100982550();                                             // slot 39: empty
+    virtual void fn_7100982560(TUnk_ChainItem* in_pItem);                    // slot 40: empty (an item leaves)
+
+    void fn_7100973B40() override;  // slot 15 (fn_710098AFA0): counted up, empties the chain, then the base's
+    // The time left before in_pItem in the chain, read through a playing window (fn_7100989F80; not written).
+    AkInt32 fn_710098AEA0(TUnk_ChainItem* in_pItem);
+    void fn_710098B040();  // takes every item out of the chain (slot 40, then fn_7100971820) and destroys it
+    // A new item at the end of the chain for in_pCtx starting at in_iTime; null when pool 0 is out of memory.
+    TUnk_ChainItem* fn_710098B0C0(AkInt64 in_iTime, TUnk_E56738* in_pCtx);
+    // An item time (m_iTime of an item) as a time of this chain (inline; the name is not the original's).
+    AkInt64 toChainTime(AkInt64 in_iTime) const { return in_iTime - m_uChainValue; }
+    // The parent as the chain context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
+    // original's).
+    TUnk_E565A0* parentCtx() const { return static_cast<TUnk_E565A0*>(m_pParent); }
+    // Unlinks the first item of the chain, if any (the SDK's AkListBare::RemoveFirst, inferred).
+    void removeFirstItem() {
+        TUnk_ChainItem* pFirst = m_pFirstItem;
+        if (pFirst) {
+            TUnk_ChainItem* pNext = pFirst->m_pNext;
+            if (!pNext) {
+                m_pLastItem = 0;
+            }
+            m_pFirstItem = pNext;
+            pFirst->m_pNext = 0;
+        }
+    }
+
+private:
+    unsigned char pad_70[0x8];
+
+public:
+    // +0x78/+0x80: the chain of items, last and first (the SDK's AkListBare with a last policy, inferred: the policy's
+    // member comes first); the constructor clears both, the destructor gives each item back through fn_7100971D40.
+    // +0x88: subtracted from item times to give chain times (role unproven). Role names, not the original's.
+    TUnk_ChainItem* m_pLastItem;
+    TUnk_ChainItem* m_pFirstItem;
+    AkUInt32 m_uChainValue;
+    bool m_bPending;  // +0x8C: TUnk_E55A28's slot 15 clears it before TUnk_E565A0's slot 15 (the name is not the original's)
+
+private:
+    unsigned char pad_8D[0x3];
+};
+
+// table 0x7100E55A28: 0x90 bytes (the deleting destructor's size); destructor with no work of its own.
+class TUnk_E55A28 : public TUnk_E565A0 {
+public:
+    ~TUnk_E55A28() override;
+    AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;
+    void fn_7100973B40() override;  // slot 15: fn_710097EE70
+    void* fn_710097EED0() override;
+    bool fn_710098DCB0() override;  // slot 34: fn_7100982530 (not written)
+};
+
+// A free function of the unit at 0x7100970940 (AkMeterManager by address): sets lbl_71011CA2D4 to 1 and
+// lbl_71011CA2D5 to in_bFlag.
+void fn_7100970940(bool in_bFlag);
+
+// The voice's base at +0 (table lbl_7100E5C0B0, set by fn_7100A41ED0): one slot before the destructors. Abstract: slot
+// 0 is __cxa_pure_virtual in its table, the destructor fn_7100A46040 is empty and the deleting one fn_7100A46050 traps;
+// the destructor is the key function (unit_7100A40B70, which holds the table).
+class TUnk_E5C0B0 {
+public:
+    virtual void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) = 0;
+    virtual ~TUnk_E5C0B0();
+
+    // +0x8: the callbacks registered for the voice (bit 20, 0x100000, makes the TUnk_E5FD28 sources file themselves
+    // with g_pFrameTicked's fn_7100A5A620 / A5A560 / A5A720 when they start, pause/resume and stop; inferred the SDK's
+    // AK_EnableGetSourcePlayPosition in the registered-notification mask; the name is not the original's).
+    AkUInt32 m_uRegisteredNotif;
+
+private:
+    AkUInt8 pad_C[0x4];
+};
+
+// The voice's base at +0x10 is the transition user TUnk_E5C0D8 (unit_7100A90F00.h; its table lbl_7100E5C0D8 is
+// emitted here, the constructor fn_7100A41ED0 stores it).
+
+// Argument of fn_7100A42E70 (8 bytes; the names are not the original's).
+struct TUnk_A42E70Arg {
+    AkUInt32 m_uValue;
+    AkUInt32 m_eKind;
+};
+
+// Argument of fn_7100A43A80 (the names are not the original's).
+struct TUnk_A43A80Arg {
+    AkUInt64 m_uKey;
+    AkUInt8 m_eKind;  // 0x76 at every call in this unit
+};
+
+// TUnk_E5BE80Event (the voice's +0x34C record) is declared in unit_71009F6DB0.h.
+
+// lbl_7100E900AC (1 at start; proposed name g_uNextVoiceSerial, not the original's): a counter that skips 0. The voice's
+// constructor takes the next value inline when its parameters bring none (unit_7100A40B70).
+extern AkUInt32 g_uNextVoiceSerial;
+// Advances g_uNextVoiceSerial (0 wraps to 1) and returns it (unit_7100A40B70; placeholder).
+AkUInt32 fn_7100A41EA0();
+
+// The voice's source description (TUnk_E5BE80::m_pSource, the constructor's in_pSource): its id and how its media
+// comes (inferred the SDK's source type information; the names are not the original's).
+struct AkNodeVoiceSource {
+    AkUInt32 m_uSourceID;  // +0x0: TUnk_E5FD28's start hands it to the playing-id registry
+    AkUInt8 pad_4[0x8];
+    AkUInt16 pad_C_0 : 2;
+    // +0xC bits 2..6: 1 streamed (the start tells the registry), 3 in memory through the bank manager (fn_7100ACD560
+    // asks for it first) (roles unproven).
+    AkUInt16 m_eMediaKind : 5;
+    AkUInt16 pad_C_7 : 9;
+};
+
+// table 0x7100E5BE80: a voice (constructor fn_7100A41ED0, destructor fn_7100A423F0; unit AkHashTable by address);
+// 0x388 bytes. Bases: TUnk_E5C0B0 at +0, TUnk_E5C0D8 at +0x10, the voice context level TUnk_A44420 at +0x18. Its own
+// primary slots 3..29 are declared in order (named after its table's entries); slots 3, 4, 12 and 22 implement the
+// voice context's slots 11, 12, 10 and 14. Slots 5, 13 and 14 are inline.
+class TUnk_E5BE80 : public TUnk_E5C0B0, public TUnk_E5C0D8, public TUnk_A44420 {
+public:
+    // fn_7100A41ED0 (in_pSound is not read; in_uFlag sets the +0x2FC word and a mode bit).
+    TUnk_E5BE80(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+                const AkNodeVoicePriority& in_rPriority, AkUInt32 in_uFlag);
+    void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;  // slot 0
+    virtual ~TUnk_E5BE80();
+    // m_params.m_uSourceFlag read through the voice: TUnk_E5FC78's slot 4 reads it at the voice's +0x140 (after the
+    // voice node's context is turned back into the voice) and skips its plug-in when it is set. Role name, not the
+    // original's.
+    AkUInt16 SourceFlag() { return m_params.m_uSourceFlag; }
+    AKRESULT fn_7100A422C0() override;
+    void fn_7100A425A0(bool in_bFlag) override;
+    virtual bool fn_710097BC00() { return false; }  // slot 5
+    // Slot 6: a transition's update (TUnk_E5C0D8's slot; fn_7100A43F60 is the +0x10 thunk with this body inlined):
+    // the play/stop targets 0x1000000/0x2000000 set m_fPlayStopFade (stop ended: slot 0), the pause/resume targets
+    // 0x4000000/0x8000000 set m_fLevel (pause ended: slot 24); an ended transition is dropped.
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
+    // Slot 7: empty here; fn_7100A44330 passes command 3's float on (role unproven).
+    virtual void fn_7100A44240(AkReal32 in_fArg);
+    // Slot 8: the loop count drops to 1 and action 4 is queued (fn_7100A21EE0).
+    virtual void fn_7100A43650();
+    // Slots 9..11: a seek request (m_eOffsetState 1, or 3 for a ratio of the duration) to a frame, a time in ms
+    // (converted at g_uSampleRate) or a ratio; in_bFlag goes to m_bOffsetsStale; action 5 is queued.
+    virtual void fn_7100A43670(AkUInt32 in_uFrame);
+    virtual void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag);
+    virtual void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag);
+    void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+                       AkReal32 in_fArg) override;
+    virtual void fn_710097BC10(bool in_bFlag) { fn_71009FAA50(in_bFlag, false); }  // slot 13
+    virtual void fn_710097BC20(bool in_bFlag) { fn_71009FAA50(in_bFlag, false); }  // slot 14
+    virtual void fn_7100A43C40();  // slot 15
+    virtual void fn_7100A44230(bool in_bFlag);  // slot 16: empty here
+    virtual void fn_7100A44250();
+    // Slot 18 (shared with TUnk_E54EE0 and TUnk_E5A360): drops m_pSourceNode and, unless in_eArg is 3, queues command 4
+    // with it for the voice (TUnk_1CBA30::fn_7100A94700; role unproven).
+    virtual void fn_7100A44270(AkUInt32 in_eArg);
+    virtual void fn_7100A44260();
+    virtual AKRESULT fn_7100A45810();  // slot 20
+    // Slot 21: fills io_pRecord from the voice (the voice context level's slot 13, fn_7100A44420, has the same body).
+    virtual void fn_7100A443C0(TUnk_9FA500Record* io_pRecord, bool in_bFlag);
+    void fn_7100A445A0(TUnk_A445A0Params* in_pParams) override;  // slot 22
+    virtual void fn_7100A44F60();
+    virtual void fn_7100A434F0(bool in_bFlag);  // slot 24
+    virtual void fn_7100A435C0();               // slot 25
+    virtual void fn_7100A44200(AkUInt32 in_eReason, AkInt32 in_iTime);  // slot 26: empty here (fn_7100A43230 passes 13 and the fade time)
+    // Slot 27: the priority for a distance (the voice context level's slot 18, fn_7100A45200, has the same body).
+    virtual void fn_7100A450E0(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation);
+    virtual AkUInt32 fn_7100A099C0();  // slot 28
+    // Slot 29: hands m_pNode's key and m_playingID to io_pTarget (the voice context level's slot 17 does the same).
+    virtual void fn_7100A45FC0(TUnk_A55350* io_pTarget);
+
+    // Calls TUnk_9FA300::fn_71009FAA50 through +0x2FC checks (unit AkHashTable).
+    void fn_7100A42E70(const TUnk_A42E70Arg* in_pArg, bool in_bFlag);
+    void fn_7100A43A80(const TUnk_A43A80Arg* in_pArg, AkReal32 in_fValue);
+    // Updates in_pKey's gain in m_gains (fn_71009CA220); when that reports a change, the context level's
+    // fn_71009FAC30 runs; then slot 15 (role unproven).
+    void fn_7100A43A30(const TUnk_A43A80Arg* in_pKey, AkReal32 in_fGain, bool in_bFlag);
+    // Runs a command TUnk_1CBA30::fn_7100A94700 queued (TUnk_1CBA30::fn_7100A947E0 hands each entry over): 3 sets
+    // m_bCommand3Seen and calls slots 17 and 7 (with in_fArg); 4 with in_uArg 1 clears it and sets m_bCommand4Seen.
+    void fn_7100A44330(AkUInt32 in_eCommand, AkUInt32 in_uArg, AkReal32 in_fArg);
+    // m_uLoopCount from the node's loop count (TUnk_E5DA90::fn_7100A6F8C0); the first time, the context's
+    // fn_71009FA480 runs too (fn_7100A935A0 calls it when it starts a voice; role unproven).
+    void fn_7100A42AC0();
+    // m_pNode's slots 64 and 65 for the voice's game object (fn_7100AC9500 of unit_7100ABA820 calls them).
+    TUnk_A4BE10* fn_7100A44550(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result);
+    TUnk_A6D000Item* fn_7100A44570();
+    // The priority for a distance (the source plug-in node's +0x38 slot 2 forwards to it; unit AkHashTable).
+    AkInt32 fn_7100A45320(AkReal32 in_fDistance);
+    // Set m_eSourceState to 0, 1 and 3 (the TUnk_E5FD28 sources call the first three, fn_7100A9B120 the last; two
+    // bodies are the same). Placeholders; the names are not the original's.
+    void fn_7100A442B0();
+    void fn_7100A442D0();
+    void fn_7100A442F0();
+    void fn_7100A44310();
+    // Sets m_eSourceState to 3 and queues command 3 for the voice with in_fArg (fn_7100ACD1F0 passes a time it
+    // computed; role unproven).
+    void fn_7100A44290(AkReal32 in_fArg);
+    // Starts (or redirects) the play/stop (in_bPlayStop) or the pause/resume transition to in_eTarget; inferred the
+    // SDK's CreateTransition (the names are not the original's).
+    void fn_7100A43230(bool in_bPlayStop, AkInt64 in_eTarget, TUnk_CtxTransition in_trans);
+    // Pause (counted in m_uPauseCount) and resume (in_bAll drops every pause) with a fade (inferred _Pause/_Resume).
+    void fn_7100A42F80(TUnk_CtxTransition* in_pTrans);
+    void fn_7100A43020(TUnk_CtxTransition* in_pTrans, bool in_bAll);
+    // Stops the voice in mode in_eMode (kept in m_eStopMode the first time), fading out when it is playing (inferred
+    // _Stop).
+    void fn_7100A45720(AkUInt32 in_eMode);
+    TUnk_A90F80* fn_7100A44210();  // m_pPlayStopTransition (fn_7100A935A0 reads it)
+    TUnk_A90F80* fn_7100A44220();  // m_pPauseResumeTransition
+
+private:
+    AkUInt8 pad_220[0x10];
+
+public:
+    // +0x230: the next voice in the renderer's voice list (TUnk_1CBA30::s_voices, unit_7100A924E0; the SDK's
+    // pNextLightItem role, inferred; the name is not the original's).
+    TUnk_E5BE80* m_pNextVoice;
+
+public:
+    // +0x238: the gains the voice is scaled by (the MIDI clip context's m_gains type; fn_71009CA220 keeps it and the voice
+    // context level's slot 16, fn_7100A43D40, multiplies the items' gains; the name is not the original's).
+    AkNodeArray<TUnk_E57AD0Gain> m_gains;
+
+private:
+    AkUInt8 pad_248[0x28];
+
+public:
+    // +0x270: the id the playing-id registry (TUnk_A56450::fn_7100A57E20) files the voice under (the name is not the
+    // original's).
+    AkUInt32 m_playingID;
+
+private:
+    AkUInt8 pad_274[0x4];
+
+public:
+    // +0x278, +0x280: the running play/stop and pause/resume transitions (fn_7100A43230 starts them, slot 6 drops
+    // them when they end; inferred the SDK's m_PBTrans; the names are not the original's).
+    TUnk_A90F80* m_pPlayStopTransition;
+    TUnk_A90F80* m_pPauseResumeTransition;
+
+private:
+
+public:
+    // +0x288: the indexed object the parameters name at +0x8 (the constructor stores it; TUnk_E5A360's constructor adds
+    // a reference and its destructor releases it). Inferred the SDK's CAkPBI::m_pInstigator role (unproven); the name is
+    // not the original's.
+    TUnk_A1F340* m_pInstigator;
+
+    // +0x290: the constructor's in_pSource (the source nodes read its id and media kind; inferred the SDK's
+    // CAkPBI::m_pSource; the name is not the original's).
+    AkNodeVoiceSource* m_pSource;
+
+public:
+    // +0x298: the node the voice forwards to while set (fn_7100A43E50, fn_7100A43E70, fn_7100A45820, fn_7100A45830
+    // call its members fn_7100AC9320, fn_7100AC9420, fn_7100AC88A0, fn_7100AC9B20 in unit_7100ABA820 when it is not
+    // null; the constructor and slot 18 clear it). Inferred the SDK's CAkPBI::m_pCbx; the names are not the original's.
+    TUnk_E5F870* m_pSourceNode;
+
+    // What the node slots of unit_7100A6F280 call on their voices: fn_7100A45830 (slot 3) and fn_7100A43E70 (slot 34)
+    // forward to m_pSourceNode's fn_7100AC9B20 / fn_7100AC9420 when it is set; fn_7100A45F40 (slot 30) walks the
+    // array at +0x370 (roles unproven).
+    void fn_7100A45830();
+    void fn_7100A43E70();
+    void fn_7100A45F40();
+    // Slots 2, 32 and 33 of those nodes pass their arguments on: fn_7100A45820 and fn_7100A43E50 forward them to
+    // m_pSourceNode's fn_7100AC88A0 / fn_7100AC9320 when it is set; fn_7100A43E40 keeps the flag in m_uSourceFlag.
+    void fn_7100A45820(AkUInt8 in_index);
+    void fn_7100A43E40(bool in_bFlag);
+    void fn_7100A43E50(AkUInt32 in_uValue, bool in_bFlag);
+
+public:
+    // +0x2A0: the media's format (the source plug-in node's Init fills it; its seek reads the sample rate) (the name
+    // is not the original's).
+    AkAudioFormat m_mediaFormat;
+
+protected:
+    AkReal32 m_fRate;  // +0x2AC: 1.0 by default; a time over it gives the pending offset (the name is not the original's)
+
+public:
+    // +0x2B0: 1.0 by default; the transition update for targets 0x1000000/0x2000000 sets it (fn_7100A43E80; inferred
+    // the SDK's play/stop fade ratio; the name is not the original's).
+    AkReal32 m_fPlayStopFade;
+    // +0x2B4 (public: the context level's slot 16 reads it through GetVoice()).
+    AkReal32 m_fLevel;  // +0x2B4: 1.0 by default, set back to 1.0 by TUnk_E54EE0's slot 35 (the name is not the original's)
+
+private:
+    AkUInt8 pad_2B8[0x44];
+
+public:
+    union {
+        AkUInt32 m_uFrameOffset;  // +0x2FC: the constructor's last argument (the name is not the original's)
+        // The same field read as a fraction of the source's duration when bit 1 of m_eOffsetState is set (the
+        // source plug-in node's seek) (the name is not the original's).
+        AkReal32 m_fOffsetRatio;
+    };
+
+public:
+    AkUInt16 m_uLoopCount;  // +0x300: the source nodes read it as their loop count (the name is not the original's)
+
+public:
+    // +0x302..+0x306: one run of bit fields (read and written as 32 bits at +0x302 and 8 bits at +0x306);
+    // fn_7100A433C0 and fn_7100A42E70 test bits 20 and 22 of +0x302.
+    AkUInt8 pad_302_0 : 3;
+    // +0x302 bits 3..6: set to 0, 1 or 3 by fn_7100A442B0/A442D0/A442F0 (the TUnk_E5FD28 sources) and fn_7100A44310
+    // (role unproven; the name is not the original's).
+    AkUInt8 m_eSourceState : 4;
+    AkUInt8 pad_302_7 : 1;
+    AkUInt8 pad_303_0 : 8;
+    // +0x304 bit 0 (bit 16 of the run): set by command 3, cleared by command 4 with argument 1 (fn_7100A44330; role
+    // unproven; the name is not the original's).
+    AkUInt8 m_bCommand3Seen : 1;
+    AkUInt8 pad_304_1 : 2;
+    // +0x304 bit 3 (bit 19): set by command 4 with argument 1 (fn_7100A44330; role unproven; the name is not the
+    // original's).
+    AkUInt8 m_bCommand4Seen : 1;
+    // +0x304 bit 4 (bit 20 of the run): set by slot 0 (fn_7100A433C0) the first time it runs; TUnk_E5A360's slot 0
+    // does nothing once it is set (inferred the SDK's CAkPBI::m_bWasStopped role; the name is not the original's).
+    AkUInt8 m_bWasStopped : 1;
+    // +0x304 bit 5 (bit 21): set when fn_7100A45720 fades the voice out; bit 6 (bit 22): fn_7100A45720 stops at once
+    // when it is set (roles unproven; the names are not the original's).
+    AkUInt8 m_bStopFading : 1;
+    AkUInt8 m_bStopAtOnce : 1;
+    // +0x304 bit 7 (bit 23): set the first time fn_7100A42AC0 runs, which then calls the context's fn_71009FA480
+    // (role unproven; the name is not the original's).
+    AkUInt8 m_bLoopCountRead : 1;
+    // +0x305 bit 0 (bit 24): set with m_eStopMode (bits 25..27) the first time fn_7100A45720 runs (roles unproven; the
+    // names are not the original's).
+    AkUInt8 m_bStopModeSet : 1;
+    AkUInt8 m_eStopMode : 3;
+    AkUInt8 pad_305_4 : 1;
+    // +0x305 bit 5: copied to the streamed source's m_bWaitBuffering (TUnk_E5F058::fn_7100AAF5D0; role unproven).
+    AkUInt8 m_bWaitBuffering : 1;
+    AkUInt8 m_eOffsetState : 2;   // 1 once the offsets are set (the name is not the original's)
+    AkUInt8 m_bOffsetsStale : 1;  // +0x306 bit 0: cleared when the offsets are set (the name is not the original's)
+    AkUInt8 pad_306_1 : 1;
+    // +0x306 bit 2: fn_7100A45F40 counts each limiter's m_uCountedVoices down when set (role unproven; the name is not
+    // the original's).
+    AkUInt8 m_bCountedInLimiters : 1;
+    // +0x306 bit 3: set by fn_7100A43230 when it starts a play transition (target 0x1000000; role unproven; the name is
+    // not the original's).
+    AkUInt8 m_bPlayFading : 1;
+    AkUInt8 pad_306_4 : 3;
+    // +0x306 bit 7: from bit 1 of the parameters' +0x2F0 byte; fn_7100A44420's record kind is 0 without it (role
+    // unproven; the name is not the original's).
+    AkUInt8 m_bKeepsKind : 1;
+
+private:
+    AkUInt8 pad_307[0x1];
+
+public:
+    AkReal32 m_fPriority;  // +0x308: the source plug-in node hands it out as an integer (the name is not the original's)
+
+private:
+    AkUInt8 pad_30C[0x8];
+
+public:
+    // +0x314, +0x318: the priority before the distance offset and the offset reached at the attenuation's last
+    // distance (fn_7100A45200; inferred the SDK's AkPriorityStruct; the names are not the original's).
+    AkReal32 m_fBasePriority;
+    AkReal32 m_fDistanceOffset;
+
+public:
+    AkUInt32 m_uPauseCount;  // +0x31C: fn_7100A42F80 counts it up, fn_7100A43020 down (the name is not the original's)
+    AkUInt32 m_uSeekPosition;  // +0x320 (the name is not the original's)
+
+private:
+    AkUInt8 pad_324[0x4];
+
+public:
+    // +0x328: the bank manager's handle on the source's in-memory media (the destructor releases it, fn_71009EB340;
+    // TUnk_E5FD28's fn_7100ACD560 has g_pBankManager fill it for media kind 3 and starts slot 13 on its data and size;
+    // the name is not the original's).
+    TUnk_9EB340 m_media;
+
+private:
+    AkUInt8 pad_348[0x4];
+
+public:
+    TUnk_E5BE80Event m_event;  // +0x34C: handed out by value by the source plug-in node (the name is not the original's)
+
+private:
+public:
+    // +0x358: the MIDI note the voice plays for (from its parameters, a reference added; the name is not the
+    // original's).
+    TUnk_9CD6A0* m_pNote;
+
+private:
+    AkUInt8 pad_360[0x8];
+
+public:
+    // +0x368: the limiters the voice is in (one inline slot at +0x368; GrowArray fn_7100A46060; inferred the SDK's
+    // AkArray over a hybrid allocator). Role names, not the original's.
+    struct LimiterArray {
+        TUnk_1CBAC8* m_aInline[1];
+        TUnk_1CBAC8** m_pItems;
+        AkUInt32 m_uLength;
+        AkUInt32 m_uReserved;
+    };
+    LimiterArray m_limiters;
+
+public:
+    AkUInt32 m_uPendingOffset;  // +0x380: -1 when none (the name is not the original's)
+
+private:
+    AkUInt8 pad_384[0x4];
+};
+
+inline TUnk_E5BE80* TUnk_A44420::GetVoice() {
+    return static_cast<TUnk_E5BE80*>(this);
+}
+
+// table 0x7100E5A360: a voice for kind-1 parameters (constructor fn_7100A099E0, unit_7100A099B0: the voice's with
+// in_uFlag 0, then the block at params +0x88); 0x3E8 bytes, made from pool 0 by the random/sequence container's slot
+// fn_7100A466E0. Inferred the SDK's continuous voice; the name is not the original's.
+class TUnk_E5A360 : public TUnk_E5BE80 {
+public:
+    TUnk_E5A360(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+                const AkNodeVoicePriority& in_rPriority);
+    // Slot 0 (fn_7100A0AC90): once (m_bWasStopped), gives the continuation list back, then the voice's slot 0.
+    void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;
+    // fn_7100A09CA0: releases m_pInstigator and the continuation list.
+    ~TUnk_E5A360() override;
+    bool fn_710097BC00() override;  // slot 5 (fn_7100A0B040): true here
+    // slot 10 (fn_7100A0A300): the voice's fn_7100A436B0 once fn_7100A0A360 answers true.
+    void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) override;
+    // slot 11 (fn_7100A0A460): the voice's fn_7100A43720 once fn_7100A0A360 answers true.
+    void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) override;
+
+    // fn_7100A0A360 (0xF8 bytes, not written; reads TUnk_E5CEB0::fn_7100A63620): gates slot 13 (role unproven).
+    bool fn_7100A0A360();
+
+    // Slot 16 (fn_7100A0B020): keeps in_bFlag in m_bSlot16Flag (role unproven).
+    void fn_7100A44230(bool in_bFlag) override;
+    // Slot 30, the class's own (0x314 bytes, not written): walks the continuation list's items unless bit 6 of
+    // +0x3E0 is set (role unproven).
+    virtual void fn_7100A0A4C0(bool in_bFlag);
+
+    // +0x388: the continuation list the parameters' block (+0x88) holds at +0x18, a reference added (inferred the SDK's
+    // CAkContinuousPBI::m_pContinuationList role; the name is not the original's).
+    TUnk_A06E20* m_pContinuationList;
+
+private:
+    AkUInt8 pad_390[0x4C];
+
+public:
+    // +0x3DC: the +0x20 word of the list item last taken (slot 30), handed to a slot of the node; slot 0 clears it
+    // (role unproven; the name is not the original's).
+    AkUInt32 m_uItemValue;
+    AkUInt8 pad_3E0_0 : 5;
+    AkUInt8 m_bSlot16Flag : 1;  // +0x3E0 bit 5: slot 16's flag (role unproven; the name is not the original's)
+    // +0x3E0 bit 6: set by slot 0 when it gives the continuation list back; slot 30 then leaves the list alone (role
+    // unproven; the name is not the original's).
+    AkUInt8 m_bListReleased : 1;
+    AkUInt8 pad_3E0_7 : 1;
+
+private:
+    AkUInt8 pad_3E1[0x7];
+};
+
+// table 0x7100E54EE0: a voice that is also a child context (constructor fn_710097AFC0, destructor fn_710097B0A0);
+// 0x3D0 bytes. Its new primary slots (30..40) implement TUnk_E54098's slots and the voice context's slot 7.
+class TUnk_E54EE0 : public TUnk_E5BE80, public TUnk_E54098 {
+public:
+    ~TUnk_E54EE0() override;
+    void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;
+    AKRESULT fn_7100A422C0() override;
+    void fn_7100A425A0(bool in_bFlag) override;
+    void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) override;
+    void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) override;
+    void fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+                       AkReal32 in_fArg) override;
+    AKRESULT fn_7100A45810() override;
+    void fn_7100A445A0(TUnk_A445A0Params* in_pParams) override;
+    AkUInt32 fn_7100A099C0() override;
+
+    void fn_710097B7C0(AkUInt32 in_uTime) override;
+    AkUInt64 fn_71009FD660() const override;
+    void fn_710097BC70() override;
+    void fn_710097B590(AkUInt32 in_uTime) override;
+    void fn_710097B6B0() override;
+    void fn_710097B6E0() override;
+    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;
+    void fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) override;
+    void fn_710097BC80() override;
+    void fn_710097B780() override;
+    void fn_710097B7A0() override;
+    // Applies a track curve's value of kind in_eKind (0..4; unit_7100979E10, 0x214 bytes, not written; TUnk_E56BF8's
+    // fn_710098F600/F700 call it).
+    void fn_710097B370(AkUInt32 in_eKind, AkReal32 in_fValue);
+
+private:
+    AkUInt8 pad_3A0[0x20];
+    AkReal32 m_fValueA;  // +0x3C0 (the name is not the original's)
+    AkReal32 m_fValueB;  // +0x3C4 (the name is not the original's)
+    AkUInt8 m_bNoPendingOffset : 1;  // +0x3C8 bit 0: slot 28 then answers -1 (the name is not the original's)
+    AkUInt8 pad_3C8_1 : 7;
+    AkUInt8 pad_3C9[0x7];
+};
+
+// The base of small polymorphic objects of the music contexts (tables lbl_7100E56830, lbl_7100E56858, lbl_7100E56880,
+// lbl_7100E56D40 and TUnk_E56D18, 0x18 bytes, and TUnk_E56CF0): an empty inline destructor (its one copy fn_710098CCD0
+// is slot 0 of the tables without a destructor of their own) and a kind slot (TUnk_E56D18 answers 3, TUnk_E56CF0 0).
+// A track context keeps them in its TUnk_CtxRuleList, linked through m_pNext (fn_710098CF00 walks it). No table of
+// its own was seen (abstract, inline constructor). The name is not the original's.
+class TUnk_CtxRuleBase {
+public:
+    virtual ~TUnk_CtxRuleBase() {}
+    virtual AkUInt32 fn_710098CCC0() = 0;  // slot 2: the kind (named after lbl_7100E56858's entry)
+
+    TUnk_CtxRuleBase* m_pNext;  // +0x8: the next one in the list (role name)
+    // +0x10: a chain position (TUnk_E565A0::fn_710098AEA0 of the item, or fn_710098C760's argument); fn_710098C760
+    // replaces the kind-1 entries at or after its own (role unproven).
+    AkInt32 m_iPosition;
+};
+
+// table 0x7100E568A8 (constructor fn_710098CD00, destructor fn_710098CD20, deleting destructor fn_710098CD40;
+// unit_710098CD00; 0x18 bytes): a list of TUnk_CtxRuleBase entries (+0x8 the last, +0x10 the first, the same order
+// as TUnk_E565A0's chain). The name is not the original's.
+// Its list part is a base without a table: the constructor clears +0x10 before it stores the table (inferred: the
+// SDK's AkListBare with a last policy, the policy's m_pLast first). The name is not the original's.
+struct TUnk_CtxRuleChain {
+    TUnk_CtxRuleChain() : m_pLast(0), m_pFirst(0) {}
+
+    TUnk_CtxRuleBase* m_pLast;   // +0x8 of the list
+    TUnk_CtxRuleBase* m_pFirst;  // +0x10 of the list
+};
+
+class TUnk_CtxRuleList : public TUnk_CtxRuleChain {
+public:
+    TUnk_CtxRuleList();
+    virtual ~TUnk_CtxRuleList();
+    void fn_710098CD80(TUnk_CtxRuleBase* in_pRule);  // adds an entry (unit_710098CD80, not written)
+    // Removes and destroys (pool 0) the kind-1 entries that hold in_pChild (unit_710098CF00, not written).
+    void fn_710098CF00(TUnk_E54098* in_pChild);
+    // Destroys (pool 0) every entry and empties the list (unit_710098CD80, not written; TUnk_E56738::fn_710098C400 and
+    // TUnk_E56BF8's slot 15 call it).
+    void fn_710098CE80();
+};
+
+// table 0x7100E56810: the rule list a track context holds at +0x60 (its constructor stores the table over
+// TUnk_CtxRuleList's; nothing but the destructors: the complete one is TUnk_CtxRuleList's, the deleting one is
+// fn_710098CBC0). The name is not the original's.
+class TUnk_E56810 : public TUnk_CtxRuleList {};
+
+// table 0x7100E56738 (constructor fn_710098B970 over TUnk_E53FC0's, destructor fn_710098BA20; unit_710098AC20): a
+// context of a music track node (fn_710097CA50 creates it, pool 0, 0xA0 bytes; node at +0x78), played by one item of
+// its parent's chain (m_pItem). Lead (inferred): the SDK's CAkSubTrackCtx-like track context.
+class TUnk_E56D68;
+class TUnk_E56738 : public TUnk_E53FC0 {
+public:
+    TUnk_E56738(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent);  // fn_710098B970
+    ~TUnk_E56738() override;                                      // fn_710098BA20
+    void fn_710097B6B0() override;                                // slot 3: the base's, then the item's
+    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
+    AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
+    void fn_71009739F0() override;                        // slot 14: the base's, then fn_710098C000
+
+    // A switch watcher of the context (TUnk_E56D68, unit_710098CF00) took a new value (fn_710098C400, not written).
+    void fn_710098C400(TUnk_E56D68* in_pWatcher);
+    void fn_710098C000();      // slot 14's work (not written)
+    AkInt32 fn_710098CB30();   // the item's place in the parent's chain plus the node's first item position
+    void fn_710098C270(TUnk_E54098* in_pChild);  // drops the kind-1 rules on in_pChild (m_rules.fn_710098CF00)
+    // The context's own frame work (in_iTime relative to its item; unit_710098AC20, not written): the chain item
+    // runs it while the context plays and is not paused.
+    void fn_710098BC40(AkInt32 in_iTime, AkUInt32 in_uFrames, AkReal32 in_fSpeed);
+    // A position for in_iValue (unit_710098AC20, not written); the chain item's fn_71009719A0 uses it.
+    AkInt32 fn_710098BF20(AkInt32 in_iValue);
+    // The game object, play parameters, playing id and shared value of the tree's shared object, read through the
+    // parent chain context's (m_pShared +0x30 / m_params / m_params.m_uC / +0x40). Members of this class, not of
+    // TUnk_E54098: their callers pass a track context (TUnk_E56D68's m_pCtx, TUnk_E56BF8's parent).
+    TUnk_A70410* fn_710098BC20();
+    const TUnk_E57C70Source* fn_710098BC30();
+    AkUInt32 fn_710098CB20();
+    AkUInt32 fn_710098CB70();
+
+    // The parent as the chain context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
+    // original's).
+    TUnk_E565A0* parentCtx() const { return static_cast<TUnk_E565A0*>(m_pParent); }
+
+    TUnk_E56810 m_rules;               // +0x60: the context's rules (fn_710098C000 / fn_710098C760 add them; role name)
+    TUnk_E551D8* m_pNode;              // +0x78: referenced while the context lives (the name is not the original's)
+    TUnk_ChainItem* m_pItem;           // +0x80: the chain item that plays the context (set by the item's constructor)
+    TUnk_E56D68* m_pFirstWatcher;      // +0x88: the switch watchers (destructor: fn_7100990350 each; role name)
+    AkInt32 m_iEndOffset;              // +0x90: added to the item's time for slot 26's second value (role unproven)
+    bool m_bRulesSet;                  // +0x94: fn_710098C000 sets it first (role unproven)
+
+private:
+    unsigned char pad_95[0xB];
+};
+
+#endif

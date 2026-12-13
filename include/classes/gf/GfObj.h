@@ -13,6 +13,12 @@ namespace fw { class ObjectEvent; }
 namespace fw { class UpdateInfo; }
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GFOBJ_INFO; }
+namespace gf { class GfComPropertyEnemy; }
+namespace gf { class GfComTransform; }
+namespace gf { class GfComBehaviorNpc; }
+namespace gf { class GfComBehaviorMob; }
+namespace gf { class GfComAsm; }
+namespace gf { class GfComEvtAnim; }
 namespace gf { class MsgDebugActivateObjectWindow; }
 namespace gf { class MsgDebugDeactivateObjectWindow; }
 
@@ -31,6 +37,23 @@ public:
     void procMsgDeactivateObjectDebugWindow(fw::MessageObject* sender, MsgDebugDeactivateObjectWindow& msg);
     // sets or clears m_updateFlags bit 1 and has GfObjUtil::applyExecUpdate decide m_execUpdate again
     void setUpdateComponent(bool on);
+    // Switch 2 only: its GFCOM_SLOT_PROPERTY component as a GfComPropertyEnemy, none when the slot is empty or
+    // holds another kind; out of line after gf::enemy::StateBattle::CheckReturnHome, which calls it
+    GfComPropertyEnemy* fn_710058A500() const;
+    // Switch 2 only, the same out of line for other slots (each next to its first caller; Switch 1 inlined them):
+    // GFCOM_SLOT_TRANSFORM as a GfComTransform, after btl::EffectObject::SetObject (EffectObject::Update and
+    // GfFieldLodColiAnim::PosInfo::updatePopDepopEffect call it)
+    GfComTransform* fn_71000A0E50() const;
+    // GFCOM_SLOT_BEHAVIOR as a GfComBehaviorMob, after GfAutoTalk::createMenuObj (GfAutoTalk::canDispText calls it)
+    GfComBehaviorMob* fn_71002ECA60() const;
+    // GFCOM_SLOT_BEHAVIOR as a GfComBehaviorNpc, after GfGameUtil::getUiInfoIconBdatId, which calls it
+    GfComBehaviorNpc* fn_710033B440() const;
+    // GFCOM_SLOT_ANIM as a GfComAsm, after GfComBehaviorEnemy::execTurnCmdToGoal (TFieldExecCmdTurn<GfComAsm>::update
+    // calls it)
+    GfComAsm* fn_7100594A50() const;
+    // GFCOM_SLOT_ANIM as a GfComEvtAnim, after GfComBehaviorEvent's destructor (TFieldExecCmdTurn<GfComEvtAnim>::update
+    // calls it)
+    GfComEvtAnim* fn_710059DD10() const;
     static mm::mtl::RTTI m_rtti;
     // (the names below are not the original's)
     GF_OBJ_HANDLE* m_handle;  // its handle: GfObjAcc(GfObj*) looks the object's info up by it

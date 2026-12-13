@@ -18,6 +18,7 @@
 #include "classes/navi/NvmshAcObj.h"
 #include "classes/navi/NvmshManager.h"
 #include "classes/navi/NvmshResMan.h"
+#include "classes/grlib/context/CGLibSystemContext.h"
 #include "grlib/CGLibCtl.h"
 #include "grlib/CGLibState.h"
 #include "mm/Math.h"
@@ -63,6 +64,23 @@
 
 namespace ml {
 
+DrPixlPostObjCubeMapMultiIBL::~DrPixlPostObjCubeMapMultiIBL() {
+    if (m_capFilter != nullptr) {
+        delete m_capFilter;
+        m_capFilter = nullptr;
+    }
+    m_stmOut[0].release();
+    m_stmOut[1].release();
+    m_fetch.release();
+    m_vertex.release();
+    for (int i = 0; i < 2; i++) {
+        if (m_cubeMap[i] != nullptr) {
+            delete m_cubeMap[i];
+            m_cubeMap[i] = nullptr;
+        }
+    }
+}
+
 unsigned int DrPixlPostObjCubeMapMultiIBL::getPremMipCount() const { return m_premMipCount; }
 
 bool DrPixlPostObjCubeMapMultiIBL::requestIBL(DrRequetIBL& request) {
@@ -95,6 +113,23 @@ void DrPixlPostObjCubeMapMultiIBL::cancelIBL(unsigned long id) {
     }
 }
 
+unsigned int DrPixlPostObjUpscale::s_initWidth = grlib::context::CGLibSystemContext::DLSS_OUTPUT_WIDTH;
+unsigned int DrPixlPostObjUpscale::s_initHeight = grlib::context::CGLibSystemContext::DLSS_OUTPUT_HEIGHT;
+
+DrPixlPostObjUpscale::DrPixlPostObjUpscale(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
+    : DrPixlPostObj(drMan, pixlMan, postMan), m_srcWidth(s_initWidth), m_srcHeight(s_initHeight),
+      m_dstWidth(s_initWidth), m_dstHeight(s_initHeight), m_resized(true), m_jitterIdx(0), m_jitterNum(8) {
+    m_reserved44[0] = 0;
+    m_reserved44[1] = 0;
+    m_target = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_reserved18 = 0;
+    m_mode = 0;
+    m_reserved20 = 0;
+    m_requested = false;
+    m_jitterNum = 16;
+    fn_710083F280(0);
+}
+
 DrPixlPostObjUpscale::~DrPixlPostObjUpscale() {
     if (m_target != nullptr) {
         delete m_target;
@@ -103,5 +138,25 @@ DrPixlPostObjUpscale::~DrPixlPostObjUpscale() {
 }
 
 void DrPixlPostObjUpscale::fn_710083F450() { m_requested = true; }
+
+void DrPixlPostObjUpscale::fn_710083F710(unsigned int value) {
+    m_reserved18 = value;
+    if (value < 2) {
+        grlib::context::CGLibSystemContext::sys()->fn_71008EAC00(value);
+    }
+    m_resized = true;
+}
+
+void DrPixlPostObjUpscale::fn_710083F760(unsigned int value) {
+    grlib::context::CGLibSystemContext::sys()->fn_71008EAC10(value - 1 < 5 ? value : 0);
+    m_resized = true;
+}
+
+void DrPixlPostObjUpscale::fn_710083F7B0(int mode) {
+    m_mode = mode;
+    m_resized = true;
+}
+
+void DrPixlPostObjUpscale::fn_710083F7C0(int value) { m_reserved20 = value; }
 
 }

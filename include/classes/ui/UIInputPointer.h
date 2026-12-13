@@ -34,11 +34,8 @@ public:
         bool m_nearest;              // the one whose middle is nearest, not the first under the pointer
     };
 
-    UIInputPointer(unsigned int id, unsigned int handle, const PointerSetup& setup)
-        : UIInputLayer(id, handle, setup), m_pointerSpeed(setup.m_pointerSpeed), m_snap(setup.m_snap),
-          m_selectText(setup.m_selectText), m_keySort(setup.m_keySort), m_pos(0, 0), m_dir(0.0f, 0.0f),
-          m_snapped(false), m_scale(1.0f), m_eventExt(0), m_posChanged(false), m_scaleChanged(false),
-          m_regionScale(1.0f), m_rectChanged(false), m_speedScale(1.0f) {}
+    // out of line on Switch 2 (create calls it)
+    UIInputPointer(unsigned int id, unsigned int handle, const PointerSetup& setup);
     virtual ~UIInputPointer();  // slot 0
     virtual EventData* getInputEventExt();  // slot 2
     virtual bool hasEventExt() const;  // slot 3

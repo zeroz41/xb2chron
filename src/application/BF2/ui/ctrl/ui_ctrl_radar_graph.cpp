@@ -11,7 +11,10 @@
 
 namespace ui {
 
-// the destructor (0x7100670DB4, 0x7100670E0C) is not written yet: the closest candidate is not identical
+// the values are emptied with a resize (the end only moves when there are any), then the array frees its block
+UICtrlRadarGraph::~UICtrlRadarGraph() {
+    m_values.resize(0);
+}
 
 // create (0x7100670E6C) is not written yet: the closest candidate is not identical
 

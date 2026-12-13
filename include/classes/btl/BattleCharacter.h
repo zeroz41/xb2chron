@@ -165,6 +165,15 @@ public:
     // 2.0.0's symbols name it. What it does: NotifyDirectDamage of a DIRECT_DAMAGE_DATA {attacker, type, damage} with
     // pad_10 = 1, as HealHpRate builds it; only caller SwitchFormationForIra.
     void HealDirect(unsigned int damage, int type, BattleCharacter* attacker);
+    // HealDirect of value * rate (rounded up past .998, at least 1) on every character Utility::GetCharacterList gives
+    // for the character's handle (mode 1, flags 0x23)
+    void HealFriendByRate(unsigned int value, float rate, int type, BattleCharacter* attacker);
+    // whether a driver of party slots 0-2 other than handle is dead (IsDead(0)); only caller AI_OCG; out of line
+    // in 3.0.1 only (inlined in 2.0.0's AI_OCG), so no donor name
+    static bool fn_7100079B60(gf::GF_OBJ_HANDLE* handle);
+    // whether one of the num input ids is pressed (IsInputButtonDirect), playing BattleGlobal::PlayErrorSE then;
+    // only caller AIUpdate; out of line in 3.0.1 only, so no donor name
+    bool fn_7100072120(const unsigned char* ids, int num) const;
     void AddBladeArtsRecast(int, float);
     void FluctuateKizuna(int, float);
     void AddPartyGauge(float);
@@ -235,7 +244,7 @@ public:
     // driver) stands more than 3 above its land height, or in water reaching pad_34 above it; fliers pass.
     bool IsEnableArtsHeight(bool) const;
     // takes SirenBattleManager's situation point for the argument and keeps
-    // the offset to it (pad_1000) and its direction (pad_60).
+    // the offset to it (m_actionVec) and its direction (m_turnDir).
     void SirenModifySetting(int);
     bool IsEnableTurnAI() const;
     void TurnTarget(bool, bool, bool);
@@ -610,7 +619,7 @@ public:
     // is not BattleGlobal's elemental combo immortal; for a player also during ChainAttackManager::IsProc(false) and
     // for a registered blade arts character of DataManager's pad_15D10 group while pad_15D12 is 3.
     bool IsInvalidDead(bool flag) const;
-    // 2.0.0's symbols name it. What it does: for a character whose parameter's m_isNotBlade is clear, sets pad_F01_0
+    // 2.0.0's symbols name it. What it does: for a character whose parameter's m_isNotBlade is clear, sets m_buddyWarp
     // unless, with the BattleGlobal flag (+0x83CA bit 3) set, pad_F09_3 is set or FormationChangeManager::IsRegister
     // answers true for the character's object or its parameter's m_driverHandle. Caller: SetPosition, on its
     // parameter's driver character.
@@ -666,13 +675,13 @@ public:
     // the position for the blade by param in pos; false when there is none
     bool GetBladeMovePos(mm::Vec3& pos, const CALC_BLADE_MOVE_POS_PARAM* param) const;
     // moves the character to the position (with none, to its parameter's driver's object) and turns it the
-    // driver's pad_60 way
+    // driver's m_turnDir way
     void RegisterWarp(const mm::Vec3* pos);
     // with BattleGlobal's m_challengeAnySuccess set, warps a blade to its driver's pad_1040 when their warp ids
     // match (see pad_1040); else RegisterWarp(nullptr)
     void WarpMirrorCoppy();
     // SetPosition(pos, true), turns the character to face its target (BattleGlobal's m_challengeAnySuccess or
-    // IsForward) or its parameter's driver, and clears the warp state (pad_F01_0, pad_11A0, ...)
+    // IsForward) or its parameter's driver, and clears the warp state (m_buddyWarp, m_warpCheckTime, ...)
     void SetWarpDirect(const mm::Vec3& pos);
     // what CheckValidPosition checks and finds; SetWarp fills it (the field names are not the original's,
     // meanings unknown but for m_result, m_pos and m_dir)
@@ -718,6 +727,12 @@ public:
     // blade's 9 or a driver's 3; id 9: a driver's 8); answers whether it could, and with test set leaves it as is
     bool ProgressActionState(ACTION_ID id, int step, bool test);
     void TurnDirection(const mm::Vec3& dir, bool, bool);
+    // the original's symbols name them: ResetWarp turns the character to its posture's direction at once (with the
+    // flag) and clears the warp state; ModifyDirection turns m_dir toward m_turnDir by one step (TurnProc for an
+    // animated turn)
+    void ResetWarp(bool resetDirection);
+    void ModifyDirection();
+    void TurnProc();
     // the original's symbols name them. What they do: the position of the object (m_targetHandle for -1) gives the
     // direction: GetTargetDirection answers GetTargetPosDirection's, TurnObject clears m_flagEFF_5 and turns to the
     // XZ direction from m_pos
@@ -774,16 +789,24 @@ public:
     unsigned char pad_8[0x8];
     // where the character stands: EnemyParameter::AngryInfection measures from it (the name is not the original's)
     mm::Vec3 m_pos;
-    // SetPosition stores its position here (then sets pad_F00_5 and pad_F00_6; meaning unknown)
-    mm::Vec3 pad_20;
+    // a warp asked for: SetPosition stores its position here and sets m_hasWarpPos (ModifyMoveData does not move the
+    // character while it is set; ChainAttackManager takes a driver's position from here then); ResetWarp clears it (the
+    // name is not the original's)
+    mm::Vec3 m_warpPos;
     unsigned char pad_30[0x20];
-    // the character's direction: ResetWarp sets it and pad_60 to its posture's direction, CheckAttackPosition
+    // the character's direction: ResetWarp sets it and m_turnDir to its posture's direction, CheckAttackPosition
     // measures the target's angle from it (the name is not the original's)
     mm::Vec3 m_dir;
-    mm::Vec3 pad_60;
-    unsigned char pad_70[0x30];
-    // SetWarpPostureByDir sets it to the rotation of mm::Vec3::unitZ onto its direction (then sets pad_F00_7)
-    mm::Quat pad_A0;
+    // the direction the character turns to: TurnDirection sets it, ModifyDirection turns m_dir to it while
+    // m_isTurning is set (the name is not the original's)
+    mm::Vec3 m_turnDir;
+    unsigned char pad_70[0x20];
+    // the rotation of the animation's locomotion: ModifyDirection copies gf::GfComAsm::getLocomotion's while the
+    // character does not turn (the name is not the original's)
+    mm::Quat m_locomotionRot;
+    // SetWarpPostureByDir sets it to the rotation of mm::Vec3::unitZ onto its direction (then sets m_hasWarpPosture; ResetWarp turns the character to it; the name is not
+    // the original's)
+    mm::Quat m_warpPosture;
     // the movement of this frame: GetMoveDataPerSec scales it by 30 (the name is not the original's)
     mm::Vec3 m_moveData;
     unsigned char pad_C0[0x10];
@@ -837,8 +860,10 @@ public:
     // unknown)
     float pad_CD8;
     unsigned char pad_CDC[0x4];
-    // ManagerUpdate_Attack counts its timers down by pad_CE0 * pad_EC8 (pad_107C by pad_CE4; meaning unknown)
-    float pad_CE0;
+    // the update's time step (BeforeUpdate and ManagerUpdate keep fw::UpdateInfo::m_deltaTime here) and a scale on it (1
+    // by default; ManagerUpdate sets it): ManagerUpdate_Attack counts its timers down by their product (pad_107C by
+    // pad_CE4) and ModifyDirection turns by it (the names are not the original's)
+    float m_deltaTime;
     float pad_CE4;
     // Utility::AI_GetBdatID returns it (the name is not the original's)
     int m_bdatID;
@@ -852,12 +877,18 @@ public:
     float pad_CFC;
     float pad_D00;
     unsigned char pad_D04[0xA0];
-    // SirenModifySetting sets them to 3 and 18 degrees in radians (meaning unknown)
-    float pad_DA4;
-    float pad_DA8;
-    unsigned char pad_DAC[0x28];
-    // Utility::AI_CheckState's state 9 is whether it is non-negative (meaning unknown)
-    signed char pad_DD4;
+    // the least and the most ModifyDirection turns by per step (a third of the angle left, clamped to them; then
+    // scaled by the time rate): TurnDirection, ResetWarp and SirenModifySetting set them to GetDefaultTurnSpeed's
+    // 3 and 18 degrees (the names are not the original's)
+    float m_turnSpeedMin;
+    float m_turnSpeedMax;
+    unsigned char pad_DAC[0x8];
+    // the signed angle ModifyDirection turns by this step (the name is not the original's)
+    float m_turnStep;
+    unsigned char pad_DB8[0x1C];
+    // the step of an animated turn TurnDirection starts (0), -1 for none: ModifyDirection runs TurnProc while it is not
+    // negative, Utility::AI_CheckState's state 9 answers that (the name is not the original's)
+    signed char m_turnAnimState;
     unsigned char pad_DD5[0x3];
     // what GetIKData hands out while m_ikType is set (the names are not the original's)
     float m_ikValue0;
@@ -879,7 +910,7 @@ public:
     // one alpha rate per alpha set; ResetAlphaRate sets them to -1 (the name is not the original's)
     float m_alphaRate[3];
     unsigned char pad_EB8[0x10];
-    float pad_EC8;  // see pad_CE0
+    float m_timeScale;  // see m_deltaTime
     // PlayCustomVoice's talk trigger ids: allowed (bit 1 << id) and already notified (meaning unknown)
     unsigned int pad_ECC;
     unsigned int pad_ED0;
@@ -975,13 +1006,13 @@ public:
     // CharacterManager::IsExistChallengeBattleEnemy counts only enemies with it set while GfGameInsideBattleLock holds a lock
     // (run bit 20; meaning unknown)
     unsigned int pad_F00_4 : 1;
-    // SetPosition sets pad_F00_5 and stores its bool argument in pad_F00_6 (run bits 21 and 22; meaning unknown)
-    unsigned int pad_F00_5 : 1;
-    unsigned int pad_F00_6 : 1;
-    // SetWarpPostureByDir sets it with pad_A0 (run bit 23; meaning unknown)
-    unsigned int pad_F00_7 : 1;
-    // NotifyBuddyWarp sets it (run bit 24; meaning unknown)
-    unsigned int pad_F01_0 : 1;
+    // SetPosition sets m_hasWarpPos and stores its bool argument in m_warpPosFlag (run bits 21 and 22; see m_warpPos)
+    unsigned int m_hasWarpPos : 1;
+    unsigned int m_warpPosFlag : 1;
+    // SetWarpPostureByDir sets it with m_warpPosture (run bit 23; see m_warpPos)
+    unsigned int m_hasWarpPosture : 1;
+    // NotifyBuddyWarp sets it, ResetWarp and SetWarpDirect clear it (run bit 24; the name is not the original's)
+    unsigned int m_buddyWarp : 1;
     unsigned int pad_F01_1 : 1;
     // ActionRun sets it when it draws the weapon of a character the player does not control and that does not fly
     // (the name is not the original's)
@@ -996,9 +1027,10 @@ public:
     // StartBackHome sets it (the name is not the original's)
     unsigned int m_reqBackHome : 1;
     unsigned int pad_F00_18 : 3;
-    // SirenModifySetting sets pad_F02_5 and clears pad_F02_6 (run bits 37 and 38; meaning unknown)
-    unsigned int pad_F02_5 : 1;
-    unsigned int pad_F02_6 : 1;
+    // a turn to m_turnDir runs (ModifyDirection clears it once m_dir is there) and it takes one step (run bits 37
+    // and 38: TurnDirection sets them from its argument; the names are not the original's)
+    unsigned int m_isTurning : 1;
+    unsigned int m_turnImmediate : 1;
     // Utility::AI_IsFly returns it (the name is not the original's)
     unsigned int m_isFly : 1;
     unsigned int pad_F03_0 : 1;
@@ -1025,7 +1057,9 @@ public:
     // are not the original's)
     unsigned int m_bladeArtsMove : 1;
     unsigned int m_bladeArtsTurn : 1;
-    unsigned int pad_F04_6 : 5;
+    // ModifyDirection sets it once it copied m_locomotionRot (run bit 54; the name is not the original's)
+    unsigned int m_hasLocomotionRot : 1;
+    unsigned int pad_F04_7 : 4;
     // ArtsGravityProc clears it on every call with arts gravity data (run bit 59; meaning unknown)
     unsigned int pad_F05_3 : 1;
     // WeaponMountProc's mount decision, kept for the next call; DeleteAnimSpecialProc fades alpha set 6 back in and
@@ -1044,8 +1078,9 @@ public:
     unsigned int pad_F06_2 : 3;
     unsigned int pad_F06_5 : 1;  // ChainAttackManager::IsExitChainAttack ends the chain attack of a driver with it set
     unsigned int pad_F06_6 : 2;
-    // while set, ManagerUpdate_Attack counts its timers down by 0 (run bit 72; meaning unknown)
-    unsigned int pad_F07_0 : 1;
+    // while set, ManagerUpdate_Attack counts its timers down by 0 and ModifyDirection does not turn: time stands still for the character (run
+    // bit 72; the name is not the original's)
+    unsigned int m_isTimeStop : 1;
     // the name is not the original's: IsEnableRescueTarget treats the character as out of battle while it is set
     unsigned int m_isBattleIgnore : 1;
     unsigned int pad_F07_2 : 1;
@@ -1096,8 +1131,9 @@ public:
     // what the action runs for: the party index of the character to rescue while m_state is 0x14 (GetRescueTarget;
     // the name is not the original's)
     int m_actionParam;
-    // SirenModifySetting sets it to the situation point's position less m_pos (meaning unknown)
-    float pad_1000[3];
+    // a vector the running action works with (SetAction and InitializeActionData clear it; SirenModifySetting sets
+    // it to the situation point's position less m_pos; the name is not the original's)
+    float m_actionVec[3];
     // the name is not the original's: SetAction's float argument
     float m_actionValue;
     unsigned char pad_1010[0x10];
@@ -1250,18 +1286,22 @@ public:
     AI_MOVE m_aiMove;
     AI_MOVE_FLAGS m_aiMoveFlags;
     unsigned char pad_1144[0xC];
-    // SetWarpDirect clears pad_1150, pad_1158, pad_1160 and pad_11A0 (meanings unknown)
+    // SetWarpDirect clears pad_1150, pad_1158, pad_1160 and m_warpCheckTime (meanings unknown)
     unsigned int pad_1150;
     unsigned char pad_1154[0x4];
     unsigned long pad_1158;
     unsigned int pad_1160;
     unsigned char pad_1164[0x3C];
-    unsigned int pad_11A0;
+    // a time AIUpdate adds the frame time to (unless buffs 13/14 hold) and CheckWarp reads; ResetWarp and SetWarpDirect
+    // clear it with m_warpCheckCount and m_warpCheckFlag (the names are not the original's)
+    float m_warpCheckTime;
     unsigned char pad_11A4[0x4];
     // Utility::AI_GetStamp returns it while the character lives (the name is not the original's)
     int m_stamp;
     // CharacterManager's slots are 0x11D0 apart with their in-use flag at 0x11C0, after the character
-    unsigned short pad_11AC;  // SetWarpDirect clears it (meaning unknown)
+    // a 4.12 fixed-point time AIUpdate counts up to BtlSystemBalanceAccess's limit, CheckWarp reads it (the name is not
+    // the original's)
+    unsigned short m_warpCheckCount;
     unsigned char pad_11AE[0x4];
     // one bitfield run of 3 bytes (IsEnableCancel reads it with a halfword load at 0x11B2, as a 3-byte unit loads)
     unsigned char pad_11B2 : 8;
@@ -1274,7 +1314,7 @@ public:
     // SetupPickupHealPot sets it for a player-side non-blade whose class row has the "Pot" flag (an Ira driver
     // 17 or 18 in Ira battles; the name is not the original's)
     unsigned char m_canPickupHealPot : 1;
-    unsigned char pad_11B3_6 : 1;  // ResetWarp clears it (meaning unknown)
+    unsigned char m_warpCheckFlag : 1;  // ResetWarp and SetWarpDirect clear it (the name is not the original's)
     unsigned char pad_11B3_7 : 1;
     unsigned char pad_11B4 : 8;
     unsigned char pad_11B5[0xB];

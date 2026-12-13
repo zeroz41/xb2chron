@@ -30,6 +30,12 @@ public:
     static GF_OBJ_HANDLE* createGmkMapObj(const CBdatWrapper& bdat, int row);
     static GF_OBJ_HANDLE* createMapObj(const GfInitParamGimmick& param);
     static GF_OBJ_HANDLE* createGmkTbox(const CBdatWrapper& bdat, int row);
+    // Switch 2 only (placeholder name): createGmkTbox for a row of RSC_MPlusGmkList (gimmick type 2); called by
+    // fn_71006AA9E0
+    static GF_OBJ_HANDLE* fn_7100607A80(const CBdatWrapper& bdat, int row);
+    // Switch 2 only (placeholder name): createGmkMapObj for a row of RSC_MPlusEscortGmkList (gimmick type 3); called by
+    // fn_71006AB480
+    static GF_OBJ_HANDLE* fn_7100607BC0(const CBdatWrapper& bdat, int row);
     static GF_OBJ_HANDLE* createGmkTboxBattleChallenge(const CBdatWrapper& bdat, int row, int id);
     static GF_OBJ_HANDLE* createGmkNpc(const CBdatWrapper& bdat, int row);
     static GF_OBJ_HANDLE* createNpc(const GfInitParamNpc& param);
@@ -103,7 +109,7 @@ void fn_71006051C0(GfInitParamDriver& param, GF_OBJ_HANDLE* handle);
 void fn_7100605B00(GF_OBJ_HANDLE* handle, unsigned int weapon);
 // Placeholder name (no symbol names it). Called by GfObjFactory::createDriver (this unit): when the driver's data
 // has a blade, mounts it (attach 0, option 1) if it has no mount and makes its equipped weapon (creation type 7,
-// pad_40 12) through createDriverWeapon.
+// m_layer 12) through createDriverWeapon.
 void fn_7100605D90(GF_OBJ_HANDLE* handle);
 // Placeholder name (no symbol names it). Called by GfObjFactory::createDriver (this unit): mounts the driver
 // (attach 0, option 2) if it has no mount and, when its blade (m_bladeId, else the driver's data's) has an equipped
@@ -173,7 +179,51 @@ void fn_7100623590(GF_OBJ_HANDLE* handle, GfFileIdx file, GfFileIdx skeletonFile
 // from its bone, cleans up its sound, effect caster, asm, model and transform components, then deletes its sound,
 // property, model, transform, asm, effect caster and weapon behavior components (each only when its slot holds that
 // kind).
+// Placeholder names (no symbol names them). Called by GfObjFactory::destroyComponent (this unit): fn_7100621EB0's
+// teardown for UI objects (GfComBehaviorUI in slot 7): cleans up the UI behavior, sound, dynamics, effect caster,
+// asm, model and transform components, then deletes the UI behavior, sound, dynamics, effect caster, property, asm,
+// model and transform components (each only when its slot holds that kind); fn_710061FD20 takes the effect caster
+// before the dynamics. Neither unmounts the object from its bone.
+// Placeholder names (no symbol names them). Called by GfObjFactory::destroyComponent (this unit), the same teardown
+// per kind of object: each cleans up its components (each only when its slot holds that kind) and then deletes them.
+// fn_710061EE80: a salvage object (GfComBehaviorSalvage, env sensor, sound, effect caster, IK, asm, model,
+// transform; also deletes the property). fn_710061F6E0: a player character, after GfGameUtil::resetFormationParam
+// (env sensor, sound, dynamics, effect caster, wind, GfComBehaviorPc, GfComPropertyPc, collider, IK, asm, model,
+// transform). fn_7100620110: a wave battle player, the same after the wave player's property (TUnk_E3FD40::
+// fn_71005BB1D0) and behavior (GfComBehaviorWavePlayer::fn_71005A7D00) placeholders.
+void fn_710061EE80(GF_OBJ_HANDLE* handle);
+void fn_710061F6E0(GF_OBJ_HANDLE* handle);
+void fn_7100620110(GF_OBJ_HANDLE* handle);
+void fn_710061F2F0(GF_OBJ_HANDLE* handle);
+void fn_710061FD20(GF_OBJ_HANDLE* handle);
+// Placeholder name (no symbol names it). Called by GfObjFactory::destroyComponent (this unit): fn_7100621EB0 for a
+// wave battle weapon: unmounts the object from its bone, cleans up its sound, forgets the wave weapon behavior's
+// property (GfComBehaviorWaveWeapon::fn_71005AA0C0), cleans up its effect caster, asm, model and transform, then
+// deletes its sound, wave weapon property, property, model, transform, asm, effect caster, wave weapon behavior and
+// weapon behavior components (each only when its slot holds that kind).
+void fn_7100621AE0(GF_OBJ_HANDLE* handle);
+// Placeholder names (no symbol names them). Called by GfObjFactory::destroyComponent (this unit): the teardowns that
+// take every component of their kind first, then clean them up and delete them. fn_7100620850: sound, effect caster,
+// property, asm, model, transform, dynamics; fn_7100620AB0: an enemy (GfComBehaviorEnemy, GfComPropertyEnemy, and the
+// wave battle's GfComBehaviorWaveEnemy and GfComPropertyWaveEnemy placeholders first); fn_7100620FC0: an NPC
+// (GfComBehaviorNpc, visible); fn_7100621420: sound, property, asm, model, transform, dynamics; fn_7100621630: a mob
+// (GfComBehaviorMob, visible, env sensor).
+void fn_7100620850(GF_OBJ_HANDLE* handle);
+void fn_7100620AB0(GF_OBJ_HANDLE* handle);
+void fn_7100620FC0(GF_OBJ_HANDLE* handle);
+void fn_7100621420(GF_OBJ_HANDLE* handle);
+void fn_7100621630(GF_OBJ_HANDLE* handle);
 void fn_7100621EB0(GF_OBJ_HANDLE* handle);
+// Placeholder name (no symbol names it). Called by GfObjFactory::destroyComponent (this unit): fn_7100621EB0's
+// teardown for an object with a pack animation (GfComPackAnim in slot 2): unmounts the object from its bone, cleans
+// up its effect caster, pack animation, model and transform components, then deletes its property, model,
+// transform, pack animation and effect caster components (each only when its slot holds that kind).
+void fn_71006221D0(GF_OBJ_HANDLE* handle);
+// Placeholder name (no symbol names it). Called by GfObjFactory::destroyComponent (this unit): fn_7100621EB0 without
+// the weapon behavior: unmounts the object from its bone, cleans up its sound, effect caster, asm, model and
+// transform components, then deletes its sound, property, model, transform, asm and effect caster components (each
+// only when its slot holds that kind).
+void fn_7100622440(GF_OBJ_HANDLE* handle);
 }  // namespace gf
 
 #endif

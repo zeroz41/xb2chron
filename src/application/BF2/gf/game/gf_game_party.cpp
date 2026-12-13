@@ -1234,7 +1234,7 @@ void GfGameParty::setupPartyPositionByPartyPosition(const GfPartyPosInfo& info) 
             if (pos.m_isValid) {
                 float rotY = pos.m_rotY;
                 setup->m_initialPos = pos.m_pos;
-                setup->pad_30 = mm::Vec3(0.0f, rotY, 0.0f);
+                setup->m_initialRot = mm::Vec3(0.0f, rotY, 0.0f);
             } else {
                 fn_710031CC20(handle, info);
             }

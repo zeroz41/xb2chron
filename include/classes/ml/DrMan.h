@@ -421,7 +421,11 @@ public:
     // 0x1F1C (SW2): two flags; DrMdoCtlSeamAll's destructor clears both and the constructor zeroes them with one
     // halfword store (the name is not the original's)
     bool m_seamAllFlag[2];
-    bool m_reserved1F1E[2];
+    // 0x1F1E (SW2): the post effects' quarter-size buffers are half size while set (DrPixlPostObjTSSAO::resetColorBuff,
+    // DrPixlPostObjSSR::resetColorBuff); DrPixlPostObjTSSAO::render_afterTemporal then skips passUpScaleToMiddle and
+    // fn_7100869250 hands out m_ssaoBuff instead of m_outBuff (the name is not the original's)
+    bool m_postHalfRes;
+    bool m_reserved1F1F;
     // 0x1F20 (SW2): DrPixlMan::getDepthObj picks the depth target by s_nDblIdx while set, else the first (the name
     // is not the original's)
     bool m_dblDepth;

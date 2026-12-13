@@ -20,7 +20,7 @@ public:
     StateFieldHome();  // out of line (StateFieldWalk's unit): create calls it
     // what GfComBehaviorEnemy::createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateFieldHome; }
-    virtual ~StateFieldHome();  // slot 0
+    virtual ~StateFieldHome() {}  // slot 0
     virtual const char* getName() const;  // slot 2
     virtual void onEnter(void*, ai::State*);  // slot 3
     virtual void onLeave(void*, ai::State*);  // slot 4

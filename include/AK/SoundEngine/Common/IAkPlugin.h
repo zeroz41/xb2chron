@@ -15,6 +15,8 @@ typedef short AkInt16;
 typedef unsigned short AkUInt16;
 typedef unsigned int AkUInt32;
 typedef int AkInt32;
+typedef unsigned long AkUInt64;
+typedef long AkInt64;
 typedef float AkReal32;
 // Signed in the SDK: AkParametricEQFXParams::SetParam divides the id by 5 as a signed 16-bit value (sxth).
 typedef AkInt16 AkPluginParamID;
@@ -23,9 +25,40 @@ enum AKRESULT {
     AK_NotImplemented = 0,
     AK_Success = 1,
     AK_Fail = 2,
+    AK_PartialSuccess = 3,  // TUnk_A6F9E0::fn_7100A6FC70: the description matched, its owned data was dropped
+    AK_NotCompatible = 4,  // an effect context's output id (TUnk_E5EC78::fn_7100AA06E0); the monitor stub fn_71009D4340
+    // TUnk_E58FB0::fn_71009F7340 (a node's child check; the SDK's CAkParentNode::CanAddChild results, inferred).
+    AK_AlreadyConnected = 5,
+    AK_InvalidFile = 7,     // TUnk_A6F9E0::fn_7100A6FC70: a different description is already set
+    AK_MaxReached = 9,  // a node with 0xFFFF children (TUnk_E5B198::fn_71009F7340)
+    AK_InvalidID = 14,  // a name with no id (fn_71009D26E0)
+    AK_IDNotFound = 15,  // an unloaded package id (TUnk_E4DC40::fn_710072DCE0, "Invalid package id")
     AK_NoMoreData = 17,
+    AK_ChildAlreadyHasAParent = 21,   // TUnk_E58FB0::fn_71009F7340
+    AK_InvalidStateGroup = 20,  // the state manager's calls on a group it does not know (unit_7100A89490)
+    AK_InvalidLanguage = 22,
+    AK_CannotAddItseflAsAChild = 23,  // TUnk_E58FB0::fn_71009F7340 (the SDK's spelling)
     AK_InvalidParameter = 31,
+    // The low-level IO sample code's results (unit_7100195770): a missing folder when creating a file, a failed
+    // allocation, a missing file, any other file system failure, a full path longer than AK_MAX_PATH. The values are
+    // the code's; the names are the SDK's as inferred from those uses.
+    AK_PathNotFound = 36,
+    // The path manager's results (unit_7100A54B80, inferred CAkPathManager; the SDK's names by their values).
+    AK_PathNotRunning = 38,
+    AK_PathNotPaused = 39,
+    AK_PathNodeNotInList = 41,
+    AK_DataNeeded = 43,  // a cleared pipeline buffer's state (TUnk_A04380::Clear)
     AK_DataReady = 45,
+    AK_NoDataReady = 46,  // a position advanced by no frames (TUnk_A86010::fn_7100A86090)
+    AK_InsufficientMemory = 52,
+    AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
+    AK_BankReadError = 56,  // a source description with an unknown plugin or stream type (TUnk_9F3320::fn_71009F3A70)
+    AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
+    AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
+    AK_FileNotFound = 66,
+    AK_NotInitialized = 102,  // the sound engine's calls before it runs (fn_71009CFCD0, fn_71009D2000)
+    AK_FilePermissionError = 104,
+    AK_FilePathTooLong = 108,
 };
 
 // AK_WWISESDK_VERSION_COMBINED, (major << 8) | minor: the plug-ins' GetPluginInfo report 0x7E801 (2024.1).
@@ -47,6 +80,32 @@ struct AkChannelConfig {
     // A standard configuration (type 1).
     AkChannelConfig(AkUInt32 in_uNumChannels, AkUInt32 in_uChannelMask)
         : uNumChannels(in_uNumChannels), eConfigType(1), uChannelMask(in_uChannelMask) {}
+
+    // The low-frequency speaker is bit 3 of the mask (AK_SPEAKER_LOW_FREQUENCY): the services' mixer entry
+    // (fn_7100A58600) and the flanger's Init drop it from the channel count and the mask.
+    bool HasLFE() const { return (uChannelMask & 0x8) != 0; }
+    // Branch-free in the binary: the mask always loses the bit and the count loses (old - new mask) >> 3.
+    void RemoveLFE() {
+        AkUInt32 uNewChannelMask = uChannelMask & ~0x8u;
+        AkUInt32 uNumLFEChannel = (uChannelMask - uNewChannelMask) >> 3;
+        uNumChannels -= uNumLFEChannel;
+        uChannelMask = uNewChannelMask;
+    }
+    // The front center speaker is bit 2 (AK_SPEAKER_FRONT_CENTER); same branch-free form (the flanger's Init drops it).
+    void RemoveCenter() {
+        AkUInt32 uNewChannelMask = uChannelMask & ~0x4u;
+        AkUInt32 uNumCenterChannel = (uChannelMask - uNewChannelMask) >> 2;
+        uNumChannels -= uNumCenterChannel;
+        uChannelMask = uNewChannelMask;
+    }
+
+    // Channels, or an objects configuration (type 3) (fn_7100AD0370; the SDK's AkChannelConfig::IsValid, inferred).
+    bool IsValid() const { return uNumChannels != 0 || eConfigType == 3; }
+
+    bool operator==(const AkChannelConfig& in_other) const {
+        return uNumChannels == in_other.uNumChannels && eConfigType == in_other.eConfigType &&
+               uChannelMask == in_other.uChannelMask;
+    }
 
     AkUInt32 Serialize() const { return uNumChannels | (eConfigType << 8) | (uChannelMask << 12); }
     void Deserialize(AkUInt32 in_uChannelConfig) {
@@ -87,6 +146,8 @@ struct AkAudioFormat {
 };
 
 // The buffer a source's Execute fills: data at 0, state at 0xC, maximum and valid frame counts at 0x10/0x12.
+// The maximum is protected as in the SDK: that makes the class non-POD for layout, so a derived class's first field
+// sits in its tail padding at 0x14 (the pipeline buffer TUnk_A04380 writes there).
 class AkAudioBuffer {
 public:
     void* GetInterleavedData() { return pData; }
@@ -95,8 +156,24 @@ public:
     void* pData;
     AkChannelConfig channelConfig;
     AKRESULT eState;
+
+protected:
     AkUInt16 uMaxFrames;
+
+public:
     AkUInt16 uValidFrames;
+};
+
+class TUnk_A58590;  // the plug-in services' shared base (AkPluginServices.h)
+struct TUnk_1CB120;  // the platform init settings (lbl_71011CB120, 0xF8 bytes; inferred AkPlatformInitSettings)
+struct TUnk_E5E928Params;  // an index-12 object's parameters (unit_7100A96280.h; inferred AkAcousticTexture)
+struct TUnk_1CA690;  // the init settings (lbl_71011CA690, 0xB0 bytes; inferred AkInitSettings)
+
+// The engine's audio settings as the global context's slot fn_71009CFCD0 fills them (inferred SDK AkAudioSettings:
+// frames per buffer, then the sample rate). The name is not the original's.
+struct TUnk_9CFCD0 {
+    AkUInt32 uNumSamplesPerFrame;
+    AkUInt32 uNumSamplesPerSecond;
 };
 
 namespace AK {
@@ -108,6 +185,12 @@ protected:
 public:
     virtual void* Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) = 0;
     virtual void Free(void* in_pMemAddress) = 0;
+    // The SDK's three later entries (checked against unit_7100A02D00's pool allocator, table lbl_7100E5A5D8: slots 4-6
+    // pass a caller's alignment, resize, and resize with a caller's alignment).
+    virtual void* Malign(size_t in_uSize, size_t in_uAlignment, const char* in_pszFile, AkUInt32 in_uLine) = 0;
+    virtual void* Realloc(void* in_pMemAddress, size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) = 0;
+    virtual void* ReallocAligned(void* in_pMemAddress, size_t in_uSize, size_t in_uAlignment, const char* in_pszFile,
+                                 AkUInt32 in_uLine) = 0;
 };
 
 class IAkRTPCSubscriber {
@@ -163,7 +246,25 @@ public:
     virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
 };
 
-class IAkEffectPluginContext;
+class IAkGlobalPluginContext;
+class IAkStreamMgr;
+
+// Context a plug-in instance gets in Init. Slot +0x10 (after the destructors) hands out the global plug-in context:
+// the flanger, guitar distortion and harmonizer Init call it on their effect context and call the global context's
+// service entry (+0xD0) on the result. SDK name GlobalContext (inferred from that role).
+class IAkPluginContextBase {
+protected:
+    virtual ~IAkPluginContextBase() {}
+
+public:
+    virtual IAkGlobalPluginContext* GlobalContext() const = 0;
+};
+
+// Context of an effect plug-in instance (the second Init argument).
+class IAkEffectPluginContext : public IAkPluginContextBase {
+protected:
+    virtual ~IAkEffectPluginContext() {}
+};
 
 // Effect plug-in: Init (allocator, context, parameters, format) after the IAkPlugin slots.
 class IAkEffectPlugin : public IAkPlugin {
@@ -181,7 +282,58 @@ public:
     virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
 };
 
-class IAkGlobalPluginContext;
+// Out-of-place effect: Execute (input buffer, input offset, output buffer) and TimeSkip after Init (the voice
+// pipeline's out-of-place effect node TUnk_E5FC78 calls slot 9 with a frame count it reads back).
+class IAkOutOfPlaceEffectPlugin : public IAkEffectPlugin {
+public:
+    virtual void Execute(AkAudioBuffer* in_pBuffer, AkUInt32 in_uInOffset, AkAudioBuffer* out_pBuffer) = 0;
+    virtual AKRESULT TimeSkip(AkUInt32& io_uFrames) = 0;
+};
+
+
+
+}  // namespace AK
+
+class TUnk_E60148;
+class TUnk_E601B8;
+class IAkGrainCodec;
+class TUnk_E602B8;  // unit_7100ACD620.h: the platform output object
+class TUnk_A6C1C0;
+struct TUnk_E5BE80Event;
+struct TUnk_ACE5D0Out;
+
+namespace AK {
+
+// Context of a source plug-in instance: the source plug-in node (unit_7100ACD620) passes its +0x28 base as Init's
+// second argument (fn_7100ACD8C0). Its first slot is GlobalContext; the others are named after that node's
+// overriders (lead, not applied: slots 1..12 are the SDK's IAkPluginContextBase slots that follow GlobalContext).
+class IAkSourcePluginContext : public IAkPluginContextBase {
+protected:
+    virtual ~IAkSourcePluginContext() {}
+
+public:
+    virtual TUnk_E60148* fn_7100ACE9E0() = 0;  // 1: the node's game-object information
+    virtual AkUInt32 fn_7100ACE9C0() = 0;      // 2
+    virtual void fn_7100ACE300(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt32& out_rDataSize) = 0;  // 3
+    virtual void fn_7100ACE470(void*& out_rpData, AkUInt32& out_rDataSize) = 0;                       // 4
+    virtual AKRESULT fn_7100ACE530(void* in_pData, AkUInt32 in_uDataSize) = 0;                        // 5
+    virtual bool fn_7100ACE550() = 0;                                                                   // 6
+    virtual AKRESULT fn_7100ACE570(const char* in_pszMessage, AkUInt32 in_eLevel) = 0;                  // 7
+    virtual AkReal32 fn_7100ACE590() = 0;                                                               // 8
+    virtual AKRESULT fn_7100ACE5B0(AkUInt32& out_uValue) = 0;                                          // 9
+    virtual TUnk_A6C1C0* fn_7100ACE670() = 0;                                                           // 10
+    virtual AkUInt32 fn_7100ACE110() = 0;                                                               // 11
+    virtual AKRESULT fn_7100ACE5D0(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) = 0;             // 12
+    virtual AkUInt16 fn_7100ACE970() = 0;                                                               // 13
+    virtual TUnk_E601B8* fn_7100ACE9D0() = 0;  // 14: the node's voice information
+    virtual TUnk_E5BE80Event fn_7100ACE980() = 0;                                                       // 15
+    virtual void* fn_7100ACE610() = 0;                                                                  // 16
+    virtual void* fn_7100ACDF20() = 0;                                                                  // 17
+    // 18, 19: a grain codec of codec 0x40001 and its deletion (the node's overriders call fn_7100A0D840 /
+    // fn_7100A0D8B0)
+    virtual IAkGrainCodec* fn_7100ACDFE0() = 0;
+    virtual void fn_7100ACE000(IAkGrainCodec* in_pCodec) = 0;
+};
 
 }  // namespace AK
 
@@ -315,5 +467,104 @@ inline void AkPluginDelete(AK::IAkPluginMemAlloc* in_pAllocator, T* in_pObject) 
         in_pAllocator->Free(in_pObject);
     }
 }
+
+namespace AK {
+
+// Global plug-in context. Three implementations share every slot but the deleting destructor (tables
+// lbl_7100E57D28, lbl_7100E57E70, lbl_7100E57FB8 in unit_71009CF7B0); the slots are named after table E57D28's
+// entries. fn_71009CF6E0 returns the stream manager (inferred SDK GetStreamMgr); fn_71009D0EA0 hands out the plug-in
+// service with the given id (AkPluginServices.h lists the ids and their getters). Unit_71009CF7B0's TUnk_E57D28 implements
+// every slot; each comment is the inferred SDK role (Wwise 2024.1) from what the implementation reads; argument lists of
+// slots not written yet come from their register use.
+class IAkGlobalPluginContext {
+protected:
+    virtual ~IAkGlobalPluginContext() {}
+
+public:
+    virtual IAkStreamMgr* fn_71009CF6E0() const = 0;  // GetStreamMgr
+    virtual AkUInt16 fn_71009CF710() const = 0;       // GetMaxBufferLength
+    virtual bool fn_71009CF730() const = 0;           // IsRenderingOffline
+    virtual AkUInt32 fn_71009CF720() const = 0;       // GetSampleRate
+    virtual AKRESULT fn_71009CF740(const char* in_pszError, AkUInt32 in_eErrorLevel) = 0;  // PostMonitorMessage
+    virtual AKRESULT fn_71009CF750(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkCreatePluginCallback in_pCreateFunc,
+                                   AkCreateParamCallback in_pCreateParamFunc) = 0;  // RegisterPlugin
+    virtual AKRESULT fn_71009CF770(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkCreateFileSourceCallback in_pFileCreateFunc,
+                                   AkCreateBankSourceCallback in_pBankCreateFunc) = 0;  // RegisterCodec
+    virtual AKRESULT fn_71009CF7B0(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                   AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation,
+                                   void* in_pCookie) = 0;  // RegisterGlobalCallback
+    virtual AKRESULT fn_71009CF820(AkGlobalCallbackFunc in_pCallback,
+                                   AkUInt32 in_eLocation) = 0;  // UnregisterGlobalCallback
+    virtual IAkPluginMemAlloc* fn_71009CF970() = 0;             // GetAllocator
+    virtual AKRESULT fn_71009CF980(AkUInt32 in_rtpcID, AkReal32 in_value, AkUInt64 in_gameObjectID,
+                                   AkInt32 in_uValueChangeDuration, AkInt32 in_eFadeCurve,
+                                   bool in_bBypassInternalValueInterpolation) = 0;  // SetRTPCValue
+    virtual AKRESULT fn_71009CFBA0(AkUInt32 in_busID, AkUInt64 in_busObjectID, AkPluginType in_eType,
+                                   AkUInt32 in_uCompanyID, AkUInt32 in_uPluginID, const void* in_pData,
+                                   AkUInt32 in_uSizeInBytes) = 0;  // SendPluginCustomGameData
+    virtual void fn_71009D0A10(AkReal32 in_fAzimuth, AkReal32 in_fElevation, AkChannelConfig in_cfgAmbisonics,
+                               AkReal32* out_pVolumes) = 0;  // ComputeAmbisonicsEncoding (sin/cos of both angles in the callee)
+    virtual AKRESULT fn_71009D0A20(void* in_pArg1, AkUInt64 in_uArg2, AkUInt64 in_uArg3, void* in_pArg4) = 0;
+    virtual const TUnk_E5E928Params* fn_71009D0CD0(AkUInt32 in_id) = 0;  // GetAcousticTexture (inferred)
+    virtual AKRESULT fn_71009D0CE0(void* in_pArg1, void* in_pArg2, void* in_pArg3) = 0;
+    virtual const TUnk_1CB120* fn_71009CF6F0() const = 0;  // GetPlatformInitSettings
+    virtual const TUnk_1CA690* fn_71009CF700() const = 0;  // GetInitSettings
+    virtual AKRESULT fn_71009CFCD0(TUnk_9CFCD0& out_audioSettings) const = 0;  // GetAudioSettings
+    virtual AkUInt32 fn_71009CFD20(const char* in_pszString) const = 0;     // GetIDFromString
+    virtual AkUInt32 fn_71009CFDE0(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, AkUInt32 in_uFlags,
+                                   void* in_pCallback, void* in_pCookie) = 0;  // PostEventSync
+    virtual AkUInt32 fn_71009D0380(AkUInt32 in_eventID, AkUInt64 in_gameObjectID, void* in_pPosts,
+                                   AkUInt16 in_uNumPosts, bool in_bAbsoluteOffsets, AkUInt32 in_uFlags,
+                                   void* in_pCallback, void* in_pCookie) = 0;  // PostMIDIOnEventSync
+    virtual AKRESULT fn_71009D0700(AkUInt32 in_eventID, AkUInt64 in_gameObjectID,
+                                   AkUInt32 in_playingID) = 0;  // StopMIDIOnEventSync
+    // The platform output object g_pPlatformContext (lbl_71011CBFA0; inferred GetPlatformContext: the lower engine
+    // makes it, fn_7100AD0370).
+    virtual ::TUnk_E602B8* fn_71009D0E90() = 0;
+    virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID) = 0;  // GetPluginService
+    virtual AkUInt32 fn_71009D0F20() const = 0;                            // GetBufferTick
+    virtual AkUInt32 fn_71009D0900() = 0;  // the next number of the engine's random generator
+    virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3) = 0;
+    virtual void fn_71009D0940(void* in_pArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, AkUInt32 in_uArg4,
+                               AkUInt32 in_uArg5) = 0;
+    virtual void fn_71009D09B0(void** io_ppArg1) = 0;
+    virtual AkUInt32 fn_71009D09E0() const = 0;
+    virtual AkUInt32 fn_71009D09F0() const = 0;  // the sample rate again
+    virtual AkUInt32 fn_71009D0A00() const = 0;  // the frames per buffer
+    virtual void fn_71009D0D50(AkUInt32 in_uArg1, AkUInt32 in_uArg2) = 0;
+    virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4) = 0;
+    virtual void* fn_71009D0F40() = 0;
+    virtual void fn_71009D0F50() = 0;
+};
+
+}  // namespace AK
+
+namespace AK {
+
+class IAkSinkPluginContext;
+
+// Sink plug-in (inferred the SDK's IAkSinkPlugin; slots read from the default sink's table lbl_7100E5D528,
+// AkSinkBase.h): 7 Init (allocator, context, parameters, format), 8 IsDataNeeded (the default sink answers one frame),
+// 9 Consume (its further arguments not recovered), 10 IsStarved (the default sink answers false), 11 ResetStarved;
+// slots 12..14 are named after the default sink's bodies. The output devices keep one (TUnk_A3FA40::m_pSink); the
+// "CAkLEngine::SoftwarePerformEpilogue" job asks it IsStarved and resets it.
+class IAkSinkPlugin : public IAkPlugin {
+public:
+    virtual AKRESULT Init(IAkPluginMemAlloc* in_pAllocator, IAkSinkPluginContext* in_pSinkPluginContext,
+                          IAkPluginParam* in_pParams, AkAudioFormat& io_rFormat) = 0;
+    virtual AKRESULT IsDataNeeded(AkUInt32& out_uNumFramesNeeded) = 0;
+    virtual void Consume(AkAudioBuffer* in_pInputBuffer) = 0;
+    virtual bool IsStarved() = 0;
+    virtual void ResetStarved() = 0;
+    virtual AkUInt32 fn_7100A6D820() = 0;  // 12: the default sink answers 1 (role unproven)
+    // 13: the default sink copies its 14-byte record (+0x8) out; TUnk_A3FA40::fn_7100A3D320 has its sink fill the
+    // device's m_record (role unproven)
+    virtual void fn_7100A6D7D0(TUnk_ACE5D0Out& out_rRecord) = 0;
+    virtual void fn_7100A6D7F0() = 0;  // 14: nothing in the default sink (role unproven)
+};
+
+}  // namespace AK
 
 #endif

@@ -3,6 +3,7 @@
 #include "classes/gf/AFieldSeq.h"
 #include "classes/gf/GfFieldGrave.h"
 #include "classes/gf/GfSequentialPlay.h"
+#include "classes/gf/GfPlayComMPlusFieldGimmick.h"
 #include "classes/gf/GfPlayComAfterEventScript.h"
 #include "classes/gf/GfPlayComEvent.h"
 #include "classes/gf/GfPlayComEventFade.h"
@@ -510,6 +511,10 @@ void GfSequentialPlay::startSignal(GfSequentialPlaySignal* signal) {
 
 void GfSequentialPlay::endSignal(GfSequentialPlaySignal* signal) {
     addCommand(GfPlayComExecuteSignal::create(false, signal));
+}
+
+void GfSequentialPlay::fn_7100391190(GF_OBJ_HANDLE* handle) {
+    addCommand(GfPlayComMPlusFieldGimmick::create(handle));
 }
 
 }  // namespace gf

@@ -22,7 +22,7 @@ public:
     GfInitParamWeapon()
         : GfInitParam(10, 6), m_assetSetup(nullptr), pad_98(), pad_130(),
           m_driverHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_attach(0), m_bladeSet(-1), m_driverId(0), m_bladeId(0),
-          pad_90(false), pad_91(false), pad_1e0(false), pad_1e1(false), pad_1e8(false) {}
+          pad_90(false), pad_91(false), m_rightOnly(false), m_leftOnly(false), pad_1e8(false) {}
 
     // Switch 2 orders the fields otherwise (GfObjFactory::createUiWeapon's stack stores, setupForEventBlade,
     // setupBladeForEvent*CS, GfGameEvent::createWeapon); the comments are in the Switch 1 layout below.
@@ -45,8 +45,11 @@ public:
     unsigned int m_bladeId;  // 0x1c4: the blade (setup and the factory store a blade ID; the name is not the original's)
     bool pad_90;  // 0x1c8
     bool pad_91;
-    bool pad_1e0;  // 0x1ca
-    bool pad_1e1;
+    // 0x1ca: make only the right weapon (the driver's first append): setupBladeForEventRightCS sets it,
+    // fn_710060ACC0 then creates append 0 alone (the name is not the original's)
+    bool m_rightOnly;
+    // 0x1cb: make only the left weapon (append 1): setupBladeForEventLeftCS sets it (the name is not the original's)
+    bool m_leftOnly;
     bool pad_1e8;
 };
 }  // namespace gf

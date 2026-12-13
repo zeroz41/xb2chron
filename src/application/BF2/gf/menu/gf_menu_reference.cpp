@@ -670,6 +670,16 @@ void GfMenuReference::setIraSirenInfoCompete(unsigned int index, bool on) {
     }
 }
 
+const GfMenuReference::LayerGauge* GfMenuReference::getIraSirenInfo(unsigned int index) {
+    static LayerGauge s_dummy;
+    const LayerGauge* info = &s_dummy;
+    if (GfMenuObjUtil::isValidExpansion(3)) {
+        GfMenuReference* menu = get();
+        if (index < 2 && menu) info = &menu->m_layerGauge[index];
+    }
+    return info;
+}
+
 void GfMenuReference::setIraChainInfo(unsigned int index, unsigned int gimmickId, float ratio) {
     if (GfMenuObjUtil::isValidExpansion(3)) {
         GfMenuReference* menu = get();
@@ -1036,9 +1046,25 @@ void GfMenuReference::setReferenceString(ui::UIStr& text, unsigned short index) 
     get()->m_referenceString[index].copy(text);
 }
 
+void GfMenuReference::setPartyStatusLock(unsigned int index, bool lock) {
+    GfMenuReference* menu = get();
+    if (menu) {
+        bool locked = menu->m_partyStatusLock.any();
+        menu->m_partyStatusLock.set(index, lock);
+        if (locked != isPartyStatusLock()) {
+            if (isPartyStatusLock()) {
+                menu->m_partyStatusUnlockWait = 0;
+                GfMenuObjPartyStatus::lock(isPartyStatusLock());
+            } else {
+                menu->m_partyStatusUnlockWait = 30;
+            }
+        }
+    }
+}
+
 void GfMenuReference::clearPartyStatusLock() {
     GfMenuReference* menu = get();
-    if (menu) menu->m_partyStatusLock = 0;
+    if (menu) menu->m_partyStatusLock.reset();
     GfMenuObjPartyStatus::lock(false);
 }
 

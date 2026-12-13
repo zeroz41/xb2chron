@@ -1,0 +1,261 @@
+#include "TUnk_E60558.h"
+
+#include "unit_710096A780.h"
+
+#include <math.h>
+
+void SpatialOwnerEntries::fn_7100B00140() {
+    for (SpatialOwnerEntry** it = m_entries.m_items; it != m_entries.m_items + m_entries.m_length; ++it) {
+        SpatialOwnerEntry* pEntry = *it;
+        if (pEntry) {
+            pEntry->m_items.term();
+            pEntry->m_task.fn_7100B3E0C0();
+            fn_710096C3B0(11, pEntry);
+        }
+    }
+    m_entries.term();
+}
+
+bool SpatialNodeOwner::fn_7100B01110() {
+    return m_bActive;
+}
+
+unsigned long long SpatialNodeOwner::fn_7100B01120() {
+    return m_node.fn_7100B106A0();
+}
+
+SpatialNodeShape* SpatialNodeOwner::fn_7100B044A0(unsigned long long in_id) {
+    SpatialPodArray<SpatialNodeShape*, 9>* pShapes = m_node.fn_7100B106C0()->fn_7100B107F0();
+    for (SpatialNodeShape** it = pShapes->m_items; it != pShapes->m_items + pShapes->m_length; ++it) {
+        if ((*it)->m_id == in_id) {
+            return *it;
+        }
+    }
+    return 0;
+}
+
+bool SpatialNodeOwner::fn_7100B04520(unsigned long long in_key) {
+    bool bFound = false;
+    m_node.fn_7100B106C0()->fn_7100B04560(bFound, in_key);
+    return bFound;
+}
+
+void SpatialGraphNode::fn_7100B04560(bool& io_bFound, const unsigned long long& in_key) {
+    // its own key does not count: only owners its shapes join it to (the conditional keeps the two false paths apart)
+    io_bFound |= m_owner->m_key == in_key ? false : m_owner->IsJoinedTo(in_key);
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100B04560(io_bFound, in_key);
+    }
+}
+
+float SpatialNodeOwner::fn_7100B08850() {
+    float fSpan = 0.0f;
+    if (SpatialGraphNode* pParent = m_node.fn_7100B10700()) {
+        if (SpatialNodeOwner* pOwner = pParent->fn_7100B107E0()) {
+            fSpan = fmaxf(pOwner->m_fSpan, 0.0f);
+        }
+    }
+    m_node.fn_7100B088C0(fSpan);
+    return fSpan;
+}
+
+void SpatialGraphNode::fn_7100B088C0(float& io_fSpan) {
+    float fSpan = m_owner->m_fSpan;
+    io_fSpan = fmaxf(io_fSpan, fSpan);
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100B088C0(io_fSpan);
+    }
+}
+
+void SpatialNodeOwner::fn_7100B09120() {
+    // The original reaches the root through the const getter (fn_7100B106E0), then marks it dirty.
+    const_cast<SpatialGraphNode*>(m_node.fn_7100B106E0())->fn_7100B10E60();
+}
+
+void SpatialGraphNode::fn_7100B09140(SpatialTreeValue in_value) {
+    m_owner->m_treeValue = in_value;
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100B09140(in_value);
+    }
+}
+
+void SpatialNodeOwner::fn_7100B01BA0(SpatialVisitContext* io_pCtx) {
+    if (!fn_7100B01C40(io_pCtx)) {
+        return;
+    }
+    m_node.fn_7100B106E0()->fn_7100B01DA0(io_pCtx, this);
+    SpatialRoomPath* pPath = fn_7100B01E20(io_pCtx, 0, true);
+    if (pPath) {
+        for (unsigned int i = 0; i < pPath->m_uCount; ++i) {
+            pPath->m_owners[i]->m_node.fn_7100B106E0()->fn_7100B020A0(io_pCtx);
+        }
+    }
+}
+
+void SpatialGraphNode::fn_7100B01DA0(SpatialVisitContext* io_pCtx, const SpatialNodeOwner* in_pSkip) const {
+    if (m_owner != in_pSkip) {
+        m_owner->fn_7100B01C40(io_pCtx);
+    }
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100B01DA0(io_pCtx, in_pSkip);
+    }
+}
+
+void SpatialGraphNode::fn_7100B020A0(SpatialVisitContext* io_pCtx) const {
+    m_owner->fn_7100B01C40(io_pCtx);
+    for (SpatialGraphNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100B020A0(io_pCtx);
+    }
+}
+
+unsigned int TUnk_E604D8::fn_7100AFE940() {
+    return m_paths.m_length;
+}
+
+void TUnk_E604D8::fn_7100AFE950() {
+    m_paths.m_length = 0;
+}
+
+SpatialPathA* TUnk_E604D8::fn_7100AFB780() {
+    return m_paths.m_items;
+}
+
+void TUnk_E604D8::fn_7100AFB790() {
+    if (m_paths.m_length > 1) {
+        AKPLATFORM::AkMemMove(m_paths.m_items, m_paths.m_items + 1, (m_paths.m_length - 1) * sizeof(SpatialPathA));
+    }
+    m_paths.m_length--;
+}
+
+unsigned int TUnk_E60518::fn_7100AFEA70() {
+    return m_paths.m_length;
+}
+
+void TUnk_E60518::fn_7100AFEA80() {
+    SpatialPathB* pEnd = m_paths.m_items + m_paths.m_length;
+    for (SpatialPathB* it = m_paths.m_items; it != pEnd; ++it) {
+        it->~SpatialPathB();
+    }
+    m_paths.m_length = 0;
+}
+
+SpatialPathB* TUnk_E60518::fn_7100AFAF10() {
+    return m_paths.m_items;
+}
+
+void TUnk_E60518::fn_7100AFAF20() {
+    SpatialPathB* pItemLast = m_paths.m_items + m_paths.m_length - 1;
+    for (SpatialPathB* pItem = m_paths.m_items; pItem < pItemLast; pItem++) {
+        pItem->fn_7100AFF050(pItem[1]);
+    }
+    pItemLast->~SpatialPathB();
+    m_paths.m_length--;
+}
+
+
+void SpatialPathB::fn_7100AFF050(SpatialPathB& in_other) {
+    static_cast<SpatialPathA&>(*this) = in_other;
+    for (int i = 0; i < 8; ++i) {
+        m_fPointValues[i] = in_other.m_fPointValues[i];
+        m_firstKeys[i] = in_other.m_firstKeys[i];
+        m_secondKeys[i] = in_other.m_secondKeys[i];
+    }
+    m_ends = in_other.m_ends;
+    m_fWeight = in_other.m_fWeight;
+    m_uFlags = in_other.m_uFlags;
+    m_uOrder = in_other.m_uOrder;
+    m_array.Transfer(in_other.m_array);
+}
+
+
+bool TUnk_E604D8::fn_7100AF84E0(const SpatialVec3d& in_to, const SpatialVec3d& in_from, float in_fFirst,
+                                float in_fSecond) {
+    SpatialPathA* pPath = m_bDirect ? fn_7100AFB780() : fn_7100AFB4A0();
+    if (pPath) {
+        pPath->m_uPointCount = 0;
+        pPath->m_to = in_to;
+        pPath->m_from = in_from;
+        pPath->m_fFirstValue = in_fFirst;
+        pPath->m_fSecondValue = in_fSecond;
+        pPath->m_uState = 0;
+        pPath->m_fLimit = 100.0f;
+        m_bDirect = true;
+        m_bDirectChanged = false;
+    }
+    return pPath != 0;
+}
+
+void TUnk_E604D8::fn_7100AF8590() {
+    if (m_bDirect) {
+        fn_7100AFB790();
+        m_bDirect = false;
+    }
+}
+
+// cr1 experiment: natural form (needs nnan: fminnm in the remainder loop).
+SpatialPathA* TUnk_E604D8::fn_7100AFB1E0() {
+    SpatialPathA* pBest = 0;
+    float fBest = 3.40282347e+38f;
+    for (SpatialPathA* it = m_paths.m_items; it != m_paths.m_items + m_paths.m_length; ++it) {
+        float f = it->m_fLength;
+        if (f < fBest) {
+            fBest = f;
+            pBest = it;
+        }
+    }
+    return pBest;
+}
+
+SpatialRoomPath* SpatialNodeOwner::fn_7100B01E20(SpatialVisitContext* io_pCtx, bool in_bAll, bool in_bFromRoot) {
+    SpatialPodArray<SpatialNodeShape*, 9>* pShapes;
+    if (in_bFromRoot) {
+        if (io_pCtx->m_pSource->m_pRoom->m_key == m_node.fn_7100B106A0()) {
+            return 0;
+        }
+        pShapes = m_node.fn_7100B106C0()->fn_7100B107F0();
+    } else {
+        pShapes = &m_shapes;
+    }
+    float fBest = 3.40282347e+38f;
+    float fBestAll = 3.40282347e+38f;
+    SpatialRoomPath* pBest = 0;
+    SpatialRoomPath* pBestAll = 0;
+    for (SpatialNodeShape** it = pShapes->m_items; it != pShapes->m_items + pShapes->m_length; ++it) {
+        SpatialNodeShape* pShape = *it;
+        for (SpatialRoomPath* pPath = pShape->m_paths.m_items; pPath != pShape->m_paths.m_items + pShape->m_paths.m_length;
+             ++pPath) {
+            if (pPath->m_owners[pPath->m_uCount - 1]->m_node.fn_7100B106A0() == m_node.fn_7100B106A0()) {
+                continue;
+            }
+            if (!in_bAll && !pPath->fn_7100AFBA00()) {
+                continue;
+            }
+            SpatialNodeShape* pFirst = pPath->m_shapes[0];
+            SpatialShapePaths* pEntry = io_pCtx->m_shapePaths.Exists(pFirst->m_id);
+            float fDistance;
+            SpatialPathA* pShortest;
+            if (pEntry && pEntry->m_paths.m_bDirect) {
+                SpatialVec3d point = pFirst->fn_7100AEBC30(io_pCtx->m_pSource->m_pPoint->GetPosition());
+                SpatialVec3d from = io_pCtx->m_pSource->m_pPoint->GetPosition();
+                double dX = point.X - from.X;
+                double dY = point.Y - from.Y;
+                double dZ = point.Z - from.Z;
+                fDistance = (float)sqrt(dX * dX + dY * dY + dZ * dZ);
+            } else if (pEntry && (pShortest = pEntry->m_paths.fn_7100AFB1E0()) != 0) {
+                fDistance = pShortest->m_fLength;
+            } else {
+                fDistance = io_pCtx->m_fDefaultDistance;
+            }
+            float fLength = pPath->m_fLength + fDistance;
+            if (fLength < fBest) {
+                fBest = fLength;
+                pBest = pPath;
+            }
+            if (in_bAll && fLength < fBestAll) {
+                fBestAll = fLength;
+                pBestAll = pPath;
+            }
+        }
+    }
+    return pBest ? pBest : pBestAll;
+}

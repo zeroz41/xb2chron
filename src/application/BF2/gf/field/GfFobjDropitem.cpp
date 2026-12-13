@@ -27,6 +27,7 @@
 #include "classes/fw/ParamManager.h"
 #include "classes/fw/ParamList.h"
 #include "classes/fw/UpdatableObject.h"
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 namespace {
@@ -313,8 +314,6 @@ GfFobjDropitem::GfFobjDropitem(GF_OBJ_HANDLE* handle) {
     m_effect = 0;
     m_reserved14 = 0;
 }
-
-GfFobjDropitem::~GfFobjDropitem() {}
 
 void GfFobjDropitem::destroy() {
     if (m_effect != 0) {

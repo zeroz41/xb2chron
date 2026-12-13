@@ -136,8 +136,10 @@ public:
     static void vert_set_MofTan(int offset, unsigned int location, grlib::CGLibVtxAttr& attr);
     static void vert_set_MofNewTan(int offset, unsigned int location, grlib::CGLibVtxAttr& attr);
     static void vert_set_SHORT2(int offset, unsigned int location, grlib::CGLibVtxAttr& attr);
+    // SW2's attribute 52 (s_callSetVert's last entry): format 10 from offset 0 of stream 3, whatever the offset
+    static void fn_7100875EF0(int offset, unsigned int location, grlib::CGLibVtxAttr& attr);
 
-    static SetVertFunc s_callSetVert[52];
+    static SetVertFunc s_callSetVert[53];  // SW2: 0x1A8 bytes
 };
 }  // namespace ml
 

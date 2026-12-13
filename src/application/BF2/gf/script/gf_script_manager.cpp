@@ -4,6 +4,10 @@
 
 namespace gf {
 
+GfScriptManager::GfScriptManager(const GfSetupParam& param) : m_initialized(false) {
+    initialize(param);
+}
+
 void GfScriptManager::initialize(const GfSetupParam& param) {
     fw::ScriptManager* scripts = fw::ScriptManager::get();
     scripts->createScript(0, getAllocator(ALLOCATOR(2)), 0x2000);

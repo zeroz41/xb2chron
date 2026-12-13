@@ -57,18 +57,6 @@ namespace gf {
 namespace {
 }  // namespace
 
-namespace mob {
-
-void StateMove::seqWaitTurnEnd(GfComBehaviorMob& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.m_turnEnd) {
-        owner.init(true);
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
-        m_seq = &StateMove::seqUpdateMove;
-    }
-}
-
-}  // namespace mob
-
 GfComModel::~GfComModel() {}
 
 void GfComModel::setup(const SetupInfo& info) {

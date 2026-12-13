@@ -1,0 +1,139 @@
+#include "unit_7100A48490.h"
+
+#include "unit_7100A02D00.h"  // TUnk_A0B320
+
+// Wwise (Audiokinetic) 2024.1 sound engine: more of the node hierarchy's root TUnk_A4BE10 (it reads like the SDK's
+// CAkParameterNodeBase; inferred). No symbols, RTTI or donor: names are placeholders.
+
+void TUnk_A4BE10::fn_7100A4F7A0(bool in_bOverride) {
+    m_bOverrideParent = in_bOverride;
+}
+
+bool TUnk_A4BE10::fn_7100A503D0() const {
+    return m_bStateBit1;
+}
+
+AKRESULT TUnk_A4BE10::fn_7100A4A890(AkUInt8*& io_pData) {
+    return AK_NotImplemented;
+}
+
+AkInt32 TUnk_A4BE10::fn_7100A51290(AkUInt8 in_index, const void* in_pKey) {
+    return m_childIndex.fn_7100A6CE60(in_index, in_pKey, this);
+}
+
+bool TUnk_A4BE10::fn_7100A520F0(bool in_bBoth) {
+    bool bResult = fn_7100A4D000();
+    AkNodeChildData* pChildData = m_pChildData;
+    if (pChildData) {
+        ++pChildData->m_iUserCount;
+        if (in_bBoth)
+            ++pChildData->m_iUserCount2;
+    }
+    return bResult;
+}
+
+bool TUnk_A4BE10::fn_7100A530C0() {
+    TUnk_A4BE10* pNode = this;
+    TUnk_A4BE10* pParent;
+    while ((pParent = pNode->fn_7100975EB0()) != 0 && !pNode->m_bOverrideInherited)
+        pNode = pParent;
+    return pNode->m_bInherited;
+}
+
+bool TUnk_A4BE10::fn_7100A53120(TUnk_E54428* in_pNode) {
+    if (in_pNode == this)
+        return false;
+    if (m_pParent)
+        return m_pParent->fn_7100A53120(in_pNode);
+    return false;
+}
+
+void TUnk_A4BE10::fn_7100A4FFA0(AkUInt8 in_id, AkInt32& out_value) {
+    AkInt32* pValue = m_props.FindProp<AkInt32>(in_id);
+    out_value = pValue ? *pValue : 0;
+}
+
+void TUnk_A4BE10::fn_7100A50000(AkUInt8 in_id, AkInt32& out_value) {
+    AkInt32* pValue = m_props.FindProp<AkInt32>(in_id);
+    out_value = pValue ? *pValue : 0;
+}
+
+AkReal32* TUnk_A4BE10::fn_7100A50220(AkUInt32 in_index) {
+    return m_props.FindProp<AkReal32>(in_index + 0x4C);
+}
+
+// Reads like the SDK's IncrementActivityCount(in_flagForwardToBus) (inferred): bit 0 forwards the count to the output
+// bus, which then takes it off for the parents.
+bool TUnk_A4BE10::fn_7100A52050(AkUInt16 in_uForwardFlags) {
+    bool bResult = fn_7100A520F0(in_uForwardFlags & 1);
+    if ((in_uForwardFlags & 1) && m_pOutputBus) {
+        in_uForwardFlags &= ~1;
+        bResult &= m_pOutputBus->fn_7100A52050(1);
+    }
+    if (m_pParent)
+        bResult &= m_pParent->fn_7100A52050(in_uForwardFlags);
+    return bResult;
+}
+
+void TUnk_A4BE10::fn_7100A51820(AkUInt32 in_id) {
+    if (!m_pAuxData)
+        return;
+    TUnk_A6AAE0Item* pTaken;
+    if (m_ownedEntries.fn_7100A6B120(in_id, pTaken)) {
+        fn_7100A518C0(pTaken);
+        // A copy: the taken pointer escaped to fn_7100A6B120, and the original does not reload it after the frees.
+        TUnk_A6AAE0Item* pItem = pTaken;
+        if (pItem) {
+            pItem->reset();
+            AkDelete(2, pItem);
+        }
+    }
+}
+
+void TUnk_A4BE10::fn_7100A51EC0(TUnk_E5BF98* in_pTarget) {
+    if (!m_pAuxData)
+        return;
+    fn_7100A46F40(&m_pAuxData->m_entries, in_pTarget);
+    for (TUnk_A6AAE0Item** it = m_ownedEntries.m_items; it != m_ownedEntries.m_items + m_ownedEntries.m_length; ++it)
+        in_pTarget->fn_7100A47A80(*it);
+}
+
+void TUnk_E5C258::fn_7100A537B0() {
+    if (m_pSubscriber)
+        m_pSubscriber->fn_7100A1F070();
+}
+
+TUnk_A1EFB0Ref* TUnk_A4BE10::fn_7100A537C0() {
+    TUnk_A4BE10* pNode = this;
+    while (!pNode->m_pSubscriber) {
+        if (!pNode->fn_7100975EB0())
+            return 0;
+        pNode = pNode->fn_7100975EB0();
+    }
+    return &pNode->m_pSubscriber->m_ref;
+}
+
+AKRESULT TUnk_A4BE10::fn_7100A50270(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iLevel) {
+    AKRESULT eResult = m_childList.fn_7100A0BF40(in_index);
+    if (eResult != AK_Success)
+        return eResult;
+    TUnk_A0B320* pBlock = m_childList.m_pBlock;
+    AkInt32 iLevel = pBlock ? pBlock->m_header : 0;
+    if (iLevel <= in_iLevel)
+        m_childIndex.fn_7100A6D120(in_index, in_id, in_bFlag);
+    return m_childList.fn_7100A0B4A0(in_index, in_id, in_bFlag, in_iLevel);
+}
+
+bool TUnk_A4BE10::fn_7100A53000(AkInt32& out_value) {
+    TUnk_A4BE10* pNode = this;
+    for (;;) {
+        TUnk_A4BE10* pParent = pNode->fn_7100975EB0();
+        // The flag is tested first: the original reads it whether or not there is a parent (one ccmp).
+        if (pNode->m_bOverrideProp41 || !pParent)
+            break;
+        pNode = pParent;
+    }
+    AkInt32* pValue = pNode->m_props.FindProp<AkInt32>(0x41);
+    out_value = pValue ? *pValue : 60;
+    return pNode->m_bProp41Flag;
+}

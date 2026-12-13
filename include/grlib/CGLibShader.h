@@ -75,12 +75,14 @@ public:
     void setTextureHandle(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long handle);
     void setImageHandle(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long handle);
 
-    // the reflection header at the start of m_pData (Switch 2's getters read it through m_pData, not m_pInfo;
+    // the reflection header at the start of m_pData (Switch 2's getters read it through m_pData;
     // the name is not the original's)
     const CGLibShaderInfo* dataInfo() const { return reinterpret_cast<const CGLibShaderInfo*>(m_pData); }
 
     unsigned char* m_pData;  // 0x0
-    const CGLibShaderInfo* m_pInfo;  // 0x8
+    // 0x8: the program's control sections (Switch 2: CGLibDecShader::changeMemPoolSetMem stores them and
+    // CGLibShader::fn_71008E7640 sets the stages' control from it; the name is not the original's)
+    const unsigned char* m_pControl;
 };
 
 // the kind of shader createShader builds (its values are not known: createShader does not read it;

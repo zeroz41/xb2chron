@@ -9,6 +9,7 @@
 namespace ml { class EventFileTh; }
 namespace ml { class FileHandleTh; }
 namespace ml { class DrCalcTexStmObj; }
+namespace ml { class DrCalcTexStreamMan; }
 namespace grlib { class CGLibTextureBuffer; }
 namespace ml { class DrResMdoVertex; }
 
@@ -72,21 +73,43 @@ public:
     virtual ~DrCalcStmShareTex();
 
     // a state of the texture (the constructor starts it at fn_71007DF2B0)
-    typedef bool (DrCalcStmShareTex::*Func)();
+    // (void: the states return nothing, fn_71007DF500 tail-calls them)
+    typedef void (DrCalcStmShareTex::*Func)();
+    // m_func run unless the texture is dropped (DrCalcTexStreamMan::fn_71007D8780's call)
+    void fn_71007DF500();
+
+    // the states (Switch 2; their names are not known): fn_71007DF2B0 asks for memory and the read, fn_71007DF820
+    // waits for it, fn_71007DF900 ... fn_71007DFD90 build the texture; fn_71007DF8F0 marks a failed texture
+    void fn_71007DF2B0();
+    void fn_71007DF820();
+    void fn_71007DF8F0();
+    void fn_71007DF900();
+    void fn_71007DF930();
+    void fn_71007DFC70();
+    void fn_71007DFD90();
 
     // (field names are not the original's)
     Func m_func;                          // 0x18
-    DrCalcTexStmObj* m_pMemObjs[2];       // 0x28: given back by the destructor (DrCalcTexStreamMan::fn_71007DA420)
-    unsigned int m_key;  // 0x38: what fn_71007DA6C0 finds it by (bucket key & 0xF)
-    unsigned char pad_3c[0x8];
-    unsigned int m_marked : 1;  // 0x44 bit 0: set by DrCalcStmShareWork::fn_71007DF200
-    unsigned int : 5;
-    unsigned int m_ready : 1;   // 0x44 bit 6: the texture is usable (DrCalcStmShareWork::fn_71007DBBA0)
-    unsigned int : 1;
-    unsigned int m_dropped : 1;  // 0x44 bit 8: fn_71007DA6C0 passes over it
-    unsigned int : 23;
-    short m_useCount;            // 0x48: the works holding it (fn_71007DA6C0 counts up, fn_71007DBB40 down)
-    unsigned char pad_4a[0x16];
+    // 0x28: the read's memory and the second one fn_71007DF930's steps take (the destructor gives both back with
+    // DrCalcTexStreamMan::fn_71007DA420)
+    DrCalcTexStmObj* m_pMemObjs[2];
+    unsigned int m_key;    // 0x38: what fn_71007DA6C0 finds it by (bucket key & 0xF) and the file's name ("%08x")
+    unsigned int m_size;   // 0x3C: the read's size (fn_71007DF2B0 asks DrCalcTexStreamMan::fn_71007DA0F0 for it)
+    unsigned int m_size2;  // 0x40: the size fn_71007DF930's steps hand on (zeroed when done)
+    // 0x44: bit 0 set by DrCalcStmShareWork::fn_71007DF200, bits 1 and 9 the read asked for, bit 3 the read done,
+    // bit 4 the read failed, bit 5 its data taken (m_pData), bit 6 the texture usable (DrCalcStmShareWork::
+    // fn_71007DBBA0), bit 7 failed (fn_71007DF8F0), bit 8 dropped (fn_71007DA6C0 and fn_71007DF500 pass over it),
+    // bit 10 handed to DrCalcTexStreamMan::fn_71007DB0A0
+    unsigned int m_flags;
+    short m_useCount;      // 0x48: the works holding it (fn_71007DA6C0 counts up, fn_71007DBB40 down)
+    short m_waitFrame;     // 0x4A: frames a state waited (each state change clears it)
+    signed char m_retry;   // 0x4C: fn_71007DFC70 and fn_71007DFD90 move on after 3
+    unsigned char pad_4d[0x3];
+    const void* m_pData;   // 0x50: the read's memory, taken by fn_71007DF820
+    int m_dataSize;        // 0x58: its size
+    unsigned char m_reserved5c;  // 0x5C: zeroed by the constructor (one 14-byte clear with m_pData: two bytes)
+    unsigned char m_reserved5d;  // 0x5D: zeroed by the constructor
+    unsigned char pad_5e[0x2];
     grlib::CGLibTextureBuffer m_tex;  // 0x60
 };
 
@@ -131,13 +154,17 @@ public:
     enum DrTexUseMode {};
 
     void release();
-    // the stream thread's step 2 calls it on every list of the manager's m_stmList: the use mode taken from
-    // the stock's, then m_func called until it returns false
-    void fn_71007DCD00();
     void afterUpdate(DrStmListAfterArg& arg);
     void memChkUpdate(DrStmListAfterArg& arg);
     // the entries of the stream's info read (the constructor ends with it)
     void setupInfo(const unsigned char* data, bool);
+    // setupInfo(data, true) once FLAG_KEEPMEM is set (2.0.0's name; fn_71007D9840 calls it)
+    void setHeaderInfo(const unsigned char* data);
+    // the thread's step 0 on every list (2.0.0's name)
+    void updateHeaderInfo();
+    // the stream thread's step 2 on every list (2.0.0's name): the use mode taken from the stock's, then m_func
+    // called until it returns false
+    void update();
     // the stream's graphics API work, once per frame stocked (DrCalcTexStreamMan::apiUpdate)
     void apiUpdate();
     // the stream's flag bits of the frame stocked (DrMan::s_nDblStockIdx)
@@ -153,7 +180,7 @@ public:
     struct ResTexObj {
         const unsigned char* m_pData;  // 0x0: DrResMdoTexList::texStmUpdate moves its textures here
         int m_size;                    // 0x8: the memory object's size (texstm_fastReadWait; the name is not the original's)
-        unsigned int pad_c;            // 0xC: zeroed with m_flags
+        unsigned int m_subFlags;       // 0xC: zeroed with m_flags whenever the memory is set (the read waits; the name is not the original's)
         unsigned int m_flags;          // 0x10: bit 0 = the memory is ready
         unsigned char pad_14[0x4];
     };
@@ -169,19 +196,26 @@ public:
     // inline in every state that ends the stream (texstm_notfileWait, texstm_oldVerWait, ...): its memory given
     // back unless kept, the end state next (the name is not the original's)
     void end();
-    // inline in the error waits: the frames counted, the retry state after 60 (the name is not the original's)
-    bool errWait(StmFunc retry);
+    // inline in the error waits: pMan hands the read size to callOptimization, the frames counted, the retry state
+    // after 10 (Switch 2: the waits pass the manager they hold; the name is not the original's)
+    bool errWait(DrCalcTexStreamMan* pMan, StmFunc retry);
 
     bool texstm_stmchk_topheader();
     bool texstm_stmchk_topWait();
     bool texstm_checkTexStm();
     bool texstm_fastReadWait();
+    // state 6 (Switch 1's, same state; Switch 2 points the resources into one memory of MEM_LARGE_SIZE or more)
     bool texstm_defReadWait();
+    // state 9 (Switch 1's, same state)
     bool texstm_defMidTexWait();
     bool texstm_defMidTexUpdate();
     bool texstm_defHeightWait();
     bool texstm_defHeightRelease();
+    // state 5: the read of m_readInfo[m_readIdx] asked for (2.0.0's name, same state number; the error wait
+    // fn_71007DE370 retries it)
     bool texstm_defRead();
+    // state 8: the read of m_readInfo[m_midTexIdx] asked for (2.0.0's name, same state number; fn_71007DE5F0
+    // retries it)
     bool texstm_deTexCheck();
     bool texstm_notfileWait();
     bool texstm_stmchk_topLast();
@@ -192,19 +226,51 @@ public:
     bool texstm_defMidtexErrWait();
     bool texstm_fastErrWait();
     bool texstm_defupdate();
+    // Switch 2's states with no symbol of their own; the Switch 1 state each one rewrites is named where the body
+    // and state number tie it (inferred names, the symbols keep the placeholders)
+    // Switch 1's texstm_notfileWait (state 22: Switch 2 numbers it with texstm_requestWait as Switch 1 did with 19):
+    // the stream marked without a file (0x800), then end()
+    bool fn_71007DDB40();
+    // Switch 1's texstm_stmchk_setWait (state 3): end()
+    bool fn_71007DDE90();
+    // Switch 1's texstm_defErrWait (state 7): the stream level lowered to 0, then the error wait (retry texstm_defRead)
+    bool fn_71007DE370();
+    // Switch 1's texstm_requestWait (state 22): m_reqFunc next once m_reqWait counted down
+    bool fn_71007DE3F0();
+    // Switch 1's texstm_defMidtexErrWait (state 10): the error wait (retry texstm_deTexCheck)
+    bool fn_71007DE5F0();
+    // the state after texstm_deTexCheck's read (Switch 2's; not written yet)
+    bool fn_71007DE660();
+    // state 14, texstm_defReadWait's next with flag 0x400 (Switch 2): once used, each m_shareInfo entry's shared
+    // texture found or made and set in the work, then the work marked ready
+    bool fn_71007DC820();
+    // the state after fn_71007DC820 (Switch 2; not written yet)
+    bool fn_71007DEC50();
+    // whether bit 0 or bit 28 of m_flags is set (DrCalcTexStreamMan::checkTexStmListObj inlines it)
+    bool fn_71007DCCD0() const;
 
     // the flag bits (names not recovered; Switch 2 values): 0x1000 the memory kept (texstm_stmchk_topheader),
     // 0x4000 ended, 0x8000 the added memory ready (getAdder)
     enum {
         FLAG_KEEPMEM = 0x1000,
+        FLAG_HEADER = 0x2000,   // the top header read (setHeaderInfo clears it with FLAG_KEEPMEM)
         FLAG_END = 0x4000,
         FLAG_ADDMEM = 0x8000,
+        FLAG_UNUSED = 0x200000,  // no users (updateHeaderInfo; update then takes use mode 1)
     };  // the names are not the original's
+    // m_readState's values (texstm_defRead sets READ_WAIT, the read waits test READ_ERROR first; the names are not the
+    // original's)
+    enum {
+        READ_NONE = 0,
+        READ_WAIT = 1,
+        READ_ERROR = 2,
+    };
     // the bits of m_stockFlags (Switch 2: Switch 1 kept them in m_flags shifted by the stock index)
     enum {
         STOCK_RESTEX = 0x1,
         STOCK_RESSUB = 0x2,
         STOCK_USEMODE = 0x10,
+        STOCK_HEADER = 0x20,  // updateHeaderInfo's test
     };  // the names are not the original's
 
     // (field names are not the original's)
@@ -221,22 +287,33 @@ public:
     signed char m_heightWait;
     unsigned char pad_51[0x1];
     short m_heightIdx;           // 0x52: the m_texObjs entry texstm_defHeightWait flags (the name is not the original's)
-    unsigned char pad_54[0xC];
-    // 0x60: 12-byte entries setupInfo copies; m_offset is where an entry's data ends in the read (the struct's and
-    // fields' names are not the original's)
+    unsigned char pad_54[0x4];
+    // 0x58: 12-byte entries setupInfo copies; m_offset is where an entry's data ends in the read (Switch 2's
+    // texstm_defReadWait and texstm_defMidTexWait split the read's memory by it; the struct's and fields' names are
+    // not the original's)
     struct TexInfo {
         unsigned int m_offset;
-        unsigned int pad_4;
+        unsigned int m_size;  // the entry's size (texstm_defReadWait's resources in one large memory)
         unsigned short pad_8;
         unsigned char pad_a;
     };
     TexInfo* m_texInfo;
-    // 0x68: where in the file each read starts and its size (the struct's and fields' names are not the original's)
+    // 0x60: where in the file each read starts and its size (texstm_defRead indexes it by m_readIdx,
+    // texstm_deTexCheck by m_midTexIdx; the struct's and fields' names are not the original's)
     struct ReadInfo {
         unsigned int m_offset;
         unsigned int m_size;
     };
     ReadInfo* m_readInfo;
+    // 0x68: the shared textures' entries setupInfo copies (Switch 2: m_reserved7e of them; fn_71007DC820 hands each
+    // to DrCalcTexStreamMan::fn_71007DA6C0, which keeps them at DrCalcStmShareTex 0x38..0x40; the struct's and
+    // fields' names are not the original's)
+    struct ShareInfo {
+        unsigned int m_key;
+        unsigned int m_size;
+        unsigned int m_size2;
+    };
+    ShareInfo* m_shareInfo;
     unsigned short m_readIdx;    // 0x70: texstm_defRead's m_readInfo entry (the name is not the original's)
     unsigned short m_midTexIdx;  // 0x72: texstm_deTexCheck's m_readInfo entry (the name is not the original's)
     unsigned short m_vertexIdx;  // 0x74: getResVertexObj's entry
@@ -255,7 +332,9 @@ public:
     short m_readMemSize;         // 0x94: zeroed by setupInfo; Switch 1 stores the read memory's size here (texstm_defReadWait; the name is not the original's)
     unsigned char pad_96[0x2];
     int m_filledSize;            // 0x98: zeroed by setupInfo; Switch 1 keeps the size of the memory a read filled (the name is not the original's)
-    int pad_9c;                  // 0x9C: zeroed by setupInfo
+    // 0x9C: zeroed by setupInfo and by the destructor once the textures are given back (Switch 1's 0x98, the size of
+    // the memory a texture read filled; the name is not the original's)
+    int m_texMemSize;
     int m_reservedA0;            // 0xA0: zeroed by the constructor (the name is not the original's)
     short m_entryNum;            // 0xA4: the entries of m_texObjs, m_pResObj and m_texInfo (the name is not the original's)
     short m_resNum;              // 0xA6: set by setupInfo; isResSafe tests it (the name is not the original's)
@@ -264,9 +343,11 @@ public:
     short m_useCount;
     short m_errWait;             // 0xAC: frames an error waits (10 before the read is tried again)
     short m_reqWait;             // 0xAE: frames texstm_requestWait waits
-    bool m_reading;              // 0xB0: a read is pending (Switch 1's flag 0x4000000; the name is not the original's)
+    // 0xB0: the read's state (READ_*; Switch 1's flags 0x4000000 and its error bit; the name is not the original's)
+    unsigned char m_readState;
     unsigned char pad_b1[0x7];
-    DrCalcStmWork* m_pWorkTex;   // 0xB8: the stream's textures (getTexObj; the name is not the original's)
+    // 0xB8: the stream's textures, either form by flag 0x400 (getTexObj; the name is not the original's)
+    DrCalcStmWorkBase* m_pWorkTex;
     int m_curUseMode;            // 0xC0: the use mode of the frame (isResSafe)
     int m_useMode[2];            // 0xC4: by DrMan::s_nDblStockIdx
     mm::mtl::FixStr<256> m_name;  // 0xCC: the file the stream reads (the constructor's name; the field name is not the original's)

@@ -23,11 +23,12 @@ public:
     // stack with these values (kind is pad_c's); m_assetSetup is the derived class's
     // (GfInitParamGimmick's zeroing of it merges with its own members')
     // Switch 2's also zeroes m_initialPos and pad_70 (GfObjFactory::createMapLodAnim's stack stores)
-    GfInitParam(int kind, int value40 = 4)
-        : m_createType(GF_CREATE_TYPE_0), pad_c(kind), pad_40(value40), m_objId(0), m_bdat(nullptr), pad_20(-1), pad_24(0),
-          pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f), m_hasTransform(false),
-          pad_81(true), pad_82(0), pad_83(false), pad_84(0), pad_44(0), pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
-          m_parentHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
+    GfInitParam(int kind, int layer = 4)
+        : m_createType(GF_CREATE_TYPE_0), pad_c(kind), m_layer(layer), m_objId(0), m_bdat(nullptr), pad_20(-1),
+          m_viewCam(0), pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f),
+          m_hasTransform(false), m_fadeIn(true), m_cameraFade(0), m_dbModel(false), pad_84(0), m_priority(0),
+          pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_parentHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
+          m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
 
     // what the object is made for: GfAssetFactory picks the event (2, 3, 11), salvage (9, 13) and UI (6, 7, 12)
     // setups by it (the name is not the original's)
@@ -38,25 +39,41 @@ public:
     // Switch 2 orders the base's fields otherwise and drops its tail padding (0x70 bytes; GfObjSetupDriver's
     // constructor, GfObjFactory::createGmkMapObj's and createMapLodAnim's stack stores); each field's comment is
     // in the Switch 1 layout below
-    int pad_40;  // 0x10 (GfGameEvent::createEventObj)
+    // 0x10: the object's render layer: GfGameEvent::createEventObj and the GfEvtModel constructors pass it to
+    // GfEvtModel::changeLayerUI while a menu covers the event; the setups store 7-12 by kind (GfObjSetup copies it)
+    // (the name is not the original's)
+    int m_layer;
     unsigned int m_objId;  // 0x14
     // the BDAT table the object's row is read from (GfAssetSetup::setupParam copies it, GfObjSetup::createSetupParam
     // reads its paramid column; GfGameEvent::createEnemy and GfObjFactory::createGmkMapObj point it at a stack
     // CBdatWrapper on Switch 2, whose unordered_map they destroy after) (the name is not the original's)
     CBdatWrapper* m_bdat;
     unsigned int pad_20;
-    unsigned int pad_24;
+    // the view camera the object is drawn for: the setupForUi functions store their VIEWCAM camera, GfObjFactory
+    // copies it into the info's m_view (GfObjAcc::getView); 0 by default (the name is not the original's)
+    unsigned int m_viewCam;
     int pad_28;
     GimmickType m_gimmickType;  // 0x2c
     float m_scale;  // 0x30
     float pad_50;
     bool m_hasTransform;  // 0x38
-    bool pad_81;
-    unsigned char pad_82;
-    bool pad_83;
+    // the object fades in: true by default, cleared for event, UI and menu objects; GfObjSetup copies it, and the
+    // factory then starts the GfAlphaProperty's life alpha and total at 0 (fn_7100612F90 and its siblings);
+    // GfGameObj::enterStayObjectWithVolumeFade clears the setup's copy (the name is not the original's)
+    bool m_fadeIn;
+    // the model fades near the camera: GfObjManager::createGfObj sets the object's flag 22 from it, which
+    // fn_7100623590 turns into GfObjAcc::setRenderCameraFade(true); the character kinds' constructors set it, the
+    // event setups clear it (the name is not the original's)
+    unsigned char m_cameraFade;
+    // load the model from the db/ files: GfAssetSetupWeapon adds "DBW" to the asset name and passes it to
+    // fn_71001B1C40 as dbPath; DebugManager's flag 10 sets it for event drivers and weapons, a driver passes it
+    // on to its weapon (the name is not the original's)
+    bool m_dbModel;
     unsigned char pad_84;  // 0x3c (GfInitParamDriver's constructor sets it)
     unsigned char pad_3d[0x3e - 0x3d];
-    unsigned short pad_44;  // 0x3e (GfObjFactory::createGmkMapObj's "Priority")
+    // 0x3e: the object's load priority, the gimmick row's "Priority" column (GfObjFactory::createGmkMapObj); the asset
+    // setups copy it (the name is not the original's)
+    unsigned short m_priority;
     GF_OBJ_HANDLE* pad_30;  // 0x40
     // the object the new one belongs to, -1 for none: GfObjFactory keeps it as the info's m_subHandle (and has
     // GfObjManager::addFollowObj follow it) and mounts blades and weapons on it; Switch 2's GfGameParty::entryHandle

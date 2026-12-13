@@ -15,7 +15,7 @@ namespace fw {
 // table 0x7100B41AA8
 class RotateIkSolver : public ::fw::IkFadeSolver {
 public:
-    RotateIkSolver() : m_rotation(mm::Vec3::zero), m_bone(0) {}
+    RotateIkSolver();  // out of line on Switch 2 (create calls it)
     virtual ~RotateIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void calcIK(fw::UpdateInfo const&);  // slot 7

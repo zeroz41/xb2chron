@@ -369,6 +369,4 @@ int GfMenuWaveBattleAdapter::fn_71003B7330() {
     return conditions.front()->m_count;
 }
 
-GfMenuWaveBattleAdapter::~GfMenuWaveBattleAdapter() {}
-
 }  // namespace gf

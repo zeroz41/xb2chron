@@ -38,6 +38,7 @@ void Hfsm::cleanup() {
     clearState();
     m_stateBufferQueue.clear();
     m_allocator->deallocate(m_stateBuffer);
+    m_stateBuffer = nullptr;
 }
 
 void Hfsm::clearState() {

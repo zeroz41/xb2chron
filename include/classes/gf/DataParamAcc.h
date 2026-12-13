@@ -61,8 +61,13 @@ public:
     unsigned int getAgility(bool flag) const;
     unsigned int getLuck(bool flag) const;
     unsigned int getPArmor(bool flag) const;
+    // Switch 2 only: forward IDataObj::fn_7100270FB0 / fn_7100270FD0 / fn_7100270FF0 (the virtuals after getPArmor,
+    // getEArmor and getCriticalRate); fn_7100547020 calls all three
+    unsigned int fn_7100263C50(bool flag) const;
     unsigned int getEArmor(bool flag) const;
+    unsigned int fn_7100263D10(bool flag) const;
     unsigned int getCriticalRate(bool flag) const;
+    unsigned int fn_7100263DD0(bool flag) const;
     unsigned int getGuardRate(bool flag) const;
     unsigned int getAutoHate(bool flag) const;
     unsigned int getArtsHate(bool flag) const;

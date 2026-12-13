@@ -59,6 +59,10 @@ public:
     virtual AKRESULT Term(AK::IAkPluginMemAlloc* in_pAllocator);
     virtual AKRESULT SetParamsBlock(const void* in_pParamsBlock, AkUInt32 in_ulBlockSize);
 
+    // Copies the parameters out (0x94 bytes) and clears every change flag (inferred SDK GetParams); the effect's
+    // Init calls it. Its code sits in unit_710094D180.
+    void fn_710094D180(AkGuitarDistortionFXParams* out_pParams);
+
     AkGuitarDistortionFXParams m_Params;
 };
 

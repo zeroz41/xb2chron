@@ -761,6 +761,10 @@ void GfComBehaviorEnemy::execTurnCmdToGoal() {
     execTurnCmd(::atan2f(dir.x, dir.z));
 }
 
+GfComAsm* GfObj::fn_7100594A50() const {
+    return getComponent<GfComAsm>(GFCOM_SLOT_ANIM);
+}
+
 bool GfComBehaviorEnemy::isOtherMemberHome() const {
     return isOtherMemberHome<gmk::GmkEnemy>() || isOtherMemberHome<gmk::GmkRoutedEnemy>();
 }

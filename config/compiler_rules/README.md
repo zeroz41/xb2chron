@@ -2,7 +2,7 @@
 
 The game was built with Nintendo's fork of LLVM, which isn't public. The build uses official LLVM releases instead,
 and these files change them where the fork was measured to differ. Each clang rule is a byte patch to the official
-binary for Linux x86-64, Windows x86-64 and macOS Arm64; the header rule is a text edit to libc++'s `vector`. Both
+binary for Linux x86-64, Windows x86-64 and macOS Arm64; the header rules are text edits to libc++ headers. Both
 are checked by SHA-256 before and after. `xc2.project.json` names them, and zkit applies them in that order and
 keeps the patched copy next to the download.
 
@@ -47,7 +47,11 @@ turns up, and gate the build as for any other change.
 | `v1_mispredict_penalty_10.json` | | the Neoverse V1 model costs a mispredicted branch 10 cycles, not 11, so a compare chain becomes `cmp` + `ccmp`/`fccmp` only when its second compare is at most 7 cycles deeper, not 8 (hash-table emplace keeps two `b.ne`) |
 | `no_nsw_signed_cmn.json` | | a signed compare with a negated value stays `neg` + `cmp` unless the value is known not to be the minimum, as LLVM 19 and 20 did (`neg w8, w11` ... `cmp w9, w8`, not `cmn w9, w11` because the negation is nsw) |
 | `no_cheaper_cmp_imm_adjust.json` | | a compare's constant moves by one only to become a legal `cmp` immediate, as LLVM 19 to 21 did, not also when it looks cheaper to load (`movk #0xaaab` and `hs` on `max_size() + 1`, not `hi` on `max_size()`) |
+| `strict_call_attrs_sink.json` | | SimplifyCFG sinks two calls into one only when their attributes are equal, as LLVM 19 did, not when they merely intersect (a call on `data + ofs` and one on `nullptr` stay two calls: `nonnull` vs none) |
+| `no_select_opt_add_sub.json` | | the select optimizer treats an `add` or `sub` of an extended bool as arithmetic, not as a select, as LLVM 19 did, so a binary search's step keeps `cset`/`csinc` (`csinc w9, w9, w12, hs`), not a branch around `add w9, w12, #1` and `sub w8, w8, #1` |
+| `no_sub_borrow_sbc.json` | | `x - (a < b)` (unsigned) stays `cset w13, lo` and `sub w12, w8, w13`, as LLVM 19 to 21 did, not `sbc w12, w8, wzr` on the compare's flags |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
+| `piecewise_construct_inline.json` | libc++ 19.1.7 `__utility/piecewise_construct.h` | `std::piecewise_construct` is an inline variable before C++17 too, as the SDK's copy has it: one object reached through the GOT, not a local copy in every unit (map and unordered_map `operator[]`, `try_emplace`) |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a
 patch for each of the three binaries the full list produces. Taking a rule out of the middle means making the later

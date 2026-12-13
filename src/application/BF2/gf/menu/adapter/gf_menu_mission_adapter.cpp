@@ -9,6 +9,8 @@
 #include "gf/GfDataMercenaries.h"
 #include "classes/gf/GfGameMercenaries.h"
 #include "ui/UIStr.h"
+#include "fw/LangUtil.h"
+#include <stdio.h>
 #include "gf/GfDataBladeArts.h"
 #include "gf/GfDataFieldSkill.h"
 #include "classes/gf/DataParamAcc.h"
@@ -26,9 +28,236 @@
 #include "unit_710055FFC0.h"
 #include "unit_710056D720.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#include "classes/gf/unit_71003B8DB0.h"
+#include "classes/gf/TUnk_E31EF0.h"
+#include "classes/gf/unit_71005BA290.h"
+#include "classes/gf/GfObj.h"
+#include "classes/gf/GfComSlot.h"
+#include "gf/GfObjUtil.h"
 
 namespace gf {
 
+// TUnk_E31EA8's last callbacks, virtuals, constructor and destructor: they lie in this unit's split range (the class's
+// table and fn_71003B8DB0 are unit_71003B8DB0's)
+bool TUnk_E31EA8::fn_71003B90A0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return false;
+    }
+    TUnk_E3FD40* property = obj->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    if (property == nullptr) {
+        return false;
+    }
+    switch (property->fn_71005BBFB0()) {
+    case 1:
+        setNumber(1);
+        break;
+    case 2:
+        setNumber(0);
+        break;
+    case 3:
+        setNumber(2);
+        break;
+    }
+    return true;
+}
+
+bool TUnk_E31EA8::fn_71003B9140(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return false;
+    }
+    TUnk_E3FD40* property = obj->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    if (property == nullptr) {
+        return false;
+    }
+    setNumber(property->fn_71005BC950());
+    return true;
+}
+
+bool TUnk_E31EA8::fn_71003B91C0(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return false;
+    }
+    TUnk_E3FD40* property = obj->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    if (property == nullptr) {
+        return false;
+    }
+    setNumber(property->fn_71005BC990());
+    return true;
+}
+
+void TUnk_E31EA8::update(const fw::UpdateInfo& info) {
+    if ((m_flags & 3) != 0 && m_update.isValid()) {
+        setDisp(m_update(m_handle));
+        m_flags &= ~1;
+    }
+}
+
+void TUnk_E31EA8::changeGfObj(GF_OBJ_HANDLE* handle) {
+    if (m_handle != handle) {
+        m_handle = handle;
+        setChange();
+    }
+}
+
+TUnk_E31EA8::TUnk_E31EA8(ui::UIObjectPlugin* plugin, bool changed, GF_OBJ_HANDLE* handle,
+                         bool (TUnk_E31EA8::*func)(GF_OBJ_HANDLE*))
+    : GfMenuAdapter(plugin, false, changed), m_handle(handle) {
+    m_update.set(this, func);
+}
+
+TUnk_E31EA8::~TUnk_E31EA8() {}
+
+// TUnk_E31EF0's types: title, message, page, thumbnail (the plugins: text, text, text, image index)
+static TUnk_E31EF0::TypeSetup s_tipsTypeSetups[] = {
+    {&TUnk_E31EF0::fn_71003B95A0, {2, 0, 0}},
+    {&TUnk_E31EF0::fn_71003B9660, {2, 0, 0}},
+    {&TUnk_E31EF0::fn_71003B9730, {2, 0, 0}},
+    {&TUnk_E31EF0::fn_71003B97B0, {1, 0, 0}},
+};
+
+TUnk_E31EF0::TUnk_E31EF0(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_update(), m_id(0), m_page(0), m_pages(0), m_pageText(),
+      m_idReference(nullptr), m_pageReference(nullptr) {}
+
+TUnk_E31EF0::~TUnk_E31EF0() {
+    if (m_idReference != nullptr) {
+        delete m_idReference;
+        m_idReference = nullptr;
+    }
+    if (m_pageReference != nullptr) {
+        delete m_pageReference;
+        m_pageReference = nullptr;
+    }
+}
+
+TUnk_E31EF0* TUnk_E31EF0::create(unsigned int handle, unsigned int type, bool changed) {
+    ui::UIObjectAcc acc(handle);
+    if (acc.m_object == nullptr) {
+        return nullptr;
+    }
+    const TypeSetup& setup = s_tipsTypeSetups[type];
+    ui::UIObjectPlugin* plugin = createPlugin(handle, setup.plugin);
+    if (plugin == nullptr) {
+        return nullptr;
+    }
+    TUnk_E31EF0* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+        TUnk_E31EF0(plugin, changed);
+    adapter->m_update.set(adapter, setup.func);
+    plugin->release();
+    return adapter;
+}
+
+bool TUnk_E31EF0::fn_71003B95A0(int id, int page, int pages) {
+    if (id < 1) {
+        return false;
+    }
+    unsigned char* tips = GfDataBdat::getFP(0x206);
+    if (tips == nullptr) {
+        return false;
+    }
+    unsigned char* texts = GfDataBdat::getFP(0x207);
+    if (texts == nullptr) {
+        return false;
+    }
+    unsigned short title = Bdat::getVal(tips, "title", id);
+    if (title == 0) {
+        return false;
+    }
+    ui::UIStr text(texts, title);
+    setText(text);
+    return true;
+}
+
+bool TUnk_E31EF0::fn_71003B9660(int id, int page, int pages) {
+    if (id < 1 || page < 0) {
+        return false;
+    }
+    unsigned char* tips = GfDataBdat::getFP(0x206);
+    if (tips == nullptr) {
+        return false;
+    }
+    unsigned char* texts = GfDataBdat::getFP(0x207);
+    if (texts == nullptr) {
+        return false;
+    }
+    mm::mtl::FixStr<32> column;
+    column.format("text%d", page + 1);
+    unsigned short message = Bdat::getVal(tips, column.m_str, id);
+    if (message != 0) {
+        ui::UIStr text(texts, message);
+        setText(text);
+    }
+    return message != 0;
+}
+
+bool TUnk_E31EF0::fn_71003B9730(int id, int page, int pages) {
+    bool shown = page >= 0 && pages > 1;
+    if (shown) {
+        m_pageText.format("%d/%d", page + 1, pages);
+        ui::UIStr text;
+        text.setupAllocated(m_pageText.m_str);
+        setText(text);
+    }
+    return shown;
+}
+
+bool TUnk_E31EF0::fn_71003B97B0(int id, int page, int pages) {
+    if (id < 1 || page < 0) {
+        return false;
+    }
+    unsigned char* tips = GfDataBdat::getFP(0x206);
+    if (tips == nullptr) {
+        return false;
+    }
+    mm::mtl::FixStr<32> column;
+    column.format("image%d", page + 1);
+    unsigned short image = Bdat::getVal(tips, column.m_str, id);
+    if (image != 0) {
+        setNumber(image);
+    }
+    return image != 0;
+}
+
+void fn_71003B9850(unsigned int handle, unsigned int type, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> first,
+                   mm::mtl::IntrusivePtr<GfMenuReferenceNumber> second, bool flag) {
+    TUnk_E31F18* idReference = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E31F18(first);
+    TUnk_E31F18* pageReference = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E31F18(second);
+    TUnk_E31EF0* adapter = TUnk_E31EF0::create(handle, type, flag);
+    if (adapter != nullptr) {
+        adapter->m_idReference = idReference;
+        adapter->m_pageReference = pageReference;
+    }
+}
+
+void TUnk_E31EF0::update(const fw::UpdateInfo& info) {
+    if (m_idReference != nullptr) {
+        int id = m_idReference->m_reference ? m_idReference->m_reference->m_value : 0;
+        if (m_id != id) {
+            m_id = id;
+            setChange();
+        }
+    }
+    if (m_pageReference != nullptr) {
+        int page = 0;
+        int pages = 0;
+        if (m_pageReference->m_reference) {
+            page = m_pageReference->m_reference->m_value;
+            pages = m_pageReference->m_reference->m_max;
+        }
+        if (m_page != page || m_pages != pages) {
+            m_page = page;
+            m_pages = pages;
+            setChange();
+        }
+    }
+    if (m_update.isValid() && (m_flags & 3) != 0) {
+        setDisp(m_update(m_id, m_page, m_pages));
+        m_flags &= ~1;
+    }
+}
 
 GfMenuMissionAdapter::GfMenuMissionAdapter(ui::UIObjectPlugin* plugin, bool changed)
     : GfMenuAdapter(plugin, false, changed), m_update(), m_converter(nullptr), m_missionId(0), m_missionRow(0),
@@ -432,14 +661,15 @@ bool GfMenuMissionAdapter::update_MissionCondParam() {
         return false;
     }
     GfRequestBladeData data = {};
-    if (getCondition(data)) {
-        switch (data.m_type) {
-        case 2:
-            setNumber(data.m_level);
-            return true;
+    // returns found itself: a plain `return false` lets the type test fold into the found test (and), not the original
+    bool found = getCondition(data);
+    if (found) {
+        if (data.m_type != 2) {
+            return false;
         }
+        setNumber(data.m_level);
     }
-    return false;
+    return found;
 }
 
 bool GfMenuMissionAdapter::update_MissionCondLv() {
@@ -771,6 +1001,31 @@ bool GfMenuMissionAdapter::fn_71003BC160() {
     return true;
 }
 
+bool GfMenuMissionAdapter::fn_71003BC230() {
+    unsigned char* bdat = nullptr;
+    unsigned int id = 0;
+    if (getStat(m_missionId, false) == 3) {
+        GfDataQuest::getResult(bdat, id, GfDataMercenaries::getMissionQuestID(m_missionId));
+    } else {
+        if (m_missionRow != 0) {
+            GfBdatMP* mp = GfBdatMP::get();
+            if (mp != nullptr) {
+                bdat = GfDataBdat::getFP(BDAT_menu_mercenaries_plus_ms);
+                id = mp->fn_7100238A60(m_missionRow);
+            }
+        }
+        if ((bdat == nullptr || id == 0) && !GfDataMercenaries::getMsgSummaryName(bdat, id, m_missionId)) {
+            return false;
+        }
+    }
+    if (id == 0 || bdat == nullptr) {
+        return false;
+    }
+    ui::UIStr text(bdat, id);
+    setText(text);
+    return true;
+}
+
 bool GfMenuMissionAdapter::fn_71003BC350() {
     int state;
     if (GfDataMercenaries::isMissionCompleteFlag(m_missionId)) {
@@ -819,8 +1074,101 @@ bool GfMenuMissionAdapter::fn_71003BC500() {
     return true;
 }
 
+inline const char* GfMenuMissionAdapter::setPairText(int idx, int otherIdx, unsigned int value, unsigned int bonus) {
+    m_texts[idx].format(m_texts[0].m_str, value, bonus);
+    m_texts[otherIdx].clear();
+    return m_texts[idx].m_str;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC540() {
+    unsigned int value = fn_710056E590(m_missionRow);
+    unsigned int bonus = fn_710056EA10(m_missionRow);
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setPairText(1, 2, value, bonus);
+    } else {
+        str = setPairText(2, 1, value, bonus);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC600() {
+    unsigned int value = fn_710056E6A0(m_missionRow);
+    unsigned int bonus = fn_710056EB60(m_missionRow);
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setPairText(1, 2, value, bonus);
+    } else {
+        str = setPairText(2, 1, value, bonus);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC6C0() {
+    unsigned int value = fn_710056E930(m_missionRow);
+    unsigned int bonus = fn_710056ECB0(m_missionRow);
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setPairText(1, 2, value, bonus);
+    } else {
+        str = setPairText(2, 1, value, bonus);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
+    return true;
+}
+
 bool GfMenuMissionAdapter::fn_71003BC780() {
     setNumber(m_reservedF0);
+    return true;
+}
+
+inline const char* GfMenuMissionAdapter::setDecimalText(int idx, int otherIdx, unsigned int whole,
+                                                       unsigned int decimal) {
+    mm::mtl::FixStr<32>& text = m_texts[idx];
+    text.format(m_texts[0].m_str, whole);
+    text += ".";
+    {
+        char buf[64];
+        snprintf(buf, sizeof(buf), "%d", decimal);
+        text += buf;
+    }
+    int lang = fw::LangUtil::getLangType();
+    if (lang == 2 || lang == 3 || lang == 4 || lang == 5 || lang == 13 || lang == 14) {
+        for (int i = 0; i < text.m_nLen; i++) {
+            if (text.m_str[i] == '.') {
+                text.m_str[i] = ',';
+            }
+        }
+    }
+    m_texts[otherIdx].clear();
+    return text.m_str;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC7A0() {
+    unsigned int tenths = m_reservedF0 * 0.1f;
+    float value = tenths * 0.1f;
+    unsigned int decimal = (value - static_cast<unsigned int>(value)) * 10.0f;
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setDecimalText(1, 2, static_cast<unsigned int>(value), decimal);
+    } else {
+        str = setDecimalText(2, 1, static_cast<unsigned int>(value), decimal);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
     return true;
 }
 

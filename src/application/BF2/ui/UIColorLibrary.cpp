@@ -7,13 +7,14 @@
 
 namespace ui {
 
-UIColorLibrary::UIColorLibrary() {
-    m_colors.setAllocator(UIUtil::getProgAllocator());
-    m_colors.reserve(8, 8);
+// Switch 2 builds the vector on the program allocator and reserves 271 colours (one 0x152C-byte block)
+UIColorLibrary::UIColorLibrary() : m_colors(UIUtil::getProgAllocator()) {
+    m_colors.reserve(271);
 }
 
+// Switch 2 empties the vector and lets its destructor give the block back (no reset)
 UIColorLibrary::~UIColorLibrary() {
-    reset();
+    m_colors.clear();
 }
 
 bool UIColorLibrary::add(const char* name, const mm::Col4& color) {

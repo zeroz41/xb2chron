@@ -36,6 +36,9 @@ public:
     bool judge(EVT_judge type, int param1, int param2, int param3, int param4, bool& pResult);
     // false while the change still waits (evt_status.change then waits)
     bool change(EVT_change type, int param1, int param2, int param3, int param4, const char* name);
+    // the weapon part of the character with the bdat id (a type 3 object first, else a type 4 one); 2.0.0's symbols
+    // name it (change calls it)
+    void setExtDispWeapon(unsigned int id, const char* name, bool disp) const;
     unsigned int getDriverByBladeId(unsigned int bladeId) const;
     // judge and change call it; it formats into a 512-byte buffer and prints nothing in this build (the first
     // argument's meaning is not known)

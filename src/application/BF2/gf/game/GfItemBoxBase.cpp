@@ -4,6 +4,7 @@
 #include "classes/gf/GfItemBox.h"
 #include "gf/GfDataItem.h"
 #include "gf/GfItemUtil.h"
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 

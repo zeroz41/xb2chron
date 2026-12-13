@@ -1,4 +1,4 @@
-#include "gf/FileStaticVec3.h"
+#include "mm/Vec3.h"
 #include "classes/gf/pc/StateFieldMoveCommon.h"
 #include "classes/gf/pc/StateFieldStopBrake.h"
 #include "classes/gf/pc/StateFieldJump.h"
@@ -122,102 +122,6 @@ void StateFieldMoveCommon::update(GfComBehaviorPc* behavior, const fw::UpdateInf
     if (StateUtilField::isStop(*property, m_noInputFrames)) {
         requestState(5);
     }
-}
-
-void StateFieldMove::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    MoveUtilField::enterMoveRun(*property, false);
-    StateUtilField::setAsmSpeedMove(*property);
-    StateUtil::changePlacementDownDist(*behavior, 0.05f);
-    StateUtil::setEnableDownIK(*behavior, false);
-}
-
-void StateFieldMove::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    StateUtil::resetPlacementDownDist(*behavior);
-}
-
-void StateFieldMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    if (StateUtilField::isTurnRange(*property, m_inputQueue)) {
-        requestState(8);
-        return;
-    }
-    MoveUtilField::updateMoveRun(info, *property);
-    StateUtilField::setAsmSpeedMove(*property);
-}
-
-void StateFieldTurn::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    StateUtilField::setAsmSpeedMove(*property);
-    property->m_velocity = mm::Vec3::zero;
-    property->m_moveVec2.y = 0.0f;
-    m_walk = prev->m_stateID != 7;
-    m_dir = property->m_inputDir.y * property->m_groundFrontDir + property->m_inputDir.x * property->m_stickSideDir;
-    if (!m_dir.isZero()) {
-        m_dir.normalizeEst();
-    } else {
-        m_dir = property->m_moveDirInv;
-    }
-    StateUtilField::notifyTurn(*behavior);
-}
-
-void StateFieldTurn::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    if (next != nullptr && next->m_stateID != 0xC) {
-        property->m_velocity = mm::Vec3::zero;
-    }
-    property->m_moveVec2.y = 0.0f;
-}
-
-void StateFieldTurn::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    if (StateUtilField::isTurnEndRangeCacheInput(*property, m_dir)) {
-        requestState(7);
-        return;
-    }
-    if (m_walk) {
-        MoveUtilField::updateMoveWalkTurn(info, *property, m_dir);
-    } else {
-        MoveUtilField::updateMoveTurn(info, *property, m_dir);
-    }
-}
-
-void StateFieldStopBrake::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveVec2.y = 0.0f;
-    m_stopped = false;
-}
-
-void StateFieldStopBrake::leave(GfComBehaviorPc* behavior, ai::State* next) {}
-
-void StateFieldStopBrake::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    if (property->existInputXY() && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_MOVE)) {
-        if (StateUtilField::isInputInverseDir(*property)) {
-            requestState(4);
-        } else {
-            requestState(7);
-        }
-        return;
-    }
-    const GfPropertyField::MoveParam* param =
-        property->m_field.m_paramList->getAdapter(0).get<GfPropertyField::MoveParam>();
-    MoveUtilField::updateBrake(info, *property);
-    float speed = property->m_velocity.length();
-    if (speed <= 0.0f && (param->m_brakeStopSpeed != 0.0f
-                              ? strcmp(comAsm->getStateName(static_cast<AnimLayer>(0)), "S_idle") == 0
-                              : StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_IDLE))) {
-        requestState(3);
-        return;
-    }
-    if (param->m_brakeStopSpeed != 0.0f && !m_stopped && speed <= param->m_brakeStopSpeed &&
-        StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(5))) {
-        m_stopped = true;
-        StateUtil::setEnableDownIK(*behavior, true);
-        property->m_velocity = mm::Vec3::zero;
-    }
-    StateUtilField::setAsmSpeedMove(*property);
 }
 
 }}

@@ -484,6 +484,18 @@ bool GfMenuObjBladeRelease::seqOpenImage(float deltaTime) {
     return true;
 }
 
+void GfMenuObjBladeRelease::fn_7100423180(unsigned int handle, unsigned int blade) {
+    if (blade == 0) {
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, false);
+    } else {
+        bool valid = GfMenuObjUtil::isValidBlade(blade);
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, valid);
+        if (valid) {
+            GfMenuObjOperationInfo::changeText(handle, 0xC, GfDataBlade::isBladeLock(blade));
+        }
+    }
+}
+
 bool GfMenuObjBladeRelease::seqConfirmRelease(float deltaTime) {
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0x11);

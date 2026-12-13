@@ -43,8 +43,8 @@ public:
         ScenarioFlagCond m_scenarioFlag;  // 0x4
         QuestFlagCond m_questFlag;  // 0x8
     };
-    // user-provided: construct_n<GmkMapJump> stores the defaults below only (no zero fill of the element first)
-    GmkMapJump() {}
+    // out of line on Switch 2 (0x710069DCC0, called by Vector<GmkMapJump>::__append); stores the defaults below only
+    GmkMapJump();
     virtual ~GmkMapJump() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void dispose();  // slot 5

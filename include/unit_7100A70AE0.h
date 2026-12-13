@@ -1,0 +1,632 @@
+#ifndef UNIT_7100A70AE0_H
+#define UNIT_7100A70AE0_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AkAudiolib/Common/TUnk_A28B20.h"
+#include <string.h>
+#include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "unit_710096A780.h"
+#include "unit_7100ACC4D0.h"
+#include "unit_7100A85790.h"
+#include "unit_7100A867D0.h"
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
+#include "AK/Tools/Common/AkLock.h"  // CAkLock (TUnk_A82990)
+
+// Wwise (Audiokinetic) 2024.1 code of unit_7100A70AE0 with no symbols, no RTTI. The names are not the original's.
+// The unit holds several library files (placement leads in the lane notes): the game-object tracker and its
+// components (0x7100A70AE0..), DSP tables and bodies (0x7100A75E00..) and a codec-driven source node (0x7100A840E0..,
+// table lbl_7100E5E160).
+
+class TUnk_A70410;
+class TUnk_A72000;
+class TUnk_E5DE88;
+class TUnk_E5DFD8;
+class TUnk_E5DF68;
+
+// The base of the per-game-object components (role name, not the original's): its table holds two destructors
+// and fn_71009DA480 (unit_71009CF7B0, returns AK_Success), the slot every component table (E5E070, E5E098, E5E0C0,
+// E60678, E606A0, E606C8, E606F0) and TUnk_E5E048's share; the game object is at +0x8 in all of them. Moved here
+// from AK/SoundEngine/unit_7100B28E90.h (which includes this header): TUnk_E5E048 derives from it.
+class SpatialComponentBase {
+public:
+    virtual ~SpatialComponentBase() {}
+    virtual AKRESULT fn_71009DA480(AkUInt64 in_id);
+
+    TUnk_A70410* m_pGameObj;
+};
+
+// A counted two-way list of components (count, first, last); the components link through m_pPrev / m_pNext.
+// (role name, not the original's)
+template <typename T>
+struct SpatialComponentList {
+    // The lists of SpatialListedComponent are built by guarded initializers of their own (fn_7100A747E0,
+    // fn_7100A74820 in .init_array, guards lbl_71011CB758 / lbl_71011CB778): a class template's static member.
+    SpatialComponentList() : m_uCount(0), m_pFirst(0), m_pLast(0) {}
+
+    AkUInt32 m_uCount;
+    T* m_pFirst;
+    T* m_pLast;
+
+    void Remove(T* in_pItem) {
+        T* pNext = in_pItem->m_pNext;
+        if (in_pItem->m_pPrev)
+            in_pItem->m_pPrev->m_pNext = pNext;
+        if (in_pItem == m_pLast)
+            m_pLast = in_pItem->m_pPrev;
+        else
+            pNext->m_pPrev = in_pItem->m_pPrev;
+        if (in_pItem == m_pFirst)
+            m_pFirst = pNext;
+        --m_uCount;
+    }
+
+    // Links a new component in front (the components' constructors, e.g. unit_7100A64F90's fn_7100A65C00).
+    void AddFirst(T* in_pItem) {
+        in_pItem->m_pNext = m_pFirst;
+        if (m_pLast == NULL)
+            m_pLast = in_pItem;
+        else
+            m_pFirst->m_pPrev = in_pItem;
+        m_pFirst = in_pItem;
+        ++m_uCount;
+    }
+};
+
+// A component that keeps itself in its class's list (role name, not the original's). Instances: the tracker's base
+// (table lbl_7100E5E098, list lbl_71011CB740; D2 fn_7100A74C20, D0 fn_7100A74C90) and TUnk_E5E070's base (table
+// lbl_7100E5E0C0, list lbl_71011CB760, also walked by AkSink.cpp's unit and TUnk_E60558's; D2 fn_7100A75D20, D0
+// fn_7100A75D90). The constructor (inline in the tracker's) pushes it at the front.
+template <typename T>
+class SpatialListedComponent : public SpatialComponentBase {
+public:
+    SpatialListedComponent() : m_pPrev(0) {
+        m_pGameObj = 0;
+        m_pNext = s_list.m_pFirst;
+        s_list.m_pFirst = this;
+        if (s_list.m_pLast)
+            m_pNext->m_pPrev = this;
+        else
+            s_list.m_pLast = this;
+        // counted last: fn_7100ADA8B0 loads the count after the links (fn_7100ADAA20 schedules alike either way)
+        ++s_list.m_uCount;
+    }
+    virtual ~SpatialListedComponent() { s_list.Remove(this); }
+
+    SpatialListedComponent* m_pPrev;  // +0x10
+    SpatialListedComponent* m_pNext;  // +0x18
+
+    static SpatialComponentList<SpatialListedComponent> s_list;
+};
+
+// Every user sees the definition: unit_7100B37200's destructors reach s_list directly and drop the table store only
+// as a defined 0x18-byte object. Each user's guarded initializer is in the list's comdat group, and the link kept the
+// first unit's (A70AE0, AD42F0), so the original unit_7100B37200 shows no .init_array.
+template <typename T>
+SpatialComponentList<SpatialListedComponent<T> > SpatialListedComponent<T>::s_list;
+
+// A growable array whose block comes from a pool (role name, not the original's; inferred: the SDK's AkArray over a
+// pool allocator). Term() destroys the items, empties it and gives the block back to the pool; no destructor.
+template <typename T, int TPool>
+struct AkPoolArray {
+    T* m_pItems;
+    AkUInt32 m_uLength;
+    AkUInt32 m_uReserved;
+
+    AkPoolArray() : m_pItems(0), m_uLength(0), m_uReserved(0) {}
+
+    void RemoveAll() {
+        for (T *it = m_pItems, *end = m_pItems + m_uLength; it != end; ++it) {
+            it->~T();
+        }
+        m_uLength = 0;
+    }
+    void Term() {
+        if (m_pItems) {
+            RemoveAll();
+            fn_710096C3B0(TPool, m_pItems);
+            m_pItems = 0;
+            m_uReserved = 0;
+        }
+    }
+
+    // Grows the reserve by half (at least one item): reallocates a block it has, else allocates one and moves the
+    // items over (the SDK's AkArray::GrowArray with the proportional policy; fn_7100A74EE0, fn_7100A755E0).
+    bool GrowArray() {
+        AkUInt32 uNewReserve = m_uReserved + (m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1));
+        T* pNewItems;
+        size_t cItems = m_uLength;
+        if (m_pItems) {
+            pNewItems = static_cast<T*>(fn_710096C390(TPool, m_pItems, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            pNewItems = static_cast<T*>(fn_710096C370(TPool, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_pItems && m_pItems != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    new (pNewItems + i) T;
+                    pNewItems[i] = m_pItems[i];
+                    m_pItems[i].~T();
+                }
+                fn_710096C3B0(TPool, m_pItems);
+            }
+        }
+        m_pItems = pNewItems;
+        m_uReserved = uNewReserve;
+        return true;
+    }
+
+    // Inserts a default-built item at in_uIndex, moving the following ones up (the SDK's AkArray::Insert role).
+    T* Insert(AkUInt32 in_uIndex) {
+        AkUInt32 cItems = m_uLength;
+        if (cItems >= m_uReserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_uReserved) {
+            T* pItem = m_pItems + in_uIndex;
+            if (in_uIndex < m_uLength) {
+                AKPLATFORM::AkMemMove(pItem + 1, pItem, (AkUInt32)(m_uLength - in_uIndex) * sizeof(T));
+            }
+            AkPlacementNew(pItem) T;
+            ++m_uLength;
+            return m_pItems + in_uIndex;
+        }
+        return 0;
+    }
+};
+
+// An AkPoolArray that terms itself when it goes (role name, not the original's): TUnk_A71420's members and their
+// items are termed a second time by their destructors after the owner's own Term().
+template <typename T, int TPool>
+struct AkPoolArrayAutoTerm : public AkPoolArray<T, TPool> {
+    ~AkPoolArrayAutoTerm() { this->Term(); }
+};
+
+// An AkPoolArray kept sorted by its items' GetKey() (role name, not the original's; inferred: the SDK's
+// AkSortedKeyArray). The search halves an index range; Erase moves the following items down by one.
+template <typename KEY, typename T, int TPool>
+struct AkPoolSortedKeyArray : public AkPoolArray<T, TPool> {
+    T* BinarySearch(KEY in_key, bool& out_bFound) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = this->m_uLength;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            T* pPivot = this->m_pItems + iPivot;
+            KEY pivotKey = pPivot->GetKey();
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return pPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_pItems + iBase;
+    }
+    // The search as Set runs it: the item pointer is formed from m_pItems after out_bFound is written.
+    T* BinarySearchSet(KEY in_key, bool& out_bFound) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = this->m_uLength;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            KEY pivotKey = this->m_pItems[iPivot].GetKey();
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return this->m_pItems + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_pItems + iBase;
+    }
+    // The item of in_key, inserted with that key when missing (the SDK's AkSortedKeyArray::Set role; fn_7100A74D00).
+    T* Set(KEY in_key, bool& out_bExists);
+    // The item with in_item's key, a copy of in_item inserted when missing (fn_7100A75400).
+    T* Set(T in_item, bool& out_bExists);
+    T* Exists(KEY in_key) const {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        return bFound ? pItem : 0;
+    }
+    void Erase(T* in_pItem) {
+        T* pItemLast = this->m_pItems + (this->m_uLength - 1);
+        in_pItem->~T();
+        if (in_pItem < pItemLast) {
+            AKPLATFORM::AkMemMove(in_pItem, in_pItem + 1, (AkUInt32)(pItemLast - in_pItem) * sizeof(T));
+        }
+        --this->m_uLength;
+    }
+    void Unset(KEY in_key) {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        if (bFound) {
+            Erase(pItem);
+        }
+    }
+};
+
+// The original calls both out of line (fn_7100A74D00 from four tracker members, fn_7100A75400 from fn_7100A74380);
+// clang -O3 inlines them into every caller here: kept out of line.
+template <typename KEY, typename T, int TPool>
+__attribute__((noinline)) T* AkPoolSortedKeyArray<KEY, T, TPool>::Set(KEY in_key, bool& out_bExists) {
+    T* pItem = BinarySearchSet(in_key, out_bExists);
+    if (!out_bExists) {
+        pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        if (pItem) {
+            pItem->m_uKey = in_key;
+        }
+    }
+    return pItem;
+}
+template <typename KEY, typename T, int TPool>
+__attribute__((noinline)) T* AkPoolSortedKeyArray<KEY, T, TPool>::Set(T in_item, bool& out_bExists) {
+    T* pItem = BinarySearchSet(in_item.GetKey(), out_bExists);
+    if (!out_bExists) {
+        pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        if (pItem) {
+            *pItem = in_item;
+        }
+    }
+    return pItem;
+}
+
+// A singly linked list of items that link through m_pNext (role name, not the original's; inferred SDK
+// AkListBareLight): AddFirst pushes at the front, Remove finds the item with its predecessor and unlinks it.
+template <typename T>
+struct AkListBareLight {
+    struct IteratorEx {
+        T* pItem;
+        T* pPrevItem;
+    };
+
+    AkListBareLight() : m_pFirst(NULL) {}
+
+    void AddFirst(T* in_pItem) {
+        if (m_pFirst == NULL) {
+            m_pFirst = in_pItem;
+            in_pItem->m_pNext = NULL;
+        } else {
+            in_pItem->m_pNext = m_pFirst;
+            m_pFirst = in_pItem;
+        }
+    }
+    IteratorEx FindEx(T* in_pItem) {
+        IteratorEx it;
+        it.pItem = m_pFirst;
+        it.pPrevItem = NULL;
+        while (it.pItem != NULL && it.pItem != in_pItem) {
+            it.pPrevItem = it.pItem;
+            it.pItem = it.pItem->m_pNext;
+        }
+        return it;
+    }
+    void RemoveItem(T* in_pItem, T* in_pPrevItem) {
+        T* pNext = in_pItem->m_pNext;
+        if (in_pItem == m_pFirst) {
+            m_pFirst = pNext;
+        } else {
+            in_pPrevItem->m_pNext = pNext;
+        }
+    }
+    void Remove(T* in_pItem) {
+        IteratorEx it = FindEx(in_pItem);
+        if (it.pItem != NULL) {
+            RemoveItem(it.pItem, it.pPrevItem);
+        }
+    }
+
+    T* m_pFirst;
+};
+
+// The tracker's reference count per key (12 bytes, sorted by key; roles unproven, the names are not the original's).
+struct TUnk_TrackerKeyRef {
+    TUnk_TrackerKeyRef() : m_uKey(0), m_uRefCount(0), m_bActive(false) {}
+    AkUInt32 GetKey() const { return m_uKey; }
+    AkUInt32 m_uKey;
+    AkUInt32 m_uRefCount;
+    bool m_bActive;  // +0x8: set when fn_7100A71280 takes a reference (role unproven)
+};
+
+// An entry of the tracker's m_keyFlags (12 bytes, sorted by key; built as {0, 100, true}; roles unproven).
+struct TUnk_TrackerKeyFlag {
+    TUnk_TrackerKeyFlag() : m_uKey(0), m_uValue(100), m_bSet(true) {}
+    AkUInt32 GetKey() const { return m_uKey; }
+    AkUInt32 m_uKey;
+    AkUInt32 m_uValue;
+    bool m_bSet;
+};
+
+// An item of the tracker's m_groups (0x38 bytes from pool 9): its destructor terms the pool-0 array at +0x28.
+struct TUnk_TrackerGroup {
+    ~TUnk_TrackerGroup() { m_values.Term(); }
+    AkUInt8 m_data[0x28];                 // +0x0 (layout not mapped)
+    AkPoolArray<AkUInt32, 0> m_values;    // +0x28 (role and item type unproven)
+};
+
+// An entry of the tracker's m_pending (0x10 bytes, sorted by m_pKey; role names, not the original's).
+struct TUnk_TrackerPending {
+    const void* GetKey() const { return m_pKey; }
+    const void* m_pKey;   // +0x0: compared as an address (type unproven)
+    AkReal32 m_fGain;     // +0x8 (role unproven)
+};
+
+// Seven words the tracker keeps at +0x70 (built as -1, -1, -1, -1, 0, 0, 0; fn_7100A73480 copies one in).
+struct TUnk_TrackerState {
+    // The last two words are a value-initialized pair: the original zeroes them with one unaligned 8-byte store.
+    TUnk_TrackerState() : m_uA(-1), m_uB(-1), m_uC(-1), m_uD(-1), m_uE(0), m_pair() {}
+    AkUInt32 m_uA;
+    AkUInt32 m_uB;
+    AkUInt32 m_uC;
+    AkUInt32 m_uD;
+    AkUInt32 m_uE;
+    struct Pair {
+        AkUInt32 m_uFirst;
+        AkUInt32 m_uSecond;
+    } m_pair;
+};
+
+// An item of TUnk_A71420's m_items (0x48 bytes from pool 9); its destructor terms the array at +0x38.
+struct TUnk_A71420Item {
+    AkUInt8 m_data[0x38];                       // +0x0 (layout not mapped)
+    AkPoolArrayAutoTerm<AkUInt32, 9> m_values;  // +0x38 (role and item type unproven)
+};
+
+// The tracker's member at +0x70 (0x40 bytes); named after its destructor, the name is not the original's.
+struct TUnk_A71420 {
+    ~TUnk_A71420();  // fn_7100A71420
+    void Term() {
+        m_items.Term();
+        m_ids.Term();
+    }
+
+    TUnk_TrackerState m_state;                         // +0x0
+    AkPoolArrayAutoTerm<AkUInt64, 9> m_ids;            // +0x20 (role and item type unproven)
+    AkPoolArrayAutoTerm<TUnk_A71420Item, 9> m_items;   // +0x30 (role unproven)
+};
+
+// A per-game-object tracker of TUnk_E5DE88 objects (vtable lbl_7100E5E048, 0x110 bytes from pool 4, made on demand
+// by TUnk_E5DFD8::fn_7100A70410 and TUnk_E5DF68::fn_7100A708C0 and kept in the game object's m_pTracker). It counts
+// the objects whose slots 6..9 answer true (+0xD0..+0xDC) and keeps them in a list (+0xC8) and a table keyed by
+// their TUnk_E5DFD8::fn_7100A70840 value (+0x20).
+class TUnk_E5E048 : public SpatialListedComponent<TUnk_E5E048> {
+public:
+    TUnk_E5E048();                                   // fn_7100A71030
+    virtual ~TUnk_E5E048();                          // fn_7100A710E0 (D0 fn_7100A71550)
+
+    // Adds / removes a TUnk_E5DFD8 (counts its slot 6..9 answers, links it).
+    void fn_7100A71580(TUnk_E5DFD8* in_pObj);
+    void fn_7100A71700(TUnk_E5DFD8* in_pObj);
+    void fn_7100A71920(TUnk_E5DFD8* in_pObj);
+    void fn_7100A72000(TUnk_A72000* in_pArg);
+    // Adds / removes a TUnk_E5DF68.
+    void fn_7100A71B90(TUnk_E5DF68* in_pObj);
+    void fn_7100A71C00(TUnk_E5DF68* in_pObj);
+    void fn_7100A73E00(TUnk_A72000* in_pArg, AkUInt32 in_uKey, AkReal32 in_fGain);
+    // Whether the tracker holds an entry for a key (TUnk_9FA300::fn_71009FAC30's value).
+    bool fn_7100A74440(AkUInt32 in_uKey);
+    // Clears the flag of in_uKey's m_keyFlags entry (callers fn_7100B29E80, fn_7100B2A520).
+    void fn_7100A743E0(AkUInt32 in_uKey);
+    // The gain m_pending keeps for in_pKey, else 0 (callers fn_7100B02C20, fn_7100B03380).
+    AkReal32 fn_7100A745C0(const void* in_pKey);
+    // Removes in_pKey's m_pending entry (caller fn_7100B18B00).
+    void fn_7100A74620(const void* in_pKey);
+    // Read by the spatial-audio component TUnk_E60678 (unit_7100B28E90) through its game object's m_pTracker.
+    bool fn_7100A71D30();      // +0x5C > 0 and (+0xD0 > 0 or +0x58 != 0)
+    bool fn_7100A71D70();      // +0xD4 > 0
+    bool fn_7100A71D80();      // +0xD8 > 0
+    AkReal32 fn_7100A71F20();
+    void fn_7100A737C0();
+    // m_iCount9 > 0, else fn_7100A71DC0's answer (caller fn_7100B01140).
+    bool fn_7100A71D90();
+    bool fn_7100A71DC0();
+    // Sets m_fLevel and m_bLevelChanged when the level changes (caller fn_7100AD83C0).
+    void fn_7100A71400(AkReal32 in_fLevel);
+    // Whether the pool-9 block at +0x100 holds items (callers fn_7100B02C20, fn_7100B03380).
+    bool fn_7100A746C0();
+    // True unless only the registry holds the game object (count 0 or 1 with m_bInRegistry set), then
+    // fn_7100A71DC0's answer (caller fn_7100AD43A0).
+    bool fn_7100A746D0();
+
+    // Switches m_uExtraActive to in_uKey, counting references in m_keyRefs (fn_7100A74D00 adds an entry).
+    void fn_7100A71280(AkUInt32 in_uKey);
+    // Sets in_uKey's m_keyFlags entry to {100, true}, adding it when missing.
+    void fn_7100A74380(AkUInt32 in_uKey);
+
+    // +0x20: reference counts per key, sorted by key (fn_7100A71280; roles unproven)
+    AkPoolSortedKeyArray<AkUInt32, TUnk_TrackerKeyRef, 0> m_keyRefs;
+    // +0x30: entries sorted by key, 100 and set by fn_7100A74380, cleared by fn_7100A743E0 (roles unproven)
+    AkPoolSortedKeyArray<AkUInt32, TUnk_TrackerKeyFlag, 0> m_keyFlags;
+    AkPoolArray<AkUInt32, 0> m_extra;    // +0x40 (role and item type unproven)
+    AkUInt64 m_uLastId;                  // +0x50: -1 from the constructor (role unproven)
+    AkUInt32 m_uExtraActive;  // +0x58: the key fn_7100A71280 switches to; fn_7100A71D30 tests it (role unproven)
+    AkReal32 m_fLevel;        // +0x5C: 1.0 from the constructor (role unproven)
+    AkPoolArray<TUnk_TrackerGroup, 9> m_groups;  // +0x60 (role unproven)
+    TUnk_A71420 m_stateBlock;                    // +0x70 (role unproven)
+    AkReal32 m_fGainA;                           // +0xB0: 1.0 from the constructor (role unproven)
+    AkReal32 m_fGainB;                           // +0xB4: 1.0 from the constructor (role unproven)
+    AkPoolArray<AkUInt64, 9> m_ids;              // +0xB8 (role and item type unproven)
+    AkListBareLight<TUnk_E5DFD8> m_objs;         // +0xC8: the tracked objects (fn_7100A71580 adds, fn_7100A71700 removes)
+    // +0xD0..+0xDC: how many tracked objects answer true to their slots 6, 7, 8 and 9 (roles unproven)
+    AkInt32 m_iCount6;
+    AkInt32 m_iCount7;
+    AkInt32 m_iCount8;
+    AkInt32 m_iCount9;
+    AkUInt64 m_uAuxA;      // +0xE0: 0 from the constructor (role unproven)
+    AkUInt64 m_uAuxB;      // +0xE8: 0 from the constructor (role unproven)
+    AkUInt32 m_uAuxC;      // +0xF0: 0 from the constructor (role unproven)
+    bool m_bLevelChanged;     // +0xF4: 1 from the constructor (role unproven)
+    bool m_bDirty;            // +0xF5: 1 from the constructor (role unproven)
+    bool m_bFlagA;           // +0xF6..+0xF9: 0 from the constructor (roles unproven)
+    bool m_bFlagB;
+    bool m_bFlagC;
+    bool m_bFlagD;
+    // +0x100: entries from pool 9 sorted by object (fn_7100A745C0 reads a gain, fn_7100A74620 removes one)
+    AkPoolSortedKeyArray<const void*, TUnk_TrackerPending, 9> m_pending;
+};
+
+// A component (vtable lbl_7100E5E070, 0x30 bytes, built by fn_7100AFFB40) that publishes its game object through a
+// pointer it was given and clears it when it goes. The name is not the original's.
+class TUnk_E5E070 : public SpatialListedComponent<TUnk_E5E070> {
+public:
+    virtual ~TUnk_E5E070();  // fn_7100A74700 (D0 fn_7100A747B0)
+    // Stores the game object through in_ppOut (or clears the pointer it had) and keeps in_ppOut.
+    void fn_7100A74780(TUnk_A70410** in_ppOut);
+
+    TUnk_A70410** m_ppOut;  // +0x20 (the name is not the original's)
+    AkUInt64 m_uUnused28;   // +0x28: no reader known (role unproven)
+};
+
+// The DSP part (0x7100A75E00..; the .rodata string "...\AkVBAP.h" ties it to the SDK's VBAP panning).
+
+// Per-channel scale tables by ambisonic order (1.0 then 1/sqrt(3) x3 for order 1, then 9, 16, 25, 36 entries: the
+// N3D to SN3D factors, inferred). lbl_7100E5E0E8; the name is not the original's.
+extern const AkReal32* const g_aN3DToSN3DTables[];
+// The table of g_aN3DToSN3DTables at in_iIndex (caller TUnk_E57D28::fn_71009D0A20).
+const AkReal32* fn_7100A769B0(AkInt32 in_iIndex);
+// Default speaker angles 45, 90, 135 and height angle 45 in degrees; in_uConfig (the caller's +0x50 channel
+// configuration, inferred) is unused (callers fn_7100A3E170, fn_7100A3E760).
+void fn_7100A81700(AkUInt32 in_uConfig, AkReal32* out_pAngles, AkReal32* out_pHeightAngle);
+
+class TUnk_E5E160;
+
+// SourceCodec and TUnk_CodecSeekPos are declared in unit_7100A85790.h (its PCM codec is their first implementation).
+
+// The factory a TUnk_E5E160 makes its codec with (fn_7100AD4050 for Opus; role name, not the original's).
+typedef SourceCodec* (*SourceCodecFactory)();
+
+// A source node that decodes its media through a SourceCodec (vtable lbl_7100E5E160, 0xF8 bytes from pool 5; built by
+// fn_71009908E0, fn_7100A0CA30, fn_7100AB7390 and fn_7100B6BE10 with constructor fn_7100A840E0, whose third argument
+// is the codec factory). The name is not the original's.
+class TUnk_E5E160 final : public TUnk_E5FD28 {
+public:
+    // In the class: the deleting destructor fn_7100A856A0 repeats its body (the markers' destructor).
+    virtual ~TUnk_E5E160() {}
+    void fn_7100AAE5A0() override;                    // fn_7100A84F30
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100A85010
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // fn_7100A850C0
+    AKRESULT fn_7100AAE5C0(AkUInt32 in_eBehavior, bool in_bUseSourceOffset) override;  // fn_7100A851A0
+    AKRESULT fn_7100ACD470() override;                // fn_7100A85410
+    AkReal32 fn_7100993B60() override;                // fn_7100A854D0
+    AKRESULT fn_7100AAEAD0(AkUInt8* in_pBuffer, AkUInt32 in_uBufferSize) override;  // fn_7100A84180
+    void fn_7100AADEB0() override;                    // fn_7100A84CC0
+    void fn_7100992120(TUnk_ACD4B0State& io_state) override;  // fn_7100A84D60
+    AkReal32 fn_7100AAE050() override;                // fn_7100A85390
+    AKRESULT fn_7100AADEC0() override;                // fn_7100A853A0
+    TUnk_ChannelIndexFunc fn_7100993B90() override;   // fn_7100A85530
+    bool fn_7100993BD0() override;                    // fn_7100A85670
+    AkUInt32 fn_7100993BE0(TUnk_E5FD28* in_pOther) override;  // fn_7100A85590
+    bool fn_7100AAE5D0() override { return true; }    // fn_7100A856E0
+    AKRESULT fn_7100AAE5E0(AkUInt8* in_pNewMedia, AkUInt8* in_pOldMedia) override;  // fn_7100A85520
+    bool fn_7100993C10() override;                    // fn_7100A856F0
+    bool fn_7100AAE5F0() override;                    // fn_7100A85710
+    AKRESULT fn_7100AAF6A0() override;                // fn_7100A85490
+    AkReal32 fn_7100ACD610(AkUInt32 in_uBackFrames) override;  // fn_7100A85500
+    AkUInt32 fn_7100993C20() override;                // fn_7100A85730
+    AkUInt32 fn_7100993C30() override;                   // fn_7100A85760
+    void fn_7100993C70() override;                    // fn_7100A84F50
+    void fn_7100AAE550(TUnk_BufferPosInfo& out_info) override;  // fn_7100A85560
+
+    // Read the media header into a position and a count / set them (slot 28's helpers).
+    void fn_7100A849A0(AkUInt32* out_puPos, AkUInt16* out_puCount);
+    AKRESULT fn_7100A84AC0(AkUInt32 in_uPos, AkUInt16 in_uCount);
+
+    TUnk_A86010 m_position;        // +0x24: the decode position (the name is not the original's)
+    TUnk_A867D0 m_stream;          // +0x40: the media stream (the name is not the original's)
+    TUnk_A86180 m_analysisCursor;  // +0x98: reads m_pAnalysis (the name is not the original's)
+    AkUInt8 pad_A0[0x10];
+    TUnk_A28B20 m_markers;         // +0xB0
+    SourceCodecFactory m_pfnCreateCodec;  // +0xC0 (the name is not the original's)
+    SourceCodec* m_pCodec;         // +0xC8 (the name is not the original's)
+    AkUInt32 m_uDataSize;          // +0xD0: cleared with m_pData (the name is not the original's)
+    AkUInt8* m_pData;              // +0xD8: from pool 5 (the name is not the original's)
+    AkUInt8 pad_E0[0x8];
+    // +0xE8 (the names are not the original's; roles unproven)
+    AkUInt16 m_bLooping : 1;       // bit 0: slots 30 and 31
+    AkUInt16 m_bRelocatable : 1;   // bit 1: slot 26
+    AkUInt16 m_bRateLocked : 1;    // bit 2: slots 8 and 22
+    AkUInt16 m_bPrefetch : 1;      // bit 3: slot 22 with bit 2
+    AkUInt16 m_bLoopEnd : 1;       // bit 4: slots 30 and 31
+    AkUInt16 pad_E8_5 : 11;
+    AkUInt8 pad_EA[0x6];
+    // +0xF0 (the names are not the original's; roles unproven)
+    AkUInt8 m_eChannelMap : 3;        // bits 0..2: 1..3 pick fn_7100A04430 / fn_7100A04440 / fn_7100A044A0
+    AkUInt8 m_bAnalysisNotOwned : 1;  // bit 3: slot 14 does not free m_pAnalysis
+    AkUInt8 m_bSameMedia : 1;         // bit 4: slot 23
+    AkUInt8 m_bRateFree : 1;          // bit 5: slot 8
+    AkUInt8 pad_F0_6 : 1;
+    AkUInt8 m_bPendingStart : 1;      // bit 7: cleared by slot 33, slot 31 needs it clear
+    AkUInt8 pad_F1[0x7];
+};
+
+// The output device's block at +0x108 (TUnk_A3FA40, unit_7100ABA820.h; 0x90 bytes): constructor fn_7100A82990 (the
+// device's constructor calls it); the device's destructor calls fn_7100A82A10, then finalizes m_lockB and m_lockA
+// inline (the block's destructor is implicit). Named after its constructor; the names are not the original's.
+struct TUnk_A82990PluginEntry;  // 0x10: a key and a plug-in fn_7100A82A60 destroys through g_pool2PluginAlloc
+struct TUnk_A82990ListEntry;    // 0x18: a pool-0 array at +0x8 that fn_7100A82A60 gives back
+struct TUnk_A82990MemEntry;     // 0x18: a pool-0 block at +0x10 that fn_7100A82A60 gives back
+class TUnk_A82990 {
+public:
+    TUnk_A82990();  // fn_7100A82990
+    // Gives m_pBlock back to pool 0, then empties the arrays (fn_7100A82A60).
+    void fn_7100A82A10();
+    // Destroys m_plugins' plug-ins and gives the three arrays back (not written).
+    void fn_7100A82A60();
+    // The mixing nodes' mixer-context slots (TUnk_E5F358, unit_7100ABA820) call these on their output device's block
+    // (bodies not written; roles from the SDK's IAkMixerPluginContext slot order, leads only):
+    // fn_7100A82C10: up to three speaker angles of m_pBlock in degrees, the count clamped to 3 (lead: GetSpeakerAngles).
+    void fn_7100A82C10(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles, AkReal32& out_fHeightAngle);
+    // fn_7100A82CC0: AK_InvalidParameter for a height angle beyond 90 degrees, else copies in_uNumAngles angles into a
+    // pool-0 block (at least its +0x8C count) and rebuilds the panning (lead: SetSpeakerAngles; not written).
+    AKRESULT fn_7100A82CC0(const AkReal32* in_pfSpeakerAngles, AkUInt32 in_uNumAngles, AkReal32 in_fHeightAngle);
+    // fn_7100A81720: AK_Fail for a mask it does not pan (lead: ComputePlanarVBAPGains).
+    AKRESULT fn_7100A81720(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                           AkReal32* out_pVolumes);
+    // fn_7100A833C0 / fn_7100A83920: under m_lockA, an entry of m_plugins keyed by in_uKey and in_uPannerKey made from
+    // in_pLayout (a TUnk_A95170 VBAP map) / dropped (roles unproven).
+    AKRESULT fn_7100A833C0(AkUInt8 in_uKey, const void* in_pLayout, AkUInt32 in_uPannerKey);
+    void fn_7100A83920(AkUInt8 in_uKey, AkUInt32 in_uPannerKey);
+
+    AkPoolArray<TUnk_A82990PluginEntry, 0> m_plugins;  // +0x0 (role unproven)
+    AkPoolArray<TUnk_A82990ListEntry, 0> m_lists;      // +0x10 (role unproven)
+    AkPoolArray<TUnk_A82990MemEntry, 0> m_blocks;      // +0x20 (role unproven)
+    // +0x30: a byte fn_7100A22920 stores unmasked (then it refreshes every listener); the sink context TUnk_E5BCB0's
+    // slot 19 (fn_7100A3AE40) hands it out (the device's +0x138). Lead: the SDK's per-device panning rule (role
+    // unproven; the name is not the original's).
+    AkUInt8 m_ePanningRule;
+    CAkLock m_lockA;                                   // +0x38 (role unproven)
+    CAkLock m_lockB;                                   // +0x58 (role unproven)
+    AkUInt32 m_uCount;                                 // +0x78 (role unproven)
+    void* m_pBlock;                                    // +0x80: from pool 0 (role unproven)
+    void* m_pNextBlock;                                // +0x88 (role unproven)
+};
+
+// The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A769C0 clears the 0x90 bytes at
+// lbl_71011CB780, fn_7100A769F0 frees that table's blocks (pool 0). Not written; roles unproven.
+void fn_7100A769C0();
+void fn_7100A769F0();
+
+// Speaker volume helpers of the DSP part the mixing nodes' mixer-context slots call (no this: free functions as far
+// as the code shows; bodies not written, argument roles from the callers, the names are not the original's).
+// fn_7100A7B0C0: in_pPanner is null for the direct path (fn_7100A7B080 passes 0 for the type, the key and the position).
+void fn_7100A7B0C0(AkUInt32 in_ePannerType, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                   AkUInt32 in_uPannerKey, AkReal32* out_pVolumes, TUnk_A82990* in_pPanner, AkReal32 in_fX,
+                   AkReal32 in_fY, AkReal32 in_fZ, AkReal32 in_fCenterPerc);
+// fn_7100A7B080: fn_7100A7B0C0 without a panner and at the origin (lead: the direct speaker volumes).
+void fn_7100A7B080(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkUInt32 in_uPannerKey,
+                   AkReal32* out_pVolumes, AkReal32 in_fCenterPerc);
+// fn_7100A76BC0: 31 for an objects output configuration (type 3); reads in_pSource's +0x44 / +0x45 bytes and its
+// first 0x48 bytes (type not recovered). The sink context's slot 18 (fn_7100A40630) passes key 0.
+AKRESULT fn_7100A76BC0(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                       AkUInt32 in_uPannerKey, TUnk_A82990* in_pPanner, AkReal32* out_pVolumes);
+
+#endif

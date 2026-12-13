@@ -129,6 +129,16 @@
 #include "nn/ec.h"
 #include "classes/ml/_reslist_base.h"
 #include "classes/ml/reslist.h"
+#include "ml/SystemErrorApplet.h"
+#include "nn/err.h"
+
+// heads this unit's range on Switch 2 (0x7100B7C870); Switch 1 built it into font.cpp
+bool ml::SystemErrorApplet::showApplet(nn::Result& result) {
+    if (result.IsFailure()) {
+        nn::err::ShowError(result);
+    }
+    return true;
+}
 
 namespace mm { namespace threading {
 
@@ -1668,46 +1678,9 @@ void DebDraw::setOrtho() {
     m_flags &= ~8;
 }
 
-// the cache gets the colour opaque, the draw keeps the alpha
+// SW2: the colour with the alpha, as setCol(const mm::Col4&) (the cache no longer gets it opaque)
 void DebDraw::setCol(const mm::Col3& col, float a) {
-    CacheDraw* cache = m_cache;
-    mm::Col4 opaque;
-    opaque.r = col.r;
-    opaque.g = col.g;
-    opaque.b = col.b;
-    opaque.a = 1.0f;
-    if (cache->setCol(opaque)) {
-        return;
-    }
-    m_col.r = col.r;
-    m_col.g = col.g;
-    m_col.b = col.b;
-    m_col.a = a;
-    if (m_col.r < 0.0f) {
-        m_col.r = 0.0f;
-    }
-    if (m_col.g < 0.0f) {
-        m_col.g = 0.0f;
-    }
-    if (m_col.b < 0.0f) {
-        m_col.b = 0.0f;
-    }
-    if (m_col.a < 0.0f) {
-        m_col.a = 0.0f;
-    }
-    if (m_col.r > 1.0f) {
-        m_col.r = 1.0f;
-    }
-    if (m_col.g > 1.0f) {
-        m_col.g = 1.0f;
-    }
-    if (m_col.b > 1.0f) {
-        m_col.b = 1.0f;
-    }
-    if (m_col.a > 1.0f) {
-        m_col.a = 1.0f;
-    }
-    m_flags &= ~4;
+    setCol(mm::Col4(col.r, col.g, col.b, a));
 }
 
 void DebDraw::setCol(float r, float g, float b, float a) {
@@ -3016,8 +2989,9 @@ const char* DevFileNxTh::getMediaRootPath() const {
     return "rom:";
 }
 
+// Switch 2 (0x7100B95930, between getMediaRootPath and getMediaPath as on Switch 1): the rom mount only
 const char* DevFileTh::getDvdRoot() {
-    return s_romMountMode ? "rom:" : s_dvdRoot.m_str;
+    return "rom:";
 }
 
 void DevFileNxTh::getMediaPath(mm::mtl::FixStr<256>& out, const char* path) {
@@ -4224,7 +4198,7 @@ void DevFileTh::wkTail() {
 
 // lbl_7100B77718: what setup stores and Impl's constructor reads (the name is not the original's)
 // (used: Impl's constructor, its reader, is not written yet)
-__attribute__((used)) static DevFileTh::SetupParam s_setupParam = {3, 0, 1};
+__attribute__((used)) static DevFileTh::SetupParam s_setupParam = {3, 1, 0};
 
 void DevFileTh::setup(const SetupParam& param) {
     s_setupParam = param;
@@ -4329,7 +4303,21 @@ namespace dvfl_detail {
 mm::mtl::FixedVector<ReserveArchiveParam, 16> g_reserveArchives;
 mm::mtl::FixedVector<LoadMediaParam, 16> g_loadMedia;
 
-void addMediaPath(MEDIA media, const char* pszName, int prio) {
+mm::mtl::FixedVector<IDevFileEvent*, 8> g_FileEventListener;
+}  // namespace dvfl_detail
+
+// Switch 2 keeps only the archive flag and the rom search path: name is not read
+void DevFileTh::initializePath(const char*, bool useArchive) {
+    s_useArchive = useArchive;
+    addMediaPath(MEDIA(0), "rom:", -1);
+}
+
+void DevFileTh::addMediaPath(MEDIA media, const char* pszName, int prio) {
+    if (pszName == nullptr || pszName[0] == '\0') {
+        return;
+    }
+    using dvfl_detail::LoadMediaParam;
+    using dvfl_detail::g_loadMedia;
     mm::mtl::FixStr<128> path(pszName);
     if (path.m_nLen != 0) {
         for (int i = 0; i < path.m_nLen; i++) {
@@ -4342,13 +4330,6 @@ void addMediaPath(MEDIA media, const char* pszName, int prio) {
             path.m_str[last] = '\0';
             path.m_nLen = last;
         }
-    }
-    bool rom = strcmp(path.m_str, "rom:") == 0;
-    if (!(path.m_str[0] == 'a' && path.m_str[1] == 'o' && path.m_str[2] == 'c' && path.m_str[4] == ':' &&
-          path.m_str[3] >= '0' && path.m_str[3] <= '9') &&
-        !rom && !s_romMountMode) {
-        path += "/";
-        path += "nx";
     }
     for (LoadMediaParam* it = g_loadMedia.begin(); it != g_loadMedia.end(); ++it) {
         if (it->m_media == media && strcasecmp(it->m_path.m_str, path.m_str) == 0) {
@@ -4370,53 +4351,6 @@ void addMediaPath(MEDIA media, const char* pszName, int prio) {
     param.m_prio = prio;
     param.m_path = path;
     g_loadMedia.insert(pos, param);
-}
-
-mm::mtl::FixedVector<IDevFileEvent*, 8> g_FileEventListener;
-}  // namespace dvfl_detail
-
-void DevFileTh::initializePath(const char* name, bool useArchive) {
-    s_useArchive = useArchive;
-    mm::mtl::FixStr<128> path(name);
-    if (path.m_nLen != 0) {
-        for (int i = 0; i < path.m_nLen; i++) {
-            if (path.m_str[i] == '\\') {
-                path.m_str[i] = '/';
-            }
-        }
-        int last = path.m_nLen - 1;
-        if (path.m_str[last] == '/') {
-            path.m_str[last] = '\0';
-            path.m_nLen = last;
-        }
-    }
-    if (path.m_nLen == 0) {
-        path = "../romdata";
-    }
-    s_pathD4 = path;
-    s_path1DC = path;
-    s_path1DC += "/";
-    s_path1DC += "pc";
-    s_dvdRoot = path;
-    s_dvdRoot += "/";
-    s_dvdRoot += "nx";
-    s_path158 = path;
-    int pos = s_path158.findLast('/');
-    if (pos != -1 && s_path158.m_nLen > pos + 1) {
-        s_path158.m_str[pos + 1] = '\0';
-        s_path158.m_nLen = pos + 1;
-    }
-    if (s_romMountMode) {
-        addMediaPath(MEDIA(0), "rom:", -1);
-    } else {
-        addMediaPath(MEDIA(0), name, -1);
-    }
-}
-
-void DevFileTh::addMediaPath(MEDIA media, const char* path, int prio) {
-    if (path != nullptr && path[0] != '\0') {
-        dvfl_detail::addMediaPath(media, path, prio);
-    }
 }
 
 FileHandleTh* DevFileTh::rfOpen(const DevFileParamTh& param) {
@@ -4727,6 +4661,12 @@ void FileResTh::fn_7100BA0360(void* data, int size, unsigned long timeStamp, uns
     m_extra = extra;
     m_allocator = allocator;
 }
+
+void FileResTh::fn_7100BA0380(const void* src) {
+    memcpy(m_data, src, m_size);
+}
+
+DevFileDicAllocator::DevFileDicAllocator(mtl::ALLOC_HANDLE handle) : m_handle(handle) {}
 
 DevFileArchiver::DevFileArchiver(mtl::ALLOC_HANDLE handle) : m_handle(handle), m_dicAllocator(handle) {
     for (int i = 0; i < 8; i++) {
@@ -5595,6 +5535,70 @@ namespace ml {
 // out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
 // release inlined; 2.0.0 names it)
 DevGraphQue::~DevGraphQue() {}
+void DevGraph::grInitContextSys() {
+    mm::Rect<int> rect(0, 0, getRootWidth(), getRootHeight());
+    setViewport(&rect, &rect, &rect);
+    grSetDoubleSide(true);
+    grSetZMode(true, true);
+    grSetAlphaBlend(false);
+}
+
+void DevGraphQue::flushViewport() {
+    if (!m_viewports.empty()) {
+        DevGraph::setViewport(&m_viewports.back(), &m_scissors.back(), &m_renderRects.back());
+    }
+}
+
+void DevGraphQue::pushRect(const mm::Rect<int>& viewport, const mm::Rect<int>& scissor,
+                           const mm::Rect<int>& renderRect, bool set) {
+    m_viewports.push_back(viewport);
+    m_scissors.push_back(scissor);
+    m_renderRects.push_back(renderRect);
+    if (set) {
+        DevGraph::setViewport(&viewport, &scissor, &renderRect);
+    }
+}
+
+void DevGraphQue::popRect() {
+    if (!m_viewports.empty()) {
+        m_viewports.pop_back();
+    }
+    if (!m_renderRects.empty()) {
+        m_renderRects.pop_back();
+    }
+    if (!m_scissors.empty()) {
+        m_scissors.pop_back();
+    }
+    if (m_viewports.empty() || m_scissors.empty() || m_renderRects.empty()) {
+        return;
+    }
+    // the last ones left are the whole screen's: put them back
+    if (m_viewports.size() == 1) {
+        m_viewports.pop_back();
+        m_renderRects.pop_back();
+        m_scissors.pop_back();
+        int width = static_cast<short>(DevGraph::getRootWidth());
+        int height = static_cast<short>(DevGraph::getRootHeight());
+        mm::Rect<int> renderRect(0, 0, width, height);
+        mm::Rect<int> rect(0, 0, width, height);
+        pushRect(rect, rect, renderRect, true);
+    }
+    DevGraph::setViewport(&m_viewports.back(), &m_scissors.back(), &m_renderRects.back());
+}
+
+// the queues start with the whole screen on each, and the list room for 256 queues
+DevGraphQue::DevGraphQue() {
+    m_side = WorkCpu::getEven();
+    m_enable = false;
+    m_far = 100.0f;
+    m_near = 0.1f;
+    m_fovy = 30.0f;
+    int width = static_cast<short>(DevGraph::getRootWidth());
+    int height = static_cast<short>(DevGraph::getRootHeight());
+    mm::Rect<int> rect(0, 0, width, height);
+    pushRect(rect, rect, mm::Rect<int>(0, 0, width, height), false);
+    m_ques.create(0x100, WorkUtil::getWorkMem());
+}
 
 int DevFileTh::getFileSize(const char* path, mm::VAL64* timestamp) {
     DevFileTh* dev = mm::mtl::PtrSingleton<DevFileTh>::get();

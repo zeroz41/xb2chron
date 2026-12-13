@@ -25,7 +25,7 @@ struct MenuZoneMapInfo {
 // table 0x7100B5F7D0
 class GfMenuZoneMapList : public ::ui::UIListInfo< ::gf::MenuZoneMapInfo> {
 public:
-    GfMenuZoneMapList() : m_groupMode(false) {}
+    GfMenuZoneMapList();  // out of line on Switch 2 (create calls it)
     virtual ~GfMenuZoneMapList();  // slot 0
     static GfMenuZoneMapList* create();
     // orders the list by sortPriority

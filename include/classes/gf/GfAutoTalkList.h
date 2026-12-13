@@ -19,7 +19,7 @@ public:
     };
 
     GfAutoTalkList(const CreateInfo* info = nullptr);  // out of line on Switch 2 (createAutoTalkList calls C1)
-    virtual ~GfAutoTalkList();  // slot 0
+    virtual ~GfAutoTalkList() { dispose(); }  // slot 0
     void create(const CreateInfo& info);
     void dispose();
     void update(float dt) {

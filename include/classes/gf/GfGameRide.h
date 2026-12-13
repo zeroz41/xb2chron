@@ -17,8 +17,8 @@ namespace gf {
 // table 0x7100B55BC0: a driver riding a blade (setRideOn mounts the party's driver on its blade, getDown takes it off)
 class GfGameRide : public ::mm::mtl::PtrSingleton< ::gf::GfGameRide>, public ::gf::IGfEvent, public ::fw::MessageObject {
 public:
-    // out of line in 1.0.0, as are setup, cleanup and resetHandles; 3.0.1 keeps no copy
-    GfGameRide() { resetHandles(); }
+    // out of line (Switch 2 keeps a copy, 0x7100322050; setup, cleanup and resetHandles stay inline)
+    GfGameRide();
     static void build(const GfSetupParam& param);
     void setup() { GfEvent::addEventCallback(this); }
     static void destroy();

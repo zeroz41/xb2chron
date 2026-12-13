@@ -14,7 +14,7 @@ public:
     // inline: no copy of it exists (GfObjFactory's createGmkMob and createMobNull build it on the stack)
     GfInitParamMob() : GfInitParam(7), pad_90() {
         m_assetSetup = nullptr;
-        pad_82 = 1;
+        m_cameraFade = 1;
     }
 
     // GfObjFactory::createGmkMob stores its four unsigned short arguments here; createMob passes them on to

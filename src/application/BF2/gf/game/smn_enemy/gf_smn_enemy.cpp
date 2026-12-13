@@ -33,6 +33,7 @@
 #include <math.h>
 
 #include <algorithm>
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 
@@ -162,7 +163,7 @@ void GfRelSmnEnemy::validatePopPos() {
         return;
     }
     GfObjSetupEnemy* setup = getEnemySetup(handle);
-    if (behavior->validatePopPos(setup->m_initialPos, setup->pad_30, false, zero)) {
+    if (behavior->validatePopPos(setup->m_initialPos, setup->m_initialRot, false, zero)) {
         m_waitEnemies.erase(&wait);
         m_enemies.push_back(handle);
         behavior->onPopped();
@@ -176,7 +177,7 @@ void GfRelSmnEnemy::validatePopPos() {
     fw::Transform transform;
     transform.position = pos;
     // the half angles one by one (Vec3's operator* would compute them as a vector)
-    const mm::Vec3& rotation = setup->pad_30;
+    const mm::Vec3& rotation = setup->m_initialRot;
     float hx = rotation.x * 0.5f;
     float hy = rotation.y * 0.5f;
     float hz = rotation.z * 0.5f;

@@ -24,7 +24,9 @@ public:
     // ScnObjModelDrSysStandard::apply copies it and scales its rows by m_scl for the draw model (the name is not
     // the original's)
     mm::Mat44 m_worldMat;  // 0x70, clear sets the identity
-    mm::Mat44 pad_B0;  // clear sets the identity
+    // 0xB0: clear sets the identity; a camera keeps its view matrix here (ScnCamUtil::getScreenPos projects with it;
+    // the name is not the original's)
+    mm::Mat44 m_viewMat;
     mm::Vec3 m_rot;     // ScnObjModel::setRot's; clear zeroes it
     // clear zeroes it; a Vec3: ScnDebugManipu::setTrans's copy copies its three floats one by one
     mm::Vec3 pad_100;

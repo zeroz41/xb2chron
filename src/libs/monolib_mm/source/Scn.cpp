@@ -148,6 +148,11 @@ ScnPoolObj::~ScnPoolObj() {
     }
 }
 
+template <>
+threadval<ScnDebugManipuObj::RENDER_INFO>::threadval() {
+    initialize(1);
+}
+
 ScnDebugManipuObj::~ScnDebugManipuObj() {}
 
 ScnRender::~ScnRender() {}
@@ -600,6 +605,22 @@ const ScnObjModel::FLAGS* ScnObjModel::fn_7100BBD9C0(bool cpu) const {
     return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_flags;
 }
 
+void ScnObjModel::fn_7100BBDA00(bool on) {
+    if (on) {
+        m_info.m_state.m_flags |= 2;
+    } else {
+        m_info.m_state.m_flags &= ~2;
+    }
+}
+
+void ScnObjModel::tail() {
+    FLAGS& flags = m_info.m_cpu->m_value.m_flags;
+    const FLAGS& render = m_info.m_render->m_value.m_flags;
+    if (flags.m_disp != render.m_dispReq) {
+        flags.m_disp = render.m_dispReq;
+    }
+}
+
 mm::Vec3& ScnObjModel::getOffsetInfo(bool cpu) {
     return (cpu ? m_offsetInfo.m_cpu : m_offsetInfo.m_render)->m_value.m_ofs;
 }
@@ -748,7 +769,7 @@ bool ScnCamUtil::getScreenPos(mm::Vec3& out, const ScnObjCam* cam, bool cpu, con
     if (cam == nullptr) {
         return false;
     }
-    const mm::Mat44& view = (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_transform.pad_B0;
+    const mm::Mat44& view = (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_transform.m_viewMat;
     mm::Vec3 p = pos;
     float z = p.x * view.m[0][2] + p.y * view.m[1][2] + p.z * view.m[2][2] + view.m[3][2];
     if (::fabsf(z) < 1e-6f) {
@@ -774,6 +795,41 @@ bool ScnCamUtil::getScreenPos(mm::Vec3& out, const ScnObjCam* cam, bool cpu, con
     out.z = pz / pw;
     out.x = (1.0f - out.x) * (static_cast<float>((cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_size.x) * 0.5f);
     out.y = (out.y + 1.0f) * (static_cast<float>((cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_size.y) * 0.5f);
+    return result;
+}
+
+bool ScnCamUtil::fn_7100BB2ED0(mm::Vec3& out, const ScnObjCam* cam, bool cpu, const mm::Vec3& pos,
+                              const mm::Pnt<int>& size) {
+    bool result = false;
+    if (cam == nullptr) {
+        return false;
+    }
+    const mm::Mat44& view = (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_transform.m_viewMat;
+    mm::Vec3 p = pos;
+    float z = p.x * view.m[0][2] + p.y * view.m[1][2] + p.z * view.m[2][2] + view.m[3][2];
+    if (::fabsf(z) < 1e-6f) {
+        out.x = static_cast<float>(size.x) * 0.5f;
+        out.y = static_cast<float>(size.y) * 0.5f;
+        out.z = 0.0f;
+        return false;
+    }
+    float y = p.x * view.m[0][1] + p.y * view.m[1][1] + p.z * view.m[2][1] + view.m[3][1];
+    float x = p.x * view.m[0][0] + p.y * view.m[1][0] + p.z * view.m[2][0] + view.m[3][0];
+    if (z >= -(cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_near) {
+        result = false;
+    } else {
+        result = true;
+    }
+    const mm::Mat44& proj = (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_frustum;
+    float px = x * proj.m[0][0] + y * proj.m[1][0] + z * proj.m[2][0] + proj.m[3][0];
+    float py = x * proj.m[0][1] + y * proj.m[1][1] + z * proj.m[2][1] + proj.m[3][1];
+    float pz = x * proj.m[0][2] + y * proj.m[1][2] + z * proj.m[2][2] + proj.m[3][2];
+    float pw = x * proj.m[0][3] + y * proj.m[1][3] + z * proj.m[2][3] + proj.m[3][3];
+    out.x = px / pw / (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_aspect;
+    out.y = py / pw * (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_aspect;
+    out.z = pz / pw;
+    out.x = (1.0f - out.x) * (static_cast<float>(size.x) * 0.5f);
+    out.y = (out.y + 1.0f) * (static_cast<float>(size.y) * 0.5f);
     return result;
 }
 
@@ -899,6 +955,10 @@ void ScnDebugManipuRot::setRadius(float radius) {
         m_radius = 70.0f;
         m_radiusOuter = 80.0f;
     }
+}
+
+bool ScnDebugManipuRot::fn_7100BB6FF0(const mm::Pnt<int>& pos) {
+    return fn_7100BB7040(m_scn->getCam(-1), pos) != 0;
 }
 
 ScnDebugManipuTrans::ScnDebugManipuTrans(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos)

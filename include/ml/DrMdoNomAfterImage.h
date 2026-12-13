@@ -41,7 +41,11 @@ public:
     wrkObjList* m_list;  // 0x0
     short m_num;  // 0x8
     short m_cur;  // 0xA: the clone captureObj fills next, wrapping at m_num (the name is not the original's)
-    unsigned char pad_C[0x8];
+    // 0xC/0x10: DrMdoCtlNom::updateAfterImage advances m_captureTime by its step and calls captureObj (restarting
+    // it at 0) once it reaches m_captureInterval; create sets the interval and clears the time (the names are not
+    // the original's)
+    float m_captureInterval;
+    float m_captureTime;
     // updateParam fades a clone's alpha out between m_fadeStart and m_life and blends its rim bloom from the
     // start set (0x24) to the end set (0x3C) over m_life (the names are not the original's)
     float m_fadeStart;  // 0x14

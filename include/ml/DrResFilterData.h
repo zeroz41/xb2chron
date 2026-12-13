@@ -57,7 +57,9 @@ public:
     // takes the data of the filter LUT file DrIniSys::loadFilterLutTexture read
     void setFilterData(const void* data);
     // DrMan::applyView's call with the view index
-    void update(int);
+    void update(int view);
+    // moves the view's filter toward its next filters (2.0.0 0x710098CA40; the name is the symbol's)
+    void updateColorFileter(int view);
 
     DrMan* m_drMan;                        // 0x00
     const Entry* m_entries;                // 0x08: setFilterData's data

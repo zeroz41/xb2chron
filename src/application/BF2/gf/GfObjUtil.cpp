@@ -151,7 +151,7 @@ void GfObjUtil::addDebugName(GF_OBJ_HANDLE* handle) {
             if (GfObjSetup* setup = objInfo->m_setup) {
                 if (setup->m_type == objInfo->m_obj->m_type && objInfo->m_obj->m_type == 8 &&
                     setup->getRTTI()->isKindOf(&GfObjSetupGimmick::m_rtti)) {
-                    if (static_cast<GfObjSetupGimmick*>(setup)->pad_98 != nullptr) {
+                    if (static_cast<GfObjSetupGimmick*>(setup)->m_name != nullptr) {
                         info->m_modelBaseName = "";
                     }
                 }
@@ -701,9 +701,9 @@ void GfObjUtil::copyTransformToSetup(GF_OBJ_HANDLE* handle, const mm::Vec3& pos,
         setup->m_initialPos.x = pos.x;
         setup->m_initialPos.y = pos.y;
         setup->m_initialPos.z = pos.z;
-        setup->pad_30.x = rot.x;
-        setup->pad_30.y = rot.y;
-        setup->pad_30.z = rot.z;
+        setup->m_initialRot.x = rot.x;
+        setup->m_initialRot.y = rot.y;
+        setup->m_initialRot.z = rot.z;
     }
 }
 
@@ -755,7 +755,7 @@ void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
         rot.y = 0.0f;
     }
     setup->m_initialPos = acc.getWorldTransform().position;
-    setup->pad_30 = mm::Vec3(0.0f, rot.y, 0.0f);
+    setup->m_initialRot = mm::Vec3(0.0f, rot.y, 0.0f);
     if (acc.getType() == 3) {
         GfObjSetupDriver* driver = nullptr;
         if (GFOBJ_INFO* info = GfObjManager::getObjInfo(handle)) {

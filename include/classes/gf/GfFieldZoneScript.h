@@ -13,9 +13,8 @@ namespace gf {
 // GfFieldZoneSe does
 class GfFieldZoneScript : public ::mm::mtl::PtrSingleton< ::gf::GfFieldZoneScript>, public ::gf::IEventZone {
 public:
-    GfFieldZoneScript(const GfSetupParam& param) {
-        initialize(param);
-    }
+    // out of line on Switch 2 (build calls it)
+    GfFieldZoneScript(const GfSetupParam& param);
     virtual ~GfFieldZoneScript();  // slot 0
     void initialize(const GfSetupParam& param) {
         m_initialized = true;

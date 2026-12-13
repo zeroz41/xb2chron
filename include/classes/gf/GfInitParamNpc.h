@@ -15,7 +15,7 @@ public:
     GfInitParamNpc() : GfInitParam(6), pad_98(nullptr), pad_a0() {
         m_assetSetup = nullptr;
         pad_90 = false;
-        pad_82 = 1;
+        m_cameraFade = 1;
     }
 
     // Switch 2 moves pad_90 to the end (GfObjFactory::createGmkNpc's stack stores: pad_98 at 0x78, pad_a0 at

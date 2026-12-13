@@ -107,6 +107,8 @@ public:
     void playRimBloom(int type);
     void stopRimBloom();
     void setExtDisp(const char* name, bool disp);
+    // the weapon's part (2.0.0's symbols name it; Switch 2's only caller is fn_7100112220)
+    void setExtDispWeapon(const char* name, bool disp);
     void setExtParam(const char* name, float value);
     void setHideWeapon(WPNHIDEID id, bool hide, bool flag);
     // empties the command queues (1.0.0 has it out of line; ObjectChara::clear inlines it)

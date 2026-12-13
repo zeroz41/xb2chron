@@ -4,6 +4,7 @@
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "classes/gf/GfFieldLocator.h"
 #include "classes/gf/GfFieldNpcLocator.h"
+#include "mm/mtl/FixedArray.h"
 #include "mm/mtl/FixedVector.h"
 #include "mm/mtl/Vector.h"
 #include "mm/Vec3.h"
@@ -74,7 +75,9 @@ public:
     unsigned int m_requestId;  // 0x8: startNpcNavigate's value; postUpdate makes m_locator for it (the name is not the original's)
     GfFieldNpcLocator m_locator;     // 0x10: list 4's locator (the name is not the original's)
     bool m_initialized;        // 0x40: isInitialized; build sets it
-    LocatorList m_lists[5];    // 0x48
+    // 0x48: a class array: Switch 2's destructor calls its out-of-line destructor (0x71003CB800), which a plain C
+    // array would not have
+    mm::mtl::FixedArray<LocatorList, 5> m_lists;
     unsigned int pad_1560;     // 0x1560: the constructor and build zero it
 };
 }  // namespace gf

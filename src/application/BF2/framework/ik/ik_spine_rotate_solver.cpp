@@ -35,6 +35,8 @@ bool SpineRotateIKSolver::setupLimit(const ParamAdapter& param, const char* firs
     return m_firstBone != 0xFFFF || m_secondBone != 0xFFFF;
 }
 
+SpineRotateIKSolver::SpineRotateIKSolver() : m_firstBone(0xFFFF), m_secondBone(0xFFFF), m_angleX(0.0f), m_angleY(0.0f) {}
+
 SpineRotateIKSolver::~SpineRotateIKSolver() {}
 
 // calcIK (0x710018C1F4) is not matched yet: its data flow is the original's, its register choice and order not

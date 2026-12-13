@@ -20,11 +20,6 @@ void zcfree(voidpf opaque, voidpf ptr) {
     if (opaque) return; /* make compiler happy */
 }
 
-void Libz_SigloMiddlewareInfo(void) {
-    static const char info[] = "SDK MW+Nintendo+NintendoSDK_libz-3_5_0-Release";
-    nn::util::ReferSymbol(info);
-}
-
 #define BASE 65521UL /* largest prime smaller than 65536 */
 #define NMAX 5552
 /* NMAX is the largest n such that 255n(n+1)/2 + (n+1)(BASE-1) <= 2^32-1 */

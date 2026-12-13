@@ -51,8 +51,8 @@ public:
         float pad_16c;
     };
 
-    // init builds the manager in place and empties its lists
-    EmitterManager() : m_debugName("bl302009_attack_00_00") { clear(); }
+    // init builds the manager in place and empties its lists (defined below m_kizunaWorks' constructor)
+    EmitterManager();
 
     static EmitterManager* get();
     static EmitterManager*& getPtr();
@@ -158,6 +158,18 @@ public:
     // fn_71008AEEF0 one at 0x46D0 is compared with, presumably; no reader found; the name is not the original's)
     const char* m_debugName;
 };
+}}  // namespace ptlib::emitter
+
+namespace ml {
+// mask 0x10: the out-of-line constructor (0x71008BEC80) stores it itself
+template <>
+inline threadval<mm::mtl::FixedArray<ptlib::emitter::EmitterManager::KizunaWork, 8> >::threadval() {
+    initialize(0x10);
+}
+}  // namespace ml
+
+namespace ptlib { namespace emitter {
+inline EmitterManager::EmitterManager() : m_debugName("bl302009_attack_00_00") { clear(); }
 }}  // namespace ptlib::emitter
 
 #endif

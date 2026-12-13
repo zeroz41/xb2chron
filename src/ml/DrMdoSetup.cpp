@@ -523,6 +523,79 @@ void DrMdoMat::setupMpfResource() {
     }
 }
 
+// Points a seam material set up by initBaseMapMaterial at the data its stream moved to. It does not use this, so
+// its callers in this file pass none.
+void DrMdoMat::resetBaseMapMaterial(MdoWrkMatRes* res, const unsigned char* mat, const unsigned char* mdl,
+                                    const unsigned char* vtx, const unsigned char* shd, const unsigned char* tex,
+                                    int keepTex) {
+    const MdsMatDataHeader* matHead = reinterpret_cast<const MdsMatDataHeader*>(mat);
+    const MdoMdlData* mdlData = reinterpret_cast<const MdoMdlData*>(mdl);
+    const MdsMatTechnique* tech = reinterpret_cast<const MdsMatTechnique*>(mat + matHead->m_techniqueOfs);
+    res->m_pMdlInfo = mdl;
+    res->m_pMdlData = mdlData;
+    res->m_mdlTopNum = mdlData->m_mdlTopNum;
+    res->m_pMdlTop = reinterpret_cast<const MdsMdlTopHeader*>(mdl + mdlData->m_mdlTopOfs);
+    if (mdlData->m_subDataNum != 0) {
+        res->m_pMdlSubData = mdl + mdlData->m_subDataOfs;
+    }
+    res->m_pTexData = tex;
+    res->m_pMatData = mat;
+    res->m_pVertexData = vtx;
+    res->m_pTechnique = tech;
+    res->m_pTechData = mat;
+    const MdsMatInfoHeader* info = reinterpret_cast<const MdsMatInfoHeader*>(mat + matHead->m_matInfoOfs);
+    res->m_pMatInfo = info;
+    if (matHead->m_callBackTblOfs != 0) {
+        res->m_pCallBackTbl = reinterpret_cast<const MdsMatCallBackTbl*>(mat + matHead->m_callBackTblOfs);
+    }
+    DrResMdoMat* resMat = res->m_pResMat;
+    for (int i = 0; i < res->m_matNum; i++, info++, resMat++) {
+        resMat->setName(reinterpret_cast<const char*>(res->m_pMatData + info->m_nameOfs));
+    }
+    if (matHead->m_mpfParamNum != 0) {
+        res->m_pMatVal = reinterpret_cast<float*>(const_cast<unsigned char*>(res->m_pMatData + matHead->m_mpfParamOfs));
+    }
+    if (matHead->m_extDataOfs != 0) {
+        res->m_pExtData->m_pData = mat + matHead->m_extDataOfs;
+    }
+    if (matHead->m_flags & 2) {
+        const MdsMatListTbl* list = reinterpret_cast<const MdsMatListTbl*>(mat + matHead->m_listTblOfs);
+        res->m_pListTbl->m_pData = mat + list->m_dataOfs;
+    }
+    if (matHead->m_flags & 4) {
+        const MdsMatPairTbl* pair = reinterpret_cast<const MdsMatPairTbl*>(mat + matHead->m_pairTblOfs);
+        res->m_pPairTbl->m_pData[1] = mat + pair->m_dataOfs[1];
+        res->m_pPairTbl->m_pData[0] = mat + pair->m_dataOfs[0];
+    }
+    if (mdlData->m_flags & 8) {
+        const unsigned char* etc = mdl + mdlData->m_etcOfs;
+        res->m_pEtcRef->m_pData = etc;
+        res->m_pEtcRef->m_pBase = etc;
+        res->m_pEtcRef->m_pSubData = etc + reinterpret_cast<const unsigned int*>(etc)[1];
+    }
+    if (mdlData->m_flags & 6) {
+        const MdsMdlExtEntry* ext = reinterpret_cast<const MdsMdlExtEntry*>(mdl + mdlData->m_extEntryOfs);
+        if (mdlData->m_flags & 2) {
+            res->m_pExtUniform->m_pData[0] = mdl + ext[0].m_ofs;
+            res->m_pExtUniform->m_pData[1] = mdl + ext[1].m_ofs;
+        }
+        if (mdlData->m_flags & 4) {
+            res->m_pInstOcc->m_pData = mdl + ext[2].m_ofs;
+        }
+    }
+    if (keepTex == 0 && res->m_texNum != 0) {
+        res->m_pTexList->changeMemTexList(res->m_pTexData);
+    }
+    if (res->m_pVertexData != nullptr && res->m_pVertex != nullptr) {
+        res->m_pVertex->changeMemVertex(res->m_pVertexData);
+    }
+    if (matHead->m_flags & 8) {
+        res->m_pAvatarMap = reinterpret_cast<const MdsMatAvatarMap*>(
+            mat + *reinterpret_cast<const unsigned int*>(mat + matHead->m_avatarOfs));
+    }
+    res->m_pDecShdObj->changeMemShader(shd, mat, tech);
+}
+
 void DrMdoCtlSeamBaseMap::releaseFreeSeamBase(DrResMdoSeamWrkBase* wrk) {
     DrResMdoSeamMemObj* memObj;
     if (wrk->m_matRes == nullptr) {
@@ -1277,13 +1350,8 @@ void DrMdoMat::matCall_CalcPrjAlpha(const MdsMatInfoHeader* info, int slot, int 
     mm::Vec3 up(mtx.m[0][0] * 0.0f + mtx.m[1][0] + mtx.m[2][0] * 0.0f,
                 mtx.m[0][1] * 0.0f + mtx.m[1][1] + mtx.m[2][1] * 0.0f,
                 mtx.m[0][2] * 0.0f + mtx.m[1][2] + mtx.m[2][2] * 0.0f);
-    float length = up.length();
-    if (length <= 1e-6f) {
-        up = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / length;
-        up.y = up.y * scale;
-    }
+    // Switch 2 normalizes by the estimate (frsqrte, facge/bic) where Switch 1 divided by the length
+    up.normalizeEst();
     float alpha = (1.0f - ::fabsf(up.y)) * 6.0f;
     if (alpha > 1.0f) {
         alpha = 1.0f;
@@ -1502,6 +1570,35 @@ DrMdoNomAfterImage::~DrMdoNomAfterImage() {
             mtl::MemManager::deallocate(m_list, 0, false);
             m_list = nullptr;
         }
+    }
+}
+
+void DrMdoNomAfterImage::updateParam(wrkObjList* wrk, const DrMdoCtlNom* nom, float step, const mm::Vec3& pos) {
+    wrk->m_time += step;
+    if (wrk->m_time >= m_life) {
+        wrk->m_time = m_life;
+        wrk->m_mdl->setAlpha(0.0f);
+        wrk->m_mdl->setDisp(false);
+        return;
+    }
+    if (m_fadeStart < wrk->m_time) {
+        float fade = 1.0f - (wrk->m_time - m_fadeStart) / (m_life - m_fadeStart);
+        wrk->m_mdl->setAlpha(nom->m_singleAlpha * (fade * nom->m_singleAlpha));
+    } else {
+        wrk->m_mdl->setAlpha(nom->m_singleAlpha);
+    }
+    wrk->m_mdl->setDisp(nom->m_dispFlags & 1);
+    if (wrk->m_mdl->getRimBloomWrk(3) != nullptr) {
+        float end = wrk->m_time / m_life;
+        float start = 1.0f - end;
+        MdoRimBloomWrk* rim = wrk->m_mdl->getRimBloomWrk(3);
+        // the colour blends as whole colours (products first, then the sum: no fused multiply-add)
+        mm::Col3 colorStart(m_rimColorStart.r * start, m_rimColorStart.g * start, m_rimColorStart.b * start);
+        mm::Col3 colorEnd(m_rimColorEnd.r * end, m_rimColorEnd.g * end, m_rimColorEnd.b * end);
+        rim->m_color = mm::Col3(colorStart.r + colorEnd.r, colorStart.g + colorEnd.g, colorStart.b + colorEnd.b);
+        rim->m_emissive = m_rimEmissiveStart * start + m_rimEmissiveEnd * end;
+        rim->m_power = m_rimPowerStart * start + m_rimPowerEnd * end;
+        rim->m_blackRatio = m_rimBlackRatioStart * start + m_rimBlackRatioEnd * end;
     }
 }
 
@@ -3618,6 +3715,38 @@ void DrMdoCtlNom::dispOffUpdate() {
     updateAfterImage();
 }
 
+void DrMdoCtlNom::updateAfterImage() {
+    if (m_afterImage != nullptr && (m_afterImage->m_flags >> DrMan::s_nDblMemIdx) & 1) {
+        delete m_afterImage;
+        m_afterImage = nullptr;
+    }
+    if (m_afterImageStock[DrMan::s_nDblMemIdx] != nullptr) {
+        if (m_afterImage != nullptr) {
+            delete m_afterImage;
+            m_afterImage = nullptr;
+        }
+        m_afterImage = m_afterImageStock[DrMan::s_nDblMemIdx];
+        m_afterImageStock[DrMan::s_nDblMemIdx] = nullptr;
+    }
+    DrMdoNomAfterImage* image = m_afterImage;
+    if (image == nullptr || image->m_num == 0) {
+        return;
+    }
+    float rate = m_speed * m_pDrMan->m_mpfWindPower;
+    if (!DevGraph::fn_7100B86C10(false)) {
+        return;
+    }
+    float step = rate > 0.0f ? 1.0f : 0.0f;
+    for (int i = 0; i < image->m_num; i++) {
+        image->updateParam(&image->m_list[i], this, step, mm::Vec3::zero);
+    }
+    image->m_captureTime += step;
+    if (image->m_captureTime >= image->m_captureInterval) {
+        image->m_captureTime = 0.0f;
+        image->captureObj(this);
+    }
+}
+
 void DrMdoCtlNom::shadowRender() {
     if (!(m_mdlFlags & 0x20) || !(m_ctlFlags & 0x1)) {
         return;
@@ -3856,6 +3985,19 @@ void DrMdoCtlNom::releaseAfterImage() {
         delete m_afterImageStock[DrMan::s_nDblStockIdx];
         m_afterImageStock[DrMan::s_nDblStockIdx] = nullptr;
     }
+}
+
+bool DrMdoSetup::fn_7100816340() {
+    DrCalcMan* calcMan = m_pDrMan->m_calcMan;
+    if (calcMan == nullptr) {
+        return true;
+    }
+    DrCalcClipMan* clipMan = calcMan->m_pClipMan;
+    if (clipMan == nullptr) {
+        return true;
+    }
+    clipMan->testObjectClip(m_center, m_length);
+    return clipMan->testObjectClip(m_center, m_length);
 }
 
 void DrMdoCtlPos::releasePos() {
