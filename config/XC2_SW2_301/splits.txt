@@ -10484,8 +10484,12 @@ AkAudiolib/Common/AkHashTable.cpp:
 	.bss         start:0x011CAE10 end:0x011CB4B4
 
 unit_7100A48490.cpp:
-	.text        start:0x00A48490 end:0x00A4D33C
-	.data        start:0x00E5C258 end:0x00E5CAE8
+	.text        start:0x00A48490 end:0x00A4BE04
+	.data        start:0x00E5C258 end:0x00E5C6B8
+
+unit_7100A4BE10.cpp:
+	.text        start:0x00A4BE10 end:0x00A4D33C
+	.data        start:0x00E5C6B8 end:0x00E5CAE8
 	.bss         start:0x011CB4C0 end:0x011CB4C8
 
 unit_7100A4D340.cpp:
