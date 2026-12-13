@@ -30535,7 +30535,7 @@ _ZN3gmk8TGmkListINS_12GmkRoutedMobENS_6GmkMob8BdatInfoELj1112493394ELj6ENS_11Gmk
 _ZN3gmk8TGmkListINS_12GmkRoutedMobENS_6GmkMob8BdatInfoELj1112493394ELj6ENS_11GmkRouteGobEE15initGmkBdatInfoERS3_RiRKNS_8AGmkBaseE = .text:0x006DE120; // type:function size:0xFC scope:weak
 _ZNSt3__16vectorIN3gmk12GmkRoutedMobEN2mm3mtl12StlAllocatorIS2_EEE8__appendEm = .text:0x006DE220; // type:function size:0x1F8 scope:global
 _ZNKSt3__16vectorIN3gmk12GmkRoutedMobEN2mm3mtl12StlAllocatorIS2_EEE20__throw_length_errorB8nn190107Ev = .text:0x006DE420; // type:function size:0x18 scope:global
-_ZN2mm3mtl16copy_construct_nIN3gmk12GmkRoutedMobEEEvPKT_mPS4_ = .text:0x006DE440; // type:function size:0x24C scope:weak
+_ZN3gmk12GmkRoutedMobC2ERKS0_ = .text:0x006DE440; // type:function size:0x24C scope:weak
 _ZNKSt3__16vectorINS_4pairIPN2gf13GF_OBJ_HANDLEEN3gmk12GmkRouteNaviEEEN2mm3mtl12StlAllocatorIS7_EEE20__throw_length_errorB8nn190107Ev = .text:0x006DE690; // type:function size:0x18 scope:weak
 _ZN3gmk8TGmkListINS_11GmkLandmarkENS1_8BdatInfoELj1263354956ELj2ENS_14GmkLandmarkGobEED2Ev = .text:0x006DE6C0; // type:function size:0xF0 scope:weak
 _ZN3gmk8TGmkListINS_11GmkLandmarkENS1_8BdatInfoELj1263354956ELj2ENS_14GmkLandmarkGobEED0Ev = .text:0x006DE7C0; // type:function size:0xEC scope:weak
@@ -36271,7 +36271,7 @@ _ZN2ml9DrPixlMan17createColorBufferEv = .text:0x008434A0; // type:function size:
 _ZN2ml9DrPixlManD1Ev = .text:0x00843C30; // type:function size:0x4 scope:global
 _ZN2ml9DrPixlMan18releaseColorBufferEv = .text:0x00843C40; // type:function size:0x4DC scope:global
 _ZN2ml9DrPixlMan14resetColorBuffEb = .text:0x00844120; // type:function size:0x1A4 scope:global
-fn_71008442E0 = .text:0x008442E0; // type:function size:0x9C4 scope:global
+_ZN2ml9DrPixlMan15calcColorBufferEPNS_12wkPixlManResEffff = .text:0x008442E0; // type:function size:0x9C4 scope:global
 _ZN2ml13DrPixlPostMan14resetColorBuffEv = .text:0x00844CB0; // type:function size:0x124 scope:global
 fn_7100844DE0 = .text:0x00844DE0; // type:function size:0x698 scope:global
 _ZN2ml14DrPixlPostParm6setDOFEb = .text:0x00845480; // type:function size:0xC scope:global

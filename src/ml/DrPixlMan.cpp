@@ -360,10 +360,11 @@ DrPixlMan* DrPixlMan::get() { return s_pInstance; }
 DrPixlMan::~DrPixlMan() { releaseColorBuffer(); }
 
 void DrPixlMan::resetColorBuff(bool capture) {
-    // calcColorBuffer does not read its last two arguments: every caller leaves them unset
-    float unusedW;
-    float unusedH;
-    calcColorBuffer(m_objTbl, m_drMan->m_curViewInfo->m_width, m_drMan->m_curViewInfo->m_height, unusedW, unusedH);
+    if (m_cateIdx == 0 && m_upscale != nullptr) {
+        m_upscale->fn_710083F280(0);
+    }
+    calcColorBuffer(m_objTbl, m_drMan->m_curViewInfo->m_width, m_drMan->m_curViewInfo->m_height,
+                    m_drMan->m_curViewInfo->m_renderWidth, m_drMan->m_curViewInfo->m_renderHeight);
     m_objTbl->m_postMan->resetColorBuff();
     m_objTbl->m_deferred->resetColorBuff();
     if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_iblColorMode == 2) {
@@ -384,11 +385,11 @@ void DrPixlMan::resetColorBuff(bool capture) {
         }
     }
     m_objTbl->m_flags |= 0x40;  // SW2 moved this bit from 0x20 (updateShadowDisplayList clears it)
-    if ((m_objTbl->m_flags & 4) && m_objTbl->m_capture != nullptr) {
-        m_objTbl->m_capture->setTextureInfo(m_drMan->m_curViewInfo->m_renderWidth,
-                                            m_drMan->m_curViewInfo->m_renderHeight,
-                                            static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_RGBA_8), true,
-                                            DrPixlMemMan::get()->m_captureOfs);
+    DrPixlRenderTarget* captureObj = m_objTbl->m_capture;
+    if (captureObj != nullptr && (captureObj->m_width != m_drMan->m_curViewInfo->m_renderWidth ||
+                                  captureObj->m_height != m_drMan->m_curViewInfo->m_renderHeight)) {
+        captureObj->setTextureInfo(m_drMan->m_curViewInfo->m_renderWidth, m_drMan->m_curViewInfo->m_renderHeight,
+                                static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_RGBA_8), false, 0);
     }
 }
 
