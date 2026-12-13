@@ -2343,9 +2343,27 @@ void BattleCharacter::HealDirect(unsigned int damage, int type, BattleCharacter*
     DIRECT_DAMAGE_DATA data;
     data.m_attacker = attacker;
     data.m_type = type;
-    data.pad_10 = 1;
     data.m_damage = damage;
+    data.pad_10 = 1;
     NotifyDirectDamage(data);
+}
+
+void BattleCharacter::HealFriendByRate(unsigned int value, float rate, int type, BattleCharacter* attacker) {
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
+    Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x23);
+    if (list.empty()) {
+        return;
+    }
+    CharacterManager* manager = CharacterManager::sys();
+    float hp = value * rate;
+    unsigned int heal = (unsigned int)hp;
+    heal += hp - heal > 0.998f;
+    if (heal <= 1) {
+        heal = 1;
+    }
+    for (unsigned char index : list) {
+        manager->GetCharacterConst(index)->HealDirect(heal, type, attacker);
+    }
 }
 
 void BattleCharacter::SetRimBloom(RIMBLOOM_ID id, bool on) {
@@ -3689,6 +3707,32 @@ bool BattleCharacter::CheckBladeChangeHealMode() const {
             if (chr->GetCharacterParameterConst(false)->GetHPRate() <= rate) {
                 return true;
             }
+        }
+    }
+    return false;
+}
+
+bool BattleCharacter::fn_7100072120(const unsigned char* ids, int num) const {
+    int i;
+    for (i = 0; i < num; i++) {
+        if (IsInputButtonDirect(static_cast<gf::pc::InputID>(ids[i]))) {
+            BattleGlobal::sys()->PlayErrorSE();
+            break;
+        }
+    }
+    return i < num;
+}
+
+bool BattleCharacter::fn_7100079B60(gf::GF_OBJ_HANDLE* handle) {
+    CharacterManager* manager = CharacterManager::sys();
+    for (unsigned int i = 0; i < 3; i++) {
+        gf::GF_OBJ_HANDLE* driver = gf::GfGameParty::getHandleDriver(i, static_cast<gf::PTPOS>(0));
+        if (driver == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) || driver == handle) {
+            continue;
+        }
+        BattleCharacter* chr = manager->GetCharacterConst(driver);
+        if (chr != nullptr && chr->IsDead(0)) {
+            return true;
         }
     }
     return false;

@@ -165,6 +165,15 @@ public:
     // 2.0.0's symbols name it. What it does: NotifyDirectDamage of a DIRECT_DAMAGE_DATA {attacker, type, damage} with
     // pad_10 = 1, as HealHpRate builds it; only caller SwitchFormationForIra.
     void HealDirect(unsigned int damage, int type, BattleCharacter* attacker);
+    // HealDirect of value * rate (rounded up past .998, at least 1) on every character Utility::GetCharacterList gives
+    // for the character's handle (mode 1, flags 0x23)
+    void HealFriendByRate(unsigned int value, float rate, int type, BattleCharacter* attacker);
+    // whether a driver of party slots 0-2 other than handle is dead (IsDead(0)); only caller AI_OCG; out of line
+    // in 3.0.1 only (inlined in 2.0.0's AI_OCG), so no donor name
+    static bool fn_7100079B60(gf::GF_OBJ_HANDLE* handle);
+    // whether one of the num input ids is pressed (IsInputButtonDirect), playing BattleGlobal::PlayErrorSE then;
+    // only caller AIUpdate; out of line in 3.0.1 only, so no donor name
+    bool fn_7100072120(const unsigned char* ids, int num) const;
     void AddBladeArtsRecast(int, float);
     void FluctuateKizuna(int, float);
     void AddPartyGauge(float);
