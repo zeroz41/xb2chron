@@ -1,7 +1,10 @@
 // Wwise default stream manager: the stream tasks (inferred AkDeviceBase.cpp's CAkStmTask, CAkStdStmBase).
 #include "AK/SoundEngine/unit_7100B66060.h"
 
+#include "AK/SoundEngine/unit_7100B60DF0.h"  // fn_7100B60E10, TUnk_E60C08
+
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "AK/Tools/NX/AkPlatformFuncs.h"
@@ -47,8 +50,161 @@ AKRESULT TUnk_E61378::fn_7100B66100(const char* name) {
     return AK_Success;
 }
 
+AKRESULT TUnk_E61378::fn_7100B66230(const TUnk_FileOpenData& openData, bool sync, bool automaticStream) {
+    m_deferredOpenData = AkNew(7, TUnk_DeferredOpenData());
+    if (!m_deferredOpenData)
+        return AK_InsufficientMemory;
+    AKRESULT result = m_deferredOpenData->fn_7100B64E90(openData);
+    if (result != AK_Success)
+        return result;
+    if (sync)
+        fn_7100B6B7B0();
+    m_deferredOpenData->m_flagsCopy.m_automaticStream = automaticStream;
+    m_deferredOpenData->m_callback = fn_7100B66350;
+    m_deferredOpenData->m_cookie = this;
+    m_operation = 2;
+    if (m_deferredOpenData->m_fileName) {
+        fn_7100B66100(m_deferredOpenData->m_fileName);
+    } else {
+        char idName[11];
+        snprintf(idName, sizeof(idName), "%u", m_deferredOpenData->m_fileId);
+        fn_7100B66100(idName);
+    }
+    result = fn_7100B66360();
+    if (result == AK_Success && sync) {
+        m_device->fn_7100B6BD80(this);
+        return m_fileDesc ? AK_Success : AK_Fail;
+    }
+    return result;
+}
+
+void TUnk_E61378::fn_7100B66350(TUnk_AsyncFileOpenData* openData, AKRESULT result) {
+    static_cast<TUnk_E61378*>(openData->m_cookie)->fn_7100B66510(openData, result);
+}
+
+AKRESULT TUnk_E61378::fn_7100B66360() {
+    if (m_operation != 2 || !m_deferredOpenData)
+        return AK_InvalidParameter;
+    TUnk_E1FBA0* resolver = fn_7100B60E10();
+    AkDeviceID deviceId = m_device ? m_device->m_deviceId : AK_INVALID_DEVICE_ID;
+    AKRESULT result = resolver->fn_71001967A0(*m_deferredOpenData, deviceId);
+    if (result == AK_NotImplemented) {
+        // the resolver does not choose: the default device, once
+        if (deviceId == 0)
+            return AK_NotImplemented;
+        deviceId = 0;
+    } else if (result != AK_Success) {
+        return result;
+    } else if (deviceId == AK_INVALID_DEVICE_ID) {
+        return AK_NotImplemented;
+    }
+    if (TUnk_E61320* device = m_device) {
+        AkAutoLock<CAkLock> lock(device->m_lockTaskLists);
+        if (m_streamType == 2)
+            device->m_autoTasks.remove(this);
+        else
+            device->m_stdTasks.remove(this);
+        m_device = nullptr;
+        m_nextTask = nullptr;
+    }
+    {
+        AkAutoLock<CAkLock> lock(m_lockStatus);
+        m_isWaitingForIO = true;
+        m_isCounted = true;
+        m_deferredOpenData->m_deviceId = deviceId;
+    }
+    return TUnk_E60C08::fn_7100B619F0(this, deviceId) ? AK_Success : AK_InvalidID;
+}
+
 bool TUnk_E61378::fn_7100B66500() {
     return m_destroyState != 1;
+}
+
+void TUnk_E61378::fn_7100B66510(TUnk_AsyncFileOpenData* openData, AKRESULT result) {
+    TUnk_DeferredOpenData* deferredOpenData;
+    {
+        AkAutoLock<CAkLock> lock(m_lockStatus);
+        m_device->fn_7100B6BCF0();
+        bool done = result == AK_Success;
+        if (result != AK_Success && !m_isToBeScheduled) {
+            TUnk_DeferredOpenData* data = m_deferredOpenData;
+            if (data->m_flagsCopy.m_languageSpecific == true && data->m_flagsCopy.m_companyId == 0 &&
+                isBankCodecId(data->m_flagsCopy.m_codecId)) {
+                // a language-specific bank: opened again without the language
+                data->m_flagsCopy.m_languageSpecific = false;
+                m_isWaitingForIO = true;
+                m_isCounted = true;
+                if (m_deferredOpenData->m_flagsCopy.m_automaticStream == true)
+                    m_device->fn_7100B6BBD0();
+                else
+                    m_device->fn_7100B6BB30();
+                done = false;
+            } else {
+                data->m_flagsCopy.m_languageSpecific = data->m_languageSpecific;
+                // the next device, if any
+                m_lockStatus.Unlock();
+                AKRESULT nextResult = fn_7100B66360();
+                if (nextResult != AK_NotImplemented)
+                    result = nextResult;
+                m_lockStatus.Lock();
+                // done when no other device takes the open
+                done = result != AK_Success;
+            }
+        }
+        if (m_isToBeScheduled) {
+            // destroyed while opening
+            if (m_deferredOpenData->m_fileDesc)
+                m_device->m_lowLevelHook->fn_7100196320(m_deferredOpenData->m_fileDesc);
+            m_destroyState = 2;
+            if (TUnk_DeferredOpenData* data = m_deferredOpenData) {
+                data->~TUnk_DeferredOpenData();
+                fn_710096C3B0(7, data);
+            }
+            m_deferredOpenData = nullptr;
+            m_device->fn_7100B6BDD0(this);
+            return;
+        }
+        if (done) {
+            m_destroyState = 2;
+            m_isLanguageSpecific = m_deferredOpenData->m_flags->m_languageSpecific;
+            m_fileDesc = m_deferredOpenData->m_fileDesc;
+            if (m_deferredOpenData->m_streamFileName)
+                fn_7100B66100(m_deferredOpenData->m_streamFileName);
+            if (result == AK_Success)
+                m_blockSize = m_device->m_lowLevelHook->fn_71001963C0(*m_fileDesc);
+            deferredOpenData = m_deferredOpenData;
+            m_deferredOpenData = nullptr;
+            fn_7100B66D00(deferredOpenData, result);
+        } else {
+            // another open runs
+            m_destroyState = 0;
+            return;
+        }
+    }
+    if (deferredOpenData) {
+        deferredOpenData->~TUnk_DeferredOpenData();
+        fn_710096C3B0(7, deferredOpenData);
+    }
+}
+
+AKRESULT TUnk_E61378::fn_7100B66760(TUnk_AsyncFileOpenData*& openData) {
+    AkAutoLock<CAkLock> lock(m_lockStatus);
+    m_isWaitingForIO = false;
+    m_destroyState = 1;
+    if (m_isCounted == true) {
+        m_isCounted = false;
+        if (m_deferredOpenData->m_flags->m_automaticStream == true)
+            m_device->fn_7100B6BC40();
+        else
+            m_device->fn_7100B6BB90();
+    }
+    m_device->fn_7100B6BCB0();
+    if (m_deferredOpenData) {
+        openData = m_deferredOpenData;
+        return AK_Success;
+    }
+    m_destroyState = 2;
+    return AK_Fail;
 }
 
 TUnk_E613F8::TUnk_E613F8() {
@@ -110,6 +266,16 @@ AKRESULT TUnk_E613F8::fn_7100B66B00(AkInt64 offset, TUnk_MoveMethod method) {
     m_position = position / m_blockSize * m_blockSize;
     m_isEndOfStream = (AkInt64)m_position >= m_fileDesc->m_fileSize;
     return AK_Success;
+}
+
+AKRESULT TUnk_E613F8::fn_7100B66CB0(const TUnk_FileOpenData& openData, bool sync) {
+    m_status = TUnk_StmStatusPending;
+    AKRESULT result = fn_7100B66230(openData, sync, false);
+    if (result != AK_Success) {
+        if (m_status == TUnk_StmStatusError)
+            result = m_result;
+    }
+    return result;
 }
 
 void TUnk_E613F8::fn_7100B66DD0(TUnk_StmStatus status, AKRESULT result) {
@@ -224,6 +390,12 @@ void TUnk_E61558::fn_7100B679F0(const TUnk_AutoStmHeuristics* heuristics,
         m_bufSettings.m_bufferSize = 0;
         m_bufSettings.m_minBufferSize = 0;
     }
+}
+
+AKRESULT TUnk_E61558::fn_7100B67A60(const TUnk_FileOpenData& openData, bool sync) {
+    if (openData.m_flags)
+        m_cacheId = openData.m_flags->m_cacheId;
+    return fn_7100B66230(openData, sync, true);
 }
 
 void TUnk_E61558::fn_7100B67F40(TUnk_StreamInfo& info) {
@@ -527,3 +699,7 @@ AKRESULT TUnk_E61558::fn_7100B68DB0() {
     return AK_Success;
 }
 
+// the body is an empty statement (inferred: the SDK's release-build assertion), so the vtable store stays
+TUnk_E617B8::~TUnk_E617B8() {
+    ;
+}

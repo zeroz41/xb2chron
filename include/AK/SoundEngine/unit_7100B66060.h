@@ -104,6 +104,8 @@ struct TUnk_StmTaskList {
     void erase(TUnk_E61378* task, TUnk_E61378* prev);
     // drops every task (inferred AkListBareLight::Term)
     void term() { m_first = nullptr; }
+    // takes a task out when it is in the list (inferred AkListBareLight::Remove; defined after TUnk_E61378)
+    void remove(TUnk_E61378* task);
 
     TUnk_E61378* m_first = nullptr;
 };
@@ -382,6 +384,34 @@ public:
     // hands the deferred open's request out for a batch open, uncounting the task in the device (m_destroyState 1
     // meanwhile): AK_Success when there is one, else AK_Fail (m_destroyState 2)
     AKRESULT fn_7100B66760(TUnk_AsyncFileOpenData*& openData);
+    // starts the task's deferred open: copies the request (pool 7; automaticStream goes into the copy's flags),
+    // makes fn_7100B66350 its callback with the task as cookie, names the task after the file (its id when it has
+    // no name), then hands it to its device (fn_7100B66360); sync waits for the open and fails without a file
+    // (inferred SetDeferredFileOpen)
+    AKRESULT fn_7100B66230(const TUnk_FileOpenData& openData, bool sync, bool automaticStream);
+    // the deferred open's callback: the cookie is the task (fn_7100B66230 sets it)
+    static void fn_7100B66350(TUnk_AsyncFileOpenData* openData, AKRESULT result);
+    // asks the location resolver for the deferred open's next device (the default one, 0, when it does not
+    // choose; AK_NotImplemented when there is none left), takes the task out of its current device's list and
+    // adds it to that device (AK_InvalidID when there is no such device; AK_InvalidParameter without a deferred
+    // open)
+    AKRESULT fn_7100B66360();
+    // the bytes of a transfer at position that the file holds (endOfFile when it reaches the file's end), no more
+    // than a cached stream's nominal buffering (ExecuteOp's size; the name is not the original's)
+    AkUInt32 fn_7100B672D0(AkUInt64 position, AkUInt32 size, bool& endOfFile);
+    // the deferred open's result on the task (the callback's body)
+    void fn_7100B66510(TUnk_AsyncFileOpenData* openData, AKRESULT result);
+    // a bank's codec ids: 0, 30 and 31 (the "%u.bnk" codecs; inferred AKCODECID_BANK, _BANK_EVENT, _BANK_BUS)
+    static bool isBankCodecId(AkUInt32 codecId) {
+        switch (codecId) {
+        case 0:
+        case 30:
+        case 31:
+            return true;
+        default:
+            return false;
+        }
+    }
     // m_isWaitingForIO, read under m_lockStatus (inferred RequiresScheduling)
     bool requiresScheduling() {
         AkAutoLock<CAkLock> lock(m_lockStatus);
@@ -416,6 +446,17 @@ inline void TUnk_StmTaskList::erase(TUnk_E61378* task, TUnk_E61378* prev) {
         m_first = next;
     else
         prev->m_nextTask = next;
+}
+
+inline void TUnk_StmTaskList::remove(TUnk_E61378* task) {
+    TUnk_E61378* prev = nullptr;
+    TUnk_E61378* item = m_first;
+    while (item && item != task) {
+        prev = item;
+        item = item->m_nextTask;
+    }
+    if (item)
+        erase(item, prev);
 }
 
 inline void TUnk_StmTaskList::addFirst(TUnk_E61378* task) {
@@ -478,6 +519,9 @@ public:
     TUnk_StmStatus fn_7100B67390() override;
 
     // reads or writes (write true) a buffer; "ExecuteOp" is the name its messages print (inferred ExecuteOp)
+    // opens the stream's file (deferred, status pending): the open's result, or the stream's result once it failed
+    // (inferred Init; the device's fn_7100B61A40 calls it)
+    AKRESULT fn_7100B66CB0(const TUnk_FileOpenData& openData, bool sync);
     AKRESULT fn_7100B66EC0(bool write, void* buffer, AkUInt32 size, bool wait, AkInt8 priority, AkReal32 deadline,
                            AkUInt32& outSize);
     // sets the status and result, then schedules or unschedules the stream (inferred SetStatus)
@@ -675,6 +719,9 @@ public:
     virtual void fn_7100B645A0(AkUInt64 loopEnd) = 0;
 
     // takes the heuristics and the buffer constraints (inferred Init)
+    // keeps the request's cache id, then opens the stream's file (deferred, automatic) (inferred Init's open; the
+    // device's fn_7100B61B10 calls it)
+    AKRESULT fn_7100B67A60(const TUnk_FileOpenData& openData, bool sync);
     void fn_7100B679F0(const TUnk_AutoStmHeuristics* heuristics, const TUnk_AutoStmBufSettings* bufSettings);
     // fits the buffer constraints to the device's granularity and the file's block size; AK_Fail when they can't
     AKRESULT fn_7100B67A80();
@@ -754,6 +801,10 @@ public:
     AkUInt16 m_grantedCount = 0;          // +0x48: buffers handed out and not released
     char* m_name = nullptr;               // +0x50
 };
+
+// formats a message into a buffer (vsnprintf); ExecuteOp's error texts ("%s, invalid buffer", with "ExecuteOp")
+// go through it (fn_7100B67260; inferred the SDK's printf helper, the name is not the original's)
+void fn_7100B67260(char* buffer, size_t size, const char* format, ...);
 
 // lbl_71011CAAC8: the system ticks per millisecond (a proposed name; inferred AK::g_fFreqRatio).
 extern AkReal32 g_fFreqRatio;
