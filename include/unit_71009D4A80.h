@@ -49,12 +49,15 @@ public:
 
     // The rows of the rotation (side = top x front, top, front).
     void UpdateMatrix(const TUnk_9FAD10Out& in_transform) {
-        m_matrix[0][0] = in_transform.m_orientationTop[1] * in_transform.m_orientationFront[2] -
-                         in_transform.m_orientationTop[2] * in_transform.m_orientationFront[1];
-        m_matrix[0][1] = in_transform.m_orientationTop[2] * in_transform.m_orientationFront[0] -
-                         in_transform.m_orientationTop[0] * in_transform.m_orientationFront[2];
-        m_matrix[0][2] = in_transform.m_orientationTop[0] * in_transform.m_orientationFront[1] -
-                         in_transform.m_orientationTop[1] * in_transform.m_orientationFront[0];
+        AkReal32 x = in_transform.m_orientationTop[1] * in_transform.m_orientationFront[2] -
+                     in_transform.m_orientationTop[2] * in_transform.m_orientationFront[1];
+        AkReal32 y = in_transform.m_orientationTop[2] * in_transform.m_orientationFront[0] -
+                     in_transform.m_orientationTop[0] * in_transform.m_orientationFront[2];
+        AkReal32 z = in_transform.m_orientationTop[0] * in_transform.m_orientationFront[1] -
+                     in_transform.m_orientationTop[1] * in_transform.m_orientationFront[0];
+        m_matrix[0][0] = x;
+        m_matrix[0][1] = y;
+        m_matrix[0][2] = z;
         m_matrix[1][0] = m_transform.m_orientationTop[0];
         m_matrix[1][1] = m_transform.m_orientationTop[1];
         m_matrix[1][2] = m_transform.m_orientationTop[2];

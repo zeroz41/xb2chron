@@ -191,3 +191,71 @@ void TUnk_E604D8::fn_7100AF8590() {
         m_bDirect = false;
     }
 }
+
+// cr1 experiment: natural form (needs nnan: fminnm in the remainder loop).
+SpatialPathA* TUnk_E604D8::fn_7100AFB1E0() {
+    SpatialPathA* pBest = 0;
+    float fBest = 3.40282347e+38f;
+    for (SpatialPathA* it = m_paths.m_items; it != m_paths.m_items + m_paths.m_length; ++it) {
+        float f = it->m_fLength;
+        if (f < fBest) {
+            fBest = f;
+            pBest = it;
+        }
+    }
+    return pBest;
+}
+
+SpatialRoomPath* SpatialNodeOwner::fn_7100B01E20(SpatialVisitContext* io_pCtx, bool in_bAll, bool in_bFromRoot) {
+    SpatialPodArray<SpatialNodeShape*, 9>* pShapes;
+    if (in_bFromRoot) {
+        if (io_pCtx->m_pSource->m_pRoom->m_key == m_node.fn_7100B106A0()) {
+            return 0;
+        }
+        pShapes = m_node.fn_7100B106C0()->fn_7100B107F0();
+    } else {
+        pShapes = &m_shapes;
+    }
+    float fBest = 3.40282347e+38f;
+    float fBestAll = 3.40282347e+38f;
+    SpatialRoomPath* pBest = 0;
+    SpatialRoomPath* pBestAll = 0;
+    for (SpatialNodeShape** it = pShapes->m_items; it != pShapes->m_items + pShapes->m_length; ++it) {
+        SpatialNodeShape* pShape = *it;
+        for (SpatialRoomPath* pPath = pShape->m_paths.m_items; pPath != pShape->m_paths.m_items + pShape->m_paths.m_length;
+             ++pPath) {
+            if (pPath->m_owners[pPath->m_uCount - 1]->m_node.fn_7100B106A0() == m_node.fn_7100B106A0()) {
+                continue;
+            }
+            if (!in_bAll && !pPath->fn_7100AFBA00()) {
+                continue;
+            }
+            SpatialNodeShape* pFirst = pPath->m_shapes[0];
+            SpatialShapePaths* pEntry = io_pCtx->m_shapePaths.Exists(pFirst->m_id);
+            float fDistance;
+            SpatialPathA* pShortest;
+            if (pEntry && pEntry->m_paths.m_bDirect) {
+                SpatialVec3d point = pFirst->fn_7100AEBC30(io_pCtx->m_pSource->m_pPoint->GetPosition());
+                SpatialVec3d from = io_pCtx->m_pSource->m_pPoint->GetPosition();
+                double dX = point.X - from.X;
+                double dY = point.Y - from.Y;
+                double dZ = point.Z - from.Z;
+                fDistance = (float)sqrt(dX * dX + dY * dY + dZ * dZ);
+            } else if (pEntry && (pShortest = pEntry->m_paths.fn_7100AFB1E0()) != 0) {
+                fDistance = pShortest->m_fLength;
+            } else {
+                fDistance = io_pCtx->m_fDefaultDistance;
+            }
+            float fLength = pPath->m_fLength + fDistance;
+            if (fLength < fBest) {
+                fBest = fLength;
+                pBest = pPath;
+            }
+            if (in_bAll && fLength < fBestAll) {
+                fBestAll = fLength;
+                pBestAll = pPath;
+            }
+        }
+    }
+    return pBest ? pBest : pBestAll;
+}

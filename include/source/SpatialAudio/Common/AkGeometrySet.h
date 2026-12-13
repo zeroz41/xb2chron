@@ -838,7 +838,7 @@ public:
     // in_uAll set closed paths too (fn_7100AFBA00), else only open ones. Argument roles read from the code; the
     // code tests in_uAll's bit 0 like a bool (kept unsigned int while the body is not written: the symbol is
     // ...jb).
-    SpatialRoomPath* fn_7100B01E20(SpatialVisitContext* io_pCtx, unsigned int in_uAll, bool in_bFromRoot);
+    SpatialRoomPath* fn_7100B01E20(SpatialVisitContext* io_pCtx, bool in_bAll, bool in_bFromRoot);
     // Adds itself, the rest of its tree and the trees along its path (fn_7100B01E20) to io_pCtx.
     void fn_7100B01BA0(SpatialVisitContext* io_pCtx);
     // Whether one of its shapes joins it to the owner keyed in_key (inlined into fn_7100B04560).

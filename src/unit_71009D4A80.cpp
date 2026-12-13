@@ -66,3 +66,20 @@ bool TUnk_E58128::fn_71009D9E50(AkReal32& out_fMaxDistance) {
 }
 
 AkUInt8 TUnk_E58128::fn_71009D9E70() { return m_pCtx->m_eSpatialMode; }
+
+AKRESULT TUnk_E58100::fn_71009D4C00(const TUnk_9FAD10Out& in_transform) {
+    m_transform = in_transform;
+    UpdateMatrix(in_transform);
+    bool bExists;
+    g_listenerChangedIDs.fn_71009DA1E0(m_pGameObj->m_id, bExists);
+    return AK_Success;
+}
+
+void TUnk_E58100::fn_71009D4EE0() {
+    for (SpatialListedComponent<TUnk_E58100>* pItem = s_list.m_pLast; pItem; pItem = pItem->m_pPrev) {
+        TUnk_E58100* pListener = static_cast<TUnk_E58100*>(pItem);
+        pListener->UpdateMatrix(pListener->m_transform);
+        bool bExists;
+        g_listenerChangedIDs.fn_71009DA1E0(pListener->m_pGameObj->m_id, bExists);
+    }
+}

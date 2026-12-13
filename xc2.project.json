@@ -231,7 +231,9 @@
           "-Wno-switch",
           "-Wno-tautological-constant-out-of-range-compare",
           "-DNDEBUG",
-          "-mno-implicit-float"
+          "-mno-implicit-float",
+          "-mllvm",
+          "-max-store-memmove=4"
         ],
         "includes": [
           "build/compilers/libcxx-19.1.7/include",
@@ -324,6 +326,56 @@
             "extra_cflags": [
               "-DMM_LIB_FROM_LIBS",
               "-DSKD_LIB_PROJECT"
+            ]
+          },
+          "unit_710094[89A-F]*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_71009[5-9A-F]*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_7100A*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_7100B[0-5]*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_7100B6[A-F]*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "unit_7100B7[0-B]*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "AkAudiolib/*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "source/SpatialAudio/*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "TUnk_E604B8.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "TUnk_E60558.cpp": {
+            "extra_cflags": [
+              "-ffast-math"
             ]
           }
         },
