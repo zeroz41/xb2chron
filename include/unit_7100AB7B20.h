@@ -16,12 +16,28 @@ class TUnk_A29DC0;  // an input of the node (AkAudiolib/Common/AkHashTable.h)
 class TUnk_E5F250 : public TUnk_E60148 {
 public:
     virtual ~TUnk_E5F250();
-    // slot 12: null here; TUnk_E5F870 answers its TUnk_E601B8 base (fn_7100ACA8C0), so the voice information.
+    // TUnk_E60148's slots 2..11 (fn_7100ABA690..fn_7100ABA7E0), answered from the voice context and its game object
+    // as the source plug-in node's (TUnk_E5FE50's fn_7100ACEA20..fn_7100ACEB60) are.
+    AkUInt64 fn_7100ACEA20() override;
+    AkUInt32 fn_7100ACEA30() override;
+    AKRESULT fn_7100ACEA40(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord) override;
+    AkUInt16 fn_7100ACEA50() override;
+    AKRESULT fn_7100ACEAB0(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord) override;
+    AkUInt32 fn_7100ACEA70() override;
+    AkReal32 fn_7100ACEA90() override;
+    bool fn_7100ACEAC0(AkUInt64* out_aListenerIDs, AkUInt32& io_uSize) override;
+    AKRESULT fn_7100ACEB50(AkUInt64 in_listenerID, TUnk_9FAD60Out& out_rRecord) override;
+    AKRESULT fn_7100ACEB60(AkUInt64 in_listenerID, TUnk_9FAE20Out& out_rRecord) override;
+    // slot 12: null here; TUnk_E5F870 answers its TUnk_E601B8 base (fn_7100ACA8C0), so the voice information (fn_7100ABA7F0).
     virtual TUnk_E601B8* fn_7100ABA7F0();
-    virtual AkReal32 fn_7100ABA800();  // slot 13: 0.0f here
+    virtual AkReal32 fn_7100ABA800();  // slot 13: 0.0f here (fn_7100ABA800; TUnk_E5F870's is fn_7100ACA8D0)
 
     // The first input of m_pInputs whose +0x1A4 is 0, else null (the effect context's slots 11 and 14 read it).
     TUnk_A29DC0* fn_7100AB81A0();
+    // Resets the inputs of m_pInputs for the next frame: each input's entries get their gains set to 1.0f and their
+    // buffer released (slot 3 of the entry's +0x80 object); the lower engine's voices (TUnk_E5F870::fn_7100AC86D0)
+    // and TUnk_E5F2D0::fn_7100ABFAE0 call it (role unproven).
+    void fn_7100AB8000();
 
     TUnk_9FA300* m_pCtx;  // +0x8: the voice context (the name is not the original's)
 

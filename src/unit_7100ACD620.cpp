@@ -241,7 +241,7 @@ AKRESULT TUnk_E60248::fn_7100ACEDA0(TUnk_E5BE80* in_pCtx) {
     return AK_Success;
 }
 
-void TUnk_E60248::fn_7100ACEDB0(TUnk_1CBB20Item::VoiceState* io_pState) {
+void TUnk_E60248::fn_7100ACEDB0(TUnk_E5F870State* io_pState) {
     if (io_pState->m_pData && m_pCtx->m_pParamSet) {
         fn_7100ACEDD0(io_pState);
     }
@@ -340,11 +340,11 @@ void fn_7100AD05E0(AkUInt32 in_uPostProcess) {
     }
 }
 
-bool fn_7100AD0610(TUnk_1CBB20Item** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg) {
+bool fn_7100AD0610(TUnk_E5F870** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg) {
     fn_7100AD3FE0();
     AkUInt32 uCount = g_lengineVoices.m_uLength - in_uArg;
     *io_puCount = uCount;
-    AKPLATFORM::AkMemCpy(in_ppVoices, g_lengineVoices.m_pItems + in_uArg, uCount * sizeof(TUnk_1CBB20Item*));
+    AKPLATFORM::AkMemCpy(in_ppVoices, g_lengineVoices.m_pItems + in_uArg, uCount * sizeof(TUnk_E5F870*));
     return false;
 }
 

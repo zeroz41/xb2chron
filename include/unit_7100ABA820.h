@@ -189,18 +189,98 @@ struct TUnk_A3FA40 {
     bool m_bPrimary;
 };
 
-// table lbl_7100E5F860+0x10 (D2 fn_7100AC53B0, D0 fn_7100AC5440; second base TUnk_E601B8 at +0x60, sub-table +0x98):
-// a mixing node over TUnk_E5F250 whose plug-in context is TUnk_E5EC78 (its owner). It overrides TUnk_E5F250's slots
-// 12 and 13 (fn_7100ACA8C0, fn_7100ACA8D0) and adds slots 14..16 (fn_7100ACA900..fn_7100ACA940), not declared yet.
-// The name is not the original's.
+// The state part of a lower-engine voice (TUnk_E5F870 +0x110, 0x30 bytes) that fn_7100AC7F40 and fn_7100ACA320 take;
+// its +0x2C is the voice's state (the names are not the original's).
+struct TUnk_E5F870State {
+    // +0x0: tested non-null before the +0xB8 node's fn_7100ACEDB0 runs (role unproven; the name is not the original's)
+    void* m_pData;
+    AkUInt8 pad_8[0x24];
+    AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
+};
+
+// table lbl_7100E5F860+0x10 (D2 fn_7100AC53B0, D0 fn_7100AC5440; second base TUnk_E601B8 at +0x60, sub-table +0x98;
+// 0x150 bytes): a voice of the lower engine's voice list (g_lengineVoices, lbl_71011CBB20): fn_7100A9B120 takes 0x150
+// bytes from pool 5, builds it (fn_7100AC52C0, inline constructor) and adds it to that list. A mixing node over
+// TUnk_E5F250 whose plug-in context is TUnk_E5EC78 (its owner). It overrides TUnk_E5F250's slots 12 and 13
+// (fn_7100ACA8C0, fn_7100ACA8D0) and adds slots 14..16 (fn_7100ACA900..fn_7100ACA940). The voices (TUnk_E5BE80) keep
+// it as m_pSourceNode (inferred: the SDK's CAkVPLSrcCbxNode, which both CAkLEngine's source list and CAkPBI::m_pCbx
+// hold): fn_7100AC9420, which the voice's fn_7100A43E70 calls on it, reads m_pSource at +0xD0 as the list's voices
+// do. The name is not the original's.
 class TUnk_E5F870 : public TUnk_E5F250, public TUnk_E601B8 {
 public:
+    // What m_outputs' entries point to (type not recovered; the names are not the original's).
+    struct Output {
+        AkUInt8 pad_0[0xDA];
+        AkUInt16 m_uValue;  // +0xDA: set by fn_7100AC9320 and fn_7100AC9420 (role unproven)
+    };
+    // An entry of m_outputs (16 bytes): sorted by the 8-bit key (the names are not the original's).
+    struct OutputEntry {
+        AkUInt8 m_key;
+        Output* m_pOutput;  // +0x8
+    };
+
+    // Slot 0: fn_7100A228D0 runs it before giving the voice back to pool 5.
     virtual ~TUnk_E5F870();
     TUnk_E601B8* fn_7100ABA7F0() override;  // slot 12: fn_7100ACA8C0
+    // slot 13: fn_7100ACA8D0 (m_pSource's slot 29 with a 16-bit value at +0x92 of the object at +0xE0, else 0; not
+    // written)
+    AkReal32 fn_7100ABA800() override;
     // TUnk_E601B8's slots (fn_7100ACA900, fn_7100ACA920, fn_7100ACA940), answered from the voice.
     AkUInt32 fn_7100ACE9F0() override;
     AkInt32 fn_7100ACEA00() override;
     AkInt32 fn_7100ACEA10(AkReal32 in_fDistance) override;
+
+    // What the voice's forwarders call (fn_7100A45820, fn_7100A43E50, fn_7100A43E70, fn_7100A45830; roles unproven):
+    // fn_7100AC88A0 adds or removes the entry of in_uID (an id of -1 is ignored); fn_7100AC9320 sets in_uValue on
+    // the entry of in_uID's output.
+    void fn_7100AC88A0(AkUInt32 in_uID);
+    void fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue);
+    void fn_7100AC9420();
+    void fn_7100AC9B20();
+
+    // Sends the hardware source's commands (the PostProcess job calls it for each voice whose source's slot 31
+    // answers 1; role unproven).
+    void fn_7100ACA140();
+
+    // Hands in_uArg to both sources' slot 12, deletes the first (pool 5), runs fn_7100AC91A0, sets bit 0 of +0x58,
+    // then does the same for the second (not written; role unproven).
+    void fn_7100AC54B0(AkUInt32 in_uArg);
+
+    // fn_7100ACA320, fn_7100AC86C0, fn_7100AC86D0, fn_7100AC7F40: the "CAkLEngine::SoftwarePerformEpilogue" job's
+    // clean-up calls them on every voice: the first in state 0x2E (it marks the voice context, in_pState unread), the
+    // second (m_passThrough's slot 3, the buffer release) unless in state 0x2C or 0x2E, the third (the inputs'
+    // reset, fn_7100AB8000) always (roles unproven).
+    void fn_7100ACA320(TUnk_E5F870State* in_pState);
+    void fn_7100AC86C0();
+    void fn_7100AC86D0();
+    void fn_7100AC7F40(TUnk_E5F870State* in_pState);
+
+private:
+    AkUInt8 pad_68[8];
+
+public:
+    TUnk_E5F988 m_passThrough;  // +0x70: a pass-through node (the name is not the original's)
+    LEngineKeyArray<OutputEntry, AkUInt8> m_outputs;  // +0xA8 (role unproven; the name is not the original's)
+    TUnk_E60248 m_voiceNode;  // +0xB8: the node that keeps the voice (TUnk_E5BE80; the name is not the original's)
+    // +0xD0 / +0xD8: the voice's sources (fn_7100ACA140 calls TUnk_E5FD28's slots 23, 30 and 33 on them; the second
+    // may be null; inferred the SDK's CAkVPLSrcCbxNode sources; the names are not the original's).
+    TUnk_E5FD28* m_pSource;
+    TUnk_E5FD28* m_pNextSource;
+
+private:
+    AkUInt8 pad_E0[0x8];
+
+public:
+    AkUInt32 m_eReleaseState;  // +0xE8: 2 when the epilogue removes the voice from the list (role unproven)
+
+private:
+    AkUInt8 pad_EC[0x24];
+
+public:
+    TUnk_E5F870State m_state;  // +0x110
+
+private:
+    AkUInt8 pad_140[0x10];
 };
 
 // table lbl_7100E5F2C0+0x10 (abstract: slot 14 is pure; D2 fn_7100ABAEA0, D0 fn_7100ABAEE0): a mixing node over

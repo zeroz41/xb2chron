@@ -21,11 +21,11 @@ void fn_7100A22840();
 // the audio manager's fn_71009E3800 when the engine has no audio thread; tail-calls fn_7100A3E540.
 void fn_7100A22850();
 
-class TUnk_1CBB20Item;  // unit_7100A987D0.h
+class TUnk_E5F870;  // unit_7100ABA820.h
 
 // Deletes a lower-engine voice: fn_7100AC54B0 (in_uArg), the voice's slot 0, then gives it back to pool 5. Every
 // caller passes 0, 0; the second argument is not read (roles unproven).
-void fn_7100A228D0(TUnk_1CBB20Item* in_pVoice, AkUInt32 in_uUnused, AkUInt32 in_uArg);
+void fn_7100A228D0(TUnk_E5F870* in_pVoice, AkUInt32 in_uUnused, AkUInt32 in_uArg);
 
 // Copies the given platform init settings into g_platformInitSettings (4 for a zero +0xE8 count) and back, or takes
 // the defaults (fn_7100AD0220) without them; the sound engine's init fn_71009D1200 calls it (inferred the lower

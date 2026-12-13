@@ -55,7 +55,33 @@ public:
     virtual AkInt32 fn_7100ACEA10(AkReal32 in_fDistance) = 0;  // the voice's priority at a distance
 };
 
-// After TUnk_E60148/TUnk_E601B8: unit_7100A9FDC0.h reaches unit_7100ABA820.h, which derives from both.
+struct TUnk_E5F870State;  // unit_7100ABA820.h: the state part of a voice (TUnk_E5F870 +0x110)
+
+// table lbl_7100E60248: a pass-through node of the lower engine's voices (0x18 bytes; built inline at +0xB8 of
+// TUnk_E5F870 by fn_7100AC52C0, unit_7100ABA820): forwards buffer release, frame skips and going virtual to its
+// input and keeps the voice it serves (fn_7100ACEDA0, from fn_7100AC7780). The name is not the original's.
+class TUnk_E60248 : public TUnk_ACADC0 {
+public:
+    virtual ~TUnk_E60248();  // fn_7100ACED60 (D0 fn_7100ACED70)
+    void fn_7100993B50() override;  // fn_7100ACEF70: does nothing
+    void fn_7100AAE5A0() override;  // fn_7100ACEF80
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACEFA0: no input check
+    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // fn_7100ACEFB0
+
+    // Keeps the voice; AK_Success (inferred Init).
+    AKRESULT fn_7100ACEDA0(TUnk_E5BE80* in_pCtx);
+    // When the state holds data and the voice has its +0x90 object, runs fn_7100ACEDD0 on it (fn_7100A9DBA0 calls it
+    // on every voice in state 0x2B; role unproven).
+    void fn_7100ACEDB0(TUnk_E5F870State* io_pState);
+    // Reads the voice's +0x90 object's values (fn_7100A39640/A39760/A398A0) and processes the state with them
+    // through fn_7100ACEFE0 (not written; role unproven).
+    void fn_7100ACEDD0(TUnk_E5F870State* io_pState);
+
+    TUnk_E5BE80* m_pCtx;  // +0x10: the voice (the name is not the original's)
+};
+
+// After TUnk_E60148/TUnk_E601B8/TUnk_E60248: unit_7100A9FDC0.h reaches unit_7100ABA820.h, whose TUnk_E5F870 derives
+// from the first two and holds the last.
 #include "unit_7100A9FDC0.h"
 
 // table lbl_7100E601F0 (0xA8 bytes): the source plug-in node's plug-in with its parameters (TUnk_E5AA88): the id the
@@ -199,8 +225,8 @@ AkJobResult fn_7100AD04E0();
 // The lower engine's ProcessHwVoices job (fn_7100A9EB70, unit_7100A987D0) passes it the voice list
 // (lbl_71011CBB38), the voice count (in/out) and its argument; when it answers true the job runs again after the
 // voice-graph jobs (role unproven).
-class TUnk_1CBB20Item;  // unit_7100A987D0.h
-bool fn_7100AD0610(TUnk_1CBB20Item** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg);
+class TUnk_E5F870;  // unit_7100ABA820.h
+bool fn_7100AD0610(TUnk_E5F870** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg);
 
 // Runs fn_7100AD2810 when in_uPostProcess differs from g_platformInitSettings' +0xEB flag: the lower engine calls it
 // with false in its "CAkLEngine::SendHWSourcesCommands::PreProcess" job and with true in the PostProcess job (role
@@ -210,29 +236,6 @@ void fn_7100AD05E0(AkUInt32 in_uPostProcess);
 // Fills the platform init settings with their defaults: zeroes all 0xF8 bytes, then sets the fields (fn_71009D1FF0
 // and fn_7100A22860 call it; inferred the lower engine's GetDefaultPlatformInitSettings).
 void fn_7100AD0220(TUnk_1CB120& out_settings);
-
-// table lbl_7100E60248: a pass-through node of the lower engine's voices (0x18 bytes; built inline at +0xB8 of
-// TUnk_1CBB20Item by fn_7100AC52C0, unit_7100ABA820): forwards buffer release, frame skips and going virtual to its
-// input and keeps the voice it serves (fn_7100ACEDA0, from fn_7100AC7780). The name is not the original's.
-class TUnk_E60248 : public TUnk_ACADC0 {
-public:
-    virtual ~TUnk_E60248();  // fn_7100ACED60 (D0 fn_7100ACED70)
-    void fn_7100993B50() override;  // fn_7100ACEF70: does nothing
-    void fn_7100AAE5A0() override;  // fn_7100ACEF80
-    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;  // fn_7100ACEFA0: no input check
-    void fn_7100AAE5B0(AkUInt32 in_eBehavior) override;     // fn_7100ACEFB0
-
-    // Keeps the voice; AK_Success (inferred Init).
-    AKRESULT fn_7100ACEDA0(TUnk_E5BE80* in_pCtx);
-    // When the state holds data and the voice has its +0x90 object, runs fn_7100ACEDD0 on it (fn_7100A9DBA0 calls it
-    // on every voice in state 0x2B; role unproven).
-    void fn_7100ACEDB0(TUnk_1CBB20Item::VoiceState* io_pState);
-    // Reads the voice's +0x90 object's values (fn_7100A39640/A39760/A398A0) and processes the state with them
-    // through fn_7100ACEFE0 (not written; role unproven).
-    void fn_7100ACEDD0(TUnk_1CBB20Item::VoiceState* io_pState);
-
-    TUnk_E5BE80* m_pCtx;  // +0x10: the voice (the name is not the original's)
-};
 
 // table lbl_7100E602B8: the platform's audio output (0x110 bytes, pool 16; fn_7100AD0370 makes it and keeps it at
 // lbl_71011CBFA0): the active output device's name and channel count as last seen and whether device notifications

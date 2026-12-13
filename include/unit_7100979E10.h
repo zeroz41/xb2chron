@@ -288,7 +288,7 @@ private:
 // lbl_7100E565A0 could not be read with `zkit data`.
 class TUnk_E5BE80;
 class TUnk_A06E20;  // the continuation list (unit_7100A06DD0.h)
-class TUnk_1CBB20Item;  // unit_7100A987D0.h: what TUnk_E5BE80::m_pSourceNode points to
+class TUnk_E5F870;  // unit_7100ABA820.h: what TUnk_E5BE80::m_pSourceNode points to
 
 // An item of TUnk_E565A0's chain (0x48 bytes, pool 0; constructor fn_7100971350, destructor fn_71009713B0 in
 // unit_7100971350): the next item, its time in the chain and the track context it plays (the constructor counts the
@@ -589,7 +589,7 @@ public:
     // +0x298: the node the voice forwards to while set (fn_7100A43E50, fn_7100A43E70, fn_7100A45820, fn_7100A45830
     // call its members fn_7100AC9320, fn_7100AC9420, fn_7100AC88A0, fn_7100AC9B20 in unit_7100ABA820 when it is not
     // null; the constructor and slot 18 clear it). Inferred the SDK's CAkPBI::m_pCbx; the names are not the original's.
-    TUnk_1CBB20Item* m_pSourceNode;
+    TUnk_E5F870* m_pSourceNode;
 
     // What the node slots of unit_7100A6F280 call on their voices: fn_7100A45830 (slot 3) and fn_7100A43E70 (slot 34)
     // forward to m_pSourceNode's fn_7100AC9B20 / fn_7100AC9420 when it is set; fn_7100A45F40 (slot 30) walks the

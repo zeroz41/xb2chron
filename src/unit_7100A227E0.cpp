@@ -7,7 +7,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_71009D4A80.h"  // TUnk_E58100
 #include "unit_7100A3BD60.h"
-#include "unit_7100A987D0.h"  // TUnk_1CBB20Item
+#include "unit_7100A987D0.h"
 #include "unit_7100ABA820.h"  // TUnk_A3FA40
 #include "unit_7100ACD620.h"
 
@@ -17,7 +17,7 @@ void fn_7100A22850() {
     fn_7100A3E540();
 }
 
-void fn_7100A228D0(TUnk_1CBB20Item* in_pVoice, AkUInt32 in_uUnused, AkUInt32 in_uArg) {
+void fn_7100A228D0(TUnk_E5F870* in_pVoice, AkUInt32 in_uUnused, AkUInt32 in_uArg) {
     in_pVoice->fn_7100AC54B0(in_uArg);
     AkDelete(5, in_pVoice);
 }

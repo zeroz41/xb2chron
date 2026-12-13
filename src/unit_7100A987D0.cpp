@@ -20,11 +20,11 @@
 // Wwise (Audiokinetic) lower engine (inferred CAkLEngine, see the header). The static initializer builds the globals
 // in this order: the node and voice lists, the bit matrix, the lock, the deferred list.
 LEngineArray<TUnk_E5F2D0*> g_lengineNodes;
-LEngineArray<TUnk_1CBB20Item*> g_lengineVoices;
+LEngineArray<TUnk_E5F870*> g_lengineVoices;
 TUnk_A9FDF0 g_lengineVoiceMatrix;
 bool g_bLengineReleaseFeedback;
 bool g_bLengineSkipBusGraph;
-TUnk_1CBB20Item** g_ppLengineHwVoices;
+TUnk_E5F870** g_ppLengineHwVoices;
 TUnk_1CBB40 g_lengineVoiceJobs;
 CAkLock g_lengineLock;
 AkUInt32 g_uLengineMode;
@@ -66,7 +66,7 @@ static void ProcessNode(TUnk_E5F2D0* in_pNode) {
     }
 }
 
-AkJobResult fn_7100A9EA40(AkJobResult in_dependency, TUnk_1CBB20Item** in_ppVoices, AkInt32* io_pIndex,
+AkJobResult fn_7100A9EA40(AkJobResult in_dependency, TUnk_E5F870** in_ppVoices, AkInt32* io_pIndex,
                           AkUInt32 in_uCount, AkUInt32 in_uArg) {
     AkUInt32 uJobs = in_uCount;
     if (fn_7100A214F0(1) < in_uCount) {
@@ -78,7 +78,7 @@ AkJobResult fn_7100A9EA40(AkJobResult in_dependency, TUnk_1CBB20Item** in_ppVoic
     auto func = [io_pIndex, in_ppVoices] {
         AkInt32 iIndex;
         while ((iIndex = AkAtomicDec32(io_pIndex)) >= 0) {
-            TUnk_1CBB20Item* pVoice = in_ppVoices[iIndex];
+            TUnk_E5F870* pVoice = in_ppVoices[iIndex];
             if (pVoice->m_state.m_eState == 0x2B) {
                 fn_7100A9DBA0(pVoice);
             }
@@ -148,10 +148,10 @@ AkJobResult fn_7100A9E450(bool in_bSoftware) {
                                        uCount, 10);
         }
         if (uCount != g_lengineVoices.m_uLength) {
-            g_ppLengineHwVoices = static_cast<TUnk_1CBB20Item**>(
-                fn_710096CE40(0, 0, g_lengineVoices.m_uLength * sizeof(TUnk_1CBB20Item*), 8, "ProcessVoicesAsync"));
+            g_ppLengineHwVoices = static_cast<TUnk_E5F870**>(
+                fn_710096CE40(0, 0, g_lengineVoices.m_uLength * sizeof(TUnk_E5F870*), 8, "ProcessVoicesAsync"));
             if (g_ppLengineHwVoices) {
-                AKPLATFORM::AkMemSet(g_ppLengineHwVoices, 0, g_lengineVoices.m_uLength * sizeof(TUnk_1CBB20Item*));
+                AKPLATFORM::AkMemSet(g_ppLengineHwVoices, 0, g_lengineVoices.m_uLength * sizeof(TUnk_E5F870*));
                 results[1] = results[1].AkMakeJobAfter([uCount] { return fn_7100A9EB70(uCount); },
                                                        "CAkLEngine::ProcessHwVoices");
             }
@@ -263,10 +263,10 @@ AkJobResult fn_7100A9DE40() {
 }
 
 void fn_7100A9ECA0() {
-    LEngineArray<TUnk_1CBB20Item*>::Iterator it;
+    LEngineArray<TUnk_E5F870*>::Iterator it;
     it.pItem = g_lengineVoices.m_pItems;
     while (it.pItem != g_lengineVoices.m_pItems + g_lengineVoices.m_uLength) {
-        TUnk_1CBB20Item* pVoice = *it.pItem;
+        TUnk_E5F870* pVoice = *it.pItem;
         if (pVoice->m_state.m_eState != 0x2C) {
             if (pVoice->m_state.m_eState == 0x2E) {
                 pVoice->fn_7100ACA320(&pVoice->m_state);

@@ -1,7 +1,7 @@
 // Wwise (Audiokinetic) voice pipeline mixing nodes (no symbols, no RTTI): TUnk_E5F2D0 and TUnk_E5F358. The names
 // are not the original's.
 #include "unit_7100ABA820.h"
-#include "unit_7100A987D0.h"  // TUnk_1CBB20Item
+#include "unit_7100A987D0.h"
 #include "AK/Tools/Common/AkMath.h"  // FastdBToLin
 
 TUnk_E5F2D0::~TUnk_E5F2D0() {}
@@ -104,9 +104,27 @@ AkInt32 TUnk_E5F870::fn_7100ACEA10(AkReal32 in_fDistance) {
     return pVoice->fn_7100A45320(in_fDistance);
 }
 
-void TUnk_1CBB20Item::fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue) {
+void TUnk_E5F870::fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue) {
     OutputEntry* pEntry = m_outputs.Exists((AkUInt8)in_uID);
     if (pEntry && pEntry->m_pOutput) {
         pEntry->m_pOutput->m_uValue = in_uValue;
     }
+}
+
+TUnk_E5F870::~TUnk_E5F870() {
+    m_outputs.Term();
+}
+
+void TUnk_E5F870::fn_7100AC86C0() {
+    // Through a node pointer: the original calls slot 3 virtually (a call on the member itself is devirtualized).
+    TUnk_ACADC0* pNode = &m_passThrough;
+    pNode->fn_7100AAE5A0();
+}
+
+void TUnk_E5F870::fn_7100AC86D0() {
+    fn_7100AB8000();
+}
+
+void TUnk_E5F870::fn_7100ACA320(TUnk_E5F870State* in_pState) {
+    m_pCtx->m_fStoppedValue = 101.0f;
 }

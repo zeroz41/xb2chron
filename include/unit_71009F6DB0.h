@@ -361,7 +361,11 @@ public:
     AkUInt8 m_ePanningType : 3;  // +0x150 bits 0-2 (the mixer-input context's slot 6; role unproven)
     AkUInt8 m_bTrackable : 1;  // +0x150 bit 3 (also the mixer-input context's slot 8)
     AkUInt8 pad_150_4 : 4;
-    AkUInt8 pad_151[0x1F];
+    AkUInt8 pad_151[3];
+    // +0x154: the lower-engine voice's fn_7100ACA320 sets 101.0f when the voice is in state 0x2E (role unproven; the
+    // name is not the original's)
+    AkReal32 m_fStoppedValue;
+    AkUInt8 pad_158[0x18];
     AkReal32 m_fDistanceScale;  // +0x170: applies when m_bScaleDistance is set
     AkUInt8 pad_174[0xC];
     AkUInt16 m_eKind : 3;          // +0x180 bits 0-2 (also the mixer-input context's slot 9)

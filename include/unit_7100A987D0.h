@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "unit_710096A780.h"  // fn_710096C3B0
 
 // Wwise (Audiokinetic) code of unit_7100A987D0 with no symbols or RTTI; the names are not the original's.
 
@@ -35,6 +36,7 @@ class AkJobResult;      // AkAudiolib/Common/AkHashTable.h
 class CAkLock;          // AK/Tools/Common/AkLock.h
 class TUnk_A9FDF0;      // unit_7100A9FDC0.h
 class TUnk_E5F2D0;      // unit_7100ABA820.h
+class TUnk_E5F870;      // unit_7100ABA820.h: a voice of the voice list (g_lengineVoices)
 struct TUnk_A3FA40;     // unit_7100ABA820.h
 class TUnk_E5FD28;      // unit_7100ACC4D0.h: the voice pipeline's source nodes
 
@@ -58,6 +60,16 @@ struct LEngineArray {
         }
         m_uLength--;
         return in_rIter;
+    }
+
+    // Gives the items back (pool id 0) and empties the array (the SDK's AkArray::Term role).
+    void Term() {
+        if (m_pItems) {
+            m_uLength = 0;
+            fn_710096C3B0(0, m_pItems);
+            m_pItems = 0;
+            m_uReserved = 0;
+        }
     }
 
     T* m_pItems;
@@ -97,88 +109,6 @@ struct LEngineKeyArray : LEngineArray<T> {
     }
 };
 
-// A voice of the lower engine's voice list (lbl_71011CBB20; its type is not recovered). Named after that global; the
-// names are not the original's. The voices (TUnk_E5BE80) keep theirs as m_pSourceNode (inferred: the SDK's
-// CAkVPLSrcCbxNode, which both CAkLEngine's source list and CAkPBI::m_pCbx hold): fn_7100AC9420, which the voice's
-// fn_7100A43E70 calls on it, reads m_pSource at +0xD0 as the list's voices do.
-class TUnk_1CBB20Item {
-public:
-    // What m_outputs' entries point to (type not recovered; the names are not the original's).
-    struct Output {
-        AkUInt8 pad_0[0xDA];
-        AkUInt16 m_uValue;  // +0xDA: set by fn_7100AC9320 and fn_7100AC9420 (role unproven)
-    };
-    // An entry of m_outputs (16 bytes): sorted by the 8-bit key (the names are not the original's).
-    struct OutputEntry {
-        AkUInt8 m_key;
-        Output* m_pOutput;  // +0x8
-    };
-
-    // What the voice's forwarders call (fn_7100A45820, fn_7100A43E50, fn_7100A43E70, fn_7100A45830; roles unproven):
-    // fn_7100AC88A0 adds or removes the entry of in_uID (an id of -1 is ignored); fn_7100AC9320 sets in_uValue on
-    // the entry of in_uID's output.
-    void fn_7100AC88A0(AkUInt32 in_uID);
-    void fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue);
-    void fn_7100AC9420();
-    void fn_7100AC9B20();
-
-    // Sends the hardware source's commands (fn_7100ACA140, unit_7100ABA820; the PostProcess job calls it for each
-    // voice whose source's slot 31 answers 1; role unproven).
-    void fn_7100ACA140();
-
-    // Slot 0 (the class has a table: fn_7100A228D0 runs slot 0 before giving the voice back to pool 5; body not
-    // written).
-    virtual ~TUnk_1CBB20Item();
-    // Hands in_uArg to both sources' slot 12, deletes the first (pool 5), runs fn_7100AC91A0, sets bit 0 of +0x58,
-    // then does the same for the second (unit_7100ABA820, not written; role unproven).
-    void fn_7100AC54B0(AkUInt32 in_uArg);
-
-private:
-    AkUInt8 pad_8[0xA0];
-
-public:
-    LEngineKeyArray<OutputEntry, AkUInt8> m_outputs;  // +0xA8 (role unproven; the name is not the original's)
-
-private:
-    AkUInt8 pad_B8[0x18];
-
-public:
-    // +0xD0 / +0xD8: the voice's sources (fn_7100ACA140 calls TUnk_E5FD28's slots 23, 30 and 33 on them; the second
-    // may be null; inferred the SDK's CAkVPLSrcCbxNode sources; the names are not the original's).
-    TUnk_E5FD28* m_pSource;
-    TUnk_E5FD28* m_pNextSource;
-
-    // The part at +0x110 fn_7100AC7F40 and fn_7100ACA320 take; its +0x2C is the voice's state (the names are not
-    // the original's).
-    struct VoiceState {
-        // +0x0: tested non-null before the +0xB8 node's fn_7100ACEDB0 runs (role unproven; the name is not the
-        // original's)
-        void* m_pData;
-        AkUInt8 pad_8[0x24];
-        AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
-    };
-
-    // fn_7100ACA320, fn_7100AC86C0 (calls slot 3 of the object at +0x70), fn_7100AC86D0, fn_7100AC7F40 (all
-    // unit_7100ABA820): the "CAkLEngine::SoftwarePerformEpilogue" job's clean-up calls them on every voice: the first
-    // in state 0x2E, the second unless in state 0x2C or 0x2E (roles unproven).
-    void fn_7100ACA320(VoiceState* in_pState);
-    void fn_7100AC86C0();
-    void fn_7100AC86D0();
-    void fn_7100AC7F40(VoiceState* in_pState);
-
-private:
-    AkUInt8 pad_E0[0x8];
-
-public:
-    AkUInt32 m_eReleaseState;  // +0xE8: 2 when the epilogue removes the voice from the list (role unproven)
-
-private:
-    AkUInt8 pad_EC[0x24];
-
-public:
-    VoiceState m_state;  // +0x110
-};
-
 // The voice-graph jobs' shared indexes (lbl_71011CBB40): set to the voice count, each job takes the next voice by
 // counting one down. fn_7100A9E450 passes the first (slot argument 10), the ProcessHwVoices job the second (11). The
 // names are not the original's.
@@ -189,8 +119,8 @@ struct TUnk_1CBB40 {
 
 extern TUnk_A9FDF0 g_lengineVoiceMatrix;                // lbl_71011CBB00: the bit matrix Init sizes 0x40 x 0x40
 extern LEngineArray<TUnk_E5F2D0*> g_lengineNodes;       // lbl_71011CBB10: the mixing nodes
-extern LEngineArray<TUnk_1CBB20Item*> g_lengineVoices;  // lbl_71011CBB20: the voices
-extern TUnk_1CBB20Item** g_ppLengineHwVoices;           // lbl_71011CBB38: the voices fn_7100AD0610 sorts out
+extern LEngineArray<TUnk_E5F870*> g_lengineVoices;      // lbl_71011CBB20: the voices
+extern TUnk_E5F870** g_ppLengineHwVoices;               // lbl_71011CBB38: the voices fn_7100AD0610 sorts out
 extern TUnk_1CBB40 g_lengineVoiceJobs;                  // lbl_71011CBB40
 extern CAkLock g_lengineLock;                           // lbl_71011CBB50
 extern LEngineArray<void*> g_lengineDeferred;           // lbl_71011CBB78 (element type not recovered)
@@ -210,10 +140,10 @@ bool fn_7100A99AA0();
 // Processes a mixing node that has an output (size 0x10D0; not written).
 void fn_7100A989A0(TUnk_E5F2D0* in_pNode, TUnk_A3FA40* in_pOutput);
 // Processes a voice of the voice graph (not written).
-void fn_7100A9DBA0(TUnk_1CBB20Item* in_pVoice);
+void fn_7100A9DBA0(TUnk_E5F870* in_pVoice);
 // Splits in_uCount voices of in_ppVoices over at most fn_7100A214F0(1) "VoiceGraph" jobs of slot argument in_uArg
 // that count io_pIndex down; answers the job that waits for them. in_dependency is not read.
-AkJobResult fn_7100A9EA40(AkJobResult in_dependency, TUnk_1CBB20Item** in_ppVoices, AkInt32* io_pIndex,
+AkJobResult fn_7100A9EA40(AkJobResult in_dependency, TUnk_E5F870** in_ppVoices, AkInt32* io_pIndex,
                           AkUInt32 in_uCount, AkUInt32 in_uArg);
 // The voice jobs, and the job again ("CAkLEngine::ProcessHwVoices") while fn_7100AD0610 asks for it.
 AkJobResult fn_7100A9EB70(AkUInt32 in_uArg);
