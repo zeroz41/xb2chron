@@ -988,6 +988,37 @@ void LayerObjMesh::updateMeshUniformBlock(LayerArgMdlRenInf& arg) {
     }
     arg.m_uniformBlock->updateData();
 }
+// its own body: Switch 2 inlines it (call_uniform_icon/noImage) without calling the one that keeps the matrix
+inline void LayerObjUtil::updatePosMatrixUniformBlock(float* buff, const LayerResMatrix* matrix,
+                                                      const LayerResMatrix& view, float z, bool raw) {
+    LayerResMatrix out;
+    out.m_xx = matrix->m_xx * view.m_xx + matrix->m_xy * view.m_yx;
+    out.m_yx = matrix->m_yx * view.m_xx + matrix->m_yy * view.m_yx;
+    out.m_transX = matrix->m_transX * view.m_xx + matrix->m_transY * view.m_yx + view.m_transX;
+    out.m_xy = matrix->m_xx * view.m_xy + matrix->m_xy * view.m_yy;
+    out.m_yy = matrix->m_yx * view.m_xy + matrix->m_yy * view.m_yy;
+    out.m_transY = matrix->m_transX * view.m_xy + matrix->m_transY * view.m_yy + view.m_transY;
+    if (raw) {
+        buff[0] = out.m_xx;
+        buff[1] = -out.m_yx;
+        buff[3] = out.m_transX;
+        buff[4] = out.m_xy;
+        buff[5] = -out.m_yy;
+        buff[7] = out.m_transY;
+        buff[6] = 0.0f;
+        buff[2] = z;
+    } else {
+        LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+        buff[0] = out.m_xx * shdManager->m_clipSclX;
+        buff[1] = out.m_yx * shdManager->m_clipSclX;
+        buff[3] = out.m_transX * shdManager->m_clipSclX - 1.0f;
+        buff[4] = out.m_xy * shdManager->m_clipSclY;
+        buff[5] = out.m_yy * shdManager->m_clipSclY;
+        buff[7] = out.m_transY * shdManager->m_clipSclY + 1.0f;
+        buff[6] = 0.0f;
+        buff[2] = z;
+    }
+}
 void LayerObjMesh::call_uniform_win_ga_X(LayerArgMdlRenInf& arg) { setUniformWinGaX(arg, false); }
 void LayerObjMesh::call_uniform_win_ga_Y(LayerArgMdlRenInf& arg) { setUniformWinGaY(arg, false); }
 void LayerObjMesh::call_uniform_icon(LayerArgMdlRenInf& arg) {
@@ -1067,6 +1098,35 @@ void LayerObjMesh::call_uniform_win_height(LayerArgMdlRenInf& arg) { setUniformW
 void LayerObjMesh::call_uniform_win_sclheight(LayerArgMdlRenInf& arg) { setUniformWinHeight(arg, true); }
 void LayerObjMesh::call_uniform_win_sclga_X(LayerArgMdlRenInf& arg) { setUniformWinGaX(arg, true); }
 void LayerObjMesh::call_uniform_win_sclga_Y(LayerArgMdlRenInf& arg) { setUniformWinGaY(arg, true); }
+void LayerObjUtil::updatePosMatrixUniformBlock(float* buff, LayerResMatrix& out, const LayerResMatrix* matrix,
+                                               const LayerResMatrix& view, float z, bool raw) {
+    out.m_xx = matrix->m_xx * view.m_xx + matrix->m_xy * view.m_yx;
+    out.m_yx = matrix->m_yx * view.m_xx + matrix->m_yy * view.m_yx;
+    out.m_transX = matrix->m_transX * view.m_xx + matrix->m_transY * view.m_yx + view.m_transX;
+    out.m_xy = matrix->m_xx * view.m_xy + matrix->m_xy * view.m_yy;
+    out.m_yy = matrix->m_yx * view.m_xy + matrix->m_yy * view.m_yy;
+    out.m_transY = matrix->m_transX * view.m_xy + matrix->m_transY * view.m_yy + view.m_transY;
+    if (raw) {
+        buff[0] = out.m_xx;
+        buff[1] = -out.m_yx;
+        buff[3] = out.m_transX;
+        buff[4] = out.m_xy;
+        buff[5] = -out.m_yy;
+        buff[7] = out.m_transY;
+        buff[6] = 0.0f;
+        buff[2] = z;
+    } else {
+        LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+        buff[0] = out.m_xx * shdManager->m_clipSclX;
+        buff[1] = out.m_yx * shdManager->m_clipSclX;
+        buff[3] = out.m_transX * shdManager->m_clipSclX - 1.0f;
+        buff[4] = out.m_xy * shdManager->m_clipSclY;
+        buff[5] = out.m_yy * shdManager->m_clipSclY;
+        buff[7] = out.m_transY * shdManager->m_clipSclY + 1.0f;
+        buff[6] = 0.0f;
+        buff[2] = z;
+    }
+}
 void LayerObjPlace::placeReset_Off(LayerResNode* node) {}
 void LayerObjPlace::placeReset_Pos(LayerResNode* node) {
     node->m_pos.x = 0.0f;
@@ -2315,35 +2375,6 @@ void LayerObjUtil::calcPosData_Correction_Up(float* pos, const LyrLayoutPosData*
         pos[0] += data->m_width * 0.5f * mm::mtl::PtrSingleton<LayerManager>::sys()->getScreenCalcPosWidth();
         pos[1] += data->m_height * 0.5f * mm::mtl::PtrSingleton<LayerManager>::sys()->getScreenCalcPosHeight();
         break;
-    }
-}
-void LayerObjUtil::updatePosMatrixUniformBlock(float* buff, LayerResMatrix& out, const LayerResMatrix* matrix,
-                                               const LayerResMatrix& view, float z, bool raw) {
-    out.m_xx = matrix->m_xx * view.m_xx + matrix->m_xy * view.m_yx;
-    out.m_yx = matrix->m_yx * view.m_xx + matrix->m_yy * view.m_yx;
-    out.m_transX = matrix->m_transX * view.m_xx + matrix->m_transY * view.m_yx + view.m_transX;
-    out.m_xy = matrix->m_xx * view.m_xy + matrix->m_xy * view.m_yy;
-    out.m_yy = matrix->m_yx * view.m_xy + matrix->m_yy * view.m_yy;
-    out.m_transY = matrix->m_transX * view.m_xy + matrix->m_transY * view.m_yy + view.m_transY;
-    if (raw) {
-        buff[0] = out.m_xx;
-        buff[1] = -out.m_yx;
-        buff[3] = out.m_transX;
-        buff[4] = out.m_xy;
-        buff[5] = -out.m_yy;
-        buff[7] = out.m_transY;
-        buff[6] = 0.0f;
-        buff[2] = z;
-    } else {
-        LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
-        buff[0] = out.m_xx * shdManager->m_clipSclX;
-        buff[1] = out.m_yx * shdManager->m_clipSclX;
-        buff[3] = out.m_transX * shdManager->m_clipSclX - 1.0f;
-        buff[4] = out.m_xy * shdManager->m_clipSclY;
-        buff[5] = out.m_yy * shdManager->m_clipSclY;
-        buff[7] = out.m_transY * shdManager->m_clipSclY + 1.0f;
-        buff[6] = 0.0f;
-        buff[2] = z;
     }
 }
 const unsigned int LayerShdManager::s_eFetchTbl[13] = {0, 1, 2, 3, 4, 2, 1, 4, 4, 4, 1, 4, 4};
