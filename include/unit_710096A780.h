@@ -7,6 +7,19 @@
 void* fn_710096C370(int pool, unsigned long size);
 void fn_710096C3B0(int pool, void* block);
 
+// The SDK's AkNew / AkDelete over them (inferred: a non-throwing placement form, so the block is tested for null
+// before the object is built; the delete runs the virtual destructor, then gives the block back).
+struct AkPoolNewKey {};
+inline void* operator new(unsigned long size, int pool, const AkPoolNewKey&) throw() {
+    return fn_710096C370(pool, size);
+}
+#define AkNew(_pool, _what) new ((_pool), AkPoolNewKey()) _what
+template <class T>
+inline void AkDelete(int pool, T* object) {
+    object->~T();
+    fn_710096C3B0(pool, object);
+}
+
 // Two plug-in memory allocator objects of one class (vtable lbl_7100E53E80: two destructors and five entries, as
 // AK::IAkPluginMemAlloc implementations have), set up by fn_710096C400 with a second word of 0 and of 1 << 32; the
 // plug-in services' memory entries hand them out.

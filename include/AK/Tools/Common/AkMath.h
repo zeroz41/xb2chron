@@ -18,6 +18,25 @@ inline AkReal32 AkClamp(AkReal32 in_value, AkReal32 in_fMin, AkReal32 in_fMax) {
     return fmaxf(fminf(in_value, in_fMax), in_fMin);
 }
 
+
+// Decibels to linear gain the SDK's fast way (inferred AkMath::FastdBToLin): 0 when |dB/20| > 37, 1 at 0 dB, else
+// the exponent bits of 2^(dB * log2(10) / 20) times a quadratic fit of the mantissa.
+inline AkReal32 FastdBToLin(AkReal32 in_fdB) {
+    AkReal32 fExp = in_fdB * 0.05f;
+    if (fabsf(fExp) > 37.0f)
+        return 0.0f;
+    if (fExp == 0.0f)
+        return 1.0f;
+    union {
+        AkReal32 f;
+        AkUInt32 u;
+    } exponent, mantissa;
+    AkUInt32 bits = (AkUInt32)(in_fdB * 1393317.625f + 1065353216.0f);
+    exponent.u = bits & 0xFF800000;
+    mantissa.u = (bits & 0x007FFFFF) | 0x3F800000;
+    return ((0.32518977f * mantissa.f + 0.020805772f) * mantissa.f + 0.65304345f) * exponent.f;
+}
+
 }  // namespace AK
 
 #endif
