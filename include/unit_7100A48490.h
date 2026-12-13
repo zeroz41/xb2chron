@@ -40,6 +40,7 @@ struct AkNodeArray {
 // fn_7100A46750) are not split out.
 class TUnk_A4BE10 {
 public:
+    TUnk_A4BE10();  // fn_7100A4BE10
     virtual ~TUnk_A4BE10();
 };
 
@@ -221,8 +222,22 @@ public:
     virtual void fn_7100A49360();
     virtual void fn_7100977160();
 
+    void fn_7100A537B0();  // the destructor's first call (unit_7100A4F7A0): hands the object at +0x60 to fn_7100A1F070
+
 private:
-    unsigned char pad_40[0xA0];
+    unsigned char pad_40[0x90];
+
+protected:
+    // +0xD0: a block from pool 2 that slots 58/59 (fn_7100A485C0, fn_7100A48740) grow with fn_710096C390 and the
+    // destructor gives back (role name, not the original's).
+    AkUInt8* m_pPropBundle;
+    // +0xD8: bit fields; the constructor zeroes these three. fn_7100A4A820 reads the first two (walking up the parents
+    // unless bit 4 of +0xCB is set). Role names, not the original's.
+    AkUInt16 : 3;
+    AkUInt16 m_uBelowThresholdMode : 3;
+    AkUInt16 : 2;
+    AkUInt16 m_uVirtualQueueMode : 4;
+    AkUInt16 m_uOtherMode : 3;  // no reader seen
 };
 
 // table 0x7100E54528 (in unit_71009743E0's data; no out-of-line constructor, its destructor is inline: the node

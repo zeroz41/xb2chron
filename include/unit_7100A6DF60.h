@@ -1,10 +1,38 @@
 #ifndef UNIT_7100A6DF60_H
 #define UNIT_7100A6DF60_H
 
+#include "unit_7100A48490.h"
+
 struct AkJobAllocator;
 
 // Wwise (Audiokinetic) code with no symbols; a placeholder of unit_7100A6DF60 used by AkHashTable's job pool:
 // fn_7100A6E430 gives a block back to the allocator object (fn_7100A6E200 is its allocation counterpart).
 void fn_7100A6E430(AkJobAllocator* allocator, void* block);
+
+// Wwise (Audiokinetic) 2024.1 sound engine node classes of unit_7100A6DF60. No symbols or RTTI: the names are not
+// the original's.
+
+// table 0x7100E5DA90 (constructor fn_7100A6EE80, destructor fn_7100A6EED0 with no work of its own; abstract, 0xE0
+// bytes): a node level over TUnk_E5C258. Overrides named after TUnk_E5C258's slots (signatures as declared there);
+// slots 2/3/28/30..34/54/86 are defined in the next unit (0x7100A6F280..).
+class TUnk_E5DA90 : public TUnk_E5C258 {
+public:
+    TUnk_E5DA90();
+    ~TUnk_E5DA90() override;
+    void fn_7100975C60() override;  // slot 2: fn_7100A6F500
+    void fn_7100977320() override;  // slot 3: fn_7100A6F5A0
+    void fn_71009764A0() override;  // slot 23: fn_7100A6EFC0
+    void fn_7100975180() override;  // slot 24: fn_7100A6F100
+    void fn_7100976540() override;  // slot 26: fn_7100A6F160
+    void fn_7100976700() override;  // slot 27: fn_7100A6F1C0
+    void fn_7100976840() override;  // slot 28: fn_7100A6F3A0
+    void fn_7100976980() override;  // slot 30: fn_7100A6F4C0
+    void fn_7100976A80() override;  // slot 31: fn_7100A6F280
+    void fn_7100976BA0() override;  // slot 32: fn_7100A6F5E0
+    void fn_7100976CE0() override;  // slot 33: fn_7100A6F680
+    void fn_7100976E20() override;  // slot 34: fn_7100A6F720
+    void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 54: fn_7100A6F460
+    void fn_7100A53120() override;                                // slot 86: fn_7100A6F7A0
+};
 
 #endif

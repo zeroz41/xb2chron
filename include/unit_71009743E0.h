@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
+#include "unit_7100A90F00.h"
 
 // Wwise (Audiokinetic) 2024.1 interactive-music context classes, no symbols or RTTI: known by their tables only, the
 // names are not the original's. Lead (inferred, not applied): TUnk_E54098 reads like CAkChildCtx, TUnk_E53FC0 like
@@ -10,6 +11,7 @@
 
 class TUnk_E565A0;
 class TUnk_E53FC0;
+class TUnk_A90F80;
 
 // table 0x7100E54098: a child context of a TUnk_E565A0 (constructor fn_71009743E0 stores the parent at +0x10,
 // destructor fn_7100974400); ten pure slots, then the destructors; 0x18 bytes. The parent links it into its child
@@ -33,8 +35,10 @@ public:
     void fn_7100974420();  // links the context into its parent's list (+0x30) and counts it (+0x48)
     void fn_7100974430();  // unlinks it (fn_71009736E0)
 
-private:
-    AkUInt8 pad_8[0x8];
+public:
+    // +8: the next context in the parent's child list (TUnk_E53FC0::fn_7100973690 links in front; the name is not the
+    // original's).
+    TUnk_E54098* m_pNextSibling;
 
 protected:
     TUnk_E565A0* m_pParent;  // +0x10
@@ -44,11 +48,13 @@ protected:
 // with primary slot 16, fn_7100974280; its thunk is fn_7100974290) before the destructors.
 class TUnk_E566F8 {
 public:
+    TUnk_E566F8() : m_uValue(0) {}
     virtual void fn_7100974280();
-    virtual ~TUnk_E566F8();
+    virtual ~TUnk_E566F8() {}
 
 private:
-    unsigned char pad_8[0x8];
+    AkUInt32 m_uValue;  // +8: the music context's constructor zeroes it (+0x20); no reader seen (role unknown)
+    unsigned char pad_C[0x4];
 };
 
 // The music context's base at +0x28 (sub-table lbl_7100E54080 of TUnk_E53FC0): one slot.
@@ -83,20 +89,33 @@ public:
     void fn_7100973690(TUnk_E54098* in_pChild);  // links a child context in front of the list and counts it
     void fn_71009736E0(TUnk_E54098* in_pChild);  // unlinks a child context
     void fn_7100973740();                         // releases one count (+0x48); the last one destroys the context
+    void fn_7100973680();                         // links the context into its parent's list when it has a parent
+    void fn_7100974030();                         // slot 2 with time 0
+    void fn_7100974260(AkUInt32 in_paramID, AkReal32 in_fValue);  // forwards to slot 6
+    void fn_7100974270();                                          // forwards to slot 7
 
 protected:
     TUnk_E54098* m_pFirstChild;  // +0x30 (the name is not the original's)
-
-private:
-    unsigned char pad_38[0x10];
+    // +0x38/+0x40: running transitions of the transition manager (the destructor gives both back through
+    // fn_7100A91EC0; slots 3/4 call fn_7100A91F40/fn_7100A91F70 on the first). Role names, not the original's.
+    TUnk_A90F80* m_pStopTransition;
+    TUnk_A90F80* m_pPauseTransition;
 
 protected:
     // +0x48: counted up by each child that links in (fn_7100973690) and by TUnk_E55A28's slot 15 (the name is not
     // the original's).
     AkUInt32 m_uCount;
 
-private:
-    unsigned char pad_4C[0x14];
+    // +0x4C/+0x50: the values fn_71009737F0 receives for the targets 0x1000000/0x2000000 and 0x4000000/0x8000000
+    // (0 and 1 after construction); +0x54: the smallest time slot 2 was given (starts at 0xFFFFFFFF). Role names, not
+    // the original's.
+    AkReal32 m_fStopValue;
+    AkReal32 m_fPauseValue;
+    AkUInt32 m_uMinTime;
+    AkUInt16 m_uAux;  // +0x58: zeroed by the constructor (role unknown; the name is not the original's)
+    // +0x5A: a 4-bit state (slot 14 sets 1, slot 2 sets 2, slot 15 sets 4) and a flag slot 3 sets and slot 4 clears.
+    AkUInt8 m_uState : 4;
+    AkUInt8 m_bPaused : 1;
 };
 
 // The object a context tree shares (constructor fn_7100971F40, unit_7100971C80; 0x80 bytes): the root context
