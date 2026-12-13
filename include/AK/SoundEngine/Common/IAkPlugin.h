@@ -31,6 +31,7 @@ enum AKRESULT {
     AK_AlreadyConnected = 5,
     AK_InvalidFile = 7,     // TUnk_A6F9E0::fn_7100A6FC70: a different description is already set
     AK_MaxReached = 9,  // a node with 0xFFFF children (TUnk_E5B198::fn_71009F7340)
+    AK_InvalidID = 14,  // a name with no id (fn_71009D26E0)
     AK_NoMoreData = 17,
     AK_ChildAlreadyHasAParent = 21,   // TUnk_E58FB0::fn_71009F7340
     AK_InvalidStateGroup = 20,  // the state manager's calls on a group it does not know (unit_7100A89490)
@@ -46,6 +47,7 @@ enum AKRESULT {
     AK_InsufficientMemory = 52,
     AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
     AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
+    AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
     AK_FileNotFound = 66,
     AK_NotInitialized = 102,  // the sound engine's calls before it runs (fn_71009CFCD0, fn_71009D2000)
     AK_FilePermissionError = 104,

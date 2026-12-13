@@ -650,4 +650,28 @@ extern TUnk_9D43F0* g_pIndex;
 // unit_7100A5A300.h; fn_7100A9DE40 stores the frame tick into it while it has items; proposed name, role unproven).
 extern TUnk_1CA660* g_pFrameTicked;
 
+// The sound-engine API calls of this unit that post a message to the audio manager's queue (placeholders; each
+// answers 102 (AK_NotInitialized) before the engine runs; the SDK names are inferred from the arguments).
+// A state group's state (inferred AK::SoundEngine::SetState, the ids form).
+AKRESULT fn_71009D2830(AkUInt32 in_stateGroup, AkUInt32 in_state, bool in_bSkipTransition, bool in_bSkipExtension);
+// A switch of a game object by the names' ids; 14 (AK_InvalidID) for a name without one (inferred
+// AK::SoundEngine::SetSwitch, the names form).
+AKRESULT fn_71009D26E0(const char* in_pszSwitchGroup, const char* in_pszSwitchState, AkUInt64 in_gameObjectID);
+// Registers / unregisters a game object; 31 (AK_InvalidParameter) for the reserved ids from ~0x20 up (inferred
+// AK::SoundEngine::RegisterGameObj / UnregisterGameObj).
+AKRESULT fn_71009D32B0(AkUInt64 in_gameObjectID);
+AKRESULT fn_71009D3340(AkUInt64 in_gameObjectID);
+// Seeds the random generator (g_akRandomSeed; inferred AKRANDOM::AkRandomInit).
+void fn_71009D11F0(AkUInt64 in_uSeed);
+// Installs the external state handler g_pExternalStateHandler (unit_7100A89490.h; inferred).
+void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID));
+
+// Moves the sound an event plays on a game object to a position in milliseconds, by the event's id (inferred
+// AK::SoundEngine::SeekOnEvent; fn_71009D3180 is its by-name form).
+int fn_71009D2FC0(unsigned int eventId, unsigned long gameObject, int positionMs, bool seekToNearestMarker,
+                  unsigned int playingId);
+// Drops a playing id's callback, waiting for one running on another thread (g_pPlayingIdRegistry; inferred
+// AK::SoundEngine::CancelEventCallback).
+void fn_71009D31E0(AkUInt32 in_playingID);
+
 #endif

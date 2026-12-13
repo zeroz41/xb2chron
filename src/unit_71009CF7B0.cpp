@@ -1,5 +1,11 @@
 #include "unit_71009CF7B0.h"
 #include "AkAudiolib/Common/AkPluginServices.h"
+#include "unit_71009DB180.h"  // g_pAudioMgr, the queued messages
+#include "unit_7100A02D00.h"  // g_pool2PluginAlloc
+#include "unit_7100A3BD60.h"  // g_iAudioWaitTimeMs
+#include "unit_7100A89490.h"  // g_pExternalStateHandler
+#include "AK/Tools/Common/AkMath.h"  // AkClamp, IsValidFloatInput
+#include <float.h>  // FLT_MAX
 
 // Wwise (Audiokinetic) sound engine API: the global plug-in context and its global callbacks. The inferred SDK file is
 // AkAudioLib.cpp (the sound engine's public functions, AK::SoundEngine); the unit carries no __FILE__ string of its
@@ -66,6 +72,10 @@ AKRESULT TUnk_E57D28::fn_71009CF820(AkGlobalCallbackFunc in_pCallback, AkUInt32 
     return fn_71009CF840(in_pCallback, in_eLocation);
 }
 
+AK::IAkPluginMemAlloc* TUnk_E57D28::fn_71009CF970() {
+    return &g_pool2PluginAlloc;
+}
+
 AKRESULT TUnk_E57D28::fn_71009CFCD0(TUnk_9CFCD0& out_audioSettings) const {
     if (g_bInitialized) {
         out_audioSettings.uNumSamplesPerFrame = (AkUInt16)g_uNumSamplesPerFrame;
@@ -102,6 +112,10 @@ void TUnk_E57D28::fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3) 
 void TUnk_E57D28::fn_71009D09B0(void** io_ppArg1) {
     fn_7100A039A0(*io_ppArg1);
     *io_ppArg1 = NULL;
+}
+
+AkUInt32 TUnk_E57D28::fn_71009D09E0() const {
+    return g_iAudioWaitTimeMs;
 }
 
 AkUInt32 TUnk_E57D28::fn_71009D09F0() const {
@@ -147,6 +161,10 @@ TUnk_A58590* TUnk_E57D28::fn_71009D0EA0(AkUInt32 in_uServiceID) {
     return NULL;
 }
 
+AkUInt32 TUnk_E57D28::fn_71009D0F20() const {
+    return g_pAudioMgr->GetBufferTick();
+}
+
 void* TUnk_E57D28::fn_71009D0F40() {
     return NULL;
 }
@@ -157,4 +175,96 @@ void TUnk_E57D28::fn_71009D0F50() {
 AK::IAkGlobalPluginContext* fn_71009D2040() {
     static TUnk_E57D28 s_globalPluginContext;
     return &s_globalPluginContext;
+}
+
+void fn_71009D11F0(AkUInt64 in_uSeed) {
+    g_akRandomSeed = in_uSeed;
+}
+
+int fn_71009D2000(bool in_bAllowSyncRender) {
+    if (g_bInitialized) {
+        return g_pAudioMgr->fn_71009DCA00(in_bAllowSyncRender, false);
+    }
+    return AK_NotInitialized;
+}
+
+AKRESULT fn_71009D26E0(const char* in_pszSwitchGroup, const char* in_pszSwitchState, AkUInt64 in_gameObjectID) {
+    AkUInt32 switchGroupID = fn_71009CFD80(in_pszSwitchGroup);
+    AkUInt32 switchStateID = fn_71009CFD80(in_pszSwitchState);
+    if (switchGroupID == 0 || switchStateID == 0) {
+        return AK_InvalidID;
+    }
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    AkUInt16 uSize = fn_71009DC070();  // the size first: the original loads g_pAudioMgr after this call
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(8, uSize);
+    pItem->switchState.gameObjID = in_gameObjectID;
+    pItem->switchState.uSwitchGroupID = switchGroupID;
+    pItem->switchState.uSwitchStateID = switchStateID;
+    g_pAudioMgr->FinishQueueWrite();
+    return AK_Success;
+}
+
+AKRESULT fn_71009D2830(AkUInt32 in_stateGroup, AkUInt32 in_state, bool in_bSkipTransition, bool in_bSkipExtension) {
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    AkUInt16 uSize = fn_71009DC060();  // the size first: the original loads g_pAudioMgr after this call
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(7, uSize);
+    pItem->state.uStateGroupID = in_stateGroup;
+    pItem->state.uStateID = in_state;
+    pItem->state.bSkipTransition = in_bSkipTransition;
+    pItem->state.bSkipExtension = in_bSkipExtension;
+    g_pAudioMgr->FinishQueueWrite();
+    return AK_Success;
+}
+
+AKRESULT fn_71009D32B0(AkUInt64 in_gameObjectID) {
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    if (in_gameObjectID >= (AkUInt64)-32) {
+        return AK_InvalidParameter;
+    }
+    AkUInt16 uSize = fn_71009DC080();  // the size first: the original loads g_pAudioMgr after this call
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(11, uSize);
+    pItem->registerObj.gameObjID = in_gameObjectID;
+    pItem->registerObj.bFlag = false;
+    g_pAudioMgr->FinishQueueWrite();
+    return AK_Success;
+}
+
+AKRESULT fn_71009D3340(AkUInt64 in_gameObjectID) {
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    if (in_gameObjectID >= (AkUInt64)-32) {
+        return AK_InvalidParameter;
+    }
+    AkUInt16 uSize = fn_71009DC090();  // the size first: the original loads g_pAudioMgr after this call
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(12, uSize);
+    pItem->unregisterObj.gameObjID = in_gameObjectID;
+    g_pAudioMgr->FinishQueueWrite();
+    return AK_Success;
+}
+
+int fn_71009D3180(const char* eventName, unsigned long gameObject, int positionMs, bool seekToNearestMarker,
+                  unsigned int playingId) {
+    return fn_71009D2FC0(fn_71009CFD80(eventName), gameObject, positionMs, seekToNearestMarker, playingId);
+}
+
+void fn_71009D31E0(AkUInt32 in_playingID) {
+    if (g_bInitialized) {
+        g_pPlayingIdRegistry->fn_7100A56A40(in_playingID);
+    }
+}
+
+void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID)) {
+    g_pExternalStateHandler = in_pHandler;
+}
+
+AKRESULT fn_71009D4340(const char* in_pszError, AkUInt32 in_eErrorLevel, AkUInt32 in_playingID, AkUInt64 in_gameObjID,
+                       AkUInt32 in_nodeID, bool in_bIsBus) {
+    return AK_NotCompatible;
 }

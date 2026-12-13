@@ -22,6 +22,7 @@
 #include "unit_7100A924E0.h"   // TUnk_1CBA30
 #include "unit_7100A987D0.h"   // fn_7100A9C300
 #include "unit_7100A90F00.h"   // g_pTransitionManager
+#include "AK/Tools/Common/AkAtomic.h"  // AkAtomicDec32
 
 // Wwise (Audiokinetic) 2024.1 code with no symbols, no RTTI: known by its tables and strings only. The class and
 // field names are not the original's; the SDK roles in the comments are inferred.
@@ -158,6 +159,67 @@ struct TUnk_1CA618Frame {
     bool m_bRender;          // +0x8: some buffers are due
 };
 
+// A message of the audio manager's queue (inferred the SDK's AkQueuedMsg): its size and type, then the type's
+// payload at +4. 4-byte packed: the payloads' 64-bit game objects sit at +4 (stur in every poster). The payload names
+// follow the sound-engine calls that post them (inferred from their arguments); the names are not the original's.
+#pragma pack(push, 4)
+// Type 7: a state group's state (inferred SetState: the two flags are stored as 16-bit values).
+struct TUnk_1CA618MsgState {
+    AkUInt32 uStateGroupID;    // +0x4
+    AkUInt32 uStateID;         // +0x8
+    AkUInt16 bSkipTransition;  // +0xC
+    AkUInt16 bSkipExtension;   // +0xE
+};
+// Type 8: a game object's switch (inferred SetSwitch).
+struct TUnk_1CA618MsgSwitch {
+    AkUInt64 gameObjID;       // +0x4
+    AkUInt32 uSwitchGroupID;  // +0xC
+    AkUInt32 uSwitchStateID;  // +0x10
+};
+// Type 11: registers a game object (inferred RegisterGameObj; the flag is always cleared, role unproven).
+struct TUnk_1CA618MsgRegisterObj {
+    AkUInt64 gameObjID;  // +0x4
+    bool bFlag;          // +0xC
+};
+// Type 12: unregisters a game object (inferred UnregisterGameObj).
+struct TUnk_1CA618MsgUnregisterObj {
+    AkUInt64 gameObjID;  // +0x4
+};
+// Type 20: an emitter's output volume towards a listener (inferred SetGameObjectOutputBusVolume).
+struct TUnk_1CA618MsgOutputVolume {
+    AkUInt64 emitterID;   // +0x4
+    AkUInt64 listenerID;  // +0xC
+    AkReal32 fVolume;     // +0x14
+};
+// Type 2: an RTPC's value on a game object (inferred SetRTPCValue without a transition; the playing id is 0 there).
+struct TUnk_1CA618MsgRtpc {
+    AkUInt64 gameObjID;   // +0x4
+    AkUInt32 uRtpcID;     // +0xC
+    AkReal32 fValue;      // +0x10
+    AkUInt32 playingID;   // +0x14
+};
+// Type 3: the same over a transition (inferred SetRTPCValue with a change duration or the interpolation bypassed).
+struct TUnk_1CA618MsgRtpcTransition {
+    TUnk_1CA618MsgRtpc rtpc;                 // +0x4
+    AkInt32 iTransitionDuration;             // +0x18 (milliseconds)
+    AkInt32 eFadeCurve;                      // +0x1C
+    bool bBypassInternalValueInterpolation;  // +0x20
+};
+struct TUnk_1CA618Msg {
+    AkUInt16 uSize;  // +0x0
+    AkUInt16 uType;  // +0x2
+    union {
+        TUnk_1CA618MsgState state;
+        TUnk_1CA618MsgSwitch switchState;
+        TUnk_1CA618MsgRegisterObj registerObj;
+        TUnk_1CA618MsgUnregisterObj unregisterObj;
+        TUnk_1CA618MsgOutputVolume outputVolume;
+        TUnk_1CA618MsgRtpc rtpc;
+        TUnk_1CA618MsgRtpcTransition rtpcTransition;
+    };
+};
+#pragma pack(pop)
+
 // The audio manager (0xF0 bytes from pool 0x10, behind *lbl_71011CA618; made and initialized by fn_71009D1200, ended
 // and deleted by fn_71009D1AC0; inferred the SDK's CAkAudioMgr: fn_71009DCE90 passes the job names
 // "CAkAudioMgr::PerformPrologue" etc.). No vtable. The names are not the original's.
@@ -208,6 +270,13 @@ public:
     // m_uBufferTick (the "CAkLEngine::SoftwarePerformEpilogue" job notes it on a sink starvation; inferred the SDK's
     // CAkAudioMgr::GetBufferTick).
     AkUInt32 GetBufferTick() const { return m_uBufferTick; }
+    // Renders: wakes the audio thread, or performs in the caller (inferred RenderAudio; in_bFlag role unproven).
+    AKRESULT fn_71009DCA00(bool in_bAllowSyncRender, bool in_bFlag);
+    // Reserves a message of in_uType and in_uSize bytes in the queue (size and type stored) and raises
+    // m_iPendingWriters; FinishQueueWrite drops it again (inferred ReserveQueue).
+    TUnk_1CA618Msg* fn_71009DCB40(AkUInt16 in_uType, AkUInt32 in_uSize);
+    // The writer of a reserved message is done (inferred FinishQueueWrite).
+    void FinishQueueWrite() { AkAtomicDec32(&m_iPendingWriters); }
 
 private:
     TUnk_1CA618Frame m_frame;                 // +0x0

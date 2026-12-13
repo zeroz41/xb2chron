@@ -37,6 +37,17 @@ inline AkReal32 FastdBToLin(AkReal32 in_fdB) {
     return ((0.32518977f * mantissa.f + 0.020805772f) * mantissa.f + 0.65304345f) * exponent.f;
 }
 
+// Whether a float is neither infinite nor NaN: its exponent bits are not all set (inferred the SDK's
+// AkMath::IsValidFloatInput; fn_71009D28D0 tests the bits with bics against 0x7F800000).
+inline bool IsValidFloatInput(AkReal32 in_fValue) {
+    union {
+        AkReal32 f;
+        AkUInt32 u;
+    } value;
+    value.f = in_fValue;
+    return (value.u & 0x7F800000) != 0x7F800000;
+}
+
 }  // namespace AK
 
 #endif
