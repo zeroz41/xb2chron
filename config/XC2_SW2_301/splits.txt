@@ -11,9 +11,12 @@ unit_71000001B0.cpp:
 	.text        start:0x000001B0 end:0x00000324
 	.bss         start:0x00E96000 end:0x00E96008
 
-apps/FrameworkLauncher.cpp:
-	.text        start:0x00000340 end:0x00001D14
+unit_7100000340.cpp:
+	.text        start:0x00000340 end:0x00000424
 	.rodata      start:0x00BFFFC0 end:0x00BFFFC4
+
+apps/FrameworkLauncher.cpp:
+	.text        start:0x00000430 end:0x00001D14
 	.rodata      start:0x00C0A041 end:0x00C0A042
 	.rodata      start:0x00C1126A end:0x00C11273
 	.data        start:0x00E17078 end:0x00E17228
@@ -822,11 +825,11 @@ application/BF2/framework/ik/ik_slope_ground_solver.cpp:
 	.data        start:0x00E1E9C0 end:0x00E1EA08
 
 application/BF2/framework/ik/IkFadeSolver.cpp:
-	.text        start:0x00181210 end:0x00181930
+	.text        start:0x00181210 end:0x0018167C
 	.data        start:0x00E1EA08 end:0x00E1EAB8
 
 application/BF2/framework/ik/ik_spherical_coordinates_solver.cpp:
-	.text        start:0x00181930 end:0x00181B58
+	.text        start:0x00181680 end:0x00181B58
 	.data        start:0x00E1EAB8 end:0x00E1EB08
 
 application/BF2/framework/ik/ik_spine_rotate_solver.cpp:
@@ -8170,27 +8173,13 @@ application/BF2/RchaNode.cpp:
 	.text        start:0x00728340 end:0x00728854
 	.data        start:0x00E4CFB0 end:0x00E4CFE0
 
-ui/UICtrlRoll.cpp:
-	.text        start:0x00728860 end:0x0072A7C0
-	.rodata      start:0x00C010E5 end:0x00C010ED
-	.rodata      start:0x00C02749 end:0x00C0274F
-	.rodata      start:0x00C03D96 end:0x00C03D9E
-	.rodata      start:0x00C06CFF end:0x00C06D07
-	.rodata      start:0x00C199EA end:0x00C199EF
-	.rodata      start:0x00C1C5B0 end:0x00C1C5B8
-	.rodata      start:0x00C21E3A end:0x00C21E3D
-	.rodata      start:0x00C32AF3 end:0x00C32B1B
-
-unit_710072A7C0.cpp:
-	.text        start:0x0072A7C0 end:0x0072AC28
-
-unit_710072AC40.cpp:
-	.text        start:0x0072AC40 end:0x00734BB4
-	.rodata      start:0x00C010ED end:0x00C011F1
-	.rodata      start:0x00C0274F end:0x00C0282A
-	.rodata      start:0x00C03D9E end:0x00C03E3B
+unit_7100728860.cpp:
+	.text        start:0x00728860 end:0x00734BB4
+	.rodata      start:0x00C010E5 end:0x00C011F1
+	.rodata      start:0x00C02749 end:0x00C0282A
+	.rodata      start:0x00C03D96 end:0x00C03E3B
 	.rodata      start:0x00C05477 end:0x00C0554E
-	.rodata      start:0x00C06D07 end:0x00C06E3B
+	.rodata      start:0x00C06CFF end:0x00C06E3B
 	.rodata      start:0x00C08297 end:0x00C0830B
 	.rodata      start:0x00C0997C end:0x00C09A80
 	.rodata      start:0x00C0AFF1 end:0x00C0B07C
@@ -8203,13 +8192,13 @@ unit_710072AC40.cpp:
 	.rodata      start:0x00C151D6 end:0x00C152CB
 	.rodata      start:0x00C16AB7 end:0x00C16B80
 	.rodata      start:0x00C182BA end:0x00C183CB
-	.rodata      start:0x00C199EF end:0x00C19A5F
+	.rodata      start:0x00C199EA end:0x00C19A5F
 	.rodata      start:0x00C1B087 end:0x00C1B120
-	.rodata      start:0x00C1C5B8 end:0x00C1C67E
+	.rodata      start:0x00C1C5B0 end:0x00C1C67E
 	.rodata      start:0x00C1DD4B end:0x00C1DDEF
 	.rodata      start:0x00C1F414 end:0x00C1F4B3
 	.rodata      start:0x00C20829 end:0x00C208D3
-	.rodata      start:0x00C21E3D end:0x00C21EFD
+	.rodata      start:0x00C21E3A end:0x00C21EFD
 	.rodata      start:0x00C235F5 end:0x00C236F5
 	.rodata      start:0x00C24CB3 end:0x00C24D69
 	.rodata      start:0x00C26236 end:0x00C2626F
@@ -8219,7 +8208,7 @@ unit_710072AC40.cpp:
 	.rodata      start:0x00C2BD7F end:0x00C2BDE7
 	.rodata      start:0x00C2D42E end:0x00C2D500
 	.rodata      start:0x00C2FEB0 end:0x00C2FEBE
-	.rodata      start:0x00C32AEC end:0x00C32AF3
+	.rodata      start:0x00C32AEC end:0x00C32B1B
 	.init_array  start:0x00E16E30 end:0x00E16E38
 	.data        start:0x00E4CFE0 end:0x00E4DD88
 	.bss         start:0x011BEFC4 end:0x011BF018
@@ -9929,12 +9918,12 @@ libs/mcl/mm_lib/source/mm_math/mm_cylinder.cpp:
 	.bss         start:0x011C5B60 end:0x011C5B90
 
 navi/NvmshManager.cpp:
-	.text        start:0x0092B840 end:0x0092BF1C
+	.text        start:0x0092B840 end:0x0092BD24
 	.data        start:0x00E535E8 end:0x00E53678
 	.bss         start:0x011C5B90 end:0x011C5BC8
 
 navi/NvmshAcObjBase.cpp:
-	.text        start:0x0092BF20 end:0x00932CE8
+	.text        start:0x0092BD40 end:0x00932CE8
 	.data        start:0x00E53678 end:0x00E53798
 	.bss         start:0x011C5BC8 end:0x011C5BD8
 
