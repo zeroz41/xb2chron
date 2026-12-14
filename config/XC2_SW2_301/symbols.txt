@@ -31374,7 +31374,7 @@ _ZN3gmk8TGmkListINS_12GmkEnemyWaveENS1_8BdatInfoELj1464159813ELj2ENS_15GmkEnemyW
 _ZNSt3__16vectorIN3gmk12GmkEnemyWave8BdatInfoEN2mm3mtl12StlAllocatorIS3_EEE8__appendEm = .text:0x00713120; // type:function size:0x3EC scope:global
 _ZNKSt3__16vectorIN3gmk12GmkEnemyWave8BdatInfoEN2mm3mtl12StlAllocatorIS3_EEE20__throw_length_errorB8nn190107Ev = .text:0x00713510; // type:function size:0x18 scope:global
 _ZNSt3__16vectorIN3gmk12GmkEnemyWaveEN2mm3mtl12StlAllocatorIS2_EEE8__appendEm = .text:0x00713540; // type:function size:0x1D8 scope:global
-_ZNSt3__16vectorIN3gmk12GmkEnemyWaveEN2mm3mtl12StlAllocatorIS2_EEE26__swap_out_circular_bufferERNS_14__split_bufferIS2_RS4_EE = .text:0x00713720; // type:function size:0x23C scope:global
+_ZNSt3__16vectorIN3gmk12GmkEnemyWaveEN2mm3mtl12StlAllocatorIS2_EEE26__swap_out_circular_bufferERNS_14__split_bufferIS2_RS6_EE = .text:0x00713720; // type:function size:0x23C scope:global
 _ZNKSt3__16vectorIN3gmk12GmkEnemyWaveEN2mm3mtl12StlAllocatorIS2_EEE20__throw_length_errorB8nn190107Ev = .text:0x00713960; // type:function size:0x18 scope:global
 _ZN3gmk8TGmkListINS_18GmkBattleChallengeENS1_8BdatInfoELj1279480898ELj2ENS_21GmkBattleChallengeGobEE21seqWaitResourceLoadedEf = .text:0x00713980; // type:function size:0x78 scope:global
 _ZN3gmk8TGmkListINS_18GmkBattleChallengeENS1_8BdatInfoELj1279480898ELj2ENS_21GmkBattleChallengeGobEE9seqUpdateEf = .text:0x00713A00; // type:function size:0x114 scope:global
@@ -37672,7 +37672,7 @@ _ZN6effect13SystemManager13fn_71008AF390Eb = .text:0x008AF390; // type:function 
 _ZN6effect13SystemManager8moveMainEv = .text:0x008AF3F0; // type:function size:0x4 scope:global
 _ZN6effect13SystemManager6getNumERjS1_S1_ = .text:0x008AF400; // type:function size:0x74 scope:global
 _ZN6effect13SystemManager15updateKizunaPosEiRNS0_10KizunaWorkE = .text:0x008AF480; // type:function size:0x1D0 scope:global
-fn_71008AF650 = .text:0x008AF650; // type:function size:0x1E4 scope:global
+_ZN2mm3mtl10FixedArrayINS_4Vec3ELm20EEaSERKS3_ = .text:0x008AF650; // type:function size:0x1E4 scope:global
 _ZN2ml9threadvalIN2mm3mtl11FixedVectorIN6effect13SystemManager7CommandELm1152EEEED0Ev = .text:0x008AF840; // type:function size:0x44 scope:global
 _ZN2ml9threadvalIN2mm3mtl11FixedVectorIN6effect13SystemManager7CommandELm1152EEEE6tvSwapEhh = .text:0x008AF890; // type:function size:0x220 scope:global
 _ZN2ml9threadvalIN2mm3mtl11FixedVectorIN6effect13SystemManager7CommandELm1152EEEE13fn_71007B1E50Efhhh = .text:0x008AFAB0; // type:function size:0xE8 scope:global

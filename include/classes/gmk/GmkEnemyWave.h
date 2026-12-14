@@ -148,7 +148,7 @@ public:
     }
     gf::GF_OBJ_HANDLE* m_gob;  // 0x48: dispose destroys it unless it is -1 (the name is not the original's)
     float m_accessDistSq;  // 0x50: create squares the "0x7B" table's row 0 column 0x1E (the name is not the original's)
-    unsigned char pad_54[0xc];
+    // 0x54..0x60 is padding (m_phantom is 16-aligned): the element move of vector::__swap_out_circular_buffer copies 0x48..0x54 only
     GmkPhantom m_phantom;  // 0x60 (the name is not the original's)
     GmkAcc m_acc;  // 0xF0 (the name is not the original's)
     void (GmkEnemyWave::*m_seq)(float dt);  // 0x130: dispose clears it (the name is not the original's)
@@ -161,7 +161,7 @@ public:
     // name is not the original's)
     bool m_isInvincibleMarked;
     bool m_isPaused;      // 0x145: GmkBattleChallenge::suspendAll sets it
-    unsigned char pad_146[0x2];
+    // 0x146..0x148 is padding: the element move copies 0x130..0x146 only
     mm::mtl::FixedVector<WaveInfo, 32> m_entries;  // 0x148, size at 0x448 (the name is not the original's)
     // 0x450: the gimmick set's sealed stone its row names, taken by seqWaitToValidLinkGmkList (the name is not the original's)
     GmkSealedStone* m_sealedStone;

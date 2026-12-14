@@ -635,9 +635,7 @@ void SystemManager::updateKizunaPos(int index, KizunaWork& work) {
     }
     // SW2 writes the threadval's calculation copy
     ptlib::emitter::EmitterManager::KizunaWork& dst = *(manager->m_kizunaWorks.m_cpu->m_value.m_data + index);
-    for (int i = 0; i < 20; i++) {
-        dst.m_points.m_data[i] = work.m_points[i];
-    }
+    dst.m_points = work.m_points;
     dst.pad_154 = work.pad_154;
     dst.pad_158 = work.pad_158;
     dst.pad_15c = work.pad_15c;

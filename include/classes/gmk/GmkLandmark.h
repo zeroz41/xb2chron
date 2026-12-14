@@ -55,7 +55,7 @@ public:
     // 0xf1: onLeavePhantom cancels the location telop and leaves GmkLandmarkManager's list only while it is set,
     // clearing it (the name is not the original's)
     bool m_isInPhantom;
-    unsigned char pad_f2[0xe];  // fields: size from TGmkList::getInst's stride (0x100)
+    // 0xf2..0x100 is tail padding (size 0x100 from TGmkList::getInst's stride): __append's element move copies 0xf0..0xf2
 };
 }  // namespace gmk
 

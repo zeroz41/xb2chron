@@ -183,6 +183,13 @@ GfDropitemParams::~GfDropitemParams() {
     clear();
 }
 
+GfDropitemParam::GfDropitemParam()
+    : m_height(2.0f), m_heightRand(0.0f), m_distance(1.0f), m_distanceRand(0.0f), m_time(0.5f),
+      m_speedAtte(0.5f), m_rotYRand(0.0f), m_lifeTime(5.0f), m_flashTime(9.0f), m_flashInterval1(0.5f),
+      m_flashInterval2(0.5f), m_vanishTime1(0.2f), m_vanishTime2(0.05f), m_radius(0.1f), m_initHeight(0.0f),
+      m_startScale(0.0f), m_endScale(1.0f), m_scaleTime(0.5f), m_isSpin(false), m_spinSpeed(360.0f),
+      m_startSpinBound(0), m_startSpinTime(1.0f), m_boundNum(2) {}
+
 void GfDropitemParam::loadFromBdat(int& id) {
     unsigned char* fp = Bdat::getFP("RSC_dropitemParam");
     if (fp == nullptr) {
