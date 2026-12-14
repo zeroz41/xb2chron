@@ -9,17 +9,6 @@
 // names are not the original's) and the functions stay fn_<addr>. Inferred (SDK, unproven): the code walks rooms and
 // portals (SpatialNodeOwner / SpatialNodeShape) for paths and image sources.
 
-// An item of a SpatialOwnerEntry's array (not read yet; role name, not the original's).
-struct SpatialOwnerEntryItem;
-
-// A pool-11 object a SpatialNodeOwner's m_entries lists (role name, not the original's): fn_7100B00140 releases its
-// array (pool 9) and its task slot before giving it back.
-struct SpatialOwnerEntry {
-    unsigned char pad_0[0x40];
-    SpatialPodArray<SpatialOwnerEntryItem, 9> m_items;  // +0x40 (the name is not the original's)
-    SpatialTaskSlot m_task;                             // +0x50 (the name is not the original's)
-};
-
 // A path record of 0x138 bytes (role name, not the original's; inferred: the SDK's diffraction path info). Its
 // default state (fn_7100AFE870's AddLast) is all zero with m_fValue134 100.0f; fields not read yet.
 struct SpatialPathA {
@@ -50,6 +39,12 @@ struct SpatialVec3dPair {
 struct SpatialPathB : public SpatialPathA {
     // Takes in_other's values and moves its array over (in_other's array is left empty).
     void fn_7100AFF050(SpatialPathB& in_other);
+    // Starts the path at in_from with no length or weight, order in_uOrder and the default limit.
+    void fn_7100AF7C70(SpatialVec3d in_from, unsigned int in_uOrder);
+    // The first of m_secondKeys[0..m_uPointCount) that is not -1, else -1.
+    unsigned long long fn_7100AF8800() const;
+    // The first of m_secondKeys from m_uPointCount - 1 on that is not -1 (the scan goes up: see the definition).
+    unsigned long long fn_7100AF8840() const;
     ~SpatialPathB() { m_array.Term(); }
 
     float m_fPointValues[8];                // +0x138 (role unproven; the name is not the original's)
@@ -89,10 +84,44 @@ public:
     bool m_bDirect;
     bool m_bDirectChanged;  // +0x2A: cleared with m_bDirect set (role unproven; the name is not the original's)
     unsigned char pad_2B[0x5];
-
-private:
-    SpatialPodArray<SpatialPathA> m_paths;  // +0x30 (pool not read: it grows out of line; the name is not the original's)
+    // +0x30: the block from pool 9 (SpatialOwnerEntries::fn_7100B00140 frees it; the name is not the original's)
+    SpatialPodArray<SpatialPathA, 9> m_paths;
 };
+
+// A pool-11 object a SpatialNodeOwner's m_entries lists, kept sorted by its two shape ids (role name, not the
+// original's): the paths between the two shapes. fn_7100B00140 releases its paths' array (pool 9) and its task slot
+// before giving it back.
+struct SpatialOwnerEntry {
+    // Sorted by m_firstID, then m_secondID.
+    bool IsBefore(unsigned long long in_firstID, unsigned long long in_secondID) const {
+        return m_firstID == in_firstID ? m_secondID < in_secondID : m_firstID < in_firstID;
+    }
+
+    unsigned long long m_firstID;   // the smaller shape id (fn_7100B08C80; the name is not the original's)
+    unsigned long long m_secondID;  // the larger shape id (the name is not the original's)
+    TUnk_E604D8 m_paths;            // +0x10 (the name is not the original's)
+    SpatialTaskSlot m_task;         // +0x50 (the name is not the original's)
+    // +0x60: set by fn_7100B08D80 when either shape is in_shapeID (role unproven; the name is not the original's)
+    bool m_bDirty;
+};
+
+inline TUnk_E604D8* SpatialOwnerEntries::Exists(unsigned long long in_firstID, unsigned long long in_secondID) const {
+    int iBase = 0;
+    unsigned int uNumToSearch = m_entries.m_length;
+    while (uNumToSearch > 0) {
+        int iPivot = iBase + (uNumToSearch >> 1);
+        SpatialOwnerEntry* pPivot = m_entries.m_items[iPivot];
+        if (pPivot->m_firstID == in_firstID && pPivot->m_secondID == in_secondID) {
+            return &pPivot->m_paths;
+        }
+        if (pPivot->IsBefore(in_firstID, in_secondID)) {
+            iBase = iPivot + 1;
+            uNumToSearch--;
+        }
+        uNumToSearch >>= 1;
+    }
+    return 0;
+}
 
 // table 0x7100E60518 (no RTTI, no destructor slots; set up by fn_7100B14800): the same list of SpatialPathB.
 class TUnk_E60518 {
@@ -104,8 +133,14 @@ public:
     virtual SpatialPathB* fn_7100AFAF10();  // the paths
     virtual void fn_7100AFAF20();           // removes the first path (assigns the others down, destroys the last)
 
+    // Drops every path but the direct one when m_bDirect, else every path.
+    void fn_7100AFA120();
+
+    unsigned char pad_8[0x21];
+    bool m_bDirect;  // +0x29: as TUnk_E604D8's (fn_7100AFA120 keeps the first path) (role unproven; not the original's)
+    unsigned char pad_2A[0x6];
+
 private:
-    unsigned char pad_8[0x28];
     SpatialPodArray<SpatialPathB> m_paths;  // +0x30 (pool not read: it grows out of line; the name is not the original's)
 };
 

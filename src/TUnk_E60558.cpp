@@ -8,7 +8,7 @@ void SpatialOwnerEntries::fn_7100B00140() {
     for (SpatialOwnerEntry** it = m_entries.m_items; it != m_entries.m_items + m_entries.m_length; ++it) {
         SpatialOwnerEntry* pEntry = *it;
         if (pEntry) {
-            pEntry->m_items.term();
+            pEntry->m_paths.m_paths.term();
             pEntry->m_task.fn_7100B3E0C0();
             fn_710096C3B0(11, pEntry);
         }
@@ -57,6 +57,32 @@ float SpatialNodeOwner::fn_7100B08850() {
     }
     m_node.fn_7100B088C0(fSpan);
     return fSpan;
+}
+
+float SpatialNodeOwner::fn_7100B07A60(unsigned long long in_key) {
+    SpatialNodeOwner* path[8];
+    unsigned int uCount = 0;
+    m_node.fn_7100B10990(in_key, path, uCount);
+    float fMax = 0.0f;
+    if (uCount < 2) {
+        return fMax;
+    }
+    for (unsigned int i = 0; i < uCount - 1; i++) {
+        const SpatialGraphNode* pParent = path[i]->m_node.fn_7100B10710();
+        SpatialNodeOwner* pParentOwner = pParent ? pParent->fn_7100B107E0() : 0;
+        SpatialNodeOwner* pChild = pParentOwner == path[i + 1] ? path[i] : path[i + 1];
+        fMax = fmaxf(fMax, pChild->m_fPriority);
+    }
+    return fMax;
+}
+
+void SpatialNodeOwner::fn_7100B08D80(unsigned long long in_shapeID) {
+    for (SpatialOwnerEntry** it = m_entries.m_entries.m_items;
+         it != m_entries.m_entries.m_items + m_entries.m_entries.m_length; ++it) {
+        if ((*it)->m_firstID == in_shapeID || (*it)->m_secondID == in_shapeID) {
+            (*it)->m_bDirty = true;
+        }
+    }
 }
 
 void SpatialGraphNode::fn_7100B088C0(float& io_fSpan) {
@@ -190,6 +216,38 @@ void TUnk_E604D8::fn_7100AF8590() {
         fn_7100AFB790();
         m_bDirect = false;
     }
+}
+
+unsigned long long SpatialPathB::fn_7100AF8800() const {
+    for (unsigned int i = 0; i < m_uPointCount; i++) {
+        if (m_secondKeys[i] != (unsigned long long)-1) {
+            return m_secondKeys[i];
+        }
+    }
+    return (unsigned long long)-1;
+}
+
+// Forced form: the original's loop counts up from the last point with no lower bound (an unsigned i >= 0 test,
+// always true), so it has no exit but a key that is not -1.
+unsigned long long SpatialPathB::fn_7100AF8840() const {
+    for (unsigned int i = m_uPointCount - 1; i >= 0; i++) {
+        if (m_secondKeys[i] != (unsigned long long)-1) {
+            return m_secondKeys[i];
+        }
+    }
+    return (unsigned long long)-1;
+}
+
+void TUnk_E60518::fn_7100AFA120() {
+    if (m_bDirect) {
+        m_paths.fn_7100AFA1E0(1);
+        return;
+    }
+    SpatialPathB* pEnd = m_paths.m_items + m_paths.m_length;
+    for (SpatialPathB* it = m_paths.m_items; it != pEnd; ++it) {
+        it->~SpatialPathB();
+    }
+    m_paths.m_length = 0;
 }
 
 // cr1 experiment: natural form (needs nnan: fminnm in the remainder loop).

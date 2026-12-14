@@ -1,6 +1,7 @@
 #include "source/SpatialAudio/Common/AkGeometrySet.h"
 
 #include "unit_710096A780.h"
+#include "unit_7100AD42F0.h"
 
 #include <new>
 
@@ -171,12 +172,66 @@ void SpatialGraphNode::fn_7100B10FA0(SpatialPodArray<SpatialNodeShape*, 9>& io_s
     }
 }
 
-AKRESULT SpatialItemOwner::fn_7100B15DB0() {
+SpatialItemEntry* SpatialManager::fn_7100B144E0(AkUInt64 in_id) {
+    for (SpatialItemB8* pItem = m_items; pItem; pItem = pItem->m_next) {
+        SpatialItemEntry* pEntry = pItem->fn_7100B2C160(in_id);
+        if (pEntry) {
+            return pEntry;
+        }
+    }
+    return 0;
+}
+
+AKRESULT SpatialManager::fn_7100B14780(AkUInt64 in_id) {
+    if (!fn_7100B186C0(in_id)) {
+        return AK_Fail;
+    }
+    AKRESULT eResult = m_lastItem->fn_7100B2D180(in_id);
+    m_bDirty = true;
+    return eResult;
+}
+
+SpatialNodeOwner* SpatialManager::fn_7100B15380(AkUInt64 in_key) {
+    if (m_uNumBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_key % m_uNumBuckets;
+        SpatialNodeOwner* pItem = m_ppBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_key == in_key) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+AKRESULT SpatialManager::fn_7100B15950(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue) {
+    SpatialNodeOwner* pParent = fn_7100B14B40(in_idB);
+    if (!pParent) {
+        return AK_Fail;
+    }
+    if (pParent->fn_7100B04520(in_idA)) {
+        return AK_InvalidParameter;
+    }
+    SpatialNodeOwner* pOwner = fn_7100B14B40(in_idA);
+    if (!pOwner) {
+        return AK_Fail;
+    }
+    AKRESULT eResult = pOwner->m_node.fn_7100B10CE0(pParent);
+    if (eResult == AK_Success) {
+        pOwner->m_fSpan = in_fValue;
+        pOwner->m_bActive = true;
+    }
+    m_bDirty = true;
+    return eResult;
+}
+
+AKRESULT SpatialManager::fn_7100B15DB0() {
     m_lastItem = fn_7100B15DF0();
     return m_lastItem ? AK_Success : AK_InsufficientMemory;
 }
 
-SpatialItemB8* SpatialItemOwner::fn_7100B15DF0() {
+SpatialItemB8* SpatialManager::fn_7100B15DF0() {
     void* block = fn_710096C370(9, sizeof(SpatialItemB8));
     SpatialItemB8* item = 0;
     if (block) {
@@ -198,7 +253,7 @@ SpatialItemB8* SpatialItemOwner::fn_7100B15DF0() {
     return item;
 }
 
-void SpatialItemOwner::fn_7100B16480(SpatialItemB8* item) {
+void SpatialManager::fn_7100B16480(SpatialItemB8* item) {
     item->fn_7100B2BAB0();
     SpatialItemB8* prev = 0;
     SpatialItemB8* it = m_items;
@@ -217,4 +272,56 @@ void SpatialItemOwner::fn_7100B16480(SpatialItemB8* item) {
     }
     item->~SpatialItemB8();
     fn_710096C3B0(9, item);
+}
+
+SpatialNodeShape* SpatialManager::fn_7100B16820(AkUInt64 in_id) {
+    if (m_uNumShapeBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_id % m_uNumShapeBuckets;
+        SpatialNodeShape* pItem = m_ppShapeBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_id == in_id) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+SpatialNodeOwner* SpatialManager::fn_7100B16860(AkUInt64 in_key) {
+    if (m_uNumBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_key % m_uNumBuckets;
+        SpatialNodeOwner* pItem = m_ppBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_key == in_key) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+SpatialNodeShape* SpatialManager::fn_7100B168A0(AkUInt64 in_id) {
+    if (m_uNumShapeBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_id % m_uNumShapeBuckets;
+        SpatialNodeShape* pItem = m_ppShapeBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_id == in_id) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+SpatialItemEntry* SpatialManager::fn_7100B186C0(AkUInt64 in_id) {
+    for (SpatialItemB8* pItem = m_items; pItem; pItem = pItem->m_next) {
+        SpatialItemEntry* pEntry = pItem->fn_7100B2C160(in_id);
+        if (pEntry) {
+            return pEntry;
+        }
+    }
+    return 0;
 }

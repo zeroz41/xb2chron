@@ -75,6 +75,10 @@ struct SpatialPodArray {
         return pItem;
     }
 
+    // Destroys the items from in_uSize on, or grows the block (fn_7100AFEEC0) and adds default items up to it (the
+    // SDK's AkArray::Resize role); false when it cannot grow. Defined for TUnk_E60518's SpatialPathB array only.
+    bool fn_7100AFA1E0(unsigned int in_uSize);
+
     void term() {
         if (m_items) {
             m_length = 0;
@@ -684,6 +688,9 @@ SpatialBox fn_7100B112F0(SpatialVec3f in_axisX, SpatialVec3f in_axisY, SpatialVe
 
 // A pool-11 object a SpatialOwnerEntries lists (declared in TUnk_E60558.h; role name, not the original's).
 struct SpatialOwnerEntry;
+// Declared in TUnk_E60558.h: the paths an entry holds and their records.
+class TUnk_E604D8;
+struct SpatialPathA;
 
 // What a SpatialNodeOwner keeps at +0x88 (role name, not the original's; TUnk_E60558.cpp holds its code): an array of
 // pointers to pool-11 objects (the array block from pool 9).
@@ -691,8 +698,10 @@ class SpatialOwnerEntries {
 public:
     // Frees every entry's pool-9 array and task slot (+0x50), gives the entry back to pool 11, then frees the array.
     void fn_7100B00140();
+    // The paths of the entry of the shape ids (in_firstID, in_secondID), or null (a binary search; defined in
+    // TUnk_E60558.h; inferred: the SDK's AkSortedKeyArray::Exists, which hands out the item's value).
+    TUnk_E604D8* Exists(unsigned long long in_firstID, unsigned long long in_secondID) const;
 
-private:
     SpatialPodArray<SpatialOwnerEntry*, 9> m_entries;  // the name is not the original's
 };
 
@@ -1063,6 +1072,15 @@ public:
     SpatialRoomPath* fn_7100B01E20(SpatialVisitContext* io_pCtx, bool in_bAll, bool in_bFromRoot);
     // Adds itself, the rest of its tree and the trees along its path (fn_7100B01E20) to io_pCtx.
     void fn_7100B01BA0(SpatialVisitContext* io_pCtx);
+    // The largest m_fPriority along the tree path to the owner keyed in_key (fn_7100B10990): of each step, the
+    // owner that is the child of the other (0 for a path of fewer than two owners).
+    float fn_7100B07A60(unsigned long long in_key);
+    // The paths between the shapes in_pA and in_pB (the entry of their ids, smaller first), or null.
+    TUnk_E604D8* fn_7100B08C80(SpatialNodeShape* in_pA, SpatialNodeShape* in_pB);
+    // The shortest of those paths (TUnk_E604D8::fn_7100AFB1E0), or null.
+    SpatialPathA* fn_7100B08D00(SpatialNodeShape* in_pA, SpatialNodeShape* in_pB);
+    // Marks every entry of a pair holding the shape id in_shapeID (m_bDirty).
+    void fn_7100B08D80(unsigned long long in_shapeID);
     // Whether one of its shapes joins it to the owner keyed in_key (inlined into fn_7100B04560).
     bool IsJoinedTo(unsigned long long in_key) {
         for (SpatialNodeShape** it = m_shapes.m_items; it != m_shapes.m_items + m_shapes.m_length; ++it) {
@@ -1097,6 +1115,9 @@ public:
 // SpatialBoxTree<TUnk_E605D8_Item*> and a double-precision box that
 // starts empty (min DBL_MAX, max -DBL_MAX). fn_7100B2B720 sets it up (1 = AK_Success), fn_7100B2BAB0 releases what
 // it holds (its destructor calls it). Owners chain them through m_next. (role name, not the original's)
+// What SpatialItemB8::fn_7100B2C160 finds (not laid out yet; role name, not the original's).
+struct SpatialItemEntry;
+
 class SpatialItemB8 {
 public:
     SpatialItemB8()
@@ -1107,6 +1128,11 @@ public:
     ~SpatialItemB8() { fn_7100B2BAB0(); }
     int fn_7100B2B720();   // unit_7100B28E90: sets the item up, returns an AKRESULT
     void fn_7100B2BAB0();  // unit_7100B28E90: releases what the item holds
+    // unit_7100B2A640: the entry keyed in_id in its hash (+0x68 buckets, +0x70 count; entries keyed at +0x0, linked
+    // at +0x130), or null.
+    SpatialItemEntry* fn_7100B2C160(unsigned long in_id);
+    // unit_7100B2A640: an AKRESULT for in_id (role unproven; SpatialManager::fn_7100B14780 returns it).
+    AKRESULT fn_7100B2D180(unsigned long in_id);
 
     SpatialItemB8* m_next;  // the owner's chain (the name is not the original's)
 
@@ -1121,24 +1147,6 @@ private:
     unsigned char m_limit;             // 16 from the constructor (role unproven; not the original's name)
     double m_boxMin[3];
     double m_boxMax[3];
-};
-
-// The object fn_7100B15DF0 / fn_7100B16480 work on: a chain of SpatialItemB8 at +0xC0. (role name, not the
-// original's; nothing else of it is known)
-class SpatialItemOwner {
-public:
-    // Allocates an item from pool 9 and sets it up; on success puts it first in the chain, else deletes it and
-    // returns 0.
-    SpatialItemB8* fn_7100B15DF0();
-    // Creates an item (fn_7100B15DF0) into m_lastItem: AK_Success, or AK_InsufficientMemory when none was made.
-    AKRESULT fn_7100B15DB0();
-    // Releases item, unchains it and gives it back to pool 9.
-    void fn_7100B16480(SpatialItemB8* item);
-
-private:
-    unsigned char pad_0[0xB8];
-    SpatialItemB8* m_lastItem;  // the item fn_7100B15DB0 made last (the name is not the original's)
-    SpatialItemB8* m_items;  // the name is not the original's
 };
 
 // table 0x7100E604B8 (no RTTI; slots fn_7100AEEC70, fn_7100AEEC80). Used by fn_7100AEDA30 and fn_7100B1FD00;

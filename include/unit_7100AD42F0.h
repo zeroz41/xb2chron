@@ -52,20 +52,53 @@ public:
     // The owner keyed in_key in the hash at +0x0 (SpatialNodeOwner::m_key / m_pNextItem), or null (fn_7100B15380, AkGeometrySet.cpp's unit; its class there
     // is not known: declared here).
     SpatialNodeOwner* fn_7100B15380(AkUInt64 in_key);
+    // The same lookup again (fn_7100B16860, a second member with the same body; AkGeometrySet.cpp's unit).
+    SpatialNodeOwner* fn_7100B16860(AkUInt64 in_key);
+    // The shape keyed in_id in the hash at +0x18 (SpatialNodeShape::m_id / m_pNextItem), or null; fn_7100B16820 and
+    // fn_7100B168A0 have the same body (AkGeometrySet.cpp's unit).
+    SpatialNodeShape* fn_7100B16820(AkUInt64 in_id);
+    SpatialNodeShape* fn_7100B168A0(AkUInt64 in_id);
     // AkGeometrySet.cpp's unit, called by the message handlers fn_7100AD6D00 registers (roles unproven):
     void fn_7100B198E0(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);  // message 8: finds both ids
     void fn_7100B14680(AkUInt64 in_id);  // message 10: looks in_id up in the hash at +0x30
-    void fn_7100B14780(AkUInt64 in_id);  // message 12
+    AKRESULT fn_7100B14780(AkUInt64 in_id);  // message 12: in_id's item entry (fn_7100B186C0) handed to m_lastItem
     AKRESULT fn_7100B13DA0(AkUInt64 in_id, TUnk_B13DA0* in_pParams);  // message 9 (fn_7100AD7B70)
     AKRESULT fn_7100B142C0(AkUInt64 in_id, TUnk_B142C0* in_pParams);  // message 11 (fn_7100AD7CD0)
-    void fn_7100B15950(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);  // message 25 (fn_7100AD8120)
-    void fn_7100B15A20(AkUInt64 in_id);  // message 16 (fn_7100AD8170)
+    // message 25 (fn_7100AD8120): puts in_idA's owner under in_idB's (both created when missing; AK_InvalidParameter
+    // when in_idB's tree has in_idA already).
+    AKRESULT fn_7100B15950(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);
+    AKRESULT fn_7100B15A20(AkUInt64 in_id);  // message 16 (fn_7100AD8170): takes in_id's owner out of its tree
     void fn_7100B18B00(AkUInt64 in_id);  // message 18 (fn_7100AD8290)
+    // The owner keyed in_id, created (from the pool at +0x98, fn_7100B1B3C0) when missing (0x3A0 bytes, not written).
+    SpatialNodeOwner* fn_7100B14B40(AkUInt64 in_id);
+    // The first item entry for in_id along the m_items chain (SpatialItemB8::fn_7100B2C160), or null.
+    SpatialItemEntry* fn_7100B186C0(AkUInt64 in_id);
+    // The same search again (fn_7100B144E0, a second member with the same body; unit_7100B37200's fn_7100B375C0 calls
+    // it on this manager with an owner's +0x108 id).
+    SpatialItemEntry* fn_7100B144E0(AkUInt64 in_id);
+    // Allocates an item from pool 9 and sets it up; on success puts it first in the chain, else deletes it and
+    // returns 0.
+    SpatialItemB8* fn_7100B15DF0();
+    // Creates an item (fn_7100B15DF0) into m_lastItem: AK_Success, or AK_InsufficientMemory when none was made.
+    AKRESULT fn_7100B15DB0();
+    // Releases item, unchains it and gives it back to pool 9.
+    void fn_7100B16480(SpatialItemB8* item);
 
     // +0x0: the owners by m_key (fn_7100B16860, the same lookup, hands one to SpatialNodeOwner::fn_7100B01120)
     SpatialNodeOwner** m_ppBuckets;
     AkUInt32 m_uNumBuckets;          // +0x8
-    AkUInt8 pad_C[0x2C8];
+    AkUInt8 pad_C[0xC];
+    // +0x18: the shapes by m_id (fn_7100B16820 / fn_7100B168A0; the names are not the original's)
+    SpatialNodeShape** m_ppShapeBuckets;
+    AkUInt32 m_uNumShapeBuckets;     // +0x20
+    AkUInt8 pad_24[0x94];
+    // +0xB8..+0xC8: the SpatialItemB8 chain (fn_7100B15DB0 / fn_7100B15DF0 / fn_7100B16480; fn_7100B186C0 walks it
+    // from fn_7100ADABB0's manager). The names are not the original's.
+    SpatialItemB8* m_lastItem;  // the item fn_7100B15DB0 made last
+    SpatialItemB8* m_items;
+    AkUInt8 pad_C8[0x4];
+    bool m_bDirty;  // +0xCC: set by the message handlers fn_7100B14780 / fn_7100B15950 (role unproven)
+    AkUInt8 pad_CD[0x207];
     AkUInt8 m_uDirtyFlags;  // +0x2D4: or-ed in by fn_7100ADAB70; any bit makes fn_7100ADACD0 true (role unproven)
     AkUInt8 pad_2D5[0x1B];
 };
