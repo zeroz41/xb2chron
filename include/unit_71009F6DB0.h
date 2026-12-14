@@ -494,6 +494,8 @@ struct TUnk_9FA300Params {
     AkUInt16 pad_12A_11 : 5;
 };
 
+class TUnk_A54640;  // unit_7100A54B80.h (a path)
+
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
     // fn_71009F93A0 (not written: the near-miss is in lane w40's wip): the context of in_pNode played on in_pGameObj.
@@ -513,6 +515,9 @@ public:
     // Hands the object at +0x130 and m_pNode's fn_7100A537C0 value to g_pTickedArray's fn_7100A56190 when there is one
     // (unit_71009F7060, placeholder; the voice's fn_7100A42AC0 calls it once).
     void fn_71009FA480();
+    // Pauses (in_bPause) or resumes the path at +0x130 when there is one (g_pTickedArray's fn_7100A56320 /
+    // fn_7100A56370; the voice's fn_7100A430F0, fn_7100A434F0 and fn_7100A435C0 call it) (role from those calls).
+    void fn_71009FD4A0(bool in_bPause);
     // Lookups the source plug-in node's +0x30 slots 2, 4, 8 and 9 forward to (out records of unknown types).
     AKRESULT fn_71009FAEF0(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord);
     AKRESULT fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord);
@@ -582,7 +587,10 @@ public:
     // builds it (fn_7100A39CA0), the destructor ends it (fn_7100A39CC0) (role unproven, the name is not the original's)
     TUnk_A39CA0 m_paramSet;
     TUnk_9FA300Params m_params;  // +0x88
-    AkUInt8 pad_130[0x10];
+    // +0x130: the context's path (TUnk_1CA640's fn_7100A56190 starts it with m_pNode's fn_7100A537C0 value,
+    // fn_71009FD4A0 pauses or resumes it) (role from those calls; the name is not the original's).
+    TUnk_A54640* m_pPath;
+    AkUInt8 pad_138[0x8];
     // +0x140: the 2D panner position in percent (the mixer-input context's slot 7 hands it out * 0.01, clamped to
     // -1..1; role from that slot, the name is not the original's)
     AkReal32 m_fPannerPos[3];

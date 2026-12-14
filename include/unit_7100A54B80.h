@@ -313,6 +313,9 @@ public:
     // Sets the path's points and play list (inferred SetPathsList).
     AKRESULT fn_7100A56170(TUnk_A54640* in_pPath, TUnk_A54FE0Vertex* in_pVertices, AkUInt32 in_uNumVertices,
                            AkUInt32 in_uMode, bool in_bFlag, TUnk_A54FE0State* io_pState);
+    // Starts the path with the node's fn_7100A537C0 value (TUnk_9FA300::fn_71009FA480 and fn_71009FC020 call it; 0x188
+    // bytes, not written; inferred Start).
+    AKRESULT fn_7100A56190(TUnk_A54640* in_pPath, TUnk_A1EFB0Ref* in_pRef);
     // Pauses a running path at the audio manager's tick (AK_PathNotRunning otherwise; inferred Pause).
     AKRESULT fn_7100A56320(TUnk_A54640* in_pPath);
     // Resumes a paused path at the audio manager's tick (AK_PathNotPaused otherwise; inferred Resume).

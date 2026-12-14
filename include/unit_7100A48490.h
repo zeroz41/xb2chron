@@ -373,6 +373,48 @@ struct AkNodeHybridArray {
     AkNodeHybridArray() : m_items(0), m_length(0), m_reserved(0) {}
     ~AkNodeHybridArray() { term(); }
 
+    // For node pointers kept sorted by their objects' keys (TUnk_E59D90's children; the SDK's AkSortedKeyArray search,
+    // inferred): halves an index range; the item of in_key, or where it would go.
+    T* BinarySearch(AkUInt32 in_key, bool& out_bFound) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            T* pPivot = m_items + iPivot;
+            AkUInt32 pivotKey = (*pPivot)->m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return pPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_items + iBase;
+    }
+    T* Exists(AkUInt32 in_key) const {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        return bFound ? pItem : 0;
+    }
+    void Unset(AkUInt32 in_key) {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        if (bFound) {
+            T* pItemLast = m_items + (m_length - 1);
+            if (pItemLast > pItem) {
+                AKPLATFORM::AkMemMove(pItem, pItem + 1, (AkUInt32)(pItemLast - pItem) * sizeof(T));
+            }
+            --m_length;
+        }
+    }
+    // The item of in_key, inserted (null without memory) when missing; out_bExists says which (fn_71009780C0,
+    // unit_71009743E0, not written; the SDK's AkSortedKeyArray::Set role, inferred).
+    T* fn_71009780C0(AkUInt32 in_key, bool& out_bExists);
+
     void term() {
         if (m_items) {
             m_length = 0;
@@ -522,17 +564,25 @@ public:
     void fn_7100A12F10() override;  // slot 4 (fn_7100975E90): calls slot 54 with 0, 0
     virtual void fn_7100A4BFC0();  // slot 5: unlinks the node and gives its blocks back
     void fn_7100A083E0() override;  // slot 6: marks the node, runs slot 5, destroys it and gives it back to pool 2
-    virtual void fn_7100A4C490();
+    // Slot 7: sets the parent (+0x70) to in_pParent; nothing while m_bDestroying is set (TUnk_E59D90's slot 11 passes
+    // the parent to the child it adds, its slot 13 null; the SDK's Parent(CAkParameterNodeBase*) role, inferred).
+    virtual void fn_7100A4C490(TUnk_A4BE10* in_pParent);
     virtual TUnk_A4BE10* fn_7100975EB0();  // slot 8: m_pParent (body fn_7100975EB0)
-    virtual void fn_7100A4C530();
+    // Slot 9: sets the output bus (+0x78) to in_pBus (TUnk_E59980's slot 11 passes itself to the child it adds; the
+    // SDK's ParentBus(CAkParameterNodeBase*) role, inferred).
+    virtual void fn_7100A4C530(TUnk_A4BE10* in_pBus);
     // Slot 10: takes a game object (TUnk_E5D3C8's destructor passes its m_pGameObj; one body, fn_7100A4CA80).
     virtual void fn_7100A4CA80(TUnk_A70410* in_pGameObj);
-    virtual AkUInt32 fn_7100A4CB50();  // 0
-    virtual AkUInt32 fn_7100A4CB60();  // 0
+    // Slots 11/12: add a child by node / by key; 0 here (the SDK's AddChild roles and AK_NotImplemented, inferred from
+    // TUnk_E59D90's overriders: slot 12 looks the key up, runs slot 11 on the node and releases it).
+    virtual AKRESULT fn_7100A4CB50(TUnk_A4BE10* in_pChild);
+    virtual AKRESULT fn_7100A4CB60(AkNodeObjectKey in_id);
     virtual void fn_7100A4CB70(TUnk_A4BE10* in_pChild);  // empty; slots 5/17 call it on the parent and the bus with
                                                          // the node (a child removal)
-    virtual void fn_7100A4CB80();
-    virtual void fn_7100A4CBA0();
+    // Slot 14: removes the child with in_id's id (TUnk_E59D90's finds it in its child array and runs slot 13); empty here.
+    virtual void fn_7100A4CB80(AkNodeObjectKey in_id);
+    // Slot 15: takes in_pChild out of the child data's entries (TUnk_E59D90's slot 13 runs it on the child it removes).
+    virtual void fn_7100A4CBA0(TUnk_A4BE10* in_pChild);
     virtual void fn_7100A4CC30();
     virtual void fn_7100A4CC60();  // tells the output bus (slot 13) the node leaves it
     virtual void fn_7100A4CC80();

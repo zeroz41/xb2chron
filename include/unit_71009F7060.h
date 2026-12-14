@@ -18,8 +18,56 @@ class TUnk_E59D90 : public TUnk_A4BE10 {
 public:
     TUnk_E59D90() {}
     virtual ~TUnk_E59D90() {}
+    // Slot 11 (fn_7100A02790): adds in_pChild when slot 88 allows it: files it by key, makes this its parent (slot 7)
+    // and takes a reference; AK_Fail without memory, else slot 88's answer.
+    AKRESULT fn_7100A4CB50(TUnk_A4BE10* in_pChild) override {
+        AKRESULT eResult = fn_71009FFFE0(in_pChild);
+        if (eResult == AK_Success) {
+            bool bExists;
+            TUnk_A4BE10** ppChild = m_children.fn_71009780C0(in_pChild->m_key, bExists);
+            if (!ppChild) {
+                return AK_Fail;
+            }
+            *ppChild = in_pChild;
+            in_pChild->fn_7100A4C490(this);
+            AddRef();
+        }
+        return eResult;
+    }
+    // Slot 12 (fn_71009F82D0): slot 11 on the node with key in_id (looked up with a reference, released after).
+    AKRESULT fn_7100A4CB60(AkNodeObjectKey in_id) override {
+        if (!in_id.m_id) {
+            return AK_InvalidID;
+        }
+        TUnk_A4BE10* pChild = fn_7100978260(in_id);
+        if (!pChild) {
+            return AK_IDNotFound;
+        }
+        AKRESULT eResult = fn_7100A4CB50(pChild);
+        pChild->Release();
+        return eResult;
+    }
+    // Slot 13 (fn_7100A02820): unparents in_pChild, takes it out of m_children, runs slot 15 on it, drops the
+    // reference slot 11 took.
+    void fn_7100A4CB70(TUnk_A4BE10* in_pChild) override {
+        if (in_pChild->fn_7100975EB0()) {
+            in_pChild->fn_7100A4C490(0);
+            m_children.Unset(in_pChild->m_key);
+            fn_7100A4CBA0(in_pChild);
+            Release();
+        }
+    }
+    // Slot 14 (fn_7100A02940): slot 13 on the child with in_id's id, when there is one.
+    void fn_7100A4CB80(AkNodeObjectKey in_id) override {
+        TUnk_A4BE10** ppChild = m_children.Exists(in_id.m_id);
+        if (ppChild) {
+            fn_7100A4CB70(*ppChild);
+        }
+    }
     virtual AkUInt32 fn_7100A029A0() { return m_children.m_length; }  // slot 87
-    virtual void fn_71009FFFE0() = 0;  // slot 88 (named after TUnk_E59980's overrider; arguments not recovered)
+    // Slot 88: whether in_pChild may be added (AK_Success; slot 11 adds it only then; named after TUnk_E59980's
+    // overrider; the SDK's CanAddChild role, inferred).
+    virtual AKRESULT fn_71009FFFE0(TUnk_A4BE10* in_pChild) = 0;
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_children;  // +0xD0 (role name)
 };
@@ -47,7 +95,13 @@ public:
     virtual ~TUnk_E59980();
     // Overrides of the root's pure slots (bodies not written).
     void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_71009FFFA0 (to fn_7100A9A5E0)
-    void fn_7100A4C490() override;  // slot 7 (fn_7100A01D00): empty
+    void fn_7100A4C490(TUnk_A4BE10* in_pParent) override;  // slot 7 (fn_7100A01D00): empty
+    // Slot 11 (fn_7100A00100): takes in_pChild from its old output bus (slot 13 there; nothing to do when it is this
+    // bus), then as TUnk_E59D90's, but files a bus (type 4) in m_busChildren and makes this its output bus (slot 9);
+    // AK_InsufficientMemory without memory (not written: register/frame near-miss, see the lane notes).
+    AKRESULT fn_7100A4CB50(TUnk_A4BE10* in_pChild) override;
+    // Slot 14 (fn_7100A003C0): as TUnk_E59D90's, in m_busChildren for a bus key.
+    void fn_7100A4CB80(AkNodeObjectKey in_id) override;
     void fn_71009764A0() override;  // slot 23
     void fn_7100975180() override;  // slot 24
     void fn_7100976540() override;  // slot 26
@@ -87,7 +141,7 @@ public:
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
     void fn_7100A4A720() override;  // slot 75
     AkUInt32 fn_7100A029A0() override;  // slot 87 (fn_71009F8AB0): both child arrays' counts
-    void fn_71009FFFE0() override;  // slot 88
+    AKRESULT fn_71009FFFE0(TUnk_A4BE10* in_pChild) override;  // slot 88 (not written)
     // Slots 83..85 (fn_71009FF330 / F370 / F3B0): property 0x1D sets m_bBit4, 0x1B/0x1C m_bBit5 (85 takes a mask of
     // ids); 84/85 then run the root's, 83 only for the other ids.
     void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
@@ -109,6 +163,15 @@ public:
     static TUnk_E59980* fn_71009FE520();  // a new one from pool 2 (fn_71009F5EA0 calls it)
     // Whether the bus has no output bus (a top bus; TUnk_1CA618::fn_71009DD060 calls it; role unproven).
     bool fn_71009FE770() const;
+    // The sum of the fade values in m_fadesA (in_uList 0) or m_fadesB (otherwise; compared as a word, not a bool), at
+    // least m_fMinVolumeDB (TUnk_E5A348's slot fn_7100A084A0 calls it; role unproven).
+    AkReal32 fn_71009FE9E0(AkUInt32 in_uList);
+    // Bus work run when m_uState is 2 (0x1FC bytes; not written).
+    void fn_7100A00BC0();
+    // When m_uState is 2: clears it and runs fn_7100A00BC0 (role unproven).
+    void fn_7100A01190();
+    // Property 0x3E of m_props, 0 when unset (fn_7100A9D180 calls it; role unproven).
+    AkUInt32 fn_7100A02220();
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_busChildren;  // +0xE8: walked with m_children (fn_71009FE680) (role name)
     AkUInt32 m_uReserved;       // +0x100: the constructor zeroes it; no reader seen (role unproven)
@@ -122,7 +185,9 @@ public:
     // +0x188: -1 from the constructor: then fn_7100A025E0 takes the first one set up the output buses (+0x78) (role
     // unproven).
     AkInt32 m_iBusId;
-    AkUInt8 m_uBits0 : 4;       // +0x18C bits 0..3: 0 from the constructor (role unproven)
+    // +0x18C bits 0..2: 0 from the constructor; fn_7100A01190 tests for 2 and clears it (role unproven)
+    AkUInt8 m_uState : 3;
+    AkUInt8 m_bBit3 : 1;        // 0 from the constructor (role unproven)
     AkUInt8 m_bBit4 : 1;        // 1 from the constructor (role unproven)
     AkUInt8 m_bBit5 : 1;        // 1 from the constructor (role unproven)
     AkUInt8 m_bPending : 1;     // bit 6: listed in s_pendingBuses (fn_71009FE0A0)

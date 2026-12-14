@@ -39,6 +39,23 @@ AkUInt32 TUnk_E58FB0::fn_71009F7400() {
     return 0;
 }
 
+TUnk_9DA4A0* TUnk_9DA4A0::fn_71009F7630() {
+    return AkNew(2, TUnk_9DA4A0());
+}
+
+TUnk_9DA4A0::TUnk_9DA4A0() {
+    for (AkUInt32 i = 0; i < 19; i++) {
+        m_aCurveToUse[i] = 0xFF;
+    }
+}
+
+TUnk_9DA4A0::~TUnk_9DA4A0() {
+    m_list.fn_7100A6ABC0();
+    for (AkUInt32 i = 0; i < 19; i++) {
+        m_aCurves[i].Unset();
+    }
+}
+
 AkUInt32 TUnk_9DA4A0::fn_7100A083C0() {
     return 0;
 }
@@ -204,6 +221,12 @@ void TUnk_9FA300::fn_71009FA300() {
     m_pVoiceTracker = TUnk_E5DE88::fn_7100A70160(this);
 }
 
+void TUnk_9FA300::fn_71009FA480() {
+    if (m_pPath) {
+        g_pTickedArray->fn_7100A56190(m_pPath, m_pNode->fn_7100A537C0());
+    }
+}
+
 void TUnk_9FA300::fn_7100A46000(TUnk_A55350* io_pTarget) {
     io_pTarget->fn_7100A55350(m_pNode->m_key);
 }
@@ -283,6 +306,16 @@ void TUnk_9FA300::fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) {
     m_bCacheValid = false;
 }
 
+void TUnk_9FA300::fn_71009FD4A0(bool in_bPause) {
+    if (m_pPath) {
+        if (in_bPause) {
+            g_pTickedArray->fn_7100A56320(m_pPath);
+        } else {
+            g_pTickedArray->fn_7100A56370(m_pPath);
+        }
+    }
+}
+
 AkUInt64 TUnk_9FA300::fn_71009FD660() const {
     return 0x0103FFFA47FFFFFFull;
 }
@@ -305,6 +338,18 @@ TUnk_E59408* TUnk_E59408::fn_71009F8180() {
     return AkNew(2, TUnk_E59408());
 }
 
+void TUnk_E59980::fn_7100A4CB80(AkNodeObjectKey in_id) {
+    TUnk_A4BE10** ppChild;
+    if (in_id.m_bIsBus) {
+        ppChild = m_busChildren.Exists(in_id.m_id);
+    } else {
+        ppChild = m_children.Exists(in_id.m_id);
+    }
+    if (ppChild) {
+        fn_7100A4CB70(*ppChild);
+    }
+}
+
 AkUInt32 TUnk_E59980::fn_7100A029A0() {
     return m_children.m_length + m_busChildren.m_length;
 }
@@ -313,7 +358,7 @@ void TUnk_E59980::fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) {
     fn_7100A9A5E0(m_key, in_index, in_pUnused);
 }
 
-void TUnk_E59980::fn_7100A4C490() {}
+void TUnk_E59980::fn_7100A4C490(TUnk_A4BE10* in_pParent) {}
 
 void TUnk_E59980::fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) {
     fn_7100A9A040(m_key, in_bFlag, in_pGameObj);
@@ -416,6 +461,31 @@ AKRESULT TUnk_E59980::fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize,
     return eResult;
 }
 
+AkReal32 TUnk_E59980::fn_71009FE9E0(AkUInt32 in_uList) {
+    AkStatePoolList<TUnk_E59980KeyedFade>& fades = in_uList == 0 ? m_fadesA : m_fadesB;
+    AkReal32 fSum = 0.0f;
+    for (AkStatePoolList<TUnk_E59980KeyedFade>::ListItem* pItem = fades.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        fSum += pItem->Item.m_fade.m_fValue;
+    }
+    return fSum > m_fMinVolumeDB ? fSum : m_fMinVolumeDB;
+}
+
+void TUnk_E59980::fn_7100A01190() {
+    if (m_uState == 2) {
+        m_uState = 0;
+        fn_7100A00BC0();
+    }
+}
+
+TUnk_A6D000Item* TUnk_E59980::fn_7100A4A9F0(const void* in_pGameObj) {
+    return m_childIndex.fn_7100A6D000(in_pGameObj);
+}
+
+AkUInt32 TUnk_E59980::fn_7100A02220() {
+    AkUInt32* pValue = m_props.FindProp<AkUInt32>(0x3E);
+    return pValue ? *pValue : 0;
+}
+
 AkUInt32 TUnk_E59408::fn_7100A083C0() {
     return 4;
 }
@@ -430,7 +500,7 @@ bool TUnk_E59980::s_bBusesListed;
 CAkLock TUnk_E59980::s_lock;
 
 TUnk_E59980::TUnk_E59980()
-    : m_uReserved(0), m_channelConfig(), m_fMinVolumeDB(-96.3f), m_iBusId(-1), m_uBits0(0), m_bBit4(1), m_bBit5(1), m_bPending(0) {
+    : m_uReserved(0), m_channelConfig(), m_fMinVolumeDB(-96.3f), m_iBusId(-1), m_uState(0), m_bBit3(0), m_bBit4(1), m_bBit5(1), m_bPending(0) {
     // The property bits this node class takes (cf. TUnk_9FA300's fn_71009FD660).
     m_props.m_uMask |= 0x0103FFF807FF1F00ull;
 }

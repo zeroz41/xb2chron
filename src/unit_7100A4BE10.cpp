@@ -2,6 +2,7 @@
 #include "unit_71009CF7B0.h"  // g_pRenderHook
 #include "unit_71009F6DB0.h"  // TUnk_9FA500Record
 #include "unit_7100A34280.h"  // TUnk_1CA668
+#include "unit_71009743E0.h"  // AkNodeObjectKey (slots 12/14 take one by value)
 
 // Wwise (Audiokinetic) 2024.1 sound engine: the node hierarchy's root TUnk_A4BE10 (it reads like the SDK's
 // CAkParameterNodeBase; inferred). No symbols, RTTI or donor: names are placeholders. Its own translation unit: in
@@ -22,17 +23,17 @@ void TUnk_A4BE10::fn_7100A083E0() {
     fn_710096C3B0(2, this);
 }
 
-AkUInt32 TUnk_A4BE10::fn_7100A4CB50() {
-    return 0;
+AKRESULT TUnk_A4BE10::fn_7100A4CB50(TUnk_A4BE10* in_pChild) {
+    return AK_NotImplemented;
 }
 
-AkUInt32 TUnk_A4BE10::fn_7100A4CB60() {
-    return 0;
+AKRESULT TUnk_A4BE10::fn_7100A4CB60(AkNodeObjectKey in_id) {
+    return AK_NotImplemented;
 }
 
 void TUnk_A4BE10::fn_7100A4CB70(TUnk_A4BE10* in_pChild) {}
 
-void TUnk_A4BE10::fn_7100A4CB80() {}
+void TUnk_A4BE10::fn_7100A4CB80(AkNodeObjectKey in_id) {}
 
 void TUnk_A4BE10::fn_7100A4CC30() {}
 
