@@ -163,6 +163,51 @@ static inline void releaseObject(T*& object) {
     }
 }
 
+const char* EffectUpdateJob::_TYPE_NAME = "EffectUpdateJob";
+
+unsigned int EffectManager::fn_710016BA70(EffectManager* manager, void*) {
+    const ml::IDrDrawWorkInfo* info = manager->m_updateJobInfo;
+    if (info != nullptr && effect::SystemManager::getPtr() != nullptr) {
+        effect::SystemManager::getPtr()->apply(reinterpret_cast<const ptlib::DrDrawWorkInfoEF*>(info));
+    }
+    return 0;
+}
+
+void EffectUpdateJob::fn_710016BAC0(anm::Job& job) {
+    EffectUpdateJob& updateJob = static_cast<EffectUpdateJob&>(job);
+    // the sends walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    EffectCasterSend** sends = updateJob.m_sends;
+    for (unsigned int i = 0; i < updateJob.m_count; ++sends, ++i) {
+        EffectCasterSend* send = *sends;
+        if (send != nullptr && send->m_caster != nullptr && !send->m_caster->m_isDead) {
+            const UpdateInfo& info = *updateJob.m_info;
+            if (send->m_point != nullptr) {
+                send->m_point->update(info);
+            }
+            if (send->m_caster != nullptr) {
+                send->m_caster->update(info);
+            }
+            if (send->m_point != nullptr) {
+                for (int j = 0; j < send->m_point->getPointCount(); ++j) {
+                    send->m_point->setDirty(j, true);
+                }
+            }
+        }
+    }
+}
+
+void EffectUpdateJob::fn_710016BBC0(anm::Job& job) {
+    EffectUpdateJob& updateJob = static_cast<EffectUpdateJob&>(job);
+    // the sends walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    EffectCasterSend** sends = updateJob.m_sends;
+    for (unsigned int i = 0; i < updateJob.m_count; ++i, ++sends) {
+        EffectCasterSend* send = *sends;
+        if (send != nullptr && send->m_caster != nullptr && !send->m_caster->m_isDead) {
+            send->m_caster->postUpdate(*updateJob.m_info);
+        }
+    }
+}
+
 EffectManager::~EffectManager() {
     m_updateJobInfo = nullptr;
     if (m_updateJobRunning == 1) {
@@ -1193,6 +1238,38 @@ void EffectManager::updateLayerPost(const UpdateInfo& info, unsigned int layers)
     }
 }
 
+void EffectManager::fn_710016E960(const UpdateInfo& info, unsigned int layers) {
+    for (unsigned long i = 0; i < 32; ++i) {
+        if (layers & (1 << i)) {
+            CasterGroup& group = m_casterGroups[i];
+            unsigned int count = group.m_size;
+            CasterGroup::iterator it = group.begin();
+            unsigned int numBatches = count / 4;
+            unsigned int rem = count % 4;
+            for (unsigned int b = 0; b < numBatches; ++b) {
+                EffectUpdateJob job(4);
+                job.m_info = &info;
+                for (unsigned int k = 0; k < 4; ++k) {
+                    job.m_sends[k] = &*it;
+                    ++it;
+                }
+                m_jobQueue->push(job);
+            }
+            if (rem != 0) {
+                EffectUpdateJob job(rem);
+                job.m_info = &info;
+                for (unsigned int k = 0; k < rem; ++k) {
+                    job.m_sends[k] = &*it;
+                    ++it;
+                }
+                m_jobQueue->push(job);
+            }
+        }
+    }
+    m_threadPool->processAllJob(*m_jobQueue);
+    m_threadPool->waitForCompletion();
+}
+
 void EffectManager::tail(const UpdateInfo& info, bool flag) {
     if (m_destroySystem && effect::SystemManager::getPtr() != nullptr) {
         effect::SystemManager::destroy();
@@ -1342,4 +1419,21 @@ float RimBloomCalc::getVal(float frame, unsigned int index) const {
     return keys.back().m_value;
 }
 
+EffectUpdateJob::EffectUpdateJob(unsigned int count)
+    : anm::Job(_TYPE_NAME, sizeof(EffectUpdateJob), 0), m_count(count), m_info(nullptr) {}
+
 }  // namespace fw
+
+namespace ml {
+template <>
+void threadval<fw::EffectCasterSend::SendValue>::VALUE::fn_7100BBFCE0(VALUE* dst) const {
+    // the size on the left: the original compares it with the index (cmp size, i; b.hi), not the index with it
+    for (unsigned long i = 0; dst->m_value.m_mtxAndNames.size() > i; ++i) {
+        dst->m_value.m_mtxAndNames[i] = m_value.m_mtxAndNames[i];
+    }
+    dst->m_value.m_scl = m_value.m_scl;
+    dst->m_value.m_frame = m_value.m_frame;
+    dst->m_value.m_stateName = m_value.m_stateName;
+}
+
+}  // namespace ml

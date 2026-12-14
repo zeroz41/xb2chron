@@ -670,3 +670,11 @@ void SystemManager::updateKizunaPos(int index, KizunaWork& work) {
 }
 
 }  // namespace effect
+
+namespace ml {
+// the render side's queue starts empty: the copy drops dst's commands instead of copying this one's
+template <>
+void threadval<mm::mtl::FixedVector<effect::SystemManager::Command, 1152> >::VALUE::fn_7100BBFCE0(VALUE* dst) const {
+    dst->m_value.clear();
+}
+}  // namespace ml

@@ -18,6 +18,7 @@
 #include "classes/fw/EffectCasterSend.h"
 #include "classes/fw/RimBloomCalc.h"
 #include "ml/StlCustomAllocator.h"
+#include "anm/JobQueue.h"
 #include <string>
 #include <unordered_map>
 
@@ -45,6 +46,24 @@ namespace anm { class JobQueue; }
 namespace fw {
 // effect categories (setCategory hands one to effect::SystemManager::es_set_category)
 enum EF_CATEGORY : int;
+
+// Switch 2: a job updating up to four casters' sends of a layer (EffectManager::fn_710016E960 batches them four a
+// job into m_jobQueue; the names of its fields are not the original's)
+class EffectUpdateJob : public anm::Job {
+public:
+    // out of line (0x7100174F90: the size 0x40, function 0, the count at 0x30, m_info cleared)
+    explicit EffectUpdateJob(unsigned int count);
+    // JobQueue function 0 (the constructor registers it): updateLayer's update of each send (its point, its caster,
+    // then every point marked dirty)
+    static void fn_710016BAC0(anm::Job& job);
+    // JobQueue function 1 (the constructor registers it): updateLayerPost's postUpdate of each send's caster
+    static void fn_710016BBC0(anm::Job& job);
+    static const char* _TYPE_NAME;  // "EffectUpdateJob"
+
+    EffectCasterSend* m_sends[4];
+    unsigned int m_count;
+    const UpdateInfo* m_info;
+};
 
 // table 0x7100B41428; the base at 0x18 is ml::IDrDrawCallback (the destructor hands it to
 // ScnRenderDrSys::releaseCallBack; its secondary table's slots are IDrDrawCallback's begin..finalRender)
@@ -91,6 +110,13 @@ public:
     // Switch 2: Framework::tail's call on frames the DevGraph gate skips: the part of tail that destroys a pending
     // effect system and, unpaused, flips its frame bit
     void fn_7100170860(fw::UpdateInfo const& info, bool pause);
+    // Switch 2 (Framework::update calls it where Switch 1 called updateLayer): queues the layers' sends four an
+    // EffectUpdateJob and has the thread pool run them
+    void fn_710016E960(fw::UpdateInfo const& info, unsigned int layers);
+    // Switch 2: the effect update job the constructor enters on WorkCpu group m_updateJobGroup (apply wakes it):
+    // applies the draw info apply kept to the effect system, if there is one (WorkCpu's job data, the manager itself,
+    // typed here)
+    static unsigned int fn_710016BA70(EffectManager* manager, void*);
     virtual void begin();  // slot 8
     virtual void end();  // slot 9
     virtual void apply(ml::IDrDrawWorkInfo const*);  // slot 10

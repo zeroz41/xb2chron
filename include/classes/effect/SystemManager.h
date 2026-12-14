@@ -189,4 +189,10 @@ public:
 };
 }  // namespace effect
 
+namespace ml {
+// the queue's copy (VALUE table slot 0, 0x71008AFBD0) copies no command: it only empties dst
+template <>
+void threadval<mm::mtl::FixedVector<effect::SystemManager::Command, 1152> >::VALUE::fn_7100BBFCE0(VALUE* dst) const;
+}  // namespace ml
+
 #endif
