@@ -46,6 +46,27 @@ public:
     AkUInt8 pad_16[0x6];
 };
 
+// What TUnk_A86480::fn_7100A864B0 answers (x0: the result and the samples consumed, x1: the frames made; the names are
+// not the original's).
+struct TUnk_A864B0Result {
+    AKRESULT m_eResult;     // AK_DataReady, AK_NoDataReady or AK_NoMoreData
+    AkUInt32 m_uConsumed;   // samples m_position moved by (before loops)
+    AkUInt32 m_uFrames;     // output frames
+};
+
+// A TUnk_E5E160 source's resampling cursor (its +0xA0, 0x10 bytes): a fractional position and the rate of source
+// samples per output frame (named after its first function; the names are not the original's).
+class TUnk_A86480 {
+public:
+    // Starts at in_pPos's current sample with the rate in_pPos->m_uSampleRate / in_uOutRate.
+    void fn_7100A86480(const TUnk_A86010* in_pPos, AkUInt32 in_uOutRate);
+    // Advances by in_uFrames output frames, moving in_pPos (and its loops; body not written).
+    TUnk_A864B0Result fn_7100A864B0(AkUInt32 in_uFrames, TUnk_A86010* io_pPos);
+
+    double m_dPos;   // +0x0
+    double m_dRate;  // +0x8
+};
+
 // Interpolates a source's analysis data (TUnk_E5E160's +0x98, 8 bytes; role name after its function, not the
 // original's).
 class TUnk_A86180 {

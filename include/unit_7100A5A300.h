@@ -120,6 +120,8 @@ struct TUnk_1CA660Entry {
 // The object behind lbl_71011CA660 (0x48 bytes from pool 0x10; the sound engine's init fn_71009D1520 builds it inline
 // and calls fn_7100A5A300, its term fn_71009D1AC0 calls fn_7100A5A500 and frees it): an array of 0x30-byte items,
 // a lock, and the system tick of the last frame that had items (fn_7100A9DE40). The names are not the original's.
+struct TUnk_BufferPosInfo;  // unit_7100ACC4D0.h
+
 class TUnk_1CA660 {
 public:
     // Set-up: reserves 8 items when it has fewer (52 when that fails; not written).
@@ -133,6 +135,9 @@ public:
     void fn_7100A5A620(AkUInt32 in_playingID, void* in_pCookie);
     void fn_7100A5A560(AkUInt32 in_playingID, void* in_pCookie, AkReal32 in_fRate);
     void fn_7100A5A720(AkUInt32 in_playingID, void* in_pCookie);
+    // TUnk_E5E160's slot 7 hands it in_rPosInfo for its playing id under m_lock (callers fn_7100A85010,
+    // fn_7100A85410; inferred the SDK's UpdatePosition; body not written).
+    void fn_7100A5A800(AkUInt32 in_playingID, const TUnk_BufferPosInfo& in_rPosInfo, void* in_pCookie);
 
     AkNodeArray<TUnk_1CA660Item> m_items;     // +0x0
     AkNodeArray<TUnk_1CA660Entry> m_entries;  // +0x10 (the name is not the original's)

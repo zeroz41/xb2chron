@@ -159,6 +159,83 @@ struct AkPoolArray {
         return true;
     }
 
+    // Appends a default-built item (the SDK's AkArray::AddLast role); the growth by half is passed to
+    // GrowArray(AkUInt32) (fn_7100A70F60 calls fn_7100A74A60 that way).
+    T* AddLast() {
+        AkUInt32 cItems = m_uLength;
+        if (cItems >= m_uReserved && !GrowArray(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1))) {
+            return 0;
+        }
+        if (cItems < m_uReserved) {
+            T* pEnd = m_pItems + m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray(AkUInt32) role; fn_7100A74A60).
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
+        T* pNewItems;
+        size_t cItems = m_uLength;
+        if (m_pItems) {
+            pNewItems = static_cast<T*>(fn_710096C390(TPool, m_pItems, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            pNewItems = static_cast<T*>(fn_710096C370(TPool, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_pItems && m_pItems != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    new (pNewItems + i) T;
+                    pNewItems[i] = m_pItems[i];
+                    m_pItems[i].~T();
+                }
+                fn_710096C3B0(TPool, m_pItems);
+            }
+        }
+        m_pItems = pNewItems;
+        m_uReserved = uNewReserve;
+        return true;
+    }
+
+    // Sets the length to in_uiSize, growing the reserve to exactly that and building the new items (the SDK's
+    // AkArray::Resize role; fn_7100A74860).
+    bool Resize(AkUInt32 in_uiSize) {
+        AkUInt32 cItems = m_uLength;
+        if (in_uiSize < cItems) {
+            for (AkUInt32 i = in_uiSize; i < cItems; ++i) {
+                m_pItems[i].~T();
+            }
+            m_uLength = in_uiSize;
+            return true;
+        }
+        if (in_uiSize > m_uReserved) {
+            if (!GrowArray(in_uiSize - m_uReserved)) {
+                return false;
+            }
+        }
+        for (size_t i = cItems; i < in_uiSize; ++i) {
+            AkPlacementNew(m_pItems + i) T;
+        }
+        m_uLength = in_uiSize;
+        return true;
+    }
+    // Empties the array and copies in_rSource's items in (the SDK's AkArray::Copy role).
+    AKRESULT Copy(const AkPoolArray& in_rSource) {
+        RemoveAll();
+        if (Resize(in_rSource.m_uLength)) {
+            for (AkUInt32 i = 0; i < in_rSource.m_uLength; ++i) {
+                m_pItems[i] = in_rSource.m_pItems[i];
+            }
+            return AK_Success;
+        }
+        return AK_Fail;
+    }
+
     // Inserts a default-built item at in_uIndex, moving the following ones up (the SDK's AkArray::Insert role).
     T* Insert(AkUInt32 in_uIndex) {
         AkUInt32 cItems = m_uLength;
@@ -347,10 +424,49 @@ struct TUnk_TrackerKeyFlag {
 };
 
 // An item of the tracker's m_groups (0x38 bytes from pool 9): its destructor terms the pool-0 array at +0x28.
-struct TUnk_TrackerGroup {
-    ~TUnk_TrackerGroup() { m_values.Term(); }
-    AkUInt8 m_data[0x28];                 // +0x0 (layout not mapped)
-    AkPoolArray<AkUInt32, 0> m_values;    // +0x28 (role and item type unproven)
+// An item of TUnk_A70AE0::m_values: 8 bytes built as -1 (an id, inferred from AK_INVALID_GAME_OBJECT; named
+// after its array's Resize, fn_7100A74860; the name is not the original's).
+struct TUnk_A74860 {
+    TUnk_A74860() : m_uId(-1) {}
+    AkUInt64 m_uId;  // (role unproven)
+};
+
+// Built by AddLast (fn_7100A70F60) as {-1, -1, 0, 0, 1.0, 0, 0}; the field names are not the original's.
+struct TUnk_A70AE0 {
+    TUnk_A70AE0()
+        : m_uKey(-1), m_uOtherKey(-1), m_uCount(0), m_fGain(0), m_fScale(1.0f), m_fBias(0), m_fPower(0) {}
+    ~TUnk_A70AE0() { m_values.Term(); }
+    // Copies the fields, then m_values by Copy (the tracker's GrowArray, fn_7100A74A60, moves the groups with it).
+    TUnk_A70AE0& operator=(const TUnk_A70AE0& in_other) {
+        m_uKey = in_other.m_uKey;
+        m_uOtherKey = in_other.m_uOtherKey;
+        m_uCount = in_other.m_uCount;
+        m_fGain = in_other.m_fGain;
+        m_fScale = in_other.m_fScale;
+        m_fBias = in_other.m_fBias;
+        m_fPower = in_other.m_fPower;
+        m_values.Copy(in_other.m_values);
+        return *this;
+    }
+    // Whether the group is heard: it has members and sqrt(m_fPower) * m_fGain passes g_fVolumeThreshold (caller
+    // fn_7100B41900 walks the tracker's m_groups with it; roles unproven).
+    bool fn_7100A70AE0();
+
+    AkUInt64 m_uKey;                      // +0x0: fn_7100A70F60 finds a group by it (role unproven)
+    AkUInt64 m_uOtherKey;                 // +0x8 (role unproven)
+    AkUInt32 m_uCount;                    // +0x10 (role unproven)
+    AkReal32 m_fGain;                     // +0x14 (role unproven)
+    AkReal32 m_fScale;                    // +0x18 (role unproven)
+    AkReal32 m_fBias;                     // +0x1C: copied as a float (role unproven)
+    AkReal32 m_fPower;                    // +0x20: fn_7100A70AE0 takes its square root (role unproven)
+    AkPoolArray<TUnk_A74860, 0> m_values; // +0x28 (role unproven)
+};
+
+// The tracker's m_groups (named after its first function; the name is not the original's).
+struct TUnk_A70F60 : public AkPoolArray<TUnk_A70AE0, 9> {
+    // The group keyed in_uKey, else a new one from AddLast (its key left -1 for the caller; callers fn_7100B01140,
+    // fn_7100B01580).
+    TUnk_A70AE0* fn_7100A70F60(AkUInt64 in_uKey);
 };
 
 // An entry of the tracker's m_pending (0x10 bytes, sorted by m_pKey; role names, not the original's).
@@ -450,7 +566,7 @@ public:
     AkUInt64 m_uLastId;                  // +0x50: -1 from the constructor (role unproven)
     AkUInt32 m_uExtraActive;  // +0x58: the key fn_7100A71280 switches to; fn_7100A71D30 tests it (role unproven)
     AkReal32 m_fLevel;        // +0x5C: 1.0 from the constructor (role unproven)
-    AkPoolArray<TUnk_TrackerGroup, 9> m_groups;  // +0x60 (role unproven)
+    TUnk_A70F60 m_groups;                        // +0x60 (role unproven)
     TUnk_A71420 m_stateBlock;                    // +0x70 (role unproven)
     AkReal32 m_fGainA;                           // +0xB0: 1.0 from the constructor (role unproven)
     AkReal32 m_fGainB;                           // +0xB4: 1.0 from the constructor (role unproven)
@@ -539,11 +655,14 @@ public:
     // Read the media header into a position and a count / set them (slot 28's helpers).
     void fn_7100A849A0(AkUInt32* out_puPos, AkUInt16* out_puCount);
     AKRESULT fn_7100A84AC0(AkUInt32 in_uPos, AkUInt16 in_uCount);
+    // When the voice registered for buffering notifications (m_uRegisteredNotif bit 22), reports m_stream's buffering
+    // status through the stream's slots 5, 10 and 11 (slot 10 ends with it; body not written).
+    void fn_7100A84890();
 
     TUnk_A86010 m_position;        // +0x24: the decode position (the name is not the original's)
     TUnk_A867D0 m_stream;          // +0x40: the media stream (the name is not the original's)
     TUnk_A86180 m_analysisCursor;  // +0x98: reads m_pAnalysis (the name is not the original's)
-    AkUInt8 pad_A0[0x10];
+    TUnk_A86480 m_resampler;       // +0xA0 (the name is not the original's)
     TUnk_A28B20 m_markers;         // +0xB0
     SourceCodecFactory m_pfnCreateCodec;  // +0xC0 (the name is not the original's)
     SourceCodec* m_pCodec;         // +0xC8 (the name is not the original's)
@@ -606,12 +725,15 @@ public:
     CAkLock m_lockA;                                   // +0x38 (role unproven)
     CAkLock m_lockB;                                   // +0x58 (role unproven)
     AkUInt32 m_uCount;                                 // +0x78 (role unproven)
-    void* m_pBlock;                                    // +0x80: from pool 0 (role unproven)
-    void* m_pNextBlock;                                // +0x88 (role unproven)
+    // +0x80: from pool 0: the speaker angles in radians (fn_7100A82C10 hands out up to three in degrees; role from
+    // that reader).
+    AkReal32* m_pBlock;
+    AkReal32 m_fHeightAngle;                           // +0x88: radians (fn_7100A82C10 hands it out in degrees)
+    AkUInt32 m_uNumAngles;                             // +0x8C: fn_7100A82CC0 keeps the block's count (role unproven)
 };
 
-// The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A769C0 clears the 0x90 bytes at
-// lbl_71011CB780, fn_7100A769F0 frees that table's blocks (pool 0). Not written; roles unproven.
+// The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A769C0 clears the unit's
+// per-order tables (s_apOrderTablesA..C), fn_7100A769F0 gives their blocks back to pool 0 (roles unproven).
 void fn_7100A769C0();
 void fn_7100A769F0();
 
@@ -624,6 +746,13 @@ void fn_7100A7B0C0(AkUInt32 in_ePannerType, AkChannelConfig in_inputConfig, AkCh
 // fn_7100A7B080: fn_7100A7B0C0 without a panner and at the origin (lead: the direct speaker volumes).
 void fn_7100A7B080(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkUInt32 in_uPannerKey,
                    AkReal32* out_pVolumes, AkReal32 in_fCenterPerc);
+// fn_7100A7DB90: equal-power gains of a position in the unit square over front left/right, then the back pair (after a
+// silent center when in_uChannelMask has the front center speaker); the caller is fn_7100A7C300 (roles unproven).
+void fn_7100A7DB90(AkReal32* out_pVolumes, AkUInt32 in_uChannelMask, AkReal32 in_fX, AkReal32 in_fY);
+// fn_7100A7DCB0: equal-power gains of a position over front left/right/center (two thirds / one third of the front
+// share) and the back pair; the back share is 1 - 1.2 y below y = 0.5, else 0.8 (1 - y) (caller fn_7100A7C300;
+// roles unproven).
+void fn_7100A7DCB0(AkReal32* out_pVolumes, AkReal32 in_fX, AkReal32 in_fY);
 // fn_7100A76BC0: 31 for an objects output configuration (type 3); reads in_pSource's +0x44 / +0x45 bytes and its
 // first 0x48 bytes (type not recovered). The sink context's slot 18 (fn_7100A40630) passes key 0.
 AKRESULT fn_7100A76BC0(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
