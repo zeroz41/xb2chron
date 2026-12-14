@@ -26185,7 +26185,7 @@ _ZN2gf2pc14StateUtilField23calcWallPreparePositionERNS_15GfComPropertyPcERKN2mm4
 _ZN2gf2pc14StateUtilField21isWallPreparePositionERNS_15GfComPropertyPcERKN2mm4Vec3E = .text:0x005DF4E0; // type:function size:0x60 scope:global
 _ZN2gf2pc14StateUtilField19isEnableWallPrepareERNS_15GfComPropertyPcE = .text:0x005DF540; // type:function size:0x5C scope:global
 _ZN2gf2pc14StateUtilField27isEnableWallAdsorptionStartERNS_15GfComPropertyPcERKN2mm4Vec3ES7_ = .text:0x005DF5A0; // type:function size:0xB8 scope:global
-fn_71005DF660 = .text:0x005DF660; // type:function size:0x290 scope:global
+_ZN2gf2pc14StateUtilField13fn_71005DF660ERNS_15GfComPropertyPcERKN2mm4Vec3Ef = .text:0x005DF660; // type:function size:0x290 scope:global
 _ZN2gf2pc14StateUtilField21sendMessageWallChildsERNS_15GfComPropertyPcERN2fw7MessageE = .text:0x005DF8F0; // type:function size:0x1D8 scope:global
 _ZN2gf2pc14StateUtilField12isNearPlayerERNS_15GfComPropertyPcERKN2mm4Vec3Ef = .text:0x005DFAD0; // type:function size:0x270 scope:global
 _ZN2gf2pc14StateUtilField18resetCameraForWallERNS_15GfComBehaviorPcENS1_6TimingE = .text:0x005DFD40; // type:function size:0x70 scope:global
@@ -70058,7 +70058,7 @@ _ZN2gf13GfMenuObjTips6s_OpenE = .bss:0x011B1BF0; // type:object size:0x10 scope:
 lbl_71011B1C00 = .bss:0x011B1C00; // type:object size:0x20 scope:global
 lbl_71011B1C20 = .bss:0x011B1C20; // type:object size:0x20 scope:global
 _ZN2gfL9s_contextE = .bss:0x011B1C40; // type:object size:0x8 scope:global
-lbl_71011B1C48 = .bss:0x011B1C48; // type:object size:0x8 scope:global
+_ZN2gf13GfMenuObjUtil15s_titleWaveFlagE = .bss:0x011B1C48; // type:object size:0x8 scope:global
 _ZZN2mm3mtl12PtrSingletonIN2ui14UIColorLibraryEE3sysEvE10s_instance = .bss:0x011B1C50; // type:object size:0x10 scope:weak
 _ZGVZN2gf13GfMenuObjUtil14getPresetColorEPKcE13s_presetColor = .bss:0x011B1C60; // type:object size:0x8 scope:global
 _ZZN2gf13GfMenuObjUtil14getPresetColorEPKcE13s_presetColor = .bss:0x011B1C68; // type:object size:0x18 scope:global

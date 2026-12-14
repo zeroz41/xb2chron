@@ -413,6 +413,9 @@ public:
     // Switch 2 only (0x710052F8A0, this class's unit): the bool fn_710052F880 sets; GfMenuObjTitle's list opens
     // instead of deciding item 7 while it (or add-on 3, or isOnlyIra) holds
     static bool fn_710052F8A0();
+    // Switch 2 only (lbl_71011B1C48, this class's unit .bss): fn_710052F880 sets it, fn_710052F8A0 returns it,
+    // fn_710052F8B0 copies it into the save data's m_waveBattleState[0x360] (the name is not the original's)
+    static bool s_titleWaveFlag;
     // the list's blades meet every blade condition of the mission
     static bool checkMissionCond(unsigned int mission, const GfMenuBladeList* list);
     // Switch 2 only (0x7100528BC0, after checkMissionCond in this class's unit): checkMissionCond's place in

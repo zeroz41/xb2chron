@@ -338,6 +338,25 @@ bool StateUtilField::isBigSplashFallSpeed(gf::GfComBehaviorPc& behavior) {
     return speed <= -param->m_bigSplashFallSpeed;
 }
 
+void StateUtilField::setWaterDiveMove(gf::GfComPropertyPc& property, bool dive) {
+    GfComTransform* transform = property.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    fw::Transform& local = transform->m_childFrame->getLocalTransformForWrite();
+    if (dive) {
+        float surface = property.m_waterSurfaceY - property.m_chestHeight;
+        mm::Vec3 pos(property.m_pos);
+        local.position = mm::Vec3(0.0f, property.m_pos.y - surface, 0.0f);
+        pos.y = surface;
+        property.m_pos = pos;
+        property.m_wallJumpState = 1;
+    } else {
+        local.position = mm::Vec3::zero;
+        local.rotation = mm::Quat::identity;
+        property.m_owner->findComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR)->resetHeadColPosition(property.m_transform);
+        property.m_wallJumpState = 0;
+    }
+    transform->m_childFrame->syncWorldTransform();
+}
+
 bool StateUtilField::isSwimMoveFromAir(gf::GfComPropertyPc& property) {
     const GfPropertyField::WaterParam* param =
         property.m_field.m_paramList->getAdapter(9).get<GfPropertyField::WaterParam>();
@@ -353,7 +372,7 @@ void StateUtilField::startWaterWarpFade(gf::GfComBehaviorPc& behavior) {
 }
 
 bool StateUtilField::isInterruptionWater(gf::GfComPropertyPc& property) {
-    float surface = property.pad_118 - property.m_chestHeight;
+    float surface = property.m_waterSurfaceY - property.m_chestHeight;
     return property.m_pos.y - surface >= 0.2f;
 }
 
@@ -507,8 +526,17 @@ bool StateUtilField::isEnableWallPrepare(gf::GfComPropertyPc& property) {
 bool StateUtilField::isEnableWallAdsorptionStart(gf::GfComPropertyPc& property, const mm::Vec3& wallPos,
                                                  const mm::Vec3& preparePos) {
     const WallAiParam* param = AgentUtilField::getAIParamAdapter(property, PARAM_ID_FIELD_AI(5)).get<WallAiParam>();
-    float minDistSq = param->minDist * param->minDist;
+    if (fn_71005DF660(property, wallPos, param->minDist)) {
+        return false;
+    }
+    return isWallPreparePosition(property, preparePos);
+}
+
+bool StateUtilField::fn_71005DF660(gf::GfComPropertyPc& property, const mm::Vec3& pos, float range) {
+    float rangeSq = range * range;
     GfGamePlayerFormation* formation = GfGamePlayerFormation::sys();
+    // declared before the loop: the original keeps it in one stack slot across the unrolled iterations
+    mm::Vec3 diff;
     for (unsigned int i = 0; i < 6; i++) {
         if (i == property.m_setupKind) {
             continue;
@@ -521,12 +549,28 @@ bool StateUtilField::isEnableWallAdsorptionStart(gf::GfComPropertyPc& property, 
         if (target->m_state != 3) {
             continue;
         }
-        mm::Vec3 diff = wallPos - target->pad_10;
-        if (diff.dot(diff) <= minDistSq) {
-            return false;
+        diff = pos - target->pad_10;
+        if (diff.dot(diff) <= rangeSq) {
+            return true;
         }
     }
-    return isWallPreparePosition(property, preparePos);
+    return false;
+}
+
+void StateUtilField::sendMessageWallChilds(gf::GfComPropertyPc& property, fw::Message& msg) {
+    GfComBehaviorPc* behavior = property.m_owner->getComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR);
+    GfGamePlayerFormation* formation = GfGamePlayerFormation::sys();
+    // index 0 (the leader) skipped in the loop, not by starting at 1: the original reloads m_setupKind each
+    // iteration, which a loop from 1 does not
+    for (unsigned int i = 0; i < 9; i++) {
+        if (i == 0) {
+            continue;
+        }
+        const GfGamePlayerFormation::Player& player = formation->m_players[i];
+        if ((property.m_setupKind == 0 && player.m_standalone) || property.m_setupKind == player.m_followIndex) {
+            StateUtil::sendMessageGfObj(*behavior, player.m_handle, msg);
+        }
+    }
 }
 
 bool StateUtilField::isNearPlayer(gf::GfComPropertyPc& property, const mm::Vec3& pos, float range) {
