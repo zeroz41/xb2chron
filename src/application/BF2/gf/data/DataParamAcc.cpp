@@ -25,11 +25,6 @@
 
 namespace gf {
 namespace _gfdac {
-// room for any one IDataObj (the largest is 0x90 bytes; the name of the field is not the original's)
-struct ACCMEM {
-    unsigned long m_mem[0x90 / 8];
-};
-
 // the IDataObjs of the DataParamAccs alive at a time
 ml::fixed_size_alloc_inside<ACCMEM, 128> s_accbuf;
 

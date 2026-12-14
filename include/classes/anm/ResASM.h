@@ -129,6 +129,12 @@ struct ResState {
     const ResBlendTree* m_pTree;  // type 2's (the name is not the original's)
 };
 
+// orders an animation state machine's states against a name (std::lower_bound's comparator in
+// Util::getVariableMinMax; the name is the symbol's)
+struct CompResState {
+    bool operator()(const ResState* state, const char* name) const { return strcmp(state->m_name, name) < 0; }
+};
+
 // one clip of a state: 0xE8 bytes (the fields' names are not the original's)
 struct ResClipData {
     ResClipData();

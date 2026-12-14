@@ -14,6 +14,13 @@ namespace gf {
 // what kind of object a DataParamAcc reads (its constructor's third argument)
 enum GimmickType : int {};  // 1: a treasure box (DataObjGmk reads its GfBdatRsc TboxList rows)
 
+namespace _gfdac {
+// room for any one IDataObj (the largest is 0x90 bytes; the name of the field is not the original's)
+struct ACCMEM {
+    unsigned long m_mem[0x90 / 8];
+};
+}  // namespace _gfdac
+
 // table 0x7100B4C800; 0x18 bytes on GfMenuFieldSkillList::addFieldSkillFromBlade's stack. It builds the object's
 // IDataObj in one of 128 slots of _gfdac::s_accbuf and forwards each accessor to it while it is valid.
 class DataParamAcc {

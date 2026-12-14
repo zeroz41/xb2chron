@@ -23,13 +23,6 @@
 
 namespace ml { namespace _wrootst {
 
-// a work entered for the next WorkRootState::entryWork (the names are not the original's)
-struct ENTRY {
-    unsigned int m_parent;  // the parent's id, 0xFFFFFFFF for the root
-    unsigned int m_work;
-    bool m_flag;            // wkEntryChild's flag
-};
-
 WorkRoot* s_pWorkRoot;
 unsigned int* s_aBitWID;   // 64 words: bit n of word w set while id w * 32 + n is in use
 WorkObj** s_apBitWID;      // 2048 works by id slot

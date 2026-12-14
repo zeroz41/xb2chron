@@ -4,6 +4,13 @@
 #include "classes/ml/WorkObj.h"
 
 namespace ml { namespace _wrootst {
+// a work entered for the next WorkRootState::entryWork (the names are not the original's)
+struct ENTRY {
+    unsigned int m_parent;  // the parent's id, 0xFFFFFFFF for the root
+    unsigned int m_work;
+    bool m_flag;            // wkEntryChild's flag
+};
+
 // table 0x7100B79AB0
 class WorkRoot : public ::ml::WorkObj {
 public:

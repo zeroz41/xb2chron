@@ -22,12 +22,6 @@
 
 namespace anm {
 
-// orders an animation state machine's states against a name (std::lower_bound's comparator in
-// Util::getVariableMinMax; the name is the symbol's)
-struct CompResState {
-    bool operator()(const ResState* state, const char* name) const { return strcmp(state->m_name, name) < 0; }
-};
-
 // a (speed) lerp blend tree's first and last points' positions when it follows the variable (Util::getVariableMinMax
 // inlines it for both kinds; the name is not the original's)
 template <typename T>
