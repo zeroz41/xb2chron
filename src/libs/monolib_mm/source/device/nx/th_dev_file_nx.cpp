@@ -2396,12 +2396,12 @@ void DevGraphNx::entrySasakiFont(const char* name) {
     s_sasakiFontName = name;
 }
 
-bool pad_detail::g_IsQuitRequired;
-nn::os::ThreadType pad_detail::g_thread;
-nn::os::TimerEventType pad_detail::g_TimerEvent;
-alignas(0x1000) unsigned char pad_detail::g_ThreadStack1[0x2000];
-
 namespace pad_detail {
+bool g_IsQuitRequired;
+nn::os::ThreadType g_thread;
+nn::os::TimerEventType g_TimerEvent;
+alignas(0x1000) unsigned char g_ThreadStack1[0x2000];
+
 // the lock around the vibration node update (the thread function and initializeVibration share it; the names are
 // not the original's)
 static CriticalSection& getVibrationSection() {

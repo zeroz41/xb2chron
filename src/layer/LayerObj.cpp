@@ -1226,9 +1226,11 @@ LayerObjTopDef::LayerObjTopDef(const void* resource) : m_sortObj(this) {
     m_stateFlags |= STATE_DISP;
     workIconCreate();
 }
-const unsigned short LayerObjUtil::UNIFORM_BLOCK_SIZE[12] = {
+namespace LayerObjUtil {
+const unsigned short UNIFORM_BLOCK_SIZE[12] = {
     0x80, 0x180, 0x80, 0x50, 0x60, 0x80, 0x60, 0x50, 0x80, 0x120, 0x40, 0x20,
 };
+}  // namespace LayerObjUtil
 int LayerObjUtil::getUniformBlockSizeAlOff(LayerUniType type) { return UNIFORM_BLOCK_SIZE[type]; }
 LayerObjTopDef::~LayerObjTopDef() {
     if (m_work != nullptr) {
