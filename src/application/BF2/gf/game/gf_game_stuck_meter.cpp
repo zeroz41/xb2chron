@@ -138,11 +138,11 @@ void GfFieldUndulator::BdatInfo::create(int id) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_EnUnd);
     m_flag.m_x = Bdat::getFlagVal(fp, "Flag", id, "UndX") != 0;
     m_flag.m_z = Bdat::getFlagVal(fp, "Flag", id, "UndZ") != 0;
-    pad_4 = static_cast<signed char>(Bdat::getValCheck(fp, "UndMinX", id, 4)) * 0.017453292f;
-    pad_8 = static_cast<signed char>(Bdat::getValCheck(fp, "UndMaxX", id, 4)) * 0.017453292f;
-    pad_c = static_cast<signed char>(Bdat::getValCheck(fp, "UndMinZ", id, 4)) * 0.017453292f;
-    pad_10 = static_cast<signed char>(Bdat::getValCheck(fp, "UndMaxZ", id, 4)) * 0.017453292f;
-    pad_14 = static_cast<unsigned int>(static_cast<unsigned char>(Bdat::getValCheck(fp, "UndDeg", id, 1))) * 0.0017453292f;
+    m_minX = static_cast<signed char>(Bdat::getValCheck(fp, "UndMinX", id, 4)) * 0.017453292f;
+    m_maxX = static_cast<signed char>(Bdat::getValCheck(fp, "UndMaxX", id, 4)) * 0.017453292f;
+    m_minZ = static_cast<signed char>(Bdat::getValCheck(fp, "UndMinZ", id, 4)) * 0.017453292f;
+    m_maxZ = static_cast<signed char>(Bdat::getValCheck(fp, "UndMaxZ", id, 4)) * 0.017453292f;
+    m_speed = static_cast<unsigned int>(static_cast<unsigned char>(Bdat::getValCheck(fp, "UndDeg", id, 1))) * 0.0017453292f;
 }
 
 void GfFieldUndulator::create(const CreateInfo& info) {

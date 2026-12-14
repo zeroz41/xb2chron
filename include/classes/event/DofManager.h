@@ -37,26 +37,26 @@ public:
     // as a direction; the float is not read
     static float calcDistSub(CharaObj* chara, float);
 
-    // fields play() sets; what they hold is not known yet (play(int, int) reads them from EVT_dof's "dist", "range",
-    // "pixel", "lens", "strength", "blend" columns, in that order)
+    // named from the ScnRenderDrSysParmAcc setters update() hands them to and EVT_dof's columns stop() reads them
+    // from ("dist", "range", "pixel", "lens", "strength", "blend", "pixelLv", "hlv"); not the original's names
     unsigned int pad_10;
     unsigned int m_flags;  // bits 0 and 1 set by play (the name is not the original's)
-    int pad_18;  // play's type
-    float pad_1c;  // play's first float (twice: 0x1c and 0x20)
-    float pad_20;
-    float pad_24;
-    bool pad_28;  // cleared by play
+    int m_type;  // play's type (calcDist's)
+    float m_dist;  // play's first float, "dist"
+    float m_curDist;  // setDoFDistance's: m_dist, or calcDist of it while flag 2 is set (role)
+    float m_range;  // setDoFRange
+    bool m_autoFocus;  // setDOFAutoFocus: playSimple sets it, play clears it
     unsigned char pad_29[0x3];
-    int pad_2c;  // the constructor's 0; playSimple's first argument (update and stop hand it to setDOFFocusNum)
-    float pad_30;  // the constructor's 0.1; playSimple's "foMin" (update and stop hand it to setDOFFocusMin)
-    float pad_34;
-    float pad_38;
-    float pad_3c;
-    float pad_40;
-    int pad_44;  // play's frame count
-    bool pad_48;
+    int m_focusNum;  // the constructor's 0; playSimple's first argument (setDOFFocusNum)
+    float m_focusMin;  // the constructor's 0.1; playSimple's "foMin" (setDOFFocusMin)
+    float m_pixelRatio;  // setDoFPixlRatio
+    float m_lens;  // setDoFLens
+    float m_strength;  // setDoFStrength
+    float m_blend;  // setDoFBlend
+    int m_pixelLv;  // setDofPixlLv (play's frame argument)
+    bool m_hlvMode;  // setDofHLvMode
     unsigned char pad_49[0x7];
-    const char* pad_50;  // play's name
+    const char* m_name;  // play's name
 };
 }  // namespace event
 

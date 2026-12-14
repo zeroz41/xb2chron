@@ -58,7 +58,7 @@ public:
     // ("Camera" 1/2, pushed while "Waitf") and its slow motion ("Slow", "Slowf"); once (m_uniteComboStarted)
     void StartUniteComboDirection();
     // the unite combo direction's frame: waits m_uniteComboStartWait (6 s) to start it, then shows its UI and voice at the row's
-    // "UIStartf"/"UIEndf"/"Voicef" frames (m_uniteComboSteps bits) and deletes it once the camera has played and pad_5d28 ran
+    // "UIStartf"/"UIEndf"/"Voicef" frames (m_uniteComboSteps bits) and deletes it once the camera has played and m_uniteComboWait ran
     // out (or, without camera, once its slow motion ended)
     void UpdateUniteComboDirection(const fw::UpdateInfo& info);
     // sets the difficulty's rates (pad_5c04-pad_5c58) unless pad_bit1 is set or nothing changed (difficulty 4 again:
@@ -538,7 +538,7 @@ public:
     unsigned int pad_5d20;  // a slow-motion request id (DeleteUniteComboDirection deletes it)
     // UpdateUniteComboDirection's frame count (30 per second) since the start (the name is not the original's)
     float m_uniteComboFrame;
-    float pad_5d28;  // StartUniteComboDirection: the camera's "Waitf" frames in seconds
+    float m_uniteComboWait;  // StartUniteComboDirection: the camera's "Waitf" frames in seconds; the name is not the original's
     // UpdateUniteComboDirection's time before the start (6 s) (the name is not the original's)
     float m_uniteComboStartWait;
     // RegisterUniteComboDirection stores the next four (u16 stores); pad_5d30 is a character index (-1 when reset)

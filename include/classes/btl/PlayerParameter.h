@@ -67,7 +67,7 @@ public:
     unsigned char m_artsPaletteNum;  // GetArtsPaletteNum (the name is not the original's)
     unsigned char m_bladeChangeType;  // GetBladeChangeType (the name is not the original's)
     bool m_isMindEye;  // IsMindEye returns it, StartMindEye sets it, EndMindEye clears it (the name is not the original's)
-    bool pad_643;  // returned by slot 75 (IsApplyMapRev); true after construction; meaning unknown
+    bool m_applyMapRev;  // returned by slot 75 (IsApplyMapRev, 2.0.0's name); true after construction; the name is not the original's
 };
 }  // namespace btl
 

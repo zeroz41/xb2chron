@@ -24,7 +24,7 @@ public:
             unsigned char m_x;
             unsigned char m_z;
         };
-        BdatInfo() : pad_4(0.0f), pad_8(0.0f), pad_c(0.0f), pad_10(0.0f), pad_14(0.0f) {
+        BdatInfo() : m_minX(0.0f), m_maxX(0.0f), m_minZ(0.0f), m_maxZ(0.0f), m_speed(0.0f) {
             m_flag.m_x = false;
             m_flag.m_z = false;
         }
@@ -32,11 +32,11 @@ public:
         // inline: the name is not the original's
         Flag getFlag() const { return m_flag; }
         Flag m_flag;  // update runs while either is set
-        float pad_4;   // UndMinX, as radians
-        float pad_8;   // UndMaxX
-        float pad_c;   // UndMinZ
-        float pad_10;  // UndMaxZ
-        float pad_14;  // UndDeg, in tenths of a degree, as radians
+        float m_minX;   // UndMinX, as radians (the names as GfWaveFieldUndulator::BdatInfo's; not the original's)
+        float m_maxX;   // UndMaxX
+        float m_minZ;   // UndMinZ
+        float m_maxZ;   // UndMaxZ
+        float m_speed;  // UndDeg, in tenths of a degree, as radians
     };
 
     explicit GfFieldUndulator(const CreateInfo* info);

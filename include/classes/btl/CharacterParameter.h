@@ -13,22 +13,25 @@ namespace btl {
 // the field names are not the original's)
 struct ENHANCE_EFFECT_DATA {
     unsigned short m_effect;  // the row's "EnhanceEffect"
-    // CharacterParameter::GetAdditionalEnhanceEffect hands the largest on (ENHANCE_DATA::pad_4; meaning unknown)
-    unsigned short pad_2;
-    // GetAdditionalEnhanceEffect answers the last one through its out parameter, else scales the value by it
-    // (0: percent, 1: as is, 2: 1.0, else 0; meaning unknown)
-    unsigned char pad_4;
-    unsigned char pad_5;  // GetAdditionalEnhanceEffect hands a nonzero one on with pad_6_0 (meaning unknown)
-    // GetAdditionalEnhanceEffect's flags (meanings unknown): pad_6_1 and pad_6_2 are handed on as ENHANCE_DATA's bits;
-    // with pad_6_3 the value is the largest, with pad_6_4 the smallest nonzero, else the sum
-    unsigned char pad_6_0 : 1;
-    unsigned char pad_6_1 : 1;
-    unsigned char pad_6_2 : 1;
-    unsigned char pad_6_3 : 1;
-    unsigned char pad_6_4 : 1;
+    // the effect table's (0x2D) "Param", or the row's float Param<m_param2Param>; CharacterParameter::
+    // GetAdditionalEnhanceEffect hands the largest on (ENHANCE_DATA::pad_4)
+    unsigned short m_param;
+    // how GetAdditionalEnhanceEffect scales the value (0: percent, 1: as is, 2: 1.0, else 0), or answers the last one
+    // through its out parameter (role, not the original's name)
+    unsigned char m_scaleType;
+    unsigned char m_name;  // the effect table's "Name" column; GetAdditionalEnhanceEffect hands a nonzero one on with m_indirect
+    unsigned char m_indirect : 1;  // the effect table's "Direct" column is 0
+    // the effect table's "Flag" column bits "UI" and "PG", handed on as ENHANCE_DATA's bits
+    unsigned char m_flagUI : 1;
+    unsigned char m_flagPG : 1;
+    // GetAdditionalEnhanceEffect keeps the largest value with m_takeMax, the smallest nonzero with m_takeMin, else
+    // the sum (roles, not the original's names)
+    unsigned char m_takeMax : 1;
+    unsigned char m_takeMin : 1;
     unsigned char pad_6_5 : 3;
     unsigned char pad_7;
-    float pad_8;  // the value (GetAdditionalEnhanceEffect; 1e6 for a row without one)
+    // the enhance row's float Param<m_valueParam> (GetAdditionalEnhanceEffect's value; 999999 for a row without one)
+    float m_value;
 };
 
 // one palette slot (ARTS_PALETTE_DATA::GetSlotDataConst); 0x18 bytes (the palette's stride; EnemyParameter's
@@ -153,8 +156,8 @@ public:
     // it) clears of the attack parameters at 0xE4-0xF0 (the name is not the original's)
     void ClearAttackParam() {
         pad_e4 = 0;
-        pad_e8 = 0;
-        pad_ea = 0;
+        m_weaponDamage = 0;
+        m_weaponStability = 0;
         m_weaponMinRange = 0;
         m_weaponRange = 0;
         pad_ed = 0;
@@ -211,7 +214,7 @@ public:
     int GetClass() const;
     // 2.0.0's symbols name it. What it does: from this parameter up through its drivers
     // (GetBuddyCharacterParameterConst) while slot 65 (IsBlade(false)) does not hold, answers the first holder's
-    // pad_5da (0 when the chain ends); BattleCharacter::NotifyBattleStart/AI_Move/GetBladeMovePos and
+    // m_kizunaLinkBdatID (0 when the chain ends); BattleCharacter::NotifyBattleStart/AI_Move/GetBladeMovePos and
     // DataManager::UpdateProc call it.
     unsigned short GetKizunaLinkBdatID() const;
     // 2.0.0's symbols name it. What it does: walks to the first non-blade (m_isNotBlade) up the driver chain (stops
@@ -432,8 +435,10 @@ public:
     // the fields are named after the BDAT columns InitializeAttackParam reads them from (not the original's names)
     unsigned short pad_e4;  // PlayerParameter's: GetWeaponID(-1), the row of table 0x92 the rest is read from
     unsigned short pad_e6;  // PlayerParameter's: GetEquipAccessory()
-    unsigned short pad_e8;  // table 0x92's "Damage" (GfGameUtil::getWpnDamage in a challenge); EnemyParameter's: 1
-    unsigned char pad_ea;  // table 0x92's "Stability"; EnemyParameter's: BtlSystemBalanceAccess's byte at 0x2C
+    // table 0x92's "Damage" and "Stability" (GfGameUtil::getWpnDamage/getWpnStability in a challenge); EnemyParameter's:
+    // 1 and BtlSystemBalanceAccess's byte at 0x2C (the names are not the original's)
+    unsigned short m_weaponDamage;
+    unsigned char m_weaponStability;
     // BattleCharacter::CheckWeaponDistance's ranges: a target within m_weaponRange and beyond m_weaponMinRange (0:
     // none) is in weapon distance (the names are not the original's)
     unsigned char m_weaponMinRange;
@@ -466,7 +471,7 @@ public:
     // slot; signed: it is read back with sign extension); Reset sets it to 0xFFFF (the name is not the original's)
     short m_registeredID;
     unsigned short pad_5d8;  // Utility::AI_GetResistantAttrNum passes it on
-    unsigned short pad_5da;  // GetKizunaLinkBdatID answers it
+    unsigned short m_kizunaLinkBdatID;  // GetKizunaLinkBdatID answers it (the name is not the original's)
     // InitializeEnhance's effect 0x119 value, 0 without one (mutable: InitializeEnhance is const; meaning unknown)
     mutable unsigned short pad_5dc;
     // a percentage of the max HP: ChainAttackManager::AddOverKillDamage starts no overkill while it is set and

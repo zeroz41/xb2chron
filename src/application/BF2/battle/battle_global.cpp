@@ -233,8 +233,8 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
         if (!camera->isPlayEnd()) {
             return;
         }
-        pad_5d28 -= info.m_frameTime;
-        if (!(pad_5d28 <= 0.0f)) {
+        m_uniteComboWait -= info.m_frameTime;
+        if (!(m_uniteComboWait <= 0.0f)) {
             return;
         }
     } else if (GetSlowProcData(pad_5d20) != nullptr) {
@@ -279,7 +279,7 @@ void BattleGlobal::StartUniteComboDirection() {
         if (cam) {
             fw::CameraManager::get()->m_layers[0].push(cam, 0.0f);
             m_uniteComboCamera = cam;
-            pad_5d28 = Bdat::getValCheckU8(fp, "Waitf", row) * (1.0f / 30.0f);
+            m_uniteComboWait = Bdat::getValCheckU8(fp, "Waitf", row) * (1.0f / 30.0f);
             if (BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(target)) {
                 chr->pad_EF5_0 = true;
                 pad_5d10 = target;
@@ -315,7 +315,7 @@ void BattleGlobal::DeleteUniteComboDirection() {
     m_uniteComboCamera = nullptr;
     pad_5d20 = 0;
     m_uniteComboFrame = 0;
-    pad_5d28 = 0;
+    m_uniteComboWait = 0;
     m_uniteComboStartWait = 0;
     pad_5d30 = -1;
     pad_5d32 = 0;

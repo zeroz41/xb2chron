@@ -6441,44 +6441,44 @@ void StatusManager::log(const char*, const char* format, ...) {
 namespace event {
 
 DofManager::DofManager()
-    : pad_10(0), m_flags(0), pad_18(1), pad_1c(0.0f), pad_20(0.0f), pad_24(5.0f), pad_28(false), pad_2c(0),
-      pad_30(0.1f), pad_34(5.0f), pad_38(0.6f), pad_3c(4.0f), pad_40(1.0f), pad_44(0), pad_48(false), pad_50("") {}
+    : pad_10(0), m_flags(0), m_type(1), m_dist(0.0f), m_curDist(0.0f), m_range(5.0f), m_autoFocus(false), m_focusNum(0),
+      m_focusMin(0.1f), m_pixelRatio(5.0f), m_lens(0.6f), m_strength(4.0f), m_blend(1.0f), m_pixelLv(0), m_hlvMode(false), m_name("") {}
 
 void DofManager::update() {
     if (!(m_flags & 1)) return;
-    if (pad_28) {
+    if (m_autoFocus) {
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
         acc.setDOFOverride(true);
         acc.setDoFDistance(0.0f);
         acc.setDoFRange(0.0f);
         acc.setDOFAutoFocus(true);
-        acc.setDOFFocusNum(pad_2c);
-        acc.setDOFFocusMin(pad_30);
-        acc.setDoFPixlRatio(pad_34);
-        acc.setDoFLens(pad_38);
-        acc.setDoFStrength(pad_3c);
-        acc.setDoFBlend(pad_40);
-        acc.setDofPixlLv(pad_44);
-        acc.setDofHLvMode(pad_48);
+        acc.setDOFFocusNum(m_focusNum);
+        acc.setDOFFocusMin(m_focusMin);
+        acc.setDoFPixlRatio(m_pixelRatio);
+        acc.setDoFLens(m_lens);
+        acc.setDoFStrength(m_strength);
+        acc.setDoFBlend(m_blend);
+        acc.setDofPixlLv(m_pixelLv);
+        acc.setDofHLvMode(m_hlvMode);
         m_flags &= ~2;
     } else {
-        if (pad_18 == 0) return;
-        if (m_flags & 2) pad_20 = calcDist(pad_18, pad_1c);
+        if (m_type == 0) return;
+        if (m_flags & 2) m_curDist = calcDist(m_type, m_dist);
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
         acc.setDOFOverride(true);
-        acc.setDoFDistance(pad_20);
-        acc.setDoFRange(pad_24);
+        acc.setDoFDistance(m_curDist);
+        acc.setDoFRange(m_range);
         acc.setDOFAutoFocus(false);
         acc.setDOFFocusNum(0);
         acc.setDOFFocusMin(0.0f);
-        acc.setDoFPixlRatio(pad_34);
-        acc.setDoFLens(pad_38);
-        acc.setDoFStrength(pad_3c);
-        acc.setDoFBlend(pad_40);
-        acc.setDofPixlLv(pad_44);
-        acc.setDofHLvMode(pad_48);
+        acc.setDoFPixlRatio(m_pixelRatio);
+        acc.setDoFLens(m_lens);
+        acc.setDoFStrength(m_strength);
+        acc.setDoFBlend(m_blend);
+        acc.setDofPixlLv(m_pixelLv);
+        acc.setDofHLvMode(m_hlvMode);
         m_flags &= ~2;
     }
 }
@@ -6531,12 +6531,12 @@ void DofManager::render() {
             }
             fw::debug::drawFont(px, py + 17, "foMin:    %.2f", acc.getDOFFocusMin());
         } else {
-            fw::debug::drawFont(px, py, "axis:     %s", getAxisName(pad_18));
+            fw::debug::drawFont(px, py, "axis:     %s", getAxisName(m_type));
             fw::debug::drawFont(px, py + 17, "dist:     %.2f", acc.getDoFDistance());
             fw::debug::drawFont(px, py + 34, "range:    %.2f", acc.getDoFRange());
         }
         fw::debug::drawFont(x + 5, y + 85, "DETAIL");
-        if (pad_50[0] != '\0') fw::debug::drawFont(x + 5, y + 85, "         [%s]", pad_50);
+        if (m_name[0] != '\0') fw::debug::drawFont(x + 5, y + 85, "         [%s]", m_name);
         fw::debug::drawFont(x + 10, y + 102, "pixel:    %.2f", acc.getDoFPixlRatio());
         fw::debug::drawFont(x + 10, y + 119, "lens:     %.2f", acc.getDoFLens());
         fw::debug::drawFont(x + 10, y + 136, "strength: %.2f", acc.getDoFStrength());
@@ -6605,16 +6605,16 @@ void DofManager::playSimple(int type, int id) {
     bool hlv = (short)Bdat::getValCheck(fp, "hlv", id, 5) > 0;
     const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "name", id, 7));
     m_flags |= 3;
-    pad_28 = true;
-    pad_2c = type;
-    pad_30 = foMin.real;
-    pad_34 = pixel.real;
-    pad_38 = lens.real;
-    pad_3c = strength.real;
-    pad_40 = blend.real;
-    pad_44 = pixelLv;
-    pad_48 = hlv;
-    pad_50 = name;
+    m_autoFocus = true;
+    m_focusNum = type;
+    m_focusMin = foMin.real;
+    m_pixelRatio = pixel.real;
+    m_lens = lens.real;
+    m_strength = strength.real;
+    m_blend = blend.real;
+    m_pixelLv = pixelLv;
+    m_hlvMode = hlv;
+    m_name = name;
 }
 
 FadeUpdater::FadeUpdater() : pad_0(0), pad_4(false), pad_c(false) {}
@@ -11270,60 +11270,60 @@ void CamEvaPlayerEff::play(void* data) {
 void DofManager::play(int type, float p0, float p1, float p2, float p3, float p4, float p5, int frame, bool flag,
                       const char* name) {
     m_flags |= 3;
-    pad_18 = type;
-    pad_1c = p0;
-    pad_20 = p0;
-    pad_24 = p1;
-    pad_28 = false;
-    pad_34 = p2;
-    pad_38 = p3;
-    pad_3c = p4;
-    pad_40 = p5;
-    pad_44 = frame;
-    pad_48 = flag;
-    pad_50 = name;
+    m_type = type;
+    m_dist = p0;
+    m_curDist = p0;
+    m_range = p1;
+    m_autoFocus = false;
+    m_pixelRatio = p2;
+    m_lens = p3;
+    m_strength = p4;
+    m_blend = p5;
+    m_pixelLv = frame;
+    m_hlvMode = flag;
+    m_name = name;
 }
 
 void DofManager::stop() {
     unsigned char* fp = Bdat::getFP("EVT_dof");
     m_flags = 0;
-    pad_18 = 1;
+    m_type = 1;
     Bdat::uVal val;
     val.ulong = Bdat::getValCheck(fp, "dist", Bdat::getIdTop(fp), 8);
-    pad_1c = val.real;
+    m_dist = val.real;
     val.ulong = Bdat::getValCheck(fp, "dist", Bdat::getIdTop(fp), 8);
-    pad_20 = val.real;
+    m_curDist = val.real;
     val.ulong = Bdat::getValCheck(fp, "range", Bdat::getIdTop(fp), 8);
-    pad_24 = val.real;
-    pad_28 = false;
-    pad_2c = 0;
-    pad_30 = 0.1f;
+    m_range = val.real;
+    m_autoFocus = false;
+    m_focusNum = 0;
+    m_focusMin = 0.1f;
     val.ulong = Bdat::getValCheck(fp, "pixel", Bdat::getIdTop(fp), 8);
-    pad_34 = val.real;
+    m_pixelRatio = val.real;
     val.ulong = Bdat::getValCheck(fp, "lens", Bdat::getIdTop(fp), 8);
-    pad_38 = val.real;
+    m_lens = val.real;
     val.ulong = Bdat::getValCheck(fp, "strength", Bdat::getIdTop(fp), 8);
-    pad_3c = val.real;
+    m_strength = val.real;
     val.ulong = Bdat::getValCheck(fp, "blend", Bdat::getIdTop(fp), 8);
-    pad_40 = val.real;
-    pad_44 = (short)Bdat::getValCheck(fp, "pixelLv", Bdat::getIdTop(fp), 5);
-    pad_48 = (short)Bdat::getValCheck(fp, "hlv", Bdat::getIdTop(fp), 5) > 0;
-    pad_50 = "";
+    m_blend = val.real;
+    m_pixelLv = (short)Bdat::getValCheck(fp, "pixelLv", Bdat::getIdTop(fp), 5);
+    m_hlvMode = (short)Bdat::getValCheck(fp, "hlv", Bdat::getIdTop(fp), 5) > 0;
+    m_name = "";
     if (Manager::get()->m_scn != nullptr) {
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(false);
         acc.setDOFOverride(true);
-        acc.setDoFDistance(pad_20);
-        acc.setDoFRange(pad_24);
-        acc.setDOFAutoFocus(pad_28);
-        acc.setDOFFocusNum(pad_2c);
-        acc.setDOFFocusMin(pad_30);
-        acc.setDoFPixlRatio(pad_34);
-        acc.setDoFLens(pad_38);
-        acc.setDoFStrength(pad_3c);
-        acc.setDoFBlend(pad_40);
-        acc.setDofPixlLv(pad_44);
-        acc.setDofHLvMode(pad_48);
+        acc.setDoFDistance(m_curDist);
+        acc.setDoFRange(m_range);
+        acc.setDOFAutoFocus(m_autoFocus);
+        acc.setDOFFocusNum(m_focusNum);
+        acc.setDOFFocusMin(m_focusMin);
+        acc.setDoFPixlRatio(m_pixelRatio);
+        acc.setDoFLens(m_lens);
+        acc.setDoFStrength(m_strength);
+        acc.setDoFBlend(m_blend);
+        acc.setDofPixlLv(m_pixelLv);
+        acc.setDofHLvMode(m_hlvMode);
     }
 }
 
