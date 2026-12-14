@@ -4,6 +4,7 @@
 #include "unit_7100A02D00.h"  // g_pool2PluginAlloc
 #include "unit_7100A3BD60.h"  // g_iAudioWaitTimeMs
 #include "unit_7100A89490.h"  // g_pExternalStateHandler
+#include "unit_7100A96280.h"  // the index-12 object's parameters by id
 #include "AK/Tools/Common/AkMath.h"  // AkClamp, IsValidFloatInput
 #include <float.h>  // FLT_MAX
 
