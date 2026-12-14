@@ -3,8 +3,18 @@
 
 #include "classes/ml/WorkObj.h"
 #include "classes/mm/mtl/PtrSingleton.h"
+#include "mm/mtl/FixStr.h"
 
 namespace ml {
+namespace _wkcnt {
+// a pause request WorkControl::pause(bool, const char*) queues: FixedQueue<PAUSEQ, 16>::pop_front copies the
+// flag at 0 and the 16-character name at 4
+struct PAUSEQ {
+    bool m_pause;
+    mm::mtl::FixStr<16> m_name;
+};
+}  // namespace _wkcnt
+
 // table 0x7100B78D50; its singleton base at 0x1A8 (the deleting destructor's thunk adjusts by 0x1A8 to
 // PtrSingleton<WorkControl>'s table)
 class WorkControl : public ::ml::WorkObj, public ::mm::mtl::PtrSingleton<WorkControl> {

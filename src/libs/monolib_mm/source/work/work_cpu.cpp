@@ -72,13 +72,6 @@ mtl::ALLOC_HANDLE WorkUtil::getWorkMem() {
 
 namespace _wkcnt {
 
-// a pause request WorkControl::pause(bool, const char*) queues: FixedQueue<PAUSEQ, 16>::pop_front copies the
-// flag at 0 and the 16-character name at 4
-struct PAUSEQ {
-    bool m_pause;
-    mm::mtl::FixStr<16> m_name;
-};
-
 mm::mtl::FixedQueue<PAUSEQ, 16> s_quePause;
 mm::mtl::FixedQueue<PAUSEQ, 16> s_quePauseS;
 
