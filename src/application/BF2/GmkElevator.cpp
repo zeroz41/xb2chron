@@ -3946,7 +3946,7 @@ void GmkGrave::update(float dt) {
     if (!info->isEnable()) {
         return;
     }
-    pad_48 = gf::GfDataEnemy::getEnemySuppress(info->m_windowArg) != 0;
+    m_suppressed = gf::GfDataEnemy::getEnemySuppress(info->m_windowArg) != 0;
     validateTargetable();
     if (!isInterestPosExist()) {
         return;
@@ -3997,7 +3997,7 @@ void GmkGrave::validateTargetable() {
 }
 
 bool GmkGrave::canPopGobInst() const {
-    if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && pad_48 &&
+    if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && m_suppressed &&
         getBdatInfo()->m_eneDisp.isMatch(*m_pos)) {
         return true;
     }
@@ -4049,7 +4049,7 @@ bool GmkGrave::canDepopGobInst() const {
     if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return false;
     }
-    if (pad_48 != 1) {
+    if (m_suppressed != 1) {
         return true;
     }
     return !getBdatInfo()->m_eneRelease.isMatch(*m_pos);

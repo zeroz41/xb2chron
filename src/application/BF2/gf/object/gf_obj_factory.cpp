@@ -468,7 +468,7 @@ GF_OBJ_HANDLE* GfObjFactory::createNpc(const GfInitParamNpc& param) {
     }
     setup->pad_68 = getRaceType(GfDataNpc::getRace(param.m_objId));
     GfObjUtil::addDebugName(handle);
-    fn_7100608300(handle, param.pad_a0[0], param.pad_a0[1], param.pad_a0[2], param.pad_a0[3]);
+    fn_7100608300(handle, param.m_mount[0], param.m_mount[1], param.m_mount[2], param.m_mount[3]);
     manager->callGfObjListener(IGfObjListener::OBJEVT(1), handle);
     return handle;
 }
@@ -626,14 +626,14 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkNpc(const CBdatWrapper& bdat, int row) {
     GfInitParamNpc param;
     param.m_objId = npcId;
     param.m_bdat = &fp;
-    param.pad_a0[0] = Bdat::getValCheck(bdat.m_fp, "MountPoint", row, 2);
-    param.pad_a0[1] = Bdat::getValCheck(bdat.m_fp, "MountObject", row, 2);
+    param.m_mount[0] = Bdat::getValCheck(bdat.m_fp, "MountPoint", row, 2);
+    param.m_mount[1] = Bdat::getValCheck(bdat.m_fp, "MountObject", row, 2);
     if (GfGameManager::isGameTypeIra()) {
-        param.pad_a0[2] = Bdat::getValCheck(bdat.m_fp, "MountPoint2", row, 2);
-        param.pad_a0[3] = Bdat::getValCheck(bdat.m_fp, "MountObject2", row, 2);
+        param.m_mount[2] = Bdat::getValCheck(bdat.m_fp, "MountPoint2", row, 2);
+        param.m_mount[3] = Bdat::getValCheck(bdat.m_fp, "MountObject2", row, 2);
     }
     param.pad_90 = true;
-    param.pad_98 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
     GF_OBJ_HANDLE* handle = createNpc(param);
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
@@ -797,7 +797,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkBlade(const CBdatWrapper& bdat, int row, i
         GfInitParamNpc param;
         param.m_objId = index;
         param.pad_90 = true;
-        param.pad_98 = const_cast<char*>(GfDataBlade::getDebugName(index));
+        param.m_name = const_cast<char*>(GfDataBlade::getDebugName(index));
         return createNpc(param);
     }
     CBdatWrapper fp(GfDataNpc::getRscBdatFp(index));
@@ -805,7 +805,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkBlade(const CBdatWrapper& bdat, int row, i
     param.m_objId = index;
     param.m_bdat = &fp;
     param.pad_90 = true;
-    param.pad_98 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
     GF_OBJ_HANDLE* handle = createNpc(param);
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return reinterpret_cast<GF_OBJ_HANDLE*>(-1);

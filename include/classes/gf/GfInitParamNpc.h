@@ -12,16 +12,18 @@ public:
     // (GfInitParamDriver::operator=, GfObjSetupBlade's constructor)
     GfAssetSetup* m_assetSetup;
     // inline: no copy of it exists (GfObjFactory::createGmkNpc builds it on the stack)
-    GfInitParamNpc() : GfInitParam(6), pad_98(nullptr), pad_a0() {
+    GfInitParamNpc() : GfInitParam(6), m_name(nullptr), m_mount() {
         m_assetSetup = nullptr;
         pad_90 = false;
         m_cameraFade = 1;
     }
 
-    // Switch 2 moves pad_90 to the end (GfObjFactory::createGmkNpc's stack stores: pad_98 at 0x78, pad_a0 at
-    // 0x80, pad_90 at 0x88; createNpc reads pad_a0 at 0x80); the comments are in the Switch 1 layout below
-    void* pad_98;
-    unsigned short pad_a0[4];
+    // Switch 2 moves pad_90 to the end (GfObjFactory::createGmkNpc's stack stores: m_name at 0x78, m_mount at
+    // 0x80, pad_90 at 0x88; createNpc reads m_mount at 0x80); the names are not the original's
+    void* m_name;  // createGmkNpc/createGmkBlade: the gimmick row's "name" (a common blade's debug name)
+    // createGmkNpc: the gimmick row's "MountPoint", "MountObject" (and "MountPoint2", "MountObject2" in Ira); createNpc
+    // hands the four on
+    unsigned short m_mount[4];
     bool pad_90;
 };
 }  // namespace gf

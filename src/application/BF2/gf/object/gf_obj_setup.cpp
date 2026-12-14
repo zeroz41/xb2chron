@@ -245,7 +245,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupNpc* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupNpc(param);
     info->m_setup = setup;
-    setup->pad_90 = param.pad_98;
+    setup->pad_90 = param.m_name;
     return setup;
 }
 

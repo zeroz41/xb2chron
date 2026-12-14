@@ -48,7 +48,7 @@ void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
     GfObjSetupEnemy* setup =
         mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner->getObj()->m_handle)->m_setup);
-    pad_18 = Bdat::getValCheck(fp, "actMove_Atr", setup->m_actMoveId, 1);
+    m_actMoveAtr = Bdat::getValCheck(fp, "actMove_Atr", setup->m_actMoveId, 1);
     bool idle = false;
     gmk::AGmkBase* gmk = owner->getBindedGmkInst();
     if (gmk != nullptr && gmk->getGmkType() == 1 && !static_cast<gmk::GmkRoute*>(gmk)->isClosed() &&
@@ -62,7 +62,7 @@ void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
     interval.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0x34, 8);
     pad_98 = interval.real;
     int slope = 1;
-    if (pad_18 & 0x20) {
+    if (m_actMoveAtr & 0x20) {
         float pitch = owner->m_field.m_pitchRoll.pad_28;
         if (pitch > 0.08726646f) {
             slope = 3;
@@ -127,7 +127,7 @@ void StateFieldWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
         (this->*m_seq)(*owner, info);
     }
     int slope = 1;
-    if (pad_18 & 0x20) {
+    if (m_actMoveAtr & 0x20) {
         float pitch = owner->m_field.m_pitchRoll.pad_28;
         if (pitch > 0.08726646f) {
             slope = 3;
@@ -152,7 +152,7 @@ void StateFieldWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
         }
     }
     gmk::GmkRouteNavi* navi = owner->m_field.getGmkRouteNavi();
-    if (navi != nullptr && navi->m_acc.m_gmk != nullptr && pad_18 == 0) {
+    if (navi != nullptr && navi->m_acc.m_gmk != nullptr && m_actMoveAtr == 0) {
         pad_9c += info.m_deltaTime;
         if (pad_98 <= pad_9c) {
             pad_9c = 0.0f;

@@ -173,8 +173,8 @@ void PlayerParameter::InitializeAttackParam() {
     ClearAttackParam();
     pad_f0_6 = true;
     unsigned int weapon = GetWeaponID(-1);
-    pad_e6 = GetEquipAccessory();
-    pad_e4 = weapon;
+    m_equipAccessory = GetEquipAccessory();
+    m_weaponID = weapon;
     unsigned char* wpn = gf::GfDataBdat::getFP(gf::BDAT_ITM_PcWpn);
     int type = 0;
     if (weapon != 0) {
@@ -703,11 +703,11 @@ void EnemyParameter::InitializeAttackParam() {
         gf::DataParamAcc acc(m_handle);
         id = acc.getBdatIdEnParam();
     }
-    pad_e4 = GetWeaponID(-1);
+    m_weaponID = GetWeaponID(-1);
     pad_ef_5 = 2;
     pad_f0_0 = 0;
     m_weaponDamage = 1;
-    m_weaponStability = BtlSystemBalanceAccess::sys()->pad_2c;
+    m_weaponStability = BtlSystemBalanceAccess::sys()->m_enemyWeaponStability;
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_CHR_EnParam);
     unsigned char dir = Bdat::getFlagVal(fp, "Flag", id, "GrdDirFront") != 0;
     if (Bdat::getFlagVal(fp, "Flag", id, "GrdDirLeft") != 0) {

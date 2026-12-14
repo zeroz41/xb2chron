@@ -155,7 +155,7 @@ public:
     // what every InitializeAttackParam (CharacterParameter's, PlayerParameter's and EnemyParameter's, which inline
     // it) clears of the attack parameters at 0xE4-0xF0 (the name is not the original's)
     void ClearAttackParam() {
-        pad_e4 = 0;
+        m_weaponID = 0;
         m_weaponDamage = 0;
         m_weaponStability = 0;
         m_weaponMinRange = 0;
@@ -433,8 +433,8 @@ public:
     // InitializeAttackParam clears 0xE4-0xE5 and 0xE8-0xF0 (with Reset and the constructor) and sets pad_f0_6
     // (meaning unknown)
     // the fields are named after the BDAT columns InitializeAttackParam reads them from (not the original's names)
-    unsigned short pad_e4;  // PlayerParameter's: GetWeaponID(-1), the row of table 0x92 the rest is read from
-    unsigned short pad_e6;  // PlayerParameter's: GetEquipAccessory()
+    unsigned short m_weaponID;  // PlayerParameter's: GetWeaponID(-1), the row of table 0x92 the rest is read from
+    unsigned short m_equipAccessory;  // PlayerParameter's: GetEquipAccessory(); named from the getters (not the original's names)
     // table 0x92's "Damage" and "Stability" (GfGameUtil::getWpnDamage/getWpnStability in a challenge); EnemyParameter's:
     // 1 and BtlSystemBalanceAccess's byte at 0x2C (the names are not the original's)
     unsigned short m_weaponDamage;
