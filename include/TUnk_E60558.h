@@ -230,6 +230,49 @@ struct SpatialShapePathsArray : public SpatialPodArray<SpatialShapePaths*> {
     }
 };
 
+// A length kept per owner id (role name, not the original's): fn_7100B03240 subtracts m_fLength from its budget.
+struct SpatialKeyedLength {
+    unsigned long long m_key;  // an owner's m_key
+    float m_fLength;           // (role unproven; the name is not the original's)
+};
+
+// SpatialKeyedLength items sorted by m_key, the block from pool 9 (role name, not the original's; inferred: the
+// SDK's AkSortedKeyArray). The search halves an index range.
+struct TUnk_AFF5A0 : public SpatialPodArray<SpatialKeyedLength, 9> {
+    SpatialKeyedLength* Exists(unsigned long long in_key) const {
+        int iBase = 0;
+        unsigned int uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            int iPivot = iBase + (uNumToSearch >> 1);
+            SpatialKeyedLength* pPivot = m_items + iPivot;
+            if (pPivot->m_key == in_key) {
+                return pPivot;
+            }
+            if (pPivot->m_key < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        return 0;
+    }
+    // The item of in_key, inserted with that key when missing (the SDK's AkSortedKeyArray::Set role; 0x1D8 bytes,
+    // not written yet).
+    SpatialKeyedLength* fn_7100AFF5A0(unsigned long long in_key, bool& out_bExists);
+};
+
+// What fn_7100B03380 collects for fn_7100B02C20 / fn_7100B03240 on their stacks (no table; role name, not the
+// original's, named after its first function): room paths and a length per owner the paths lead to.
+struct TUnk_AFE2A0 {
+    // The length item of the owner in_pPath leads to (its second owner, else in_pOwner), inserted when missing.
+    SpatialKeyedLength* fn_7100AFE2A0(const SpatialRoomPath& in_path, SpatialNodeOwner* in_pOwner);
+    // The same item, or null when it is missing.
+    SpatialKeyedLength* fn_7100AFE2E0(const SpatialRoomPath& in_path, SpatialNodeOwner* in_pOwner);
+
+    SpatialPodArray<SpatialRoomPath, 9> m_paths;  // (the name is not the original's)
+    TUnk_AFF5A0 m_lengths;                // +0x10 (the name is not the original's)
+};
+
 // What SpatialNodeOwner::fn_7100B01BA0 / fn_7100B01C40 / fn_7100B01E20 fill (role name, not the original's).
 struct SpatialVisitContext {
     unsigned char pad_0[0x8];

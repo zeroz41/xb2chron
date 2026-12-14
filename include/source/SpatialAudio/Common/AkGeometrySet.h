@@ -1075,6 +1075,9 @@ public:
     // The largest m_fPriority along the tree path to the owner keyed in_key (fn_7100B10990): of each step, the
     // owner that is the child of the other (0 for a path of fewer than two owners).
     float fn_7100B07A60(unsigned long long in_key);
+    // The m_bEnabled of the SpatialManager item entry keyed m_itemID (fn_7100ADABB0()->fn_7100B186C0), false
+    // when it has none.
+    bool fn_7100B01820();
     // The paths between the shapes in_pA and in_pB (the entry of their ids, smaller first), or null.
     TUnk_E604D8* fn_7100B08C80(SpatialNodeShape* in_pA, SpatialNodeShape* in_pB);
     // The shortest of those paths (TUnk_E604D8::fn_7100AFB1E0), or null.
@@ -1105,7 +1108,10 @@ public:
     SpatialTreeValue m_treeValue;  // +0xA8: fn_7100B09140 sets it over a subtree (role unproven; not the original's name)
     unsigned char pad_AC[0x4];
     SpatialGraphNode m_node;
-    unsigned char pad_108[0xC];
+    // +0x108: the id of its SpatialManager item entry, -1 for none (fn_7100B01820; role unproven, not the original's
+    // name)
+    unsigned long long m_itemID;
+    unsigned char pad_110[0x4];
     // +0x114: set by the same message as TUnk_E60678::m_iLimit (fn_7100ADA550; role unproven, not the original's name)
     int m_iLimit;
     float m_fSpan;  // +0x118: fn_7100B08850 takes the largest over a subtree (role unproven; not the original's name)
@@ -1115,8 +1121,15 @@ public:
 // SpatialBoxTree<TUnk_E605D8_Item*> and a double-precision box that
 // starts empty (min DBL_MAX, max -DBL_MAX). fn_7100B2B720 sets it up (1 = AK_Success), fn_7100B2BAB0 releases what
 // it holds (its destructor calls it). Owners chain them through m_next. (role name, not the original's)
-// What SpatialItemB8::fn_7100B2C160 finds (not laid out yet; role name, not the original's).
-struct SpatialItemEntry;
+// What SpatialItemB8::fn_7100B2C160 finds: a hash list entry keyed at +0 and linked at +0x130 (role name, not the
+// original's; only these fields read).
+struct SpatialItemEntry {
+    unsigned long long m_key;  // the hash list key (the name is not the original's)
+    unsigned char pad_8[0x120];
+    bool m_bEnabled;  // +0x128: SpatialNodeOwner::fn_7100B01820 answers it (role unproven; not the original's name)
+    unsigned char pad_129[0x7];
+    SpatialItemEntry* m_pNextItem;  // +0x130: the hash list link (the name is not the original's)
+};
 
 class SpatialItemB8 {
 public:

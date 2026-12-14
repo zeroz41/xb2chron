@@ -1,6 +1,7 @@
 #include "TUnk_E60558.h"
 
 #include "unit_710096A780.h"
+#include "unit_7100AD42F0.h"
 
 #include <math.h>
 
@@ -316,4 +317,30 @@ SpatialRoomPath* SpatialNodeOwner::fn_7100B01E20(SpatialVisitContext* io_pCtx, b
         }
     }
     return pBest ? pBest : pBestAll;
+}
+
+bool SpatialRoomPath::fn_7100AFBA00() {
+    for (unsigned int i = 0; i < m_uCount; i++) {
+        if (!m_shapes[i]->m_bEnabled) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool SpatialNodeOwner::fn_7100B01820() {
+    if (m_itemID == (unsigned long long)-1) {
+        return false;
+    }
+    SpatialItemEntry* pEntry = fn_7100ADABB0()->fn_7100B186C0(m_itemID);
+    return pEntry ? pEntry->m_bEnabled : false;
+}
+
+SpatialKeyedLength* TUnk_AFE2A0::fn_7100AFE2A0(const SpatialRoomPath& in_path, SpatialNodeOwner* in_pOwner) {
+    bool bExists;
+    return m_lengths.fn_7100AFF5A0((in_path.m_uCount > 1 ? in_path.m_owners[1] : in_pOwner)->m_key, bExists);
+}
+
+SpatialKeyedLength* TUnk_AFE2A0::fn_7100AFE2E0(const SpatialRoomPath& in_path, SpatialNodeOwner* in_pOwner) {
+    return m_lengths.Exists((in_path.m_uCount > 1 ? in_path.m_owners[1] : in_pOwner)->m_key);
 }
