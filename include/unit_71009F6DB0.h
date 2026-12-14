@@ -14,6 +14,7 @@
 class TUnk_E5DE88;
 class TUnk_E5E048;
 class TUnk_E5E978;
+class TUnk_E5D488;
 
 // What TUnk_A70410::m_pTracked points to: a counted entry with a key (TUnk_E5DEF8 adds and drops a reference).
 class TUnk_A70860 {
@@ -117,7 +118,10 @@ public:
     // +0x18: slot 2, the component of table 0x7100E5E978 (unit_7100A96F30); TUnk_E60678's slot 2 (fn_7100B3BFC0)
     // builds it when null and its destructor (fn_7100B3C200) resets it (role unproven; the name is not the original's).
     TUnk_E5E978* m_pLinkedComp;
-    SpatialComponentBase* m_pMidComponents[3];  // +0x20..+0x30: slots 3..5 (no reader seen yet)
+    SpatialComponentBase* m_pMidComponents[2];  // +0x20, +0x28: slots 3, 4 (no reader seen yet)
+    // +0x30: slot 5, the keyed-values component of table 0x7100E5D488 (unit_7100A66EA0): the registry's
+    // fn_7100A69700 builds it when null (role name, not the original's).
+    TUnk_E5D488* m_pKeyedValues;
     TUnk_E5E048* m_pTracker;                   // +0x38: slot 6
     SpatialComponentBase* m_pLateComponents[2];  // +0x40, +0x48: slots 7, 8 (no reader seen yet)
     TUnk_A70860* m_pTracked;                   // +0x50: slot 9

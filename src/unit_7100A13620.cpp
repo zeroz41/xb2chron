@@ -12,9 +12,10 @@ TUnk_A70410::TUnk_A70410(AkUInt64 in_id) : m_id(in_id), m_lRef(1), m_bInRegistry
     m_pPositions = 0;
     m_pOtherComponent = 0;
     m_pLinkedComp = 0;
-    for (AkUInt32 i = 0; i < 3; ++i) {
+    for (AkUInt32 i = 0; i < 2; ++i) {
         m_pMidComponents[i] = 0;
     }
+    m_pKeyedValues = 0;
     m_pTracker = 0;
     m_pLateComponents[0] = 0;
     m_pLateComponents[1] = 0;

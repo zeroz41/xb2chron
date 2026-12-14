@@ -88,6 +88,8 @@ public:
     AkUInt32 m_reserved;        // +0xC
 };
 
+struct TUnk_E5D488Value;  // classes/TUnk_E5D488.h
+
 // The object registry behind lbl_71011CA628 (g_pObjectRegistry; named after its global, no vtable seen). Only what
 // the audio manager calls. The name is not the original's.
 class TUnk_A70410;
@@ -104,6 +106,11 @@ public:
     // fn_7100A138A0 / fn_7100A138C0 tail-call them with the object; bodies in unit_7100A66EA0, not written).
     void fn_7100A67C20(TUnk_A70410* in_pObj);
     void fn_7100A67D20(TUnk_A70410* in_pObj);
+    // Sets in_value for in_key on in_pObj's keyed-values component, made (pool 4) and attached on first use; AK_Fail
+    // without an object or when the component or its array cannot be made (role unproven).
+    AKRESULT fn_7100A69700(TUnk_A70410* in_pObj, AkUInt32 in_key, const TUnk_E5D488Value& in_value);
+    // Removes in_key from in_pObj's keyed-values component, or from every listed one when in_pObj is null (AK_Success).
+    AKRESULT fn_7100A698C0(AkUInt32 in_key, TUnk_A70410* in_pObj);
 };
 
 #endif
