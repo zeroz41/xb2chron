@@ -168,6 +168,60 @@ public:
     // block releaseFreeObj recorded and clears it into the free memory at the 4th update, dropping it from m_cache
     // (placeholder name)
     void fn_710087E000();
+    // SW2 (0x710087DD40, called by DrMdoCtlSeam::calcFastUpdate): after fn_710087E000 it steps the last copy
+    // (cntMemUpdate), and when the memory list has free gaps (calcPieceMem) it picks the used blocks after the first
+    // gap (up to the 2nd argument's limit) into m_cache and copies them forward (memTempCopy). Returns true when
+    // nothing is left to move. Inferred name: calcMemOptimization (DrCalcTexStreamMan's twin); placeholder. The
+    // first argument is unused.
+    bool fn_710087DD40(unsigned int, bool useMax);
+    // 2.0.0 has cntMemUpdate (0x7100996EF4), calcPieceMem(bool) (0x7100997148) and memTempCopy (0x71009970CC) out of
+    // line with no callers; Switch 2 only inlines them into fn_710087DD40.
+    // clears the copied flag of the cached blocks at the first step, the copies back into the free memory at the next
+    void cntMemUpdate() {
+        if (m_optStep == 0) {
+            for (int i = 0; i < m_cacheNum; i++) {
+                if (m_cache[i] != nullptr) {
+                    m_cache[i]->m_flags &= ~2;
+                }
+            }
+        }
+        if (m_optStep++ < 1) {
+            return;
+        }
+        for (int i = 0; i < m_cacheNum; i++) {
+            if (m_tempObjs[i] != nullptr) {
+                clearMemObj(m_tempObjs[i], m_memList);
+                m_tempObjs[i] = nullptr;
+            }
+        }
+        m_optStep = 0;
+        m_cacheNum = 0;
+        m_flags &= ~2;
+    }
+    // the free blocks that follow a used one (2.0.0 compares the count with 19 inside; Switch 2's caller compares it
+    // signed, so the count is returned as an int)
+    int calcPieceMem(bool) {
+        unsigned int pieceNum = 0;
+        bool prevUsed = false;
+        for (DrResMdoSeamMemObj* obj = m_memList.m_head; obj != nullptr; obj = obj->m_next) {
+            bool used = obj->m_flags & 1;
+            pieceNum += prevUsed & !used;
+            prevUsed = used;
+        }
+        return pieceNum;
+    }
+    // copies each cached block forward into m_tempObjs; true when none could be copied
+    bool memTempCopy() {
+        bool failed = true;
+        for (int i = 0; i < m_cacheNum; i++) {
+            m_tempObjs[i] = copyTempBuff(m_cache[i]);
+            if (m_tempObjs[i] != nullptr) {
+                failed = false;
+                m_flags |= 2;
+            }
+        }
+        return failed;
+    }
     void clearMemObj(DrResMdoSeamMemObj* obj, DrResChankList<DrResMdoSeamMemObj>& list);
     // moves src's data into a free block of the memory list (the first from the front, else one from the back through
     // copyMemObj) and marks src with 2 (SW2 0x710087E6C0; 2.0.0 names it)
@@ -203,10 +257,13 @@ public:
     unsigned int m_flags;                            // 0x4C: 2 = (Switch 1) releaseFreeObj cleared the block from m_cache
     unsigned int m_objNum;                           // 0x50
     DrResMdoSeamMemObj* m_objs;                      // 0x58
-    unsigned char m_work[0x200];                     // 0x60: setupMem clears it (the name is not the original's)
+    // 0x60: the copies fn_710087DD40 made of m_cache[i] through copyTempBuff; it clears them back into the free
+    // memory at its next step (2.0.0 memTempCopy/cntMemUpdate). setupMem clears it (the name is not the original's)
+    DrResMdoSeamMemObj* m_tempObjs[0x40];
     DrResMdoSeamMemObj* m_cache[0x40];               // 0x260: m_cacheNum entries
-    // 0x460: setupMem clears it with m_cacheNum (one 8-byte store; the name is not the original's)
-    int m_workNum;
+    // 0x460: fn_710087DD40's step count since it copied m_cache (2.0.0 cntMemUpdate's counter); setupMem clears it
+    // with m_cacheNum (one 8-byte store; the name is not the original's)
+    int m_optStep;
     int m_cacheNum;                                  // 0x464
 };
 }  // namespace ml
