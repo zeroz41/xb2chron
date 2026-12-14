@@ -29,6 +29,78 @@ void TUnk_E54108::fn_7100A4CC40() {}
 
 void TUnk_E54108::fn_7100A4CC50() {}
 
+const TUnk_NodeTiming* TUnk_E54108::fn_7100974E80() {
+    if (m_bOwnTiming || !fn_7100975EB0()) {
+        return &m_timing;
+    }
+    return static_cast<TUnk_E54108*>(fn_7100975EB0())->fn_7100974E80();
+}
+
+void TUnk_E54108::fn_7100975AE0(bool& out_bOwn, AkInt32& out_value, bool& out_bExtra) {
+    out_bOwn = m_bOwnProp49;
+    AkInt32* pValue = m_props.FindProp<AkInt32>(0x49);
+    out_value = pValue ? *pValue : 0;
+    out_bExtra = m_bProp49Extra;
+}
+
+void TUnk_E54108::fn_7100975B80(bool& out_bOwn, AkInt32& out_value) {
+    out_bOwn = m_bOwnProp48;
+    AkInt32* pValue = m_props.FindProp<AkInt32>(0x48);
+    out_value = pValue ? *pValue : 0;
+}
+
+void TUnk_E54108::fn_7100975C20() {}
+
+void TUnk_E54108::fn_7100975C30() {}
+
+AkUInt32 TUnk_E54108::fn_7100975C40() {
+    return 0;
+}
+
+AKRESULT TUnk_E54528::fn_7100A4CB50(TUnk_A4BE10* in_pChild) {
+    AKRESULT eResult = fn_71009F7340(in_pChild);
+    if (eResult == AK_Success) {
+        bool bExists;
+        TUnk_A4BE10** ppChild = m_children.fn_71009780C0(in_pChild->m_key, bExists);
+        if (!ppChild) {
+            return AK_Fail;
+        }
+        *ppChild = in_pChild;
+        in_pChild->fn_7100A4C490(this);
+        AddRef();
+    }
+    return eResult;
+}
+
+AKRESULT TUnk_E54528::fn_7100A4CB60(AkNodeObjectKey in_id) {
+    if (!in_id.m_id) {
+        return AK_InvalidID;
+    }
+    TUnk_A4BE10* pChild = fn_7100978260(in_id);
+    if (!pChild) {
+        return AK_IDNotFound;
+    }
+    AKRESULT eResult = fn_7100A4CB50(pChild);
+    pChild->Release();
+    return eResult;
+}
+
+void TUnk_E54528::fn_7100A4CB70(TUnk_A4BE10* in_pChild) {
+    if (in_pChild->fn_7100975EB0()) {
+        in_pChild->fn_7100A4C490(0);
+        m_children.Unset(in_pChild->m_key);
+        fn_7100A4CBA0(in_pChild);
+        Release();
+    }
+}
+
+void TUnk_E54528::fn_7100A4CB80(AkNodeObjectKey in_id) {
+    TUnk_A4BE10** ppChild = m_children.Exists(in_id.m_id);
+    if (ppChild) {
+        fn_7100A4CB70(*ppChild);
+    }
+}
+
 void TUnk_E54108::fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) {
     TUnk_E5C258::fn_7100A48740(in_id, in_value);
 }
@@ -61,6 +133,62 @@ AkUInt32 TUnk_E54108::fn_7100A083C0() {
 }
 
 // The node bases' inline members, emitted in this unit.
+
+bool TUnk_E5C258::fn_7100976FC0(AkUInt32 in_id) {
+    switch (in_id) {
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+        return (m_props.m_uMask & 0xFF0F00) || !m_pParent;
+    case 12:
+    case 24:
+    case 25:
+        return (m_props.m_uMask & 0x3001000) || !m_pParent;
+    case 13:
+    case 14:
+    case 15:
+        return m_pOutputBus != 0;
+    case 26:
+        return (m_props.m_uMask & 0x4000000) || !m_pParent;
+    }
+    return false;
+}
+
+bool TUnk_E5C258::fn_7100977080(AkUInt32 in_id) {
+    switch (in_id) {
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+        return (m_props.m_uMask & 0xFF0F00) || !m_pParent;
+    case 12:
+    case 24:
+    case 25:
+        return (m_props.m_uMask & 0x3001000) || !m_pParent;
+    case 13:
+    case 14:
+    case 15:
+        return m_pOutputBus != 0;
+    }
+    return true;
+}
 
 AkUInt16 TUnk_E54528::fn_71009771A0() {
     return m_children.m_length;
@@ -117,6 +245,15 @@ TUnk_A4BE10* fn_7100978260(const AkNodeObjectKey& in_key) {
         pItem = g_pIndex->m_items[1].GetPtrAndAddRef(in_key.m_id);
     }
     return static_cast<TUnk_A4BE10*>(pItem);
+}
+
+AKRESULT TUnk_E54930::fn_7100978530(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rParams) {
+    fn_7100973680();
+    if (m_pParent) {
+        m_pShared = static_cast<TUnk_E54930*>(m_pParent)->m_pShared;
+        return AK_Success;
+    }
+    return fn_7100970960(this, in_rParams, in_pGameObj);
 }
 
 void TUnk_E54930::fn_71009785A0(TUnk_971F40* in_pShared) {

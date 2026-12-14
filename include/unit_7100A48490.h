@@ -882,6 +882,12 @@ class TUnk_E54528 : public TUnk_E5C258 {
 public:
     TUnk_E54528() {}
     virtual ~TUnk_E54528() {}
+    // Slots 11..14 (unit_71009743E0: fn_7100975EC0, fn_7100975F50, fn_7100976000, fn_7100976120): the same bodies as
+    // TUnk_E59D90's, with slot 91 as the test (the SDK's CAkParentNode AddChild/RemoveChild roles, inferred).
+    AKRESULT fn_7100A4CB50(TUnk_A4BE10* in_pChild) override;
+    AKRESULT fn_7100A4CB60(AkNodeObjectKey in_id) override;
+    void fn_7100A4CB70(TUnk_A4BE10* in_pChild) override;
+    void fn_7100A4CB80(AkNodeObjectKey in_id) override;
     virtual AkUInt16 fn_71009771A0();  // the number of children (m_children's length; 16-bit: TUnk_E5B198::fn_71009F7340 tests it against 0xFFFF)
     virtual AKRESULT fn_71009F7340(TUnk_A4BE10* child) = 0;
 

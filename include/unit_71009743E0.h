@@ -245,6 +245,10 @@ public:
     virtual void fn_7100978620();      // slot 33
 
     void fn_71009785A0(TUnk_971F40* in_pShared);
+    // The base's fn_7100973680, then the parent's m_pShared (AK_Success) or, at the root, fn_7100970960 for this
+    // context (lead, inferred: the SDK's CAkMatrixAwareCtx::Init(game object, user params); its callers are the
+    // derived contexts' setup members).
+    AKRESULT fn_7100978530(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rParams);
     AkInt32 fn_71009785C0();  // slot 26's second value minus its first
     void fn_71009787E0(AkUInt32 in_uValue);  // sets TUnk_E566F8::m_uValue (+0x20)
     void fn_71009787F0();

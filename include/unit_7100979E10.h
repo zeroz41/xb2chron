@@ -63,8 +63,14 @@ public:
     TUnk_E54108();
     virtual ~TUnk_E54108();
     // The timing of the first node up the parents (slot 8) that has its own (m_bOwnTiming), else the top node's
-    // (unit_71009743E0, not written; the chain item reads it for the segment info).
+    // (the chain item reads it for the segment info).
     const TUnk_NodeTiming* fn_7100974E80();
+    // m_bOwnProp49, property 0x49 (0 when unset) and m_bProp49Extra (fn_71009CA980 asks).
+    void fn_7100975AE0(bool& out_bOwn, AkInt32& out_value, bool& out_bExtra);
+    // m_bOwnProp48 and property 0x48 (0 when unset) (fn_71009C9D60 asks).
+    void fn_7100975B80(bool& out_bOwn, AkInt32& out_value);
+    // m_bOwnTiming and the own tempo (0 without own timing) (fn_71009C9D60 asks).
+    void fn_7100975BF0(bool& out_bOwnTiming, AkReal32& out_fTempo);
     void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
     void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
     void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
@@ -79,6 +85,9 @@ public:
     // it lets it go (owner class unproven: this class or a base).
     void fn_7100975C20();
     void fn_7100975C30();
+    // 0 (8 bytes, unit_71009743E0, between this class's members); TUnk_E55600's bank reader fn_710097DC40 calls it on
+    // itself last and drops the answer (owner placed by address; role unproven).
+    AkUInt32 fn_7100975C40();
     void fn_7100975180() override;
     void fn_7100976540() override;
     void fn_7100976700() override;
@@ -452,6 +461,9 @@ public:
 // A free function of the unit at 0x7100970940 (AkMeterManager by address): sets lbl_71011CA2D4 to 1 and
 // lbl_71011CA2D5 to in_bFlag.
 void fn_7100970940(bool in_bFlag);
+// A free function of the same unit (0x7100970960): makes the TUnk_971F40 a root context shares (fn_7100971F40) for
+// in_rParams and in_pGameObj (lead, inferred: the SDK's CAkMusicRenderer::AddChild; its owner class is unproven).
+AKRESULT fn_7100970960(TUnk_E54930* in_pCtx, TUnk_E57C70Source& in_rParams, TUnk_A70410* in_pGameObj);
 
 // The voice's base at +0 (table lbl_7100E5C0B0, set by fn_7100A41ED0): one slot before the destructors. Abstract: slot
 // 0 is __cxa_pure_virtual in its table, the destructor fn_7100A46040 is empty and the deleting one fn_7100A46050 traps;
