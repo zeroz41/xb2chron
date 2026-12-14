@@ -21190,7 +21190,7 @@ _ZN2gf32GfMenuObjMnu308MercenaryPlusFormC1Ej = .text:0x004B5550; // type:functio
 _ZN2gf32GfMenuObjMnu308MercenaryPlusFormD1Ev = .text:0x004B59C0; // type:function size:0x50C scope:global
 _ZNSt3__15arrayIN2mm3mtl12IntrusivePtrIN2gf21GfMenuReferenceNumberEEELm8EED2Ev = .text:0x004B5ED0; // type:function size:0x16C scope:global
 _ZN2gf32GfMenuObjMnu308MercenaryPlusFormD0Ev = .text:0x004B6040; // type:function size:0x30 scope:global
-fn_71004B6080 = .text:0x004B6080; // type:function size:0x1780 scope:global
+_ZN2gf32GfMenuObjMnu308MercenaryPlusForm10initializeEv = .text:0x004B6080; // type:function size:0x1780 scope:global
 fn_71004B7800 = .text:0x004B7800; // type:function size:0x160 scope:global
 _ZN2gf32GfMenuObjMnu308MercenaryPlusForm13sendOpenEventEjif = .text:0x004B7960; // type:function size:0x7C scope:global
 _ZN2gf32GfMenuObjMnu308MercenaryPlusForm8finalizeEv = .text:0x004B79E0; // type:function size:0x3C scope:global
@@ -30196,7 +30196,7 @@ _ZNSt3__16vectorIN3gmk33GmkSealedStoneEnergyEffectManager10EffectInfoEN2mm3mtl12
 _ZNKSt3__16vectorIN3gmk33GmkSealedStoneEnergyEffectManager10EffectInfoEN2mm3mtl12StlAllocatorIS3_EEE20__throw_length_errorB8nn190107Ev = .text:0x006CA8D0; // type:function size:0x18 scope:global
 fn_71006CA900 = .text:0x006CA900; // type:function size:0x260 scope:global
 _ZN3gmk13GmkEnemyInstsD1Ev = .text:0x006CAB60; // type:function size:0xA4 scope:global
-fn_71006CAC10 = .text:0x006CAC10; // type:function size:0x1D0 scope:global
+_ZNSt3__15arrayIN3gmk13GmkEnemyInsts7PopInfo12PopEnemyInfoELm4EED2Ev = .text:0x006CAC10; // type:function size:0x1D0 scope:global
 _ZN3gmk8TGmkListINS_10GmkTriggerENS1_8BdatInfoELj1380405844ELj2ENS_13GmkTriggerGobEED2Ev = .text:0x006CADE0; // type:function size:0xF0 scope:weak
 _ZN3gmk8TGmkListINS_10GmkTriggerENS1_8BdatInfoELj1380405844ELj2ENS_13GmkTriggerGobEED0Ev = .text:0x006CAEE0; // type:function size:0xEC scope:weak
 _ZNK3gmk8TGmkListINS_10GmkTriggerENS1_8BdatInfoELj1380405844ELj2ENS_13GmkTriggerGobEE10getGmkTypeEv = .text:0x006CAFD0; // type:function size:0x8 scope:weak
@@ -38300,7 +38300,7 @@ _ZN5grlib12CGLibTexture13fn_71008E2F50ERNS_16CGLibDepthBufferEjjj14GrlDepthForma
 _ZN5grlib16CGLibTexture_plf23setupCubemapTextureBuffERNS_18CGLibTextureBufferEjjj16GrlSurfaceFormatRNS_12CGLibMemPoolEj = .text:0x008E3230; // type:function size:0x20C scope:global
 _ZN5grlib16CGLibTexture_plf22setupVolumeTextureBuffERNS_18CGLibTextureBufferEjjj16GrlSurfaceFormatRNS_12CGLibMemPoolEj = .text:0x008E3440; // type:function size:0x1F4 scope:global
 _ZN5grlib16CGLibTexture_plf28setupCubeMapTextureArrayBuffERNS_18CGLibTextureBufferEjjjj16GrlSurfaceFormatRNS_12CGLibMemPoolEj = .text:0x008E3640; // type:function size:0x230 scope:global
-fn_71008E3870 = .text:0x008E3870; // type:function size:0x290 scope:global
+_ZN5grlib12CGLibTexture13fn_71008E3870ERNS_16CGLibDepthBufferEjj14GrlDepthFormatPv = .text:0x008E3870; // type:function size:0x290 scope:global
 _ZN5grlib12CGLibTexture22createTextureImagePtrsERNS_18CGLibTextureBufferEPKvjbPKNS_15CGLibTexSwizzleEb = .text:0x008E3B00; // type:function size:0x348 scope:global
 _ZN5grlib12CGLibTexture22createTextureImagePtrsERNS_18CGLibTextureBufferEjRNS_15CGLibVtlMemPoolEjbPKNS_15CGLibTexSwizzleEb = .text:0x008E3E50; // type:function size:0x2E0 scope:global
 _ZN5grlib12CGLibTexture25createMixTextureImagePtrsERNS_18CGLibTextureBufferEPKvjjbPKNS_15CGLibTexSwizzleEb = .text:0x008E4130; // type:function size:0x360 scope:global

@@ -12130,7 +12130,7 @@ void GmkEnemyInsts::seqUpdateRepopCounter(const UpdateInfo& info) {
 
 // the four slots' counts summed here (PopInfo::getGobInstNum's loop adds them in another order)
 void GmkEnemyInsts::seqWaitToFadeOutOfGobInst(const UpdateInfo& info) {
-    const PopInfo::PopEnemyInfo* infos = m_popInfo.m_enemyInfos;
+    const PopInfo::PopEnemyInfo* infos = m_popInfo.m_enemyInfos.data();
     if (infos[0].getGobInstNum() + infos[1].getGobInstNum() + infos[2].getGobInstNum() + infos[3].getGobInstNum() == 0) {
         m_seq = &GmkEnemyInsts::seqUpdatePopDepop;
     }
@@ -12140,7 +12140,7 @@ bool GmkEnemyInsts::canDepopGobInst() const {
     if (!isValid()) {
         return false;
     }
-    const PopInfo::PopEnemyInfo* infos = m_popInfo.m_enemyInfos;
+    const PopInfo::PopEnemyInfo* infos = m_popInfo.m_enemyInfos.data();
     if (infos[0].getGobInstNum() + infos[1].getGobInstNum() + infos[2].getGobInstNum() + infos[3].getGobInstNum() == 0) {
         return false;
     }

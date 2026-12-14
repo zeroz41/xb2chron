@@ -60,6 +60,10 @@ public:
     // a depth texture at offset of pool (1.0.0 names it; 3.0.1's callers inline it)
     static void setupDepthBuff(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
                                GrlDepthFormat format, CGLibMemPool& pool, unsigned int offset);
+    // Switch 2: setupDepthBuff for a multisampled depth texture (target 5) of samples samples; fn_71008E2C40 and
+    // fn_71008E2F50 inline it (no symbol: the overload is inferred, the name follows setupDepthBuff)
+    static void setupDepthBuff(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
+                               unsigned int samples, GrlDepthFormat format, CGLibMemPool& pool, unsigned int offset);
     // frees the buffer's descriptor ids, takes a texture id (and an image id when image is set) and binds the
     // texture to them (1.0.0 names it; 3.0.1's callers inline it)
     static void allocTextureID(CGLibTextureBuffer& buffer, bool image);
@@ -111,6 +115,10 @@ public:
     // the same for a depth texture without mips (the parameter names are not the original's)
     static void getDepthPixelSize(unsigned int& size, unsigned int& align, unsigned int width, unsigned int height,
                                   GrlDepthFormat format);
+    // Switch 2: the same for a multisampled depth texture of samples samples (no symbol: inlined in fn_71008E2C40 and
+    // fn_71008E2F50; the overload is inferred)
+    static void getDepthPixelSize(unsigned int& size, unsigned int& align, unsigned int width, unsigned int height,
+                                  unsigned int samples, GrlDepthFormat format);
     // depth buffers of width by height texels: pixel memory of their own / the pixel pool's resident area at offset
     // (the parameter names are not the original's)
     static void createDepthBuff(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
@@ -121,6 +129,10 @@ public:
     // name, fn_71008E0320 calls it)
     static void fn_71008E2C40(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height, unsigned int samples,
                               GrlDepthFormat format);
+    // Switch 2: createDepthBuff on memory the caller owns (data, in the pixel pool; the buffer does not free it, no
+    // flag 2). Placeholder name; fn_71008E0420 calls it
+    static void fn_71008E3870(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height, GrlDepthFormat format,
+                              void* data);
     // Switch 2: makes depth (multisampled when samples is not 0) in pixel memory of its own and texture a view of
     // the same memory in the pixel pool, flagged depth (0x8) (placeholder name; CGLibDepthTarget::fn_71008DF5E0
     // calls it)

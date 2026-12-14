@@ -12,6 +12,7 @@
 #include "classes/gmk/GmkSquad.h"
 #include "classes/gmk/GmkEnemyInstsWaveExtension.h"
 #include "mm/mtl/Vector.h"
+#include <array>
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gmk { class AGmkBase; }
 namespace mm { class Vec3; }
@@ -120,7 +121,9 @@ public:
         // bit 0) (the name is not the original's)
         bool m_created = false;
         unsigned char pad_3[0x5];
-        PopEnemyInfo m_enemyInfos[4];  // 0x8 (the name is not the original's)
+        // 0x8: a std::array on Switch 2 (its destructor fn_71006CAC10 is a function of its own, ~GmkEnemyInsts calls
+        // it after PopInfo::dispose) (the name is not the original's)
+        std::array<PopEnemyInfo, 4> m_enemyInfos;
     };
     // what finds the objects' pop positions (GmkEnemy and GmkRoutedEnemy each derive a PopXformFinder from it: four
     // slots, no destructor; the slot names are 3.0.1's symbols of GmkEnemy::PopXformFinder)

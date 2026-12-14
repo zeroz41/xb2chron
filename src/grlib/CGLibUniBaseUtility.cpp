@@ -1518,6 +1518,72 @@ void CGLibTexture::createDepthBuff(CGLibDepthBuffer& buffer, unsigned int width,
                                      ctx->getPixelResAreaOffset(offset));
 }
 
+// Switch 2: the multisampled overloads (no symbols; both makers inline them)
+inline void CGLibTexture::getDepthPixelSize(unsigned int& size, unsigned int& align, unsigned int width,
+                                            unsigned int height, unsigned int samples, GrlDepthFormat format) {
+    NVNtextureBuilder builder;
+    nvnTextureBuilderSetDefaults(&builder);
+    nvnTextureBuilderSetDevice(&builder, &CGLibManager::sys()->m_device);
+    nvnTextureBuilderSetTarget(&builder, NVN_TEXTURE_TARGET_2D_MULTISAMPLE);
+    nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(format));
+    nvnTextureBuilderSetSize2D(&builder, width, height);
+    nvnTextureBuilderSetSamples(&builder, samples);
+    nvnTextureBuilderSetFlags(&builder, 8);
+    size = nvnTextureBuilderGetStorageSize(&builder);
+    align = nvnTextureBuilderGetStorageAlignment(&builder);
+}
+
+inline void CGLibTexture_plf::setupDepthBuff(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
+                                             unsigned int samples, GrlDepthFormat format, CGLibMemPool& pool,
+                                             unsigned int offset) {
+    buffer.m_width = width;
+    buffer.m_height = height;
+    buffer.m_format = format;
+    buffer.m_flags = 1;
+    buffer.m_depth = static_cast<unsigned char>(samples);
+    NVNtextureBuilder builder;
+    nvnTextureBuilderSetDefaults(&builder);
+    nvnTextureBuilderSetDevice(&builder, &CGLibManager::sys()->m_device);
+    nvnTextureBuilderSetTarget(&builder, NVN_TEXTURE_TARGET_2D_MULTISAMPLE);
+    nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(format));
+    nvnTextureBuilderSetSize2D(&builder, width, height);
+    nvnTextureBuilderSetStorage(&builder, pool.m_pPool, offset);
+    nvnTextureBuilderSetSamples(&builder, samples);
+    nvnTextureBuilderSetFlags(&builder, 8);
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    unsigned int textureIdx = ctx->m_textureAlloc.allocID();
+    buffer.m_pNvnTexture = reinterpret_cast<NVNtexture*>(ctx->m_textureAlloc.m_pTop) + textureIdx;
+    buffer.m_pStorage = reinterpret_cast<void*>(nvnMemoryPoolGetBufferAddress(pool.m_pPool) + offset);
+    nvnTextureInitialize(buffer.m_pNvnTexture, &builder);
+}
+
+void CGLibTexture::fn_71008E2C40(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
+                                 unsigned int samples, GrlDepthFormat format) {
+    buffer.release();
+    unsigned int size;
+    unsigned int align;
+    getDepthPixelSize(size, align, width, height, samples, format);
+    buffer.m_pData = mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, "no name", 0);
+    buffer.m_dataSize = size;
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    CGLibTexture_plf::setupDepthBuff(buffer, width, height, samples, format, ctx->m_pixelPool,
+                                     static_cast<unsigned char*>(buffer.m_pData) -
+                                         static_cast<unsigned char*>(ctx->m_pixelPool.m_pBuffer));
+    buffer.m_flags |= 2;
+}
+
+void CGLibTexture::fn_71008E2F50(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
+                                 unsigned int samples, GrlDepthFormat format, unsigned int offset) {
+    buffer.release();
+    unsigned int size;
+    unsigned int align;
+    getDepthPixelSize(size, align, width, height, samples, format);
+    buffer.m_dataSize = size;
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    CGLibTexture_plf::setupDepthBuff(buffer, width, height, samples, format, ctx->m_pixelResPool,
+                                     ctx->getPixelResAreaOffset(offset));
+}
+
 void CGLibTexture_plf::setupCubemapTextureBuff(CGLibTextureBuffer& buffer, unsigned int width, unsigned int height,
                                                unsigned int mip, GrlSurfaceFormat format, CGLibMemPool& pool,
                                                unsigned int offset) {
@@ -1913,6 +1979,19 @@ GrlDepthFormat CGLibDepthBuffer::getFormat() const {
 
 void CGLibDepthBuffer::invalidate() {}
 
+void CGLibTexture::fn_71008E3870(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
+                                 GrlDepthFormat format, void* data) {
+    buffer.release();
+    unsigned int size;
+    unsigned int align;
+    getDepthPixelSize(size, align, width, height, format);
+    buffer.m_dataSize = size;
+    buffer.m_pData = data;
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    CGLibTexture_plf::setupDepthBuff(buffer, width, height, format, ctx->m_pixelPool,
+                                     static_cast<unsigned char*>(buffer.m_pData) -
+                                         static_cast<unsigned char*>(ctx->m_pixelPool.m_pBuffer));
+}
 
 int CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size, bool flag,
                                          const CGLibTexSwizzle* swizzle, bool flag2) {
