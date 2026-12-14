@@ -6,7 +6,11 @@
 // What TUnk_A39CA0::m_pShared points at: a counted object (count at +0x28) with a list of entries (+0x0) whose
 // objects the destructor resets before the last owner frees it (fn_7100A39210, then pool 0). Not mapped; the name is
 // not the original's.
-struct TUnk_A39CA0Shared;
+struct TUnk_A39CA0Shared {
+    // fn_7100A39560 (unit_7100A35800): hands in_iDelta to fn_7100A32D40 for the object of each entry of the list
+    // (TUnk_9FA300::fn_71009FA520 passes 0; role unproven).
+    void fn_7100A39560(AkInt32 in_iDelta);
+};
 
 // A 0x10-byte member with an out-of-line constructor (fn_7100A39CA0: no shared object, id -1) and destructor
 // (fn_7100A39CC0: drops its count on the shared object). The size: TUnk_9FA300's constructor zeroes its own field at

@@ -154,7 +154,8 @@ AkJobResult fn_7100A9EDC0(AkUInt32 in_uIndex);
 // lbl_71011CBB70: a mode of the lower engine: 2 stays (fn_7100A9A6D0 sets it), else fn_7100A9A6F0 sets 2 or 1;
 // fn_7100A9C300 walks the nodes while it is set (proposed name, role unproven).
 extern AkUInt32 g_uLengineMode;
-void fn_7100A9A6D0();
+// The bus's callers (TUnk_E59980::fn_7100A011B0, fn_7100A012F0) pass the node's m_key in w0; the body never reads it.
+void fn_7100A9A6D0(AkUInt32 in_key);
 void fn_7100A9A6F0(bool in_bFull);
 // lbl_71011CBB30: the "CAkLEngine::ReleaseBuffersAndFeedback" job calls the nodes' fn_7100AC0640 when it is set;
 // lbl_71011CBB31: fn_7100A9E780 makes no bus graph when it is set (proposed names, roles unproven).

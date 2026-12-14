@@ -227,6 +227,14 @@ void TUnk_9FA300::fn_71009FA480() {
     }
 }
 
+void TUnk_9FA300::fn_71009FA520() {
+    if (m_paramSet.m_pShared) {
+        m_paramSet.m_pShared->fn_7100A39560(0);
+    } else {
+        m_paramSet.m_iId = 0;
+    }
+}
+
 void TUnk_9FA300::fn_7100A46000(TUnk_A55350* io_pTarget) {
     io_pTarget->fn_7100A55350(m_pNode->m_key);
 }
@@ -470,6 +478,8 @@ AkReal32 TUnk_E59980::fn_71009FE9E0(AkUInt32 in_uList) {
     return fSum > m_fMinVolumeDB ? fSum : m_fMinVolumeDB;
 }
 
+void TUnk_E59980::fn_7100A00A50() {}
+
 void TUnk_E59980::fn_7100A01190() {
     if (m_uState == 2) {
         m_uState = 0;
@@ -477,8 +487,40 @@ void TUnk_E59980::fn_7100A01190() {
     }
 }
 
+bool TUnk_E59980::fn_7100A01160(TUnk_A4BE10* in_pBus) {
+    for (TUnk_A4BE10* pBus = this; pBus; pBus = pBus->m_pOutputBus) {
+        if (pBus == in_pBus) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void TUnk_E59980::fn_7100A011B0(AkChannelConfig in_channelConfig) {
+    AkChannelConfig oldConfig = m_channelConfig;
+    if (in_channelConfig.eConfigType == 1) {
+        AkUInt32 uChannelMask = in_channelConfig.uChannelMask & 0x3FF3F;
+        m_channelConfig = AkChannelConfig(GetNumNonZeroBits(uChannelMask), uChannelMask);
+    } else {
+        m_channelConfig = in_channelConfig;
+    }
+    if (!(oldConfig == m_channelConfig)) {
+        fn_7100A9A6D0(m_key);
+    }
+}
+
 TUnk_A6D000Item* TUnk_E59980::fn_7100A4A9F0(const void* in_pGameObj) {
     return m_childIndex.fn_7100A6D000(in_pGameObj);
+}
+
+void TUnk_E59980::fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
+    if (in_pGameObj) {
+        return;
+    }
+    TUnk_A6C680* pEntry = fn_7100A4E110(in_pGameObj, true);
+    if (pEntry) {
+        fn_7100A4D670(pEntry, 0.0f, in_eFadeCurve, in_transitionTime);
+    }
 }
 
 AkUInt32 TUnk_E59980::fn_7100A02220() {
@@ -521,5 +563,25 @@ TUnk_E59980::~TUnk_E59980() {
         s_buses.term();
         s_bBusesListed = false;
         fn_71009F3A30();
+    }
+}
+
+void TUnk_E59980::fn_7100A02540(AkInt32 in_iBusId) {
+    if (m_iBusId != in_iBusId) {
+        m_iBusId = in_iBusId;
+        for (AkUInt32 i = 0; i < m_busChildren.m_length; ++i) {
+            static_cast<TUnk_E59980*>(m_busChildren.m_items[i])->fn_7100A02540(in_iBusId);
+        }
+    }
+    if (!m_pOutputBus) {
+        fn_7100A9A6F0(true);
+    }
+}
+
+void TUnk_E59980::fn_7100A025E0(AkInt32 in_iOldId, AkInt32 in_iNewId) {
+    for (TUnk_E59980** ppBus = s_buses.Begin(); ppBus != s_buses.End(); ++ppBus) {
+        if ((*ppBus)->ResolveBusId() == in_iOldId) {
+            (*ppBus)->fn_7100A02540(in_iNewId);
+        }
     }
 }

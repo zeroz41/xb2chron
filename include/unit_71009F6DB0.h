@@ -518,6 +518,9 @@ public:
     // Pauses (in_bPause) or resumes the path at +0x130 when there is one (g_pTickedArray's fn_7100A56320 /
     // fn_7100A56370; the voice's fn_7100A430F0, fn_7100A434F0 and fn_7100A435C0 call it) (role from those calls).
     void fn_71009FD4A0(bool in_bPause);
+    // m_paramSet's shared object's fn_7100A39560 with 0 when there is one, else m_paramSet.m_iId = 0 (the voice's
+    // fn_7100A42B20 calls it; role unproven).
+    void fn_71009FA520();
     // Lookups the source plug-in node's +0x30 slots 2, 4, 8 and 9 forward to (out records of unknown types).
     AKRESULT fn_71009FAEF0(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord);
     AKRESULT fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord);

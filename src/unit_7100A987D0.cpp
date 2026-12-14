@@ -86,7 +86,7 @@ bool fn_7100A99AA0() {
 
 void fn_7100A9D710() {}
 
-void fn_7100A9A6D0() {
+void fn_7100A9A6D0(AkUInt32 in_key) {
     if (g_uLengineMode != 2) {
         g_uLengineMode = 2;
     }

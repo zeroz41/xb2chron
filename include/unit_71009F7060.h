@@ -125,7 +125,7 @@ public:
     void fn_7100A488A0() override;  // slot 48
     void fn_7100A49250(AkUInt32 in_propID, TUnk_A70410* in_pGameObj, AkUInt32 in_eValueMeaning,
                        AkReal32 in_fTargetValue, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 49
-    // slot 51
+    // Slot 51 (fn_7100A01FC0): as TUnk_E5C258's, for the bus's global entry only (nothing for a game object).
     void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     // slot 52 (fn_7100A02030): the node root's
     void fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
@@ -168,10 +168,38 @@ public:
     AkReal32 fn_71009FE9E0(AkUInt32 in_uList);
     // Bus work run when m_uState is 2 (0x1FC bytes; not written).
     void fn_7100A00BC0();
+    // Empty: TUnk_E5A348's slot 2 (fn_7100A084A0) calls it on its bus when its transition ends (fn_7100A00A50).
+    void fn_7100A00A50();
     // When m_uState is 2: clears it and runs fn_7100A00BC0 (role unproven).
     void fn_7100A01190();
     // Property 0x3E of m_props, 0 when unset (fn_7100A9D180 calls it; role unproven).
     AkUInt32 fn_7100A02220();
+    // Whether in_pBus is this bus or one of the output buses up from it (TUnk_A4BE10's fn_7100A4B000 asks the node's
+    // output bus; role from the body).
+    bool fn_7100A01160(TUnk_A4BE10* in_pBus);
+    // Sets m_channelConfig (a standard configuration keeps the supported speakers of its mask and counts them), then
+    // tells the lower engine (fn_7100A9A6D0 with m_key) when it changed (role from the body).
+    void fn_7100A011B0(AkChannelConfig in_channelConfig);
+    // Sets m_iBusId on the bus and, when it changed, on its bus children (recursively); a top bus then has the lower
+    // engine's mode set (fn_7100A9A6F0 with true) (role from the body; fn_7100A025E0 and TUnk_1CA618 call it).
+    void fn_7100A02540(AkInt32 in_iBusId);
+    // m_iBusId, else the first one set up the output buses (kept in m_iBusId); -1 when none is (inline in
+    // fn_7100A025E0; role name, not the original's).
+    AkInt32 ResolveBusId() {
+        if (m_iBusId == -1) {
+            for (TUnk_E59980* pBus = static_cast<TUnk_E59980*>(m_pOutputBus); pBus;
+                 pBus = static_cast<TUnk_E59980*>(pBus->m_pOutputBus)) {
+                if (pBus->m_iBusId != -1) {
+                    m_iBusId = pBus->m_iBusId;
+                    return m_iBusId;
+                }
+            }
+            return -1;
+        }
+        return m_iBusId;
+    }
+    // Every bus in s_buses whose (resolved) id is in_iOldId takes in_iNewId (fn_7100A02540) (role from the body).
+    static void fn_7100A025E0(AkInt32 in_iOldId, AkInt32 in_iNewId);
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_busChildren;  // +0xE8: walked with m_children (fn_71009FE680) (role name)
     AkUInt32 m_uReserved;       // +0x100: the constructor zeroes it; no reader seen (role unproven)
