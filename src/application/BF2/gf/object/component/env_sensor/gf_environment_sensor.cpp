@@ -46,15 +46,6 @@ EnviromentSensor::EnviromentSensor() : m_checkFlags(0), m_flags(0) {
     pad_290 = 1.0f;
 }
 
-// searchVertical's std::sort order for the hits: nearest first along the search direction (the name is the
-// original's, from the sort's template arguments; the member's is not)
-struct ContactLess {
-    bool operator()(const fw::ContactInfo& a, const fw::ContactInfo& b) const {
-        return m_dir->dot(a.m_position) < m_dir->dot(b.m_position);
-    }
-    const mm::Vec3* m_dir;
-};
-
 GfComBehaviorEvent::GfComBehaviorEvent() : m_flags(0) {}
 
 void GfComBehaviorEvent::setup() {

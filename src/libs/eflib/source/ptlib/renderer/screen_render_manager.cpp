@@ -31,16 +31,6 @@ static const unsigned short s_indices[] = {0, 1, 2, 3};
 
 static ScreenRenderManager* s_pIns;
 
-// RenderScreen's uniform block (the names are not the original's)
-struct ScreenParam {
-    float scaleX;
-    float scaleY;
-    float offsetX;
-    float offsetY;
-    mm::Col4 color;
-    mm::Vec4 param;
-};
-
 void ScreenRenderManager::init() {
 #line 98
     MM_ASSERT(!getPtr());

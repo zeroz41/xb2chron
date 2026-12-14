@@ -6,6 +6,7 @@
 #include "mm/Col4.h"
 #include "fw/ColiDamage.h"
 #include <new>
+#include "fw/ColiCheck.h"
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfEnvProperty; }
@@ -13,6 +14,15 @@ namespace fw { class ParamAdapter; }
 namespace fw { class Transform; }
 
 namespace gf {
+
+// searchVertical's std::sort order for the hits: nearest first along the search direction (the name is the
+// original's, from the sort's template arguments; the member's is not)
+struct ContactLess {
+    bool operator()(const fw::ContactInfo& a, const fw::ContactInfo& b) const {
+        return m_dir->dot(a.m_position) < m_dir->dot(b.m_position);
+    }
+    const mm::Vec3* m_dir;
+};
 
 // no table: what a GfComEnvSensor finds around its object (the component holds one at 0x10, its constructor
 // builds it); m_flags says which of its findings hold

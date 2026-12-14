@@ -5,6 +5,15 @@ namespace gf { class SDataGame; }
 namespace mm { class Vec3; }
 
 namespace gf {
+// the event tables fn_710029CB70 and getEventID walk: a GfDataBdat table id each, with a second value (100 in each;
+// nothing seen here reads it). The type and its names are not the original's (its constructor is not constexpr:
+// the static initialiser stores the pairs).
+struct EventBdat {
+    EventBdat(unsigned int bdat, unsigned int value) : m_bdat(bdat), m_value(value) {}
+    unsigned int m_bdat;
+    unsigned int m_value;
+};
+
 // the events' data (functions, by its symbols; the code lives in the GfDataBlade unit)
 class GfDataEvent {
 public:

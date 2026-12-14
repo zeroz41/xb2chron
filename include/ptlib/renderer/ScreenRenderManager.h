@@ -5,6 +5,8 @@
 #include "grlib/CGLibVtxVertex.h"
 #include "grlib/CGLibVtxIndex.h"
 #include "grlib/CGLibVtxFetch.h"
+#include "mm/Col4.h"
+#include "mm/Vec4.h"
 
 namespace grlib { class CGLibTextureBuffer; }
 namespace mm { class Col4; class Mat44; class Vec3; class Vec4; }
@@ -12,6 +14,16 @@ namespace ptlib { class DrDrawWorkInfoEF; class StaticAllocObj; }
 namespace ptlib { namespace material { class MaterialTexture; } }
 
 namespace ptlib { namespace screen {
+
+// RenderScreen's uniform block (the names are not the original's)
+struct ScreenParam {
+    float scaleX;
+    float scaleY;
+    float offsetX;
+    float offsetY;
+    mm::Col4 color;
+    mm::Vec4 param;
+};
 
 // draws full-screen quads for the effect library: one instance, made by init in a block of its own
 // (screen_render_manager.cpp)

@@ -17,6 +17,19 @@ namespace btl {
 // ENHANCE_EFFECT_DATA: in classes/btl/CharacterParameter.h (CharacterParameter holds them; included through
 // PlayerParameter.h)
 
+// what GetEnhanceData makes of an enhance effect (the EnhanceEffect of BDAT table 0x2C, 1-0x10D): the
+// ENHANCE_EFFECT_DATA's m_effect before the row's parameters are added, how they are added (m_valueType 1, 2: Param1,
+// Param2; 3, 4: 10 - Param1 / 10, rounded up for 3), the row's float column Param<m_valueParam> as the value and
+// Param<m_param2Param> as m_param (0: none; else 999999 and the row's Param of table 0x2D), and m_flags (bits 0-2: m_scaleType, 3, 4: m_takeMax, m_takeMin, 5: only when asked
+// for). The type's and the field names are not the original's
+struct ENHANCE_EFFECT_INFO {
+    unsigned short m_effect;
+    unsigned short m_valueType : 3;
+    unsigned short m_valueParam : 4;
+    unsigned short m_param2Param : 3;
+    unsigned short m_flags : 6;
+};
+
 // an art's data as DataManager::GetArtsData fills it (layout not recovered yet)
 // DataManager::GetArtsData fills it; only what BattleCharacter reads is recovered (two runs of unsigned int
 // bitfields at 0x8 and 0x18: clang reads each as one 64-bit unit)

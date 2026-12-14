@@ -5,6 +5,8 @@
 #include "classes/gf/IDataBdat.h"
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "mm/mtl/UniquePtr.h"
+#include "mm/mtl/Vector.h"
+#include "classes/gf/GfAllocator.h"
 
 namespace gf { class GfBdatLookAt; }
 
@@ -54,6 +56,15 @@ public:
     unsigned short getCharaType(unsigned int category, unsigned int refId);
 
     ::mm::mtl::UniquePtr<Impl> m_impl;  // 0x28
+};
+
+// a character category's table: its rows by RefID from the lowest one (FixedArray<gf::CategoryTable, 16> names the
+// type; the field names are not the original's)
+struct CategoryTable {
+    CategoryTable() : m_infos(getAllocator(ALLOCATOR(0))), m_minRefId(0), m_valid(false) {}
+    mm::mtl::Vector<GfBdatLookAt::CharactorInfo> m_infos;
+    unsigned int m_minRefId;
+    bool m_valid;  // the category has a table
 };
 }  // namespace gf
 

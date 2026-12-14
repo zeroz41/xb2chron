@@ -7,6 +7,8 @@
 
 namespace gf {
 
+class GF_OBJ_HANDLE;
+
 // what a request is given (GfReqManager::addCommand takes it and deletes it once the request ran, with no
 // virtual destructor)
 class GfReqParam {};
@@ -148,6 +150,61 @@ public:
         unsigned int m_kind;  // setupForSaveData's 1
     };
     Flags m_flags;  // 0x160
+};
+
+// The requests' data (each new'd for GfReqManager::addCommand, which deletes it once the request ran). Every name
+// below is inferred, not the original's.
+
+// a save: reqSave, reqSaveForLastGame, reqAutoSave and reqSaveOption fill it
+struct ReqSaveParam : public GfReqParam {
+    ReqSaveParam() : m_autoSave(false), m_flag(false) {}
+    unsigned int m_slot;  // a SAVESLOT; reqSaveOption's -1
+    bool m_autoSave;      // reqAutoSave's
+    bool m_flag;          // reqSaveForLastGame's
+};
+
+struct ReqWaitEventParam : public GfReqParam {
+    float m_time;
+    GF_OBJ_HANDLE* m_handle;
+};
+
+struct ReqRebuildPartyWeaponParam : public GfReqParam {
+    unsigned int m_party;  // the driver's party id
+    int m_bladeIndex;      // the blade's index among the driver's
+};
+
+struct ReqChangeBladeWithSetIdParam : public GfReqParam {
+    unsigned int m_slot;
+    int m_setId;
+    bool m_flag;
+};
+
+// reqPartySwitchForIra's: it takes no arguments
+struct ReqEmptyParam : public GfReqParam {};
+
+// reqChangeParty's: the party to set up
+struct ReqChangePartyParam : public GfReqParam {
+    RQ_SETUP_PARTY m_party;
+};
+
+// a map execMapjump has jumped to and the controlled mover's position when it left it; the names are not the
+// original's
+struct MapjumpPos {
+    unsigned int m_map;
+    mm::Vec3 m_pos;
+};
+
+struct ReqStartScriptParam : public GfReqParam {
+    mm::mtl::FixStr<32> m_name;
+    unsigned int m_id;
+    bool m_start;
+};
+
+// 2.0.0's symbols name it (by its destructor); the member's name is not the original's
+class MapjumpPosition {
+public:
+    ~MapjumpPosition();
+    mm::mtl::FixedVector<MapjumpPos, 1024> m_positions;
 };
 
 }  // namespace gf
