@@ -81,8 +81,9 @@ void GfMenuFieldPosAdapter::update(const fw::UpdateInfo& info) {
             }
         }
     }
-    static_cast<ui::UIObjectPosPlugin*>(plugin)->m_pos.x = x;
-    static_cast<ui::UIObjectPosPlugin*>(plugin)->m_pos.y = y;
+    ui::UIObjectPosPlugin* posPlugin = static_cast<ui::UIObjectPosPlugin*>(plugin);
+    posPlugin->m_pos.x = x;
+    posPlugin->m_pos.y = y;
 }
 
 bool GfMenuFieldPosAdapter::getScreenPos(mm::Vec3& screen, const mm::Vec3& world, bool behind) {

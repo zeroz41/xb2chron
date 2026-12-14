@@ -97,8 +97,9 @@ static int fn_7100756410(VMThread* pThread) {
     event::Object* obj = list != nullptr ? list->m_active : nullptr;
     if (event::ScriptUtil::getObjType(obj) == 2) {
         event::PosAxis axis(type, (float)x * 0.001f, (float)y * 0.001f, (float)z * 0.001f);
-        static_cast<event::ObjectChara*>(obj)->setPosAxis(axis);
-        static_cast<event::ObjectChara*>(obj)->m_chara->resetDynamics(0);
+        event::ObjectChara* objChara = static_cast<event::ObjectChara*>(obj);
+        objChara->setPosAxis(axis);
+        objChara->m_chara->resetDynamics(0);
     }
     return 0;
 }
@@ -153,8 +154,9 @@ static int fn_7100756B40(VMThread* pThread) {
     event::Object* obj = list != nullptr ? list->m_active : nullptr;
     if (event::ScriptUtil::getObjType(obj) == 2) {
         event::RotAxis axis(type, (float)x * 0.001f * 0.017453292f, (float)y * 0.001f * 0.017453292f, (float)z * 0.001f * 0.017453292f);
-        static_cast<event::ObjectChara*>(obj)->setRotAxis(axis);
-        static_cast<event::ObjectChara*>(obj)->m_chara->resetDynamics(0);
+        event::ObjectChara* objChara = static_cast<event::ObjectChara*>(obj);
+        objChara->setRotAxis(axis);
+        objChara->m_chara->resetDynamics(0);
     }
     return 0;
 }
@@ -522,8 +524,9 @@ static int fn_710075A0E0(VMThread* pThread) {
     int disp = vmArgBoolGet(2, vmArgPtrGet(pThread, 2));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByName(name);
     if (obj != nullptr && obj->m_type == 2) {
-        static_cast<event::ObjectChara*>(obj)->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, false);
-        static_cast<event::ObjectChara*>(obj)->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, true);
+        event::ObjectChara* objChara = static_cast<event::ObjectChara*>(obj);
+        objChara->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, false);
+        objChara->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, true);
     }
     return 0;
 }
@@ -536,8 +539,9 @@ static int fn_710075A1F0(VMThread* pThread) {
     if (creator > 0) {
         event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByID(3, creator);
         if (obj != nullptr && obj->m_type == 2) {
-            static_cast<event::ObjectChara*>(obj)->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, false);
-            static_cast<event::ObjectChara*>(obj)->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, true);
+            event::ObjectChara* objChara = static_cast<event::ObjectChara*>(obj);
+            objChara->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, false);
+            objChara->m_chara->setHideWeapon(event::WPNHIDEID(3), disp == 0, true);
         }
     }
     return 0;
@@ -549,10 +553,11 @@ static int fn_710075A320(VMThread* pThread) {
     int disp = vmArgBoolGet(2, vmArgPtrGet(pThread, 2));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByName(name);
     if (obj != nullptr && obj->m_type == 2) {
+        event::ObjectChara* objChara = static_cast<event::ObjectChara*>(obj);
         if (disp) {
-            static_cast<event::ObjectChara*>(obj)->m_chara->playFade(false, 0.0f);
+            objChara->m_chara->playFade(false, 0.0f);
         } else {
-            static_cast<event::ObjectChara*>(obj)->m_chara->playFade(true, 0.0f);
+            objChara->m_chara->playFade(true, 0.0f);
         }
     }
     return 0;

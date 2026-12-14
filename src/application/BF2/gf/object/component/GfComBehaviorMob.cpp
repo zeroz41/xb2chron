@@ -392,8 +392,9 @@ bool GfComBehaviorMob::isArrivedToGoal() const {
     float radius;
     const fw::ColiShape* shape = coli->m_shape.get();
     if (shape != nullptr && shape->m_kind == 3) {
-        height = static_cast<const fw::ColiShapeCharacter*>(shape)->m_height;
-        radius = static_cast<const fw::ColiShapeCharacter*>(shape)->m_radius;
+        const fw::ColiShapeCharacter* character = static_cast<const fw::ColiShapeCharacter*>(shape);
+        height = character->m_height;
+        radius = character->m_radius;
     } else {
         mm::Vec3 min;
         mm::Vec3 max;

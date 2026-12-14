@@ -111,14 +111,15 @@ float RchaAnm::getValue(float frame) const {
     float lo = floorf(frame);
     float hi = ceilf(frame);
     if (!m_compressed) {
+        const float* values = reinterpret_cast<const float*>(data);
         if (hi >= (float)m_count) {
-            return reinterpret_cast<const float*>(data)[m_count - 1];
+            return values[m_count - 1];
         }
-        float first = reinterpret_cast<const float*>(data)[(unsigned int)lo];
+        float first = values[(unsigned int)lo];
         if (lo == hi) {
             return first;
         }
-        float second = reinterpret_cast<const float*>(data)[(unsigned int)hi];
+        float second = values[(unsigned int)hi];
         return validValue(first + (second - first) * (frame - lo));
     } else {
         unsigned int loFrame = (unsigned int)lo;

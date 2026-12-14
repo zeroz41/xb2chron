@@ -2390,8 +2390,8 @@ void CGLibShader::createShader(const unsigned char* data, unsigned int codeOfs, 
 
 void CGLibDecShader::changeMemPoolSetMem(const unsigned char* data, const unsigned char* programs,
                                          CGLibVtlMemPool* pool) {
-    m_pData = reinterpret_cast<const CGLibDecShaderData*>(data);
     const CGLibDecShaderData* pData = reinterpret_cast<const CGLibDecShaderData*>(data);
+    m_pData = pData;
     const unsigned char* pControl = programs + pData->m_controlOfs;
     const unsigned int* pInfo = reinterpret_cast<const unsigned int*>(data + pData->m_shaderInfoTblOfs);
     const CGLibDecShaderCode* pCode = reinterpret_cast<const CGLibDecShaderCode*>(data + pData->m_codeTblOfs);
