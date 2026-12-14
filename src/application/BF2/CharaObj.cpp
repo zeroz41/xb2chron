@@ -1143,10 +1143,10 @@ void CharaHideWpn::term() {
             unsigned int id = m_id;
             for (Object* obj = scene->m_categories[0]->m_child; obj != nullptr; obj = obj->m_next) {
                 if (obj->m_type == 2) {
-                    gf::GfObjAcc acc(static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle);
+                    ObjectChara* objChara = static_cast<ObjectChara*>(obj);
+                    gf::GfObjAcc acc(objChara->m_chara->m_gfHandle);
                     if (acc.getType() == 3 && acc.getBdatId() == id) {
-                        static_cast<ObjectChara*>(obj)->m_chara->setHideWeapon(static_cast<WPNHIDEID>(2), false,
-                                                                                m_flags & 2);
+                        objChara->m_chara->setHideWeapon(static_cast<WPNHIDEID>(2), false, m_flags & 2);
                         break;
                     }
                 }
@@ -4894,12 +4894,14 @@ inline bool CharaWpnAsm::isPlayEnd(gf::GfEvtModel* model, bool left) {
     switch (model->m_modelType) {
     case 2:
         return static_cast<gf::GfEvtModelWeapon*>(model)->isPlayEndAnimCS();
-    case 1:
-        return left ? static_cast<gf::GfEvtModelBlade*>(model)->isPlayEndAnimWeaponLeftCS()
-                    : static_cast<gf::GfEvtModelBlade*>(model)->isPlayEndAnimWeaponRightCS();
-    case 0:
-        return left ? static_cast<gf::GfEvtModelDriver*>(model)->isPlayEndAnimWeaponLeftCS()
-                    : static_cast<gf::GfEvtModelDriver*>(model)->isPlayEndAnimWeaponRightCS();
+    case 1: {
+        gf::GfEvtModelBlade* blade = static_cast<gf::GfEvtModelBlade*>(model);
+        return left ? blade->isPlayEndAnimWeaponLeftCS() : blade->isPlayEndAnimWeaponRightCS();
+    }
+    case 0: {
+        gf::GfEvtModelDriver* driver = static_cast<gf::GfEvtModelDriver*>(model);
+        return left ? driver->isPlayEndAnimWeaponLeftCS() : driver->isPlayEndAnimWeaponRightCS();
+    }
     default:
         return true;
     }
@@ -4910,20 +4912,24 @@ inline void CharaWpnAsm::setSpeed(gf::GfEvtModel* model, float speed, bool left)
     case 2:
         static_cast<gf::GfEvtModelWeapon*>(model)->setAnimSpeedCS(speed);
         break;
-    case 1:
+    case 1: {
+        gf::GfEvtModelBlade* blade = static_cast<gf::GfEvtModelBlade*>(model);
         if (left) {
-            static_cast<gf::GfEvtModelBlade*>(model)->setAnimSpeedWeaponLeftCS(speed);
+            blade->setAnimSpeedWeaponLeftCS(speed);
         } else {
-            static_cast<gf::GfEvtModelBlade*>(model)->setAnimSpeedWeaponRightCS(speed);
+            blade->setAnimSpeedWeaponRightCS(speed);
         }
         break;
-    case 0:
+    }
+    case 0: {
+        gf::GfEvtModelDriver* driver = static_cast<gf::GfEvtModelDriver*>(model);
         if (left) {
-            static_cast<gf::GfEvtModelDriver*>(model)->setAnimSpeedWeaponLeftCS(speed);
+            driver->setAnimSpeedWeaponLeftCS(speed);
         } else {
-            static_cast<gf::GfEvtModelDriver*>(model)->setAnimSpeedWeaponRightCS(speed);
+            driver->setAnimSpeedWeaponRightCS(speed);
         }
         break;
+    }
     }
 }
 
