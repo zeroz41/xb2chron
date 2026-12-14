@@ -4725,9 +4725,9 @@ void CharaEffectPlayer::playRimBloom(int type) {
     m_flags |= 4;
 }
 
-void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float param1, float param2) {
-    if ((m_flags & 8) && m_afterImageSrc == src && m_afterImageDst == dst && m_afterImageParams[0] == param0 &&
-        m_afterImageParams[1] == param1 && m_afterImageParams[2] == param2) {
+void CharaEffectPlayer::playAfterImage(int src, int dst, float captureFrame, float existFrame, float fadeOutFrame) {
+    if ((m_flags & 8) && m_afterImageSrc == src && m_afterImageDst == dst && m_afterImageParams[0] == captureFrame &&
+        m_afterImageParams[1] == existFrame && m_afterImageParams[2] == fadeOutFrame) {
         return;
     }
     if (m_handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
@@ -4750,9 +4750,9 @@ void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float par
     params.m_params2[0] = 0.3f;
     params.m_params2[1] = 0.0f;
     fw::EffectManager::sys()->getAfterImageParams(src, dst, params);
-    params.m_params0[0] = param0;
-    params.m_params0[1] = param1;
-    params.m_params0[2] = param2;
+    params.m_params0[0] = captureFrame;
+    params.m_params0[1] = existFrame;
+    params.m_params0[2] = fadeOutFrame;
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
     if (obj != nullptr) {
         if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
@@ -4762,9 +4762,9 @@ void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float par
     }
     m_afterImageSrc = src;
     m_afterImageDst = dst;
-    m_afterImageParams[0] = param0;
-    m_afterImageParams[1] = param1;
-    m_afterImageParams[2] = param2;
+    m_afterImageParams[0] = captureFrame;
+    m_afterImageParams[1] = existFrame;
+    m_afterImageParams[2] = fadeOutFrame;
     m_flags |= 8;
 }
 

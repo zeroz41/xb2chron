@@ -185,7 +185,7 @@ void DrShdLgtClustered::stockPntList(DrLightObjPnt* light) {
         entry->color[0] = light->m_color.r;
         entry->color[1] = light->m_color.g;
         entry->color[2] = light->m_color.b;
-        entry->param2 = light->m_lightParam2;
+        entry->lightParam2 = light->m_lightParam2;
         float param = getEntryParam(light->m_bLightFlag, light->m_lightParam);
         entry->invSize = 1.0f / light->m_size;
         entry->zero = 0.0f;

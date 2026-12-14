@@ -282,7 +282,7 @@ void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event,
     case 0xD: {
         int value = event.m_param0;
         int kind = event.m_param1;
-        int param3 = event.m_param3;
+        int showId = event.m_param3;  // 0 hides kinds 5 and 6; kind 6 shows this BTL_ElementalEffect row
         switch (kind) {
         case 4: {
             ui::UIObjectAcc suspend(acc.m_handle, "LAY_reaction_time_suspend");
@@ -307,7 +307,7 @@ void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event,
         }
         case 5: {
             ui::UIObjectAcc arts(acc.m_handle, "LAY_arts_name");
-            if (param3 == 0) {
+            if (showId == 0) {
                 if (m_state.m_open == 1) {
                     {
                         ui::UIObjectAcc text(acc.m_handle, "TXT_artsname");
@@ -355,7 +355,7 @@ void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event,
         }
         case 6: {
             ui::UIObjectAcc combo(acc.m_handle, "LAY_combo_debuff");
-            if (param3 == 0) {
+            if (showId == 0) {
                 if (combo.isDisp()) {
                     GfMenuObjUtil::CtrlParam param;
                     param.m_methods = 2;
@@ -365,7 +365,7 @@ void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event,
                 }
             } else {
                 ui::UIObjectAcc text(combo.m_handle, "TXT_combo_debuff");
-                unsigned char id = Bdat::getVal(Bdat::getFP("BTL_ElementalEffect"), "Name", param3);
+                unsigned char id = Bdat::getVal(Bdat::getFP("BTL_ElementalEffect"), "Name", showId);
                 if (id != 0) {
                     {
                         ui::UIStr str(Bdat::getFP("btl_elementaleffect_ms"), id);

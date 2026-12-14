@@ -377,7 +377,7 @@ void DrShdLgtTileBasedDr::stockPntList(DrLightObjPnt* light) {
         entry->color[0] = light->m_color.r;
         entry->color[1] = light->m_color.g;
         entry->color[2] = light->m_color.b;
-        entry->param2 = light->m_lightParam2;
+        entry->lightParam2 = light->m_lightParam2;
         entry->invSize = 1.0f / light->m_size;
         entry->zero = 0.0f;
         entry->rate = (light->m_bLightFlag << 31) | (static_cast<int>(light->m_lightRate * 255.0f) & 0x7FFFFFFF);

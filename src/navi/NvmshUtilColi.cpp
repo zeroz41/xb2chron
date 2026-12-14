@@ -498,8 +498,8 @@ NvmshResObj::~NvmshResObj() {}
 
 NvmshAccUtil::NvmshAccUtil() : m_manager(mm::mtl::PtrSingleton<NvmshManager>::sys()), m_flag(false) {}
 
-bool NvmshAccUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float param0, float param1, int param2) {
-    return testNaviColiRange(out, pos, 0.01f, param0, param1, param2);
+bool NvmshAccUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float up, float down, int layer) {
+    return testNaviColiRange(out, pos, 0.01f, up, down, layer);
 }
 
 NvmshUtilColi::NvmshUtilColi() {

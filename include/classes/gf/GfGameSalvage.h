@@ -102,7 +102,8 @@ public:
     void playClimb();
     bool isClimbEnd();
     void calcClimb();
-    void playWireStart(float, float, float);
+    // GfGameUtil::startWireWithClose from the model to the salvage point (closeNotify for climb animation 6)
+    void playWireStart(float time, float holdTime, float closeTime);
     AnimationType getClimbAnimationType() const;
     bool isChaseKikuInSupervia();
     int getButtonChallengeId(int index);

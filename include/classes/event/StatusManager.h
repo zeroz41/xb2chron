@@ -32,10 +32,12 @@ public:
     void init();
     // 1.0.0's clear() (0x71000F69D0): empties the list, then zeroes the flags
     void clear();
-    // false while the judgement still waits (evt_status.judge then waits); the result goes to pResult; param1..param4 are the script's numbered arguments (names not the original's)
-    bool judge(EVT_judge type, int param1, int param2, int param3, int param4, bool& pResult);
-    // false while the change still waits (evt_status.change then waits)
-    bool change(EVT_change type, int param1, int param2, int param3, int param4, const char* name);
+    // false while the judgement still waits (evt_status.judge then waits); the result goes to pResult; the script's
+    // arguments after type, named as change's (names not the original's)
+    bool judge(EVT_judge type, int id, int value0, int value1, int value2, bool& pResult);
+    // false while the change still waits (evt_status.change then waits); changeFromBdat passes an EVT_listList row's
+    // chgType, id, value0, value1, 0 and string0 (a row has no value2 column)
+    bool change(EVT_change type, int id, int value0, int value1, int value2, const char* name);
     // the weapon part of the character with the bdat id (a type 3 object first, else a type 4 one); 2.0.0's symbols
     // name it (change calls it)
     void setExtDispWeapon(unsigned int id, const char* name, bool disp) const;

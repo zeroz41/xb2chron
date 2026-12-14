@@ -53,13 +53,13 @@ GfMenuObjCmnStatus::~GfMenuObjCmnStatus() {
     }
 }
 
-void GfMenuObjCmnStatus::openDrStatus(unsigned int param0, int param1) {
+void GfMenuObjCmnStatus::openDrStatus(unsigned int eventKind, int eventIndex) {
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x52));
     if (acc.m_object != nullptr) {
         ui::EventData event;
         event.m_type = 0x21;
-        event.m_param0 = param0;
-        event.m_param1 = param1;
+        event.m_param0 = eventKind;
+        event.m_param1 = eventIndex;
         GfMenuObject::sendEvent(acc.searchChild("LAY_status_dr"), event, 0.0f);
         s_DispFlag[0] = true;
     }
@@ -92,13 +92,13 @@ bool GfMenuObjCmnStatus::isOpenDrStatus() {
     return s_DispFlag[0];
 }
 
-void GfMenuObjCmnStatus::openBlStatus(unsigned int param0, int param1) {
+void GfMenuObjCmnStatus::openBlStatus(unsigned int eventKind, int eventIndex) {
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x52));
     if (acc.m_object != nullptr) {
         ui::EventData event;
         event.m_type = 0x21;
-        event.m_param0 = param0;
-        event.m_param1 = param1;
+        event.m_param0 = eventKind;
+        event.m_param1 = eventIndex;
         GfMenuObject::sendEvent(acc.searchChild("LAY_status_bl"), event, 0.0f);
         s_DispFlag[1] = true;
     }

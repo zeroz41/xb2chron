@@ -180,18 +180,18 @@ void GfMenuObjQuestReward::RewardListener::reciveEvent(const ui::EventData& even
         break;
     }
     case 0x22: {
-        int param0 = event.m_param0;
+        int closeKind = event.m_param0;  // 1 also lets the quest go and ends the page
         if (m_fade) {
             GfMenuObjUtil::CtrlParam param;
             param.m_methods = 2;
             param.m_time = 0.1f;
             param.m_setDefault = true;
             param.m_startFlags = 10;
-            param.m_eventId = param0 == 1 ? 3 : 2;
+            param.m_eventId = closeKind == 1 ? 3 : 2;
             GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
         } else {
             acc.setDisp(false);
-            if (param0 == 1) {
+            if (closeKind == 1) {
                 m_quest = nullptr;
                 acc.setTerm();
             }

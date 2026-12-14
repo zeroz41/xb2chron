@@ -570,13 +570,13 @@ void pluginEvtSetupRegist() {
 // evt_status.judge
 static int fn_7100761830(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
-    int param1 = vmArgOmitChk(pThread, 2) ? 0 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
-    int param2 = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
-    int param3 = vmArgOmitChk(pThread, 4) ? 0 : vmArgIntGet(4, vmArgPtrGet(pThread, 4));
-    int param4 = vmArgOmitChk(pThread, 5) ? 0 : vmArgIntGet(5, vmArgPtrGet(pThread, 5));
+    int id = vmArgOmitChk(pThread, 2) ? 0 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
+    int value0 = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
+    int value1 = vmArgOmitChk(pThread, 4) ? 0 : vmArgIntGet(4, vmArgPtrGet(pThread, 4));
+    int value2 = vmArgOmitChk(pThread, 5) ? 0 : vmArgIntGet(5, vmArgPtrGet(pThread, 5));
     bool result;
-    if (!mm::mtl::Singleton<event::StatusManager>::getPtr()->judge(static_cast<EVT_judge>(type), param1, param2, param3,
-                                                                   param4, result)) {
+    if (!mm::mtl::Singleton<event::StatusManager>::getPtr()->judge(static_cast<EVT_judge>(type), id, value0, value1,
+                                                                   value2, result)) {
         vmWaitModeSet(pThread);
     }
     vmRetBoolSet(pThread, result);
@@ -586,13 +586,13 @@ static int fn_7100761830(VMThread* pThread) {
 // evt_status.change
 static int fn_7100761A40(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
-    int param1 = vmArgOmitChk(pThread, 2) ? 0 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
-    int param2 = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
-    int param3 = vmArgOmitChk(pThread, 4) ? 0 : vmArgIntGet(4, vmArgPtrGet(pThread, 4));
-    int param4 = vmArgOmitChk(pThread, 5) ? 0 : vmArgIntGet(5, vmArgPtrGet(pThread, 5));
+    int id = vmArgOmitChk(pThread, 2) ? 0 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
+    int value0 = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
+    int value1 = vmArgOmitChk(pThread, 4) ? 0 : vmArgIntGet(4, vmArgPtrGet(pThread, 4));
+    int value2 = vmArgOmitChk(pThread, 5) ? 0 : vmArgIntGet(5, vmArgPtrGet(pThread, 5));
     const char* name = vmArgOmitChk(pThread, 6) ? "" : vmArgStringGet(6, vmArgPtrGet(pThread, 6));
-    bool done = mm::mtl::Singleton<event::StatusManager>::getPtr()->change(static_cast<EVT_change>(type), param1, param2,
-                                                                           param3, param4, name);
+    bool done = mm::mtl::Singleton<event::StatusManager>::getPtr()->change(static_cast<EVT_change>(type), id, value0,
+                                                                           value1, value2, name);
     gf::GfQuestManager::requestOrderQuestForce();
     if (!done) {
         vmWaitModeSet(pThread);

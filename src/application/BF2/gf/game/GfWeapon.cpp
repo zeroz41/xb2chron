@@ -892,11 +892,11 @@ void GfGameUtil::startWire(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, float t
     }
 }
 
-void GfGameUtil::startWireWithClose(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, float time, float a, float b,
-                                    bool closeNotify) {
+void GfGameUtil::startWireWithClose(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, float time, float holdTime,
+                                    float closeTime, bool closeNotify) {
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         if (GfAppendWire* wire = scene->getAppendControl(handle)) {
-            wire->startWireWithClose(target, time, a, b, closeNotify);
+            wire->startWireWithClose(target, time, holdTime, closeTime, closeNotify);
         }
     }
 }

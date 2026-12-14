@@ -36,7 +36,9 @@ public:
     void stopVolumeFade(VF_TYPE type);
     void playRimBloom(int type);
     void stopRimBloom();
-    void playAfterImage(int src, int dst, float param0, float param1, float param2);
+    // CharaEvaPlayerEff::update passes RchaChrEff's getAfterImageId1/Id2, then getAfterImageCaptureFrame,
+    // getAfterImageExistFrame and getAfterImageFadeOutFrame (the symbols' names) for the three frame values
+    void playAfterImage(int src, int dst, float captureFrame, float existFrame, float fadeOutFrame);
     void stopAfterImage();
 
     // bits 0/1: a volume fade on (kind 0/1); bit 2: a rim bloom on; bit 3: an after image is on (stopAfterImage
