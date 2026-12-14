@@ -51,8 +51,8 @@ void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
     m_actMoveAtr = Bdat::getValCheck(fp, "actMove_Atr", setup->m_actMoveId, 1);
     bool idle = false;
     gmk::AGmkBase* gmk = owner->getBindedGmkInst();
-    if (gmk != nullptr && gmk->getGmkType() == 1 && !static_cast<gmk::GmkRoute*>(gmk)->isClosed() &&
-        (static_cast<gmk::GmkRoute*>(gmk)->getData()->m_flags & 8)) {
+    gmk::GmkRoute* route = static_cast<gmk::GmkRoute*>(gmk);
+    if (gmk != nullptr && gmk->getGmkType() == 1 && !route->isClosed() && (route->getData()->m_flags & 8)) {
         pad_19 = true;
         if (gmk::GmkRouteNavi* navi = owner->m_field.getGmkRouteNavi()) {
             idle = static_cast<gmk::GmkRoutedEnemy*>(gmk)->isPopPointRouteEnd(*navi);

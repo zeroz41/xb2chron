@@ -5980,9 +5980,9 @@ void ObjectList::listupObject(mm::mtl::FixedVector<unsigned int, 256>& list, uns
         return;
     }
     for (Object* obj = m_categories[0]->m_child; obj && list.size() < 256; obj = obj->m_next) {
-        if (obj->m_type == 2 && static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle !=
-                                    reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-            gf::GfObjAcc acc(static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle);
+        ObjectChara* chara = static_cast<ObjectChara*>(obj);
+        if (obj->m_type == 2 && chara->m_chara->m_gfHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            gf::GfObjAcc acc(chara->m_chara->m_gfHandle);
             if (acc.getType() == type) {
                 list.push_back(acc.getBdatId());
             }

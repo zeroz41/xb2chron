@@ -176,9 +176,11 @@ bool IDColiCheckObj::testLine(const IDColiObj* obj, const mm::Vec3& start, const
     input.m_instSizeMin = m_radiusSq;
     m_result.m_hitObj = obj;
     m_result.m_obj = obj->m_userData;
+    // the tests are not const: the object as they take it
+    IDColiObj* target = const_cast<IDColiObj*>(obj);
     switch (obj->m_type) {
     case 1: {
-        IDColiObjCharCheck* chr = static_cast<IDColiObjCharCheck*>(const_cast<IDColiObj*>(obj));
+        IDColiObjCharCheck* chr = static_cast<IDColiObjCharCheck*>(target);
         if (m_result.m_type != 0) {
             if (!chr->testResultLine(m_result, input)) return false;
         } else {
@@ -187,7 +189,7 @@ bool IDColiCheckObj::testLine(const IDColiObj* obj, const mm::Vec3& start, const
         break;
     }
     case 2: {
-        IDColiObjPhantomCheck* phantom = static_cast<IDColiObjPhantomCheck*>(const_cast<IDColiObj*>(obj));
+        IDColiObjPhantomCheck* phantom = static_cast<IDColiObjPhantomCheck*>(target);
         if (m_result.m_type != 0) {
             if (!phantom->testResultLine(m_result, input)) return false;
         } else {
@@ -199,7 +201,7 @@ bool IDColiCheckObj::testLine(const IDColiObj* obj, const mm::Vec3& start, const
         if (obj->m_flags & 0x80) return false;
         // the grand test's IDColiGrandObj sits above the input on the stack: an inlined helper's local
         bool hit = [&]() {
-            IDColiGrandObj grand(&static_cast<IDColiObjGrand*>(const_cast<IDColiObj*>(obj))->m_work);
+            IDColiGrandObj grand(&static_cast<IDColiObjGrand*>(target)->m_work);
             return grand.testLine(m_result, input);
         }();
         if (!hit) return false;
@@ -229,9 +231,10 @@ bool IDColiCheckObj::testSphere(const IDColiObj* obj, const mm::Vec3& pos, float
     input.m_instSizeMin = m_radiusSq;
     m_result.m_hitObj = obj;
     m_result.m_obj = obj->m_userData;
+    IDColiObj* target = const_cast<IDColiObj*>(obj);
     switch (obj->m_type) {
     case 1: {
-        IDColiObjCharCheck* chr = static_cast<IDColiObjCharCheck*>(const_cast<IDColiObj*>(obj));
+        IDColiObjCharCheck* chr = static_cast<IDColiObjCharCheck*>(target);
         if (m_result.m_type != 0) {
             if (!chr->testResultSphere(m_result, input)) return false;
         } else {
@@ -240,7 +243,7 @@ bool IDColiCheckObj::testSphere(const IDColiObj* obj, const mm::Vec3& pos, float
         break;
     }
     case 2: {
-        IDColiObjPhantomCheck* phantom = static_cast<IDColiObjPhantomCheck*>(const_cast<IDColiObj*>(obj));
+        IDColiObjPhantomCheck* phantom = static_cast<IDColiObjPhantomCheck*>(target);
         if (m_result.m_type != 0) {
             if (!phantom->testResultSphere(m_result, input)) return false;
         } else {
@@ -252,7 +255,7 @@ bool IDColiCheckObj::testSphere(const IDColiObj* obj, const mm::Vec3& pos, float
         if (obj->m_flags & 0x80) return false;
         // the grand test's IDColiGrandObj sits above the input on the stack: an inlined helper's local
         bool hit = [&]() {
-            IDColiGrandObj grand(&static_cast<IDColiObjGrand*>(const_cast<IDColiObj*>(obj))->m_work);
+            IDColiGrandObj grand(&static_cast<IDColiObjGrand*>(target)->m_work);
             return grand.testSphere(m_result, input, false);
         }();
         if (!hit) return false;

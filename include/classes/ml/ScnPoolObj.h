@@ -61,8 +61,11 @@ public:
         }
         for (reslist<ScnObj*>::iterator it = m_all.begin(); it != m_all.end(); ++it) {
             ScnObj* obj = *it;
-            if (obj->m_type == 2 && static_cast<ScnObjCam*>(obj)->m_index == index) {
-                return static_cast<ScnObjCam*>(obj);
+            if (obj->m_type == 2) {
+                ScnObjCam* cam = static_cast<ScnObjCam*>(obj);
+                if (cam->m_index == index) {
+                    return cam;
+                }
             }
         }
         return nullptr;

@@ -1580,11 +1580,12 @@ void LayerObjTopLayout::workLayoutCreate(const void* resource) {
 void LayerObjTopLayout::updateDispOffLayout(LayerResUpdateInfo& info, const LayerRenderView* view) {
     for (LayerBase* obj = m_objList.m_head; obj != nullptr;) {
         LayerBase* next = obj->m_next;
-        if (static_cast<LayerObj*>(obj)->isFlag(LayerObj::FLAG_RELEASE)) {
+        LayerObj* layer = static_cast<LayerObj*>(obj);
+        if (layer->isFlag(LayerObj::FLAG_RELEASE)) {
             m_objList.removeList(obj);
             mm::mtl::PtrSingleton<LayerManager>::sys()->m_objManager->m_deleteList.addListNotNull(obj);
         } else {
-            static_cast<LayerObj*>(obj)->applyBegin(info, view);
+            layer->applyBegin(info, view);
         }
         obj = next;
     }

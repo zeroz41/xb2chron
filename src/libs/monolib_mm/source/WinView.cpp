@@ -715,17 +715,17 @@ WorkObj* WinProc::pssGetParentView() {
 
 WinView* WinViewRoot::getView(unsigned int wid) {
     if (get() != nullptr) {
-        WorkObj* work = WorkRootState::getWork(wid);
-        if (work != nullptr) {
+        WinView* view = static_cast<WinView*>(WorkRootState::getWork(wid));
+        if (view != nullptr) {
             if (WorkRootState::getWork(get(), wid) != nullptr) {
-                return static_cast<WinView*>(work);
+                return view;
             }
             if (WorkRootState::isEntryWork(wid, get())) {
-                return static_cast<WinView*>(work);
+                return view;
             }
             return nullptr;
         }
-        return static_cast<WinView*>(work);
+        return view;
     }
     return nullptr;
 }

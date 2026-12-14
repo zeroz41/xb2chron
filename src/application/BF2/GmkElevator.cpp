@@ -9756,7 +9756,7 @@ const AGmkBase* GmkElevator::getGmkBaseByItemType(ItemType type) const {
     case 1: {
         const IGmkList* list = getSet()->m_gmkLists[GmkElevatorLocator::TYPE];
         if (list->isValid()) {
-            const Data* data = reinterpret_cast<const Data*>(m_createInfo.m_data);
+            const Data* data = getData();
             gmk = list->getInst(data->m_locatorId);
         }
         break;
@@ -9764,7 +9764,7 @@ const AGmkBase* GmkElevator::getGmkBaseByItemType(ItemType type) const {
     case 2: {
         const IGmkList* list = getSet()->m_gmkLists[GmkElevatorLocator::TYPE];
         if (list->isValid()) {
-            const Data* data = reinterpret_cast<const Data*>(m_createInfo.m_data);
+            const Data* data = getData();
             gmk = list->getInst(data->m_locatorId + 1);
         }
         break;
@@ -9772,7 +9772,7 @@ const AGmkBase* GmkElevator::getGmkBaseByItemType(ItemType type) const {
     case 3: {
         const IGmkList* list = getSet()->m_gmkLists[GmkElevatorLocator::TYPE];
         if (list->isValid()) {
-            const Data* data = reinterpret_cast<const Data*>(m_createInfo.m_data);
+            const Data* data = getData();
             gmk = list->getInst(data->m_locatorId + 2);
         }
         break;

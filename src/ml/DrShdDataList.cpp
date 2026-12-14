@@ -571,8 +571,8 @@ void DrShdMdoDecRes::setVertexParam(DrShdFetchMan* fetchMan, int num, const MdsM
 DrShdMdoDecShdObj::~DrShdMdoDecShdObj() { m_shdList.release(); }
 
 void DrShdMdoDecShdObj::changeMemShader(const unsigned char* shdData, const unsigned char*, const MdsMatTechnique*) {
-    m_shdList.m_pPac = reinterpret_cast<const grlib::CGLibShdPacHeader*>(shdData);
     const grlib::CGLibShdPacHeader* head = reinterpret_cast<const grlib::CGLibShdPacHeader*>(shdData);
+    m_shdList.m_pPac = head;
     unsigned int bufSize = head->m_bufSize;
     unsigned int alignSize = bufSize + (-bufSize & 0xFFF);
     m_shdList.m_memPool.setupBuffer(const_cast<unsigned char*>(shdData) + head->m_bufOfs, alignSize);

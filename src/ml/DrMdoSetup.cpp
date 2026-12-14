@@ -2383,13 +2383,14 @@ void DrMdoCtlMpfAuto::setupAutoMpf(const unsigned char* data, const unsigned cha
     const MdsMpfAutoHead* head = reinterpret_cast<const MdsMpfAutoHead*>(autoData);
     m_pHeader = head;
     m_pEntry = reinterpret_cast<const Entry*>(data + head->m_entryOfs);
-    m_pBuff = reinterpret_cast<_wkMpfAutoBuff*>(work);
-    m_pCurBuff = reinterpret_cast<_wkMpfAutoBuff*>(work);
+    _wkMpfAutoBuff* buff = reinterpret_cast<_wkMpfAutoBuff*>(work);
+    m_pBuff = buff;
+    m_pCurBuff = buff;
     m_pPoliData = nullptr;
     int size = 0;
     if (head->m_poliOfs == 0) {
         m_pBuffTbl = reinterpret_cast<_wkMpfAutoBuff**>(work + 0x70);
-        m_pBuffTbl[0] = reinterpret_cast<_wkMpfAutoBuff*>(work);
+        m_pBuffTbl[0] = buff;
         m_buffNum = 1;
         m_pCurBuff->m_max[0] = m_pHeader->m_buffMax[0];
         m_pCurBuff->m_min[0] = m_pHeader->m_buffMin[0];

@@ -1002,12 +1002,13 @@ void EffectManager::setLgtPos(unsigned int type, void* lgt, void* pos) {
     if (dr->m_lightMan == nullptr) {  // SW2 tests the light manager only
         return;
     }
+    const mm::Vec3& position = *static_cast<const mm::Vec3*>(pos);
     switch (type) {
     case 1:
-        static_cast<ml::DrLightObjPnt*>(lgt)->setPos(*static_cast<const mm::Vec3*>(pos));
+        static_cast<ml::DrLightObjPnt*>(lgt)->setPos(position);
         break;
     case 2:
-        static_cast<ml::DrLightObjSpt*>(lgt)->setPos(*static_cast<const mm::Vec3*>(pos));
+        static_cast<ml::DrLightObjSpt*>(lgt)->setPos(position);
         break;
     }
 }
@@ -1020,12 +1021,13 @@ void EffectManager::setLgtMatrix(unsigned int type, void* lgt, void* matrix) {
     if (dr->m_lightMan == nullptr) {  // SW2 tests the light manager only
         return;
     }
+    const mm::Mat44& mat = *static_cast<const mm::Mat44*>(matrix);
     switch (type) {
     case 1:
-        static_cast<ml::DrLightObjPnt*>(lgt)->setMat(*static_cast<const mm::Mat44*>(matrix));
+        static_cast<ml::DrLightObjPnt*>(lgt)->setMat(mat);
         break;
     case 2:
-        static_cast<ml::DrLightObjSpt*>(lgt)->setMat(*static_cast<const mm::Mat44*>(matrix));
+        static_cast<ml::DrLightObjSpt*>(lgt)->setMat(mat);
         break;
     }
 }
@@ -1075,10 +1077,11 @@ void EffectManager::setLgtParam(unsigned int type, void* lgt, void* param) {
     default:
         return;
     }
+    ml::DrLightObj* light = static_cast<ml::DrLightObj*>(lgt);
     if (src->m_subtract > 0.0f) {
-        static_cast<ml::DrLightObj*>(lgt)->setSubtractOn(true);
+        light->setSubtractOn(true);
     } else {
-        static_cast<ml::DrLightObj*>(lgt)->setSubtractOn(false);
+        light->setSubtractOn(false);
     }
 }
 
