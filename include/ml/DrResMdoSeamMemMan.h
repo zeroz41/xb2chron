@@ -1,6 +1,8 @@
 #ifndef ML_DRRESMDOSEAMMEMMAN_H
 #define ML_DRRESMDOSEAMMEMMAN_H
 
+#include <string.h>
+
 #include "classes/ml/DrResMdoSeamMemObj.h"
 #include "mm/mtl/Map.h"
 
@@ -96,6 +98,58 @@ public:
     T* m_head;  // 0x0
     T* m_tail;  // 0x8
 };
+
+template <class T>
+void DrResChankList<T>::changeList(T* obj, T* other) {
+    T* prev = obj->m_prev;
+    T* otherPrev = other->m_prev;
+    if (prev == other) {
+        T* next = obj->m_next;
+        if (otherPrev == nullptr) {
+            m_head = obj;
+        } else {
+            otherPrev->m_next = obj;
+        }
+        obj->m_prev = otherPrev;
+        if (next == nullptr) {
+            m_tail = other;
+        } else {
+            next->m_prev = other;
+        }
+        other->m_prev = obj;
+        other->m_next = next;
+        obj->m_next = other;
+    } else if (otherPrev == obj) {
+        T* next = other->m_next;
+        if (prev == nullptr) {
+            m_head = other;
+        } else {
+            prev->m_next = other;
+        }
+        other->m_prev = prev;
+        if (next == nullptr) {
+            m_tail = obj;
+        } else {
+            next->m_prev = obj;
+        }
+        obj->m_prev = other;
+        obj->m_next = next;
+        other->m_next = obj;
+    } else {
+        remove(obj);
+        remove(other);
+        if (prev != nullptr) {
+            insertNext(prev, other);
+        } else {
+            pushFront(other);
+        }
+        if (otherPrev != nullptr) {
+            insertNext(otherPrev, obj);
+        } else {
+            pushFront(obj);
+        }
+    }
+}
 // The seam resource memory: m_objs (m_objNum blocks) linked into m_memList (the blocks covering the memory, in use or
 // free) and m_spareList (unused block objects createFreeObj splits a free block with). The field names are not the
 // original's.
@@ -110,14 +164,36 @@ public:
     DrResMdoSeamMemObj* createBackFreeObj(unsigned int size);
     DrResMdoSeamMemObj* createParentFreeObj(DrResMdoSeamMemObj* parent, unsigned int size);
     void releaseFreeObj(DrResMdoSeamMemObj* obj);
+    // SW2 (0x710087E000; calcMemOptimization calls it first, and inlines 2.0.0's cntMemUpdate after it): counts each
+    // block releaseFreeObj recorded and clears it into the free memory at the 4th update, dropping it from m_cache
+    // (placeholder name)
+    void fn_710087E000();
     void clearMemObj(DrResMdoSeamMemObj* obj, DrResChankList<DrResMdoSeamMemObj>& list);
+    // moves src's data into a free block of the memory list (the first from the front, else one from the back through
+    // copyMemObj) and marks src with 2 (SW2 0x710087E6C0; 2.0.0 names it)
+    DrResMdoSeamMemObj* copyTempBuff(DrResMdoSeamMemObj* src);
+    // takes a block of src's size from the back of list and moves src's data into it (SW2 0x710087E820; 2.0.0 names it)
+    DrResMdoSeamMemObj* copyMemObj(DrResMdoSeamMemObj* src, DrResChankList<DrResMdoSeamMemObj>& list);
+    // copies src's data into dst, swaps their memory and their places in list (2.0.0 has it out of line,
+    // 0x7100997B48; SW2 only inlines it)
+    void changeListAndCopyMemObj(DrResMdoSeamMemObj* dst, DrResMdoSeamMemObj* src,
+                                 DrResChankList<DrResMdoSeamMemObj>& list) {
+        memcpy(dst->m_pData, src->m_pData, src->m_size);
+        unsigned char* data = dst->m_pData;
+        dst->m_pData = src->m_pData;
+        src->m_pData = data;
+        unsigned int size = dst->m_size;
+        dst->m_size = src->m_size;
+        src->m_size = size;
+        list.changeList(dst, src);
+    }
 
     DrResChankList<DrResMdoSeamMemObj> m_memList;  // 0x00
     // 0x10: the blocks releaseFreeObj was given (Switch 2: it inserts the block with a 32-bit zero instead of clearing
     // it; the constructor fn_710087D830 makes it over the product memory, releaseMem clears it, the destructor
-    // destroys it through fn_71008986C0). The value type is only known to be 32 bits wide; the name is not the
-    // original's.
-    mm::mtl::Map<DrResMdoSeamMemObj*, int> m_releasedObjs;
+    // destroys it through fn_71008986C0). The value counts the updates since the release: cntMemUpdate clears the
+    // block at 4 (an unsigned compare, b.lo); the name is not the original's.
+    mm::mtl::Map<DrResMdoSeamMemObj*, unsigned int> m_releasedObjs;
     DrResChankList<DrResMdoSeamMemObj> m_spareList;  // 0x30
     int m_memSize;                                   // 0x40: setupMem's size
     // 0x44, 0x48: setupMem's 4th and 5th arguments, zeroed by the constructor (DrMdoCtlSeam::setupSeamMapHead passes

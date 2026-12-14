@@ -450,6 +450,7 @@ ScnObjAccPartsPos ScnObjAccSeamPos::getObj(unsigned int index) {
 ScnObjAccPartsPos::ScnObjAccPartsPos(DrResMdoInstPartsObj* obj) : m_obj(obj) {}
 
 void ScnObjAccPartsPos::setMatrix(const mm::Mat44& mat) { m_obj->setMatrix(mat); }
+void ScnObjAccPartsPos::fn_71007AFDE0(const DrResMdoPosInstAnm::AnmPos& pos) { m_obj->fn_7100897320(pos); }
 void ScnObjAccPartsPos::getMatrix(mm::Mat44& mat) { m_obj->getMatrix(mat); }
 const char* ScnObjAccPartsPos::getName() const { return m_obj->m_names + m_obj->m_info->nameOfs; }
 unsigned int ScnObjAccPartsPos::getID() const { return m_obj->m_info->id; }

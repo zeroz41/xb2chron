@@ -14,6 +14,8 @@ public:
     explicit ScnObjAccPartsPos(DrResMdoInstPartsObj* obj);
     ~ScnObjAccPartsPos() {}
     void setMatrix(const mm::Mat44& mat);
+    // SW2 (0x71007AFDE0): passes a whole position to the object's slot 21 (placeholder name)
+    void fn_71007AFDE0(const DrResMdoPosInstAnm::AnmPos& pos);
     void getMatrix(mm::Mat44& mat);
     const char* getName() const;
     unsigned int getID() const;

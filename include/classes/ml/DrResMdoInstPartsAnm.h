@@ -52,10 +52,11 @@ public:
     // slot 18 (SW2: 0x710087C0B0, the base table's getMatrix slot)
     virtual void getMatrix(mm::Mat44&) const;
     virtual void getAnmMatrix(mm::Mat44&) const;  // slot 19
-    // SW2 overrides slots 20 (0x710087C280: sets bit DrMan::s_nTriStockIdx of the position animation's
-    // m_setMatrixFlags and its calculation copy's m_setPos.matrix from a Mat44) and 21 (0x710087C2E0: the same with
-    // a whole DrResMdoPosInstAnm::AnmPos); the base declares slot 20 as fn_7100897310() and 21 as setMatrix(Mat44):
-    // not written (ScnObjAccPartsPos's wrappers, 0x71007AFDD0 and 0x71007AFDE0, call slots 20 and 21)
+    // slot 20 (0x710087C280): sets bit DrMan::s_nTriStockIdx of the position animation's m_setMatrixFlags and its
+    // calculation copy's m_setPos.matrix (SW1 stored the matrix in a double-buffered array)
+    virtual void setMatrix(const mm::Mat44& mtx);
+    // slot 21 (SW2, 0x710087C2E0): the same with a whole position (ScnObjAccPartsPos's 0x71007AFDE0 calls it)
+    virtual void fn_7100897320(const DrResMdoPosInstAnm::AnmPos& pos);
 
     void updateSwitch();
 
@@ -90,7 +91,7 @@ public:
     // the node frame setNodeFrame leaves for the calculation thread (SW2; struct and names are not the original's)
     struct NODE_FRAME {
         float m_frame;
-        bool m_flag;  // setNodeFrame's flag
+        bool m_flag;  // setNodeFrame's flag (the blend, slot 1, clears it on the copy it reads)
     };
 
     // Field names are not the original's: each follows the getter/setter that reads or writes it. SW2 offsets
@@ -113,6 +114,10 @@ public:
     // 0x1AA (SW2): slot 6 sets it; update applies m_posFrame to the position animation once while it is set
     bool m_applyPosFrame;
 };
+// the node frame's copies (table lbl_7100E52460) have slots of their own, not written: slot 0 (0x7100898660) copies
+// the frame and the flag as 4 + 1 bytes in integer registers; slot 1 (0x7100898680) takes the frame, blends it toward
+// the next copy's while that one's flag is set and clears the flag on the copy it reads
+
 }  // namespace ml
 
 #endif

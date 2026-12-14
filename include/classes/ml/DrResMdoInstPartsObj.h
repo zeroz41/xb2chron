@@ -3,6 +3,7 @@
 
 #include "classes/ml/threadval.h"
 #include "mm/Mat44.h"
+#include "ml/DrResMdoPosInstAnm.h"
 
 namespace ml {
 // table 0x7100B7D7F8
@@ -33,8 +34,11 @@ public:
     virtual void update() {}  // slot 16
     virtual void getMatrix(mm::Mat44&) const;  // slot 17
     virtual void getAnmMatrix(mm::Mat44& m) const { getMatrix(m); }  // slot 18
-    virtual void fn_7100897310() {}  // slot 20 (SW2): another empty one (both tables, 0x7100897310)
-    virtual void setMatrix(mm::Mat44 const&) {}  // slot 19
+    // slot 19 (0x7100897310): SW1's last slot; DrResMdoInstPartsAnm's override (0x710087C280) keeps SW1's body
+    virtual void setMatrix(mm::Mat44 const&) {}
+    // slot 20 (SW2, 0x7100897320): sets a whole position (translation, scale, rotation and matrix);
+    // DrResMdoInstPartsAnm's override (0x710087C2E0) stores it like setMatrix (placeholder name)
+    virtual void fn_7100897320(const DrResMdoPosInstAnm::AnmPos&) {}
 
     // The record a part's object reads (0x18); type and field names are not the original's.
     struct Info {
@@ -66,6 +70,8 @@ public:
     // ScnObjAccPartsPos::setAlpha writes the calculation copy); size 0xC8 (0x71008971B0's sized delete)
     threadval<ALPHA_INFO> m_alpha;
 };
+// the alpha's copies blend toward the next one by the ratio (slot 1, 0x7100898330; not written: 2 words of load
+// order)
 }  // namespace ml
 
 #endif
