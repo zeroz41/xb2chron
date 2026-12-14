@@ -113,8 +113,6 @@ void MoveUtilField::updateMoveWalkTurn(const fw::UpdateInfo& info, GfComProperty
     property.m_moveVec2.y = packet.m_angularSpeed;
 }
 
-void setMoveJumpPacket(GfComPropertyPc& property, GfMoveJumpControler::Packet* packet);
-
 void MoveUtilField::updateMoveJump(const fw::UpdateInfo& info, GfComPropertyPc& property) {
     GfMoveJumpControler controler;
     GfMoveJumpControler::Packet packet;
