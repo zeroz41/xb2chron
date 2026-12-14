@@ -35,6 +35,14 @@ public:
         *reinterpret_cast<float32x4_t*>(this) = vmulq_n_f32(*reinterpret_cast<const float32x4_t*>(this), s);
         return *this;
     }
+    float32x4_t vec() const { return *reinterpret_cast<const float32x4_t*>(this); }
+    // Switch 2's: the lanes' products, the low and high halves added, then their pair (fmul v.4s, ext, fadd v.2s,
+    // faddp: skd::PlaneCollObj::detect's height)
+    float dot(const Vec4& v) const {
+        float32x4_t m = vmulq_f32(vec(), v.vec());
+        float32x2_t s = vadd_f32(vget_high_f32(m), vget_low_f32(m));
+        return vget_lane_f32(vpadd_f32(s, s), 0);
+    }
 
     float x;
     float y;
