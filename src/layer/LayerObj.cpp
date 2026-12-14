@@ -581,12 +581,13 @@ bool LayerActDef::actcmd_iconnum(const unsigned char*& cmd) {
 bool LayerActDef::actcmd_animicon(const unsigned char*& cmd) {
     const unsigned char* anim = cmd;
     const unsigned short* icons = reinterpret_cast<const unsigned short*>(anim + 0xC);
+    const float* times = reinterpret_cast<const float*>(anim);
     bool wait;
-    if (reinterpret_cast<const float*>(anim)[1] <= m_actionData->m_runningSec) {
+    if (times[1] <= m_actionData->m_runningSec) {
         m_iconNum = icons[reinterpret_cast<const unsigned short*>(anim)[1] - 1];
         wait = false;
     } else {
-        m_iconNum = icons[static_cast<unsigned int>(m_actionData->m_runningSec * reinterpret_cast<const float*>(anim)[2])];
+        m_iconNum = icons[static_cast<unsigned int>(m_actionData->m_runningSec * times[2])];
         wait = true;
     }
     cmd = cmd + reinterpret_cast<const unsigned short*>(anim)[1] * 2 + 0xC;
