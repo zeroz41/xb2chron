@@ -4,6 +4,8 @@
 #include "unit_71009CB3F0.h"
 #include "unit_7100979E10.h"
 #include "unit_7100A89490.h"  // AkStatePoolList
+#include "unit_7100A02D00.h"  // fn_7100A0E900
+#include <math.h>
 
 // A MIDI event (8 bytes; inferred the SDK's AkMidiEvent: a type byte, a channel byte, then a 4-aligned union whose
 // note view holds the note and the velocity at +4/+5). The names are not the original's.
@@ -74,14 +76,109 @@ public:
     AkUInt8 m_bHeld : 1;      // +0x38 bit 3: cleared by the constructor (role unproven)
 };
 
+// The play position of a TUnk_E57D08 (fn_71009CF380 reads it, fn_71009CF3C0 seeks back to it). The names are not the
+// original's.
+struct TUnk_E57D08Position {
+    AkUInt32 m_uEventIndex;  // +0x0: events read since the start of the track
+    AkUInt32 m_uNextTick;    // +0x4
+    AkUInt32 m_uTick;        // +0x8
+    float m_fTickFrac;       // +0xC
+};
+
+// The track a TUnk_E57D08 reads (0x30 bytes: the reader's tempo follows at +0x50). The names are not the original's.
+struct TUnk_E57D08Track {
+    TUnk_E57D08Track() : m_byRunningStatus(0), m_pStart(NULL), m_pEnd(NULL), m_pCursor(NULL), m_uDelta(0) {}
+
+    // Back to the first event (inlined in fn_71009CECB0 and fn_71009CF020); false when it is unreadable.
+    bool Rewind() {
+        m_byRunningStatus = 0;
+        m_uDelta = 0xFFFFFFFF;
+        m_pCursor = m_pStart;
+        if (!m_pCursor)
+            return true;
+        if (!ReadDelta())
+            return false;
+        if (m_pCursor >= m_pEnd)
+            return false;
+        ReadEvent();
+        return true;
+    }
+    // Reads a MIDI variable-length delta time (at most 4 bytes) at the cursor; false when it is longer.
+    bool ReadDelta() {
+        m_uDelta = 0;
+        for (AkUInt32 i = 0; i < 4; ++i) {
+            AkUInt8 byte = *m_pCursor++;
+            m_uDelta |= byte & 0x7F;
+            if (!(byte & 0x80))
+                return true;
+            m_uDelta <<= 7;
+        }
+        m_uDelta = 0xFFFFFFFF;
+        return false;
+    }
+    // Copies the event at the cursor (up to 6 bytes, zero-filled).
+    void ReadEvent() {
+        memset(m_event, 0, sizeof(m_event));
+        AkUInt8 uSize = m_pCursor + sizeof(m_event) <= m_pEnd ? sizeof(m_event) : (AkUInt8)(m_pEnd - m_pCursor);
+        memcpy(m_event, m_pCursor, uSize);
+    }
+
+    AkUInt8 m_bEnded;           // +0x00: cleared when the track is set (role unproven)
+    AkUInt8* m_pStart;          // +0x08
+    AkUInt8* m_pEnd;            // +0x10
+    AkUInt8* m_pCursor;         // +0x18: NULL past the end
+    AkUInt32 m_uDelta;          // +0x20: the delta time of the event at the cursor
+    AkUInt8 m_event[6];         // +0x24: the event at the cursor (status byte first)
+    AkUInt8 m_byRunningStatus;  // +0x2A
+};
+
 // table 0x7100E57D08: a MIDI reader the clip context holds (constructor fn_71009CEAB0; destructor fn_71009CEB00, empty;
-// deleting destructor fn_71009CEB10). 0x70 bytes. The names are not the original's.
+// deleting destructor fn_71009CEB10). 0x70 bytes. Its media is a "MIDI" container (fn_7100A0E900) whose data holds the
+// big-endian ticks per quarter note (u16), the tempo (float, unaligned) and one track of delta-timed MIDI events.
+// The names are not the original's.
 class TUnk_E57D08 {
 public:
-    TUnk_E57D08();  // fn_71009CEAB0 (in wip: fields not named yet)
+    TUnk_E57D08();
     virtual ~TUnk_E57D08();
 
-    AkUInt8 pad_8[0x68];
+    // Opens the media (1 AK_Success, 2 AK_Fail; the media is dropped on failure).
+    AKRESULT fn_71009CEB40(AkUInt8* in_pData, AkUInt32 in_uSize);
+    // Rewinds to the first event; false when the first event is unreadable.
+    bool fn_71009CECB0();
+    // Moves the reader onto a copy of its media (the pointers into it keep their offsets).
+    void fn_71009CEE00(AkUInt8* in_pData, AkUInt32 in_uSize);
+    // Sets the tempo (0 keeps the current one) and recomputes the tick durations.
+    void fn_71009CEEC0(float in_fTempo);
+    void fn_71009CEF10(bool in_bLoop);
+    // Rewinds, then advances by in_fElapsedMs: 1 when an event is due within it, 2 when none is.
+    AkUInt32 fn_71009CEF40(float in_fElapsedMs);
+    // Reads the next event (the track restarts when m_bLoop is set); false at the end of the track.
+    bool fn_71009CF020();
+    void fn_71009CF370();
+    void fn_71009CF380(TUnk_E57D08Position& out_pos) const;
+    void fn_71009CF3C0(const TUnk_E57D08Position& in_pos);
+
+    // Whether events remain: a cursor in the track, or a looping track.
+    bool IsPlaying() const { return m_track.m_pCursor != NULL || m_bLoop; }
+    void UpdateTickDurations() {
+        float fTicksPerMinute = m_fTempo * m_uDivision;
+        m_fMsPerTick = 60000.0f / fTicksPerMinute;
+        m_fTicksPerMs = fTicksPerMinute / 60000.0f;
+    }
+
+    AkUInt8* m_pData;           // +0x08
+    AkUInt32 m_uDataSize;       // +0x10
+    AkUInt32 m_uFormat;         // +0x14: cleared with the header (role unproven)
+    AkUInt32 m_uNumTracks;      // +0x18: cleared with the header (role unproven)
+    AkUInt32 m_uDivision;       // +0x1C: ticks per quarter note
+    TUnk_E57D08Track m_track;   // +0x20
+    float m_fTempo;             // +0x50: beats per minute
+    float m_fMsPerTick;         // +0x54
+    float m_fTicksPerMs;        // +0x58
+    TUnk_E57D08Position m_pos;  // +0x5C
+    AkUInt8 m_bHeaderRead : 1;  // +0x6C bit 0
+    AkUInt8 m_bReady : 1;       // +0x6C bit 1: the header is valid and the first event readable
+    AkUInt8 m_bLoop : 1;        // +0x6C bit 2: set by the constructor
 };
 
 // table 0x7100E57CE8: a MIDI manager (constructor fn_71009CCCF0, destructor fn_71009CCD30 = the base's).

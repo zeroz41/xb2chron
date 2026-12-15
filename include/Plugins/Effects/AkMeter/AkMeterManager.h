@@ -6,6 +6,9 @@
 
 class CAkMeterFX;
 
+// The meter manager's global callback (registered by fn_710096EBB0 for locations 0xA0): runs Execute.
+void fn_710096EC10(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation, void* in_pCookie);
+
 // Wwise effect AkMeter's manager, from "D:/wwise/SDK/source/SoundEngine/Plugins/Effects/AkMeter/AkMeterManager.cpp"
 // (the string Instance allocates with). One instance (0x48 bytes) shared by every meter: the meters register in a
 // list sorted by game parameter, game object and node, and the global callback (fn_710096EC10) sets the game

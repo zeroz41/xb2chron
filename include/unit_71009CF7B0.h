@@ -36,6 +36,12 @@ extern TUnk_A89490* g_pStateMgr;
 // Set once the engine is initialized (lbl_71011CA688; inferred AK::SoundEngine::IsInitialized's flag; the name is not
 // the original's).
 extern bool g_bInitialized;
+// A copy of the name fn_71009D42C0 is first given (pool 0x10; the engine's term fn_71009D1AC0 frees it). lbl_71011CAA38;
+// proposed name, inferred from the SDK's custom platform name (the init bank's reader fn_71009EFA20 passes it).
+extern char* g_pszCustomPlatformName;
+// Keeps a copy of in_pszName the first time (52 when the copy cannot be allocated); later calls only compare: 1 when
+// the name is the same, 83 otherwise (inferred the SDK's SetCustomPlatformName).
+AKRESULT fn_71009D42C0(const char* in_pszName);
 // The platform output object (lbl_71011CBFA0, unit_7100ACD620's .bss: fn_7100AD0370 makes a TUnk_E602B8 there,
 // fn_7100AD0480 deletes it; inferred the SDK's platform context; the name is not the original's).
 class TUnk_E602B8;  // unit_7100ACD620.h
@@ -744,9 +750,20 @@ class TUnk_A4BE10;
 
 // A counted block a MIDI context shares (fn_71009D02E0, unit_71009CF7B0, drops a reference: at 0 it gives the block of
 // each 0x20-byte entry from +0x10 back to pool 0, then the block itself). The names are not the original's.
+// An entry of TUnk_9D02E0 (0x20 bytes; lead, inferred: the SDK's AkExternalSourceInfo). Role names, not the original's.
+struct TUnk_9D02E0Entry {
+    AkUInt32 m_uCookie;     // +0x0 (role unproven)
+    AkUInt32 m_uCodecID;    // +0x4 (role unproven)
+    char* m_pszFile;        // +0x8: given back to pool 0 with the block
+    void* m_pInMemory;      // +0x10 (role unproven)
+    AkUInt32 m_uMemorySize; // +0x18 (role unproven)
+    AkUInt32 m_uFileID;     // +0x1C (role unproven)
+};
+
 struct TUnk_9D02E0 {
     AkInt32 m_iRef;           // +0x0
     AkUInt32 m_uNumEntries;   // +0x4
+    TUnk_9D02E0Entry m_entries[1];  // +0x8: m_uNumEntries entries
 
     void fn_71009D02E0();
 };

@@ -103,6 +103,16 @@ AkUInt32 fn_71009CFD80(const char* name) {
     return hash;
 }
 
+void TUnk_9D02E0::fn_71009D02E0() {
+    if (--m_iRef == 0) {
+        for (AkUInt32 i = 0; i < m_uNumEntries; ++i) {
+            if (m_entries[i].m_pszFile)
+                fn_710096C3B0(0, m_entries[i].m_pszFile);
+        }
+        fn_710096C3B0(0, this);
+    }
+}
+
 AkUInt32 TUnk_E57D28::fn_71009D0900() {
     g_akRandomSeed = g_akRandomSeed * 6364136223846793005UL + 1;
     return g_akRandomSeed >> 33;
@@ -333,6 +343,20 @@ void fn_71009D31E0(AkUInt32 in_playingID) {
     }
 }
 
+int fn_71009D3210(unsigned int playingId, int* positionMs, bool extrapolate) {
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    if (!positionMs) {
+        return AK_InvalidParameter;
+    }
+    TUnk_A5A980Position position = {};
+    AkUInt32 uNumPositions = 1;
+    AKRESULT eResult = g_pFrameTicked->fn_7100A5A980(playingId, &position, &uNumPositions, extrapolate);
+    *positionMs = position.m_msTime;
+    return eResult;
+}
+
 void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID)) {
     g_pExternalStateHandler = in_pHandler;
 }
@@ -374,6 +398,18 @@ void fn_71009D3ED0(int action, unsigned int playingId, int transitionMs, int cur
     pItem->playingIDAction.uTransitionDuration = transitionMs;
     pItem->playingIDAction.eFadeCurve = curve;
     g_pAudioMgr->FinishQueueWrite();
+}
+
+AKRESULT fn_71009D42C0(const char* in_pszName) {
+    if (g_pszCustomPlatformName) {
+        return strcmp(in_pszName, g_pszCustomPlatformName) == 0 ? AK_Success : static_cast<AKRESULT>(83);
+    }
+    g_pszCustomPlatformName = static_cast<char*>(fn_710096C370(0x10, strlen(in_pszName) + 1));
+    if (!g_pszCustomPlatformName) {
+        return AK_InsufficientMemory;
+    }
+    strcpy(g_pszCustomPlatformName, in_pszName);
+    return AK_Success;
 }
 
 AKRESULT fn_71009D4340(const char* in_pszError, AkUInt32 in_eErrorLevel, AkUInt32 in_playingID, AkUInt64 in_gameObjID,
