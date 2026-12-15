@@ -423,7 +423,7 @@ class TUnk_E60678 : public SpatialListedComponent<TUnk_E60678> {
 public:
     // Inline in fn_7100ADAA20 (AkSink.cpp's unit), the one place that builds it.
     TUnk_E60678()
-        : m_uValueA(0), m_uValueB(0), m_uValueC(0), m_iIndex(-1), m_bFlag(false), m_pLinked(0), m_part(), m_uSpare(0), m_fOffset(0),
+        : m_uValueA(0), m_uValueB(0), m_uValueC(0), m_iIndex(-1), m_bFlag(false), m_pLinked(0), m_part(), m_fValueA(0), m_fOffset(0),
           m_iLimit(-1), m_bProcessed(0), m_bSecondFlag(0) {}
     virtual ~TUnk_E60678();
     // slot 2 (fn_7100B3BFC0): builds the game object's TUnk_E5E978 when it has none and hands it fn_7100B3C0E0.
@@ -453,7 +453,7 @@ public:
     AkPoolArray<TUnk_B3D920, 11> m_records;    // +0x58
     TUnk_E606A0* m_pLinked;                    // +0x68: counted in its m_uLinkCount (fn_7100B3C0E0 reads it)
     SpatialComponentPart m_part;               // +0x70
-    AkUInt32 m_uSpare;  // +0x90: only cleared by the constructor in the code read so far (role unproven)
+    AkReal32 m_fValueA;  // +0x90: set with m_fOffset by message 26 (fn_7100ADA630; role unproven)
     AkReal32 m_fOffset;                        // +0x94
     AkInt32 m_iLimit;                          // +0x98: -1 for the settings' default
     AkUInt8 pad_9C[0x4];

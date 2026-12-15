@@ -51,8 +51,44 @@ static inline TUnk_E5E048* GetTracker(TUnk_A70410* in_pGameObj) {
     return pTracker;
 }
 
+void fn_7100AD7720(TUnk_AD7720* in_pMsg) {
+    if (in_pMsg->m_gameObjID != (AkUInt64)-1) {
+        TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+        if (pGameObj && GetTracker(pGameObj)) {
+            TUnk_E60678* pComp = fn_7100ADAA20(pGameObj);
+            if (pComp)
+                pComp->fn_7100B3CEE0(in_pMsg->m_uKey, in_pMsg->m_uId, in_pMsg->m_settings, in_pMsg->GetName());
+        }
+    } else {
+        fn_7100B2AB60(in_pMsg->m_uId, in_pMsg->m_settings, in_pMsg->GetName());
+    }
+    in_pMsg->m_buffer.Term();
+}
+
 void fn_7100AD7830(TUnk_AD7720* in_pMsg) {
     in_pMsg->m_buffer.Term();
+}
+
+void fn_7100AD7880(const TUnk_AD7720* in_pMsg) {
+    if (in_pMsg->m_gameObjID != (AkUInt64)-1) {
+        TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+        if (pGameObj && pGameObj->m_pLateComponents[0])
+            static_cast<TUnk_E60678*>(pGameObj->m_pLateComponents[0])->fn_7100B3CF20(in_pMsg->m_uKey, in_pMsg->m_uId);
+    } else {
+        fn_7100B2AC60(in_pMsg->m_uId);
+    }
+}
+
+void fn_7100AD7900(const TUnk_AD7720* in_pMsg) {
+    if (in_pMsg->m_gameObjID != (AkUInt64)-1) {
+        TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+        if (pGameObj && pGameObj->m_pLateComponents[0])
+            static_cast<TUnk_E60678*>(pGameObj->m_pLateComponents[0])->fn_7100B3CF60(in_pMsg->m_uKey);
+    } else {
+        fn_7100B2AC80();
+        for (SpatialListedComponent<TUnk_E60678>* pComp = TUnk_E60678::s_list.m_pLast; pComp; pComp = pComp->m_pPrev)
+            static_cast<TUnk_E60678*>(pComp)->fn_7100B3CF60(in_pMsg->m_uKey);
+    }
 }
 
 void fn_7100AD7A10(const TUnk_AD7A10* in_pMsg) {
@@ -214,6 +250,24 @@ void fn_7100ADA550(const SpatialLimitMsg* in_pMsg) {
 
 void fn_7100ADA610(const AkUInt32* in_pValue) {
     g_spatialSettings.m_uBudget = *in_pValue;
+}
+
+void fn_7100ADA630(const TUnk_ADA630* in_pMsg) {
+    TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+    if (!pGameObj)
+        return;
+    TUnk_E5E048* pTracker = GetTracker(pGameObj);
+    TUnk_E60678* pComp = fn_7100ADAA20(pGameObj);
+    if (pTracker && pComp) {
+        AkReal32 fCurOffset = pComp->m_fOffset;
+        AkReal32 fOffset = in_pMsg->m_fOffset;
+        AkReal32 fValueA = in_pMsg->m_fValueA;
+        if (fOffset != fCurOffset || fValueA != pComp->m_fValueA) {
+            pComp->m_fValueA = fValueA;
+            pComp->m_fOffset = fOffset;
+            pTracker->fn_7100A737C0();
+        }
+    }
 }
 
 void fn_7100ADA740(const AkUInt8* in_pValue) {

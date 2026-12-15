@@ -1399,9 +1399,19 @@ public:
 // it holds (its destructor calls it). Owners chain them through m_next. (role name, not the original's)
 // What SpatialItemB8::fn_7100B2C160 finds: a hash list entry keyed at +0 and linked at +0x130 (role name, not the
 // original's; only these fields read).
+// Its first 0x60 bytes are a SpatialPairStore (unit_7100AD42F0.h; fn_7100B2DFB0 runs SpatialPairStore::fn_7100AE0720
+// on it): the two are one class, to be unified (the helpers below are in that store's unit, unit_7100ADFE40).
 struct SpatialItemEntry {
+    void fn_7100AE0320();  // unit_7100ADFE40 (0x208 bytes, not written; fn_7100B2D340 runs it on every entry)
+    // unit_7100ADFE40 (0x44C bytes, not written; fn_7100B2D420 runs it on every entry for a side with a transform)
+    void fn_7100AE0A20(const TUnk_AEDA30* in_pSide);
+    void fn_7100AE2160();  // unit_7100ADFE40 (0x174 bytes, not written; fn_7100B2D840 runs it on the entries of an id)
+
     unsigned long long m_key;  // the hash list key (the name is not the original's)
-    unsigned char pad_8[0x120];
+    // +0x8: the id fn_7100B2D220 / fn_7100B2D340 / fn_7100B2D840 select entries by: the SpatialManager::fn_7100B13DA0
+    // id (message 9; inferred the geometry set the entry uses, the name is not the original's)
+    unsigned long long m_geometryID;
+    unsigned char pad_10[0x118];
     bool m_bEnabled;  // +0x128: SpatialNodeOwner::fn_7100B01820 answers it (role unproven; not the original's name)
     unsigned char pad_129[0x7];
     SpatialItemEntry* m_pNextItem;  // +0x130: the hash list link (the name is not the original's)
@@ -1416,7 +1426,74 @@ public:
         AkUInt32 uiTable;
         SpatialItemEntry* pItem;
         SpatialItemEntry* pPrevItem;
+
+        // The next entry, the first of the following buckets after the last of one (inferred
+        // AkHashListBare::IteratorEx::operator++).
+        IteratorEx& operator++() {
+            pPrevItem = pItem;
+            pItem = pItem->m_pNextItem;
+            while (pItem == NULL && ++uiTable < pTable->m_uLength) {
+                pPrevItem = NULL;
+                pItem = pTable->m_pItems[uiTable];
+            }
+            return *this;
+        }
     };
+    IteratorEx BeginEx() {
+        IteratorEx returnedIt;
+        if (HashSize() > 0) {
+            returnedIt.pTable = &m_buckets;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = m_buckets.m_pItems[0];
+            returnedIt.pPrevItem = NULL;
+            while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
+                returnedIt.pItem = m_buckets.m_pItems[returnedIt.uiTable];
+            }
+        } else {
+            returnedIt.pTable = NULL;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = NULL;
+            returnedIt.pPrevItem = NULL;
+        }
+        return returnedIt;
+    }
+    // Walks the entries (inferred AkHashListBare::Iterator).
+    struct Iterator {
+        AkPoolArray<SpatialItemEntry*, 10>* pTable;
+        AkUInt32 uiTable;
+        SpatialItemEntry* pItem;
+
+        Iterator& operator++() {
+            pItem = pItem->m_pNextItem;
+            while (pItem == NULL && ++uiTable < pTable->m_uLength) {
+                pItem = pTable->m_pItems[uiTable];
+            }
+            return *this;
+        }
+        SpatialItemEntry* operator*() { return pItem; }
+        bool operator!=(const Iterator& in_rOp) const { return pItem != in_rOp.pItem; }
+    };
+    Iterator Begin() {
+        Iterator returnedIt;
+        if (HashSize() > 0) {
+            returnedIt.pTable = &m_buckets;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = m_buckets.m_pItems[0];
+            while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
+                returnedIt.pItem = m_buckets.m_pItems[returnedIt.uiTable];
+            }
+        } else {
+            returnedIt.pTable = NULL;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = NULL;
+        }
+        return returnedIt;
+    }
+    Iterator End() {
+        Iterator returnedIt;
+        returnedIt.pItem = NULL;
+        return returnedIt;
+    }
 
     SpatialItemB8()
         : m_buckets(), m_uNumEntries(0), m_uFlags(16) {
@@ -1434,11 +1511,22 @@ public:
     AKRESULT fn_7100B2D180(unsigned long in_id);
     // Whether it holds entries (caller fn_7100AFB7E0 on the manager's m_lastItem; the name is not the original's).
     bool fn_7100B2C140() const;
-    // Takes in_rIter's entry out of the trees and the other entries' pair stores, unlinks, destroys (fn_7100B2DFB0)
+    // Takes in_iter's entry out of the trees and the other entries' pair stores, unlinks, destroys (fn_7100B2DFB0)
     // and frees it; the iterator of the next entry (inferred: AkHashListBare::Erase around the item's own removal).
-    IteratorEx fn_7100B2CFA0(IteratorEx& in_rIter);
+    // By value: fn_7100B2D220 hands it a copy on its stack.
+    IteratorEx fn_7100B2CFA0(IteratorEx in_iter);
     // Takes in_pEntry out of the trees (5 callers; role read from fn_7100B2CFA0, not written yet).
     void fn_7100B2BB30(SpatialItemEntry* in_pEntry);
+    // Puts in_pEntry back into the trees (not written yet; fn_7100B2D340 runs it on the entries of the id, role unproven).
+    void fn_7100B2BE40(SpatialItemEntry* in_pEntry);
+    // Erases every entry of in_geometryID (fn_7100B2CFA0; callers SpatialManager::fn_7100B13DA0 / fn_7100B14680).
+    void fn_7100B2D220(AkUInt64 in_geometryID);
+    // Runs each entry's fn_7100AE0320, and fn_7100B2BE40 on the entries of in_geometryID (SpatialManager::fn_7100B13DA0).
+    void fn_7100B2D340(AkUInt64 in_geometryID);
+    // Runs each entry's fn_7100AE0A20 with in_pSide when the side has a transform (caller fn_7100AE1F80).
+    void fn_7100B2D420(const TUnk_AEDA30* in_pSide);
+    // Runs fn_7100AE2160 on the entries of in_geometryID (SpatialManager::fn_7100B13DA0).
+    void fn_7100B2D840(AkUInt64 in_geometryID);
 
     AkUInt32 HashSize() const { return m_buckets.m_uLength; }
     // The iterator of the entry keyed in_key (null pItem without one; inferred AkHashListBare::FindEx).

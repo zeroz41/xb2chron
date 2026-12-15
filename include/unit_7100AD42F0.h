@@ -184,12 +184,30 @@ struct SpatialMsgBuffer {
     void* m_pData;
     bool m_bOwned;
 };
-// Message 3 (fn_7100AD7720, cleanup fn_7100AD7830): its buffer at +0x60 (the rest not typed yet).
+// Messages 3, 4 and 5 (fn_7100AD7720 / fn_7100AD7880 / fn_7100AD7900; cleanup of 3 fn_7100AD7830): an image source
+// (id, settings, name) set on / removed from a game object's component, or on the shared list when the object is -1
+// (fn_7100B2AB60 / fn_7100B2AC60 / fn_7100B2AC80). Role names, not the original's.
 struct TUnk_AD7720 {
-    AkUInt8 pad_0[0x60];
-    SpatialMsgBuffer m_buffer;  // +0x60
+    const char* GetName() const { return static_cast<const char*>(m_buffer.m_pData); }
+
+    AkUInt32 m_uId;                   // +0x0
+    SpatialImageSettings m_settings;  // +0x8
+    AkUInt32 m_uKey;                  // +0x50
+    AkUInt64 m_gameObjID;             // +0x58: -1 for the shared list
+    SpatialMsgBuffer m_buffer;        // +0x60: the name (message 3)
 };
+void fn_7100AD7720(TUnk_AD7720* in_pMsg);
 void fn_7100AD7830(TUnk_AD7720* in_pMsg);
+void fn_7100AD7880(const TUnk_AD7720* in_pMsg);
+void fn_7100AD7900(const TUnk_AD7720* in_pMsg);
+// Message 26 (fn_7100ADA630): a game object and the two values of its component's m_fValueA / m_fOffset; the tracker
+// is told (fn_7100A737C0) when they change. Role names, not the original's.
+struct TUnk_ADA630 {
+    AkUInt64 m_gameObjID;
+    AkReal32 m_fValueA;  // +0x8
+    AkReal32 m_fOffset;  // +0xC
+};
+void fn_7100ADA630(const TUnk_ADA630* in_pMsg);
 // Message 13 (fn_7100AD7D70, cleanup fn_7100AD7EF0): its buffer at +0x48 (the rest not typed yet).
 struct TUnk_AD7D70 {
     AkUInt8 pad_0[0x48];

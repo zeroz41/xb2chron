@@ -114,3 +114,11 @@ SpatialItemEntry* SpatialItemB8::fn_7100B2C160(unsigned long in_id) {
     return 0;
 }
 
+void SpatialItemB8::fn_7100B2D420(const TUnk_AEDA30* in_pSide) {
+    if (!in_pSide->m_pTransform) {
+        return;
+    }
+    for (Iterator it = Begin(); it != End(); ++it) {
+        (*it)->fn_7100AE0A20(in_pSide);
+    }
+}
