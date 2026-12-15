@@ -159,6 +159,27 @@ struct AkNodeArray {
         }
         return it;
     }
+    // The item equal to in_item in an ascending array, else EndIt() (the SDK's AkArray::BinarySearch role, inferred:
+    // TUnk_E56158::fn_7100985C60 compares the result with the end).
+    Iterator BinarySearch(const T& in_item) const {
+        AkUInt32 uNumToSearch = m_length;
+        T* pBase = m_items;
+        T* pPivot;
+        while (uNumToSearch > 0) {
+            pPivot = pBase + (uNumToSearch >> 1);
+            if (in_item == *pPivot) {
+                Iterator result;
+                result.pItem = pPivot;
+                return result;
+            }
+            if (in_item > *pPivot) {
+                pBase = pPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        return EndIt();
+    }
     // Removes the first item equal to in_item: AK_Fail when there is none (the SDK's AkArray::Remove role). The erase
     // sits in the search loop: TUnk_E59980's destructor goes from the match straight to the memmove.
     AKRESULT Remove(const T& in_item) {

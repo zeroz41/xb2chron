@@ -5,14 +5,18 @@
 #include "unit_7100A6DF60.h"
 #include "unit_7100A6FA10.h"
 #include "unit_71009CF7B0.h"
+#include "AkAudiolib/Common/AkKeyArray.h"  // AkStateMap
 
 // Wwise (Audiokinetic) 2024.1 node classes of unit_71009827E0 with no symbols or RTTI: known by their tables only
 // (TUnk_<table>); the field names are roles, none is the original's.
 
-// An item of TUnk_E55D50's list at +0xE0 (16 bytes): a key and a source description from pool 2.
-struct TUnk_E55D50Source {
-    AkUInt32 m_uKey;
-    TUnk_A6F9E0* m_pSource;
+// A source description of TUnk_E55D50 (0x28 bytes from pool 2, made by fn_71009832C0 / fn_7100983440): the
+// description and a value the track hands it (its m_uPrevious, unless the source's key has 0x10 in its upper half).
+// The name is not the original's.
+struct TUnk_9832C0Source : TUnk_A6F9E0 {
+    TUnk_9832C0Source() : m_uTrackValue(0) {}
+
+    AkUInt32 m_uTrackValue;  // +0x20 (role unproven)
 };
 
 // An item of TUnk_E55D50's list at +0xF0 (32 bytes): a curve of one kind for one of the track's items (inferred: the
@@ -59,6 +63,12 @@ public:
     AkUInt32 fn_7100A083C0() override;  // slot 90 (the +0x10 base's slot): 0
     AkUInt32 fn_7100A083D0() override;  // slot 91 (the +0x10 base's slot): 9
 
+    // Adds a source for in_srcID described by in_media with key in_uKey (AK_Success when it has one already);
+    // AK_InsufficientMemory when it cannot (inferred: the SDK's CAkMusicTrack::AddSource; called by fn_7100982C00).
+    AKRESULT fn_71009832C0(AkUInt32 in_srcID, AkUInt32 in_uKey, TUnk_A6FDB0 in_media);
+    // Adds a source for in_srcID cleared to that id (TUnk_A6F9E0::fn_7100A6FE30); AK_InsufficientMemory when it
+    // cannot (inferred: the SDK's CAkMusicTrack::AddPluginSource; called by fn_7100982C00).
+    AKRESULT fn_7100983440(AkUInt32 in_srcID);
     // The source of a key, null when none has it.
     TUnk_A6F9E0* fn_7100984180(AkUInt32 in_uKey);
     // The next index below m_uCount: random (mode 1) or the one after m_uIndex (mode 2); 0 otherwise.
@@ -77,7 +87,7 @@ public:
     AkInt32 fn_7100984820(AkInt32 in_iPosition);
 
 private:
-    AkNodeArray<TUnk_E55D50Source> m_sources;  // +0xE0
+    AkStateMap<AkUInt32, TUnk_9832C0Source*> m_sources;  // +0xE0: sources by key
     AkNodeArray<TUnk_E55D50Entry> m_entries;   // +0xF0
     AkUInt32 m_uCount;                         // +0x100
     AkNodeArray<AkUInt32> m_ids;               // +0x108

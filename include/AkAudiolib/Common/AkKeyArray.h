@@ -182,6 +182,9 @@ struct AkStateMap {
         --m_length;
         return in_rIter;
     }
+    // Empties it, keeping the reserve (the SDK's AkArray::RemoveAll role; TUnk_E55D50's destructor runs it before
+    // Term).
+    void RemoveAll() { m_length = 0; }
     void Term() {
         if (m_items) {
             m_length = 0;

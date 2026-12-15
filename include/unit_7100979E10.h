@@ -236,6 +236,13 @@ public:
 
     // Empties the lists of the unit's default rule (lbl_71011CA2D8); called by fn_710096F600.
     static void fn_71009861E0();
+    // Fills the unit's default rule (lbl_71011CA2D8) once (unit_71009827E0, not written; fn_7100981A50 and
+    // fn_7100985F40 call it too).
+    static void fn_7100985D80();
+    // The last rule whose source ids hold in_srcID and destination ids in_destID (a first id of -1 matches any),
+    // else the first rule; the default rule when there is none (inferred: the SDK's
+    // CAkMusicTransAware::GetTransitionRule).
+    const AkNodeTransitionRule* fn_7100985C60(AkUInt32 in_srcID, AkUInt32 in_destID);
 
 private:
     AkNodeOwnedArray<AkNodeTransitionRule> m_rules;  // +0x118 (the name is not the original's)
