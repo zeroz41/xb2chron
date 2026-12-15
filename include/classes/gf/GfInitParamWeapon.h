@@ -27,7 +27,7 @@ public:
     // Switch 2 orders the fields otherwise (GfObjFactory::createUiWeapon's stack stores, setupForEventBlade,
     // setupBladeForEvent*CS, GfGameEvent::createWeapon); the comments are in the Switch 1 layout below.
     // GfObjFactory::createDriverWeapon stores the driver's bdat id (m_driverId) at 0x1c0 and reads m_attach at 0x1b8
-    // 0x78: the append the weapon is made from (fn_710060ACC0 stores each of the driver's appends; the weapon's asset
+    // 0x78: the append the weapon is made from (createDriverWeapon stores each of the driver's appends in turn; the weapon's asset
     // setup copies it into its m_append; the name is not the original's)
     GfAppend m_append;
     // 0x100: the handles createDriverWeapon/createEnemyBladeWeapon fill when the mount has none (the name is not the
