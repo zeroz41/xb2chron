@@ -434,18 +434,15 @@ struct TUnk_E5F870State {
 // do. The name is not the original's.
 class TUnk_E5F870 : public TUnk_E5F250, public TUnk_E601B8 {
 public:
-    // What m_outputs' entries point to (type not recovered; the names are not the original's).
-    struct Output {
-        AkUInt8 pad_0[0xDA];
-        AkUInt16 m_uValue;  // +0xDA: set by fn_7100AC9320 and fn_7100AC9420 (role unproven)
-    };
     // An entry of m_outputs (16 bytes): sorted by the 8-bit key (the names are not the original's).
     struct OutputEntry {
         // Key 0xFF, no output (fn_7100ACAC20 / fn_7100ACAA40 build new entries so).
         OutputEntry() : m_key(0xFF), m_pOutput(0) {}
 
         AkUInt8 m_key;
-        Output* m_pOutput;  // +0x8
+        // +0x8: the effect node (fn_7100ACA500 calls its slot 18 for the plug-in and TUnk_E5EBB8::fn_7100AA0540 on
+        // its +0x10 m_ctx; fn_7100AC9320 sets its +0xDA m_uBypass)
+        TUnk_E5FA68* m_pOutput;
     };
 
     // Slot 0: fn_7100A228D0 runs it before giving the voice back to pool 5.
@@ -505,6 +502,17 @@ public:
     // is ready and its slot 18 answers AK_Success, else stopped; the second is ended (slot 12 with 0) and deleted
     // (role unproven).
     void fn_7100ACA330(TUnk_E5BE80* in_pVoice);
+    // Whether one of the effect nodes' plug-in contexts (TUnk_E5EBB8::fn_7100AA0540) or one of the two sources (slot
+    // 20) uses in_pData, passing in_bRelocate on (the voice's fn_7100A459F0 calls it; role inferred).
+    bool fn_7100ACA500(const AkUInt8* in_pData, bool in_bRelocate);
+    // The same question for the loaded bank in_pSlot (TUnk_E5EBB8::fn_7100AA0480, source slot 19; the voice's
+    // fn_7100A45840 calls it; role inferred).
+    bool fn_7100ACA400(TUnk_9EB7D0* in_pSlot);
+    // The voice's fn_7100A458A0 calls it when the media in_pVoice plays from moves (in_pOldMedia to in_pNewMedia): the
+    // source that plays in_pVoice moves its read position (slot 25), the resampling node its input (when the source's
+    // slot 26 answers true and the node serves in_pVoice) and the analysis data (slot 27). AK_InvalidParameter when
+    // no source plays in_pVoice (lead: the SDK's CAkVPLSrcCbxNode::RelocateMedia).
+    AKRESULT fn_7100ACA6A0(TUnk_E5BE80* in_pVoice, AkUInt8* in_pNewMedia, AkUInt8* in_pOldMedia);
 
 private:
     AkUInt8 pad_68[8];
@@ -703,7 +711,26 @@ public:
 // not the original's.
 struct TUnk_ABBAA0Item {
     // fn_7100ABF600: destroys and frees (pool 5) the record the item holds. The lists of items call it on each one.
+    // An empty buffer (pData null, AK_DataNeeded, no frames) and no record (inline in fn_7100AC5020).
+    TUnk_ABBAA0Item() {
+        m_buffer.Clear();
+        m_pRecord = 0;
+    }
     ~TUnk_ABBAA0Item();
+
+    // Takes in_src's buffer and record; in_src keeps neither (inline in fn_7100AC4F00; inferred: the item's Transfer,
+    // as the SDK's AkArray moves items with a transfer move policy).
+    void Transfer(TUnk_ABBAA0Item& in_src) {
+        m_buffer.AttachInterleavedData(in_src.m_buffer.GetInterleavedData(), in_src.m_buffer.MaxFrames(),
+                                       in_src.m_buffer.uValidFrames, in_src.m_buffer.channelConfig);
+        m_buffer.eState = in_src.m_buffer.eState;
+        in_src.m_buffer.DetachInterleavedData();
+        if (m_pRecord) {
+            AkDelete(5, m_pRecord);
+        }
+        m_pRecord = in_src.m_pRecord;
+        in_src.m_pRecord = 0;
+    }
 
     // +0x0: the item's buffer (fn_7100ABB440 empties it with AK_NoMoreData); its channel config is what TUnk_E5F358's
     // slot 14 hands out when its last active effect has exactly one item (roles unproven)
@@ -715,6 +742,19 @@ struct TUnk_ABBAA0Item {
 // plug-in context for it, fn_7100ABB9C0 tears it down, fn_7100ABBAA0 is its destructor. The name is not the original's.
 // The +0x10 items of a TUnk_ABBAA0 (pool 5; lead: an AkArray). The name is not the original's.
 struct TUnk_ABBAA0ItemList {
+    struct Iterator {
+        TUnk_ABBAA0Item* pItem;
+    };
+
+    TUnk_ABBAA0Item& Last() { return *(m_pItems + m_uLength - 1); }
+
+    // Moves the last item onto in_rIter's and destroys the last (fn_7100ABB500, TUnk_E5F2D0::fn_7100ABFAE0; lead:
+    // AkArray::EraseSwap).
+    Iterator fn_7100AC4F00(Iterator& in_rIter);
+    // Makes room for in_uGrowBy more items in a new pool-5 block, moving them with Transfer (fn_7100ABB280,
+    // fn_7100ABD7C0, fn_7100AC0D20; lead: AkArray::GrowArray): false without memory.
+    bool fn_7100AC5020(AkUInt32 in_uGrowBy);
+
     // Destroys the items (inline in fn_7100ABB9C0; lead: AkArray::RemoveAll).
     void RemoveAll() {
         for (TUnk_ABBAA0Item *it = m_pItems, *end = m_pItems + m_uLength; it != end; ++it) {
@@ -845,6 +885,11 @@ struct TUnk_E5F358Key {
 
 // An entry of a TUnk_E5F358's effect list (0x18 bytes; the names are not the original's).
 struct TUnk_E5F358Item {
+    // No effect, key index 0xFF (inline in fn_7100AC51A0's moves).
+    TUnk_E5F358Item() : m_pEffect(0) {
+        m_key.m_uIndex = 0xFF;
+        m_key.m_bFlag = false;
+    }
     // Destroys and frees its effect (inline in TUnk_E5F358's destructor).
     ~TUnk_E5F358Item() {
         if (m_pEffect) {
@@ -866,6 +911,9 @@ struct TUnk_E5F358List {
     // The entry of in_key: added when in_bAdd is set, else null when there is none (TUnk_E5ED38's
     // fn_7100AA11C0 and fn_7100AA1400 call it).
     TUnk_E5F358Item* fn_7100ABD340(const TUnk_E5F358Key& in_key, bool in_bAdd);
+    // Makes room for in_uGrowBy more entries: the pool-5 block grows in place (fn_710096C390), a first block is
+    // taken new (fn_7100ABD3E0, fn_7100ABD600; lead: AkArray::GrowArray with a trivial move): false without memory.
+    bool fn_7100AC51A0(AkUInt32 in_uGrowBy);
     // The entry of in_key, null when there is none (inline in fn_7100ABD220; lead: AkSortedKeyArray::Exists).
     TUnk_E5F358Item* Exists(TUnk_E5F358Key in_key) {
         AkUInt32 uNumToSearch = m_uLength;
@@ -885,8 +933,10 @@ struct TUnk_E5F358List {
         return 0;
     }
 
-    // Destroys the entries and gives the block back (inline in TUnk_E5F358's destructor; lead: AkArray::Term).
-    ~TUnk_E5F358List() {
+    // Destroys the entries and gives the block back (inline in TUnk_E5F358's destructor and fn_7100ABD600; lead:
+    // AkArray::Term).
+    ~TUnk_E5F358List() { Term(); }
+    void Term() {
         if (m_pItems) {
             for (TUnk_E5F358Item *it = m_pItems, *end = m_pItems + m_uLength; it != end; ++it) {
                 it->~TUnk_E5F358Item();
@@ -998,6 +1048,10 @@ public:
     // The lower engine's fn_7100A9A140 calls fn_7100ABCAB0 on its node list's nodes; it forwards to fn_7100ABCAC0
     // (not written), which sets the value of the entry of effect in_uIndex (role unproven).
     void fn_7100ABCAB0(AkUInt8 in_uIndex, bool in_bValue);
+    // Fills the effect list: room for one entry per output effect slot and one more, the flagged 0xFF entry, then an
+    // entry per index of the output's list (the caller fn_7100ABF370 builds the node). AK_InsufficientMemory (52)
+    // when that fails; a failed room or first entry empties the list (role inferred).
+    AKRESULT fn_7100ABD600();
     void fn_7100ABCAC0(AkUInt8 in_uIndex, AkUInt16 in_uValue);
     // Rebuilds the effect chain from entry in_uStart: each entry from there links to itself and its effect is torn
     // down, then every item of entry in_uPrev's effect (the node's m_items for entry 0) is set up again through

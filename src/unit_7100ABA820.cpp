@@ -335,14 +335,14 @@ AkInt32 TUnk_E5F870::fn_7100ACEA10(AkReal32 in_fDistance) {
 void TUnk_E5F870::fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue) {
     OutputEntry* pEntry = m_outputs.Exists((AkUInt8)in_uID);
     if (pEntry && pEntry->m_pOutput) {
-        pEntry->m_pOutput->m_uValue = in_uValue;
+        pEntry->m_pOutput->m_uBypass = in_uValue;
     }
 }
 
 void TUnk_E5F870::fn_7100AC93A0(AkUInt32 in_uID, AkUInt16 in_uDelta) {
     OutputEntry* pEntry = m_outputs.Exists((AkUInt8)in_uID);
     if (pEntry && pEntry->m_pOutput) {
-        pEntry->m_pOutput->m_uValue += in_uDelta;
+        pEntry->m_pOutput->m_uBypass += in_uDelta;
     }
 }
 
@@ -418,6 +418,38 @@ bool TUnk_E5F870::fn_7100ACA600(TUnk_E5BE80* in_pVoice) {
     return false;
 }
 
+bool TUnk_E5F870::fn_7100ACA400(TUnk_9EB7D0* in_pSlot) {
+    for (AkUInt32 i = 0; i < m_outputs.m_uLength; ++i) {
+        TUnk_E5FA68* pNode = m_outputs.m_pItems[i].m_pOutput;
+        if (pNode && pNode->m_ctx.fn_7100AA0480(in_pSlot, pNode->fn_7100ACC220())) {
+            return true;
+        }
+    }
+    if (m_pSource && m_pSource->fn_7100993BB0(in_pSlot)) {
+        return true;
+    }
+    if (m_pNextSource && m_pNextSource->fn_7100993BB0(in_pSlot)) {
+        return true;
+    }
+    return false;
+}
+
+bool TUnk_E5F870::fn_7100ACA500(const AkUInt8* in_pData, bool in_bRelocate) {
+    for (AkUInt32 i = 0; i < m_outputs.m_uLength; ++i) {
+        TUnk_E5FA68* pNode = m_outputs.m_pItems[i].m_pOutput;
+        if (pNode && pNode->m_ctx.fn_7100AA0540(in_pData, pNode->fn_7100ACC220(), in_bRelocate)) {
+            return true;
+        }
+    }
+    if (m_pSource && m_pSource->fn_7100993BC0(in_pData, in_bRelocate)) {
+        return true;
+    }
+    if (m_pNextSource && m_pNextSource->fn_7100993BC0(in_pData, in_bRelocate)) {
+        return true;
+    }
+    return false;
+}
+
 void TUnk_E5F870::fn_7100ACA330(TUnk_E5BE80* in_pVoice) {
     if (m_pSource && m_pSource->m_pCtx == in_pVoice) {
         if (m_pSource->m_bIOReady && m_pSource->fn_7100AADEC0() == AK_Success)
@@ -432,6 +464,66 @@ void TUnk_E5F870::fn_7100ACA330(TUnk_E5BE80* in_pVoice) {
             AkDelete(5, m_pNextSource);
         m_pNextSource = 0;
     }
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABD600() {
+    TUnk_A0B8D0* pList = m_output.fn_7100A2AA40();
+    AkUInt32 uNumEntries = pList ? pList->m_entries.m_length : 0;
+    AkUInt32 uReserve = uNumEntries + 1;
+    if (uReserve > m_entries.m_uReserved && !m_entries.fn_7100AC51A0(uReserve - m_entries.m_uReserved)) {
+        m_entries.Term();
+        return AK_InsufficientMemory;
+    }
+    TUnk_E5F358Key key = {0xFF, true};
+    if (!m_entries.fn_7100ABC2E0(key)) {
+        m_entries.Term();
+        return AK_InsufficientMemory;
+    }
+    for (AkUInt32 i = 0; i < uNumEntries; ++i) {
+        TUnk_E5F358Key entryKey = {pList->fn_7100A0B8D0(i)->m_index, false};
+        if (!m_entries.fn_7100ABC2E0(entryKey)) {
+            return AK_InsufficientMemory;
+        }
+    }
+    return AK_Success;
+}
+
+TUnk_ABBAA0ItemList::Iterator TUnk_ABBAA0ItemList::fn_7100AC4F00(Iterator& in_rIter) {
+    if (in_rIter.pItem < m_pItems + m_uLength - 1) {
+        in_rIter.pItem->Transfer(Last());
+    }
+    Last().~TUnk_ABBAA0Item();
+    m_uLength--;
+    return in_rIter;
+}
+
+bool TUnk_E5F358List::fn_7100AC51A0(AkUInt32 in_uGrowBy) {
+    AkUInt32 ulNewReserve = m_uReserved + in_uGrowBy;
+    TUnk_E5F358Item* pNewItems;
+    size_t cItems = m_uLength;
+    if (m_pItems) {
+        pNewItems = static_cast<TUnk_E5F358Item*>(
+            fn_710096C390(5, m_pItems, sizeof(TUnk_E5F358Item) * ulNewReserve));
+        if (!pNewItems) {
+            return false;
+        }
+    } else {
+        pNewItems = static_cast<TUnk_E5F358Item*>(fn_710096C370(5, sizeof(TUnk_E5F358Item) * ulNewReserve));
+        if (!pNewItems) {
+            return false;
+        }
+        if (m_pItems && m_pItems != pNewItems) {
+            for (size_t i = 0; i < cItems; ++i) {
+                AkPlacementNew(pNewItems + i) TUnk_E5F358Item;
+                pNewItems[i] = m_pItems[i];
+                m_pItems[i].~TUnk_E5F358Item();
+            }
+            fn_710096C3B0(5, m_pItems);
+        }
+    }
+    m_pItems = pNewItems;
+    m_uReserved = ulNewReserve;
+    return true;
 }
 
 void TUnk_E5F870::fn_7100AC54B0(AkUInt32 in_uArg) {
