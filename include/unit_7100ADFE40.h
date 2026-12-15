@@ -23,6 +23,17 @@ private:
     AkUInt64 m_ownerKey;  // +0xA0: a SpatialNodeOwner's m_key (role unproven)
 };
 
+// A point of the array fn_7100AE2EA0 fills at +0xD0 of its object (0x18 bytes: three doubles it stores together;
+// built as three zeros when fn_7100AE9200 grows the array, unlike SpatialVec3d members, which constructors leave
+// alone: TUnk_E606A0::m_position). Named after that function; the names are not the original's.
+struct TUnk_AE9200Point {
+    TUnk_AE9200Point() : X(0.0), Y(0.0), Z(0.0) {}
+
+    double X;
+    double Y;
+    double Z;
+};
+
 // An item of TUnk_AE22E0's id table (0x20 bytes): a pointer and a count stored for an id, the next item before the id
 // (fn_7100AE22E0 reads them). The names are not the original's.
 struct TUnk_AE22E0Item {

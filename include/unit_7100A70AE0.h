@@ -812,7 +812,17 @@ public:
 // inline (the block's destructor is implicit). Named after its constructor; the names are not the original's.
 struct TUnk_A82990PluginEntry;  // 0x10: a key and a plug-in fn_7100A82A60 destroys through g_pool2PluginAlloc
 struct TUnk_A82990ListEntry;    // 0x18: a pool-0 array at +0x8 that fn_7100A82A60 gives back
-struct TUnk_A82990MemEntry;     // 0x18: a pool-0 block at +0x10 that fn_7100A82A60 gives back
+// An item of TUnk_A82990::m_blocks (0x18 bytes): fn_7100A805C0 stores its first three arguments and a pool-0 block of
+// speaker volumes it copies out again (fn_7100A82A60 gives the block back); built with the keys zeroed
+// (fn_7100A83F40 grows the array). Role names, not the original's.
+struct TUnk_A82990MemEntry {
+    TUnk_A82990MemEntry() : m_uKeyA(0), m_uKeyB(0) {}
+
+    AkUInt32 m_uKeyA;      // +0x0: fn_7100A805C0's first argument (role unproven)
+    AkUInt32 m_uKeyB;      // +0x4: its second (role unproven)
+    AkUInt32 m_uKeyC;      // +0x8: its third (role unproven)
+    AkReal32* m_pVolumes;  // +0x10: the pool-0 block (role unproven)
+};
 class TUnk_A82990 {
 public:
     TUnk_A82990();  // fn_7100A82990

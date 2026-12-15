@@ -295,3 +295,6 @@ void SpatialNodeShape::fn_7100AEB290(const TUnk_AEB290Params& in_params) {
     m_bOpen = true;
     fn_7100AEB370();
 }
+
+// fn_7100AE9200: the point array fn_7100AE2EA0 grows at +0xD0 (pool 10), out of line.
+template bool AkPoolArray<TUnk_AE9200Point, 10>::GrowArray();

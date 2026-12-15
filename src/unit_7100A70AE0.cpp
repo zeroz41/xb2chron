@@ -548,3 +548,7 @@ void TUnk_E5E160::fn_7100AAE5B0(AkUInt32 in_eBehavior) {
     m_resampler.fn_7100A86480(&m_position, m_pCtx->m_mediaFormat.uSampleRate);
     fn_7100A84890();
 }
+
+// fn_7100A83F40: m_blocks' growth, out of line (fn_7100A805C0 grows the array when it is full).
+template bool AkPoolArray<TUnk_A82990MemEntry, 0>::GrowArray();
+
