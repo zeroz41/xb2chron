@@ -179,6 +179,73 @@ bool TUnk_E5E048::fn_7100A71D90() {
     return fn_7100A71DC0();
 }
 
+TUnk_A72340::TUnk_A72340(TUnk_E5E048* in_pTracker) : m_pTracker(in_pTracker), m_uFirstKey(-1), m_uOwnerKey(-1) {
+    m_uFirstKey = in_pTracker->m_stateBlock.fn_FirstKey();
+    m_uOwnerKey = in_pTracker->m_stateBlock.m_state.m_uOwnerKey;
+    in_pTracker->m_stateBlock.m_items.RemoveAll();
+    in_pTracker->m_stateBlock.m_ids.RemoveAll();
+    in_pTracker->m_stateBlock.m_state = TUnk_TrackerState();
+}
+
+TUnk_A72340::~TUnk_A72340() {
+    TUnk_E5E048* pTracker = m_pTracker;
+    TUnk_A71420& block = pTracker->m_stateBlock;
+    AkReal32 fTotal = 0;
+    for (AkUInt32 i = 0; i < block.m_items.m_uLength; ++i) {
+        TUnk_A71420Item& item = block.m_items.m_pItems[i];
+        fTotal += item.m_fGain;
+        item.m_fRemainder = 1.0f - item.m_values.fn_7100A73140();
+    }
+    AkReal32 fRest = 1.0f - fTotal;
+    pTracker->m_fGainA = fRest > 0 ? fRest : 0;
+    pTracker->m_fGainB = 1.0f - block.m_ids.fn_7100A73140();
+    AkUInt64 uOwnerKey = m_pTracker->m_stateBlock.m_state.m_uOwnerKey;
+    if (m_uOwnerKey != uOwnerKey) {
+        m_pTracker->m_bLevelChanged = true;
+        m_pTracker->m_bDirty = true;
+    }
+    AkUInt64 uFirstKey = m_pTracker->m_stateBlock.fn_FirstKey();
+    if (m_uFirstKey != uFirstKey) {
+        m_pTracker->m_bLevelChanged = true;
+    }
+}
+
+bool TUnk_A71420::fn_7100A72720(AkUInt64 in_uId, AkReal32* out_pfValue) {
+    if (AkReal32* pfGain = FindGain(in_uId)) {
+        *out_pfValue = 1.0f - *pfGain;
+        return true;
+    }
+    *out_pfValue = 0;
+    return false;
+}
+
+void TUnk_A72340::fn_7100A73480(const TUnk_TrackerState& in_state) { m_pTracker->m_stateBlock.m_state = in_state; }
+
+// Not identical: 4 words (the original saves the gain before the key and the flag around the GrowArray call); kept
+// because it is the only emitter of AkPoolArray<TUnk_A71420Item, 9>::GrowArray (fn_7100A750A0, identical).
+void TUnk_A72340::fn_7100A734A0(AkReal32 in_fGain, const TUnk_TrackerState& in_state, AkUInt64 in_uKey,
+                                bool in_bFlag) {
+    AkPoolArrayAutoTerm<TUnk_A71420Item, 9>& items = m_pTracker->m_stateBlock.m_items;
+    TUnk_A71420Item* pItem;
+    for (pItem = items.m_pItems; pItem != items.m_pItems + items.m_uLength; ++pItem) {
+        if (pItem->m_state.m_uOwnerKey == in_state.m_uOwnerKey) {
+            if (in_fGain <= pItem->m_fGain) {
+                return;
+            }
+            goto set;
+        }
+    }
+    pItem = items.AddLast();
+    if (!pItem) {
+        return;
+    }
+    pItem->m_state = in_state;
+set:
+    pItem->m_uKey = in_uKey;
+    pItem->m_fGain = in_fGain;
+    pItem->m_bFlag = in_bFlag;
+}
+
 void TUnk_E5E048::fn_7100A743E0(AkUInt32 in_uKey) {
     TUnk_TrackerKeyFlag* pEntry = m_keyFlags.Exists(in_uKey);
     if (pEntry) {

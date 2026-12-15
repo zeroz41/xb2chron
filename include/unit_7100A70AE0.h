@@ -500,22 +500,101 @@ struct TUnk_TrackerState {
     } m_pair;
 };
 
-// An item of TUnk_A71420's m_items (0x48 bytes from pool 9); its destructor terms the array at +0x38.
+// An entry of TUnk_A73140 (0x50 bytes from pool 9): fn_7100A73140 sorts the entries by key, then priority (both
+// descending) and shares 1.0 out over each priority's entries. The names are not the original's.
+struct TUnk_A73140Item {
+    // User-declared (body unseen here): fn_7100A73140 assigns items with 0x4D-byte copies, so the class is not a
+    // layout POD (its tail padding is not copied).
+    TUnk_A73140Item() {}
+    AkUInt64 m_uId;              // +0x0 (role unproven)
+    AkUInt64 m_uKey;             // +0x8: sort key (role unproven)
+    AkUInt32 m_uPriority;        // +0x10: entries of one priority share (role unproven)
+    AkUInt8 m_payload[0xC];      // +0x14 (layout not mapped)
+    AkUInt64 m_uFullId;          // +0x20: the id fn_7100A72720 matches instead of m_uId when m_bFull (role unproven)
+    AkUInt8 m_payload2[0x18];    // +0x28 (layout not mapped)
+    AkReal32 m_fWeight;          // +0x40 (role unproven)
+    AkReal32 m_fShare;           // +0x44: written by fn_7100A73140 (role unproven)
+    AkReal32 m_fCurve;           // +0x48: written by fn_7100A73140 (role unproven)
+    bool m_bFull;                // +0x4C: takes the remainder instead of a share (role unproven)
+
+    // The id the entry answers to (inline in fn_7100A72720; the name is not the original's).
+    const AkUInt64& GetId() const { return m_bFull ? m_uFullId : m_uId; }
+};
+
+// A list of TUnk_A73140Item (TUnk_A71420's m_ids and each item's m_values; named after its member).
+struct TUnk_A73140 : public AkPoolArrayAutoTerm<TUnk_A73140Item, 9> {
+    // Sorts the entries and computes their shares; returns the shares' total (TUnk_A72340's destructor).
+    AkReal32 fn_7100A73140();
+    // The weight of the entry answering to in_uId, else null (inline in fn_7100A72720, twice; the name is not the
+    // original's).
+    AkReal32* FindWeight(AkUInt64 in_uId) const {
+        for (TUnk_A73140Item *p = m_pItems, *pEnd = m_pItems + m_uLength; p != pEnd; ++p) {
+            if (p->GetId() == in_uId) {
+                return &p->m_fWeight;
+            }
+        }
+        return 0;
+    }
+    // Shares one priority's entries [in_pBegin, in_pEnd) (inline in fn_7100A73140, twice; the name is not the
+    // original's): each entry gets its weight scaled to a total of at most 1, or the remainder when m_bFull is set.
+    static void ShareGroup(TUnk_A73140Item* in_pBegin, TUnk_A73140Item* in_pEnd, AkReal32 in_fWeights,
+                           AkReal32 in_fCurves, AkReal32& io_fTotal) {
+        if (in_pBegin == in_pEnd || !in_pBegin || in_fWeights <= 0) {
+            return;
+        }
+        AkReal32 fScale = 1.0f / in_fWeights;
+        AkReal32 fRest = 1.0f - in_fWeights;
+        fRest = fRest > 0 ? fRest : 0;
+        fScale = fScale < 1.0f ? fScale : 1.0f;
+        for (TUnk_A73140Item* p = in_pBegin; p != in_pEnd; ++p) {
+            AkReal32 fShare = p->m_bFull ? fRest : p->m_fWeight * fScale;
+            io_fTotal += fShare;
+            p->m_fShare = fShare;
+            p->m_fCurve = in_fCurves > 0 ? p->m_fCurve * p->m_fWeight * (1.0f / in_fCurves) : p->m_fWeight;
+        }
+    }
+};
+
+// An item of TUnk_A71420's m_items (0x48 bytes from pool 9; built by TUnk_A72340::fn_7100A734A0 and moved by
+// fn_7100A750A0); its destructor terms the array at +0x38. The field names are not the original's.
 struct TUnk_A71420Item {
-    AkUInt8 m_data[0x38];                       // +0x0 (layout not mapped)
-    AkPoolArrayAutoTerm<AkUInt32, 9> m_values;  // +0x38 (role and item type unproven)
+    TUnk_A71420Item() : m_uKey(-1), m_fGain(0), m_fRemainder(1.0f) {}
+    TUnk_TrackerState m_state;  // +0x0: fn_7100A734A0 finds an item by its owner key
+    AkUInt64 m_uKey;            // +0x20 (role unproven)
+    AkReal32 m_fGain;           // +0x28: the highest gain given for the owner (role unproven)
+    AkReal32 m_fRemainder;      // +0x2C: 1 - m_values' total (role unproven)
+    bool m_bFlag;               // +0x30 (role unproven)
+    TUnk_A73140 m_values;       // +0x38 (role unproven)
 };
 
 // The tracker's member at +0x70 (0x40 bytes); named after its destructor, the name is not the original's.
 struct TUnk_A71420 {
     ~TUnk_A71420();  // fn_7100A71420
+    // 1 - the gain kept for in_uId (an item's owner key or an entry of its values or of m_ids) through
+    // out_pfValue, else 0 and false (callers fn_7100B04660, fn_7100B05720).
+    bool fn_7100A72720(AkUInt64 in_uId, AkReal32* out_pfValue);
+    // The gain kept for in_uId, else null (inline in fn_7100A72720; the name is not the original's).
+    AkReal32* FindGain(AkUInt64 in_uId) {
+        for (TUnk_A71420Item *pItem = m_items.m_pItems, *pEnd = m_items.m_pItems + m_items.m_uLength;
+             pItem != pEnd; ++pItem) {
+            if (pItem->m_state.m_uOwnerKey == in_uId) {
+                return &pItem->m_fGain;
+            }
+            if (AkReal32* pfWeight = pItem->m_values.FindWeight(in_uId)) {
+                return pfWeight;
+            }
+        }
+        return m_ids.FindWeight(in_uId);
+    }
+    // The first item's key, else -1 (inline in TUnk_A72340's constructor and destructor; the name is not the original's).
+    AkUInt64 fn_FirstKey() const { return m_items.m_uLength ? m_items.m_pItems[0].m_uKey : (AkUInt64)-1; }
     void Term() {
         m_items.Term();
         m_ids.Term();
     }
 
     TUnk_TrackerState m_state;                         // +0x0
-    AkPoolArrayAutoTerm<AkUInt64, 9> m_ids;            // +0x20 (role and item type unproven)
+    TUnk_A73140 m_ids;                                 // +0x20 (role unproven)
     AkPoolArrayAutoTerm<TUnk_A71420Item, 9> m_items;   // +0x30 (role unproven)
 };
 
@@ -599,6 +678,23 @@ public:
     bool m_bFlagD;
     // +0x100: entries from pool 9 sorted by object (fn_7100A745C0 reads a gain, fn_7100A74620 removes one)
     AkPoolSortedKeyArray<const void*, TUnk_TrackerPending, 9> m_pending;
+};
+
+// A scope over a tracker's m_stateBlock (three words on fn_7100ADB320's stack): the constructor empties the block and
+// remembers its owner key and first item key; fn_7100B01880 fills the block through fn_7100A73480 / fn_7100A734A0;
+// the destructor recomputes the shares and marks the tracker when the keys changed. Named after its constructor.
+class TUnk_A72340 {
+public:
+    TUnk_A72340(TUnk_E5E048* in_pTracker);  // fn_7100A72340
+    ~TUnk_A72340();                         // fn_7100A72400
+    // Copies in_state into the block's state.
+    void fn_7100A73480(const TUnk_TrackerState& in_state);
+    // Keeps the highest gain per owner key: adds an item for in_state's owner, or raises the item's gain.
+    void fn_7100A734A0(AkReal32 in_fGain, const TUnk_TrackerState& in_state, AkUInt64 in_uKey, bool in_bFlag);
+
+    TUnk_E5E048* m_pTracker;  // +0x0
+    AkUInt64 m_uFirstKey;     // +0x8: the first item's m_uKey, else -1 (role unproven)
+    AkUInt64 m_uOwnerKey;     // +0x10: the block state's owner key (role unproven)
 };
 
 // A component (vtable lbl_7100E5E070, 0x30 bytes, built by fn_7100AFFB40) that publishes its game object through a
