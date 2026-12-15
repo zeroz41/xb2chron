@@ -130,14 +130,16 @@ public:
     unsigned int pad_8;
     unsigned int pad_C;
 };
-// openSubMenu selects m_index's entry and sends pad_0, pad_4 and pad_6 as the open event's 16-bit parameters
-// (GfMenuObjBladeRelease::seqSubMenuOpen fills it; 2.0.0's symbols name it, the field names are not the original's)
+// openSubMenu selects m_index's entry and sends m_openParam2, m_openParam3 and m_openParam4 as the open event's
+// 16-bit parameters 2-4 (GfMenuObjBladeRelease::seqSubMenuOpen fills it with 1, 0, 1, 0;
+// GfMenuObjTitle::seqSelectDifficulity with 2, the current difficulty's entry, 1, and 0x20 when it offers the
+// third difficulty, else 0x40). 2.0.0's symbols name it; the field names are not the original's (roles unproven)
 class GfMenuObjCommonText::SubMenuOption {
 public:
-    unsigned short pad_0;
+    unsigned short m_openParam2;
     unsigned short m_index;  // the entry selected first (setIndex)
-    unsigned char pad_4;
-    unsigned short pad_6;
+    unsigned char m_openParam3;
+    unsigned short m_openParam4;
 };
 }  // namespace gf
 

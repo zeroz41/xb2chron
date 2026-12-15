@@ -539,9 +539,9 @@ void GfMenuObjCommonText::openSubMenu(GfMenuCallContext* context, const GfMenuID
             ui::EventData event;
             event.m_type = 0x21;
             event.m_param0 = 0;
-            event.m_paramShort[2] = param.pad_0;
-            event.m_paramShort[3] = param.pad_4;
-            event.m_paramShort[4] = param.pad_6;
+            event.m_paramShort[2] = param.m_openParam2;
+            event.m_paramShort[3] = param.m_openParam3;
+            event.m_paramShort[4] = param.m_openParam4;
             event.m_paramShort[7] = 5;
             GfMenuObject::sendEvent(handle, event, 0.0f);
             GfMenuObject::startCallContext(context, 100, handle);

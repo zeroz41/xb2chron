@@ -49,16 +49,19 @@ public:
     // 2.0.0's symbols name it. What it does: opens common window 0x11B once, then sends event 0x101 to LAY_main
     bool seqAocError(float deltaTime);
     // 2.0.0's symbols name them. What they do: seqSelectDifficulity: a job the confirm jobs below queue on a 0 window
-    // result (not written yet). seqConfirmNewGame: opens common window 0xE1 once, then on result 0 queues
+    // result: opens the difficulty sub menu (ids 5, 6, and 7 when offered) on m_callContext with m_idList, then sets
+    // the option's difficulty from the chosen id and queues seqTipsDifficulity, or sends 0x101 to LAY_main on cancel.
+    // seqConfirmNewGame: opens common window 0xE1 once, then on result 0 queues
     // seqSelectDifficulity, else sends event 0x101 to LAY_main; queued by ListListener::reciveEvent.
     // seqConfirmAdvancedNewGame: opens common window 0x116 once, then on result 0 sends LAY_ang_info's close event and
     // queues seqSelectDifficulity, else enables LAY_ang_info's input; queued by InfoListener::reciveEvent.
     // seqTipsDifficulity: opens common window 0x10A once, then hands m_index to LAY_main's call context as the result;
-    // queued by seqSelectDifficulity.
+    // queued by seqSelectDifficulity (2.0.0's takes nothing; Switch 2's is queued as a Delegate<bool(float)> job,
+    // memberFuncInvoker<GfMenuObjTitle>, so it takes the time step like the others).
     bool seqSelectDifficulity(float deltaTime);
     bool seqConfirmNewGame(float deltaTime);
     bool seqConfirmAdvancedNewGame(float deltaTime);
-    bool seqTipsDifficulity();
+    bool seqTipsDifficulity(float deltaTime);
     // 2.0.0's symbols name them. What they do: updateInfoPage fills m_msgList with page's rows of the add-on info
     // list (bdat 0x16A, 0x16B with add-on 3; its first row is the title, copied to m_str); refreshInfo shows m_str
     // and m_msgList's rows in LAY_ang_info's panes (its parameter is unused); seqInfoFadeOut/seqInfoFadeIn are the
