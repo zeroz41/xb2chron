@@ -2599,6 +2599,13 @@ DrPixlPostObjHistgram::~DrPixlPostObjHistgram() {
     }
 }
 
+DrPixlPostObjFxAA::DrPixlPostObjFxAA(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
+    : DrPixlPostObj(drMan, pixlMan, postMan) {
+    m_target = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_width = m_drMan->m_curViewInfo->m_width;
+    m_height = m_drMan->m_curViewInfo->m_height;
+}
+
 DrPixlPostObjFxAA::~DrPixlPostObjFxAA() {
     if (m_target != nullptr) {
         delete m_target;
@@ -2936,52 +2943,10 @@ void DrPixlShadowMan::releaseTexWork() {
 }
 
 DrPixlShadowObj* DrPixlShadowMan::createDirCacheShadow(DrLightObj* light, int sizeType) {
-    float size;
-    switch (sizeType) {
-    case 1:
-        size = 128.0f;
-        break;
-    case 2:
-        size = 256.0f;
-        break;
-    case 3:
-        size = 512.0f;
-        break;
-    case 4:
-        size = 1024.0f;
-        break;
-    case 5:
-        size = 1536.0f;
-        break;
-    case 6:
-        size = 2048.0f;
-        break;
-    default:
-        size = 64.0f;
-        break;
-    }
-    TexWork* work = nullptr;
-    for (int i = 0; i < 16; i++) {
-        if (m_texWork[i].m_useCount == 0) {
-            if (work == nullptr) {
-                work = &m_texWork[i];
-            }
-        } else if (m_texWork[i].m_type == 1 && m_texWork[i].m_size == size) {
-            m_texWork[i].m_useCount++;
-            work = &m_texWork[i];
-            goto found;
-        }
-    }
+    TexWork* work = fn_7100861700(sizeType, 1);
     if (work == nullptr) {
         return nullptr;
     }
-    DrMan::getIns();
-    work->setTextureInfo(size, size, DrPixlFormat::s_ShadowFormat, false, 0);
-    work->m_size = size;
-    work->m_index = sizeType;
-    work->m_type = 1;
-    work->m_useCount = 1;
-found:
     DrPixlShadowObjDir* obj = new (m_drMan->m_resHandle, nullptr, 0) DrPixlShadowObjDir(m_drMan);
     obj->m_depthTarget = work;
     obj->pad_4A = 0;
@@ -2997,51 +2962,10 @@ found:
 }
 
 DrPixlShadowObj* DrPixlShadowMan::createSptShadow(DrLightObj* light, int sizeType) {
-    float size;
-    switch (sizeType) {
-    case 1:
-        size = 128.0f;
-        break;
-    case 2:
-        size = 256.0f;
-        break;
-    case 3:
-        size = 512.0f;
-        break;
-    case 4:
-        size = 1024.0f;
-        break;
-    case 5:
-        size = 1536.0f;
-        break;
-    case 6:
-        size = 2048.0f;
-        break;
-    default:
-        size = 64.0f;
-        break;
-    }
-    TexWork* work = nullptr;
-    for (int i = 0; i < 16; i++) {
-        if (m_texWork[i].m_useCount == 0) {
-            if (work == nullptr) {
-                work = &m_texWork[i];
-            }
-        } else if (m_texWork[i].m_type == 2 && m_texWork[i].m_size == size) {
-            m_texWork[i].m_useCount++;
-            work = &m_texWork[i];
-            goto found;
-        }
-    }
+    TexWork* work = fn_7100861700(sizeType, 2);
     if (work == nullptr) {
         return nullptr;
     }
-    work->setTextureInfo(size, size, DrPixlFormat::s_ShadowFormat, false, 0);
-    work->m_type = 2;
-    work->m_size = size;
-    work->m_index = sizeType;
-    work->m_useCount = 1;
-found:
     DrPixlShadowObjSpt* obj = new (m_drMan->m_resHandle, nullptr, 0) DrPixlShadowObjSpt(m_drMan);
     obj->m_depthTarget = work;
     obj->pad_4A = 0;
