@@ -110,15 +110,14 @@ bool GfMenuBtlchAdapter::update_TextNotAvailable(unsigned int id) {
     if (!GfGameManager::getBattleArenaMenuInfo(record, id, static_cast<GFDIFF>(GfMenuReference::getReferenceBtlchDifficulty()))) {
         return false;
     }
-    ArenaMenuInfo::Text text14 = record.getText14();
     unsigned int message;
     if (record.m_flag12) {
-        if (text14.m_flag != 0) {
+        if (record.m_text14.m_flag) {
             return false;
         }
         message = record.m_value18;
     } else {
-        message = text14.m_message;
+        message = record.m_text14.m_message;
     }
     ui::UIStr text(GfDataBdat::getFP(BDAT_btl_chbtl_ms), message);
     setText(text);
@@ -135,8 +134,8 @@ bool GfMenuBtlchAdapter::update_TimeLimit(unsigned int id) {
         return false;
     }
     ui::uiDateTime time = {};
-    time.minute = seconds / 60;
     time.sec = seconds % 60;
+    time.minute = seconds / 60;
     setTime(time);
     return true;
 }
@@ -238,15 +237,16 @@ bool GfMenuBtlchAdapter::update_NumRecordScore(unsigned int id) {
 
 bool GfMenuBtlchAdapter::update_TimeClear(unsigned int id) {
     ArenaMenuInfo record;
-    if (!GfGameManager::getBattleArenaMenuInfo(record, id, static_cast<GFDIFF>(GfMenuReference::getReferenceBtlchDifficulty())) || !record.m_flagAEC) {
-        return false;
+    // Switch 2 returns this flag on both paths
+    bool cleared = GfGameManager::getBattleArenaMenuInfo(record, id, static_cast<GFDIFF>(GfMenuReference::getReferenceBtlchDifficulty())) && record.m_flagAEC != 0;
+    if (cleared) {
+        unsigned int seconds = GfGameManager::getBattleArenaMenuInfo()->m_value30;
+        ui::uiDateTime time = {};
+        time.sec = seconds % 60;
+        time.minute = seconds / 60;
+        setTime(time);
     }
-    unsigned int seconds = GfGameManager::getBattleArenaMenuInfo()->m_value30;
-    ui::uiDateTime time = {};
-    time.minute = seconds / 60;
-    time.sec = seconds % 60;
-    setTime(time);
-    return true;
+    return cleared;
 }
 
 GfMenuBtlchAdapter* GfMenuBtlchAdapter::createFromCoverter(unsigned int handle, unsigned int type, IConverter* converter,

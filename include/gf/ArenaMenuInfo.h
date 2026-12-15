@@ -13,14 +13,18 @@ namespace gf {
 // reads m_kind; gf_menu_btlch_adapter's callbacks (GfMenuBtlchAdapter) read most of the rest. 0xAF0 bytes: the
 // 0xAF0-byte frames of those callbacks hold one.
 struct ArenaMenuInfo {
+    // Switch 2's clears the two lists around clear(), as GfArenaUtil::setupMenuInfoForChBtl does: its merged memset
+    // (m_list38's size and m_listE0's room) lands after the header stores
     ArenaMenuInfo() {
+        m_lists.m_list38.clear();
         clear();
+        m_lists.m_listE0.clear();
         m_ratios[0] = 0.0f;
         m_ratios[1] = 0.0f;
         m_ratios[2] = 0.0f;
         m_rule = ChBtlInfo::ChBtlDiff();
         m_valueAE8 = 1;
-        m_flagAEC = false;
+        m_flagAEC = 0;
     }
     // what the constructor and GfArenaUtil::setupMenuInfoForChBtl zero first
     void clear() {
@@ -57,10 +61,9 @@ struct ArenaMenuInfo {
     // a message of GfDataBdat 0x1A1 and its flag (the names are not the original's)
     struct Text {
         unsigned short m_message;
-        unsigned char m_flag;
+        bool m_flag;  // update_TextNotAvailable tests it with tbz
     };
     Text m_text14;  // the constructor sets only the message
-    Text getText14() const { return m_text14; }
     unsigned short m_value18;  // not set by the constructor
     bool m_flag1A;
     bool m_flag1B;  // GfArenaUtil::setupMenuInfoForChBtl: the row's hide condition holds
@@ -76,7 +79,7 @@ struct ArenaMenuInfo {
     ChBtlInfo::ChBtlDiff m_rule;
     ChBtlInfo::ChBtlDiff getRule() const { return m_rule; }
     int m_valueAE8;
-    bool m_flagAEC;
+    unsigned char m_flagAEC;  // a byte, not a bool: update_TimeClear tests it with tst #0xff
 };
 
 }  // namespace gf
