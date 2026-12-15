@@ -185,7 +185,7 @@ struct AkPoolArray {
             }
             if (m_pItems && m_pItems != pNewItems) {
                 for (size_t i = 0; i < cItems; ++i) {
-                    new (pNewItems + i) T;
+                    AkPlacementNew(pNewItems + i) T;
                     pNewItems[i] = m_pItems[i];
                     m_pItems[i].~T();
                 }

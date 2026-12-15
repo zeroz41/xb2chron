@@ -42,6 +42,12 @@ enum { silk_int16_MAX = 0x7FFF, silk_int16_MIN = -0x8000 };  // libopus macros
 #define silk_MLA(a32, b32, c32) ((a32) + ((b32) * (c32)))
 #define silk_ADD_RSHIFT32(a, b, shift) ((a) + ((b) >> (shift)))
 #define silk_RSHIFT_ROUND(a, shift) ((shift) == 1 ? ((a) >> 1) + ((a) & 1) : (((a) >> ((shift) - 1)) + 1) >> 1)
+#define silk_LSHIFT(a, shift) ((a) << (shift))
+#define silk_LSHIFT32(a, shift) ((a) << (shift))
+#define silk_RSHIFT(a, shift) ((a) >> (shift))
+#define silk_ADD32(a, b) ((a) + (b))
+#define silk_ADD_LSHIFT32(a, b, shift) ((a) + ((b) << (shift)))
+#define silk_min(a, b) (((a) < (b)) ? (a) : (b))
 #define silk_CLZ32(in32) ((in32) ? __builtin_clz(in32) : 32)
 #define silk_SAT16(a) ((a) > silk_int16_MAX ? silk_int16_MAX : ((a) < silk_int16_MIN ? silk_int16_MIN : (a)))
 #define silk_LIMIT(a, limit1, limit2)                                                                         \
@@ -198,6 +204,37 @@ extern const opus_uint8 silk_stereo_pred_joint_iCDF[25];  // lbl_7100C37BFC
 extern const opus_uint8 silk_stereo_only_code_mid_iCDF[2];  // lbl_7100C37C15
 extern const opus_uint8 silk_uniform3_iCDF[3];  // lbl_7100C37C40
 extern const opus_uint8 silk_uniform5_iCDF[5];  // lbl_7100C37C47
+// silk/resampler_rom.c: the fractional interpolation coefficients of the 2x-upsampled IIR_FIR resampler (contents
+// checked against libopus 1.3: {189, -600, 617, 30567}, ...)
+extern const opus_int16 silk_resampler_frac_FIR_12[12][4];  // lbl_7100C37D76
+// silk/tables_other.c, tables_gain.c, tables_pitch_lag.c, tables_LTP.c: the iCDFs silk_decode_indices reads (sizes
+// match libopus 1.3's; names proposed from libopus by position in silk_decode_indices)
+extern const opus_uint8 silk_type_offset_VAD_iCDF[4];  // lbl_7100C37C26
+extern const opus_uint8 silk_type_offset_no_VAD_iCDF[2];  // lbl_7100C37C2A
+extern const opus_uint8 silk_delta_gain_iCDF[41];  // lbl_7100C38BC8
+extern const opus_uint8 silk_gain_iCDF[3][8];  // lbl_7100C38BB0
+extern const opus_uint8 silk_uniform8_iCDF[8];  // lbl_7100C37C52
+extern const opus_uint8 silk_NLSF_EXT_iCDF[7];  // lbl_7100C37C5A
+extern const opus_uint8 silk_NLSF_interpolation_factor_iCDF[5];  // lbl_7100C37C2C
+extern const opus_uint8 silk_pitch_delta_iCDF[21];  // lbl_7100C37DF6
+extern const opus_uint8 silk_pitch_lag_iCDF[32];  // lbl_7100C37DD6
+extern const opus_uint8 silk_LTP_per_index_iCDF[3];  // lbl_7100C38BF1
+extern const opus_uint8* const silk_LTP_gain_iCDF_ptrs[3];  // lbl_7100E57090
+extern const opus_uint8 silk_LTPscale_iCDF[3];  // lbl_7100C37C23
+extern const opus_uint8 silk_uniform4_iCDF[4];  // lbl_7100C37C43
+// silk/tables_pulses_per_block.c, tables_other.c, tables_LTP.c: read by silk_decode_pulses, silk_shell_decoder,
+// silk_decode_signs and silk_decode_parameters (sizes match libopus 1.3's; names proposed from libopus by position)
+extern const opus_uint8 silk_rate_levels_iCDF[2][9];  // lbl_7100C38DF8
+extern const opus_uint8 silk_pulses_per_block_iCDF[10][18];  // lbl_7100C38D44
+extern const opus_uint8 silk_lsb_iCDF[2];  // lbl_7100C37C21
+extern const opus_uint8 silk_shell_code_table0[152];  // lbl_7100C38E0A
+extern const opus_uint8 silk_shell_code_table1[152];  // lbl_7100C38EA2
+extern const opus_uint8 silk_shell_code_table2[152];  // lbl_7100C38F3A
+extern const opus_uint8 silk_shell_code_table3[152];  // lbl_7100C38FD2
+extern const opus_uint8 silk_shell_code_table_offsets[17];  // lbl_7100C3906A
+extern const opus_uint8 silk_sign_iCDF[42];  // lbl_7100C3907B
+extern const opus_int8* const silk_LTP_vq_ptrs_Q7[3];  // lbl_7100E570A8
+extern const opus_int16 silk_LTPScales_table_Q14[3];  // lbl_7100C37C3A
 
 // init_decoder.c, CNG.c (unit_7100997890)
 opus_int fn_7100998630(silk_decoder_state* psDec);  // inferred silk_init_decoder
@@ -207,6 +244,7 @@ void fn_7100998680(silk_decoder_state* psDec);      // inferred silk_CNG_Reset
 opus_int32 fn_710099F950(const opus_int32 inLog_Q7);  // inferred silk_log2lin
 
 // bwexpander_32.c, PLC.c, bwexpander.c, sum_sqr_shift.c (unit_71009987A0)
+void fn_7100999180(opus_int16* a_Q12, const opus_int16* NLSF, const opus_int d, int arch);  // inferred silk_NLSF2A
 void fn_710099A1E0(opus_int32* ar, const opus_int d, opus_int32 chirp_Q16);  // inferred silk_bwexpander_32
 void fn_710099AE50(silk_decoder_state* psDec);                               // inferred silk_PLC_Reset
 void fn_710099C1A0(opus_int16* ar, const opus_int d, opus_int32 chirp_Q16);  // inferred silk_bwexpander
@@ -222,6 +260,8 @@ void fn_710099CC60(silk_resampler_state_struct* S, opus_int16 out[], const opus_
                    opus_int32 inLen);  // inferred silk_resampler_private_IIR_FIR (libopus takes void*)
 void fn_710099CE20(silk_resampler_state_struct* S, opus_int16 out[], const opus_int16 in[],
                    opus_int32 inLen);  // inferred silk_resampler_private_down_FIR (libopus takes void*)
+void fn_710099D4A0(opus_int32 S[], opus_int32 out_Q8[], const opus_int16 in[], const opus_int16 A_Q14[],
+                   opus_int32 len);  // inferred silk_resampler_private_AR2
 
 // resampler.c (unit_71009987A0)
 opus_int fn_710099C990(silk_resampler_state_struct* S, opus_int16 out[], const opus_int16 in[],
@@ -243,6 +283,9 @@ void fn_710099DF80(silk_decoder_state* psDec, ec_dec* psRangeDec, opus_int Frame
                    opus_int condCoding);  // inferred silk_decode_indices
 void fn_710099E400(ec_dec* psRangeDec, opus_int16 pulses[], const opus_int signalType,
                    const opus_int quantOffsetType, const opus_int frame_length);  // inferred silk_decode_pulses
+void fn_710099E8F0(opus_int16* pulses0, ec_dec* psRangeDec, const opus_int pulses4);  // inferred silk_shell_decoder
+void fn_710099F1A0(ec_dec* psRangeDec, opus_int16 pulses[], opus_int length, const opus_int signalType,
+                   const opus_int quantOffsetType, const opus_int sum_pulses[]);  // inferred silk_decode_signs
 void fn_710099F560(silk_decoder_state* psDec, silk_decoder_control* psDecCtrl,
                    opus_int condCoding);  // inferred silk_decode_parameters
 

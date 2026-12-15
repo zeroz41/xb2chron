@@ -326,6 +326,39 @@ struct TUnk_B14EE0Item {
     bool m_bSet;  // +0x2C0: cleared with the array (role unproven)
 };
 
+// An entry of SpatialManager's task heap (0x10 bytes; TUnk_<function>: named after the heap's insert, the names are
+// not the original's): the priority the heap orders by (compared unsigned) and the queued task.
+struct TUnk_B3F5A0Item {
+    AkUInt32 m_uPriority;
+    TUnk_E60718* m_pTask;
+};
+
+// SpatialManager's task heap at +0x1E8 (TUnk_<function>; the name is not the original's): a pool-9 array kept as a
+// binary heap, the smallest priority first (fn_7100B3F5A0 adds, fn_7100B3E160 takes them out from the first).
+struct TUnk_B3F5A0 {
+    // Appends an entry for in_uPriority and sifts it up; the entry (its task still unset), or null without room.
+    TUnk_B3F5A0Item* fn_7100B3F5A0(AkUInt32 in_uPriority);
+
+    AkPoolArray<TUnk_B3F5A0Item, 9> m_items;
+};
+
+// One of the ten 0x30-byte task groups fn_7100B3E160 terms (TUnk_<function>: named after its add; the names are not
+// the original's): the tasks to run and the jobs fn_7100B3E9A0 makes to run them.
+struct TUnk_B3E7C0 {
+    // Appends in_pTask to m_tasks; false without room.
+    bool fn_7100B3E7C0(TUnk_E60718* in_pTask);
+    // Splits m_tasks into up to in_uNumJobs even ranges (one range when the first task's slot 10 says no) and makes a
+    // pool job per range into m_jobs that runs its tasks' slot 2 on in_pManager (skipping cancelled ones); answers
+    // the number of jobs made.
+    AkUInt32 fn_7100B3E9A0(AkUInt32 in_uNumJobs, SpatialManager* in_pManager);
+
+    AkUInt8 pad_0[0x4];
+    AkUInt32 m_uJobArg;  // +0x4: the slot argument fn_7100B3E9A0 makes its jobs with (role unproven)
+    AkUInt8 pad_8[0x8];
+    AkPoolArray<TUnk_E60718*, 9> m_tasks;  // +0x10
+    AkPoolArray<AkJob*, 9> m_jobs;         // +0x20: pool-9 job handles (fn_7100B3E9A0; role unproven)
+};
+
 // The spatial-audio manager behind lbl_71011CE678 (AkSink.cpp's unit .bss): 0x2F0 bytes from pool 9, built by
 // fn_7100AD6D00 (its first 0xD0 bytes by fn_7100B15AA0). Role name, not the original's.
 class SpatialManager {
@@ -409,7 +442,8 @@ public:
     // +0x1E4: ten times it is added to the priority of a task started for a slot with a value (the task starters
     // fn_7100ADC2B0 etc.; role unproven, the name is not the original's)
     AkInt32 m_iTaskBias;
-    AkUInt8 pad_1E8[0xEC];
+    TUnk_B3F5A0 m_tasks;  // +0x1E8: the queued tasks (fn_7100B3F550; the name is not the original's)
+    AkUInt8 pad_1F8[0xDC];
     AkUInt8 m_uDirtyFlags;  // +0x2D4: or-ed in by fn_7100ADAB70; any bit makes fn_7100ADACD0 true (role unproven)
     AkUInt8 pad_2D5[0x1B];
 };
