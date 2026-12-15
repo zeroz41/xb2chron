@@ -13,8 +13,9 @@ void fn_7100A9A720(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index);
 void fn_7100A9A7A0(AkUInt32 in_pluginID, AkUInt32 in_id, bool in_bFlag);
 void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, bool in_bValue);
 // The bus node's slot 2 (TUnk_E59980, unit_71009F7060) hands it its id and both slot arguments: it walks the lower
-// engine's nodes (g_lengineNodes) whose bus id is in_busID (role unproven).
-void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const void* in_pData);
+// engine's nodes (g_lengineNodes) whose bus id is in_busID, all of them or those of in_pGameObj (role unproven).
+class TUnk_A70410;
+void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const TUnk_A70410* in_pGameObj);
 // The bus node's slots 32..34 (TUnk_E59980) hand them its id and their arguments: each walks the lower engine's nodes
 // of bus in_busID, all of them or those of in_pGameObj (its m_id against the node's; roles unproven).
 class TUnk_A70410;
@@ -27,6 +28,13 @@ void fn_7100A9A340(AkUInt32 in_busID, AkUInt32 in_id, AkReal32 in_fValue);
 // fn_7100A02060 hands it a bus id: the contexts of the lower engine's nodes of bus in_busID get their slot 5
 // (fn_710097BCA0) with (false, 4) (roles unproven).
 void fn_7100A99FA0(AkUInt32 in_busID);
+
+// fn_7100A949A0 / fn_7100A94A40 hand them a loaded bank (in_pSlot) or media data (in_pData) about to go: every mixing
+// node's effect whose first input's context still uses it (TUnk_E5EBB8's fn_7100AA0480 / fn_7100AA0540) loses that
+// input (fn_7100ABB190(0)); roles inferred from the bodies.
+class TUnk_9EB7D0;
+void fn_7100A9A3E0(TUnk_9EB7D0* in_pSlot);
+void fn_7100A9A4E0(const AkUInt8* in_pData);
 
 // The ProcessPlayCmds job calls it every iteration (walks lbl_71011CBB10 when lbl_71011CBB70 is set; role unproven).
 void fn_7100A9C300();
@@ -65,6 +73,10 @@ struct LEngineArray {
         m_uLength--;
         return in_rIter;
     }
+
+    // A free item at in_uIndex, the later ones moved up (grown from pool T_POOL when full); null when it cannot grow
+    // (the SDK's AkArray::Insert role; out of line: fn_7100A9AC20 for g_lengineVoices, not written).
+    T* Insert(AkUInt32 in_uIndex);
 
     // Gives the items back (pool T_POOL) and empties the array (the SDK's AkArray::Term role).
     void Term() {
@@ -143,6 +155,12 @@ void fn_7100A9D710();
 bool fn_7100A99AA0();
 // Deletes every voice of g_lengineVoices (fn_7100A228D0), then fn_7100A99BA0 and fn_7100A22760 (role unproven).
 void fn_7100A99AE0();
+// Adds a voice to g_lengineVoices (sorted by its source's slot 30 value) after restarting its pitch node when its
+// first source ended (TUnk_E5F870::fn_7100AC7780), then connects it (fn_7100A9AE20): AK_Success; else the voice is
+// deleted (fn_7100A228D0) and AK_Fail (roles inferred from the body).
+AKRESULT fn_7100A9AB20(TUnk_E5F870* in_pVoice);
+// Connects a voice to its output buses (not written; role unproven).
+void fn_7100A9AE20(TUnk_E5F870* in_pVoice);
 // Destroys the lower engine's nodes, last first (pool 5), and empties g_lengineNodes (not written; role unproven).
 void fn_7100A99BA0();
 // Processes a mixing node that has an output (size 0x10D0; not written).

@@ -459,6 +459,10 @@ public:
     // Hands in_uArg to both sources' slot 12, deletes the first (pool 5), runs fn_7100AC91A0, sets bit 0 of +0x58,
     // then does the same for the second (not written; role unproven).
     void fn_7100AC54B0(AkUInt32 in_uArg);
+    // Makes the voice's resampling node (m_pPitchNode, TUnk_E5F9F8 from pool 5) and sets it up for its first source;
+    // the lower engine's fn_7100A9AB20 wants AK_Success from it when m_bSourceEnded is set (not written; role
+    // inferred).
+    AKRESULT fn_7100AC7780();
     // Releases the voice's nodes: the resampling node (m_pPitchNode), the effect nodes of m_outputs (their slot 13,
     // then deleted), m_passThrough, ... (364 bytes; not written; role unproven).
     void fn_7100AC91A0();
@@ -1032,6 +1036,15 @@ public:
 
 private:
     AkUInt8 pad_13D[3];
+};
+
+// table lbl_7100E5F5A8+0x10: the concrete mixing node over TUnk_E5F358. The lower engine's nodes (g_lengineNodes:
+// fn_7100A99BA0) and a device's m_pCaptureNode (fn_7100A3B4F0) are destroyed as it: its destructor fn_7100ABF7A0 is
+// called directly (no table load), then pool 5 frees them. Slots and fields not recovered; the name is not the
+// original's.
+class TUnk_E5F5A8 final : public TUnk_E5F358 {
+public:
+    ~TUnk_E5F5A8() override;  // fn_7100ABF7A0 (not written)
 };
 
 #endif

@@ -140,12 +140,28 @@ public:
     // tasks' slot 3 (fn_7100B406C0, fn_7100B408F0, fn_7100B40B40) call it (not written yet; roles unproven).
     void fn_7100AFAFC0(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo);
 
-    unsigned char pad_8[0x21];
+    // Resets the paths before the tasks' slot 2 recompute them (inline in TUnk_E609D8's, TUnk_E60A40's and
+    // TUnk_E60AA8's slot 2): the state cleared, then slot 2 (the name is not the original's).
+    void Reset() {
+        m_uState = 0;
+        m_bPending = false;
+        m_bDirect = false;
+        m_bDirectChanged = false;
+        m_bReserved = false;
+        fn_7100AFE950();
+    }
+
+    unsigned char pad_8[0x18];
+    // +0x20 / +0x28 / +0x2B: cleared with m_bDirect and m_bDirectChanged before the paths are recomputed (Reset;
+    // roles unproven, the names are not the original's)
+    AkUInt64 m_uState;
+    bool m_bPending;
     // +0x29: the first path is the direct one (fn_7100AF84E0); SpatialNodeOwner::fn_7100B01E20 then measures
     // straight to the shape (role unproven; the name is not the original's)
     bool m_bDirect;
     bool m_bDirectChanged;  // +0x2A: cleared with m_bDirect set (role unproven; the name is not the original's)
-    unsigned char pad_2B[0x5];
+    bool m_bReserved;       // +0x2B (role unproven; the name is not the original's)
+    unsigned char pad_2C[0x4];
     // +0x30: the block from pool 9 (SpatialOwnerEntries::fn_7100B00140 frees it; the name is not the original's)
     SpatialPodArray<SpatialPathA, 9> m_paths;
 };

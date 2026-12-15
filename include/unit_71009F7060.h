@@ -146,7 +146,7 @@ public:
     virtual ~TUnk_E59980();
 
     // Overrides of the root's pure slots (bodies not written).
-    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_71009FFFA0 (to fn_7100A9A5E0)
+    void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) override;  // slot 2: fn_71009FFFA0 (to fn_7100A9A5E0)
     void fn_7100A4C490(TUnk_A4BE10* in_pParent) override;  // slot 7 (fn_7100A01D00): empty
     // Slot 11 (fn_7100A00100): takes in_pChild from its old output bus (slot 13 there; nothing to do when it is this
     // bus), then as TUnk_E59D90's, but files a bus (type 4) in m_busChildren and makes this its output bus (slot 9);

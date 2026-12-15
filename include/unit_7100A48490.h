@@ -253,11 +253,13 @@ class TUnk_E59980;  // the bus (unit_71009F7060.h)
 // sub-table holds the same two empty slots fn_7100977320 and fn_7100A12F10 (the linker kept one copy of each). The
 // pure slot is named after TUnk_E5A830's overrider (unit_7100A02D00). Named after its table; the name is not the
 // original's. Moved here from unit_7100A02D00.h: the node root derives from it.
+class TUnk_A70410;  // unit_71009F6DB0.h
 class TUnk_E5CA98 {
 public:
     virtual ~TUnk_E5CA98() {}
-    // The second argument is unused by the known overrider (TUnk_E5A830's passes null); its type is not known.
-    virtual void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) = 0;
+    // The second argument is a game object, null for all of them: the bus's overrider hands it to the lower engine's
+    // fn_7100A9A5E0, which compares its m_id with the nodes' (TUnk_E5DA90's compares its voices' game objects).
+    virtual void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) = 0;
     virtual void fn_7100977320() {}
     virtual void fn_7100A12F10() {}
 };
@@ -1239,7 +1241,7 @@ public:
 // inferred: the SDK's CAkActiveParent<CAkParameterNode>. The name is not the original's.
 class TUnk_975C60 : public TUnk_E54528 {
 public:
-    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_7100975C60
+    void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) override;  // slot 2: fn_7100975C60
     void fn_7100977320() override;  // slot 3: fn_7100975D80
     void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23
     void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24

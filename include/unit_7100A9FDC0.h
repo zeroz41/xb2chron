@@ -123,9 +123,20 @@ struct TUnk_A9FDF0Iter {
 
 // One plug-in media of an effect context: its index and the bank manager's handle on it (0x28 bytes). The names are
 // not the original's.
+// The bank manager's handle on a plug-in media and the media id it was filled from (+0x1C, in the handle's tail
+// padding: fn_7100AA00A0 stores it, fn_7100AA0320 fills a new handle from it). The name is not the original's.
+struct TUnk_AA0320 : public TUnk_9EB340 {
+    // Refills the handle from its media id when in_pPlugin supports media relocation (slot 5) and accepts the move
+    // to the new data (slot 6, RelocateMedia; the "PLUG" containers of both checked by fn_7100A0E9E0 first): the new
+    // handle replaces this one, true. False otherwise (role inferred from the body).
+    bool fn_7100AA0320(AK::IAkPlugin* in_pPlugin);
+
+    AkUInt32 m_uMediaID;  // +0x1C (the name is not the original's)
+};
+
 struct TUnk_E5EBB8Media {
     AkUInt32 m_uIndex;
-    TUnk_9EB340 m_media;  // +0x8
+    TUnk_AA0320 m_media;  // +0x8
 };
 
 // The plug-in media an effect context holds (role name, not the original's). Its destructor is out of line
@@ -165,6 +176,11 @@ public:
 
     // Fills the media from the plug-in's parameters (the effect node's fn_7100ACBAD0).
     AKRESULT fn_7100AA0650(TUnk_E5A620* in_pFx, AkUInt32 in_uArg);
+    // The lower engine's fn_7100A9A3E0 / fn_7100A9A4E0 ask the mixing nodes' first effect inputs' contexts whether
+    // their media still use a loaded bank (in_pSlot) or data (in_pData): true when a media of it could not be moved
+    // (fn_7100AA0320 answered false); fn_7100AA0540 without in_bRelocate only looks for the data. Roles inferred.
+    bool fn_7100AA0480(TUnk_9EB7D0* in_pSlot, AK::IAkPlugin* in_pPlugin);
+    bool fn_7100AA0540(const AkUInt8* in_pData, AK::IAkPlugin* in_pPlugin, bool in_bRelocate);
 
     virtual TUnk_E60148* fn_7100AA0980() = 0;  // 3: the game object's information (lead)
     virtual AKRESULT fn_7100AA06E0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) = 0;  // 4

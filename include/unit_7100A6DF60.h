@@ -27,7 +27,7 @@ public:
     // Runs an action on each of the node's pending voices (TUnk_E5BE80::fn_7100A42B20) and ORs the answers; the
     // concrete node's slot 21 (fn_7100A6E8C0) calls it when the node has voices. m_pChildData is not tested here.
     bool fn_7100A6EF40(AkNodeActionParams& io_params);
-    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_7100A6F500
+    void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) override;  // slot 2: fn_7100A6F500
     void fn_7100977320() override;  // slot 3: fn_7100A6F5A0
     void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23: fn_7100A6EFC0
     void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24: fn_7100A6F100

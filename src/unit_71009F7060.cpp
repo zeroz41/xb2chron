@@ -451,8 +451,8 @@ AkUInt32 TUnk_E59980::fn_7100A029A0() {
     return m_children.m_length + m_busChildren.m_length;
 }
 
-void TUnk_E59980::fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) {
-    fn_7100A9A5E0(m_key, in_index, in_pUnused);
+void TUnk_E59980::fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) {
+    fn_7100A9A5E0(m_key, in_index, in_pGameObj);
 }
 
 void TUnk_E59980::fn_7100A4C490(TUnk_A4BE10* in_pParent) {}

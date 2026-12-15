@@ -300,6 +300,10 @@ public:
     // Traces from in_pShape's in_pOwner side (0x154 bytes, not written yet; builds a TUnk_E60BD0 on its stack around
     // a surface normal and runs fn_7100B4DC40; TUnk_E60B10's slot 2 calls it; roles unproven).
     void fn_7100B4E150(SpatialNodeShape* in_pShape, SpatialNodeOwner* in_pOwner);
+    // Traces the paths from in_pFrom to in_pTo for in_pOwner into io_pPaths (0x1DC bytes, not written; TUnk_E60AA8's
+    // slot 2 calls it with the shapes in either order; roles unproven).
+    void fn_7100B4F450(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo, SpatialNodeOwner* in_pOwner,
+                       TUnk_E604D8* io_pPaths);
     // Traces the paths of in_pComp from its position with in_pSampler's rays; holds them 3 rounds when it found any.
     AkReal32 fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78* in_pSampler);
     void fn_7100B4DC40(const SpatialVec3d& in_from, SpatialPathSet* io_pPaths, TUnk_B3D790* in_pFilter,

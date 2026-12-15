@@ -117,6 +117,30 @@ void TUnk_B42840::fn_7100B42840() {
     }
 }
 
+void TUnk_E60AA8::fn_7100B403A0(SpatialManager* in_pManager) {
+    SpatialNodeShape* pFirst = in_pManager->fn_7100B16820(m_firstShapeID);
+    SpatialNodeShape* pSecond = in_pManager->fn_7100B16820(m_secondShapeID);
+    SpatialNodeOwner* pOwner = in_pManager->fn_7100B15380(m_ownerKey);
+    if (pFirst && pSecond && pOwner) {
+        m_pPaths->Reset();
+        fn_7100B40160(pFirst, pSecond, pOwner, in_pManager, m_pPaths);
+        {
+            SpatialItemProcessor processor(g_spatialProcessorValue, g_spatialSettings.m_uTrackerTest,
+                                           g_spatialSettings.m_uSecond, in_pManager->m_lastItem,
+                                           g_spatialSettings.m_fProcessorValue, 0.0f, 0.0f);
+            processor.fn_7100B509F0(g_spatialSettings.m_uProcessorValue);
+            processor.fn_7100B50A00(g_spatialSettings.m_bProcessorFlag);
+            if (m_pSideItem == pFirst->fn_7100AEE500(pFirst->fn_7100AEC9F0(pOwner))) {
+                processor.fn_7100B4F450(pFirst, pSecond, pOwner, m_pPaths);
+                m_pPaths->fn_7100AFB3C0();
+            } else {
+                processor.fn_7100B4F450(pSecond, pFirst, pOwner, m_pPaths);
+            }
+        }
+        m_pPaths->fn_7100AFAFC0(pFirst, pSecond);
+    }
+}
+
 void TUnk_E60970::fn_7100B403A0(SpatialManager* in_pManager) {
     SpatialNodeOwner* pOwner =
         in_pManager->fn_7100B15380(m_pEmitter->m_pGameObj->m_pTracker->m_stateBlock.m_state.m_uOwnerKey);

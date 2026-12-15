@@ -99,6 +99,24 @@ TUnk_A6C1C0* TUnk_E5EBB8::fn_7100AA0640() {
     return fn_7100A6C150();
 }
 
+bool TUnk_E5EBB8::fn_7100AA0480(TUnk_9EB7D0* in_pSlot, AK::IAkPlugin* in_pPlugin) {
+    for (TUnk_E5EBB8Media* it = m_media.Begin(); it != m_media.End(); ++it) {
+        if (it->m_media.m_pSlot == in_pSlot && !it->m_media.fn_7100AA0320(in_pPlugin)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool TUnk_E5EBB8::fn_7100AA0540(const AkUInt8* in_pData, AK::IAkPlugin* in_pPlugin, bool in_bRelocate) {
+    for (TUnk_E5EBB8Media* it = m_media.Begin(); it != m_media.End(); ++it) {
+        if (it->m_media.m_pData == in_pData && (!in_bRelocate || !it->m_media.fn_7100AA0320(in_pPlugin))) {
+            return true;
+        }
+    }
+    return false;
+}
+
 AKRESULT TUnk_E5EBB8::fn_7100AA0650(TUnk_E5A620* in_pFx, AkUInt32 in_uArg) {
     return in_pFx->fn_7100A0FC80(m_media, in_uArg);
 }

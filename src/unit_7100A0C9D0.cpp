@@ -185,7 +185,7 @@ AKRESULT TUnk_E5A830::fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize)
     return eResult;
 }
 
-void TUnk_E5A830::fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) {
+void TUnk_E5A830::fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) {
     fn_7100A9A720(m_paramPluginID, m_key, in_index);
 }
 

@@ -501,7 +501,7 @@ public:
     virtual void fn_7100A08420();      // fn_7100A12EF0: index 11
     virtual AkUInt32 fn_7100A12EC0();  // fn_7100A12F00
     virtual AKRESULT fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);  // fn_7100A10310
-    virtual void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused);  // thunk fn_7100A103A0
+    virtual void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj);  // thunk fn_7100A103A0
     // Passes the flag and every entry of the current list to fn_7100A9A7A0 / fn_7100A9A820.
     virtual void fn_7100A103C0();
     // The current list: the +0xB0 member's object's, else the +0xA0 member's block's, else null.
@@ -591,6 +591,9 @@ public:
 // through (true); otherwise it narrows io_pData / io_uSize to the container's "data" chunk (false when there is
 // none or it overruns). The effect contexts' media slots call it.
 bool fn_7100A0E820(AkUInt8*& io_pData, AkUInt32& io_uSize);
+// Whether two plug-in media's data can replace each other (fn_7100AA0320 asks it for the new and the old data before
+// a relocation; not written, role unproven).
+bool fn_7100A0E9E0(const AkUInt8* in_pData1, AkUInt32 in_uSize1, const AkUInt8* in_pData2, AkUInt32 in_uSize2);
 // The same for a "MIDI" container with a "hash" form (fn_7100A0E900; the MIDI media readers fn_71009CEB40 /
 // fn_71009CEE00 call it).
 bool fn_7100A0E900(AkUInt8*& io_pData, AkUInt32& io_uSize);
