@@ -49,12 +49,12 @@ inline GfObjSetupFieldObj* getFieldObjSetup(GF_OBJ_HANDLE* handle) {
 // a float member's value of a row (getValCheck's type 8 gives its bits; the name is not the original's)
 inline float getValFloat(unsigned char* fp, int member, int id) {
     unsigned int bits = Bdat::getValCheck(fp, member, id, 8);
-    return *reinterpret_cast<float*>(&bits);
+    return __builtin_bit_cast(float, bits);
 }
 // a float column's value of a row, by the column's name (the name is not the original's)
 inline float getValFloat(unsigned char* fp, const char* column, int id) {
     unsigned int bits = Bdat::getValCheck(fp, column, id, 8);
-    return *reinterpret_cast<float*>(&bits);
+    return __builtin_bit_cast(float, bits);
 }
 }  // namespace
 

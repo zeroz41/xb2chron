@@ -81,7 +81,7 @@ inline void SetupDamageArmor(PlayerParameter& param) {
             float maxHp = hp;
             float value = rate * 0.01f * maxHp;
             // the next float up
-            *reinterpret_cast<int*>(&value) += 1;
+            value = __builtin_bit_cast(float, __builtin_bit_cast(int, value) + 1);
             armor = (int)value;
         }
         param.pad_630 = armor;

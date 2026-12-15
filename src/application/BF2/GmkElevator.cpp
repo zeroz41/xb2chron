@@ -4535,9 +4535,9 @@ void GmkSalvage::create(const CreateInfo& info) {
     AGmkBase::create(info);
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     unsigned int popDist = Bdat::getValCheck(fp, 0, 0x1E, 8);
-    m_popDistSq = *reinterpret_cast<float*>(&popDist) * *reinterpret_cast<float*>(&popDist);
+    m_popDistSq = __builtin_bit_cast(float, popDist) * __builtin_bit_cast(float, popDist);
     unsigned int dist = Bdat::getValCheck(fp, 0, 0x3A, 8);
-    pad_64 = *reinterpret_cast<float*>(&dist) * *reinterpret_cast<float*>(&dist);
+    pad_64 = __builtin_bit_cast(float, dist) * __builtin_bit_cast(float, dist);
     m_seq = &GmkSalvage::seqValidateGmkSalvageLocatorDetails;
 }
 
@@ -6165,7 +6165,7 @@ void GmkBattleChallengeReward::seqWait(float) {
 void GmkBattleChallengeReward::seqDepopWait(float dt) {
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     unsigned int value = Bdat::getValCheck(fp, 0, 0x52, 8);
-    float waitTime = *reinterpret_cast<float*>(&value);
+    float waitTime = __builtin_bit_cast(float, value);
     m_timer += dt;
     if (m_timer > waitTime) {
         gf::GF_OBJ_HANDLE* gob = m_gob;
@@ -6465,10 +6465,10 @@ void GmkCamp::create(const CreateInfo& info) {
     AGmkBase::create(info);
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     unsigned int dist = Bdat::getValCheck(fp, 0, 0x58, 8);
-    float popDist = *reinterpret_cast<float*>(&dist);
+    float popDist = __builtin_bit_cast(float, dist);
     m_popDistSq = popDist * popDist;
     unsigned int value = Bdat::getValCheck(fp, 0, 0x5B, 8);
-    pad_58 = *reinterpret_cast<float*>(&value);
+    pad_58 = __builtin_bit_cast(float, value);
 }
 
 void GmkCamp::dispose() {
@@ -11168,7 +11168,7 @@ bool GmkClimbing::BdatInfo::isPopCondMatched() const {
 void GmkClimbing::create(const CreateInfo& info) {
     m_iconPos = *m_pos;
     unsigned int height = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 0x25, 8);
-    m_iconPos.y += *reinterpret_cast<float*>(&height);
+    m_iconPos.y += __builtin_bit_cast(float, height);
     AGmkBase::create(info);
 }
 

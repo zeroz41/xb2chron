@@ -343,7 +343,7 @@ void GfManager::startGame(bool saveDataCreated, bool clearGameCheck) {
         if (!GfGameManager::isGameTypeIra() || GfDataUtil::getSkipTravelID() != 0) {
             // the saved rotation's z read as a word: 1234 there means the save keeps no position (the game starts at
             // the skip travel point only)
-            int mark = *reinterpret_cast<const int*>(&GfDataManager::getDataGame()->m_saveRot[0].z);
+            int mark = __builtin_bit_cast(int, GfDataManager::getDataGame()->m_saveRot[0].z);
             unsigned int map = GfDataUtil::getSkipTravelID();
             if (mark == 1234) {
                 info.m_map = map;

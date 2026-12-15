@@ -386,9 +386,9 @@ void GfFieldLod::BdatInfo::create(unsigned short bdatId) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);
     m_lodId = Bdat::getValCheck(fp, "LODID", bdatId, 2);
     unsigned int fadeIn = Bdat::getValCheck(fp, "LOD_fadeIN_TIME", bdatId, 8);
-    m_fadeInTime = *reinterpret_cast<float*>(&fadeIn);
+    m_fadeInTime = __builtin_bit_cast(float, fadeIn);
     unsigned int fadeOut = Bdat::getValCheck(fp, "LOD_fadeOUT_TIME", bdatId, 8);
-    m_fadeOutTime = *reinterpret_cast<float*>(&fadeOut);
+    m_fadeOutTime = __builtin_bit_cast(float, fadeOut);
     mm::mtl::FixStr<32> column;
     for (size_t i = 0; i < 3; i++) {
         CondInfo& cond = m_conds[i];
