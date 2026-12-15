@@ -2,6 +2,8 @@
 
 #include "unit_710096A780.h"
 #include "classes/TUnk_1CA628.h"  // g_pObjectRegistry's class
+#include "TUnk_E60558.h"        // TUnk_ADCB20
+#include "unit_7100B49580.h"    // TUnk_E60BB0 (SpatialPathSet::m_paths' items)
 
 #include <math.h>
 #include <new>
@@ -440,4 +442,32 @@ SpatialVec3f TUnk_ADF580::fn_7100ADF760(const SpatialVec3f& in_v) const {
     r.Y = (in_v.Y + (p->m_rotation.W * ty + (uz * tx - ux * tz))) / scale.Y;
     r.Z = (in_v.Z + (p->m_rotation.W * tz + (ux * ty - uy * tx))) / scale.Z;
     return r;
+}
+
+void SpatialPathSet::fn_7100ADCBE0() {
+    if (m_paths.m_pItems) {
+        for (TUnk_E60BB0** it = m_paths.m_pItems, **end = m_paths.m_pItems + m_paths.m_uLength; it != end; ++it) {
+            if (*it) {
+                (*it)->fn_7100B496C0();
+                *it = 0;
+            }
+        }
+        // AkPoolArray::Term over counted holds: the items are released above, so the block goes back unchecked
+        // (the original frees it without testing m_pItems again).
+        m_paths.m_uLength = 0;
+        fn_710096C3B0(11, m_paths.m_pItems);
+        m_paths.m_pItems = 0;
+        m_paths.m_uReserved = 0;
+    }
+    m_table.fn_7100ADCCA0();
+    m_table.m_buckets.Term();
+    m_pairs.fn_7100ADE120();
+    m_uState = 0;
+}
+
+TUnk_ADCB20::~TUnk_ADCB20() {
+    m_shapePaths.m_paths.term();
+    m_second.Term();
+    m_paths.fn_7100ADCBE0();
+    m_slot.fn_7100B3E0C0();
 }

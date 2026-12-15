@@ -71,7 +71,13 @@ public:
     TUnk_SwitchArg m_group;                          // +0x48: kind 8 without one
 };
 
-// The lower engine's init (fn_7100A98850) calls it last: clears lbl_71011CB228 (a release store; role unproven).
+// A 64-bit counter (lbl_71011CB228; proposed name, not the original's): fn_7100A29550 hands out its next value cut
+// to 56 bits, the entry constructor fn_7100A29630 takes its id from it.
+extern AkUInt64 g_uNextEntryID;
+
+// The lower engine's init (fn_7100A98850) calls it last: clears g_uNextEntryID (a release store; role unproven).
 void fn_7100A29540();
+// The next id of g_uNextEntryID (atomic increment, low 56 bits; callers in the lower engine's mixing nodes).
+AkUInt64 fn_7100A29550();
 
 #endif

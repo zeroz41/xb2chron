@@ -134,6 +134,7 @@ class TUnk_E5F250;   // unit_7100AB7B20.h
 class TUnk_E601B8;   // unit_7100ACD620.h
 class TUnk_E60148;   // unit_7100ACD620.h
 struct TUnk_A3FA40;  // unit_7100ABA820.h
+class TUnk_A2AB10;   // below
 
 // An input of a mixing node (TUnk_E5F250's m_pInputs list; type not recovered): the next one at +0x18, the node it
 // feeds at +0x140 and a state at +0x1A4 (0 for the input the effect contexts use). Named after its accessor; the
@@ -143,6 +144,7 @@ public:
     // The channel configuration of the node it feeds.
     AkChannelConfig fn_7100A29DC0();
     // Accessors the mixer-input context (unit_71009D4A80) calls (bodies in unit_7100A276B0):
+    TUnk_A2AB10* fn_7100A2A380();  // m_pTarget's output handle (TUnk_E5F2D0::m_output)
     TUnk_E5F358* fn_7100A2A390();  // m_pTarget
     TUnk_E601B8* fn_7100A2A3A0();  // m_pOwner's slot 12 (the voice information)
     TUnk_E60148* fn_7100A2A3B0();  // m_pOwner (the game-object information)

@@ -1,6 +1,8 @@
 #include "unit_7100A276B0.h"
 #include "AkAudiolib/Common/TUnk_A28B20.h"
 #include "AkAudiolib/Common/TUnk_E5B198.h"
+#include "AkAudiolib/Common/AkHashTable.h"
+#include "unit_7100ABA820.h"
 
 TUnk_E5B138::TUnk_E5B138() {
     m_pOwner = nullptr;
@@ -148,4 +150,34 @@ void TUnk_A28B20::fn_7100A28BA0() {
         m_pCues = nullptr;
     }
     m_uCount = 0;
+}
+
+AkChannelConfig TUnk_A29DC0::fn_7100A29DC0() {
+    return m_pTarget->m_channelConfig;
+}
+
+TUnk_A2AB10* TUnk_A29DC0::fn_7100A2A380() {
+    return &m_pTarget->m_output;
+}
+
+TUnk_E5F358* TUnk_A29DC0::fn_7100A2A390() {
+    return m_pTarget;
+}
+
+TUnk_E601B8* TUnk_A29DC0::fn_7100A2A3A0() {
+    return m_pOwner->fn_7100ABA7F0();
+}
+
+TUnk_E60148* TUnk_A29DC0::fn_7100A2A3B0() {
+    return m_pOwner;
+}
+
+AkUInt64 g_uNextEntryID;
+
+void fn_7100A29540() {
+    __atomic_store_n(&g_uNextEntryID, 0, __ATOMIC_SEQ_CST);
+}
+
+AkUInt64 fn_7100A29550() {
+    return (__atomic_fetch_add(&g_uNextEntryID, 1, __ATOMIC_SEQ_CST) + 1) & 0xFFFFFFFFFFFFFFULL;
 }
