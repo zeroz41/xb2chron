@@ -13,6 +13,7 @@
 #include "unit_71009CF7B0.h"  // g_pStreamMgr
 #include <string.h>  // memmove
 #include "AkAudiolib/Common/AkStatePoolList.h"
+#include "unit_7100A90F00.h"  // TUnk_E5C0D8
 
 // Wwise (Audiokinetic) 2024.1 state manager, no symbols or RTTI: the class names are placeholders and the member names
 // roles, none is the original's. Lead (inferred, not applied): TUnk_A89490 is the SDK's CAkStateMgr (AkStateMgr.cpp):
@@ -23,13 +24,64 @@
 // An object that follows the states of a group (table lbl_7100E5E3D8, constructed by fn_7100A87780; lead: the SDK's
 // CAkStateAware). A group keeps its members in a list linked through m_pNextItem. Pure slots are named after the
 // overriders in that table; the name is not the original's.
-class TUnk_StateAware {
+// Slot 0 is the transition user's (TUnk_E5C0D8, unit_7100A90F00.h): the table's slot 0 fn_7100A88F60 takes a transition's
+// target, value and end flag (lead: the SDK's AkStateGroupChunk is an ITransitionable).
+class TUnk_StateAware : public TUnk_E5C0D8 {
 public:
-    virtual void fn_7100A88F60() = 0;
+    TUnk_StateAware() : m_pNextItem(0) {}
+
     // slot 1: the group's new state and the transition time to it (lead: SetStateInternal).
     virtual void fn_7100A88660(AkUInt32 in_groupID, AkUInt32 in_stateID, AkInt32 in_transitionTime) = 0;
 
     TUnk_StateAware* m_pNextItem;  // +0x8
+};
+
+// The state group member a TUnk_E5E320 makes per state group it follows (table lbl_7100E5E3D8, 0x50 bytes from pool
+// 2; made by TUnk_E5E320::fn_7100A87780, its functions in unit_7100A867D0). The owner keeps them in a list from its
+// block (TUnk_TargetBlock::m_pTarget) linked through m_pNextLightItem. Lead (inferred, not applied): the SDK's
+// AkStateGroupChunk. Named after its table; the member names are roles, not the original's.
+class TUnk_E5E320;
+class TUnk_E5E3D8 : public TUnk_StateAware {
+public:
+    // One state's entry (0x18 bytes): the block at +0x8 comes from pool 0 (role unproven).
+    struct State {
+        ~State() {
+            if (m_pProps) {
+                fn_710096C3B0(0, m_pProps);
+            }
+            m_pProps = 0;
+        }
+
+        AkUInt32 m_stateID;  // +0x0 (role unproven)
+        void* m_pProps;      // +0x8 (role unproven)
+        AkUInt8 pad_10[0x8];
+    };
+    // One property's value (0x10 bytes, sorted by id): its value and the transition that drives it.
+    struct Value {
+        AkUInt16 m_id;                // +0x0 (role unproven)
+        AkReal32 m_fValue;            // +0x4 (role unproven)
+        TUnk_A90F80* m_pTransition;   // +0x8 (role unproven)
+    };
+
+    TUnk_E5E3D8(TUnk_E5E320* in_pOwner, AkUInt32 in_groupID)
+        : m_pNextLightItem(0), m_pOwner(in_pOwner), m_groupID(in_groupID), m_actualState(0x2CA33BDB),
+          m_bFlag(false) {}
+
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;  // fn_7100A88F60
+    void fn_7100A88660(AkUInt32 in_groupID, AkUInt32 in_stateID, AkInt32 in_transitionTime) override;
+
+    // Stops the values' transitions, the owner's slot 3 after each (lead: FlushStateTransitions; inline: its owner's
+    // fn_7100A870A0 and fn_7100A88540 repeat it).
+    void FlushTransitions();
+    void fn_7100A88540();  // Term: the transitions, then both arrays
+
+    TUnk_E5E3D8* m_pNextLightItem;  // +0x10: the next in the owner's list
+    TUnk_E5E320* m_pOwner;          // +0x18
+    AkNodeArray<State> m_states;    // +0x20 (role unproven)
+    AkNodeArray<Value> m_values;    // +0x30
+    AkUInt32 m_groupID;             // +0x40
+    AkUInt32 m_actualState;         // +0x44: the group's state ("None" until the manager's is read)
+    bool m_bFlag;                   // +0x48 (role unproven; the name is not the original's)
 };
 
 // TUnk_SwitchAware (an object that follows a switch group) is declared in unit_710097EF80.h with the switch manager.

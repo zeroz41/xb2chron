@@ -267,7 +267,8 @@ public:
     virtual AkNodeArray<TUnk_A13410Entry>* fn_7100A12E20();
     virtual AkNodeArray<TUnk_A13410Entry>* fn_7100A12E40();
     virtual void fn_7100A135A0();
-    virtual void fn_7100A13520();
+    virtual void fn_7100A13520(AkUInt32 in_key, AkUInt32 in_keyHigh, AkUInt32 in_groupID, bool in_bEnded,
+                               AkReal32 in_fOld, AkReal32 in_fNew);
     virtual void fn_7100A135E0();
     virtual void fn_7100A13480();
     // Makes the block at +0x10 if there is none; false when pool 2 is out of memory.

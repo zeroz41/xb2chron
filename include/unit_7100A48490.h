@@ -334,13 +334,14 @@ public:
     virtual ~TUnk_E54470();  // fn_7100A46790, D0 fn_7100A46810
     bool fn_7100A12E00() override;  // slot 2: fn_7100A46A60
     void fn_7100A12E10() override;  // slot 3: fn_7100A46AC0
-    void fn_7100A87700() override;  // slot 6: fn_7100A46900
-    void fn_7100A876F0() override;  // slot 7: fn_7100A46940
+    bool fn_7100A87700(AkUInt32 in_id) override;          // slot 6: fn_7100A46900
+    bool fn_7100A876F0(TUnk_StateKey in_key) override;  // slot 7: fn_7100A46940
     // slots 9/10 (fn_71009771E0, fn_7100977200 in unit_71009743E0): the block's entries, null without a block
     AkNodeArray<TUnk_A13410Entry>* fn_7100A12E20() override;
     AkNodeArray<TUnk_A13410Entry>* fn_7100A12E40() override;
     void fn_7100A135A0() override;  // slot 11: fn_7100A46C30
-    void fn_7100A13520() override;  // slot 12: fn_7100A46B00
+    void fn_7100A13520(AkUInt32 in_key, AkUInt32 in_keyHigh, AkUInt32 in_groupID, bool in_bEnded, AkReal32 in_fOld,
+                       AkReal32 in_fNew) override;  // slot 12: fn_7100A46B00
     void fn_7100A135E0() override;  // slot 13: fn_7100A46C40
     void fn_7100A13480() override;  // slot 15: fn_7100A468A0
     void fn_7100A87D00() override;  // slot 16: fn_7100A469E0
@@ -349,10 +350,6 @@ public:
     bool fn_7100A12E60() override;
     TUnk_NodeStateBlock* fn_7100A12E70() override;
     TUnk_NodeStateBlock* fn_7100A12E80() override;
-
-    // Stores in_bFlag at +0x8 and runs slot 13 (fn_7100A46C40); unit_7100A867D0, not written. The state action
-    // (TUnk_E58948) passes whether its type is 0x1002 (lead, inferred: the SDK's UseState).
-    void fn_7100A87CF0(bool in_bFlag);
 
     // The node root this base is part of (several slots work on it; defined after TUnk_A4BE10).
     TUnk_A4BE10* GetNode();
