@@ -248,10 +248,10 @@ void AttachUtil::setMount(bool on, gf::GF_OBJ_HANDLE* handle, unsigned int id, c
         gf::EffectMountSetupEv setup;
         setup.m_id = id;
         setup.m_boneName = name;
-        setup.pad_41 = flag;
+        setup.m_onBoneFrame = flag;
         setup.m_pos = pos;
-        setup.pad_40 = false;
-        setup.pad_42 = type == 1;
+        setup.m_worldOffset = false;
+        setup.m_posOnly2 = type == 1;
         caster->addMountEffectEv(setup);
     } else {
         caster->removeMountEffectEv(id);

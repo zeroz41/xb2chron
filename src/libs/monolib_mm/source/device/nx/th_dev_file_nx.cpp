@@ -3689,7 +3689,7 @@ bool DevFileArchiveNx::rfOpen(FileHandleTh* handle, const char* path) {
     param.m_busy = false;
     param.pad_10E = false;
     param.m_closePending = false;
-    param.m_archiveOffset = result.m_entry.pad_0;
+    param.m_archiveOffset = result.m_entry.m_offset;
     return true;
 }
 

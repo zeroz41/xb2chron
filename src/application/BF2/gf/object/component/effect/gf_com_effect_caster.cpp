@@ -552,9 +552,9 @@ void GfComEffectCaster::addMountEffectEv(const EffectMountSetupEv& setup) {
     handle.m_id = setup.m_id;
     handle.m_frame = nullptr;
     handle.m_offset = setup.m_pos;
-    handle.m_onBoneFrame = setup.pad_41;
-    handle.m_worldOffset = setup.pad_40;
-    handle.m_posOnly2 = setup.pad_42;
+    handle.m_onBoneFrame = setup.m_onBoneFrame;
+    handle.m_worldOffset = setup.m_worldOffset;
+    handle.m_posOnly2 = setup.m_posOnly2;
     if (handle.m_onBoneFrame) {
         if (m_pPoint) {
             handle.m_frame = m_pPoint->m_createFrame(handle.m_boneName.m_str);

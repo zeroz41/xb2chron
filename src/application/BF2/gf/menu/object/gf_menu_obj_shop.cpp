@@ -1083,7 +1083,7 @@ void GfMenuObjShop::SellListListener::reciveEvent(const ui::EventData& event, un
             GfMenuObjUtil::playSECommonCancel();
         } else if (event.m_param1 == 0x11) {
             unsigned int filter = m_owner->m_filters[m_owner->m_filterIndex];
-            GfMenuObjSort::open(acc.m_handle, acc.searchChild("TXT_store_sell_sort"), s_filterSortMenu[filter], pad_10);
+            GfMenuObjSort::open(acc.m_handle, acc.searchChild("TXT_store_sell_sort"), s_filterSortMenu[filter], m_sortIndex);
             GfMenuObject::disableInput(handle);
             GfMenuObjOperationInfo::remove(handle, 0, 0, 0);
             GfMenuObject::sendCloseEvent(acc.searchChild("LAY_store_sell_filter"), 0, 0.0f);
@@ -1113,7 +1113,7 @@ void GfMenuObjShop::SellListListener::reciveEvent(const ui::EventData& event, un
         GfMenuObject::setupInputSelectionFromList(acc.m_handle, *m_owner->m_sellItemList);
         unsigned short sortId = GfMenuObjSort::getSortID(11, 0);
         GfMenuObjSort::setSortLabelText(sortId, acc.searchChild("TXT_store_sell_sort"));
-        pad_10 = 0;
+        m_sortIndex = 0;
         m_owner->m_sellItemList->sort(sortId, false);
         m_owner->reqRefreshItemList();
         m_owner->setGuideText(0x3D);
@@ -1136,18 +1136,18 @@ void GfMenuObjShop::SellListListener::reciveEvent(const ui::EventData& event, un
         unsigned short sortId = GfMenuObjSort::getSortID(s_filterSortMenu[filter], 0);
         GfMenuObjSort::setSortLabelText(sortId, acc.searchChild("TXT_store_sell_sort"));
         m_owner->m_sellItemList->sort(sortId, false);
-        pad_10 = 0;
+        m_sortIndex = 0;
         break;
     }
     case 0x148:
         GfMenuObject::enableInput(handle);
         GfMenuObjOperationInfo::add(handle, 0, 0, 0);
         GfMenuObject::sendOpenEvent(acc.searchChild("LAY_store_sell_filter"), 0, 0.0f);
-        if (pad_10 != event.m_param0) {
+        if (m_sortIndex != event.m_param0) {
             unsigned int filter = m_owner->m_filters[m_owner->m_filterIndex];
             unsigned short sortId = GfMenuObjSort::getSortID(s_filterSortMenu[filter], event.m_param0);
             m_owner->m_sellItemList->sort(sortId, false);
-            pad_10 = event.m_param0;
+            m_sortIndex = event.m_param0;
             m_owner->reqRefreshItemList();
         }
         break;
