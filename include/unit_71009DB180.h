@@ -484,6 +484,9 @@ public:
     // alone by playing id).
     void fn_71009E0BE0(AkUInt32 in_playingID);
     void fn_71009E2200(TUnk_E58508* in_pAction);
+    // The reverse for the pending actions of in_pAction: one pause less each (TUnk_9CD990::fn_71009CEA00 and
+    // fn_71009CE380 call it; inferred ResumePausedPending, the name is not the original's).
+    void fn_71009E30C0(TUnk_E58508* in_pAction);
     // Pauses one pending action: a waiting one moves to m_pausedPending, a paused one counts one more pause (a
     // play-and-continue action passes on its own pause count); AK_Success (inferred PausePending of one action).
     AKRESULT fn_71009E3D80(AkActionPending* in_pPending);

@@ -302,16 +302,32 @@ public:
     AkUInt8 m_bLoop : 1;        // +0x6C bit 2: set by the constructor
 };
 
+class TUnk_9EB7D0;
+
 // table 0x7100E57CE8: a MIDI manager (constructor fn_71009CCCF0, destructor fn_71009CCD30 = the base's).
 class TUnk_E57CE8 : public TUnk_E57CC8 {
 public:
     TUnk_E57CE8();
     ~TUnk_E57CE8();
     void fn_71009CCF80(TUnk_9CB180List* io_pList, TUnk_9CB180Item* in_pItem) override;
+    // Unlinks every context and stops it now (the clip context's fn_710097B590(-1)); the music engine's term
+    // (fn_710096F600) calls it.
+    void fn_71009CCE40();
+    // Stops now (the clip context's TUnk_E54098 slot 0, fn_710097B7C0(-1)) every context whose media comes from the
+    // loaded bank in_pSlot (fn_71009CD520) / holds in_pData (fn_71009CD5E0); with in_bReload, only those that cannot
+    // take their media again (TUnk_E57AD0::fn_71009C9EA0). Callers fn_7100970840 / fn_71009708C0 (the music engine).
+    void fn_71009CD520(TUnk_9EB7D0* in_pSlot, bool in_bReload);
+    void fn_71009CD5E0(const AkUInt8* in_pData, bool in_bReload);
+    // Collects every context's due events for in_uFrame (TUnk_E57AD0::fn_71009CA5E0), divides their frames by in_fRate
+    // (rounded half away from zero) and plays them (fn_71009CB5C0). Caller fn_7100972160 (the music engine; role of
+    // in_fRate unproven).
+    void fn_71009CCEA0(AkReal32 in_fRate, AkUInt32 in_uFrame);
 };
 
 // whether the sound engine is initialized (reads g_bInitialized) (inferred AK::SoundEngine::IsInitialized;
 // fw::SoundLibrary::fn_71007289A0 updates nothing before)
 bool fn_71009CF670();
+// Sets g_uParamMode, calling fn_7100A99C80 first when the mode changes (caller fn_71009EF140; role unproven).
+void fn_71009CF680(AkUInt32 in_uMode);
 
 #endif

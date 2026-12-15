@@ -1,8 +1,49 @@
 #include "unit_71009CCCF0.h"
+#include "unit_71009C9530.h"  // TUnk_E57AD0
+#include "unit_71009CF7B0.h"  // g_bInitialized, g_uParamMode
+#include "unit_7100A987D0.h"  // fn_7100A99C80
+#include "unit_71009DB180.h"  // g_pAudioMgr
+#include "unit_71009E50F0.h"  // TUnk_E58418
 
 TUnk_E57CE8::TUnk_E57CE8() {}
 
 TUnk_E57CE8::~TUnk_E57CE8() {}
+
+void TUnk_E57CE8::fn_71009CCE40() {
+    if (!m_pFirstCtx)
+        return;
+    // Whether more contexts remain is read before the stop (the original loads the list head ahead of the call).
+    bool bMore;
+    do {
+        // The contexts of this manager are clip contexts (slot 14 of TUnk_E57AD0's table is fn_710097B590).
+        TUnk_E57AD0* pCtx = static_cast<TUnk_E57AD0*>(m_pFirstCtx);
+        fn_71009CB560(pCtx);
+        bMore = m_pFirstCtx != NULL;
+        pCtx->fn_710097B590(-1);
+    } while (bMore);
+}
+
+void TUnk_E57CE8::fn_71009CD520(TUnk_9EB7D0* in_pSlot, bool in_bReload) {
+    for (TUnk_E57C70* pItem = m_pFirstCtx; pItem;) {
+        TUnk_E57AD0* pCtx = static_cast<TUnk_E57AD0*>(pItem);
+        pItem = pItem->m_pNextCtx;
+        if (pCtx->fn_71009C9E80(in_pSlot) && (!in_bReload || !pCtx->fn_71009C9EA0())) {
+            TUnk_E54098* pChild = pCtx;
+            pChild->fn_710097B7C0(-1);
+        }
+    }
+}
+
+void TUnk_E57CE8::fn_71009CD5E0(const AkUInt8* in_pData, bool in_bReload) {
+    for (TUnk_E57C70* pItem = m_pFirstCtx; pItem;) {
+        TUnk_E57AD0* pCtx = static_cast<TUnk_E57AD0*>(pItem);
+        pItem = pItem->m_pNextCtx;
+        if (pCtx->fn_71009C9E90(in_pData) && (!in_bReload || !pCtx->fn_71009C9EA0())) {
+            TUnk_E54098* pChild = pCtx;
+            pChild->fn_710097B7C0(-1);
+        }
+    }
+}
 
 AkUInt32 TUnk_9CD6A0::fn_71009CD910() {
     return ++m_iRef;
@@ -74,6 +115,32 @@ void TUnk_9CD990::fn_71009CE900() {
         trans.m_eCurve = 4;
         pVoice->fn_7100A42E70(trans, true);
     }
+}
+
+void TUnk_9CD990::fn_71009CE960(AkUInt32 in_uOffset) {
+    for (TUnk_9CD6A0Voice* pLink = m_pVoices->m_pVoices; pLink; pLink = pLink->m_pNext) {
+        TUnk_CtxTransition trans;
+        trans.m_iTime = 0;
+        trans.m_eCurve = 4;
+        pLink->m_pVoice->fn_7100A42F80(&trans);
+    }
+    for (AkStatePoolList<TUnk_9CD6A0PlayAction>::ListItem* pItem = m_pVoices->m_actions.m_pFirst; pItem;
+         pItem = pItem->pNextItem)
+        g_pAudioMgr->fn_71009E2200(pItem->Item.m_pAction);
+}
+
+void TUnk_9CD990::fn_71009CEA00(AkUInt32 in_uOffset) {
+    for (TUnk_9CD6A0Voice* pLink = m_pVoices->m_pVoices; pLink; pLink = pLink->m_pNext) {
+        TUnk_E5BE80* pVoice = pLink->m_pVoice;
+        TUnk_CtxTransition trans;
+        trans.m_iTime = 0;
+        trans.m_eCurve = 4;
+        pVoice->m_uSeekPosition = in_uOffset;
+        pVoice->fn_7100A43020(&trans, false);
+    }
+    for (AkStatePoolList<TUnk_9CD6A0PlayAction>::ListItem* pItem = m_pVoices->m_actions.m_pFirst; pItem;
+         pItem = pItem->pNextItem)
+        g_pAudioMgr->fn_71009E30C0(pItem->Item.m_pAction);
 }
 
 TUnk_E57D08::TUnk_E57D08()
@@ -186,3 +253,13 @@ void TUnk_E57D08::fn_71009CF3C0(const TUnk_E57D08Position& in_pos) {
     m_pos.m_fTickFrac = in_pos.m_fTickFrac;
 }
 
+
+bool fn_71009CF670() {
+    return g_bInitialized;
+}
+
+void fn_71009CF680(AkUInt32 in_uMode) {
+    if (g_uParamMode != in_uMode)
+        fn_7100A99C80();
+    g_uParamMode = in_uMode;
+}

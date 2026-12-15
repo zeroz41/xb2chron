@@ -105,6 +105,13 @@ CAkMeterManager* CAkMeterManager::Instance(AK::IAkPluginMemAlloc* in_pAllocator)
 
 // The split continues with the music engine's TU (unit_710096F2D0.h; split lead).
 
+// The music engine's TU includes the spatial audio classes: its first functions (0x710096F2D0, 0x710096F310, both in
+// .init_array, guards lbl_71011CA240 / lbl_71011CA260 in this unit's .bss) are the guarded initializers of
+// SpatialListedComponent<TUnk_E59930>::s_list and SpatialListedComponent<TUnk_E5D488>::s_list, which a TU emits once
+// it instantiates them.
+#include "classes/TUnk_E59930.h"
+#include "classes/TUnk_E5D488.h"
+
 void fn_710096F460(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation, void* in_pCookie) {
     fn_710096F600();
 }

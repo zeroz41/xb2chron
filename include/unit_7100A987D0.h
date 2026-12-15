@@ -29,6 +29,9 @@ void fn_7100A9A340(AkUInt32 in_busID, AkUInt32 in_id, AkReal32 in_fValue);
 // fn_7100A02060 hands it a bus id: the contexts of the lower engine's nodes of bus in_busID get their slot 5
 // (fn_710097BCA0) with (false, 4) (roles unproven).
 void fn_7100A99FA0(AkUInt32 in_busID);
+// fn_71009CF680 calls it when the mode g_uParamMode changes: clears bit 0 of byte +0x1F8 of the context (+8) of
+// every lower-engine node (g_lengineNodes) and voice (g_lengineVoices) (role unproven).
+void fn_7100A99C80();
 
 // fn_7100A949A0 / fn_7100A94A40 hand them a loaded bank (in_pSlot) or media data (in_pData) about to go: every mixing
 // node's effect whose first input's context still uses it (TUnk_E5EBB8's fn_7100AA0480 / fn_7100AA0540) loses that

@@ -73,6 +73,9 @@ public:
     // it over (true); else it is released (false, also without a bank manager). The manager's fn_71009CD520 /
     // fn_71009CD5E0 call it (role inferred: a reloaded bank's data; not written, 2 words of store pairing apart).
     bool fn_71009C9EA0();
+    // Adds the context's due events for in_uFrame to io_pList (the manager's fn_71009CCEA0 collects them from every
+    // context; not written).
+    void fn_71009CA5E0(TUnk_9CB180List* io_pList, AkUInt32 in_uFrame);
     // Slot 7: drops the node held at m_pNode, then asks m_pMidiNode and its parents (up to the first that has its
     // own) for property 0x49 (m_uArg) and the flag given after it (m_uState: the bus index entry); looks that node
     // up (m_pNode, a reference held) and whether it is there (inferred: the clip's MIDI target node). Not written:
