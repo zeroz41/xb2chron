@@ -1158,7 +1158,15 @@ public:
     void fn_7100A4B700(TUnk_E5BE80* in_pVoice);
 
 private:
-    AkUInt8 pad_0[0x2A];
+    AkUInt8 pad_0[0x10];
+
+public:
+    // +0x10: the most voices it holds (fn_71009D2AC0 sets the global limiter's; the static constructor of
+    // unit_7100A924E0 sets 256; role inferred, the name is not the original's).
+    AkUInt16 m_uMaxVoices;
+
+private:
+    AkUInt8 pad_12[0x18];
 
 public:
     // +0x2A: the voice's fn_7100A45F40 counts it down for each limiter it leaves while its m_bCountedInLimiters is set

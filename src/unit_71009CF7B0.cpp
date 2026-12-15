@@ -5,6 +5,8 @@
 #include "unit_7100A3BD60.h"  // g_iAudioWaitTimeMs
 #include "unit_7100A89490.h"  // g_pExternalStateHandler
 #include "unit_7100A96280.h"  // the index-12 object's parameters by id
+#include "unit_7100A924E0.h"  // the voice limits (TUnk_1CBA30)
+#include "unit_7100A70AE0.h"  // fn_7100A7B080
 #include "AK/Tools/Common/AkMath.h"  // AkClamp, IsValidFloatInput
 #include <float.h>  // FLT_MAX
 
@@ -110,6 +112,12 @@ void TUnk_E57D28::fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3) 
     fn_7100A03DB0(in_pArg3);
 }
 
+void* TUnk_E57D28::fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+                                  AkUInt32 in_uFormat, AkChannelConfig in_channelConfig) {
+    return TUnk_E5A2F0::fn_7100A03660()->fn_7100A03710(in_pszFileName, in_uSampleRate, in_uArg3, in_uFormat,
+                                                       in_channelConfig);
+}
+
 void TUnk_E57D28::fn_71009D09B0(void** io_ppArg1) {
     fn_7100A039A0(*io_ppArg1);
     *io_ppArg1 = NULL;
@@ -134,6 +142,25 @@ void TUnk_E57D28::fn_71009D0A10(AkReal32 in_fAzimuth, AkReal32 in_fElevation, Ak
 
 const TUnk_E5E928Params* TUnk_E57D28::fn_71009D0CD0(AkUInt32 in_id) {
     return fn_7100A96BA0(in_id);
+}
+
+// A standard configuration with one pair of surround speakers has it read as the side pair: back left / right (mask
+// 0x30) dropped for side left / right (0x600). Inferred the SDK's BackToSideChannels; the name is not the original's.
+static AkChannelConfig ReadBackPairAsSide(AkChannelConfig in_config) {
+    if (in_config.eConfigType == 1) {
+        AkUInt32 uMask = in_config.uChannelMask;
+        if (((uMask >> 4) ^ (uMask >> 9)) & 1) {
+            uMask = (uMask & ~0x630u) | 0x600;
+        }
+        in_config.uChannelMask = uMask;
+    }
+    return in_config;
+}
+
+void TUnk_E57D28::fn_71009D0D50(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                                AkReal32 in_fCenterPerc, AkReal32* out_pVolumes) {
+    fn_7100A7B080(ReadBackPairAsSide(in_inputConfig), ReadBackPairAsSide(in_outputConfig), 0, out_pVolumes,
+                  in_fCenterPerc);
 }
 
 TUnk_E602B8* TUnk_E57D28::fn_71009D0E90() {
@@ -232,12 +259,31 @@ AKRESULT fn_71009D2830(AkUInt32 in_stateGroup, AkUInt32 in_state, bool in_bSkipT
     return AK_Success;
 }
 
+AKRESULT fn_71009D2AC0(AkUInt16 in_uMaxVoices, AkInt32 in_iPriority) {
+    if (in_uMaxVoices == 0) {
+        return AK_InvalidParameter;
+    }
+    if (g_iMaxVoicesPriority >= in_iPriority) {
+        g_iMaxVoicesPriority = in_iPriority;
+        TUnk_1CBA30::s_globalLimiter.m_uMaxVoices = in_uMaxVoices;
+    }
+    return AK_Success;
+}
+
 AKRESULT fn_71009D2B00(bool in_bExternalOutput, AkUInt64 in_outputDeviceID) {
     AkUInt16 uSize = fn_71009DC100();  // the size first: the original loads g_pAudioMgr after this call
     TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(47, uSize);
     pItem->externalOutput.outputDeviceID = in_outputDeviceID;
     pItem->externalOutput.bExternalOutput = in_bExternalOutput;
     g_pAudioMgr->FinishQueueWrite();
+    return AK_Success;
+}
+
+AKRESULT fn_71009D2B70(AkUInt16 in_uMaxVoices, AkInt32 in_iPriority) {
+    if (g_iMaxDangerousVoicesPriority >= in_iPriority) {
+        g_iMaxDangerousVoicesPriority = in_iPriority;
+        TUnk_1CBA30::s_uMaxDangerousVoices = in_uMaxVoices;
+    }
     return AK_Success;
 }
 
@@ -270,6 +316,12 @@ AKRESULT fn_71009D3340(AkUInt64 in_gameObjectID) {
     return AK_Success;
 }
 
+void fn_71009D33D0(AkUInt32 in_bankID, const void* in_pInMemoryBankPtr, AKRESULT in_eLoadResult,
+                   TUnk_9D33D0SyncCaller* in_pCookie) {
+    in_pCookie->m_eResult = in_eLoadResult;
+    nn::os::SignalEvent(&in_pCookie->m_hEvent);
+}
+
 int fn_71009D3180(const char* eventName, unsigned long gameObject, int positionMs, bool seekToNearestMarker,
                   unsigned int playingId) {
     return fn_71009D2FC0(fn_71009CFD80(eventName), gameObject, positionMs, seekToNearestMarker, playingId);
@@ -283,6 +335,18 @@ void fn_71009D31E0(AkUInt32 in_playingID) {
 
 void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID)) {
     g_pExternalStateHandler = in_pHandler;
+}
+
+void fn_71009D3E20(AKRESULT (*in_pHook)(const AkUInt8*, void*, AkUInt32*, void*)) {
+    g_pBankChunkHook = in_pHook;
+}
+
+void fn_71009D3E30(void (*in_pHook)(void*)) {
+    g_pMsg26Hook = in_pHook;
+}
+
+void fn_71009D3E40(void (*in_pHook)(void*, void*, void*)) {
+    g_pMsg27Hook = in_pHook;
 }
 
 void fn_71009D3E50(AkUInt32 in_playingID, AkInt32 in_uTransitionDuration, AkInt32 in_eFadeCurve) {

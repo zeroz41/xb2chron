@@ -89,6 +89,9 @@ public:
     // fn_7100A45C20 increments it; role unproven).
     static AkUInt32 s_uVirtualCount;
     static AkUInt32 s_uCountB;  // lbl_71011CBAAC (proposed name; role unproven)
+    // lbl_71011CBAB0 (proposed name): the most dangerous virtual voices (fn_71009D2B70 sets it, this unit's init
+    // fn_7100A92540 clears it; inferred the SDK's max dangerous virtual voices limit).
+    static AkUInt32 s_uMaxDangerousVoices;
     // lbl_71011CBAB8 (proposed name): the limiters with voices, sorted by their key (fn_7100A94AA0 adds one through
     // fn_7100A94C80, the sorted insert).
     static AkNodeGrowArray<TUnk_1CBAC8*> s_limiters;

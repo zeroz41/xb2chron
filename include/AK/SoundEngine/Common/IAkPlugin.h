@@ -530,13 +530,15 @@ public:
     virtual AkUInt32 fn_71009D0F20() const = 0;                            // GetBufferTick
     virtual AkUInt32 fn_71009D0900() = 0;  // the next number of the engine's random generator
     virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3) = 0;
-    virtual void fn_71009D0940(void* in_pArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, AkUInt32 in_uArg4,
-                               AkUInt32 in_uArg5) = 0;
+    // a capture file writer from the default writer factory
+    virtual void* fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+                                AkUInt32 in_uFormat, AkChannelConfig in_channelConfig) = 0;
     virtual void fn_71009D09B0(void** io_ppArg1) = 0;
     virtual AkUInt32 fn_71009D09E0() const = 0;
     virtual AkUInt32 fn_71009D09F0() const = 0;  // the sample rate again
     virtual AkUInt32 fn_71009D0A00() const = 0;  // the frames per buffer
-    virtual void fn_71009D0D50(AkUInt32 in_uArg1, AkUInt32 in_uArg2) = 0;
+    virtual void fn_71009D0D50(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                               AkReal32* out_pVolumes) = 0;  // ComputeSpeakerVolumesDirect
     virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4) = 0;
     virtual void* fn_71009D0F40() = 0;
     virtual void fn_71009D0F50() = 0;

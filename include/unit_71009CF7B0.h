@@ -9,6 +9,7 @@
 #include "AK/Tools/Common/AkLock.h"
 #include "unit_7100A5A300.h"  // TUnk_A5B150
 #include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_ThreadProperties
+#include "nn/os.h"  // nn::os::EventType
 
 // Wwise (Audiokinetic) data of unit_71009CF7B0 with no symbols.
 
@@ -152,13 +153,18 @@ public:
     virtual AkUInt32 fn_71009D0F20() const;
     virtual AkUInt32 fn_71009D0900();
     virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3);
-    virtual void fn_71009D0940(void* in_pArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, AkUInt32 in_uArg4,
-                               AkUInt32 in_uArg5);
+    // Makes a capture file writer through the default writer factory (TUnk_E5A2F0::fn_7100A03710, the same arguments).
+    virtual void* fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+                                AkUInt32 in_uFormat, AkChannelConfig in_channelConfig);
     virtual void fn_71009D09B0(void** io_ppArg1);
     virtual AkUInt32 fn_71009D09E0() const;
     virtual AkUInt32 fn_71009D09F0() const;
     virtual AkUInt32 fn_71009D0A00() const;
-    virtual void fn_71009D0D50(AkUInt32 in_uArg1, AkUInt32 in_uArg2);
+    // The direct speaker volumes of an input over an output configuration (fn_7100A7B080 with pan key 0) after
+    // each standard configuration's lone back pair is read as a side pair (inferred SDK role:
+    // ComputeSpeakerVolumesDirect).
+    virtual void fn_71009D0D50(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                               AkReal32 in_fCenterPerc, AkReal32* out_pVolumes);
     virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4);
     virtual void* fn_71009D0F40();
     virtual void fn_71009D0F50();
@@ -876,6 +882,41 @@ void fn_71009D3E50(AkUInt32 in_playingID, AkInt32 in_uTransitionDuration, AkInt3
 // Posts whether the system's audio output is the TV / external one (type 47; fn_7100AD06C0 passes true for the
 // outputs named "AudioTvOutput" / "AudioExternalOutput", and output device 0; role inferred).
 AKRESULT fn_71009D2B00(bool in_bExternalOutput, AkUInt64 in_outputDeviceID);
+// Hooks the game may install (AkMeterManager's fn_710096F480 sets all three; .bss of this unit; proposed names, the
+// SDK roles are unproven):
+// lbl_71011CAA18: asked by the bank reader fn_71009EE920 for a chunk it does not know (the chunk's header, the bank,
+// two results out); 3 answers "not handled".
+extern AKRESULT (*g_pBankChunkHook)(const AkUInt8* in_pChunkHeader, void* in_pBank, AkUInt32* out_pResult,
+                                    void* out_pData);
+// lbl_71011CAA20 / lbl_71011CAA28: told of the audio manager's messages 26 and 27 (their item) before it handles them.
+extern void (*g_pMsg26Hook)(void* in_pItem);
+extern void (*g_pMsg27Hook)(void* in_pItem, void* in_pArg2, void* in_pArg3);
+void fn_71009D3E20(AKRESULT (*in_pHook)(const AkUInt8*, void*, AkUInt32*, void*));  // sets g_pBankChunkHook
+void fn_71009D3E30(void (*in_pHook)(void*));                                    // sets g_pMsg26Hook
+void fn_71009D3E40(void (*in_pHook)(void*, void*, void*));                      // sets g_pMsg27Hook
+
+// The priority of whoever last set the voice limits (lbl_7100E9002C / lbl_7100E90030, 3 after the engine's init
+// fn_71009D1200; the bank reader fn_71009EF140 sets them with 2): a set from a lower priority value wins, a higher one
+// is ignored. Proposed names, not the original's.
+extern AkInt32 g_iMaxVoicesPriority;
+extern AkInt32 g_iMaxDangerousVoicesPriority;
+// Sets the most voices of the global limiter; 31 (AK_InvalidParameter) for 0 (inferred the SDK's
+// SetMaxNumVoicesLimit with a priority).
+AKRESULT fn_71009D2AC0(AkUInt16 in_uMaxVoices, AkInt32 in_iPriority);
+// Sets TUnk_1CBA30::s_uMaxDangerousVoices (inferred the SDK's SetMaxNumDangerousVirtVoicesLimit with a priority).
+AKRESULT fn_71009D2B70(AkUInt16 in_uMaxVoices, AkInt32 in_iPriority);
+
+// What a synchronous bank call waits on (the result, then the event the callback signals; inferred the SDK's
+// AkSyncCaller). The name is not the original's.
+struct TUnk_9D33D0SyncCaller {
+    AKRESULT m_eResult;            // +0x0
+    nn::os::EventType m_hEvent;    // +0x8
+};
+// The bank callback of the synchronous calls: stores the result and signals the caller (inferred the SDK's
+// DefaultBankCallbackFunc).
+void fn_71009D33D0(AkUInt32 in_bankID, const void* in_pInMemoryBankPtr, AKRESULT in_eLoadResult,
+                   TUnk_9D33D0SyncCaller* in_pCookie);
+
 // The default platform init settings (fn_7100AD0220 fills them; inferred
 // AK::SoundEngine::GetDefaultPlatformInitSettings; fn_710072EA60 calls it before the engine's init).
 void fn_71009D1FF0(TUnk_1CB120& out_settings);
