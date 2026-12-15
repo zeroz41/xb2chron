@@ -5,6 +5,7 @@
 #include "unit_710096A780.h"  // AkNew
 #include "unit_7100A70AE0.h"  // SpatialListedComponent
 #include "unit_7100B49580.h"  // SpatialHybridArray
+#include "unit_71009F6DB0.h"  // TUnk_A65590 (m_listC)
 
 // Wwise (Audiokinetic) classes of unit_7100A03900 whose destructor sits in unit_71009F7060 (no symbols or RTTI). Kept
 // out of unit_7100A03900.h: that header cannot include unit_7100A70AE0.h (include cycle A70AE0 -> ACC4D0 -> A02D00 ->
@@ -57,9 +58,6 @@ public:
 class TUnk_E59930 : public SpatialListedComponent<TUnk_E59930> {
 public:
     TUnk_E59930() {
-        m_listC.m_items = 0;
-        m_listC.m_length = 0;
-        m_listC.m_reserved = 0;
         m_bActive = true;
         m_bCurrent = true;
     }
@@ -86,7 +84,7 @@ public:
 
     TUnk_A04610 m_listsA;                        // +0x20 (role unproven)
     TUnk_A04610 m_listsB;                        // +0x70 (role unproven)
-    SpatialHybridArray<AkUInt64, 2, 4> m_listC;  // +0xC0: no destructor (role unproven)
+    TUnk_A65590 m_listC;  // +0xC0: the listener ids (TUnk_A70410::fn_7100A65590 hands it out); no destructor
     bool m_bActive;                              // +0xE0: 1 from the constructor (role unproven)
     bool m_bCurrent;                             // +0xE1: 1 from the constructor; fn_7100A05280 (role unproven)
 

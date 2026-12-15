@@ -376,7 +376,7 @@ public:
                        AkReal32 in_fNew) override;  // slot 12: fn_7100A46B00
     void fn_7100A135E0() override;  // slot 13: fn_7100A46C40
     void fn_7100A13480() override;  // slot 15: fn_7100A468A0
-    void fn_7100A87D00() override;  // slot 16: fn_7100A469E0
+    AKRESULT fn_7100A87D00(AkUInt8*& io_pData) override;  // slot 16: fn_7100A469E0
     bool fn_7100A13410() override;  // slot 17: fn_7100A46840 (makes the block)
     // slots 18..20 (fn_7100977220..fn_7100977240 in unit_71009743E0): the block is set, the block
     bool fn_7100A12E60() override;
@@ -997,6 +997,10 @@ public:
     // Adds the node to the renderer's node list (TUnk_1CBA30::fn_7100A92740) once, then sets bit 1 of m_pChildData's
     // +0xC8 byte; AK_Success without child data or when the bit is already set (not written).
     AKRESULT fn_7100A4D340();
+    // The reverse: once m_pChildData's bit 1 is set and its +0xC4 count is 0, takes the node off the renderer's node
+    // list (TUnk_1CBA30::fn_7100A92920) and clears the bit (unit_7100A4D340, not written; slot 3 of the +0x28 base
+    // calls it after slot 40).
+    void fn_7100A4D3B0();
     // Makes m_pAuxList (pool 2) when the node has none and, unless its priority is above in_iPriority, gives it a
     // block of in_uCount items and takes in_iPriority (AK_Success; 0x34 without memory) (unit_7100A4D340, not written).
     AKRESULT fn_7100A4D780(AkUInt32 in_uCount, AkInt32 in_iPriority);
@@ -1256,6 +1260,11 @@ struct AkNodeAuxEntry {
 struct AkNodeAuxEntries : AkNodeArray<AkNodeAuxEntry> {
     // The first entry for the game object (binary search on the context's m_pGameObj); null without a block.
     AkNodeAuxEntry* fn_7100A46E00(TUnk_A70410* in_pGameObj);
+    // Copies in_entry's id mask into the entry of the same context, else inserts in_entry before the first entry of
+    // its game object (fn_7100A46CA0): whether it was inserted (the node's fn_7100A51C60 calls it).
+    bool fn_7100A46E80(const AkNodeAuxEntry& in_entry);
+    // Inserts in_entry at in_pPos, growing by fn_7100A48260 when full; false without memory (not written).
+    bool fn_7100A46CA0(const AkNodeAuxEntry& in_entry, AkNodeAuxEntry* in_pPos);
 };
 
 // The node root's block at +0x50 (pool 2, 0x28 bytes): made by fn_7100A4F060, given back by fn_7100A4F410. Role

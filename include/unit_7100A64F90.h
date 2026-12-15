@@ -56,6 +56,33 @@ struct TUnk_A659C0 {
     TUnk_A659C0() : m_pFirst(NULL), m_pLast(NULL), m_pFree(NULL), m_pBlock(NULL), m_uBlockCount(0), m_uCount(0) {}
     // Frees the entries and the block, empties it (also called by unit_7100A66EA0's fn_7100A67220).
     void fn_7100A659C0();
+    // A new entry at the end (a spare one, else one from pool 0, kept on the spare chain first); null when out of
+    // memory (as AkStatePoolList::AddLast; fn_7100A65B00 inlines it).
+    AkNodeObjectKey* AddLast() {
+        TUnk_A659C0Node* pNode = m_pFree;
+        if (!pNode) {
+            pNode = static_cast<TUnk_A659C0Node*>(fn_710096C370(0, sizeof(TUnk_A659C0Node)));
+            if (!pNode) {
+                return NULL;
+            }
+            pNode->m_pNext = m_pFree;
+            m_pFree = pNode;
+        }
+        if (m_pLast) {
+            m_pLast->m_pNext = pNode;
+        } else {
+            m_pFirst = pNode;
+        }
+        m_pLast = pNode;
+        m_pFree = pNode->m_pNext;
+        pNode->m_pNext = NULL;
+        ++m_uCount;
+        return &m_pLast->m_key;
+    }
+    // Whether in_pNode is one of the block's entries (the term's test: block start first).
+    bool InPool(TUnk_A659C0Node* in_pNode) const {
+        return m_pBlock <= in_pNode && m_pBlock + m_uBlockCount > in_pNode;
+    }
     // Takes the block of in_uBlockCount entries (pool 0) and chains them as the spare entries: AK_Success, or
     // AK_InsufficientMemory (inlined into the registry's fn_7100A66F80 with 8; inferred the SDK's CAkList2::Init).
     AKRESULT Init(AkUInt32 in_uBlockCount) {
@@ -91,6 +118,10 @@ class TUnk_E5D3C8 : public TUnk_E5D438 {
 public:
     TUnk_E5D3C8();
     virtual ~TUnk_E5D3C8();
+
+    // Adds in_pNode's key (its id, and whether it is a bus: slot 2 answering 4) unless the list has it: AK_Success,
+    // AK_Fail when out of memory (fn_7100A65B00; TUnk_A6C5A0::fn_7100A6C680 calls it after slot 2 of a new one).
+    AKRESULT fn_7100A65B00(TUnk_A4BE10* in_pNode);
 
     TUnk_A659C0 m_entries;  // +0x20
 };
@@ -140,6 +171,41 @@ struct AkNodePool4HybridArray {
     // null when it cannot grow). Instance for AkUInt64: fn_71009DA1E0 (unit_71009D4A80; inferred: the SDK's
     // AkSortedKeyArray::Set).
     T* fn_71009DA1E0(T in_key, bool& out_bExists);
+    // The item equal to in_key (out_bFound true), else where it would go (as AkPoolSortedKeyArray::BinarySearch).
+    T* BinarySearch(T in_key, bool& out_bFound) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            T* pPivot = m_items + iPivot;
+            T pivotKey = *pPivot;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return pPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_items + iBase;
+    }
+    // Removes in_key when it is there (true), moving the following items down (inferred: the SDK's
+    // AkSortedKeyArray::Unset; fn_7100A66760 inlines it).
+    bool Unset(T in_key) {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        if (bFound) {
+            T* pItemLast = m_items + (m_length - 1);
+            if (pItem < pItemLast) {
+                AKPLATFORM::AkMemMove(pItem, pItem + 1, (AkUInt32)(pItemLast - pItem) * sizeof(T));
+            }
+            --m_length;
+        }
+        return bFound;
+    }
     ~AkNodePool4HybridArray() {
         if (m_items) {
             m_length = 0;

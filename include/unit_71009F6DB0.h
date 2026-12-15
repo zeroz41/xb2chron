@@ -49,6 +49,8 @@ struct TUnk_A70410PositionEntry {
 
 // What TUnk_A70410::m_pPositions points to (the game object's positions component, unit_7100A64F90).
 class TUnk_E5D3F0;
+// What TUnk_A70410::m_pOtherComponent points to (the listeners component, classes/TUnk_E59930.h).
+class TUnk_E59930;
 
 // What TUnk_A70410::fn_7100A65590 hands out: a set whose +0x10 array holds 64-bit listener ids (the source plug-in
 // node's +0x30 slot 7 copies them out). The names are not the original's.
@@ -74,7 +76,7 @@ public:
         return 0;
     }
 
-    AkUInt8 pad_0[0x10];
+    AkUInt8 m_buffer[0x10];             // +0x0: room for two ids inside (a pool-4 hybrid array, TUnk_E59930::m_listC)
     AkNodeArray<AkUInt64> m_listeners;  // +0x10
 };
 
@@ -100,6 +102,9 @@ public:
     AkUInt32 fn_7100A65650();
     // The object's listener set (unit_7100A64F90).
     TUnk_A65590* fn_7100A65590();
+    // The listeners component of slot 1, else TUnk_E59930's shared one (made on first use; unit_7100A64F90). Read
+    // like the SDK's GetComponentOrDefault (inferred, not proven).
+    TUnk_E59930* fn_7100A654D0();
 
     // Slot 0 of its table: the MIDI context's release calls it before giving the object back to pool 4.
     virtual ~TUnk_A70410();
@@ -134,7 +139,9 @@ public:
 
     // +0x8..+0x50: the component slots (SpatialComponentBase); the ones other code reads are typed by their use.
     TUnk_E5D3F0* m_pPositions;            // +0x8: slot 0 (the name is not the original's)
-    SpatialComponentBase* m_pOtherComponent;  // +0x10: slot 1 (no reader seen yet)
+    // +0x10: slot 1, the listeners component (fn_7100A654D0 falls back to TUnk_E59930's shared one; the name is not
+    // the original's).
+    TUnk_E59930* m_pOtherComponent;
     // +0x18: slot 2, the component of table 0x7100E5E978 (unit_7100A96F30); TUnk_E60678's slot 2 (fn_7100B3BFC0)
     // builds it when null and its destructor (fn_7100B3C200) resets it (role unproven; the name is not the original's).
     TUnk_E5E978* m_pLinkedComp;

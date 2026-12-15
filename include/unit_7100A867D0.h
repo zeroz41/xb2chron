@@ -76,7 +76,9 @@ public:
     virtual void fn_7100A135E0() = 0;
     virtual void fn_7100A87BA0();
     virtual void fn_7100A13480() = 0;
-    virtual void fn_7100A87D00();
+    // Slot 16: reads the state chunk at io_pData (a 7-bit-continued count, then the entries), advancing it; the
+    // result is AK_Success or a failure (fn_7100A87D00; TUnk_E54470's override hands io_pData on and tests for 1).
+    virtual AKRESULT fn_7100A87D00(AkUInt8*& io_pData);
     // Whether io_ids takes in_id's entry value (from the list slot 20 answers): false when in_id has no entry or its
     // value is already there; an entry value of 0 makes io_ids just {0} (unit_7100A867D0, not written; role from the
     // decompiled body).

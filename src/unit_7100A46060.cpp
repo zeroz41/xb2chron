@@ -10,6 +10,48 @@ TUnk_E5BE80* TUnk_E54428::fn_7100A466E0(AkNodeVoiceSound* in_pSound, TUnk_A6F9E0
     return AkNew(0, TUnk_E5BE80(in_rParams, in_pSound, in_pSource, in_rPriority, 0));
 }
 
+TUnk_A46230::TUnk_A46230() : m_pData(0), m_pEntriesA(0), m_pEntriesB(0), m_pStates(0), m_pCounters(0) {}
+
+TUnk_A46230::~TUnk_A46230() {
+    if (m_pData) {
+        fn_710096C3B0(5, m_pData);
+    }
+    if (m_pStates) {
+        fn_710096C3B0(5, m_pStates);
+    }
+    if (m_pCounters) {
+        fn_710096C3B0(5, m_pCounters);
+    }
+}
+
+bool TUnk_A46230::fn_7100A462A0(const TUnk_A462A0Record* in_pData) {
+    // m_uNumA * 16 is a literal: with sizeof on both counts clang folds them into one shift (the original has two).
+    size_t uSize = offsetof(TUnk_A462A0Record, m_entries) + in_pData->m_uNumA * 16 +
+                   in_pData->m_uNumB * sizeof(TUnk_A462A0Entry) + in_pData->m_uExtraSize;
+    m_pData = static_cast<TUnk_A462A0Record*>(fn_710096C370(5, uSize));
+    if (!m_pData) {
+        return false;
+    }
+    memcpy(m_pData, in_pData, uSize);
+    m_pEntriesA = m_pData->m_entries;
+    m_pEntriesB = m_pEntriesA + m_pData->m_uNumA;
+    m_pStates = static_cast<TUnk_A46230State*>(fn_710096C370(5, m_pData->m_uNumA * sizeof(TUnk_A46230State)));
+    if (!m_pStates) {
+        return false;
+    }
+    m_pCounters = static_cast<AkUInt32*>(fn_710096C370(5, m_pData->m_uNumA * sizeof(AkUInt32)));
+    if (!m_pCounters) {
+        return false;
+    }
+    for (AkUInt32 i = 0, n = m_pData->m_uNumA; i < n; ++i) {
+        m_pStates[i].Init();
+    }
+    for (AkUInt32 i = 0, n = m_pData->m_uNumA; i < n; ++i) {
+        m_pCounters[i] = 0;
+    }
+    return true;
+}
+
 // fn_7100A466C0 (its D0 fn_7100A466D0 traps: the class is abstract).
 TUnk_E54428::~TUnk_E54428() {}
 
@@ -26,6 +68,31 @@ TUnk_E54470::~TUnk_E54470() {
         }
         m_pBlock = 0;
     }
+}
+
+void TUnk_E54470::fn_7100A13480() {
+    m_pBlock->m_uMask = 0;
+    AkNodeArray<TUnk_A13410Entry>& entries = m_pBlock->m_entries;
+    for (AkUInt32 i = 0; i < entries.m_length; ++i) {
+        m_pBlock->m_uMask |= 1ULL << static_cast<AkUInt8>(entries.m_items[i].m_id);
+    }
+}
+
+bool TUnk_E54470::fn_7100A87700(AkUInt32 in_id) {
+    return fn_7100A876F0(TUnk_StateKey(in_id));
+}
+
+AKRESULT TUnk_E54470::fn_7100A87D00(AkUInt8*& io_pData) {
+    AKRESULT eResult = TUnk_E5E320::fn_7100A87D00(io_pData);
+    if (eResult == AK_Success && m_pBlock) {
+        TUnk_E54470::fn_7100A13480();
+    }
+    return eResult;
+}
+
+void TUnk_E54470::fn_7100A12E10() {
+    GetNode()->fn_7100A52140(true);
+    GetNode()->fn_7100A4D3B0();
 }
 
 bool TUnk_E54470::fn_7100A13410() {
@@ -140,6 +207,35 @@ void TUnk_E5BF98::fn_7100A47A00(TUnk_A6AAE0Item* in_pItem) {
         group.m_groupID = in_pItem->m_groupID;
         fn_7100A16B00(group);
     }
+}
+
+AkNodeAuxEntry* AkNodeAuxEntries::fn_7100A46E00(TUnk_A70410* in_pGameObj) {
+    if (!m_items) {
+        return NULL;
+    }
+    AkInt32 iLow = 0;
+    AkInt32 iHigh = m_length;
+    while (iLow < iHigh) {
+        AkUInt32 uMid = (AkUInt32)(iLow + iHigh) >> 1;
+        if (m_items[uMid].m_pContext->m_rtpcKey.GameObj() < in_pGameObj) {
+            iLow = uMid + 1;
+        } else {
+            iHigh = uMid;
+        }
+    }
+    return m_items + iHigh;
+}
+
+bool AkNodeAuxEntries::fn_7100A46E80(const AkNodeAuxEntry& in_entry) {
+    TUnk_A70410* pGameObj = in_entry.m_pContext->m_rtpcKey.GameObj();
+    AkNodeAuxEntry* pFirst = fn_7100A46E00(pGameObj);
+    for (AkNodeAuxEntry* it = pFirst; End() != it && it->m_pContext->m_rtpcKey.GameObj() == pGameObj; ++it) {
+        if (it->m_pContext == in_entry.m_pContext) {
+            it->m_uIdMask = in_entry.m_uIdMask;
+            return false;
+        }
+    }
+    return fn_7100A46CA0(in_entry, pFirst);
 }
 
 void fn_7100A47AE0() {

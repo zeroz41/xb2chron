@@ -825,14 +825,40 @@ extern AkUInt32 g_uLEngineSyncCount;
 // fn_710097B8E0 does not snap it to a frame then; roles unproven).
 class TUnk_A6F9E0;
 
-// What TUnk_A46230::fn_7100A462A0 copies (u16 counts at +0x0 and +0x2, a u32 count at +0x4 size the copy; not mapped).
-// The name is not the original's.
-struct TUnk_A462A0Record;
+// One 0x10-byte entry of a TUnk_A462A0Record (contents not mapped; the name is not the original's).
+struct TUnk_A462A0Entry {
+    AkUInt8 m_data[0x10];
+};
+
+// What TUnk_A46230::fn_7100A462A0 copies: an 8-byte header and its entries (m_uNumA, then m_uNumB of them), then
+// m_uExtraSize bytes. The names are not the original's.
+struct TUnk_A462A0Record {
+    AkUInt16 m_uNumA;        // +0x0: the entries of the first group; one TUnk_A46230State and counter each
+    AkUInt16 m_uExtraSize;   // +0x2: bytes after the entries
+    AkUInt32 m_uNumB;        // +0x4: the entries after the first group
+    TUnk_A462A0Entry m_entries[1];  // +0x8
+};
+
+// The 0x18-byte state fn_7100A462A0 makes per first-group entry: zero, kind 43, zero count (role names unproven;
+// +0x8 and +0x14 are not written there).
+struct TUnk_A46230State {
+    void Init() {
+        m_uValue = 0;
+        m_eKind = 43;
+        m_uCount = 0;
+    }
+
+    AkUInt64 m_uValue;   // +0x0 (role unproven)
+    AkUInt32 m_uSpare;   // +0x8: not written by fn_7100A462A0 (role unproven)
+    AkUInt32 m_eKind;    // +0xC: 43 to start (role unproven)
+    AkUInt32 m_uCount;   // +0x10 (role unproven)
+    AkUInt32 m_uSpare2;  // +0x14: not written by fn_7100A462A0 (role unproven)
+};
 
 // The voice's +0x360 object (0x28 bytes from pool 6; the voice's fn_7100A43760 makes it, its destructor gives it back).
 // Members in unit_7100A46060: the constructor fn_7100A46230 zeroes the five words, the destructor fn_7100A46240 gives
 // the blocks at +0x0, +0x18 and +0x20 back to pool 5, fn_7100A462A0 copies a TUnk_A462A0Record into pool-5 blocks
-// (false when it could not). No table; named after its constructor (role unproven).
+// (false when it could not). No table; named after its constructor; the field names are roles (unproven).
 class TUnk_A46230 {
 public:
     TUnk_A46230();
@@ -840,7 +866,11 @@ public:
     bool fn_7100A462A0(const TUnk_A462A0Record* in_pData);
 
 private:
-    AkUInt8 pad_0[0x28];
+    TUnk_A462A0Record* m_pData;       // +0x0: the pool-5 copy
+    TUnk_A462A0Entry* m_pEntriesA;    // +0x8: the copy's first group
+    TUnk_A462A0Entry* m_pEntriesB;    // +0x10: the entries after it
+    TUnk_A46230State* m_pStates;      // +0x18: one per first-group entry (pool 5)
+    AkUInt32* m_pCounters;            // +0x20: one per first-group entry, zeroed (pool 5)
 };
 
 // What TUnk_E5BE80::m_modulators holds (only the voice's constructor and destructor touch the array; the item is
