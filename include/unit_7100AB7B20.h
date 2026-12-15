@@ -8,6 +8,15 @@
 
 class TUnk_9FA300;  // the voice context (unit_71009F6DB0.h)
 class TUnk_A29DC0;  // an input of the node (AkAudiolib/Common/AkHashTable.h)
+class SourceCodec;  // unit_7100A85790.h
+struct TUnk_WaveFormatEx;  // unit_7100ACD620.h
+
+// The ADPCM codec's factory: a TUnk_E5F1C0 (unit_7100AA8E90.h) from pool 5 (the SourceCodecFactory the ADPCM source
+// gives its source node; as fn_7100A0C9F0 is the PCM codec's).
+SourceCodec* fn_7100AB7B20();
+// Whether a format is standard ADPCM: format tag 2, channels, 4 bits a sample and 36 bytes a channel in a block
+// (16-bit compare); the ADPCM codec's slot 2 fn_7100AB7400 asks it next to fn_7100ACFF60 (role inferred).
+bool fn_7100AB7B60(const TUnk_WaveFormatEx* in_pFormat);
 
 // table lbl_7100E5F240+0x10 (D2 fn_7100AB7DE0, D0 fn_7100AB7FC0; 0x60 bytes: TUnk_E5F870 has its second base at
 // +0x60): the base of the voice pipeline's mixing nodes (TUnk_E5F2D0, TUnk_E5F870), answering the game object's
@@ -38,6 +47,9 @@ public:
     // buffer released (slot 3 of the entry's +0x80 object); the lower engine's voices (TUnk_E5F870::fn_7100AC86D0)
     // and TUnk_E5F2D0::fn_7100ABFAE0 call it (role unproven).
     void fn_7100AB8000();
+    // Sets bit 1 (m_bFlagB) of every input of m_pInputs to in_bFlag (TUnk_E5F870's fn_7100AC6EA0 passes true;
+    // role unproven).
+    void fn_7100ABA600(bool in_bFlag);
 
     TUnk_9FA300* m_pCtx;  // +0x8: the voice context (the name is not the original's)
 

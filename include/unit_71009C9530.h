@@ -69,6 +69,10 @@ public:
     // Whether the media handle's data comes from the loaded bank in_pSlot (it compares the handle's +0x8, where
     // TUnk_9EB340::Take keeps a type 2 item's bank; the manager's fn_71009CD520 stops the contexts that use it).
     bool fn_71009C9E80(TUnk_9EB7D0* in_pSlot);
+    // Takes the media again into a new handle: when it has data of the old size, the track reads it and m_handle takes
+    // it over (true); else it is released (false, also without a bank manager). The manager's fn_71009CD520 /
+    // fn_71009CD5E0 call it (role inferred: a reloaded bank's data; not written, 2 words of store pairing apart).
+    bool fn_71009C9EA0();
     // Slot 7: drops the node held at m_pNode, then asks m_pMidiNode and its parents (up to the first that has its
     // own) for property 0x49 (m_uArg) and the flag given after it (m_uState: the bus index entry); looks that node
     // up (m_pNode, a reference held) and whether it is there (inferred: the clip's MIDI target node). Not written:

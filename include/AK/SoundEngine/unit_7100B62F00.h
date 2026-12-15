@@ -203,6 +203,10 @@ public:
 struct TUnk_LowLevelTransfer {
     // the hook's completion callback: hands the result to the transfer in the info's cookie (fn_7100B6B5E0)
     static void fn_7100B6B5D0(TUnk_IOTransferInfo* transferInfo, AKRESULT result);
+    // ends the transfer with the hook's result under the device's m_lockScheduling: the transfer goes back to the
+    // device's free list, then each waiting stream's transfer is told (slot 6 of its stream; 0x154 bytes, not
+    // written; inferred Update)
+    void fn_7100B6B5E0(AKRESULT result);
 
     // queues a stream's transfer on this one, first
     void addWaiting(TUnk_DeferredTransfer* transfer) {

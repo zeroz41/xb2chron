@@ -4,6 +4,7 @@
 #include "unit_7100AA8E90.h"
 #include "unit_7100B6EB00.h"
 #include "AK/Tools/Common/AkLock.h"
+#include "AK/SoundEngine/unit_710098CF00.h"  // IAkFileCodec, IAkGrainCodec
 
 // Wwise (Audiokinetic) 2024.1 Vorbis decoder classes of unit_7100B6D5C0 (codec id 4, see
 // AK/SoundEngine/unit_7100B6A800.h), no symbols or RTTI: known by their tables only. The names are not the original's.
@@ -99,12 +100,23 @@ public:
     AkUInt32 m_uMediaValue;  // +0x128 (role unproven; the name is not the original's)
 };
 
+// table lbl_7100E618B0 (8 bytes from pool 5, made by fn_7100B6BE60, the codec descriptor's file codec factory): the
+// Vorbis codec's file codec; its complete destructor is IAkFileCodec's (fn_7100991F20, the slot both Opus file codecs'
+// tables hold), its deleting destructor fn_7100B6DA90 and slot 2 fn_7100B6D5C0 are this unit's (not written). The
+// name is not the original's.
+class TUnk_E618B0 : public IAkFileCodec {
+public:
+    AKRESULT fn_7100993760(AkUInt8* io_pDst, AkUInt32 in_uDstSize, AkUInt8* in_pSrc, AkUInt32 in_uSrcSize,
+                           AkUInt32& out_uSize) override;  // fn_7100B6D5C0
+};
+
 struct TUnk_B6E860Arg;  // what fn_7100B6E860 takes (0x14 bytes read; type not recovered)
 
 // table lbl_7100E61A18 (constructor fn_7100B6E7A0, D2 fn_7100B6EAA0, D0 fn_7100B6EAC0): the Vorbis grain codec
-// (0x138 bytes, made by fn_7100B6BEA0): a TUnk_E618D8 without a voice at +0x8. Its interface (the SDK's
-// IAkGrainCodec, declared only) is not written: slots 2..6 are its own here, their roles and return types unproven.
-class TUnk_E61A18 {
+// (0x138 bytes, made by fn_7100B6BEA0, the codec descriptor's grain codec factory): a TUnk_E618D8 without a voice at
+// +0x8. Of its interface IAkGrainCodec only the destructor is known: slots 2..6 are its own here, their roles and
+// return types unproven.
+class TUnk_E61A18 : public IAkGrainCodec {
 public:
     TUnk_E61A18();
     // Inline: its D0 (fn_7100B6EAC0) has the body inlined; D2 fn_7100B6EAA0. Both come with the table, whose key

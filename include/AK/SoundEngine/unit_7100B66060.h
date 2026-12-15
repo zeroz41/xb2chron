@@ -71,6 +71,13 @@ public:
     // a new block (pool 7, 0x30 bytes) over the data of a block whose transfer is still running; null when out of
     // memory (inferred CloneTempBlock)
     void fn_7100B6ADC0(TUnk_MemBlock* block, TUnk_MemBlock*& clone);
+    // frees a block fn_7100B6ADC0 made: one that is not the stream's own block (baseBlock) goes back to pool 7
+    // (TUnk_E613F8::fn_7100B67530 passes the stream's +0x90; inferred DestroyTempBlock)
+    void fn_7100B6AE30(TUnk_MemBlock* baseBlock, TUnk_MemBlock* block);
+    // hands a block whose transfer ended (cancelled or failed) back to the cache (fn_7100B6A500, unit_7100B66060's
+    // range; TUnk_DeferredTransfer::fn_7100B6B540 and TUnk_LowLevelTransfer::fn_7100B6B5E0 call it for a block with
+    // a cache id; inferred UntagBlock)
+    void fn_7100B6A500(TUnk_MemBlock* block);
     // looks a cached file's data up (cache id, position, buffer size, alignment, end of file): the block holding it
     // (null for none) and the offset of the data in it; may shorten size (0x1F0 bytes; inferred GetCachedBlock)
     AkUInt32 fn_7100B6A600(AkInt64 cacheId, AkUInt64 position, AkUInt32 bufferSize, AkUInt32 alignment,
@@ -567,6 +574,11 @@ struct TUnk_AutoStmBufSettings {
 // A memory block of the device's cache (inferred AkMemBlock): where in the file its data starts, how much it holds.
 // Only what the streams read is laid out; the names are not the original's.
 struct TUnk_MemBlock {
+    // a block over in_data: nothing held yet, no cached file (fn_7100B6ADC0 makes a clone with it; 0x30 bytes)
+    TUnk_MemBlock(void* in_data)
+        : m_position(0), m_data(in_data), m_transfer(nullptr), m_availableSize(0), m_allocSize(0), m_cacheId(-1),
+          m_refCount(0) {}
+
     AkUInt64 m_position;
     void* m_data;
     TUnk_LowLevelTransfer* m_transfer;  // +0x10: the transfer filling it, null when none
@@ -574,6 +586,10 @@ struct TUnk_MemBlock {
     // +0x1C: the block's buffer size (fn_7100B630B0 hands it to the low-level transfer as its buffer size; role
     // inferred, the name is not the original's)
     AkUInt32 m_allocSize;
+    // +0x20: the cached file's id, -1 for none (a new block's; fn_7100B6B540 gives the block back to the I/O memory's
+    // cache only with one; inferred uCacheID)
+    AkInt64 m_cacheId;
+    AkUInt16 m_refCount;  // +0x28: 0 in a new block (role unproven; inferred uRefCount)
 };
 
 // A view of an automatic stream's buffered data (inferred CAkStmMemView; freed to pool 7). The names are not the
