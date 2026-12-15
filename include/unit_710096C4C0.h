@@ -94,6 +94,9 @@ struct TUnk_1CA108 {
         m_uReserved = uNewReserve;
         return true;
     }
+    // The array's element access (the SDK AkArray's operator[] takes an unsigned index: fn_710096C8C0 indexes with
+    // signed counters through it, uxtw).
+    TUnk_96C4C0Item*& operator[](AkUInt32 in_uIndex) { return m_pItems[in_uIndex]; }
     // Inlined into fn_710096C4C0 (the SDK's forced inlining).
     AkForceInline TUnk_96C4C0Item** AddLast() {
         AkUInt32 cItems = m_uLength;
