@@ -1,5 +1,15 @@
 #include "AK/SoundEngine/unit_7100B28E90.h"
+#include "unit_7100AD42F0.h"  // TUnk_B383E0
 #include "TUnk_E60558.h"  // TUnk_ADCB20 (the m_children items the destructor deletes)
+
+TUnk_B383E0::TUnk_B383E0() {}
+
+TUnk_B383E0::~TUnk_B383E0() {
+    for (AkPoolArray<TUnk_B383E0Item, 9>* it = m_lists.m_pItems; it != m_lists.m_pItems + m_lists.m_uLength; ++it) {
+        it->Term();
+    }
+    m_lists.Term();
+}
 
 TUnk_E60678::~TUnk_E60678() {
     if (m_pLinked) {

@@ -89,13 +89,20 @@ class TUnk_B36EE0 {
 public:
     ~TUnk_B36EE0();  // fn_7100B36EE0
 };
-// A 0x10-byte value with an out-of-line destructor (TUnk_<destructor>, unit_7100B37200; role unknown).
+// The 0x10-byte items of TUnk_B383E0's inner arrays: a key first (fn_7100B39380 removes the items of a key from every
+// inner array; role unknown, the names are not the original's).
+struct TUnk_B383E0Item {
+    AkUInt64 m_key;    // +0x0 (role unproven)
+    AkUInt64 m_value;  // +0x8 (role unproven)
+};
+// A 0x10-byte value with an out-of-line destructor (TUnk_<destructor>, unit_7100B37200; role unknown): a pool-9 array
+// of pool-9 arrays; the destructor terms each inner array, then the outer one.
 class TUnk_B383E0 {
 public:
-    TUnk_B383E0();   // fn_7100B383D0: zeroes the 0x10 bytes (out of line; SpatialManager's +0x78 GrowArray calls it)
+    TUnk_B383E0();   // fn_7100B383D0: empty (out of line; SpatialManager's +0x78 GrowArray calls it)
     ~TUnk_B383E0();  // fn_7100B383E0
 
-    AkUInt8 pad_0[0x10];
+    AkPoolArray<AkPoolArray<TUnk_B383E0Item, 9>, 9> m_lists;  // +0x0 (the name is not the original's)
 };
 // The items of SpatialManager's arrays at +0x78 / +0x88 (fn_7100B163A0 terms both; role names, not the original's).
 struct TUnk_B163A0Item {

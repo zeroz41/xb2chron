@@ -458,6 +458,21 @@ AkJobResult TUnk_1CA618::fn_71009DF040() {
             "CAkAudioMgr::EndPerformIteration");
 }
 
+TUnk_E58418::TUnk_E58418(AkUInt16 in_eActionType, TUnk_A06E20Ptr& io_rContList)
+    : TUnk_E58490(in_eActionType), m_pPauseTransition(0), m_pTransition(0), m_contList(io_rContList), m_uSeqID(0),
+      m_pFadeBack(0), m_uPauseCount(0), m_ePlaybackState(0), m_playTargetID(0), m_bNeedNotifyDelay(1),
+      m_bIsFirstPlay(false), m_bInstigatorUncounted(false), m_uLoopValue(0), m_bLoopFlag(0), m_uCount(1),
+      m_pTransitionUser(0), m_pInstigator(0), m_uActionPauseCount(0), m_pNode(0), m_uNodeValue(0), m_uNodeKind(4),
+      m_pMidiNote(0) {
+    m_playHistory.m_histArray.m_uArraySize = 0;
+    m_pTickedPath = 0;
+    m_uTickedState = 0;
+}
+
+TUnk_E58418* TUnk_E58418::fn_71009E4A70(AkUInt16 in_eActionType, TUnk_A06E20Ptr& io_rContList) {
+    return new (1) TUnk_E58418(in_eActionType, io_rContList);
+}
+
 AKRESULT TUnk_E58418::fn_71009E4DF0(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in_pUser) {
     m_pTransitionUser = in_pUser;
     if (in_pUser && m_pPauseTransition) {
