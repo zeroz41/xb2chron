@@ -235,6 +235,37 @@ private:
     AkUInt32 m_count;                           // the name is not the original's
 };
 
+// The children of a TUnk_A07570Node: in_uCount nodes from index m_uIndex of the tree (role names, not the original's).
+struct TUnk_A07570Children {
+    AkUInt16 m_uIndex;  // +0x0
+    AkUInt16 m_uCount;  // +0x2
+};
+
+// One node of a TUnk_A07570 tree (0xC bytes): a switch value as key, then its children (inner nodes) or the audio node
+// id it leads to (leaves), a weight and a probability. Lead, inferred: the SDK's AkDecisionTree::Node; role names, not
+// the original's.
+struct TUnk_A07570Node {
+    AkUInt32 m_key;  // +0x0: 0 is the default child
+    union {
+        TUnk_A07570Children m_children;  // +0x4 (inner node)
+        AkUInt32 m_audioNodeID;          // +0x4 (leaf)
+    };
+    AkUInt16 m_uWeight;        // +0x8 (role unproven)
+    AkUInt16 m_uProbability;   // +0xA
+};
+
+// What a resolve asks about a leaf: the caller's id, the leaf's audio node id and the caller's cookie; false skips the
+// leaf (the switch context passes none). Role name, not the original's.
+typedef bool (*TUnk_A07570Filter)(AkUInt32 in_id, AkUInt32 in_audioNodeID, void* in_pCookie);
+
+// What fn_7100A07840 reports besides the node (0xC bytes; it writes a flag and two words; role names, not the
+// original's).
+struct TUnk_A07840Match {
+    bool m_bFound;      // +0x0 (role unproven)
+    AkUInt32 m_uScore;  // +0x4 (role unproven)
+    AkUInt32 m_uCount;  // +0x8 (role unproven)
+};
+
 // Member of TUnk_E55600 at +0x138 (constructor fn_7100A07570, destructor fn_7100A07590); 0x18 bytes.
 // fn_7100A07570 sets +0 to 0, +8 to null, +0x10 to 100 and +0x12 to 0; fn_7100A07590 gives the +8 block back to
 // pool 1. TUnk_E55600's slot 59 (fn_710097DED0) stores its id-0x3D value at +0x12.
@@ -244,9 +275,25 @@ public:
     ~TUnk_A07570();
 
     // Resolves a path of in_uDepth switch values to a node id (lead, inferred: the SDK's AkDecisionTree::ResolvePath);
-    // the switch context passes its node id, its monitors' values and 0, null, null (types of the last three unproven).
+    // the switch context passes its node id, its monitors' values and 0, null, null. in_uMode is not read.
     AkUInt32 fn_7100A07BB0(AkUInt32 in_nodeID, AkUInt32* in_pPath, AkUInt32 in_uDepth, AkUInt32 in_uMode,
-                           AkUInt32* out_pA, AkUInt32* out_pB);
+                           TUnk_A07570Filter in_pfnFilter, void* in_pCookie);
+    // The best match of the path when m_value is set (0x1DC bytes, not written; the 4th argument and the filter are
+    // not read; role unproven).
+    TUnk_A07570Node* fn_7100A07840(AkUInt32* in_pPath, AkUInt32 in_uDepth, AkUInt32 in_id, AkUInt32 in_uUnused,
+                                   TUnk_A07840Match* out_pMatch, TUnk_A07570Filter in_pfnFilter, void* in_pCookie);
+    // The leaf of the path under in_pNode by exact keys, falling back to each level's default child (key 0); a leaf
+    // the filter refuses does not count (lead, inferred: the SDK's AkDecisionTree::_ResolvePath).
+    TUnk_A07570Node* fn_7100A07CE0(TUnk_A07570Node* in_pNode, AkUInt32* in_pPath, AkUInt32 in_uDepth, AkUInt32 in_id,
+                                   TUnk_A07570Filter in_pfnFilter, void* in_pCookie);
+    // A leaf as fn_7100A07CE0 answers it: itself, unless the filter refuses it (inline).
+    static TUnk_A07570Node* AcceptLeaf(TUnk_A07570Node* in_pLeaf, AkUInt32 in_id, TUnk_A07570Filter in_pfnFilter,
+                                              void* in_pCookie) {
+        if (!in_pfnFilter || in_pfnFilter(in_id, in_pLeaf->m_audioNodeID, in_pCookie)) {
+            return in_pLeaf;
+        }
+        return 0;
+    }
     // Keeps a pool-1 copy of the tree's in_uSize bytes (the old one given back) and in_uDepth as m_uDepth;
     // AK_InsufficientMemory when the copy fails (unit_7100A06DD0, not written; lead: the SDK's AkDecisionTree::SetTree).
     AKRESULT fn_7100A075B0(void* in_pData, AkUInt32 in_uSize, AkUInt32 in_uDepth);
@@ -254,15 +301,12 @@ public:
     // +0: the number of switch values a path holds (the switch context sizes its monitor array by it; the name is not
     // the original's).
     AkUInt32 m_uDepth;
-
-private:
-    unsigned char pad_4[0xE];
-
-public:
-    AkUInt8 m_value;  // set through id 0x3D (the name is not the original's)
-
-private:
-    unsigned char pad_13[0x5];
+    // +0x8: the pool-1 copy of the tree fn_7100A075B0 keeps (the name is not the original's).
+    TUnk_A07570Node* m_pNodes;
+    // +0x10: 100 from the constructor (lead, inferred: the SDK's AkDecisionTree probability; the name is not the
+    // original's).
+    AkUInt16 m_uProbability;
+    AkUInt8 m_value;  // +0x12: set through id 0x3D (the name is not the original's)
 };
 
 // TUnk_SwitchArg (one switch argument of TUnk_E55600) is in unit_7100A13620.h (reached through unit_71009F6DB0.h).

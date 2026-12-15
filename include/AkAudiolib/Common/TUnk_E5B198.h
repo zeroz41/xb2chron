@@ -18,6 +18,8 @@ public:
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;  // slot 91: fn_7100A289E0
 };
 
+class TUnk_A06E20;  // unit_7100A06DD0.h
+
 // What TUnk_E5B8A0 keeps at +0xF8 (the element type is not recovered).
 struct TUnk_E5B8A0Item;
 
@@ -30,6 +32,10 @@ public:
     TUnk_E5B8A0();           // fn_7100A3A080
     virtual ~TUnk_E5B8A0();  // fn_7100A3A0D0
     virtual bool fn_7100A3A190();  // slot 92: false here
+    // Drops one count of in_pList's entry in m_playbacks (a sorted search by the list); at the last count the list is
+    // released (TUnk_A06E20::fn_7100A06E20) and the entry removed; AK_Success (not written, unit_7100A39CA0; lead,
+    // inferred: the SDK's CAkMultiPlayNode::ContRefRelease).
+    AKRESULT fn_7100A3A2C0(TUnk_A06E20* in_pList);
 
     AkNodeArray<TUnk_E5B8A0Item*> m_playbacks;  // +0xF8 (role unproven)
 };

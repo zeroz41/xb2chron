@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_71009743E0.h"
 #include "unit_7100A90F00.h"
+#include "unit_7100A48490.h"  // AkNodeArray
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A06DD0, no symbols or RTTI: the names are not the original's.
 
@@ -18,6 +19,8 @@ public:
     void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
     // Gives the running transition back to the transition manager and clears it; AK_Success.
     AKRESULT fn_7100A08430();
+    // Takes the bus and clears the rest; AK_Success (fn_7100A006E0 calls it on a new one).
+    AKRESULT fn_7100A08480(TUnk_E59980* in_pBus);
 
     TUnk_E59980* m_pBus;          // +0x8 (role unproven)
     TUnk_A90F80* m_pTransition;   // +0x10
@@ -25,30 +28,96 @@ public:
     bool m_bActive;               // +0x1C (role unproven)
 };
 
+class TUnk_E5B8A0;  // AkAudiolib/Common/TUnk_E5B198.h
+
+// One item of TUnk_A06E20 (0x28 bytes): its destructor fn_7100A06C30 (unit_7100A03900, not written) calls slot 2 of the
+// +0x8 object and releases the referenced objects at +0x18 and +0x0. Lead, inferred: the SDK's CAkContinueListItem;
+// role names, not the original's.
+struct TUnk_A06E20Item {
+    ~TUnk_A06E20Item();  // fn_7100A06C30
+
+    AkUInt8 pad_0[0x18];
+    TUnk_E5B8A0* m_pNode;     // +0x18 (role unproven)
+    TUnk_A06E20* m_pAltList;  // +0x20: a list m_pNode keeps a count of (role unproven)
+};
+
 // A reference-counted list of 0x28-byte items (no table; items at +0x0, count +0x8, capacity +0xC, count of references
 // +0x10, not atomic). TUnk_E5A360 (the voice for kind-1 parameters) keeps one. Inferred the SDK's CAkContinuationList
 // role; named after its release function, the name is not the original's.
 class TUnk_A06E20 {
 public:
-    void fn_7100A06E10();  // adds a reference (not written)
-    // Drops a reference; at 0 each item's two engine objects go to fn_7100A3A2C0, the items are destroyed
-    // (fn_7100A06C30), the array and the list go back to pool 0 (not written).
+    TUnk_A06E20();  // fn_7100A06DC0 (unit_7100A03900): empty, one reference
+    // Makes one from pool 0 (the constructor stays out of line; lead, inferred: the SDK's CAkContinuationList::Create).
+    static TUnk_A06E20* fn_7100A06DD0();
+    void fn_7100A06E10();  // adds a reference
+    // Drops a reference; at 0 each item's node and list go to the node's fn_7100A3A2C0, the items are destroyed
+    // (fn_7100A06C30), the array and the list go back to pool 0.
     void fn_7100A06E20();
 
-private:
-    AkUInt8 pad_0[0x10];
-
-public:
+    AkNodeArray<TUnk_A06E20Item> m_items;  // +0x0 (the name is not the original's)
     AkInt32 m_iRefCount;  // +0x10 (the name is not the original's)
 };
 
+// Empty, with no references in code or data (4 bytes between the list's release and fn_7100A06F20; role unknown).
+void fn_7100A06F00();
+
+// The key of a g_pluginDataTable entry: a bus, a game object and a plug-in id (type, company and plug-in number packed as
+// type + company << 4 + plug-in << 16). Its constructor zeroes it (the grow copy, fn_7100A07380, builds each new entry
+// so). Lead, inferred: the SDK's plug-in custom game data; role names, not the original's.
+struct TUnk_A06F20Key {
+    TUnk_A06F20Key() : m_busID(0), m_gameObjID(0), m_pluginID(0) {}
+
+    AkUInt32 m_busID;      // +0x0
+    AkUInt64 m_gameObjID;  // +0x8
+    AkUInt32 m_pluginID;   // +0x10
+};
+
+// The block of a g_pluginDataTable entry (role names, not the original's).
+struct TUnk_A06F20Block {
+    void* m_pData;     // +0x0
+    AkUInt32 m_uSize;  // +0x8
+    bool m_bOwned;     // +0xC: the table gives the block back to pool 5
+};
+
+// One entry of g_pluginDataTable (0x28 bytes; the grow copy moves all 0x28 bytes, so the block is a member of its own:
+// the SDK's MapStruct of a key array reads like this, inferred).
+struct TUnk_A06F20Record {
+    TUnk_A06F20Key m_key;      // +0x0
+    TUnk_A06F20Block m_block;  // +0x18
+};
+
+// The table of plug-in data blocks (lbl_71011CACD8; the name is not the original's). Its grow step
+// AkNodeArray<TUnk_A06F20Record>::GrowArray() is out of line (fn_7100A07380).
+struct TUnk_A06F20Table : public AkNodeArray<TUnk_A06F20Record> {
+    // The entry of the key, else the end (inline; the SDK's AkKeyArray::FindEx role, inferred).
+    TUnk_A06F20Record* Find(AkUInt32 in_busID, AkUInt64 in_gameObjID, AkUInt32 in_pluginID) {
+        Iterator it = BeginIt();
+        // The key is compared through the item pointer: a member compare (a reference) lets the compiler load the
+        // second field early, which the original does not.
+        for (; it != EndIt(); ++it) {
+            if (it.pItem->m_key.m_busID == in_busID && it.pItem->m_key.m_pluginID == in_pluginID &&
+                it.pItem->m_key.m_gameObjID == in_gameObjID) {
+                break;
+            }
+        }
+        return it.pItem;
+    }
+};
+extern TUnk_A06F20Table g_pluginDataTable;
+
+// Sets (in_pData non-null) or removes the block of a bus, game object and plug-in (type, company, number); an owned
+// block goes back to pool 5 when it is replaced or removed, or when there is no room (AK_InsufficientMemory).
+// Callers: TUnk_1CA618::fn_71009DD060, fn_7100B29E80, fn_7100B2A520. Lead, inferred: the SDK's
+// SendPluginCustomGameData; role unproven.
+AKRESULT fn_7100A06F20(AkUInt32 in_busID, AkUInt64 in_gameObjID, AkUInt8 in_eType, AkUInt32 in_uCompanyID,
+                       AkUInt32 in_uPluginID, void* in_pData, AkUInt32 in_uSize, bool in_bOwned);
 // A plug-in's data block (pointer and size) for a kind, game object and id, from the 0x28-byte entries of the table at
 // lbl_71011CACD8; the entry of game object -1 answers when there is none for the object (callers: the source plug-in
-// node's fn_7100ACE470, TUnk_E5F358::fn_7100ABD220, both with kind 0; not written, role unproven).
+// node's fn_7100ACE470, TUnk_E5F358::fn_7100ABD220, both with kind 0; role unproven).
 void fn_7100A071C0(AkUInt32 in_uKind, AkUInt64 in_gameObjID, AkUInt32 in_uID, void*& out_rpData,
                    AkUInt32& out_rDataSize);
-// The lower engine's term (fn_7100A988F0) calls it: gives back the 0x28-byte entries of lbl_71011CACD8 and their
-// table (not written; role unproven).
+// The lower engine's term (fn_7100A988F0) calls it: gives back the owned blocks of g_pluginDataTable and its array
+// (role unproven).
 void fn_7100A072C0();
 
 #endif
