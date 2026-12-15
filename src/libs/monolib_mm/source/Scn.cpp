@@ -621,6 +621,22 @@ void ScnObjModel::tail() {
     }
 }
 
+template <>
+void threadval<ScnObjModel::RENDER_INFO>::VALUE::fn_7100BBFCE0(VALUE* dst) const {
+    memcpy(&dst->m_value.m_trans, &m_value.m_trans, sizeof(AttrTransform));
+    dst->m_value.m_flags = m_value.m_flags;
+    dst->m_value.m_reserved144 = m_value.m_reserved144;
+}
+
+template <>
+void threadval<ScnObjModel::RENDER_INFO>::VALUE::fn_7100147910() {
+    m_value.m_flags.m_warp = false;
+    if (m_value.m_reserved144) {
+        m_value.m_reserved144 = false;
+        m_value.m_flags.m_unkFlag9 = false;
+    }
+}
+
 mm::Vec3& ScnObjModel::getOffsetInfo(bool cpu) {
     return (cpu ? m_offsetInfo.m_cpu : m_offsetInfo.m_render)->m_value.m_ofs;
 }
