@@ -74,10 +74,21 @@ struct AkStateMap {
     }
     // Removes the item for in_key, if any (inferred SDK CAkKeyArray::Unset).
     void Unset(K in_key) {
-        Item* it = FindEx(in_key);
-        if (it != m_items + m_length) {
+        Iterator it;
+        it.pItem = FindEx(in_key);
+        if (it != End()) {
             Erase(it);
         }
+    }
+    // Erase through an iterator by reference (inferred SDK AkArray::Erase(Iterator&)): TUnk_1CA660's Unset copies
+    // compare the item with the last one (cmp item, last), the Item* form the other way round.
+    void Erase(Iterator& in_rIter) {
+        Item* pItem = in_rIter.pItem;
+        Item* pLastItem = m_items + (m_length - 1);
+        if (pItem < pLastItem) {
+            AKPLATFORM::AkMemMove(pItem, pItem + 1, (AkUInt32)(pLastItem - pItem) * sizeof(Item));
+        }
+        m_length--;
     }
 
     Item* FindEx(K in_key) {
@@ -124,6 +135,16 @@ struct AkStateMap {
         m_items = pNewItems;
         m_reserved = uNewReserve;
         return true;
+    }
+    // Grows the reserve to in_uReserve when it is smaller (inferred SDK AkArray::Reserve; TUnk_1CA660::fn_7100A5A300
+    // returns it).
+    AKRESULT Reserve(AkUInt32 in_uReserve) {
+        if (in_uReserve > m_reserved) {
+            if (!GrowArray(in_uReserve - m_reserved)) {
+                return AK_InsufficientMemory;
+            }
+        }
+        return AK_Success;
     }
     // By half the reserve, at least one item.
     bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }

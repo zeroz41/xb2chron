@@ -54,6 +54,7 @@ enum AKRESULT {
     AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
     AK_BankReadError = 56,  // a source description with an unknown plugin or stream type (TUnk_9F3320::fn_71009F3A70)
     AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
+    AK_PlayingIDNotFound = 94,  // no source of the playing id reports a position (TUnk_1CA660::fn_7100A5A980; the SDK's name, inferred)
     AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
     AK_FileNotFound = 66,
     AK_RenderedFX = 71,  // an FX slot marked rendered (TUnk_A0B2C0::fn_7100A0BF40; the SDK's name for 71, inferred)

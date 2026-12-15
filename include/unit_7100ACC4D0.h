@@ -4,17 +4,11 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_7100ACAA40.h"
 #include "unit_7100A02D00.h"  // TUnk_A04380
+#include "unit_7100A5A300.h"  // TUnk_BufferPosInfo
 
 class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
 
-// Position information of a pipeline buffer (inferred Wwise AkBufferPosInformation; the names are not the
-// original's).
-struct TUnk_BufferPosInfo {
-    AkUInt32 m_uStartPos;
-    AkReal32 m_fLastRate;
-    AkUInt32 m_uFileEnd;
-    AkUInt32 m_uSampleRate;
-};
+// TUnk_BufferPosInfo: unit_7100A5A300.h (the position repository keeps one per source).
 
 // The data at TUnk_E5FD28::m_pAnalysis (the names are not the original's).
 struct TUnk_AnalysisPoint {
