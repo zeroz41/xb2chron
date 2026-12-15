@@ -196,6 +196,9 @@ public:
     TUnk_E551D8();
     virtual ~TUnk_E551D8();
     static TUnk_E551D8* fn_710097C3A0();
+    // Reads its bank data (not written; the music bank reader's copy of TUnk_9F3320::fn_71009F0760 calls it on a new
+    // object; inferred SetInitialValues).
+    AKRESULT fn_710097C3E0(AkUInt8* in_pData, AkUInt32 in_uDataSize);
 
     AkUInt32 fn_710097D390();  // the first item's position
     AkUInt32 fn_710097D3A0();  // m_count less the last item's position
@@ -1314,6 +1317,36 @@ public:
 
 private:
     unsigned char pad_95[0xB];
+};
+
+// The music node kinds the music engine's bank reader fn_7100978870 reads through TUnk_9F3320::fn_71009F0760 (chunk
+// types 10, 12 and 13; their copies of AkIndexItem::fn_71009F3FA0 test the type numbers 10, 12 and 11).
+template <>
+struct TUnk_9F3FA0Traits<TUnk_E551D8> {
+    static TUnk_E551D8* Create() { return TUnk_E551D8::fn_710097C3A0(); }
+    static const AkUInt32 kType = 10;
+    static const AkUInt32 kIndex = 0;
+    static AKRESULT SetInitialValues(TUnk_E551D8* in_pObj, AkUInt8*& io_pData, AkUInt32& io_uSize) {
+        return in_pObj->fn_710097C3E0(io_pData, io_uSize);
+    }
+};
+template <>
+struct TUnk_9F3FA0Traits<TUnk_E55600> {
+    static TUnk_E55600* Create() { return TUnk_E55600::fn_710097DB10(); }
+    static const AkUInt32 kType = 12;
+    static const AkUInt32 kIndex = 0;
+    static AKRESULT SetInitialValues(TUnk_E55600* in_pObj, AkUInt8*& io_pData, AkUInt32& io_uSize) {
+        return in_pObj->fn_710097DB50(io_pData, io_uSize);
+    }
+};
+template <>
+struct TUnk_9F3FA0Traits<TUnk_E54A90> {
+    static TUnk_E54A90* Create() { return TUnk_E54A90::fn_710097A0A0(); }
+    static const AkUInt32 kType = 11;
+    static const AkUInt32 kIndex = 0;
+    static AKRESULT SetInitialValues(TUnk_E54A90* in_pObj, AkUInt8*& io_pData, AkUInt32& io_uSize) {
+        return in_pObj->fn_710097A0E0(io_pData, io_uSize);
+    }
 };
 
 #endif

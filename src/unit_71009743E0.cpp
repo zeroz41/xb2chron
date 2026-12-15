@@ -2,6 +2,7 @@
 #include "unit_7100979E10.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100971C80.h"  // TUnk_971F40
+#include "unit_71009827E0.h"  // TUnk_E55D50 (the bank reader's chunk type 11)
 
 // Wwise (Audiokinetic) 2024.1 interactive music: the child/music context bases and the music node base
 // (TUnk_E54108), plus the out-of-line copies of the node bases' inline members this unit emits. No symbols, RTTI or
@@ -301,6 +302,38 @@ AkUInt32 TUnk_E54930::fn_7100978610() {
     return 2;
 }
 
+AKRESULT TUnk_E54930::fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo) {
+    TUnk_989F50 window(this, false);
+    AKRESULT eResult;
+    TUnk_ChainItem* pItem = window.m_iter.m_pItem;
+    if (pItem) {
+        AkInt64 iNow = m_pShared->m_iTime;
+        AkInt64 iOffset = globalOffset();
+        AkInt32 iPosition = 0;
+        if (pItem->m_pCtx) {
+            iPosition = window.m_iter.fn_710098AD40(iNow - window.fn_710098AC20(0) - iOffset);
+        }
+        eResult = pItem->fn_7100971620(iPosition, m_pShared->m_fSpeed, out_pInfo);
+    } else {
+        eResult = AK_Fail;
+    }
+    return eResult;
+}
+
+TUnk_E551D8* TUnk_E54930::fn_7100978760(TUnk_E54108** out_ppParentNode) {
+    TUnk_989F50 window(this, true);
+    TUnk_E551D8* pNode;
+    if (window.m_iter.m_pItem) {
+        pNode = window.fn_710098A000(out_ppParentNode);
+    } else {
+        pNode = 0;
+        if (out_ppParentNode) {
+            *out_ppParentNode = 0;
+        }
+    }
+    return pNode;
+}
+
 void TUnk_E54930::fn_71009787E0(AkUInt32 in_uValue) {
     m_uValue = in_uValue;
 }
@@ -326,6 +359,25 @@ bool TUnk_E54930::fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock)
 
 TUnk_CtxValue* TUnk_E54930::fn_7100978860(AkUInt32 in_key) {
     return 0;
+}
+
+AKRESULT fn_7100978870(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot, AkUInt32* out_pResult,
+                       TUnk_A1F340*& out_pObject) {
+    switch (in_rSection.m_eHircType) {
+    case 10:
+        *out_pResult = 0;
+        return g_pBankManager->fn_71009F0760<TUnk_E551D8>(in_rSection, in_pSlot, out_pObject);
+    case 11:
+        *out_pResult = 0;
+        return g_pBankManager->fn_71009F09C0<TUnk_E55D50>(in_rSection, in_pSlot);
+    case 12:
+        *out_pResult = 0;
+        return g_pBankManager->fn_71009F0760<TUnk_E55600>(in_rSection, in_pSlot, out_pObject);
+    case 13:
+        *out_pResult = 0;
+        return g_pBankManager->fn_71009F0760<TUnk_E54A90>(in_rSection, in_pSlot, out_pObject);
+    }
+    return AK_PartialSuccess;
 }
 
 void TUnk_A4BE10::fn_7100A12F10() {

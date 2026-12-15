@@ -686,6 +686,9 @@ public:
     // Reads one sound (TUnk_E5D688) from the bank: the index's node, else a new one, which reads its data under the
     // engine's lock even when it was already there (inferred the SDK's CAkBankMgr::ReadSourceParent<CAkSound>). Not
     // written (a 46-word near miss is kept by lane v11).
+    // One copy per kind, like fn_71009F0760: 0x71009F09C0 (T = TUnk_E5D688) and 0x7100978920 (T = TUnk_E55D50, the
+    // music bank reader fn_7100978870's chunk type 11; same size and shape, T's maker and its five-argument data read).
+    template <class T>
     AKRESULT fn_71009F09C0(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot);
     // Adds an object to the slot's loaded objects; the array was sized for the bank's objects before (fn_71009EE920),
     // so it does not grow (inferred the SDK's CAkBankMgr::AddLoadedItem; inlined in this unit, called by the node
@@ -1045,6 +1048,48 @@ public:
 // lbl_71011CA610: the engine's index (a proposed name: the SDK's g_pIndex, inferred).
 extern TUnk_9D43F0* g_pIndex;
 
+// The bank readers' body (in the header: unit_71009EBA20 and the music engine's reader fn_7100978870 in unit_71009743E0
+// instantiate it).
+template <class T>
+AKRESULT TUnk_9F3320::fn_71009F0760(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot,
+                                    TUnk_A1F340*& out_pObject) {
+    AkUInt32 uSize = in_rSection.m_uSectionSize;
+    AkUInt8* pData = static_cast<AkUInt8*>(const_cast<void*>(m_reader.fn_71009F8DC0(uSize)));
+    if (!pData) {
+        return AK_BankReadError;
+    }
+    AkUInt32 ulID = *reinterpret_cast<AkUInt32*>(pData);
+    AkIndexItem& rIndex = g_pIndex->m_items[TUnk_9F3FA0Traits<T>::kIndex];
+    AKRESULT eResult = AK_Success;
+    TUnk_A1F340* pFound = rIndex.fn_71009E04C0<TUnk_A1F340>(ulID);
+    T* pObject = static_cast<T*>(pFound);
+    if (!pFound) {
+        TUnk_A1F540 lock;
+        bool bExisted = false;
+        pObject = rIndex.fn_71009F3FA0<T>(ulID, bExisted);
+        if (!pObject) {
+            // 91: no SDK enumerator is declared for it yet (inferred AK_DuplicateUniqueID)
+            eResult = bExisted ? static_cast<AKRESULT>(91) : AK_InsufficientMemory;
+        } else if (!bExisted) {
+            eResult = TUnk_9F3FA0Traits<T>::SetInitialValues(pObject, pData, uSize);
+            if (eResult != AK_Success) {
+                pObject->Release();
+            }
+        }
+    }
+    if (eResult == AK_Success) {
+        fn_71009F0260(in_pSlot, pObject);
+        out_pObject = pObject;
+    }
+    m_reader.fn_71009F91B0();
+    if (eResult == static_cast<AKRESULT>(91)) {
+        // The report stub is empty and inlined away in unit_71009EBA20; the music engine's copies call it.
+        fn_71009F3080(ulID, 0, TUnk_9F3FA0Traits<T>::kType);
+        eResult = AK_Success;
+    }
+    return eResult;
+}
+
 // lbl_71011CA660: the object the sound engine's init builds before the object registry (TUnk_1CA660,
 // unit_7100A5A300.h; fn_7100A9DE40 stores the frame tick into it while it has items; proposed name, role unproven).
 extern TUnk_1CA660* g_pFrameTicked;
@@ -1097,12 +1142,15 @@ AKRESULT fn_71009D2B00(bool in_bExternalOutput, AkUInt64 in_outputDeviceID);
 // SDK roles are unproven):
 // lbl_71011CAA18: asked by the bank reader fn_71009EE920 for a chunk it does not know (the chunk's header, the bank,
 // two results out); 3 answers "not handled".
-extern AKRESULT (*g_pBankChunkHook)(const AkUInt8* in_pChunkHeader, void* in_pBank, AkUInt32* out_pResult,
-                                    void* out_pData);
+// The music engine's reader fn_7100978870 (unit_71009743E0) is the one installed: it reads the chunk as a HIRC section
+// into the bank slot and hands the object out through the fourth argument.
+extern AKRESULT (*g_pBankChunkHook)(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot,
+                                    AkUInt32* out_pResult, TUnk_A1F340*& out_pObject);
 // lbl_71011CAA20 / lbl_71011CAA28: told of the audio manager's messages 26 and 27 (their item) before it handles them.
 extern void (*g_pMsg26Hook)(void* in_pItem);
 extern void (*g_pMsg27Hook)(void* in_pItem, void* in_pArg2, void* in_pArg3);
-void fn_71009D3E20(AKRESULT (*in_pHook)(const AkUInt8*, void*, AkUInt32*, void*));  // sets g_pBankChunkHook
+// Sets g_pBankChunkHook.
+void fn_71009D3E20(AKRESULT (*in_pHook)(const TUnk_9EE920Section&, TUnk_9EB7D0*, AkUInt32*, TUnk_A1F340*&));
 void fn_71009D3E30(void (*in_pHook)(void*));                                    // sets g_pMsg26Hook
 void fn_71009D3E40(void (*in_pHook)(void*, void*, void*));                      // sets g_pMsg27Hook
 

@@ -5,6 +5,7 @@
 #include "unit_710096A780.h"
 #include "unit_7100A90F00.h"
 #include "unit_71009CAE20.h"  // TUnk_E57C70Source (TUnk_971F40::m_params)
+#include "unit_7100A54B80.h"  // TUnk_A56450::SegmentInfo (slot 33 of TUnk_E54930)
 
 // Wwise (Audiokinetic) 2024.1 interactive-music context classes, no symbols or RTTI: known by their tables only, the
 // names are not the original's. Lead (inferred, not applied): TUnk_E54098 reads like CAkChildCtx, TUnk_E53FC0 like
@@ -15,6 +16,7 @@ class TUnk_989F50;  // the playing window slots 24 and 25 fill (unit_7100986600.
 class TUnk_E53FC0;
 class TUnk_A90F80;
 class TUnk_A70410;
+class TUnk_E551D8;
 
 // table 0x7100E54098: a child context of a music context (constructor fn_71009743E0 stores the parent at +0x10,
 // destructor fn_7100974400); ten pure slots, then the destructors; 0x18 bytes. The parent is any TUnk_E53FC0: a
@@ -237,7 +239,9 @@ public:
     virtual void fn_710098B4D0() = 0;
     virtual AkUInt32 fn_7100978600();  // slot 31
     virtual AkUInt32 fn_7100978610();  // slot 32
-    virtual void fn_7100978620();      // slot 33
+    // Slot 33: the segment timing of the playing window's current item at the shared time line's now (made relative to
+    // the window and to the item), AK_Fail without an item (lead, inferred: the SDK's GetPlayingSegmentInfo).
+    virtual AKRESULT fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo);
 
     void fn_71009785A0(TUnk_971F40* in_pShared);
     // The base's fn_7100973680, then the parent's m_pShared (AK_Success) or, at the root, fn_7100970960 for this
@@ -249,6 +253,19 @@ public:
     // At the root: the shared object's frame work for in_iTime over in_uFrames (TUnk_971F40::fn_7100972460, which
     // uses both); then the release (fn_7100973740).
     void fn_71009787F0(AkInt64 in_iTime, AkUInt32 in_uFrames);
+    // The playing window's segment node (TUnk_989F50::fn_710098A000) with its parent node in *out_ppParentNode; null
+    // (and a null parent, when asked) without a current item.
+    TUnk_E551D8* fn_7100978760(TUnk_E54108** out_ppParentNode);
+    // The parent as a matrix-aware context: every parent of one is (role name, not the original's).
+    TUnk_E54930* parentMatrixCtx() { return static_cast<TUnk_E54930*>(m_pParent); }
+    // The sum of m_uOffset over this context and its parents (role name, not the original's).
+    AkInt64 globalOffset() {
+        AkInt64 iOffset = 0;
+        for (TUnk_E54930* pCtx = this; pCtx; pCtx = pCtx->parentMatrixCtx()) {
+            iOffset += pCtx->m_uOffset;
+        }
+        return iOffset;
+    }
 
 public:
     TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's; read by TUnk_E56738's accessors)
@@ -277,5 +294,11 @@ struct AkNodeObjectKey {
 // The node with the key, its reference count raised, or null (looked up under the index's lock in *lbl_71011CA610;
 // it reads like the SDK's g_pIndex->GetNodePtrAndAddRef, inferred; not written).
 TUnk_A4BE10* fn_7100978260(const AkNodeObjectKey& in_key);
+
+// The music engine's bank reader, installed as g_pBankChunkHook (by fn_710096F480): reads HIRC chunk types 10..13
+// (the music nodes TUnk_E551D8, TUnk_E55D50, TUnk_E55600, TUnk_E54A90) with the bank manager's readers, zeroing
+// *out_pResult; 3 (not handled) for other types. Lead, inferred: the SDK music engine's bank callback.
+AKRESULT fn_7100978870(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot, AkUInt32* out_pResult,
+                       TUnk_A1F340*& out_pObject);
 
 #endif
