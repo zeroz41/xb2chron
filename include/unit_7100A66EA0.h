@@ -8,17 +8,21 @@
 
 // The object fn_7100A6C150 hands out: a function-local static (lbl_71011CB560, guard lbl_71011CB558) built by
 // fn_7100A6C1C0 on first use; 0x18 bytes, never destroyed (no destructor: the static registers none). Its five
-// slots (table lbl_7100E5D4D8) live in unit_7100A6C1C0; their signatures are not known yet.
+// slots (table lbl_7100E5D4D8) live in unit_7100A6C1C0: an empty one, one that deletes the object (sized delete of
+// 0x18: no virtual destructor, so the static stays trivially destructible), a flag test and two getters.
 class TUnk_A6C1C0 {
 public:
     TUnk_A6C1C0();  // fn_7100A6C1C0
-    virtual void fn_7100A6C220();
-    virtual void fn_7100A6C210();
-    virtual void fn_7100A6C1E0();
-    virtual void fn_7100A6C1F0();
-    virtual void fn_7100A6C200();
+    virtual void fn_7100A6C220();  // empty
+    virtual void fn_7100A6C210();  // deletes the object
+    // Whether any of in_uMask's bits is set in m_uFlags.
+    virtual bool fn_7100A6C1E0(AkUInt32 in_uMask) const;
+    virtual AkUInt32 fn_7100A6C1F0() const;  // m_uFirstLimit
+    virtual AkUInt32 fn_7100A6C200() const;  // m_uSecondLimit
 
-    AkUInt8 pad_8[0x10];
+    AkUInt32 m_uFlags;        // +0x8: 0 from the constructor (the name is not the original's)
+    AkUInt32 m_uFirstLimit;   // +0xC: 0x400000 from the constructor (role unproven; the name is not the original's)
+    AkUInt32 m_uSecondLimit;  // +0x10: 0x40 from the constructor (role unproven; the name is not the original's)
 };
 
 // Empty, unreferenced (the unit's first function; unit_7100A66EA0.cpp).

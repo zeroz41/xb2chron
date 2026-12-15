@@ -12,6 +12,7 @@
 #include "AK/SoundEngine/Common/AkIndexable.h"
 #include "unit_71009CF7B0.h"  // TUnk_E58508
 #include "unit_7100A6C1C0.h"  // TUnk_A6C5A0
+#include "unit_7100A90F00.h"  // TUnk_E5C0D8 (TUnk_A6C680's base)
 #include "unit_7100A89490.h"  // AkStateMap
 #include "unit_7100A03900.h"  // TUnk_CachedBuffer
 #include "unit_7100A54B80.h"  // TUnk_A56450::EventInfo
@@ -374,16 +375,50 @@ struct TUnk_A0B8D0 {
     // The entry with m_index in_index, inserted in order when missing (*out_pbAdded); null when out of memory (0x1FC
     // bytes; not written).
     TUnk_A0B8D0Entry* fn_7100A0C600(AkUInt8 in_index, bool* out_pbAdded);
+    // The entry with m_index in_index, added when missing and in_bCreate (fn_7100A0C600); null otherwise (0x94 bytes;
+    // not written).
+    TUnk_A0B8D0Entry* fn_7100A0B900(AkUInt8 in_index, bool in_bCreate);
+    // Takes over in_pOther's flag and entries; true when something changed (0x1CC bytes; not written).
+    bool fn_7100A0C300(const TUnk_A0B8D0* in_pOther);
 
     AkNodeArray<TUnk_A0B8D0Entry> m_entries;  // +0x0
     bool m_bFlag;  // +0x10: the bank's second byte is not 0 (the name is not the original's)
 };
 
+// One value of TUnk_A6C680's bundle (0x10 bytes): the value and the transition that drives it, if any. Role names,
+// not the original's.
+struct TUnk_A6C680Value {
+    AkReal32 m_fValue;            // +0x0
+    TUnk_A90F80* m_pTransition;   // +0x8
+};
+
+// TUnk_A6C680's values (pool 0): a count byte, that many property ids, then (from the next 8-byte boundary) one
+// TUnk_A6C680Value per id. Inferred the SDK's AkPropBundle role; the names are not the original's.
+struct TUnk_A6C680Values {
+    AkUInt8* m_pProps;
+
+    TUnk_A6C680Value* Values() const { return (TUnk_A6C680Value*)(m_pProps + ((m_pProps[0] & ~7) + 8)); }
+    ~TUnk_A6C680Values() {
+        if (m_pProps) {
+            fn_710096C3B0(0, m_pProps);
+        }
+        m_pProps = 0;
+    }
+};
+
 // The object TUnk_A6C5A0 keeps at +8 (made in unit_7100A6C1C0; its list sits at +0x20). Named after fn_7100A6C680,
 // which hands it out; the name is not the original's.
-struct TUnk_A6C680 {
-    unsigned char pad_0[0x20];
-    TUnk_A0B8D0 m_list;  // +0x20
+// The node it serves at +8, the game object (key) at +0x10; a user of the transition manager (one slot,
+// table lbl_7100E5D510: fn_7100A6C460). Inferred the SDK's CAkSIS role. final: its destructor does not store the
+// table pointer again.
+struct TUnk_A6C680 final : public TUnk_E5C0D8 {
+    ~TUnk_A6C680();  // fn_7100A6C240: drops itself from the transitions of its values
+    // fn_7100A6C460 (0x138 bytes; not written).
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
+
+    unsigned char pad_8[0x10];
+    TUnk_A6C680Values m_values;  // +0x18
+    TUnk_A0B8D0 m_list;          // +0x20
 };
 
 // The block TUnk_A0B2C0 keeps at +8 (0x20 bytes from pool 2, made by fn_7100A0B320). Named after that function; the

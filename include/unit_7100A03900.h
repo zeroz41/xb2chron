@@ -27,18 +27,19 @@ void fn_7100A040C0();
 void fn_7100A04160();
 
 // What a capture file writes through (0x10 bytes: the table, then the file; the default factory's file location,
-// lbl_7100E90268, makes one with table lbl_7100E5E9C8 in its fn_7100A98810). Only the slots TUnk_A03900 calls; the
-// slot names are the table's functions (unit_7100A96F30). Inferred the SDK's capture writer role; the name is not the
-// original's.
+// lbl_7100E90268, makes one with table lbl_7100E5E9C8 in its fn_7100A98810). The interface TUnk_A03900 calls; its
+// implementation is TUnk_E5E9C8 (unit_7100A96F30), which also names the slots. Inferred the SDK's capture writer role;
+// the name is not the original's.
 class TUnk_A03900Writer {
 public:
     // Slot 0: opens in_pszFileName and writes in_uSize bytes of in_pData (the WAVE header); AK_Success when written.
-    virtual AKRESULT fn_7100A98590(const char* in_pszFileName, const void* in_pData, AkUInt32 in_uSize) = 0;
+    virtual AKRESULT fn_7100A98590(const char* in_pszFileName, void* in_pData, AkUInt32 in_uSize) = 0;
     // Slot 1: writes in_uSize bytes of in_pData over the start of the file (the final header).
-    virtual AKRESULT fn_7100A986A0(const void* in_pData, AkUInt32 in_uSize) = 0;
+    virtual AKRESULT fn_7100A986A0(void* in_pData, AkUInt32 in_uSize) = 0;
     // Slot 2: appends in_uSize bytes of in_pData; AK_Success when written.
-    virtual AKRESULT fn_7100A98790(const void* in_pData, AkUInt32 in_uSize) = 0;
-    virtual void fn_7100A98750() = 0;  // slot 3: not called here
+    virtual AKRESULT fn_7100A98790(void* in_pData, AkUInt32 in_uSize) = 0;
+    // Slot 3: the same write as slot 2 (not called here).
+    virtual AKRESULT fn_7100A98750(void* in_pData, AkUInt32 in_uSize) = 0;
     // Slot 4: closes the file and deletes the writer.
     virtual void fn_7100A987D0() = 0;
 };
