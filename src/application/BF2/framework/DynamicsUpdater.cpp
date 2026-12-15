@@ -139,8 +139,10 @@ DynamicsColUpdateJob::DynamicsColUpdateJob(unsigned int count)
 
 void DynamicsColUpdateJob::exec(anm::Job& job) {
     DynamicsColUpdateJob& colJob = static_cast<DynamicsColUpdateJob&>(job);
-    for (int i = 0; i < colJob.m_count; i++) {
-        colJob.m_updaters[i]->update();
+    // the updaters walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    DynamicsColObjUpdaterInterface** updaters = colJob.m_updaters;
+    for (unsigned int i = 0; i < colJob.m_count; ++updaters, ++i) {
+        (*updaters)->update();
     }
 }
 
@@ -149,8 +151,10 @@ DynamicsUpdateJob::DynamicsUpdateJob(unsigned int count)
 
 void DynamicsUpdateJob::exec(anm::Job& job) {
     DynamicsUpdateJob& updateJob = static_cast<DynamicsUpdateJob&>(job);
-    for (int i = 0; i < updateJob.m_count; i++) {
-        updateJob.m_updaters[i]->update(*updateJob.m_info);
+    // the updaters walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    DynamicsUpdaterInterface** updaters = updateJob.m_updaters;
+    for (unsigned int i = 0; i < updateJob.m_count; ++updaters, ++i) {
+        (*updaters)->update(*updateJob.m_info);
     }
 }
 

@@ -95,15 +95,7 @@ void DrLightObjSpt::setMat(const mm::Mat44& mtx) {
     m_dir.z = z;
     m_dir.y = y;
     m_dir.x = x;
-    float length = m_dir.length();
-    if (length <= 1e-6f) {
-        m_dir = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / length;
-        m_dir.x = scale * m_dir.x;
-        m_dir.y = scale * m_dir.y;
-        m_dir.z = scale * m_dir.z;
-    }
+    m_dir.normalizeEst();
     m_pos = m_mat.getTrans();
 }
 
@@ -697,6 +689,45 @@ void DrEnvironmentObjLgt::setFrame(float frame) {
     for (int i = 0; i < m_anim.m_rangeNum; i++) {
         float end = m_anim.m_frameRange[i].m_endFrame;
         m_anim.m_rangeFrame[i] = end < frame ? end : frame;
+    }
+}
+
+void DrEnvironmentObjLgt::update() {
+    if (!(m_flags & FLAG_HIDE)) {
+        DrMan* drMan = m_drMan;
+        DrPixlPostParm* postParm = drMan->m_postParm[drMan->m_postParmIdx];
+        int weatherNum = m_weatherNum;
+        m_time.m_hour = drMan->m_hour;
+        m_weatherNum = postParm->m_weatherNum;
+        m_time.setWeatherNum(drMan, weatherNum != m_weatherNum, m_lgtArg);
+        m_updateReq = 0;
+        if (m_lgtNum != 0) {
+            updatePosLgt();
+        }
+        if (m_fogObjNum != 0) {
+            DrCalcViewWork* work = m_drMan->m_calcMan->m_pViewWork;
+            const char* res = static_cast<const char*>(m_resource);
+            const LgtResHeader* header = static_cast<const LgtResHeader*>(m_resource);
+            const LgtGlbFogObj* fog =
+                reinterpret_cast<const LgtGlbFogObj*>(res + *reinterpret_cast<const unsigned int*>(res + header->m_fogOfs));
+            for (int i = 0; i < m_fogObjNum; i++, fog++) {
+                (this->*s_pCallFogCall[fog->m_type])(&m_fogObj[i], work, fog);
+            }
+            m_fogMan->m_fogOn = true;
+        }
+    } else {
+        // hidden: every light of the previous frame is released
+        DrEnvironmentLgtList** renderList = m_renderList;
+        m_renderList = m_prevRenderList;
+        m_prevRenderList = renderList;
+        m_renderList[0] = nullptr;
+        m_prevRenderLgtNum = m_renderLgtNum;
+        m_renderLgtNum = 0;
+        DrEnvironmentLgtList** prevList = m_prevRenderList;
+        for (int i = 0; i < m_prevRenderLgtNum; i++, prevList++) {
+            DrEnvironmentLgtList* list = *prevList;
+            (this->*s_pCallEnvRelase[list->m_data->m_type])(list->m_light);
+        }
     }
 }
 
