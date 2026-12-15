@@ -44,8 +44,8 @@ public:
 
     // Reads the meaning byte and the value with its range (fn_71009E7BE0).
     AKRESULT fn_71009E6530(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize) override;
-    // Not written: set the value (base + a random part of the range) through the node's slot 49 for all objects or
-    // for one, reset it, reset it on every node but the excepted ones.
+    // Set the value (base + a random part of the range) through the node's slot 49 for all objects or for one, reset
+    // it (slot 50 for all, slot 49 with 0 for one), reset it on every node but the excepted ones.
     void fn_71009E8BC0(TUnk_A4BE10* in_pNode) override;                            // fn_71009E7780
     void fn_71009E8C10(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;  // fn_71009E7860
     void fn_71009E8C60(TUnk_A4BE10* in_pNode) override;                            // fn_71009E7950

@@ -75,9 +75,29 @@ void TUnk_E58508::fn_71009E5AB0(AkNodeObjectKey in_key) {
     m_bIsBus = in_key.m_bIsBus;
 }
 
-// fn_71009E5AE0 / fn_71009E5D80 (set a float / integer property and its range), fn_71009E6000 / fn_71009E6120 (the
-// transition time and the delay: property 0x3B / 0x3A plus a random offset in its range) and fn_71009E6240 (reads the
-// action's header and bundles from a bank) are not written yet.
+// fn_71009E5AE0 / fn_71009E5D80 (set a float / integer property and its range) are not written yet.
+
+AkInt32 TUnk_E58508::fn_71009E6000() {
+    AkInt32 iTime = g_akPropDefaults[0x3B].iValue;
+    AkInt32* pValue = FindProp<AkInt32>(m_props, 0x3B);
+    if (pValue) {
+        iTime = *pValue;
+    }
+    ApplyRange(0x3B, iTime);
+    return iTime;
+}
+
+AkInt32 TUnk_E58508::fn_71009E6120() {
+    AkInt32 iDelay = g_akPropDefaults[0x3A].iValue;
+    AkInt32* pValue = FindProp<AkInt32>(m_props, 0x3A);
+    if (pValue) {
+        iDelay = *pValue;
+    }
+    ApplyRange(0x3A, iDelay);
+    return iDelay;
+}
+
+// fn_71009E6240 (reads the action's header and bundles from a bank) is not written yet.
 
 AKRESULT TUnk_E58508::fn_71009E6520(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize) {
     return AK_Success;

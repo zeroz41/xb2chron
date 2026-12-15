@@ -17,6 +17,23 @@
 // (TUnk_E5CB50 in AkPluginServices.h) advance; the sound engine's code uses it widely.
 extern AkUInt64 g_akRandomSeed;  // lbl_71011CA678 (the name is not the original's)
 
+// Advances g_akRandomSeed and returns its top 31 bits, the engine's random number in [0, 0x7FFFFFFF] (inline at each
+// user: inferred the SDK's AKRANDOM::AkRandom; the name is not the original's).
+inline AkUInt32 AkRandomNext() {
+    g_akRandomSeed = g_akRandomSeed * 6364136223846793005ULL + 1;
+    return (AkUInt32)(g_akRandomSeed >> 33);
+}
+// A random value in [0, in_fRange] from the engine's generator, 0 for an empty range (the seek action's randomized
+// position, the set-property action's value; lead: the SDK's RandomizerModifier, inferred). The name is not the
+// original's.
+inline AkReal32 AkRandomInRange(AkReal32 in_fRange) {
+    AkReal32 fRandom = 0.0f;
+    if (in_fRange != 0.0f) {
+        fRandom = (AkReal32)((double)AkRandomNext() / 2147483647.0 * in_fRange);
+    }
+    return fRandom;
+}
+
 // The sound engine's settings in unsplit .data (proposed names; the SDK keeps them in AkAudioLibSettings).
 extern AkUInt32 g_uSampleRate;          // lbl_7100E900F4, 48000 (the name is not the original's)
 extern AkUInt32 g_uNumSamplesPerFrame;  // lbl_7100E90100, 512 (the name is not the original's)
@@ -1024,6 +1041,24 @@ public:
     TUnk_A70410* m_pGameObj;  // +0x40: null for a global action
 };
 
+// A property's 4-byte value, a float or an integer by property id (lead: the SDK's AkPropValue). Role names, not the
+// original's.
+union TUnk_C44958Value {
+    AkReal32 fValue;
+    AkInt32 iValue;
+};
+// The properties' default values by property id (proposed name, lbl_7100C44958, 0x130 bytes: 76 values, 50.0f at id
+// 6, 1.0f at id 7; lead: the SDK's g_AkPropDefault). The name is not the original's.
+extern const TUnk_C44958Value g_akPropDefaults[76];
+
+// A random range of an action's range bundle (TUnk_E58508::m_rangeProps: 8 bytes per id, the minimum, then the
+// maximum; lead: the SDK's RANGED_MODIFIERS). Role names, not the original's.
+template <class T>
+struct TUnk_E58508Range {
+    T m_min;
+    T m_max;
+};
+
 // An indexed object of index 3 (vtable lbl_7100E58508, 0x38 bytes, type number 16; constructor fn_71009E59C0 out of
 // line, destructor inline: the 25 derived destructors here and in unit_7100A02D00 inline it). Slot 6 fn_71009E5AB0
 // stores the id at +0x30 and a flag bit; fn_71009E5AE0 / fn_71009E5D80 fill the property bundles (defaults from
@@ -1064,6 +1099,38 @@ public:
     TUnk_A4BE10* fn_71009E6540();
     // The transition time of the action (fn_71009E6000, unit_71009E5A10; read from the property bundles).
     AkInt32 fn_71009E6000();
+    // The delay of the action (fn_71009E6120, unit_71009E5A10: property 0x3A plus a random offset in its range; the
+    // pending-action scheduler fn_71009DF360 calls it; lead: GetDelayTime).
+    AkInt32 fn_71009E6120();
+
+    // The value of in_id in the bundle in_pProps (a count byte, that many ids, then from the next 4-byte boundary
+    // one T per id), or null; the first id is compared even when the count is 0 (inferred the SDK's
+    // AkPropBundle::FindProp; the name is not the original's).
+    template <class T>
+    static T* FindProp(AkUInt8* in_pProps, AkUInt8 in_id) {
+        if (in_pProps) {
+            AkUInt8 cProps = in_pProps[0];
+            AkUInt32 i = 0;
+            do {
+                if (in_pProps[i + 1] == in_id)
+                    return (T*)(in_pProps + ((cProps & ~3) + 4) + i * sizeof(T));
+            } while (++i < cProps);
+        }
+        return 0;
+    }
+    // Adds a random offset within in_id's range (m_rangeProps), when it has one, to io_iValue (inferred the SDK's
+    // CAkAction::ApplyRange with RandomizerModifier::GetModValue; the name is not the original's).
+    void ApplyRange(AkUInt8 in_id, AkInt32& io_iValue) {
+        TUnk_E58508Range<AkInt32>* pRange = FindProp<TUnk_E58508Range<AkInt32> >(m_rangeProps, in_id);
+        if (pRange) {
+            AkInt32 iRange = pRange->m_max - pRange->m_min;
+            AkInt32 iRandom = 0;
+            if (iRange != 0) {
+                iRandom = (AkInt32)((double)AkRandomNext() / 2147483647.0 * iRange + 0.5);
+            }
+            io_iValue += pRange->m_min + iRandom;
+        }
+    }
 
     // +0x18: the next action of its event's list (TUnk_E5A598::m_pFirstItem; fn_7100A0E140 walks it, the event's
     // destructor fn_7100A0DE20 unlinks and releases each). The name is not the original's.

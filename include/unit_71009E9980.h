@@ -9,16 +9,6 @@
 // constructor with the action type). The leads name the SDK class each reads like, from the action types its slot 9
 // tests (inferred, not applied).
 
-// A random value in [0, in_fRange] from the engine's generator, 0 for an empty range (the seek action's randomized
-// position; lead: the SDK's RandomizerModifier, inferred). The name is not the original's.
-inline AkReal32 AkRandomInRange(AkReal32 in_fRange) {
-    if (in_fRange == 0.0f) {
-        return 0.0f;
-    }
-    g_akRandomSeed = g_akRandomSeed * 6364136223846793005ULL + 1;
-    return (AkReal32)(in_fRange * (1.0 / 2147483647.0) * (AkUInt32)(g_akRandomSeed >> 33));
-}
-
 // table lbl_7100E58B18 (0x58 bytes; lead: CAkActionSeek, types 0x1E02..0x1E05): a seek position, relative to the
 // duration or not, with a random range.
 class TUnk_E58B18 : public TUnk_E585E8 {

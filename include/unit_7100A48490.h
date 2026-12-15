@@ -1020,7 +1020,10 @@ public:
     // meaning, target value, fade curve, transition time)).
     virtual void fn_7100A49250(AkUInt32 in_propID, TUnk_A70410* in_pGameObj, AkUInt32 in_eValueMeaning,
                                AkReal32 in_fTargetValue, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
-    virtual void fn_7100A512A0();
+    // Slot 50: resets property in_propID (its low byte) for every object, with the fade curve and the transition time
+    // (the set-property action TUnk_E58658 calls it; unit_7100A4F7A0, not written; lead, inferred: the SDK's
+    // ResetAkProp).
+    virtual void fn_7100A512A0(AkUInt32 in_propID, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);
     // Slots 51..53 (the mute action TUnk_E58808 calls them; lead, inferred: the SDK's Mute / Unmute / UnmuteAll): with
     // the fade curve and the transition time, for in_pGameObj's entry (fn_7100A4E110) or the node's own when null.
     virtual void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
