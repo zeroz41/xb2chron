@@ -45417,7 +45417,7 @@ _ZN15SpatialTaskSlot13fn_7100ADB1E0I11TUnk_E60838JP11TUnk_E60678EEEbP14SpatialMa
 _ZN15SpatialTaskSlot13fn_7100ADB1E0I11TUnk_E607D0JP11TUnk_E60678EEEbP14SpatialManagerDpRKT0_ = .text:0x00ADC3F0; // type:function size:0x134 scope:global
 _ZN15SpatialTaskSlot13fn_7100ADB1E0I11TUnk_E608A0JP11TUnk_E60678EEEbP14SpatialManagerDpRKT0_ = .text:0x00ADC530; // type:function size:0x134 scope:global
 _ZN15SpatialTaskSlot13fn_7100ADB1E0I11TUnk_E60908JP11TUnk_E606A0jEEEbP14SpatialManagerDpRKT0_ = .text:0x00ADC670; // type:function size:0x148 scope:global
-fn_7100ADC7C0 = .text:0x00ADC7C0; // type:function size:0x2C scope:global
+__cxx_global_var_init.1 = .text:0x00ADC7C0; // type:function size:0x2C scope:local
 fn_7100ADC7F0 = .text:0x00ADC7F0; // type:function size:0x4 scope:global
 __cxx_global_var_init.2 = .text:0x00ADC800; // type:function size:0x2C scope:local
 fn_7100ADC830 = .text:0x00ADC830; // type:function size:0x4 scope:global
