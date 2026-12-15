@@ -38,7 +38,7 @@ public:
     float getNodeFrame() const;
     float getNodeMaxFrame() const;
     float getNodeStartFrame() const;
-    void getAnmMatrix(mm::Mat44* mat) const;
+    void getAnmMatrix(DrResMdoPosInstAnm::AnmPos* pos) const;  // SW2: the whole position (SW1: the matrix)
     unsigned int getSwitchID() const;  // 32-bit: GfFieldLod::getLodSwitchId uses the result unmasked
     void setSwitchID(unsigned int id);
 

@@ -8,6 +8,8 @@ namespace mm { class Vec3; }
 
 namespace ml {
 class DrResMdoSeamMemObj;
+class DrResMdoPos;
+struct MdsPosKeepData;
 class DrResMdoInstAnmObj;
 class DrResMdoSeamParmRead;
 class DrResMdoSeamVertex;
@@ -33,21 +35,6 @@ struct MdsPosReadTreeData {
 // original's).
 class DrResMdoSeamWrkPosInst {
 public:
-    // one position record of m_posTbl (0x70 bytes)
-    struct PosRecord {
-        unsigned char pad_0[0x70];
-    };
-    // the object an entry is bound to: it points back at its entry
-    struct EntryUser {
-        unsigned char pad_0[0x28];
-        void* m_entry;  // 0x28: cleared when the entry is released
-    };
-    // one entry of m_entries (0x28 bytes)
-    struct Entry {
-        EntryUser* m_user;
-        const PosRecord* m_pos;  // 0x8: the entry's record of m_posTbl
-        unsigned char pad_10[0x18];
-    };
     // the table m_sub points at: three offsets from the position data
     struct SubTbl {
         unsigned int m_ofs0;
@@ -123,7 +110,7 @@ public:
     static DrResMdoSeamParmRead* s_pParmRead;
 
     const unsigned char* m_data;      // 0x0
-    const PosRecord* m_posTbl;        // 0x8
+    const MdsPosKeepData* m_posTbl;   // 0x8: a record per entry (each entry's m_data)
     const unsigned char* m_tbl10;     // 0x10
     const unsigned char* m_tbl18;     // 0x18
     const SubTbl* m_sub;              // 0x20
@@ -131,7 +118,8 @@ public:
     const unsigned short* m_subTbl0;       // 0x30: m_data + m_sub->m_ofs0: vertex ids (s_pVertexTbl indices)
     const unsigned short* m_subTbl8;       // 0x38: m_data + m_sub->m_ofs8: texture ids (s_pTextureTbl indices)
     HeadBlock* m_head;                // 0x40
-    Entry* m_entries;                 // 0x48: m_entryNum entries
+    // 0x48: m_entryNum entries (SW2 releaseCache and the destructor call ~DrResMdoPos on each)
+    DrResMdoPos* m_entries;
     DrResMdoSeamMemObj* m_memObj;     // 0x50: the etc position block (null for the base positions)
     void** m_shadowCacheBuf;            // 0x58: one buffer per shadow cache
     unsigned int m_shadowCacheBufSize;  // 0x60: bytes of each buffer, 0 when there are none

@@ -33,7 +33,9 @@ public:
     virtual unsigned char getSwitchIndex(unsigned int) const { return 1; }  // slot 15
     virtual void update() {}  // slot 16
     virtual void getMatrix(mm::Mat44&) const;  // slot 17
-    virtual void getAnmMatrix(mm::Mat44& m) const { getMatrix(m); }  // slot 18
+    // SW2 fills a whole position (0x7100897300 passes the AnmPos' matrix to getMatrix; GfFieldLodColiAnim's
+    // updateAnim reads the matrix at 0x30 of the result); SW1 took the matrix
+    virtual void getAnmMatrix(DrResMdoPosInstAnm::AnmPos& pos) const { getMatrix(pos.matrix); }  // slot 18
     // slot 19 (0x7100897310): SW1's last slot; DrResMdoInstPartsAnm's override (0x710087C280) keeps SW1's body
     virtual void setMatrix(mm::Mat44 const&) {}
     // slot 20 (SW2, 0x7100897320): sets a whole position (translation, scale, rotation and matrix);

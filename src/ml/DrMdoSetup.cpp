@@ -1325,17 +1325,17 @@ void DrMdoMat::matCall_VolumeTest(const MdsMatInfoHeader* info, int slot, int ma
 }
 
 void DrMdoMat::matCall_BaseColor(const MdsMatInfoHeader* info, int slot, int matIdx) {
-    DrResMdoMat* mat = &m_pWrkMatRes->m_pResMat[matIdx];
-    mat->m_color.r = m_pWrkMatRes->m_pAce->m_color[slot].r;
-    mat->m_color.g = m_pWrkMatRes->m_pAce->m_color[slot].g;
-    mat->m_color.b = m_pWrkMatRes->m_pAce->m_color[slot].b;
+    mm::Col3& color = m_pWrkMatRes->m_pResMat[matIdx].m_color;
+    color.r = m_pWrkMatRes->m_pAce->m_color[slot].r;
+    color.g = m_pWrkMatRes->m_pAce->m_color[slot].g;
+    color.b = m_pWrkMatRes->m_pAce->m_color[slot].b;
 }
 
 void DrMdoMat::matCall_BaseVal(const MdsMatInfoHeader* info, int slot, int matIdx) {
-    DrResMdoMat* mat = &m_pWrkMatRes->m_pResMat[matIdx];
-    mat->m_color.r = m_pWrkMatRes->m_pAce->m_val[slot];
-    mat->m_color.g = m_pWrkMatRes->m_pAce->m_val[slot];
-    mat->m_color.b = m_pWrkMatRes->m_pAce->m_val[slot];
+    mm::Col3& color = m_pWrkMatRes->m_pResMat[matIdx].m_color;
+    color.r = m_pWrkMatRes->m_pAce->m_val[slot];
+    color.g = m_pWrkMatRes->m_pAce->m_val[slot];
+    color.b = m_pWrkMatRes->m_pAce->m_val[slot];
 }
 
 void DrMdoMat::matCall_TransVal(const MdsMatInfoHeader* info, int slot, int matIdx) {

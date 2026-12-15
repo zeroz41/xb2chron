@@ -51,7 +51,7 @@ public:
     virtual void update();  // slot 16
     // slot 18 (SW2: 0x710087C0B0, the base table's getMatrix slot)
     virtual void getMatrix(mm::Mat44&) const;
-    virtual void getAnmMatrix(mm::Mat44&) const;  // slot 19
+    virtual void getAnmMatrix(DrResMdoPosInstAnm::AnmPos& pos) const;  // slot 19
     // slot 20 (0x710087C280): sets bit DrMan::s_nTriStockIdx of the position animation's m_setMatrixFlags and its
     // calculation copy's m_setPos.matrix (SW1 stored the matrix in a double-buffered array)
     virtual void setMatrix(const mm::Mat44& mtx);

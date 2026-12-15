@@ -1242,7 +1242,7 @@ DrResMdoSeamWrkPosInst::DrResMdoSeamWrkPosInst()
 DrResMdoSeamWrkPosInst::~DrResMdoSeamWrkPosInst() {
     if (m_entryNum != 0) {
         for (int i = 0; i < m_entryNum; i++) {
-            reinterpret_cast<DrResMdoPos*>(&m_entries[i])->~DrResMdoPos();
+            m_entries[i].~DrResMdoPos();
         }
         m_entryNum = 0;
     }
@@ -1985,13 +1985,13 @@ void DrResMdoInstPartsAnm::getMatrix(mm::Mat44& mtx) const {
     }
 }
 
-void DrResMdoInstPartsAnm::getAnmMatrix(mm::Mat44& mtx) const {
+void DrResMdoInstPartsAnm::getAnmMatrix(DrResMdoPosInstAnm::AnmPos& pos) const {
     if (m_info->flags & 0x10) {
-        m_posAnm->getAnmMatrix(&mtx, m_posFrame * m_nodeFrameRate);
+        m_posAnm->getAnmMatrix(&pos, m_posFrame * m_nodeFrameRate);
     } else if (m_info->flags & 0x20) {
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
-                mtx.m[i][j] = m_matrix->m[i][j];
+                pos.matrix.m[i][j] = m_matrix->m[i][j];
             }
         }
     }
@@ -6960,22 +6960,7 @@ void DrResMdoSeamWrkInst::release() {
     if (m_posInsts != nullptr) {
         int num = m_header->m_etcNum;
         for (int i = 0; i <= num; i++) {
-            DrResMdoSeamWrkPosInst& pos = m_posInsts[i];
-            if (pos.m_entryNum != 0) {
-                for (int j = 0; j < pos.m_entryNum; j++) {
-                    DrResMdoSeamWrkPosInst::Entry& entry = pos.m_entries[j];
-                    if (entry.m_user != nullptr) {
-                        entry.m_user->m_entry = nullptr;
-                        entry.m_user = nullptr;
-                    }
-                }
-                pos.m_entryNum = 0;
-            }
-            pos.m_memObj = nullptr;
-            if (pos.m_buf != nullptr) {
-                mtl::MemManager::deallocate(pos.m_buf, 0, false);
-                pos.m_buf = nullptr;
-            }
+            m_posInsts[i].~DrResMdoSeamWrkPosInst();
         }
         m_posInsts = nullptr;
         m_posInstNum = 0;
@@ -7018,11 +7003,7 @@ void DrResMdoSeamWrkInst::releaseCache(DrMdoCtlSeamInstMap* ctl) {
             DrResMdoSeamWrkPosInst& pos = m_posInsts[i + 1];
             if (pos.m_entryNum != 0) {
                 for (int j = 0; j < pos.m_entryNum; j++) {
-                    DrResMdoSeamWrkPosInst::Entry& entry = pos.m_entries[j];
-                    if (entry.m_user != nullptr) {
-                        entry.m_user->m_entry = nullptr;
-                        entry.m_user = nullptr;
-                    }
+                    pos.m_entries[j].~DrResMdoPos();
                 }
                 pos.m_entryNum = 0;
             }
@@ -7051,7 +7032,7 @@ void DrResMdoSeamWrkInst::changeMemCall() {
     const DrResMdoSeamWrkPosInst::BaseData* data = m_baseData;
     const unsigned char* p = reinterpret_cast<const unsigned char*>(data);
     pos->m_data = p;
-    pos->m_posTbl = reinterpret_cast<const DrResMdoSeamWrkPosInst::PosRecord*>(p + data->m_posOfs);
+    pos->m_posTbl = reinterpret_cast<const MdsPosKeepData*>(p + data->m_posOfs);
     pos->m_tbl18 = p + data->m_ofs28;
     pos->m_tbl10 = p + data->m_ofs20;
     if (data->m_subOfs != 0) {
@@ -7063,7 +7044,7 @@ void DrResMdoSeamWrkInst::changeMemCall() {
     }
     [](DrResMdoSeamWrkPosInst* p) {
         for (int j = 0; j < p->m_entryNum; j++) {
-            p->m_entries[j].m_pos = &p->m_posTbl[j];
+            p->m_entries[j].m_data = &p->m_posTbl[j];
         }
     }(pos);
     unsigned int headOfs = data->m_headOfs;
@@ -7118,7 +7099,7 @@ void DrResMdoSeamWrkInst::calcCacheInfo() {
             const unsigned char* p = pos->m_memObj->m_pData;
             const DrResMdoSeamWrkPosInst::EtcData* data = reinterpret_cast<const DrResMdoSeamWrkPosInst::EtcData*>(p);
             pos->m_data = p;
-            pos->m_posTbl = reinterpret_cast<const DrResMdoSeamWrkPosInst::PosRecord*>(p + data->m_posOfs);
+            pos->m_posTbl = reinterpret_cast<const MdsPosKeepData*>(p + data->m_posOfs);
             pos->m_tbl18 = p + data->m_ofs14;
             pos->m_tbl10 = p + data->m_ofsC;
             if (data->m_subOfs != 0) {
@@ -7130,7 +7111,7 @@ void DrResMdoSeamWrkInst::calcCacheInfo() {
             }
             [](DrResMdoSeamWrkPosInst* p) {
                 for (int j = 0; j < p->m_entryNum; j++) {
-                    p->m_entries[j].m_pos = &p->m_posTbl[j];
+                    p->m_entries[j].m_data = &p->m_posTbl[j];
                 }
             }(pos);
             unsigned int headOfs = data->m_headOfs;
