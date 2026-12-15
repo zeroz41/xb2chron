@@ -10,15 +10,26 @@
 // (lbl_7100E5B720 and its three derived tables, all made by the factory fn_7100A322C0 from a kind 0, 1 or 2). The
 // names are not the original's.
 
-struct TUnk_E5B720Entry;  // what the +0x90 array holds (fn_7100A6B5C0 adds to it; not recovered)
+struct TUnk_E5B720Entry;   // what the +0x90 array holds (fn_7100A6B5C0 adds to it; not recovered)
+struct TUnk_E5B780Params;  // unit_7100A35800.h
 
-// What +0xA8 points to (only its +0x8 and +0xC are read; type not recovered, the names are not the original's).
+// The value part of a TUnk_E5B720Point (8 bytes, value-initialized as one block by the point's constructor; the names
+// are not the original's).
+struct TUnk_E5B720Value {
+    AkReal32 m_fValue;  // +0x0
+    AkUInt32 m_uState;  // +0x4: 0 when built (role unproven)
+};
+
+// What +0xA8 points to: an output item of TUnk_A35840's job nodes (0x18 bytes; built in place by their output arrays,
+// fn_7100A37780 and fn_7100A37D20; the names are not the original's).
 struct TUnk_E5B720Point {
+    TUnk_E5B720Point() : m_pBuffer(0), m_iValue(-1), m_value() {}
+
     // +0x0: tested for null and handed out with the context's m_uFrames by TUnk_A39CA0Shared::fn_7100A39640 and
     // fn_7100A39760 (inferred: a buffer of per-frame values; role unproven)
     AkReal32* m_pBuffer;
-    AkInt32 m_iValue;    // +0x8: -1 for none
-    AkReal32 m_fValue;  // +0xC
+    AkInt32 m_iValue;          // +0x8: -1 for none
+    TUnk_E5B720Value m_value;  // +0xC
 };
 
 // What slots 6 and 7 hand out (+0xE0, 0x18 bytes up to the derived classes' fields; not recovered).
@@ -54,6 +65,19 @@ public:
     // m_uElapsed + in_iDelta and the state to 2 (0x38 bytes, not written; TUnk_A39CA0Shared::fn_7100A39560 calls it
     // for each context; role unproven).
     void fn_7100A32D40(AkInt32 in_iDelta);
+    // Called on each context TUnk_A35840::fn_7100A36B00 takes out of its list, before dropping its reference (0xF0
+    // bytes, not written; inferred a term; role unproven).
+    void fn_7100A32560();
+    // Called on every listed context at the end of TUnk_A35840::fn_7100A35840 (0x144 bytes, not written).
+    void fn_7100A330E0();
+
+    // In state 3 or 4 at +0xC0, or with m_eState at most 1 and m_iEnd 0 (TUnk_A35840 drops such contexts from its
+    // list; inline; role name).
+    bool IsFinished() const { return m_iPointValue == 3 || m_iPointValue == 4 || (m_eState <= 1 && m_iEnd == 0); }
+    // In state 3 or below the end (slot 5's test; TUnk_A35840 gives such contexts a job; inline; role name).
+    bool IsRunning() const { return m_eState == 3 || m_iCurrent < m_iEnd; }
+    // Its modulator's kind (0, 1 or 2: the factory's; inline; role name).
+    AkUInt32 GetKind() const { return static_cast<TUnk_E5B5A0*>(m_pNode)->m_eKind; }
 
     // +0x48: the switch-aware subscribers of its key (the modulator's fn_7100A2BF40 adds them; when the context goes
     // fn_7100A2CDE0 moves them up; role unproven)
@@ -112,13 +136,18 @@ struct TUnk_E5B780Osc {
     void fn_7100A33660(AkReal32* out_pBuffer, AkUInt32 in_uFrames, bool* out_pFlag, AkReal32 in_fFrom, AkReal32 in_fTo,
                        AkReal32 in_fPWM);
 
-    AkUInt8 pad_0[0x20];
+    AkUInt8 pad_0[0x18];
+    // +0x18: moved as 8 bytes by TUnk_E5B780::fn_7100A37350 and TUnk_A35840::fn_7100A36500 (it makes the state 8-byte
+    // aligned: TUnk_E5B780Point places it at +0x18; role unproven)
+    AkUInt64 m_uState;
 };
 
 // table lbl_7100E5B780 (kind 0 of fn_7100A322C0, 0x140 bytes, pool 0, D0 fn_7100A33DA0): a watcher with parameters 2
 // to 7 (inferred: the SDK's LFO modulator context; the names are not the original's).
 class TUnk_E5B780 : public TUnk_E5B720 {
 public:
+    // Fills its job item out_pParams for TUnk_A35840::fn_7100A35C90 (0x24C bytes in unit_7100A35800, not written).
+    void fn_7100A37350(TUnk_E5B780Params* out_pParams);
     // Declared first: the key function while slots 4 and 8 are not written (they differ in instruction order only).
     void fn_7100A33610() override;
     bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) override;
@@ -176,10 +205,10 @@ public:
     void fn_7100A33370() override;                                         // fn_7100A33D40
     void fn_7100A33610() override {}                                       // fn_7100A341A0
 
-private:
-    AkUInt8 pad_F8[0x8];
-
-public:
+    // +0xF8 and +0xFC: copied into its job item by TUnk_A35840::fn_7100A35FE0 (inferred the SDK's time modulator's
+    // parameters; roles unproven)
+    AkUInt32 m_uDuration;
+    AkUInt32 m_uLoops;
     AkReal32 m_fValue;  // +0x100: parameter 0x13 (role unproven)
 
 private:

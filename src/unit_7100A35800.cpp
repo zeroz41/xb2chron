@@ -1,19 +1,68 @@
-// Wwise (Audiokinetic) 2024.1 sound engine code with no symbols: the context list of TUnk_A35840, the context array
-// TUnk_A38D40 and the members of TUnk_A39CA0Shared (unit_7100A39CA0.h). The names are not the original's.
+// Wwise (Audiokinetic) 2024.1 sound engine code with no symbols: the context list and per-kind job lists of
+// TUnk_A35840, the context array TUnk_A38D40 and the members of TUnk_A39CA0Shared (unit_7100A39CA0.h). The names are not
+// the original's.
 #include "unit_7100A35800.h"
 #include "unit_710096A780.h"
 
 void TUnk_A35840::fn_7100A35800(TUnk_E5B720* in_pCtx) {
     ++in_pCtx->m_iRefCount;
-    in_pCtx->m_pNextItem = 0;
-    if (m_pFirst == 0) {
-        m_pFirst = in_pCtx;
-    } else {
-        m_pLast->m_pNextItem = in_pCtx;
-    }
-    m_pLast = in_pCtx;
-    ++m_ulNumListItems;
+    m_ctxs.AddLast(in_pCtx);
 }
+
+template <class TJob, class TCtx>
+AKRESULT TUnk_A35840::fn_7100A35C90(TUnk_A35840NodeList& io_rList, TUnk_A35840NodeList::IteratorEx& io_rIt,
+                                    TCtx* in_pCtx) {
+    TUnk_A35840Node* pPrev = io_rIt.pItem;
+    TJob* pJob = static_cast<TJob*>(pPrev);
+    if (pJob && pJob->m_params.m_length == pJob->m_params.m_reserved) {
+        ++io_rIt;
+        pJob = static_cast<TJob*>(io_rIt.pItem);
+    }
+    if (!pJob) {
+        pJob = AkNew(0, TJob());
+        if (!pJob) {
+            return AK_InsufficientMemory;
+        }
+        if (pJob->fn_7100A36C20(16) != AK_Success) {
+            AkDelete(0, pJob);
+            return AK_InsufficientMemory;
+        }
+        io_rList.AddLast(pJob);
+        io_rIt.pItem = pJob;
+        io_rIt.pPrevItem = pPrev;
+    }
+    pJob->m_params.AddLast()->Set(in_pCtx);
+    return AK_Success;
+}
+
+template <class TJob>
+void TUnk_A35840::fn_7100A361A0(TUnk_A35840NodeList& io_rList, TUnk_A35840NodeList::IteratorEx& io_rIt) {
+    TUnk_A35840Node* pLast = io_rIt.pItem;
+    TJob* pLastJob = static_cast<TJob*>(pLast);
+    if (pLastJob && pLastJob->m_params.m_length < pLastJob->m_params.m_reserved / 2) {
+        TUnk_A35840Node* pNode = pLast->m_pNextItem;
+        while (pNode) {
+            TJob* pJob = static_cast<TJob*>(pNode);
+            pJob->m_params.removeAll();
+            pJob->m_outputs.removeAll();
+            io_rList.RemoveItem(pNode, pLast);
+            TUnk_A35840Node* pNext = pLast->m_pNextItem;
+            AkDelete(0, pJob);
+            pNode = pNext;
+        }
+    }
+}
+
+// The per-frame pass fn_7100A35840 that instantiates these is not written yet (3 words off): instantiated here.
+template AKRESULT TUnk_A35840::fn_7100A35C90<TUnk_A35840Job0, TUnk_E5B780>(TUnk_A35840NodeList&,
+                                                                          TUnk_A35840NodeList::IteratorEx&, TUnk_E5B780*);
+template AKRESULT TUnk_A35840::fn_7100A35C90<TUnk_A35840Job1, TUnk_E5B7E0>(TUnk_A35840NodeList&,
+                                                                          TUnk_A35840NodeList::IteratorEx&, TUnk_E5B7E0*);
+template AKRESULT TUnk_A35840::fn_7100A35C90<TUnk_A35840Job2, TUnk_E5B840>(TUnk_A35840NodeList&,
+                                                                          TUnk_A35840NodeList::IteratorEx&, TUnk_E5B840*);
+template void TUnk_A35840::fn_7100A361A0<TUnk_A35840Job0>(TUnk_A35840NodeList&, TUnk_A35840NodeList::IteratorEx&);
+template void TUnk_A35840::fn_7100A361A0<TUnk_A35840Job1>(TUnk_A35840NodeList&, TUnk_A35840NodeList::IteratorEx&);
+template void TUnk_A35840::fn_7100A361A0<TUnk_A35840Job2>(TUnk_A35840NodeList&, TUnk_A35840NodeList::IteratorEx&);
 
 void TUnk_A38D40::fn_7100A38C60() {
     ReleaseAll();
@@ -120,6 +169,29 @@ void TUnk_A39CA0Shared::fn_7100A39C40(AkInt32 in_eState, TUnk_A38D40* io_pCtxs) 
         TUnk_E5B720* pCtx = pItem->Item.m_pCtx;
         if (pCtx->m_eState == in_eState) {
             io_pCtxs->fn_7100A38FC0(pCtx);
+        }
+    }
+}
+
+void TUnk_A35840::fn_7100A36B00() {
+    TUnk_E5B720* pDone = 0;
+    TUnk_A35840List<TUnk_E5B720>::IteratorEx it = m_ctxs.BeginEx();
+    while (it != m_ctxs.EndEx()) {
+        TUnk_E5B720* pCtx = it.pItem;
+        if (pCtx->IsFinished()) {
+            it = m_ctxs.Erase(it);
+            pCtx->m_pNextItem = pDone;
+            pDone = pCtx;
+        } else {
+            ++it;
+        }
+    }
+    while (pDone) {
+        TUnk_E5B720* pTerm = pDone;
+        pDone = pTerm->m_pNextItem;
+        pTerm->fn_7100A32560();
+        if (--pTerm->m_iRefCount == 0) {
+            AkDelete(0, pTerm);
         }
     }
 }
