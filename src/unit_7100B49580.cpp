@@ -93,3 +93,34 @@ AkReal32 SpatialItemProcessor::fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78*
     return 0.0f;
 }
 
+SpatialQueueItem* SpatialItemQueue::fn_7100B49DA0() {
+    if (m_items.m_uLength == 0)
+        return 0;
+    AkUInt32 uSize = m_uHeapSize;
+    if (uSize >= 2 && uSize <= m_items.m_uLength) {
+        SwapItems(m_items.m_pItems[0], m_items.m_pItems[uSize - 1]);
+        AkUInt32 uParent = 0;
+        for (;;) {
+            AkUInt32 uChild = uParent * 2 + 1;
+            if (uChild < uSize - 2) {
+                SpatialQueueItem* pLeft = m_items.m_pItems + uChild;
+                if (pLeft[0].m_fKey >= pLeft[1].m_fKey)
+                    uChild = uParent * 2 + 2;
+            }
+            if (uChild >= uSize - 1)
+                break;
+            SpatialQueueItem& rParent = m_items.m_pItems[uParent];
+            SpatialQueueItem& rChild = m_items.m_pItems[uChild];
+            if (rParent.m_fKey >= rChild.m_fKey)
+                SwapItems(rParent, rChild);
+            uParent = uChild;
+        }
+        --m_uHeapSize;
+        return &m_items.m_pItems[m_uHeapSize];
+    }
+    if (uSize == 1) {
+        m_uHeapSize = 0;
+        return m_items.m_pItems;
+    }
+    return 0;
+}

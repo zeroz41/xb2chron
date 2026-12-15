@@ -104,6 +104,14 @@ public:
 template <typename T>
 SpatialComponentList<SpatialListedComponent<T> > SpatialListedComponent<T>::s_list;
 
+// Whether an AkPoolArray moves its items by reallocating the block (role name, not the original's; inferred: the SDK's
+// AkArray move policy). Items with a non-trivial assignment specialize it to 0: their arrays build the items in a new
+// block and assign them over (fn_7100B49BC0 / fn_7100B4A0C0 for SpatialQueueItem).
+template <typename T>
+struct AkPoolArrayReallocMove {
+    enum { value = 1 };
+};
+
 // A growable array whose block comes from a pool (role name, not the original's; inferred: the SDK's AkArray over a
 // pool allocator). Term() destroys the items, empties it and gives the block back to the pool; no destructor.
 template <typename T, int TPool>
@@ -135,7 +143,7 @@ struct AkPoolArray {
         AkUInt32 uNewReserve = m_uReserved + (m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1));
         T* pNewItems;
         size_t cItems = m_uLength;
-        if (m_pItems) {
+        if (m_pItems && AkPoolArrayReallocMove<T>::value) {
             pNewItems = static_cast<T*>(fn_710096C390(TPool, m_pItems, sizeof(T) * uNewReserve));
             if (!pNewItems) {
                 return false;
@@ -178,7 +186,7 @@ struct AkPoolArray {
         AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
         T* pNewItems;
         size_t cItems = m_uLength;
-        if (m_pItems) {
+        if (m_pItems && AkPoolArrayReallocMove<T>::value) {
             pNewItems = static_cast<T*>(fn_710096C390(TPool, m_pItems, sizeof(T) * uNewReserve));
             if (!pNewItems) {
                 return false;

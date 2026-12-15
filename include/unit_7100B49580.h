@@ -18,10 +18,42 @@ class TUnk_A70410;            // unit_71009F6DB0: the game object an item holds 
 struct SpatialContextData;    // what the processor keeps at +0x0 (the task context's m_pData)
 struct SpatialTaskContext;    // unit_7100B28E90: what the tasks' slot 2 is handed
 class TUnk_E606A0;            // unit_7100B28E90: the emitter-side spatial component
-class TUnk_E60B78;            // the ray-direction sampler the traces draw from (table 0x7100E60B78; fn_7100B405B0 builds
-                              // one on its stack; TUnk_E60BD0 derives from it)
 class TUnk_B3D790;     // what fn_7100B4DC40 takes as its fourth argument; TUnk_E606A0::fn_7100B3D790 and
                               // fn_7100B4E150 pass null (role unknown; the name is not the original's)
+
+// table 0x7100E60B78 (no RTTI): the ray-direction sampler the traces draw from, 0x18 bytes (its D0 fn_7100B49460 deletes
+// 0x18; fn_7100B405B0 builds one on its stack; TUnk_E60BD0 derives from it). Its random numbers come from the three
+// 64-bit LCG seeds (multiplier 6364136223846793005, increment 1) of the SpatialPathMasks it points at: the first gives
+// the height, the second the angle, the third the [0, 1) numbers of slot 4 (role names, not the original's).
+class TUnk_E60B78 {
+public:
+    virtual ~TUnk_E60B78() {}              // fn_7100B406A0 (does nothing)
+    virtual void fn_7100B49470() {}        // slot 2: does nothing
+    virtual SpatialVec3f fn_7100B49480();  // slot 3: a direction on the unit sphere (the height in [-1, m_fHeightRange - 1])
+    virtual AkReal32 fn_7100B49550();      // slot 4: a number in [0, 1) from the third seed
+
+    // The seed's next value (the LCG step) and its top 31 bits (role inferred from the code).
+    static AkUInt32 NextRandom(AkUInt64& io_uSeed) {
+        io_uSeed = io_uSeed * 6364136223846793005ull + 1;
+        return static_cast<AkUInt32>(io_uSeed >> 33);
+    }
+
+    AkReal32 m_fHeightRange;      // +0x8: 1.0 in fn_7100B4E150 (role unproven)
+    AkReal32 m_fAngleRange;       // +0xC: 2 pi in fn_7100B4E150 (role unproven)
+    SpatialPathMasks* m_pRandom;  // +0x10: the seeds (fn_7100B4E150 passes the path set's +0x60) (role unproven)
+};
+
+// table 0x7100E60BD0 (no RTTI): a TUnk_E60B78 that turns its directions into the frame of three axes (0x40 bytes; its
+// D0 fn_7100B55330, the D2 is the base's). fn_7100B4E150 builds one on its stack around a surface normal, which goes
+// into m_axisW with two axes across it (role names, not the original's).
+class TUnk_E60BD0 : public TUnk_E60B78 {
+public:
+    SpatialVec3f fn_7100B49480();  // fn_7100B55340: the base's direction in the frame, the height along -m_axisW
+
+    SpatialVec3f m_axisU;  // +0x18 (role unproven)
+    SpatialVec3f m_axisV;  // +0x24 (role unproven)
+    SpatialVec3f m_axisW;  // +0x30 (role unproven)
+};
 
 // A counted reference to a traced path (8 bytes; role name, not the original's). Its destructor (fn_7100B49970) and
 // fn_7100B49F20 drop the path's count (TUnk_E60BB0::fn_7100B496C0 inlined).
@@ -52,6 +84,12 @@ public:
     AkUInt8 pad_1C[0x4];
 };
 
+// The queue arrays build their items in a new block and assign them over (fn_7100B49BC0, fn_7100B4A0C0).
+template <>
+struct AkPoolArrayReallocMove<SpatialQueueItem> {
+    enum { value = 0 };
+};
+
 // An item of SpatialItemQueue::m_taken (8 bytes, sorted by itself; TUnk_<function>: named after its Set,
 // fn_7100AEF020 in TUnk_E604B8's unit). fn_7100B41320 sets a game object's id there through TUnk_E606A0's
 // fn_7100B3D650 (role inferred: the game objects a queue took this round).
@@ -76,6 +114,20 @@ struct SpatialItemQueue {
     void Term() {
         m_items.Term();
         m_taken.Term();
+    }
+
+    // Takes the heap's first item into out_rItem (fn_7100B49DA0) and drops the items after the heap; whether there
+    // was one (role inferred from the code).
+    bool fn_7100B49CF0(SpatialQueueItem& out_rItem);
+    // Moves the heap's first item (the smallest m_fKey) right after the heap, which shrinks by one, and sifts the
+    // heap's new first item down; returns the moved item (null when the heap is empty).
+    SpatialQueueItem* fn_7100B49DA0();
+
+    static void SwapItems(SpatialQueueItem& io_rA, SpatialQueueItem& io_rB) {
+        SpatialQueueItem tmp;
+        tmp = io_rA;
+        io_rA = io_rB;
+        io_rB = tmp;
     }
 };
 
