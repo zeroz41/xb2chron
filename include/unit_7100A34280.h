@@ -10,6 +10,7 @@ class TUnk_E54410;
 class TUnk_A6AAE0;
 struct TUnk_9FA500Record;
 class TUnk_A39CA0;
+class TUnk_A35840;  // unit_7100A35800.h
 struct TUnk_SwitchRtpcKey;  // unit_7100A13620.h
 
 // What fn_7100A34460 takes first (0x18 bytes, built in place by its callers): the node, the part of it (or of its
@@ -28,6 +29,8 @@ struct TUnk_A34460Subscriber {
 // +0x0. The name is not the original's.
 class TUnk_1CA668 {
 public:
+    // Runs the engine's fn_7100A35500 when there is one (the sound engine's term fn_71009D1AC0 calls it).
+    void fn_7100A34280();
     void fn_7100A34B80();  // passes g_uNumSamplesPerFrame to fn_7100A35840 (the ProcessAllCommands job)
     void fn_7100A34BA0();  // forwards to fn_7100A36B00 (the EndRender job)
     // Empty (fn_7100A34EA0 is a bare return): the modulator's fn_7100A2CDE0 calls it with its id, the dropped
@@ -41,6 +44,8 @@ public:
     // its kind-4 entries, the layer container's slot 46 for a layer's group).
     void fn_7100A34600(const TUnk_A34460Subscriber& in_subscriber, AkUInt32 in_groupID,
                        const TUnk_9FA500Record& in_params, TUnk_A39CA0* io_pData);
+
+    TUnk_A35840* m_pEngine;  // +0x0: every member forwards to it (role name)
 };
 
 // Looks in_id up in the index at g_pIndex +0x2C8 (under its read lock) and answers the found object's bool at +0x94

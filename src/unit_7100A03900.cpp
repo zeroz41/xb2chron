@@ -1,10 +1,43 @@
-// Wwise (Audiokinetic) pipeline buffer code of unit_7100A03900 (no symbols): the buffers' per-channel-count cache and
+// Wwise (Audiokinetic) code of unit_7100A03900 (no symbols): the capture file (TUnk_A03900), the pipeline buffers' per-channel-count cache and
 // the channel index functions. The names are not the original's.
 #include "unit_7100A03900.h"
 #include "unit_7100A02D00.h"
 #include "unit_71009CF7B0.h"  // g_uNumSamplesPerFrame
 #include "AK/Tools/Common/AkAtomic.h"
 #include <string.h>
+
+TUnk_A03900::TUnk_A03900(TUnk_A03900Writer* in_pWriter)
+    : m_markers(), m_uMarkerCount(0), m_uDataSize(0), m_pWriter(in_pWriter) {
+    memset(&m_header, 0, sizeof(m_header));
+}
+
+TUnk_A03900::~TUnk_A03900() {
+    for (AkUInt64 i = 0; i < m_markers.m_length; i++) {
+        fn_710096C3B0(0, m_markers.m_items[i].m_pszLabel);
+    }
+    m_markers.term();
+}
+
+AKRESULT TUnk_A03900::fn_7100A03E10(const char* in_pszLabel, AkUInt32 in_uSize) {
+    if (!m_pWriter) {
+        return AK_Fail;
+    }
+    char* pszLabel = static_cast<char*>(fn_710096C370(0, in_uSize));
+    if (!pszLabel) {
+        return AK_InsufficientMemory;
+    }
+    memcpy(pszLabel, in_pszLabel, in_uSize);
+    TUnk_A03900Marker marker;
+    marker.m_uPosition = m_uDataSize / m_header.nBlockAlign;
+    marker.m_uID = ++m_uMarkerCount;
+    marker.m_pszLabel = pszLabel;
+    marker.m_uLabelSize = in_uSize;
+    if (!m_markers.AddLast(marker)) {
+        fn_710096C3B0(0, pszLabel);
+        return AK_InsufficientMemory;
+    }
+    return AK_Success;
+}
 
 // lbl_71011CABB0: the cache's lists, by channel count - 1 (proposed name; not the original's).
 static TUnk_CachedBuffer* s_apCachedBuffers[36];

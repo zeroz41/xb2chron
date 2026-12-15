@@ -72,6 +72,9 @@ public:
     // Called on each context TUnk_A35840::fn_7100A36B00 takes out of its list, before dropping its reference (0xF0
     // bytes, not written; inferred a term; role unproven).
     void fn_7100A32560();
+    // Sets the state at +0xC0 to 3, unregisters its switch groups (fn_7100A16EE0) and clears +0x98; TUnk_A35840's
+    // fn_7100A35500 calls it on each context it drops before fn_7100A32560 (0x30 bytes, not written; role unproven).
+    void fn_7100A330A0();
     // Called on every listed context at the end of TUnk_A35840::fn_7100A35840 (0x144 bytes, not written).
     void fn_7100A330E0();
 

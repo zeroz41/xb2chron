@@ -341,6 +341,15 @@ typedef TUnk_A35840Job<TUnk_E5B840Params, TUnk_E5B840Point> TUnk_A35840Job2;
 // Named after its member fn_7100A35840; the name is not the original's.
 class TUnk_A35840 {
 public:
+    // Empty, out of line (fn_7100A354F0, unit_7100A34280): fn_7100A34230 runs it before giving the block back.
+    ~TUnk_A35840();
+    // Drops every context (fn_7100A330A0, fn_7100A32560, then its reference) and deletes every job of the three
+    // lists (unit_7100A34280; TUnk_1CA668::fn_7100A34280 and fn_7100A34230 call it; inferred a term).
+    void fn_7100A35500();
+    // Deletes every job of io_rList (one instance per kind: fn_7100A355C0 kind 1, fn_7100A35680 kind 0,
+    // fn_7100A35740 kind 2) and empties it.
+    template <class TJob>
+    static void fn_7100A355C0(TUnk_A35840NodeList& io_rList);
     // Takes a reference on in_pCtx and adds it at the end of the list (fn_7100A342A0 and fn_7100A34500 call it).
     void fn_7100A35800(TUnk_E5B720* in_pCtx);
     // The per-frame pass over in_uFrames frames (TUnk_1CA668::fn_7100A34B80): adds each running context's item to a
