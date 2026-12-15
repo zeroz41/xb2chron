@@ -8,7 +8,7 @@
 
 // The action of kinds 0x33..0x37 (table lbl_7100E58578, 0x50 bytes; constructor fn_71009E6800, destructor
 // fn_71009E6840 and D0 fn_71009E6850 out of line; the action factory TUnk_E58508::fn_71009E5A10 calls
-// fn_71009E71C0). Not written yet.
+// fn_71009E71C0). Slot 9 (fn_71009E6880) not written.
 class TUnk_E58578 : public TUnk_E585E8 {
 public:
     TUnk_E58578(AkUInt16 in_eActionType);  // fn_71009E6800: +0x48 and +0x49 start at 0
