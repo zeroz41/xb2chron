@@ -189,22 +189,23 @@ grlib::CGLibDecShader* CloudShaderMan::setShader(CloudShaderType type, unsigned 
 }
 using namespace grlib;
 
-CGLibDecShader* CloudShaderMan::selectRenderPlane(CloudShaderType type, unsigned int a, unsigned int b, unsigned int c) {
+CGLibDecShader* CloudShaderMan::selectRenderPlane(CloudShaderType type, unsigned int lvNum, unsigned int holeMode,
+                                                  unsigned int blndMode) {
     CGLibDecShader* shader = &m_shdList.m_pList[type];
     unsigned int ofs0 = shader->getDeclarationOfs("CLD_LV_NUM");
     unsigned int ofs1 = shader->getDeclarationOfs("HOLE_MODE");
     unsigned int ofs2 = shader->getDeclarationOfs("BLND_MODE");
-    shader->setDeclarationIdx(ofs0, a);
-    shader->setDeclarationIdx(ofs1, b);
-    shader->setDeclarationIdx(ofs2, c);
+    shader->setDeclarationIdx(ofs0, lvNum);
+    shader->setDeclarationIdx(ofs1, holeMode);
+    shader->setDeclarationIdx(ofs2, blndMode);
     CGLibCtlShader::setShader(*shader, m_vtxFetch[s_reShdFtxTbl[type]]);
     return shader;
 }
 
-CGLibDecShader* CloudShaderMan::selectDebug(CloudShaderType type, unsigned int a, unsigned int, unsigned int) {
+CGLibDecShader* CloudShaderMan::selectDebug(CloudShaderType type, unsigned int debugMode, unsigned int, unsigned int) {
     CGLibDecShader* shader = &m_shdList.m_pList[type];
     unsigned int ofs0 = shader->getDeclarationOfs("DEBUG_MODE");
-    shader->setDeclarationIdx(ofs0, a);
+    shader->setDeclarationIdx(ofs0, debugMode);
     CGLibCtlShader::setShader(*shader, m_vtxFetch[s_reShdFtxTbl[type]]);
     return shader;
 }
@@ -221,18 +222,18 @@ CGLibDecShader* CloudShaderMan::selectParticles(CloudShaderType type, unsigned i
     return shader;
 }
 
-CGLibDecShader* CloudShaderMan::selectShadow(CloudShaderType type, unsigned int a, unsigned int, unsigned int) {
+CGLibDecShader* CloudShaderMan::selectShadow(CloudShaderType type, unsigned int shadowOn, unsigned int, unsigned int) {
     CGLibDecShader* shader = &m_shdList.m_pList[type];
     unsigned int ofs0 = shader->getDeclarationOfs("CLD_SHADOW_ON");
-    shader->setDeclarationIdx(ofs0, a);
+    shader->setDeclarationIdx(ofs0, shadowOn);
     CGLibCtlShader::setShader(*shader, m_vtxFetch[s_reShdFtxTbl[type]]);
     return shader;
 }
 
-CGLibDecShader* CloudShaderMan::selectRenderSky(CloudShaderType type, unsigned int a, unsigned int, unsigned int) {
+CGLibDecShader* CloudShaderMan::selectRenderSky(CloudShaderType type, unsigned int lvNum, unsigned int, unsigned int) {
     CGLibDecShader* shader = &m_shdList.m_pList[type];
     unsigned int ofs0 = shader->getDeclarationOfs("CLD_LV_NUM");
-    shader->setDeclarationIdx(ofs0, a);
+    shader->setDeclarationIdx(ofs0, lvNum);
     CGLibCtlShader::setShader(*shader, m_vtxFetch[s_reShdFtxTbl[type]]);
     return shader;
 }

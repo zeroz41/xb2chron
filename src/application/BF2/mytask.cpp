@@ -55,8 +55,8 @@ void* mytask::entry() {
 }
 
 // unlinks a live node and gives it back to the free list
-void mytask::remove(void* p) {
-    _sTask* task = static_cast<_sTask*>(p);
+void mytask::remove(void* node) {
+    _sTask* task = static_cast<_sTask*>(node);
     if (task == m_cur) {
         m_cur = task->m_next;
     }

@@ -13,7 +13,7 @@ public:
     // (GfInitParamDriver::operator=, GfObjSetupBlade's constructor)
     GfAssetSetup* m_assetSetup;
     virtual bool isAllWeapon() const { return m_isAllWeapon; }  // slot 0
-    void setupForParty(unsigned int objId, int arg, unsigned int bladeId, GF_OBJ_HANDLE* handle, bool flag);
+    void setupForParty(unsigned int objId, int bladeSet, unsigned int bladeId, GF_OBJ_HANDLE* handle, bool flag);
     void setupForEvent(unsigned int bladeId, bool flag);
     void setupForUi(unsigned int bladeId, VIEWCAM camera);
 
@@ -22,7 +22,7 @@ public:
         m_assetSetup = nullptr;
         pad_a0 = 0;
         m_weaponId = 0;
-        pad_98 = -1;
+        m_bladeSet = -1;
         pad_90 = false;
         pad_91 = true;
         m_isAllWeapon = false;
@@ -37,7 +37,8 @@ public:
     // which of 0x87 and 0x88 is pad_a4 is not known
     unsigned int pad_a0;  // 0x78
     unsigned int m_weaponId;  // 0x7c
-    int pad_98;  // 0x80 (-1 at first)
+    // setupForParty: the blade set (GfObjSetupBlade::m_bladeSet takes it; -1 at first; the name is not the original's)
+    int m_bladeSet;  // 0x80
     bool pad_90;  // 0x84
     bool pad_91;
     bool m_isAllWeapon;  // 0x86

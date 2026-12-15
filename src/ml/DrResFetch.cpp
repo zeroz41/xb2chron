@@ -7340,11 +7340,11 @@ void DrResMdoVtxMeshObj::resourceInit(DrResMdoVertex* vertex) {
     m_vtxNum = num;
 }
 
-void DrResMdoVtxMeshObj::update(const mm::Mat44& mtx, float a, float step, float scale) {
+void DrResMdoVtxMeshObj::update(const mm::Mat44& mtx, float length, float step, float scale) {
     updateInit(mtx, scale);
     if ((m_flags & 1) && m_vtxNum != 0) {
         updateCount(step);
-        updateUniform(mtx, a, step, scale);
+        updateUniform(mtx, length, step, scale);
         m_mtx = mtx;
     }
 }

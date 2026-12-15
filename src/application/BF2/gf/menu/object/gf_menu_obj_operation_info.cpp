@@ -97,13 +97,13 @@ bool GfMenuObjOperationInfo::setupIconTable(mm::mtl::FixedVector<DupItem, 16>& i
     return false;
 }
 
-void GfMenuObjOperationInfo::open(unsigned int a, unsigned int b, unsigned int c, unsigned int d) {
+void GfMenuObjOperationInfo::open(unsigned int ownerHandle, unsigned int b, unsigned int c, unsigned int d) {
     unsigned int handle = GfMenuObject::getAttachedObject(0x47);
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         if (!ui::UIObjectAcc(handle).isTerm()) {
             ui::EventData event;
             event.m_type = 0x21;
-            event.m_param0 = a;
+            event.m_param0 = ownerHandle;
             event.m_param1 = b;
             event.m_param2 = c;
             event.m_param3 = d;

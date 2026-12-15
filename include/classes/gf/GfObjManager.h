@@ -112,7 +112,7 @@ public:
     // the bind id's bound objects added to list; false when no bind has the id or the list stays empty
     bool getWaitingMultiBindObj(ResultList& list, unsigned int id) const;
     GfAssetMultiBind* getAssetMultiBind(unsigned int id) const;
-    void setMultiBind(GF_OBJ_HANDLE* handle, unsigned int a, unsigned int b, bool flag);
+    void setMultiBind(GF_OBJ_HANDLE* handle, unsigned int id, unsigned int objNum, bool flag);
     // the objects bound with the handle's object (its multi-bind id's), nullptr when none or the bind's flag is set
     const mm::mtl::FixedList<GF_OBJ_HANDLE*, 32>* getMultiBindList(GF_OBJ_HANDLE* handle) const;
     void addFollowObj(GF_OBJ_HANDLE* handle);

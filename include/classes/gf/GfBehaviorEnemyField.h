@@ -100,7 +100,7 @@ public:
         return acc.getSDataEnemy()->m_runSpeed;
     }
     void applyFieldMoveSpeed(MoveSpeed speed, GfComBehaviorEnemy& owner);
-    void applyFieldMoveSpeed(MoveSpeed speed, MoveSpeed speed2, GfComBehaviorEnemy& owner);
+    void applyFieldMoveSpeed(MoveSpeed from, MoveSpeed to, GfComBehaviorEnemy& owner);
     // what create was given (create copies it whole: 0x19 bytes, the struct's data size; the constructor and
     // dispose store CreateInfo's defaults). m_radius: how near the goal counts as arrived (isArrivedToGoal compares
     // the squared distance with its square; StateFieldHome's type 0 gimmick check); m_height: how far above the

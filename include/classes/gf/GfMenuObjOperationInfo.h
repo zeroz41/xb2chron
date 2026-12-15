@@ -35,7 +35,7 @@ public:
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
     virtual void update(const fw::UpdateInfo& info);  // slot 4
-    static void open(unsigned int handle, unsigned int, unsigned int, unsigned int);
+    static void open(unsigned int ownerHandle, unsigned int, unsigned int, unsigned int);
     static void close();
     static void setGuideDisp(bool disp);
     static void setDisp(bool disp);

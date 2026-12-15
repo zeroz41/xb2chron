@@ -179,7 +179,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupBlade* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupBlade(param);
     info->m_setup = setup;
-    setup->m_bladeSet = param.pad_98;
+    setup->m_bladeSet = param.m_bladeSet;
     return setup;
 }
 
@@ -597,13 +597,13 @@ void GfInitParamEnemy::setupForUi(unsigned int arrangeId, VIEWCAM camera) {
     m_fadeIn = false;
 }
 
-void GfInitParamBlade::setupForParty(unsigned int partyId, int pad98, unsigned int bladeId, GF_OBJ_HANDLE* handle,
+void GfInitParamBlade::setupForParty(unsigned int partyId, int bladeSet, unsigned int bladeId, GF_OBJ_HANDLE* handle,
                                      bool flag) {
     m_createType = GF_CREATE_TYPE_PARTY;
     pad_90 = true;
     pad_20 = partyId;
     m_objId = bladeId;
-    pad_98 = pad98;
+    m_bladeSet = bladeSet;
     m_parentHandle = handle;
     pad_91 = flag;
     m_scale = GfDataBlade::getScale(bladeId);

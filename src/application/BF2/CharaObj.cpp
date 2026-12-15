@@ -4304,7 +4304,7 @@ void CharaObj::setIdle(int id) {
     m_cmdQueue0.push_back(&m_setIdle, param);
 }
 
-void CharaObj::playAutoAction(float a) {
+void CharaObj::playAutoAction(float time) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
@@ -4316,7 +4316,7 @@ void CharaObj::playAutoAction(float a) {
     m_cmdQueue0.erase(&m_playAction);
     CmdParam param;
     param.val(0).setUserdata(this);
-    param.val(1).setF32(a);
+    param.val(1).setF32(time);
     m_cmdQueue0.push_back(&m_playActionAuto, param);
 }
 
@@ -4478,7 +4478,7 @@ void CharaObj::playFacial(int a, float b, int c, float d, int e, float f, int g,
     m_cmdQueue1.push_back(&m_playFacial, param);
 }
 
-void CharaObj::playAutoTalk(float a) {
+void CharaObj::playAutoTalk(float time) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
@@ -4488,7 +4488,7 @@ void CharaObj::playAutoTalk(float a) {
     m_cmdQueue1.erase(&m_playTalkAuto);
     CmdParam param;
     param.val(0).setUserdata(this);
-    param.val(1).setF32(a);
+    param.val(1).setF32(time);
     m_cmdQueue1.push_back(&m_playTalkAuto, param);
 }
 
@@ -4558,7 +4558,7 @@ void CharaObj::resetDynamics(int type) {
     m_dysUpdater.resetDynamics(type);
 }
 
-void CharaObj::playFade(bool a, float b) {
+void CharaObj::playFade(bool fade, float time) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
@@ -4567,10 +4567,10 @@ void CharaObj::playFade(bool a, float b) {
     m_cmdQueue1.erase(&m_fade);
     CmdParam param;
     param.val(0).setUserdata(this);
-    param.val(1).setBool(a);
-    param.val(2).setF32(b);
+    param.val(1).setBool(fade);
+    param.val(2).setF32(time);
     m_cmdQueue1.push_back(&m_fade, param);
-    if (a) {
+    if (fade) {
         m_flags |= 0x20;
     } else {
         m_flags &= ~0x20;
