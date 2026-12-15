@@ -220,6 +220,37 @@ public:
     AkUInt8 pad_2D5[0x1B];
 };
 
+template <class T, class... A>
+bool SpatialTaskSlot::fn_7100ADB1E0(SpatialManager* in_pManager, const A&... in_args) {
+    if (!m_task) {
+        T* pTask = AkNew(9, T(in_args...));
+        if (!pTask) {
+            return false;
+        }
+        fn_7100B3E0F0(pTask);
+        pTask->m_slot = this;
+        AkInt32 iPriority = 0;
+        if (!(pTask->m_flags & 1)) {
+            AkInt32 iBias = in_pManager->m_iTaskBias * 10;
+            if (!m_value) {
+                iBias = 0;
+            }
+            iPriority = pTask->fn_7100B3F810() + iBias;
+        }
+        if (!in_pManager->fn_7100B3F550(iPriority, pTask)) {
+            AkDelete(9, pTask);
+            return false;
+        }
+        return true;
+    } else {
+        if (m_task->m_state != 2) {
+            return false;
+        }
+        m_task->m_state = 1;
+    }
+    return false;
+}
+
 // lbl_71011CE678 (AkSink.cpp's unit .bss; proposed name, the name is not the original's).
 extern SpatialManager* g_pSpatialManager;
 

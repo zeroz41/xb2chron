@@ -66,6 +66,12 @@ void SpatialNodeShape::fn_7100AEE650() {
     }
 }
 
+// fn_7100AEE2F0 (not written yet) starts a shape side's task through SpatialTaskSlot::fn_7100ADB1E0: the instance
+// (fn_7100AEE3C0) is spelled out here until its caller is.
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60B10>(SpatialManager* in_pManager, const AkUInt64& in_shapeID,
+                                                          const AkUInt32& in_uSide, const AkUInt32& in_uFirst,
+                                                          const AkUInt32& in_uSecond);
+
 void TUnk_E604B8::fn_7100AEF610() {
     if (!m_bFixedId) {
         SpatialFnvHash32 hash;

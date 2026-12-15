@@ -334,6 +334,16 @@ bool fn_7100ADACD0() {
     return g_pSpatialManager->m_uDirtyFlags != 0;
 }
 
+// fn_7100AD43A0 (not written yet) starts the components' tasks through SpatialTaskSlot::fn_7100ADB1E0: its instances
+// are spelled out here until it is (fn_7100ADB1E0, fn_7100ADC2B0, fn_7100ADC3F0,
+// fn_7100ADC530, fn_7100ADC670 in address order).
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60970>(SpatialManager* in_pManager, TUnk_E606A0* const& in_pEmitter);
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60838>(SpatialManager* in_pManager, TUnk_E60678* const& in_pSubject);
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E607D0>(SpatialManager* in_pManager, TUnk_E60678* const& in_pSubject);
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E608A0>(SpatialManager* in_pManager, TUnk_E60678* const& in_pSubject);
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60908>(SpatialManager* in_pManager, TUnk_E606A0* const& in_pQueues,
+                                                          const AkUInt32& in_uNumTasks);
+
 TUnk_96A5E0 g_spatialPairLock;
 
 void SpatialPairIter::fn_7100ADDA00(const TUnk_AE0560* in_pKey, SpatialPairStore* in_pStore, AkInt32 in_bSecond) {

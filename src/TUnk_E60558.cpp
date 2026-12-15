@@ -77,6 +77,12 @@ float SpatialNodeOwner::fn_7100B07A60(unsigned long long in_key) {
     return fMax;
 }
 
+// fn_7100B08940 (not written yet) starts its owner entries' tasks through SpatialTaskSlot::fn_7100ADB1E0: the
+// instance (fn_7100B08B30) is spelled out here until its caller is.
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60AA8>(SpatialManager* in_pManager, const SpatialShapeIDs& in_ids,
+                                                          const AkUInt64& in_ownerKey, TUnk_E604D8* const& in_pPaths,
+                                                          TUnk_AEE500* const& in_pSideItem);
+
 void SpatialNodeOwner::fn_7100B08D80(unsigned long long in_shapeID) {
     for (SpatialOwnerEntry** it = m_entries.m_entries.m_items;
          it != m_entries.m_entries.m_items + m_entries.m_entries.m_length; ++it) {

@@ -23,6 +23,7 @@
 // SpatialListedComponent<TUnk_E60678>, its D0 inlines the D2 body.
 
 class TUnk_E60718;
+struct TUnk_AEE500;  // AkGeometrySet.h: the side item a TUnk_E60AA8 keeps
 class SpatialManager;  // unit_7100AD42F0.h: the slot-3 argument of the tasks
 
 // The slot a task is scheduled through (fn_7100B3E0F0 fills it in; the task points back at it through m_slot).
@@ -35,6 +36,17 @@ struct SpatialTaskSlot {
 
     void fn_7100B3E0C0();                   // marks the task 4 (cancelled, inferred) and detaches it
     void fn_7100B3E0F0(TUnk_E60718* task);  // m_task = task
+
+    // Builds a T (pool 9) from in_args into this slot and queues it on in_pManager (SpatialManager::fn_7100B3F550)
+    // with its slot-6 priority plus ten times the manager's m_iTaskBias when m_value is set (priority 0 when the task's
+    // flag bit 0 is set); deletes it again when it cannot be queued. With a task already in the slot it only makes a
+    // waiting one (state 2) scheduled again. Answers whether a task was queued. Defined in unit_7100AD42F0.h (needs
+    // the manager). Its instances: fn_7100ADB1E0 (TUnk_E60970), fn_7100ADC2B0 (TUnk_E60838), fn_7100ADC3F0
+    // (TUnk_E607D0), fn_7100ADC530 (TUnk_E608A0), fn_7100ADC670 (TUnk_E60908), fn_7100AEE3C0
+    // (TUnk_E60B10), fn_7100B08B30 (TUnk_E60AA8); one template is inferred from their identical code. Roles read
+    // from its code; the name is not the original's.
+    template <class T, class... A>
+    bool fn_7100ADB1E0(SpatialManager* in_pManager, const A&... in_args);
 };
 
 // An entry of TUnk_B3D500::m_objects (0x10 bytes; role name, not the original's): a counted game object.
@@ -508,13 +520,17 @@ struct SpatialTaskTally {
 // Slots 2, 8 and 9 are pure; slot names follow their first overrider.
 class TUnk_E60718 {
 public:
+    // Inline in the task starters (fn_7100ADC2B0 etc.).
+    TUnk_E60718() : m_next(0), m_slot(0), m_state(0), m_flags(0) {}
     virtual ~TUnk_E60718();
     virtual void fn_7100B403A0(SpatialManager* in_pManager) = 0;  // slot 2: run (inferred: fn_7100B3F880 calls it per task)
     // slot 3: refreshes the task's paths against the manager's shapes (the overrides look up shapes and owners on it)
     virtual void fn_7100B3F7F0(SpatialManager* in_pManager) {}
     virtual void fn_7100B3F800(SpatialTaskTally* io_pTally) {}  // slot 4: adds to the tally
     virtual void fn_7100B3E140(AkUInt32 in_uValue);  // slot 5: sets m_slot->m_value
-    virtual AkUInt32 fn_7100B3F810(bool in_bArg) { return 9; }  // slot 6
+    // slot 6: the base priority SpatialTaskSlot::fn_7100ADB1E0 queues a task with (no argument: the task starters pass
+    // none in w1)
+    virtual AkUInt32 fn_7100B3F810() { return 9; }
     virtual bool fn_7100B3F820() { return true; }  // slot 7
     virtual AkUInt32 fn_7100B42500() = 0;  // slot 8: 18..26 by class (a kind id, inferred)
     virtual AkUInt32 fn_7100B42510() = 0;  // slot 9: 1..9 by class (inferred: an index)
@@ -529,11 +545,12 @@ public:
 // table 0x7100E607D0, 0x28 bytes.
 class TUnk_E607D0 : public TUnk_E60718 {
 public:
+    explicit TUnk_E607D0(TUnk_E60678* in_pSubject) : m_pSubject(in_pSubject) {}  // inline in fn_7100ADC3F0
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
     void fn_7100B403A0(SpatialManager* in_pManager);
     void fn_7100B3F7F0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
+    AkUInt32 fn_7100B3F810() { return 1; }
     AkUInt32 fn_7100B42500() { return 20; }
     AkUInt32 fn_7100B42510() { return 4; }
 
@@ -543,11 +560,12 @@ public:
 // table 0x7100E60838, 0x28 bytes.
 class TUnk_E60838 : public TUnk_E60718 {
 public:
+    explicit TUnk_E60838(TUnk_E60678* in_pSubject) : m_pSubject(in_pSubject) {}  // inline in fn_7100ADC2B0
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
     void fn_7100B403A0(SpatialManager* in_pManager);
     void fn_7100B3F7F0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
+    AkUInt32 fn_7100B3F810() { return 1; }
     AkUInt32 fn_7100B42500() { return 18; }
     AkUInt32 fn_7100B42510() { return 1; }
 
@@ -557,20 +575,27 @@ public:
 // table 0x7100E608A0, 0x28 bytes.
 class TUnk_E608A0 : public TUnk_E60718 {
 public:
+    explicit TUnk_E608A0(TUnk_E60678* in_pSubject) : m_pSubject(in_pSubject) {}  // inline in fn_7100ADC530
     void fn_7100B403A0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
+    AkUInt32 fn_7100B3F810() { return 1; }
     AkUInt32 fn_7100B42500() { return 19; }
     AkUInt32 fn_7100B42510() { return 2; }
     bool fn_7100B3F830() { return false; }
 
-    AkUInt8 pad_20[0x8];
+    // +0x20: fn_7100B41320 calls TUnk_E60678::fn_7100B3CE90 on it and reads its m_pLinked (+0x68), as TUnk_E60838's
+    // (the name is not the original's)
+    TUnk_E60678* m_pSubject;
 };
 
 // table 0x7100E60908, 0x30 bytes.
 class TUnk_E60908 : public TUnk_E60718 {
 public:
+    // Inline in fn_7100ADC670.
+    TUnk_E60908(TUnk_E606A0* in_pQueues, AkUInt32 in_uNumTasks) : m_pQueues(in_pQueues), m_uNumTasks(in_uNumTasks) {
+        m_flags = 1;
+    }
     void fn_7100B403A0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 2; }
+    AkUInt32 fn_7100B3F810() { return 2; }
     AkUInt32 fn_7100B42500() { return 21; }
     AkUInt32 fn_7100B42510() { return 3; }
     bool fn_7100B3F830() { return false; }
@@ -583,10 +608,12 @@ public:
 // table 0x7100E60970, 0x28 bytes.
 class TUnk_E60970 : public TUnk_E60718 {
 public:
+    // Inline in fn_7100ADB1E0.
+    explicit TUnk_E60970(TUnk_E606A0* in_pEmitter) : m_pEmitter(in_pEmitter) { m_flags = 1; }
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
     void fn_7100B403A0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 0; }
+    AkUInt32 fn_7100B3F810() { return 0; }
     AkUInt32 fn_7100B42500() { return 22; }
     AkUInt32 fn_7100B42510() { return 5; }
 
@@ -602,7 +629,7 @@ public:
     void fn_7100B403A0(SpatialManager* in_pManager);
     void fn_7100B3F7F0(SpatialManager* in_pManager);
     void fn_7100B3E140(AkUInt32 in_uValue);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
+    AkUInt32 fn_7100B3F810() { return 1; }
     AkUInt32 fn_7100B42500() { return 23; }
     AkUInt32 fn_7100B42510() { return 6; }
 
@@ -624,7 +651,7 @@ public:
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
     void fn_7100B403A0(SpatialManager* in_pManager);
     void fn_7100B3F7F0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 3; }
+    AkUInt32 fn_7100B3F810() { return 3; }
     AkUInt32 fn_7100B42500() { return 24; }
     AkUInt32 fn_7100B42510() { return 7; }
 
@@ -647,14 +674,26 @@ bool fn_7100B3FB20(TUnk_E606A0* in_pEmitter, AkUInt32 in_uIndex, SpatialNodeOwne
 bool fn_7100B40160(SpatialNodeShape* in_pFirst, SpatialNodeShape* in_pSecond, SpatialNodeOwner* in_pOwner,
                    SpatialManager* in_pManager, TUnk_E604D8* io_pPaths);
 
+// The two shape ids of a SpatialOwnerEntry as fn_7100B08940 copies them for a TUnk_E60AA8 (role name, not the
+// original's).
+struct SpatialShapeIDs {
+    AkUInt64 m_firstID;
+    AkUInt64 m_secondID;
+};
+
 // table 0x7100E60AA8, 0x48 bytes.
 class TUnk_E60AA8 : public TUnk_E60718 {
 public:
+    // fn_7100B08B30 (SpatialTaskSlot's template) builds it from the owner entry's two shape ids, the owner's key, the
+    // entry's paths and a side item of the first shape (arguments by value: all are loaded before the stores).
+    TUnk_E60AA8(SpatialShapeIDs in_ids, AkUInt64 in_ownerKey, TUnk_E604D8* in_pPaths, TUnk_AEE500* in_pSideItem)
+        : m_firstShapeID(in_ids.m_firstID), m_secondShapeID(in_ids.m_secondID), m_ownerKey(in_ownerKey),
+          m_pPaths(in_pPaths), m_pSideItem(in_pSideItem) {}
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
     void fn_7100B403A0(SpatialManager* in_pManager);
     void fn_7100B3F7F0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 3; }
+    AkUInt32 fn_7100B3F810() { return 3; }
     AkUInt32 fn_7100B42500() { return 25; }
     AkUInt32 fn_7100B42510() { return 8; }
 
@@ -663,16 +702,21 @@ public:
     AkUInt64 m_secondShapeID;  // +0x28: looked up with SpatialManager::fn_7100B16820
     AkUInt64 m_ownerKey;       // +0x30: looked up with SpatialManager::fn_7100B15380
     TUnk_E604D8* m_pPaths;     // +0x38: the paths between the two shapes
-    AkUInt8 pad_40[0x8];
+    // +0x40: SpatialNodeShape::fn_7100AEE500's item for the owner's side of the first shape (fn_7100B08940; role
+    // unproven)
+    TUnk_AEE500* m_pSideItem;
 };
 
 // table 0x7100E60B10, 0x38 bytes.
 class TUnk_E60B10 : public TUnk_E60718 {
 public:
+    // fn_7100AEE3C0 (SpatialTaskSlot's template) builds it (arguments by value: all are loaded before the stores).
+    TUnk_E60B10(AkUInt64 in_shapeID, AkUInt32 in_uSide, AkUInt32 in_uFirst, AkUInt32 in_uSecond)
+        : m_shapeID(in_shapeID), m_uSide(in_uSide), m_uFirst(in_uFirst), m_uSecond(in_uSecond) {}
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
     void fn_7100B403A0(SpatialManager* in_pManager);
-    AkUInt32 fn_7100B3F810(bool in_bArg) { return 2; }
+    AkUInt32 fn_7100B3F810() { return 2; }
     AkUInt32 fn_7100B42500() { return 26; }
     AkUInt32 fn_7100B42510() { return 9; }
     // Raises m_uFirst / m_uSecond to at least the given values (fn_7100AEE2F0 calls it on the task it already has for
