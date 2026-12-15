@@ -90,7 +90,8 @@ namespace grlib {
 bool CGLibDeviceObj::init() {
     nv::SetGraphicsAllocator(fn_71008D9F90, fn_71008D9FA0, fn_71008D9FB0, nullptr);
     nv::SetGraphicsDevtoolsAllocator(fn_71008D9FC0, fn_71008D9FD0, fn_71008D9FE0, nullptr);
-    nv::InitializeGraphics(malloc(0x800000), 0x800000);
+    const size_t graphicsMemorySize = 0x800000;  // the name is not the original's
+    nv::InitializeGraphics(malloc(graphicsMemorySize), graphicsMemorySize);
     m_vi.init();
     PFNNVNDEVICEGETPROCADDRESSPROC getProcAddress =
         reinterpret_cast<PFNNVNDEVICEGETPROCADDRESSPROC>(nvnBootstrapLoader("nvnDeviceGetProcAddress"));

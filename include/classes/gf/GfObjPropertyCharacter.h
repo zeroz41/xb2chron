@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_GFOBJPROPERTYCHARACTER_H
 #define CLASSES_GF_GFOBJPROPERTYCHARACTER_H
 
+#include <stddef.h>
 #include <string.h>
 #include "mm/mtl/Array.h"
 #include "mm/mtl/Vector.h"
@@ -27,7 +28,7 @@ public:
     // clears what the constructor clears and every entry of m_buffs (the constructors of the three properties
     // that hold one call it again)
     void reset() {
-        memset(&m_uiMaxHp, 0, 0xE);  // m_uiMaxHp to pad_C
+        memset(&m_uiMaxHp, 0, offsetof(GfObjPropertyCharacter, pad_C) + sizeof(pad_C));  // m_uiMaxHp (at 0) to pad_C
         pad_28 = -1;
         for (Buff* it = m_buffs.begin(); it != m_buffs.end(); ++it) {
             it->pad_0 = 0;

@@ -1221,7 +1221,7 @@ void GfObjUtil::setDeadParticle(GF_OBJ_HANDLE* handle, bool on, unsigned int par
     ml::ScnObjModel* model = acc.getScnModel();
     if (particle != 0 && model != nullptr) {
         ml::MdlVtxParticle params;
-        memcpy(&params, fw::EffectManager::sys()->m_particleParams[particle], 0x30);
+        memcpy(&params, fw::EffectManager::sys()->m_particleParams[particle], sizeof(params));
         params.m_alpha = alpha;
         ml::ScnObjAccMdlParticle access(acc.getScnModel());
         access.setParams(params);

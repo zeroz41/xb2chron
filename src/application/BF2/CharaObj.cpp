@@ -8608,8 +8608,8 @@ void TextCaption::render() {
 // two address computations differs from the original's: scheduling)
 TextManager::TextManager()
     : m_flags(0), m_dispFlags(0), pad_3c4(0), pad_3c8(0), pad_5c8(0), pad_5e0(0), pad_600(0), pad_5d0(0) {
-    memset(&m_lifeMax, 0, 0x2d);
-    memset(pad_5d8, 0, 0x8);
+    memset(&m_lifeMax, 0, offsetof(TextManager, pad_25d) - offsetof(TextManager, m_lifeMax));
+    memset(pad_5d8, 0, sizeof(pad_5d8));
 }
 
 void TextManager::clear() {

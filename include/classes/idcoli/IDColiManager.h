@@ -53,7 +53,9 @@ public:
     unsigned long m_reservedList[2];  // 0xC8, name is not the original's
     IDColiTreeTop* m_charTree;  // 0xD8, createColiCharacter's objects
     IDColiTreeTop* m_phantomTree;  // 0xE0, createColiPhantom's objects
-    unsigned int* m_gblIdBits;  // 0xE8, isGblId/setGblId's bits (0x400 bytes)
+    // m_gblIdBits' size in bytes: a bit for each of 0x2000 ids (the name is not the original's)
+    static const unsigned int GBL_ID_BITS_SIZE = 0x400;
+    unsigned int* m_gblIdBits;  // 0xE8, isGblId/setGblId's bits (GBL_ID_BITS_SIZE bytes)
     unsigned int m_subNum[3];  // 0xF0, IDColiAccMan::setSubNum's [s_nSubStkIdx]
     mtl::ALLOC_HANDLE m_allocHandle;  // 0xFC, the "Collision" heap
     IDColiMemHandleAllocator m_allocator;  // 0x100, allocates from m_allocHandle

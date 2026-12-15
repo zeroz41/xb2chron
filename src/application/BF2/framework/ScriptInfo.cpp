@@ -151,7 +151,7 @@ ScriptInfo::~ScriptInfo() {
     m_fileName.clear();
     // the handle, state and flags zeroed as one 16-byte block (the original's destructor stores them with one stp
     // through the handle's address)
-    memset(&m_handle, 0, 0x10);
+    memset(&m_handle, 0, offsetof(ScriptInfo, m_allocator) - offsetof(ScriptInfo, m_handle));
 }
 
 // the same steps as the destructor
@@ -166,7 +166,7 @@ void ScriptInfo::destroy() {
     m_path.clear();
     m_fileName.clear();
     // the handle, state and flags zeroed as one 16-byte block, as in the destructor
-    memset(&m_handle, 0, 0x10);
+    memset(&m_handle, 0, offsetof(ScriptInfo, m_allocator) - offsetof(ScriptInfo, m_handle));
 }
 
 void ScriptInfo::initialize(ScriptManager* manager, int id, void* buffer, unsigned int size) {

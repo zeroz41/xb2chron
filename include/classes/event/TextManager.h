@@ -1,6 +1,7 @@
 #ifndef CLASSES_EVENT_TEXTMANAGER_H
 #define CLASSES_EVENT_TEXTMANAGER_H
 
+#include <stddef.h>
 #include <string.h>
 #include "classes/event/IManager.h"
 #include "classes/mm/mtl/Singleton.h"
@@ -32,9 +33,9 @@ public:
         pad_5c8 = 0;
         pad_3c8 = 0;
         pad_600 = 0;
-        memset(&m_lifeMax, 0, 0x2d);
+        memset(&m_lifeMax, 0, offsetof(TextManager, pad_25d) - offsetof(TextManager, m_lifeMax));
         pad_5d0 = nullptr;
-        memset(pad_5d8, 0, 0x8);
+        memset(pad_5d8, 0, sizeof(pad_5d8));
         pad_5e0 = 0;
     }
 

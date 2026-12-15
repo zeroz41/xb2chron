@@ -1210,7 +1210,7 @@ DrEnvironmentMan::DrEnvironmentMan(DrMan* drMan, DrLightMan* lightMan, DrFogMan*
     m_lightMan = lightMan;
     m_fogMan = fogMan;
     m_lgtArg = lgtArg;
-    memset(m_objList, 0, 0x48);
+    memset(m_objList, 0, sizeof(DrEnvironmentMan) - offsetof(DrEnvironmentMan, m_objList));
     m_envColiMan = new (drMan->m_workHandle, nullptr, 0) DrEnvColiMan(drMan);
 }
 
@@ -1293,8 +1293,8 @@ DrEnvironmentObjLgt::DrEnvironmentObjLgt(const void* resource, DrMan* drMan, DrL
     m_resource = resource;
     m_weatherNum = 0;
     m_lgtData = nullptr;
-    memset(&m_dirLgt, 0, 0x20);
-    memset(m_lgtArrayNum, 0, 0x20);
+    memset(&m_dirLgt, 0, offsetof(DrEnvironmentObjLgt, m_fogObj) - offsetof(DrEnvironmentObjLgt, m_dirLgt));
+    memset(m_lgtArrayNum, 0, offsetof(DrEnvironmentObjLgt, m_weatherNum) - offsetof(DrEnvironmentObjLgt, m_lgtArrayNum));
     m_updateReq = 1;
 }
 

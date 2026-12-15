@@ -305,8 +305,8 @@ IDColiManager::IDColiManager(ml::Scn* scn, mtl::ALLOC_HANDLE parent, unsigned in
     m_phantomTree = nullptr;
     m_charTree = new (m_allocHandle, nullptr, 0) IDColiTreeTop();
     m_phantomTree = new (m_allocHandle, nullptr, 0) IDColiTreeTop();
-    m_gblIdBits = static_cast<unsigned int*>(mtl::MemManager::allocate(m_allocHandle, 0x400, 0x20, "no name", 0));
-    memset(m_gblIdBits, 0, 0x400);
+    m_gblIdBits = static_cast<unsigned int*>(mtl::MemManager::allocate(m_allocHandle, GBL_ID_BITS_SIZE, 0x20, "no name", 0));
+    memset(m_gblIdBits, 0, GBL_ID_BITS_SIZE);
 }
 
 IDColiManager::~IDColiManager() {
