@@ -21,6 +21,9 @@ public:
     AkUInt8 pad_8[0x10];
 };
 
+// Empty, unreferenced (the unit's first function; unit_7100A66EA0.cpp).
+void fn_7100A66EA0();
+
 // Hands out the TUnk_A6C1C0 singleton (the source plug-in node's +0x28 slot 10 returns it).
 TUnk_A6C1C0* fn_7100A6C150();
 

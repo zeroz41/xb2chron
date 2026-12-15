@@ -4,6 +4,9 @@
 
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
 
+// No caller and no data pointer reaches it (declared in unit_7100A66EA0.h).
+void fn_7100A66EA0() {}
+
 TUnk_A6AAE0::~TUnk_A6AAE0() {
     fn_7100A6ABC0();
 }
