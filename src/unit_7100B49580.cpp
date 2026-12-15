@@ -9,7 +9,7 @@ AkUInt32 TUnk_E60BB0::fn_7100B49580() {
 
     SpatialFnvHash32 hash;
     for (SpatialPathNode* it = m_nodes.Begin(); it != m_nodes.End(); ++it) {
-        AkUInt32 uId = it->m_pEdge ? it->m_pEdge->m_uId : it->m_pSurface->m_pPlane->m_uId;
+        AkUInt32 uId = it->m_pEdge ? it->m_pEdge->m_hash.Get() : it->m_pSurface->m_pPlane->m_uId;
         hash.Compute(&uId, sizeof(uId));
         AkUInt64 uKey = *it->m_pKey;
         hash.Compute(&uKey, sizeof(uKey));

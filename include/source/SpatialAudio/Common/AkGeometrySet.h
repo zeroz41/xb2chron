@@ -205,7 +205,7 @@ public:
 // Three floats / three doubles (role names, not the original's; inferred: the SDK's AkVector / AkVector64). Passed
 // by value, each is a homogeneous aggregate (registers s0-s2 / d0-d2).
 struct SpatialVec3f {
-    // The SDK's Ak3DVector operator roles (inferred; SpatialPathEdge's segment math uses them).
+    // The SDK's Ak3DVector operator roles (inferred; TUnk_E604B8's edge math uses them).
     SpatialVec3f operator-(const SpatialVec3f& in_b) const {
         SpatialVec3f v;
         v.X = X - in_b.X;
@@ -1091,12 +1091,97 @@ public:
 struct SpatialRoomPath;
 struct TUnk_AEF020;  // unit_7100B49580.h (SpatialNodeShape::m_seenIDs' items)
 
+// What an edge's two faces point at (fn_7100AEF480 stores one pointer in both, fn_7100AEF8A0 two; type not laid out,
+// TUnk_<user>; the name is not the original's).
+struct TUnk_AEF480Surface;
+
+// table 0x7100E604B8 (no RTTI; slots fn_7100AEEC70, fn_7100AEEC80): an edge, 0x68 bytes; its destructor does nothing.
+// A segment (start, unit direction, length) between two faces with their normals; a path node bends around it
+// (unit_7100B49580's SpatialPathNode::m_pEdge, fn_7100B49800) and a side of a SpatialNodeShape holds four
+// (TUnk_AEDA30, whose fn_7100AEAD30 averages their midpoints m_start + m_direction * m_fLength / 2). Roles read from
+// the code (fn_7100AEF480 builds one from two points, fn_7100AEF610 hashes it); the names are not the original's.
+class TUnk_E604B8 {
+public:
+    TUnk_E604B8()
+        : m_start(), m_direction(), m_normalA(), m_normalB(), m_geometryID(0), m_pSurfaceA(0), m_pSurfaceB(0),
+          m_fLength(0.0f), m_uGroup(0), m_bFixedId(false) {}
+    virtual ~TUnk_E604B8() {}
+
+    // Sets m_hash to the FNV-1 hash of in_key, in_value and in_index (fn_7100AEABD0 calls it on its four items
+    // with indices 0..3; argument roles inferred).
+    void fn_7100AF0020(AkUInt64 in_key, AkUInt32 in_value, AkUInt32 in_index);
+    // Unless m_bFixedId, the id becomes the FNV-1 hash of the segment and the two normals (start, direction,
+    // length, normal A, normal B; role inferred from the code).
+    void fn_7100AEF610();
+    // Builds the edge from in_start to in_end with one face (both normals perpendicular to the edge, away from and
+    // towards in_point's side): AK_Fail when the ends meet or in_point lies on the line (roles read from the code).
+    AKRESULT fn_7100AEF480(const SpatialVec3f& in_start, const SpatialVec3f& in_end, const SpatialVec3f& in_point,
+                           const TUnk_AEF480Surface* in_pSurface);
+    // The point of the edge a path from in_from to in_to bends around, kept 0.0001 inside the ends; whether the
+    // bend lies on the edge (role inferred from the code).
+    bool fn_7100AEFDD0(const SpatialVec3f& in_from, const SpatialVec3f& in_to, SpatialVec3f& out_point) const;
+    // Which side of the edge in_point lies on from its offsets along m_normalA / m_normalB, within a tolerance
+    // scaled by the point's size: 0, 1, -1 (both or neither within it) or -2 (role inferred from the code).
+    int fn_7100AEFB60(const SpatialVec3f& in_point) const;
+    // The FNV-1 64-bit hash of in_flag, in_key and the id (fn_7100AF0CB0 looks it up in a bucket table; argument
+    // roles inferred).
+    AkUInt64 fn_7100AF02B0(const AkUInt64& in_key, AkUInt8 in_flag) const;
+    // The FNV-1 32-bit hash of the id and in_key: what fn_7100B49580 (unit_7100B49580) hashes per edge node of a
+    // path; SpatialPathA's points keep it (fn_7100AF87C0). Owner class inferred from the id at +0x8 and that pattern.
+    AkUInt32 fn_7100AF00F0(const AkUInt64& in_key) const;
+    // in_point pushed off the edge by twice a tolerance scaled by its size, along the two faces' in-plane
+    // directions (m_direction x m_normalA, m_normalB x m_direction) or their normals (role inferred from the code).
+    SpatialVec3f fn_7100AF0190(SpatialVec3f in_point) const;
+    // Compares the angles of in_a and in_b about the edge (their offsets square to m_direction) against the
+    // m_normalA x m_direction axis (role inferred from the code).
+    bool fn_7100AEFC30(const SpatialVec3f& in_a, const SpatialVec3f& in_b) const;
+    // The same test for two directions, in_b taken reversed (role inferred from the code).
+    bool fn_7100AEFD10(const SpatialVec3f& in_a, const SpatialVec3f& in_b) const;
+
+    SpatialFnvHash32 m_hash;      // +0x8: the edge's id (the builder stores the offset basis; role unproven)
+    SpatialVec3f m_start;         // +0xC: the segment's first end (role unproven)
+    SpatialVec3f m_direction;     // +0x18: unit direction from m_start (role unproven)
+    SpatialVec3f m_normalA;       // +0x24: dotted with a point's offset from m_start (role unproven)
+    SpatialVec3f m_normalB;       // +0x30 (role unproven)
+    // +0x40: fn_7100AEABD0 copies its side's m_pTransform +0x8 into it, cleared on detach (inferred: the side's
+    // transform is a SpatialItemEntry, whose +0x8 is m_geometryID; fn_7100AE1F80 hands the side to
+    // SpatialItemB8::fn_7100B2D420. Role unproven, the name is not the original's)
+    AkUInt64 m_geometryID;
+    const TUnk_AEF480Surface* m_pSurfaceA;  // +0x48: the face of m_normalA (role unproven)
+    const TUnk_AEF480Surface* m_pSurfaceB;  // +0x50: the face of m_normalB (role unproven)
+    AkReal32 m_fLength;           // +0x58: the segment's length along m_direction (role unproven)
+    AkUInt32 m_uGroup;            // +0x5C: fn_7100AEABD0 copies its shape's +0x130 into it (role unproven)
+    bool m_bFixedId;              // +0x60: set, fn_7100AEF610 keeps m_hash (role read from the code)
+};
+
+// The out-of-line constructed 0x38-byte object a side keeps per edge face (fn_7100B28E90, unit_7100B28E90, not
+// written: identity quaternion (0,0,0,1), then the unit axes (0,0,1), (0,1,0), (1,0,0) and -1.0; fn_7100B1F6A0 builds
+// arrays of the 0x40-byte holder). TUnk_<constructor>; the name is not the original's.
+class TUnk_B28E90 {
+public:
+    TUnk_B28E90();
+
+private:
+    AkReal32 m_values[14];  // not laid out (see above)
+};
+
+// A TUnk_B28E90 tied to the edge it belongs to (0x40; TUnk_AEDA30 holds two per edge, fn_7100AEABD0 sets m_pEdge).
+// Role name, not the original's.
+struct SpatialEdgeFrame {
+    SpatialEdgeFrame() : m_pEdge(0) {}
+
+    TUnk_B28E90 m_frame;
+    TUnk_E604B8* m_pEdge;  // +0x38 (role read from fn_7100AEABD0)
+};
+
 // One side of a SpatialNodeShape (0x3B8 bytes; TUnk_<constructor>: no table, role unknown, the names are not the
-// original's). fn_7100AEDA30 builds it: four TUnk_E604B8 (0x68 each, FNV seed 0x811C9DC5 at +0x8), eight 0x40-byte
-// members (fn_7100B28E90) from +0x1A0, then pointers at +0x398 / +0x3A8 / +0x3B0.
+// original's). fn_7100AEDA30 builds it: four edges (TUnk_E604B8, their ids fixed), eight SpatialEdgeFrame from
+// +0x1A0, then pointers at +0x3A0 / +0x3A8 / +0x3B0.
 // The transform a side reads through +0x3A0 (not laid out yet; TUnk_<user>, the name is not the original's).
 struct TUnk_AEAD30Transform;
 struct TUnk_AEDA30 {
+    // fn_7100AEDA30 (SpatialNodeShape::fn_7100AEDBD0 also rebuilds a detached side with it).
+    TUnk_AEDA30();
     // A point of the side in world space (fn_7100AEAD30, unit_7100ADFE40: the four corners' mean through the
     // transform at +0x3A0; roles read from the code).
     SpatialVec3d fn_7100AEAD30();
@@ -1105,7 +1190,8 @@ struct TUnk_AEDA30 {
     SpatialVec3d fn_7100AEAEB0();
     SpatialVec3d fn_7100AEB000();
 
-    unsigned char pad_0[0x3A0];
+    TUnk_E604B8 m_edges[4];           // +0x0 (role read from fn_7100AEAD30)
+    SpatialEdgeFrame m_frames[8];     // +0x1A0: two per edge (fn_7100AEABD0; role unproven)
     // +0x3A0: the transform fn_7100AEAD30 / fn_7100AEAEB0 apply (rotation floats +0x10, position doubles +0x20, scale
     // floats +0x38); the side is unused while it is null (role read from the code, not the original's name)
     const TUnk_AEAD30Transform* m_pTransform;
@@ -1707,22 +1793,6 @@ private:
     unsigned char m_uFlags;  // +0x80: bits, 0x10 from the constructor, 4 set by fn_7100B2CFA0 (roles unproven; not the original's name)
     double m_boxMin[3];
     double m_boxMax[3];
-};
-
-// table 0x7100E604B8 (no RTTI; slots fn_7100AEEC70, fn_7100AEEC80). Used by fn_7100AEDA30 and fn_7100B1FD00;
-// 0x68 bytes, its destructor does nothing.
-class TUnk_E604B8 {
-public:
-    virtual ~TUnk_E604B8() {}
-
-    // Sets m_hash to the FNV-1 hash of in_key, in_value and in_index (fn_7100AEABD0 calls it on its four items
-    // with indices 0..3; argument roles inferred).
-    void fn_7100AF0020(AkUInt64 in_key, AkUInt32 in_value, AkUInt32 in_index);
-
-    SpatialFnvHash32 m_hash;  // +0x8: the builder stores the offset basis (role unproven)
-
-private:
-    unsigned char pad_C[0x5C];
 };
 
 // table 0x7100E60638 (no RTTI; slots fn_7100B1BF60, fn_7100B1BF50). fn_7100B14FA0 keeps one on its stack;

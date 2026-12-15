@@ -224,37 +224,6 @@ struct SpatialPathSurface {
     TUnk_B49800* m_pPlane;  // +0x48 (role unproven)
 };
 
-// What a path node's m_pEdge points at: its id at +0x8 (role names, not the original's). fn_7100AEFDD0 (in
-// TUnk_E604B8's unit) reads a segment from +0xC (origin), +0x18 (direction) and +0x58 (length).
-struct SpatialPathEdge {
-    // The point of the edge a path from in_from to in_to bends around, kept 0.0001 inside the ends; whether the
-    // bend lies on the edge (role inferred from the code).
-    bool fn_7100AEFDD0(const SpatialVec3f& in_from, const SpatialVec3f& in_to, SpatialVec3f& out_point) const;
-    // Which side of the edge in_point lies on from its offsets along m_normalA / m_normalB, within a tolerance
-    // scaled by the point's size: 0, 1, -1 (both or neither within it) or -2 (role inferred from the code).
-    int fn_7100AEFB60(const SpatialVec3f& in_point) const;
-    // The FNV-1 64-bit hash of in_flag, in_key and m_uId (fn_7100AF0CB0 looks it up in a bucket table; argument
-    // roles inferred).
-    AkUInt64 fn_7100AF02B0(const AkUInt64& in_key, AkUInt8 in_flag) const;
-    // in_point pushed off the edge by twice a tolerance scaled by its size, along the two faces' in-plane
-    // directions (m_direction x m_normalA, m_normalB x m_direction) or their normals (role inferred from the code).
-    SpatialVec3f fn_7100AF0190(SpatialVec3f in_point) const;
-    // Compares the angles of in_a and in_b about the edge (their offsets square to m_direction) against the
-    // m_normalA x m_direction axis (role inferred from the code).
-    bool fn_7100AEFC30(const SpatialVec3f& in_a, const SpatialVec3f& in_b) const;
-    // The same test for two directions, in_b taken reversed (role inferred from the code).
-    bool fn_7100AEFD10(const SpatialVec3f& in_a, const SpatialVec3f& in_b) const;
-
-    AkUInt8 pad_0[0x8];
-    AkUInt32 m_uId;           // +0x8 (role unproven)
-    SpatialVec3f m_start;     // +0xC: the segment's first end (role unproven)
-    SpatialVec3f m_direction; // +0x18: unit direction from m_start (role unproven)
-    SpatialVec3f m_normalA;   // +0x24: dotted with a point's offset from m_start (role unproven)
-    SpatialVec3f m_normalB;   // +0x30 (role unproven)
-    AkUInt8 pad_3C[0x1C];
-    AkReal32 m_fLength;       // +0x58: the segment's length along m_direction (role unproven)
-};
-
 // One point of a path, 0x28 bytes: fn_7100B49580 hashes the id of its edge (or else of its surface) and the 64-bit
 // key it points at (role names, not the original's).
 struct SpatialPathNode {
@@ -266,7 +235,7 @@ struct SpatialPathNode {
     AkUInt8 pad_0[0xC];
     AkInt32 m_eKind;               // +0xC: the last node's kind 1 enters the hash (role unproven)
     SpatialPathSurface* m_pSurface;  // +0x10 (role unproven)
-    SpatialPathEdge* m_pEdge;        // +0x18: null for a reflection point (role unproven)
+    TUnk_E604B8* m_pEdge;            // +0x18: null for a reflection point (role unproven)
     AkUInt64* m_pKey;                // +0x20 (role unproven)
 };
 
