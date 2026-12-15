@@ -341,10 +341,29 @@ struct TUnk_E5B5A0List {
             m_items.EraseSwap(it);
         }
     }
+    // Moves the subscribers whose key fits in_scope (each level at its wildcard or equal) into io_dest, adding the
+    // ones it does not list yet with its state (fn_7100A194E0, out of line in unit_7100A17480; called by
+    // fn_7100A17480 and fn_7100A2C4C0 with a key copy). Role name, not the original's.
+    void fn_7100A194E0(TUnk_E5B5A0List& io_dest, TUnk_SwitchRtpcKey in_scope);
 
     AkNodeArray<TUnk_E5B5A0ListItem<T> > m_items;  // +0x0
     AkUInt8 m_uFlags;                             // +0x10 (role unproven)
 };
+
+template <typename T>
+void TUnk_E5B5A0List<T>::fn_7100A194E0(TUnk_E5B5A0List& io_dest, TUnk_SwitchRtpcKey in_scope) {
+    for (typename AkNodeArray<TUnk_E5B5A0ListItem<T> >::Iterator it = m_items.BeginIt(); it != m_items.EndIt();) {
+        if ((*it).m_pSubscriber->fn_710097F0C0()->MatchValidFields(in_scope)) {
+            if (io_dest.m_items.FindEx(*it) == io_dest.m_items.EndIt()) {
+                (*it).m_eState = io_dest.m_uFlags >> 2;
+                io_dest.m_items.AddLast(*it);
+            }
+            m_items.EraseSwap(it);
+        } else {
+            ++it;
+        }
+    }
+}
 
 // table lbl_7100E5B5A0 (abstract: D0 fn_7100A2BB20 traps; destructor fn_7100A2EDE0): an index-6 object of 0x98 bytes
 // from pool 2, made by fn_7100A2B9B0 as one of its three derived classes. Named after its table; the name is not the

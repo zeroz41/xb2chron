@@ -148,3 +148,6 @@ template TUnk_A17B50PlayingNode* AkNodeSortedKeyArray<TUnk_A17B50PlayingNode, Ak
 template TUnk_A17B50TargetNode* AkNodeSortedKeyArray<TUnk_A17B50TargetNode, AkUInt32>::Set(AkUInt32, bool*);
 template TUnk_A17B50MidiChannelNode* AkNodeSortedKeyArray<TUnk_A17B50MidiChannelNode, AkUInt8>::Set(AkUInt8, bool*);
 template TUnk_A17B50NoteNode* AkNodeSortedKeyArray<TUnk_A17B50NoteNode, AkUInt8>::Set(AkUInt8, bool*);
+
+// fn_7100A194E0: the subscriber move fn_7100A17480 and fn_7100A2C4C0 (unit_7100A2B760) call, out of line here.
+template void TUnk_E5B5A0List<TUnk_SwitchAware>::fn_7100A194E0(TUnk_E5B5A0List&, TUnk_SwitchRtpcKey);
