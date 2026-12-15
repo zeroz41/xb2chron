@@ -9,9 +9,6 @@
 // looked for in, and the file system calls on Switch (nn::fs). Read like the SDK samples' CAkMultipleFileLocation
 // and its NX file helpers; an inference from the code, not a name from a symbol.
 
-// The SDK's signed byte (AkInt8: a stream priority, AkPriority).
-typedef signed char AkInt8;
-
 // The longest path, its terminator included (inferred AK_MAX_PATH: the path buffers are 0x104 bytes).
 #define AK_MAX_PATH 260
 // The id of no file (inferred AK_INVALID_FILE_ID).
@@ -50,6 +47,9 @@ struct TUnk_FileOpenData {
     // a file by name: no id, read mode (inferred AkFileOpenData's name constructor)
     TUnk_FileOpenData(const char* fileName, const TUnk_FileFlags* flags)
         : m_fileName(fileName), m_fileId(AK_INVALID_FILE_ID), m_flags(flags), m_openMode(0) {}
+    // a file by id: no name, read mode (inferred AkFileOpenData's id constructor; the pin fn_7100B61CA0 builds one)
+    TUnk_FileOpenData(AkUInt32 fileId, const TUnk_FileFlags* flags)
+        : m_fileName(nullptr), m_fileId(fileId), m_flags(flags), m_openMode(0) {}
 
     const char* m_fileName;
     AkUInt32 m_fileId;

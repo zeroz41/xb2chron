@@ -11,6 +11,7 @@
 // and Clone call allocator slot 2 as Malloc(size, file, line) (the "D:/wwise/SDK/source/..." __FILE__ string and
 // __LINE__ of AK_PLUGIN_NEW), Term calls slot 3 as Free(object) (AK_PLUGIN_DELETE).
 
+typedef signed char AkInt8;  // a stream priority (AkPriority)
 typedef unsigned char AkUInt8;
 typedef short AkInt16;
 typedef unsigned short AkUInt16;
