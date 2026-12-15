@@ -157,3 +157,21 @@ void TUnk_E606A0::fn_7100B3D700(AkUInt32 in_uFrames) {
 }
 
 TUnk_B3D790* TUnk_E606A0::fn_7100B3D790() { return 0; }
+
+ TUnk_B36EE0* TUnk_B38480Map::fn_7100B38480(AkUInt64 in_key) {
+    TUnk_B163A0Ref* pItem = Exists(in_key);
+    if (pItem) {
+        return pItem->m_pObject;
+    }
+    bool bExists;
+    pItem = Set(in_key, bExists);
+    if (!pItem) {
+        return 0;
+    }
+    TUnk_B36EE0* pObject = AkNew(10, TUnk_B36EE0());
+    pItem->m_pObject = pObject;
+    if (!pObject) {
+        Remove(*pItem);
+    }
+    return pObject;
+}

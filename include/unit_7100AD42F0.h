@@ -95,18 +95,78 @@ public:
     AkUInt32 m_uState;  // +0x60: cleared by TUnk_B36EE0::fn_7100B37320 (role unproven; not the original's name)
     AkUInt8 pad_64[0xC];
 };
+// A 0x38-byte segment (TUnk_<constructor>, unit_7100B36E50; role inferred from fn_7100B36770, which builds one from a
+// start point and the vector to the end, appends it to its +0x40 pool-9 array (GrowArray fn_7100B39720) and adds the
+// distance walked to m_fLength). The names are not the original's.
+struct TUnk_B36E50 {
+    TUnk_B36E50();  // fn_7100B36E50: all zero
+    TUnk_B36E50(const SpatialVec3d& in_origin, const SpatialVec3d& in_direction);  // fn_7100B36E70
+
+    SpatialVec3d m_direction;  // +0x0 (role unproven)
+    SpatialVec3d m_origin;     // +0x18 (role unproven)
+    AkReal32 m_fLength;        // +0x30 (role unproven)
+    bool m_bFirst;             // +0x34: true when built from two vectors (role unproven)
+    bool m_bSecond;            // +0x35 (role unproven)
+};
+// The items TUnk_B36F80 chains in its buckets through their first field (role unknown).
+struct TUnk_B36F80Item {
+    TUnk_B36F80Item* pNextItem;
+};
+// TUnk_B36EE0's member at +0x28 (TUnk_<destructor>, unit_7100B36E50; role unknown, the names are not the original's): a
+// pool-9 array and a chained hash list over pool-9 buckets (inferred: the SDK's AkHashListBare; the items are not
+// owned). TUnk_B36EE0's constructor zeroes all but the word at +0x24.
+struct TUnk_B36F80 {
+    // Walks the chained items (inferred AkHashListBare::IteratorEx, as TUnk_AE3D00's).
+    struct IteratorEx {
+        AkPoolArray<TUnk_B36F80Item*, 9>* pTable;
+        AkUInt32 uiTable;
+        TUnk_B36F80Item* pItem;
+        TUnk_B36F80Item* pPrevItem;
+
+        IteratorEx& operator++() {
+            pPrevItem = pItem;
+            pItem = pItem->pNextItem;
+            while (pItem == NULL && ++uiTable < pTable->m_uLength) {
+                pPrevItem = NULL;
+                pItem = pTable->m_pItems[uiTable];
+            }
+            return *this;
+        }
+    };
+
+    TUnk_B36F80() : m_uNumItems(0), m_uState(0) {}
+    // Unlinks every chained item, then terms the buckets and the array (fn_7100B36F80).
+    ~TUnk_B36F80();
+
+    AkPoolArray<AkUInt8, 9> m_values;           // +0x0: item type unknown
+    AkPoolArray<TUnk_B36F80Item*, 9> m_buckets;  // +0x10
+    AkUInt32 m_uNumItems;  // +0x20: counted down as the destructor unlinks the bucket items
+    AkUInt8 pad_24[0x4];
+    AkUInt32 m_uState;     // +0x28: cleared last by the destructor (role unproven)
+};
 // unit_7100B36E50's pool-10 object a SpatialManager keeps at +0x88 (TUnk_<destructor>: no table, role unknown).
 // Its destructor terms m_entries, then the member at +0x28 (fn_7100B36F80).
 class TUnk_B36EE0 {
 public:
+    TUnk_B36EE0();   // fn_7100B36EA0 (unit_7100B36E50; 0x58 bytes from pool 10, TUnk_B38480Map::fn_7100B38480)
     ~TUnk_B36EE0();  // fn_7100B36EE0
     // Clears m_bSet and every entry's m_uState (unit_7100B37200; caller fn_7100B19220, AkGeometrySet.cpp's unit).
     void fn_7100B37320();
+    // unit_7100B37200 (not written; roles unproven): fn_7100B375C0 sets the object up for in_uOwnerKey's owner in
+    // in_pManager; fn_7100B37B40 relates it to in_pOther (in_pManager unused there: its callers leave x1 unset),
+    // setting *io_pbFlag. Both answer AK_Success or AK_Fail.
+    AKRESULT fn_7100B375C0(SpatialManager* in_pManager, AkUInt64 in_uOwnerKey, AkUInt32 in_uValue);
+    AKRESULT fn_7100B37B40(SpatialManager* in_pManager, TUnk_B36EE0* in_pOther, bool* io_pbFlag);
 
-    AkUInt8 pad_0[0x10];
+    // +0x0: the owner key fn_7100B375C0 stores and looks up with SpatialManager::fn_7100B15380 (-1 when built; the
+    // name is not the original's)
+    AkUInt64 m_uOwnerKey;
+    SpatialItemEntry* m_pEntry;  // +0x8: fn_7100B375C0's SpatialManager::fn_7100B144E0 result for that owner
     AkPoolArray<TUnk_B35C00, 9> m_entries;  // +0x10 (the name is not the original's)
     bool m_bSet;                             // +0x20 (role unproven; not the original's name)
+    TUnk_B36F80 m_table;                     // +0x28 (the name is not the original's)
 };
+struct TUnk_B38480Map;
 // A 0x10-byte value with an out-of-line destructor (TUnk_<destructor>, unit_7100B37200; role unknown): a pool-9 array
 // of pool-9 key arrays (key, value: fn_7100B38960 stores an object under its first field as the key; the value's type
 // is not recovered); the destructor terms each inner array, then the outer one.
@@ -117,6 +177,13 @@ public:
     // Removes the item of in_key from every inner array; whether one was removed (caller fn_7100B16560, which runs it
     // over SpatialManager's +0x78 values; role unproven).
     bool fn_7100B39380(AkUInt64 in_key);
+    // For every key of in_pKeys: its object in io_pMap (made when missing), set up and related with the objects of
+    // the later keys, then handed to fn_7100B38960 with the last one that set the flag; AK_Fail when an object could
+    // not be made or set up (caller fn_7100B19220 with SpatialManager's m_objects; roles unproven).
+    AKRESULT fn_7100B385E0(const AkPoolArray<AkUInt64, 9>* in_pKeys, TUnk_B38480Map* io_pMap,
+                           SpatialManager* in_pManager, AkUInt32 in_uValue);
+    // unit_7100B37200 (0xA14 bytes, not written): files in_pObject (and in_pLinked, may be null) in m_lists.
+    void fn_7100B38960(TUnk_B36EE0* in_pObject, TUnk_B36EE0* in_pLinked);
 
     AkPoolArray<AkPoolKeyArray<AkUInt64, AkUInt64, 9>, 9> m_lists;  // +0x0 (the name is not the original's)
 };
@@ -129,8 +196,60 @@ struct TUnk_B163A0Item {
     TUnk_B383E0 m_value;  // +0x8
 };
 struct TUnk_B163A0Ref {
-    AkUInt64 m_key;           // (role unproven)
+    // As the sorted Set (fn_7100B3B740) and its Insert (fn_7100B3B9C0) build each new item: key -1.
+    TUnk_B163A0Ref() : m_uKey((AkUInt64)-1) {}
+    AkUInt64 GetKey() const { return m_uKey; }
+    // Items compare by key (the linear search of TUnk_B38480Map::Remove; inferred: the SDK's MapStruct operator==).
+    bool operator==(const TUnk_B163A0Ref& in_rOther) const { return m_uKey == in_rOther.m_uKey; }
+
+    AkUInt64 m_uKey;          // (role unproven)
     TUnk_B36EE0* m_pObject;   // +0x8: deleted to pool 10
+};
+// SpatialManager's m_objects: TUnk_B36EE0 objects sorted by key (TUnk_<first member>, role unknown; the name is not the
+// original's).
+struct TUnk_B38480Map : public AkPoolSortedKeyArray<AkUInt64, TUnk_B163A0Ref, 9> {
+    // The object of in_key, made (pool 10) when missing; null when no item or object could be made (unit_7100B37200;
+    // callers fn_7100B385E0, which also has it inline).
+    TUnk_B36EE0* fn_7100B38480(AkUInt64 in_key);
+    // The base's Set without its noinline: fn_7100B385E0 has it inline where it inlines fn_7100B38480, which calls
+    // the out-of-line copy fn_7100B3B740 (its Insert fn_7100B3B9C0 stays out of line).
+    TUnk_B163A0Ref* Set(AkUInt64 in_key, bool& out_bExists) {
+        TUnk_B163A0Ref* pItem = BinarySearchSet(in_key, out_bExists);
+        if (!out_bExists) {
+            if (pItem) {
+                pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+            } else {
+                pItem = this->AddLast();
+            }
+            if (pItem) {
+                pItem->m_uKey = in_key;
+            }
+        }
+        return pItem;
+    }
+    // The first item equal to in_rItem walking from the start, else the end (inferred: the SDK's AkArray::FindEx;
+    // its caller keeps the end compare).
+    TUnk_B163A0Ref* FindEx(const TUnk_B163A0Ref& in_rItem) const {
+        TUnk_B163A0Ref* it = m_pItems;
+        for (TUnk_B163A0Ref* itEnd = m_pItems + m_uLength; it != itEnd; ++it) {
+            if (*it == in_rItem) {
+                break;
+            }
+        }
+        return it;
+    }
+    // Removes the first item equal to in_rItem (inferred: the SDK's AkArray::Remove; the later items move down, the
+    // item compared with the last one).
+    void Remove(const TUnk_B163A0Ref& in_rItem) {
+        TUnk_B163A0Ref* it = FindEx(in_rItem);
+        if (it != m_pItems + m_uLength) {
+            TUnk_B163A0Ref* pLastItem = m_pItems + (m_uLength - 1);
+            if (it < pLastItem) {
+                AKPLATFORM::AkMemMove(it, it + 1, (AkUInt32)(pLastItem - it) * sizeof(TUnk_B163A0Ref));
+            }
+            m_uLength--;
+        }
+    }
 };
 
 // The pool-9 items of SpatialManager's hash at +0x60 (TUnk_<function>: no table, role unknown; the names are not the
@@ -219,7 +338,7 @@ public:
     AkUInt32 m_uNumRecords;  // +0x70
     AkUInt8 pad_74[0x4];
     AkPoolArray<TUnk_B163A0Item, 0> m_values;  // +0x78 (the name is not the original's)
-    AkPoolArray<TUnk_B163A0Ref, 9> m_objects;  // +0x88 (the name is not the original's)
+    TUnk_B38480Map m_objects;  // +0x88 (the name is not the original's)
     AkUInt8 pad_98[0x20];
     // +0xB8..+0xC8: the SpatialItemB8 chain (fn_7100B15DB0 / fn_7100B15DF0 / fn_7100B16480; fn_7100B186C0 walks it
     // from fn_7100ADABB0's manager). The names are not the original's.
