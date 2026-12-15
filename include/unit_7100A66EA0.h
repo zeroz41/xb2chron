@@ -89,6 +89,9 @@ public:
     // appends a TUnk_A34BC0Item to io_pOut (unit_7100A34280; the TUnk_E54410 slot of the node root and of TUnk_E5B138
     // forward to it).
     void fn_7100A34BC0(AkUInt32 in_uID, AkNodeArray<TUnk_A34BC0Item>* io_pOut);
+    // The entry whose m_uValue is in_uValue, else the end (a halving search: the entries are ordered by m_uValue;
+    // TUnk_A6C5A0::fn_7100A6CE60 compares the result with the end; not written).
+    TUnk_A6AAE0Item** fn_7100A6B1E0(AkUInt32 in_uValue);
 
     TUnk_A6AAE0Item** m_items;  // +0x0
     AkUInt32 m_length;          // +0x8

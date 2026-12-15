@@ -382,7 +382,7 @@ TUnk_A4BE10* TUnk_E5BE80::fn_7100A44550(AkUInt32 in_uIndex, TUnk_A4AA70Result& o
     return m_pNode->fn_7100A4AA70(in_uIndex, out_result, m_rtpcKey.GameObj());
 }
 
-TUnk_A6D000Item* TUnk_E5BE80::fn_7100A44570() {
+TUnk_A0B8D0* TUnk_E5BE80::fn_7100A44570() {
     return m_pNode->fn_7100A4A9F0(m_rtpcKey.GameObj());
 }
 

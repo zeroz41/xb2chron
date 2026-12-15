@@ -7,17 +7,16 @@
 
 class TUnk_A0B2C0;
 class TUnk_A4BE10;
+class TUnk_A70410;  // unit_71009F6DB0.h (the game object)
 
 // The object TUnk_A6C5A0 keeps at +8 and per key (handed out by fn_7100A6C680); its layout is in unit_7100A02D00.h, next to the
 // entry list it holds.
 struct TUnk_A6C680;
 struct TUnk_A0B8D0Entry;
 struct TUnk_A0B8D0;
-// What TUnk_A6C5A0::fn_7100A6D000 hands out (a member at +0x20 or +0x8 of the objects it looks at; fn_7100ABD600 reads
-// a count at its +0x8). Not recovered; named after the function, not the original's.
-class TUnk_A6D000Item;
 template <typename T>
 struct AkNodeArray;  // unit_7100A48490.h
+struct TUnk_A6C5A0Map;  // unit_7100A48490.h (after AkNodeArray)
 
 // One entry of TUnk_A6C5A0's map: the object for one key (game object). Role names, not the original's.
 struct TUnk_A6C5A0Item {
@@ -38,14 +37,16 @@ public:
     bool fn_7100A6D120(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag);
     // Entry in_index of the object at +8 (TUnk_E5A830 passes null as the key), or null.
     TUnk_A0B8D0Entry* fn_7100A6D080(AkUInt8 in_index, const void* in_pKey);
-    // What the node root's slot 65 answers for in_pKey (the item kept for the key at +0x10, else +0x8's, else the
-    // owner's; not written).
-    TUnk_A6D000Item* fn_7100A6D000(const void* in_pKey);
-    // Entry in_index's value for in_pNode (its own property list or override first, then the entries for in_pKey;
-    // a float converted, or a byte); not written. TUnk_A4BE10::fn_7100A51290 forwards to it.
-    AkInt32 fn_7100A6CE60(AkUInt8 in_index, const void* in_pKey, TUnk_A4BE10* in_pNode);
-    // Called by the node root's fn_7100A4EF80 with the node (0x134 bytes; not written).
-    AkUInt32 fn_7100A6CD20(const void* in_pKey, TUnk_A4BE10* in_pNode);
+    // What the node root's slot 65 answers for in_pKey: the entry list of the object kept for the key at +0x10, else
+    // +0x8's, else the owner's block's.
+    TUnk_A0B8D0* fn_7100A6D000(const void* in_pKey);
+    // Entry in_index's value for in_pNode: the node's own value of property 0x30 | in_index << 8 (fn_7100A4B320,
+    // converted), else m_value of fn_7100A6D080's entry for in_pGameObj. TUnk_A4BE10::fn_7100A51290 forwards to it.
+    // The keys are game objects: the node's value is asked for in_pGameObj's TUnk_SwitchRtpcKey.
+    AkInt32 fn_7100A6CE60(AkUInt8 in_index, TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode);
+    // The node's own value of property 0x31 (fn_7100A4B320, converted), else the list flag of the object kept for
+    // in_pGameObj, else +0x8's, else the owner's (TUnk_A4BE10::fn_7100A4EF80 forwards to it).
+    AkInt32 fn_7100A6CD20(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode);
     // Sets the list flag of the object at +8 and of every object in the map; AK_Success.
     AKRESULT fn_7100A6D240(bool in_bFlag);
     // As fn_7100A6D240, *out_pbChanged true when one of them had the other value.
@@ -61,7 +62,7 @@ public:
     TUnk_A0B2C0* m_pOwner;   // +0x0
     TUnk_A6C680* m_pTarget;  // +0x8 (the name is not the original's)
     // +0x10: the objects per key, made on demand from pool 4 (the name is not the original's)
-    AkNodeArray<TUnk_A6C5A0Item>* m_pMap;
+    TUnk_A6C5A0Map* m_pMap;
 };
 
 // Sets the sound engine's buffer settings: g_uSampleRate, g_uNumSamplesPerFrame, the buffer tick and its quarter

@@ -7,6 +7,7 @@
 #include "unit_7100A90F00.h"  // g_pTransitionManager
 #include "unit_71009CF7B0.h"  // g_uSampleRate, g_uNumSamplesPerFrame, g_uQuarterBufferTickMs
 #include "unit_7100A3BD60.h"  // g_iAudioWaitTimeMs
+#include "unit_7100A13620.h"  // TUnk_SwitchRtpcKey
 
 TUnk_A6C1C0::TUnk_A6C1C0() : m_uFlags(0), m_uFirstLimit(0x400000), m_uSecondLimit(0x40) {}
 
@@ -58,6 +59,71 @@ TUnk_A6C5A0::~TUnk_A6C5A0() {
         AkDelete(4, m_pTarget);
         m_pTarget = 0;
     }
+}
+
+AkInt32 TUnk_A6C5A0::fn_7100A6CD20(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode) {
+    if (in_pNode && in_pNode->HasOwnValue(0x31)) {
+        TUnk_SwitchRtpcKey key;
+        key.GameObj() = in_pGameObj;
+        return in_pNode->fn_7100A4B320(TUnk_StateKey(0x31), key);
+    }
+    if (m_pMap) {
+        TUnk_A6C680** ppObject = m_pMap->Exists(in_pGameObj);
+        if (ppObject) {
+            return (*ppObject)->m_list.m_bFlag;
+        }
+    }
+    if (m_pTarget) {
+        return m_pTarget->m_list.m_bFlag;
+    }
+    return m_pOwner->fn_7100A0B7D0();
+}
+
+AkInt32 TUnk_A6C5A0::fn_7100A6CE60(AkUInt8 in_index, TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode) {
+    if (in_pNode && m_pOwner->fn_7100A0B800(in_index)) {
+        AkUInt32 uKey = (in_index << 8) | 0x30;
+        if (in_pNode->HasOwnValue(uKey)) {
+            // A named key made before the game-object key: the original stores it first (fn_7100A6CD20 passes a
+            // temporary, stored last).
+            TUnk_StateKey stateKey(uKey);
+            TUnk_SwitchRtpcKey key;
+            key.GameObj() = in_pGameObj;
+            return in_pNode->fn_7100A4B320(stateKey, key);
+        }
+    }
+    TUnk_A0B8D0Entry* pEntry = fn_7100A6D080(in_index, in_pGameObj);
+    return pEntry ? pEntry->m_value : 0;
+}
+
+TUnk_A0B8D0* TUnk_A6C5A0::fn_7100A6D000(const void* in_pKey) {
+    if (m_pMap) {
+        TUnk_A6C680** ppObject = m_pMap->Exists(in_pKey);
+        if (ppObject) {
+            return &(*ppObject)->m_list;
+        }
+    }
+    if (m_pTarget) {
+        return &m_pTarget->m_list;
+    }
+    TUnk_A0B320* pBlock = m_pOwner->m_pBlock;
+    return pBlock ? &pBlock->m_list : 0;
+}
+
+TUnk_A0B8D0Entry* TUnk_A6C5A0::fn_7100A6D080(AkUInt8 in_index, const void* in_pKey) {
+    if (m_pMap) {
+        TUnk_A6C680** ppObject = m_pMap->Exists(in_pKey);
+        if (ppObject) {
+            return (*ppObject)->m_list.fn_7100A0B760(in_index);
+        }
+    }
+    if (m_pTarget) {
+        return m_pTarget->m_list.fn_7100A0B760(in_index);
+    }
+    TUnk_A0B320* pBlock = m_pOwner->m_pBlock;
+    if (pBlock) {
+        return pBlock->m_list.fn_7100A0B760(in_index);
+    }
+    return 0;
 }
 
 AKRESULT TUnk_A6C5A0::fn_7100A6D240(bool in_bFlag) {

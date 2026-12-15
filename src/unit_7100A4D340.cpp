@@ -151,6 +151,6 @@ void TUnk_A4BE10::fn_7100A4E2E0(const void* in_pKey) {
     fn_7100A4DFA0(m_childList.fn_7100A0B7D0(), in_pKey, false);
 }
 
-AkUInt32 TUnk_A4BE10::fn_7100A4EF80(const void* in_pKey) {
-    return m_childIndex.fn_7100A6CD20(in_pKey, this);
+AkInt32 TUnk_A4BE10::fn_7100A4EF80(TUnk_A70410* in_pGameObj) {
+    return m_childIndex.fn_7100A6CD20(in_pGameObj, this);
 }

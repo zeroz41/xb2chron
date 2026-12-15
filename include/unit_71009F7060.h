@@ -191,7 +191,7 @@ public:
     void fn_7100A4AF80(AkUInt16 in_uMax) override;  // slot 57 (fn_7100A00B90)
     TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result,
                                const void* in_pGameObj) override;           // slot 64 (fn_7100A01D80)
-    TUnk_A6D000Item* fn_7100A4A9F0(const void* in_pGameObj) override;  // slot 65 (fn_7100A01D70)
+    TUnk_A0B8D0* fn_7100A4A9F0(const void* in_pGameObj) override;  // slot 65 (fn_7100A01D70)
     void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
                        const void* in_pGameObj) override;                   // slot 66 (fn_7100A01E90)
     void fn_7100A4A3E0() override;  // slot 73

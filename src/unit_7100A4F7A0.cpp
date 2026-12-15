@@ -18,8 +18,8 @@ AKRESULT TUnk_A4BE10::fn_7100A4A890(AkUInt8*& io_pData) {
     return AK_NotImplemented;
 }
 
-AkInt32 TUnk_A4BE10::fn_7100A51290(AkUInt8 in_index, const void* in_pKey) {
-    return m_childIndex.fn_7100A6CE60(in_index, in_pKey, this);
+AkInt32 TUnk_A4BE10::fn_7100A51290(AkUInt8 in_index, TUnk_A70410* in_pGameObj) {
+    return m_childIndex.fn_7100A6CE60(in_index, in_pGameObj, this);
 }
 
 bool TUnk_A4BE10::fn_7100A520F0(bool in_bBoth) {

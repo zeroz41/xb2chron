@@ -991,7 +991,7 @@ public:
     void fn_7100A42AC0();
     // m_pNode's slots 64 and 65 for the voice's game object (fn_7100AC9500 of unit_7100ABA820 calls them).
     TUnk_A4BE10* fn_7100A44550(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result);
-    TUnk_A6D000Item* fn_7100A44570();
+    TUnk_A0B8D0* fn_7100A44570();
     // The priority for a distance (the source plug-in node's +0x38 slot 2 forwards to it; unit AkHashTable).
     AkInt32 fn_7100A45320(AkReal32 in_fDistance);
     // Set m_eSourceState to 0, 1 and 3 (the TUnk_E5FD28 sources call the first three, fn_7100A9B120 the last; two

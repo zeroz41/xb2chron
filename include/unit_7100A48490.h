@@ -270,6 +270,28 @@ struct AkNodeArray {
     }
 };
 
+// TUnk_A6C5A0's map: the object per key (inferred the SDK's AkKeyArray<key, object*>: key / object pairs searched in
+// order). Role name, not the original's.
+struct TUnk_A6C5A0Map : AkNodeArray<TUnk_A6C5A0Item> {
+    // The item for in_pKey, else EndIt() (the SDK's AkKeyArray::FindEx role). A function of its own: its loop is
+    // rotated before it is inlined, so Exists keeps the end compare on the found path (fn_7100A6D000).
+    Iterator FindEx(const void* in_pKey) const {
+        Iterator it = BeginIt();
+        Iterator itEnd = EndIt();
+        for (; it != itEnd; ++it) {
+            if ((*it).m_pKey == in_pKey) {
+                break;
+            }
+        }
+        return it;
+    }
+    // The object kept for in_pKey, null when there is none (the SDK's AkKeyArray::Exists role).
+    TUnk_A6C680** Exists(const void* in_pKey) const {
+        Iterator it = FindEx(in_pKey);
+        return (it != EndIt()) ? &(*it).m_pObject : 0;
+    }
+};
+
 class TUnk_A4BE10;
 class TUnk_E59980;  // the bus (unit_71009F7060.h)
 
@@ -1000,7 +1022,7 @@ public:
     // applied): the SDK's GetFX.
     virtual TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result, const void* in_pGameObj) = 0;
     // Slot 65: m_childIndex's fn_7100A6D000 for in_pGameObj, or the one of the node slot 8 answers.
-    virtual TUnk_A6D000Item* fn_7100A4A9F0(const void* in_pGameObj) = 0;
+    virtual TUnk_A0B8D0* fn_7100A4A9F0(const void* in_pGameObj) = 0;
     // Slot 66: data id in_uDataIndex of effect in_uIndex (-1 when there is none) for in_pGameObj. Lead (inferred, not
     // applied): the SDK's GetFXDataID.
     virtual void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
@@ -1084,7 +1106,15 @@ public:
     // not read).
     void fn_7100A4DFA0(bool in_bFlag, const void* in_pKey, bool in_bUnused);
     void fn_7100A4E2E0(const void* in_pKey);  // fn_7100A4DFA0 with m_childList's flag
-    AkUInt32 fn_7100A4EF80(const void* in_pKey);  // m_childIndex's fn_7100A6CD20 for this node
+    AkInt32 fn_7100A4EF80(TUnk_A70410* in_pGameObj);  // m_childIndex's fn_7100A6CD20 for this node
+    // The value of property in_key for in_rKey's game object: the base at +0x28's slot 5 and its state entries, then
+    // m_pAuxData's (m_ownedEntries' fn_7100A6B1E0 for keys of kind 0x30); 0x17C bytes, not written. TUnk_A6C5A0's
+    // fn_7100A6CD20 / fn_7100A6CE60 convert the result to an integer.
+    AkReal32 fn_7100A4B320(const TUnk_StateKey& in_key, const TUnk_SwitchRtpcKey& in_rKey);
+    // Whether property in_key has a value here: m_pAuxData's bit for it (for keys of kind 0x30 an entry in
+    // m_ownedEntries too), else the base at +0x28's slot 5. Inline (role name, not the original's): the slot's key
+    // temporary shares its stack slot with the callers' later locals, as an inlined body's does.
+    bool HasOwnValue(AkUInt32 in_key);  // defined below AkNodeAuxData
     AkNodeAuxData* fn_7100A4F060();  // m_pAuxData, made first (pool 2) when the node has none
     void fn_7100A4F410();  // gives m_pAuxData back and clears it
     // Clears m_pAuxData's flags bit by bit, then gives it back (fn_7100A4F410); nothing without one. Slot 5
@@ -1104,7 +1134,7 @@ public:
     void fn_7100A4F7A0(bool in_bOverride);  // sets m_bOverrideParent (slot 77's override calls it)
     bool fn_7100A503D0() const;  // m_bStateBit1
     // m_childIndex's fn_7100A6CE60 for this node.
-    AkInt32 fn_7100A51290(AkUInt8 in_index, const void* in_pKey);
+    AkInt32 fn_7100A51290(AkUInt8 in_index, TUnk_A70410* in_pGameObj);
     // fn_7100A4D000, then counts a user in m_pChildData (and a second kind when in_bBoth).
     bool fn_7100A520F0(bool in_bBoth);
     // The reverse: uncounts the user(s), then fn_7100A52470.
@@ -1211,7 +1241,7 @@ public:
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: TUnk_E55600 handles id 0x3D
     TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result,
                                const void* in_pGameObj) override;  // slot 64
-    TUnk_A6D000Item* fn_7100A4A9F0(const void* in_pGameObj) override;
+    TUnk_A0B8D0* fn_7100A4A9F0(const void* in_pGameObj) override;
     void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
                        const void* in_pGameObj) override;
     bool fn_7100976FC0(AkUInt32 in_id) override;  // slot 70
@@ -1364,6 +1394,19 @@ struct AkNodeAuxData {
     AkNodeAuxEntries m_entries;            // +0x10
     AkUInt64 m_uReserved;                  // +0x20: zeroed by the constructor, no reader seen (role unproven)
 };
+
+inline bool TUnk_A4BE10::HasOwnValue(AkUInt32 in_key) {
+    if (m_pAuxData && ((m_pAuxData->m_uFlags >> (in_key & 0x3F)) & 1)) {
+        if ((in_key & 0xFF) != 0x30) {
+            return true;
+        }
+        TUnk_A6AAE0Item** ppEntry = m_ownedEntries.fn_7100A6B1E0(in_key);
+        if (m_ownedEntries.m_items + m_ownedEntries.m_length != ppEntry) {
+            return true;
+        }
+    }
+    return fn_7100A87670(TUnk_StateKey(in_key));
+}
 
 // The node's list at +0x58 (m_pAuxList; laid out as far as unit_7100A4D340 reads it). Role names, not the original's.
 struct AkNodeAuxListItem {

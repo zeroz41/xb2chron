@@ -705,7 +705,7 @@ void TUnk_E59980::fn_7100A011B0(AkChannelConfig in_channelConfig) {
     }
 }
 
-TUnk_A6D000Item* TUnk_E59980::fn_7100A4A9F0(const void* in_pGameObj) {
+TUnk_A0B8D0* TUnk_E59980::fn_7100A4A9F0(const void* in_pGameObj) {
     return m_childIndex.fn_7100A6D000(in_pGameObj);
 }
 

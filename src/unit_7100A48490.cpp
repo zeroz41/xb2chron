@@ -113,7 +113,7 @@ AkUInt32 TUnk_E5C258::fn_7100A4A820(AkUInt32& out_uMode) {
     return pNode->m_uVirtualQueueMode;
 }
 
-TUnk_A6D000Item* TUnk_E5C258::fn_7100A4A9F0(const void* in_pGameObj) {
+TUnk_A0B8D0* TUnk_E5C258::fn_7100A4A9F0(const void* in_pGameObj) {
     // Bits 48..49 of the property mask: the node has its own entry (role unproven); otherwise the parent's answers.
     if (!(m_props.m_uMask & 0x0003000000000000ull) && fn_7100975EB0()) {
         return fn_7100975EB0()->fn_7100A4A9F0(in_pGameObj);

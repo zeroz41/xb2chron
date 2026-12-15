@@ -50,7 +50,7 @@ AkChannelConfig TUnk_A2AB10::fn_7100A2AA20() {
     return AkChannelConfig();
 }
 
-TUnk_A6D000Item* TUnk_A2AB10::fn_7100A2AA40() {
+TUnk_A0B8D0* TUnk_A2AB10::fn_7100A2AA40() {
     if (m_pDevice) {
         return m_pDevice->fn_7100A4A9F0(m_pGameObj);
     }

@@ -183,7 +183,7 @@ public:
 class TUnk_A70410;  // unit_71009F6DB0.h
 // The bus a handle is on (unit_71009F7060.h; its slots 64..66 and 90 are called here).
 class TUnk_E59980;
-class TUnk_A6D000Item;     // unit_7100A6C1C0.h
+struct TUnk_A0B8D0;         // unit_7100A02D00.h (the entry list fn_7100A6D000 hands out)
 struct TUnk_A4AA70Result;  // unit_7100A48490.h
 
 // A mixing node's member at +0x68 (TUnk_E5F2D0; destroyed by fn_7100A2A770): a handle on a bus (+0, null when none;
@@ -217,7 +217,7 @@ public:
     AkChannelConfig fn_7100A2AA20();
 
     // The bus's slot 65 for the game object (null without a bus).
-    TUnk_A6D000Item* fn_7100A2AA40();
+    TUnk_A0B8D0* fn_7100A2AA40();
     // The bus's slot 64 for effect in_uIndex and the game object; without a bus out_result is emptied.
     void fn_7100A2AA60(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result);
     // The bus's slot 66 for a plug-in media (the media id, -1 without a bus).
