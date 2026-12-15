@@ -1,6 +1,7 @@
 #include "unit_7100AD42F0.h"
 
 #include "unit_710096A780.h"
+#include "classes/TUnk_1CA628.h"  // g_pObjectRegistry's class
 
 #include <math.h>
 #include <new>

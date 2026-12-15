@@ -2,7 +2,7 @@
 // and the game object's registry hand-offs. The names are not the original's.
 #include "unit_7100A13620.h"
 #include "unit_71009F6DB0.h"  // TUnk_A70410
-#include "unit_7100A66EA0.h"  // TUnk_1CA628
+#include "classes/TUnk_1CA628.h"
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
 #include "unit_710096A780.h"  // AkDelete
 #include "unit_7100A70AE0.h"  // SpatialComponentBase

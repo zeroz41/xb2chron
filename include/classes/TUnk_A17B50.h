@@ -83,6 +83,8 @@ public:
 // One value of a switch group's entry (0x28 bytes, the pool's item): the subscribers of the keys that map to it and the
 // switch value. Role names, not the original's.
 struct TUnk_A17B50Value {
+    // All zero (the pool's AddLast in fn_7100A18760).
+    TUnk_A17B50Value() : m_pFade(0), m_uValue(0) {}
     // fn_7100A17780 (out of line: the value array's term calls it per item).
     ~TUnk_A17B50Value();
     // Gives the value's transition user back (inlined into fn_7100A17780 and fn_7100A17D20).
@@ -95,7 +97,12 @@ struct TUnk_A17B50Value {
 
     TUnk_A17170* m_pFade;  // +0x0: from pool 16 (role unproven)
     TUnk_E5B5A0List<TUnk_SwitchAware> m_subscribers;  // +0x8
-    AkUInt32 m_uValue;                                // +0x20
+    union {
+        AkUInt32 m_uValue;     // +0x20
+        // +0x20 while the value is free: the next free pool index, 0xFFFF for none (fn_7100A18760 takes the head,
+        // fn_7100A1A820 puts a dropped value back; role name, not the original's)
+        AkUInt16 m_uNextFree;
+    };
 };
 
 // A switch group's values per game-object key (TUnk_A17B50's +0x28; 0x30 bytes): a pool of values with a free-list
@@ -125,6 +132,11 @@ struct TUnk_A17B50Values {
         m_uFreeHead = 0xFFFF;
     }
 
+    // The value for the key, made when missing (a free pool index, else a new value at the end; when there is none
+    // the key is unset again and null returned): *out_pbExists whether it was there, out_ppParent the value of the
+    // deepest set level above it when there is one (fn_7100A18760; called by fn_7100A17480; inferred the SDK's
+    // AkRTPCKeyTree-like Set). Role unproven.
+    TUnk_A17B50Value* fn_7100A18760(TUnk_SwitchRtpcKey& in_key, bool* out_pbExists, TUnk_A17B50Value** out_ppParent);
     // The value at a pool index (the index is read before the array: fn_7100A185F0).
     TUnk_A17B50Value& At(AkUInt16 in_uIndex) { return m_values.m_items[in_uIndex]; }
 };

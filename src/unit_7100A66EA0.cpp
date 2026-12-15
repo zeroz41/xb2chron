@@ -1,6 +1,7 @@
 // Wwise (Audiokinetic) 2024.1 code with no symbols: unit_7100A66EA0 (see unit_7100A66EA0.h; the names are not the
 // original's).
 #include "unit_7100A66EA0.h"
+#include "classes/TUnk_1CA628.h"
 
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
 #include "unit_71009F6DB0.h"  // TUnk_A70410
@@ -8,6 +9,26 @@
 
 // No caller and no data pointer reaches it (declared in unit_7100A66EA0.h).
 void fn_7100A66EA0() {}
+
+TUnk_1CA628::~TUnk_1CA628() {}
+
+AKRESULT TUnk_1CA628::fn_7100A66F80() {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult = m_list.Init(8);
+    if (eResult == AK_Success) {
+        eResult = g_objectSet.fn_7100A67060(0x80) ? AK_Success : AK_InsufficientMemory;
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
+
+TUnk_A70410* TUnk_1CA628::fn_7100A67720(AkUInt64 in_id) {
+    m_lock.LockRead();
+    TUnk_A70410* pObj = m_objects.Exists(in_id);
+    m_lock.UnlockRead();
+    return pObj;
+}
 
 TUnk_A6AAE0::~TUnk_A6AAE0() {
     fn_7100A6ABC0();

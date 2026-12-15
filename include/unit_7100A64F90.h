@@ -56,6 +56,25 @@ struct TUnk_A659C0 {
     TUnk_A659C0() : m_pFirst(NULL), m_pLast(NULL), m_pFree(NULL), m_pBlock(NULL), m_uBlockCount(0), m_uCount(0) {}
     // Frees the entries and the block, empties it (also called by unit_7100A66EA0's fn_7100A67220).
     void fn_7100A659C0();
+    // Takes the block of in_uBlockCount entries (pool 0) and chains them as the spare entries: AK_Success, or
+    // AK_InsufficientMemory (inlined into the registry's fn_7100A66F80 with 8; inferred the SDK's CAkList2::Init).
+    AKRESULT Init(AkUInt32 in_uBlockCount) {
+        m_pBlock = static_cast<TUnk_A659C0Node*>(fn_710096C370(0, in_uBlockCount * sizeof(TUnk_A659C0Node)));
+        if (!m_pBlock) {
+            return AK_InsufficientMemory;
+        }
+        m_pFree = m_pBlock;
+        m_uBlockCount = in_uBlockCount;
+        TUnk_A659C0Node* pNode = m_pFree;
+        TUnk_A659C0Node* pLast;
+        for (AkUInt32 i = 0; i < m_uBlockCount; ++i) {
+            pLast = pNode;
+            pNode->m_pNext = pNode + 1;
+            ++pNode;
+        }
+        pLast->m_pNext = NULL;
+        return AK_Success;
+    }
 
     TUnk_A659C0Node* m_pFirst;  // +0x0
     TUnk_A659C0Node* m_pLast;   // +0x8

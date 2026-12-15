@@ -27,11 +27,40 @@ struct TUnk_E5B5A0Leaf {
     TValue m_value;
 };
 
+// A node's key, a base of its own: the nodes' assignment copies it apart from the value and flag (their arrays'
+// GrowArray, fn_7100A1CE00 and on). Role name, not the original's.
+template <typename TKey>
+struct TUnk_E5B5A0NodeKey {
+    TKey m_key;
+};
+
 // The last node level (its children are leaves): its term clears the flag before it gives the leaves back.
 template <typename TKey, typename TValue, typename TLeafKey>
-struct TUnk_E5B5A0LastNode {
+struct TUnk_E5B5A0LastNode : TUnk_E5B5A0NodeKey<TKey> {
     typedef TKey KeyType;
     typedef TUnk_E5B5A0LeafKey<TLeafKey> SearchKey;
+
+    // Key 0, no value, no leaves; the value is left as it is (the sorted Set's new items: fn_7100A1D920).
+    TUnk_E5B5A0LastNode() : TUnk_E5B5A0NodeKey<TKey>(), m_bValueSet(false) {}
+
+    // The value for the key, made when missing: the wildcard key gives this node's own value (zeroed when it was not
+    // set), else the leaf for the key (added when missing); *out_pbExists whether it was there, io_ppParent gets
+    // this node's value when it is set. Null when a leaf cannot be added (inferred AkRTPCNestedSearchTree::Set).
+    TValue* Set(SearchKey& in_key, bool* out_pbExists, TValue** io_ppParent) {
+        if (in_key.IsAny()) {
+            if (!m_bValueSet) {
+                m_value = TValue();
+            }
+            *out_pbExists = m_bValueSet;
+            m_bValueSet = true;
+            return &m_value;
+        }
+        if (io_ppParent && m_bValueSet) {
+            *io_ppParent = &m_value;
+        }
+        TUnk_E5B5A0Leaf<TLeafKey, TValue>* pLeaf = m_children.Set(in_key.m_key, out_pbExists);
+        return pLeaf ? &pLeaf->m_value : 0;
+    }
 
     // The value of the leaf for the key (no wildcard retry at this level), else this node's own value (the key is
     // then set to the wildcard); null when it has none. Inlined into fn_7100A2F5C0.
@@ -94,17 +123,39 @@ struct TUnk_E5B5A0LastNode {
         m_children.term();
     }
 
-    TKey m_key;
     TValue m_value;
     bool m_bValueSet;
     AkNodeSortedKeyArray<TUnk_E5B5A0Leaf<TLeafKey, TValue>, TLeafKey> m_children;
 };
 
 template <typename TKey, typename TValue, typename TChild>
-struct TUnk_E5B5A0Node {
+struct TUnk_E5B5A0Node : TUnk_E5B5A0NodeKey<TKey> {
     typedef TKey KeyType;
     // The rest of the key from the children's level on (each level is given the key from its own field on).
     typedef TUnk_E5B5A0Key<typename TChild::KeyType, typename TChild::SearchKey> SearchKey;
+
+    // Key 0, no value, no children; the value is left as it is (the sorted Set's new items: fn_7100A1CC00 and on).
+    TUnk_E5B5A0Node() : TUnk_E5B5A0NodeKey<TKey>(), m_bValueSet(false) {}
+
+    // The value for the key, made when missing: the wildcard key gives this node's own value (zeroed when it was not
+    // set), else the child for the key's field (added when missing) answers; *out_pbExists whether it was there,
+    // io_ppParent gets the deepest set value above it. Null when a child cannot be added (fn_7100A1C8A0 object
+    // level, fn_7100A1D1E0 target level; inferred AkRTPCNestedSearchTree::Set).
+    TValue* Set(SearchKey& in_key, bool* out_pbExists, TValue** io_ppParent) {
+        if (in_key.IsAny()) {
+            if (!m_bValueSet) {
+                m_value = TValue();
+            }
+            *out_pbExists = m_bValueSet;
+            m_bValueSet = true;
+            return &m_value;
+        }
+        if (io_ppParent && m_bValueSet) {
+            *io_ppParent = &m_value;
+        }
+        TChild* pChild = m_children.Set(in_key.m_key, out_pbExists);
+        return pChild ? pChild->Set(in_key.m_next, out_pbExists, io_ppParent) : 0;
+    }
 
     // The value for the key: the child for the key's field (else, unless the field is the wildcard, the child for the
     // wildcard, the field then set to it) answers first; else this node's own value, the key then set to the wildcard
@@ -181,7 +232,6 @@ struct TUnk_E5B5A0Node {
         m_bValueSet = false;
     }
 
-    TKey m_key;
     TValue m_value;
     bool m_bValueSet;
     AkNodeSortedKeyArray<TChild, typename TChild::KeyType> m_children;

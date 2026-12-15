@@ -4,7 +4,7 @@
 
 #include "AK/Tools/Common/AkMath.h"
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
-#include "unit_7100A66EA0.h"  // TUnk_1CA628
+#include "classes/TUnk_1CA628.h"
 
 AKRESULT TUnk_E58100::fn_71009DA480(AkUInt64 in_id) {
     TUnk_E5D3F0* pPositions = m_pGameObj->m_pPositions;

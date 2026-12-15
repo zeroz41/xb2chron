@@ -97,32 +97,8 @@ public:
 
 struct TUnk_E5D488Value;  // classes/TUnk_E5D488.h
 
-// The object registry behind lbl_71011CA628 (g_pObjectRegistry; named after its global, no vtable seen). Only what
-// the audio manager calls. The name is not the original's.
-class TUnk_A70410;
-template <typename T, AkUInt32 N>
-struct AkNodePool4HybridArray;  // unit_7100A64F90.h
-class TUnk_1CA628 {
-public:
-    // Once a perform rendered buffers, the ProcessPlayCmds job calls it after fn_71009D4E80 (role unproven).
-    void fn_7100A69DC0();
-    // Takes the ids of the game objects whose listener changed (fn_71009D4E80 hands it lbl_71011CAA90, then empties
-    // it; body in unit_7100A66EA0, not written).
-    void fn_7100A69B20(AkNodePool4HybridArray<AkUInt64, 0x10>& in_ids);
-    // The registered game object of in_id, or null (fn_7100A67720: looked up under the read lock at +0x48; the
-    // spatial-audio handlers of unit_7100ADA550 call it; inferred: the SDK's GetObjectPtr).
-    TUnk_A70410* fn_7100A67720(AkUInt64 in_id);
-    // fn_7100A67720 on g_pObjectRegistry (the callers pass the registry as this; the body reads the global again).
-    TUnk_A70410* fn_7100A69EB0(AkUInt64 in_id);
-    // What a game object's first reference past the registry's / its last one hands the registry (TUnk_A70410's
-    // fn_7100A138A0 / fn_7100A138C0 tail-call them with the object; bodies in unit_7100A66EA0, not written).
-    void fn_7100A67C20(TUnk_A70410* in_pObj);
-    void fn_7100A67D20(TUnk_A70410* in_pObj);
-    // Sets in_value for in_key on in_pObj's keyed-values component, made (pool 4) and attached on first use; AK_Fail
-    // without an object or when the component or its array cannot be made (role unproven).
-    AKRESULT fn_7100A69700(TUnk_A70410* in_pObj, AkUInt32 in_key, const TUnk_E5D488Value& in_value);
-    // Removes in_key from in_pObj's keyed-values component, or from every listed one when in_pObj is null (AK_Success).
-    AKRESULT fn_7100A698C0(AkUInt32 in_key, TUnk_A70410* in_pObj);
-};
+// The object registry behind lbl_71011CA628 (g_pObjectRegistry): classes/TUnk_1CA628.h (its members need
+// unit_7100A48490.h, which includes this header).
+class TUnk_1CA628;
 
 #endif

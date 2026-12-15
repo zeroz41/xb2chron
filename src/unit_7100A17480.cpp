@@ -109,3 +109,13 @@ void TUnk_A17B50::fn_7100A186E0(TUnk_SwitchRtpcKey& in_key) {
 // called by fn_7100A1E700).
 template void TUnk_A17B50TargetNode::Term();
 template bool TUnk_A17B50MidiChannelNode::Unset(TUnk_A17B50MidiChannelNode::SearchKey&);
+
+// The value tree's sorted Sets (the children arrays of the object, playing id, target id, channel and note levels:
+// fn_7100A1C6E0, fn_7100A1CC00, fn_7100A1CFE0, fn_7100A1D540, fn_7100A1D920), each with its array's GrowArray
+// (fn_7100A1CA20, fn_7100A1CE00, fn_7100A1D360, fn_7100A1D740, fn_7100A1DB20). Their caller, the tree's Set chain
+// from fn_7100A18760, is not identical yet.
+template TUnk_A17B50ObjectNode* AkNodeSortedKeyArray<TUnk_A17B50ObjectNode, TUnk_A70410*>::Set(TUnk_A70410*, bool*);
+template TUnk_A17B50PlayingNode* AkNodeSortedKeyArray<TUnk_A17B50PlayingNode, AkUInt32>::Set(AkUInt32, bool*);
+template TUnk_A17B50TargetNode* AkNodeSortedKeyArray<TUnk_A17B50TargetNode, AkUInt32>::Set(AkUInt32, bool*);
+template TUnk_A17B50MidiChannelNode* AkNodeSortedKeyArray<TUnk_A17B50MidiChannelNode, AkUInt8>::Set(AkUInt8, bool*);
+template TUnk_A17B50NoteNode* AkNodeSortedKeyArray<TUnk_A17B50NoteNode, AkUInt8>::Set(AkUInt8, bool*);

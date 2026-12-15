@@ -211,10 +211,63 @@ struct AkNodeSortedKeyArray : AkNodeGrowArray<T> {
         out_bFound = false;
         return this->m_items + iBase;
     }
+    // BinarySearch as Set has it: the pivot kept as an index (the sorted Set's copies, fn_7100A1C6E0 and on, match
+    // only in this form; as TUnk_A0B8D0::BinarySearch).
+    T* BinarySearchSet(T_KEY in_key, bool& out_bFound) {
+        AkUInt32 uNumToSearch = this->m_length;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            T_KEY pivotKey = this->m_items[iPivot].m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return this->m_items + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_items + iBase;
+    }
     T* Exists(T_KEY in_key) {
         bool bFound;
         T* pItem = BinarySearch(in_key, bFound);
         return bFound ? pItem : 0;
+    }
+    // Takes over in_src's items, leaving it empty (inferred the SDK's AkArray::Transfer; the tree nodes' moves).
+    void Transfer(AkNodeSortedKeyArray& in_src) {
+        this->m_items = in_src.m_items;
+        this->m_length = in_src.m_length;
+        this->m_reserved = in_src.m_reserved;
+        in_src.m_items = 0;
+        in_src.m_length = 0;
+        in_src.m_reserved = 0;
+    }
+    // Assigning moves (the tree nodes' copies in their arrays' GrowArray: fn_7100A1CE00 and on).
+    AkNodeSortedKeyArray& operator=(AkNodeSortedKeyArray& in_src) {
+        Transfer(in_src);
+        return *this;
+    }
+    // The item with the key, else a default-built one inserted in its place (at the end while there is no block)
+    // with the key set; null when the array cannot grow. *out_pbExists: whether it was there (inferred the SDK's
+    // AkSortedKeyArray::Set; out of line for the switch value tree's levels, fn_7100A1C6E0 and on).
+    T* Set(T_KEY in_key, bool* out_pbExists) {
+        T* pItem = BinarySearchSet(in_key, *out_pbExists);
+        if (!*out_pbExists) {
+            if (pItem) {
+                pItem = this->Insert((AkUInt32)(pItem - this->m_items));
+            } else {
+                pItem = this->AddLast();
+            }
+            if (pItem) {
+                pItem->m_key = in_key;
+            }
+        }
+        return pItem;
     }
     void Unset(T_KEY in_key) {
         bool bFound;

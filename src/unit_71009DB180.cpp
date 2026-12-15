@@ -1,4 +1,5 @@
 #include "unit_71009DB180.h"
+#include "classes/TUnk_1CA628.h"  // g_pObjectRegistry's class
 #include "unit_71009E50F0.h"  // TUnk_E58418 (the play-and-continue action)
 
 TUnk_E58200::~TUnk_E58200() {
