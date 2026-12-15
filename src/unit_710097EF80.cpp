@@ -15,7 +15,7 @@ bool TUnk_E55BC0::fn_710098B880() {
     return m_pLastItem->m_pCtx->fn_710098B880();
 }
 
-void* TUnk_E55BC0::fn_710097EED0() {
+TUnk_E54108* TUnk_E55BC0::fn_710097EED0() {
     return m_pSwitchNode;
 }
 

@@ -565,7 +565,7 @@ void TUnk_E55A28::fn_7100973B40() {
     fn_7100973740();
 }
 
-void* TUnk_E55A28::fn_710097EED0() {
+TUnk_E54108* TUnk_E55A28::fn_710097EED0() {
     return 0;
 }
 

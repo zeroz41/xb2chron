@@ -1,5 +1,6 @@
 #include "unit_7100986600.h"
 #include "unit_710097EF80.h"  // TUnk_97EF00
+#include "unit_7100A02D00.h"  // TUnk_E5A270
 
 TUnk_E56578::~TUnk_E56578() {
     for (TUnk_PlaylistNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
@@ -54,6 +55,11 @@ TUnk_986F70::~TUnk_986F70() {}
 
 void TUnk_986F70::fn_71009878C0() {}
 
+bool TUnk_986F70::fn_7100989290(const TUnk_CtxBlock& in_block) {
+    TUnk_E5A270 reader(in_block.m_pBlock, in_block.m_uSize);
+    return fn_71009892F0(&reader) == AK_Success;
+}
+
 TUnk_989F50::TUnk_989F50(bool in_bFlag)
     : m_uDepth(0), m_iter(), m_uLevel(0), m_iTimeLeft(0), m_bUnbounded(true), m_bSkipCurrent(false), m_bInverse(false),
       m_bFlag(in_bFlag) {}
@@ -71,11 +77,32 @@ AkInt64 TUnk_989F50::fn_710098A0A0() {
     if (!m_iter.m_pItem) {
         return 0x7FFFFFFFFFFFFFFF;
     }
-    AkInt64 iOffset = 0;
-    for (AkUInt32 i = 0; i < m_uDepth; ++i) {
-        iOffset += m_stack[i]->m_pCtx->m_uOffset;
-    }
+    AkInt64 iOffset = stackOffset();
     return m_iter.fn_710098AD20() + iOffset;
+}
+
+TUnk_E551D8* TUnk_989F50::fn_710098A000(TUnk_E54108** out_ppParentNode) {
+    TUnk_E56738* pSegmentCtx = m_iter.m_pItem->m_pCtx;
+    if (pSegmentCtx) {
+        TUnk_E551D8* pNode = pSegmentCtx->m_pNode;
+        if (out_ppParentNode) {
+            *out_ppParentNode = static_cast<TUnk_E54108*>(pNode->fn_7100975EB0());
+        }
+        return pNode;
+    }
+    if (out_ppParentNode) {
+        *out_ppParentNode = m_iter.m_pCtx->fn_710097EED0();
+        if (!*out_ppParentNode) {
+            *out_ppParentNode = m_iter.m_pCtx->parentCtx()->fn_710097EED0();
+        }
+    }
+    return 0;
+}
+
+void TUnk_989F50::fn_710098A720(AkListBareLight<TUnk_ChainCmd>& io_list, AkInt64 in_iTime) {
+    in_iTime -= stackOffset();
+    in_iTime -= m_iter.fn_710098AD20();
+    m_iter.m_pItem->fn_7100971C80(io_list, in_iTime);
 }
 
 void TUnk_989F50::fn_710098A9E0(const TUnk_ChainIter& in_it) {

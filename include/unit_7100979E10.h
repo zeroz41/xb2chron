@@ -500,6 +500,9 @@ public:
     TUnk_970C80Key* m_pKey;  // +0x20: handed to fn_7100970C80 before the command goes
 };
 
+template <typename T>
+struct AkListBareLight;  // unit_7100A70AE0.h
+
 class TUnk_ChainItem {
 public:
     TUnk_ChainItem(AkInt64 in_iTime, TUnk_E56738* in_pCtx);  // fn_7100971350
@@ -519,6 +522,14 @@ public:
     void fn_7100971A20(AkInt32 in_iTime, AkUInt32 in_eCurve, AkInt32 in_iOffset);  // sets the stop
     void fn_7100971AA0(bool in_bFlag);  // without a stop fade: the stop offset from the node's item positions
     void fn_7100971B20(AkInt64 in_iTime);  // stops the context with a fade when it plays, else fn_7100971820
+    // Moves the commands due after in_iTime (or at it, kind 0) to the front of io_list (unit_7100971C80, not written;
+    // the playing window's fn_710098A720 tail-calls it).
+    void fn_7100971C80(AkListBareLight<TUnk_ChainCmd>& io_list, AkInt64 in_iTime);
+    // The music callbacks of the item's segment for a range at in_iPosition (segment info, user cues, entry cue, bars,
+    // beats, grid lines, exit cue, as in_uFlags asks) to in_playingID (unit_7100971C80, not written; the playing
+    // window's fn_710098A860 tail-calls it).
+    void fn_7100971D80(AkInt32 in_iPosition, AkInt32 in_iRangeSize, AkUInt32 in_uFlags, AkUInt32 in_playingID,
+                       AkReal32 in_fSpeed);
 
     TUnk_ChainItem* m_pNext;     // +0x0
     AkInt64 m_iTime;             // +0x8: the item's start in the chain
@@ -630,7 +641,7 @@ public:
     ~TUnk_E55A28() override;
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;
     void fn_7100973B40() override;  // slot 15: fn_710097EE70
-    void* fn_710097EED0() override;
+    TUnk_E54108* fn_710097EED0() override;
     bool fn_710098DCB0() override;  // slot 34: fn_7100982530 (not written)
 };
 

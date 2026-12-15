@@ -229,6 +229,8 @@ struct TUnk_CtxValue {
     TUnk_CtxValue& operator=(const TUnk_CtxValue& in_other);  // fn_7100982840 (unit_710097EF80)
 };
 
+class TUnk_E54108;  // unit_7100979E10.h (the music node base slot 27 answers)
+
 // table 0x7100E54930: a music context in a tree that shares one TUnk_971F40 (constructor fn_71009784A0, destructor
 // fn_71009784F0); 0x70 bytes. Slots 22..30 are pure (named after TUnk_E55A28's entries).
 class TUnk_E54930 : public TUnk_E53FC0 {
@@ -249,7 +251,8 @@ public:
     virtual void fn_710098B2E0(TUnk_989F50* in_pWindow, bool in_bFlag) = 0;
     virtual void fn_710098B430(TUnk_989F50* in_pWindow) = 0;
     virtual void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) = 0;  // slot 26 (fn_71009785C0)
-    virtual void* fn_710097EED0() = 0;  // slot 27
+    // Slot 27: the context's music node (the switch node, the sequence node, ...; null for TUnk_E55A28).
+    virtual TUnk_E54108* fn_710097EED0() = 0;
     virtual bool fn_710098B880() = 0;
     virtual void fn_710098B8C0() = 0;
     virtual void fn_710098B4D0() = 0;

@@ -94,7 +94,7 @@ AkUInt32 TUnk_E568C8::fn_710097EEE0(AkUInt32 in_uValue) {
     return in_uValue;
 }
 
-void* TUnk_E568C8::fn_710097EED0() {
+TUnk_E54108* TUnk_E568C8::fn_710097EED0() {
     return m_pNode;
 }
 
@@ -136,7 +136,7 @@ void TUnk_E56A60::fn_71009785B0() {
     m_iterator.fn_71009878C0();
 }
 
-void* TUnk_E56A60::fn_710097EED0() {
+TUnk_E54108* TUnk_E56A60::fn_710097EED0() {
     return m_pNode;
 }
 

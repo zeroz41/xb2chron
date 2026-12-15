@@ -2,6 +2,7 @@
 #define UNIT_7100986600_H
 
 #include "unit_7100979E10.h"
+#include "unit_710097EF80.h"  // TUnk_97EF00 (the window adds up its stacked items' offsets inline)
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100986600 with no symbols or RTTI: known by its table only; the field
 // names are roles, none is the original's.
@@ -71,6 +72,14 @@ public:
     // The current item's block, counted up ({0, 0, -1} when the walker is empty; 0x138 bytes, not written; TUnk_E56A60's
     // slot 39 hands it to its parent's slot 20).
     TUnk_988FC0Ref fn_7100988FC0();
+    // Restores the walk from a kept block (the third argument of TUnk_E56A60's slot 38 is a TUnk_CtxValue: it reads the
+    // block's size at +0x10 and passes its block at +8 here): true when fn_71009892F0 succeeds.
+    bool fn_7100989290(const TUnk_CtxBlock& in_block);
+    // Reads the walk back: a word that is not kept, m_uSegmentID, m_uPlaylistItemID, m_bValid (a byte), m_iLoopCount,
+    // then the kept play-list infos (fn_7100989420) and the levels (fn_7100989780).
+    AKRESULT fn_71009892F0(AK::IReadBytes* in_pReader);
+    AKRESULT fn_7100989420(AK::IReadBytes* in_pReader);  // reads the kept play-list infos into m_infos (not written)
+    AKRESULT fn_7100989780(AK::IReadBytes* in_pReader);  // reads the levels into m_levels (not written)
 
     // +0x0..+0x10: the track, a value and a time fn_7100986FC0 takes (the time is -1 from the constructor); roles unproven.
     TUnk_E54A90* m_pTrack;  // +0x0
@@ -107,6 +116,26 @@ public:
     void fn_710098AA30(TUnk_97EF00* const& in_pItem);
     // The item at the current level, null above the stack's top.
     TUnk_97EF00* fn_710098AAA0();
+    // The segment node of the current item, with its parent node in *out_ppParentNode (when asked); without a segment
+    // context, null, and the chain context's node (else its parent's) in *out_ppParentNode.
+    TUnk_E551D8* fn_710098A000(TUnk_E54108** out_ppParentNode);
+    // Moves the current item's commands due after in_iTime (a window time) to io_list (TUnk_ChainItem::fn_7100971C80).
+    void fn_710098A720(AkListBareLight<TUnk_ChainCmd>& io_list, AkInt64 in_iTime);
+    // The current item's music callbacks for a range at in_iTime (a window time; TUnk_ChainItem::fn_7100971D80); nothing
+    // without a segment context.
+    void fn_710098A860(AkInt64 in_iTime, AkInt32 in_iRangeSize, AkUInt32 in_uFlags, AkUInt32 in_playingID,
+                       AkReal32 in_fSpeed);
+    // Whether in_iTime (a window time) falls on the end of the current item's segment (its last item position less
+    // its first); false without a segment context (fn_7100981BA0 asks).
+    bool fn_710098A5C0(AkInt64 in_iTime);
+    // The sum of the stacked items' context offsets (inline: the window's members each add them up the same way).
+    AkInt64 stackOffset() {
+        AkInt64 iOffset = 0;
+        for (AkUInt32 i = 0; i < m_uDepth; ++i) {
+            iOffset += m_stack[i]->m_pCtx->m_uOffset;
+        }
+        return iOffset;
+    }
     // Sets the time left (slot 25, and fn_71009814E0 when it finds a nearer item).
     void fn_710098AAD0(AkInt64 in_iTimeLeft, bool in_bUnbounded);
 
