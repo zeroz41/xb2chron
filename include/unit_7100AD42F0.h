@@ -9,6 +9,7 @@
 #include "AkAudiolib/Common/AkHashTable.h"  // AkJobResult
 #include "source/SpatialAudio/Common/AkGeometrySet.h"  // SpatialVec3f, SpatialVec3d
 #include "AkAudiolib/Common/AkPoolKeyArray.h"
+#include "TUnk_E60558.h"  // TUnk_E60518 (TUnk_B3D920's +0x20 member)
 
 // Wwise (Audiokinetic) spatial-audio file after the hardware Opus file unit_7100AD1A60 (settings helpers, the manager
 // job fn_7100AD43A0, the handlers fn_7100AD6D00 registers, component builders, out-of-line template instances), with
@@ -90,10 +91,24 @@ struct SpatialShapePairValue {
 class TUnk_B35C00 {
 public:
     ~TUnk_B35C00();  // fn_7100B35C00
+    // unit_7100B35C00 (not written): what TUnk_B36EE0::fn_7100B370A0 runs on two items that face each other in one
+    // plane (fn_7100B362E0, its answer returned) or not (fn_7100B36900); in_pbFlag is fn_7100B37B40's flag. The
+    // return types are read from that caller (fn_7100B36900's is unused there).
+    AkUInt32 fn_7100B362E0(TUnk_B35C00* in_pOther, bool* io_pbFlag);
+    AkUInt32 fn_7100B36900(TUnk_B35C00* in_pOther, bool* io_pbFlag);
 
-    AkUInt8 pad_0[0x60];
-    AkUInt32 m_uState;  // +0x60: cleared by TUnk_B36EE0::fn_7100B37320 (role unproven; not the original's name)
-    AkUInt8 pad_64[0xC];
+    // The names below are not the original's (roles read from fn_7100B370A0, unproven).
+    AkUInt8 pad_0[0x8];
+    AkUInt64 m_uGroupKey;    // +0x8: two items with the same one are never tested against each other
+    AkUInt8 pad_10[0x20];
+    SpatialVec3d m_center;   // +0x30: with m_fRadius, the bounding sphere
+    SpatialVec3f m_normal;   // +0x48: the plane's normal
+    AkUInt8 pad_54[0x4];
+    SpatialVec3d* m_pPoints;  // +0x58: the first is on the plane
+    // +0x60: cleared by TUnk_B36EE0::fn_7100B37320; fewer than 3 (points, inferred) and fn_7100B370A0 answers 2
+    AkUInt32 m_uState;
+    AkUInt8 pad_64[0x4];
+    double m_fRadius;        // +0x68
 };
 // A 0x38-byte segment (TUnk_<constructor>, unit_7100B36E50; role inferred from fn_7100B36770, which builds one from a
 // start point and the vector to the end, appends it to its +0x40 pool-9 array (GrowArray fn_7100B39720) and adds the
@@ -157,6 +172,11 @@ public:
     // setting *io_pbFlag. Both answer AK_Success or AK_Fail.
     AKRESULT fn_7100B375C0(SpatialManager* in_pManager, AkUInt64 in_uOwnerKey, AkUInt32 in_uValue);
     AKRESULT fn_7100B37B40(SpatialManager* in_pManager, TUnk_B36EE0* in_pOther, bool* io_pbFlag);
+    // fn_7100B370A0 (unit_7100B36E50; this unused, fn_7100B37B40 leaves x0 unset: likely file-static in the original):
+    // 1 when the items share m_uGroupKey or their spheres are apart, 2 when either has m_uState below 3; else
+    // *out_pbFlag gets whether they lie in one plane, and that pair goes to in_pA->fn_7100B362E0 unless the normals
+    // agree (1), any other to fn_7100B36900 (1). Roles read from its code, unproven.
+    AkUInt32 fn_7100B370A0(TUnk_B35C00* in_pA, TUnk_B35C00* in_pB, bool* io_pbFlag, bool* out_pbFlag);
 
     // +0x0: the owner key fn_7100B375C0 stores and looks up with SpatialManager::fn_7100B15380 (-1 when built; the
     // name is not the original's)
@@ -165,6 +185,45 @@ public:
     AkPoolArray<TUnk_B35C00, 9> m_entries;  // +0x10 (the name is not the original's)
     bool m_bSet;                             // +0x20 (role unproven; not the original's name)
     TUnk_B36F80 m_table;                     // +0x28 (the name is not the original's)
+};
+// TUnk_B3D920's first member: two pool-9 arrays its destructor terms in this order, after the later members' (so one
+// member with a destructor of its own). TUnk_<owner>; item types and roles unknown, the names are not the original's.
+struct TUnk_B3D920Lists {
+    ~TUnk_B3D920Lists() {
+        m_first.Term();
+        m_second.Term();
+    }
+
+    AkPoolArray<AkUInt64, 9> m_first;   // +0x0: termed by fn_7100B3D9E0 too (item type unknown)
+    AkPoolArray<AkUInt64, 9> m_second;  // +0x10 (item type unknown)
+};
+// The 0x128-byte items of TUnk_E60678::m_records (TUnk_<destructor>: no table; role unknown, the member names are not
+// the original's). Laid out from fn_7100B3D9E0, the destructor and the inline construction in the pool array's
+// GrowArray (fn_7100B3DBA0): like TUnk_E606A0, a SpatialPathSet pointing at the pool reference before it and an
+// array of TUnk_ADCB20 children after it.
+class TUnk_B3D920 {
+public:
+    // Inline in the pool array's GrowArray (fn_7100B3DBA0) and Resize (fn_7100B3C580).
+    TUnk_B3D920() : m_pathSet(&m_poolRef) {}
+    ~TUnk_B3D920();  // fn_7100B3D920: fn_7100B3D9E0, then the members
+    // fn_7100B3DCE0: takes in_rOther's first list, path list, third list and path set, leaving them empty (how the
+    // pool array's GrowArray moves the items over; the SDK's Transfer role, inferred). m_lists.m_second stays.
+    void operator=(TUnk_B3D920& in_rOther);
+    // Terms m_lists.m_first, m_third and the path list, resets m_pathSet, deletes the children and terms their array
+    // (role read from its code; the destructor runs it first).
+    void fn_7100B3D9E0();
+
+    TUnk_B3D920Lists m_lists;                 // +0x0
+    TUnk_E60518 m_pathList;                   // +0x20: its table pointer is set when built
+    AkPoolArray<AkUInt64, 9> m_third;         // +0x60 (item type unknown)
+    SpatialPathPoolRef m_poolRef;             // +0x70: what m_pathSet.m_pPoolRef points at
+    SpatialPathSet m_pathSet;                 // +0x78
+    AkPoolArray<TUnk_ADCB20*, 9> m_children;  // +0x118: deleted (pool 11) by fn_7100B3D9E0
+};
+// m_records builds its items in a new block and assigns them over (fn_7100B3DBA0).
+template <>
+struct AkPoolArrayReallocMove<TUnk_B3D920> {
+    enum { value = 0 };
 };
 struct TUnk_B38480Map;
 // A 0x10-byte value with an out-of-line destructor (TUnk_<destructor>, unit_7100B37200; role unknown): a pool-9 array

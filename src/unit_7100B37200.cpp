@@ -158,6 +158,27 @@ void TUnk_E606A0::fn_7100B3D700(AkUInt32 in_uFrames) {
 
 TUnk_B3D790* TUnk_E606A0::fn_7100B3D790() { return 0; }
 
+TUnk_B3D920::~TUnk_B3D920() { fn_7100B3D9E0(); }
+
+void TUnk_B3D920::fn_7100B3D9E0() {
+    m_lists.m_first.Term();
+    m_third.Term();
+    m_pathList.Term();
+    m_pathSet.fn_7100ADCBE0();
+    for (TUnk_ADCB20** it = m_children.m_pItems; it != m_children.m_pItems + m_children.m_uLength; ++it) {
+        if (*it)
+            AkDelete(11, *it);
+    }
+    m_children.Term();
+}
+
+void TUnk_B3D920::operator=(TUnk_B3D920& in_rOther) {
+    m_lists.m_first.Transfer(in_rOther.m_lists.m_first);
+    m_pathList.Transfer(in_rOther.m_pathList);
+    m_third.Transfer(in_rOther.m_third);
+    m_pathSet.fn_7100B3DE40(in_rOther.m_pathSet);
+}
+
  TUnk_B36EE0* TUnk_B38480Map::fn_7100B38480(AkUInt64 in_key) {
     TUnk_B163A0Ref* pItem = Exists(in_key);
     if (pItem) {
@@ -174,4 +195,53 @@ TUnk_B3D790* TUnk_E606A0::fn_7100B3D790() { return 0; }
         Remove(*pItem);
     }
     return pObject;
+}
+
+void SpatialPathSet::fn_7100B3DE40(SpatialPathSet& in_rOther) {
+    m_pairs.m_array.Transfer(in_rOther.m_pairs.m_array);
+    m_pairs.m_uCount = in_rOther.m_pairs.m_uCount;
+    in_rOther.m_pairs.m_uCount = 0;
+
+    m_table.fn_7100ADCCA0();
+    m_table.m_buckets.Term();
+    m_table.m_pBlocks = 0;
+    m_table.m_pBlocks = in_rOther.m_table.m_pBlocks;
+    in_rOther.m_table.m_pBlocks = 0;
+    m_table.m_buckets.Transfer(in_rOther.m_table.m_buckets);
+    m_table.m_uCount = in_rOther.m_table.m_uCount;
+    in_rOther.m_table.m_uCount = 0;
+
+    if (m_paths.m_pItems) {
+        for (TUnk_E60BB0** it = m_paths.m_pItems, **end = m_paths.m_pItems + m_paths.m_uLength; it != end; ++it) {
+            if (*it) {
+                (*it)->fn_7100B496C0();
+                *it = 0;
+            }
+        }
+        m_paths.m_uLength = 0;
+        fn_710096C3B0(11, m_paths.m_pItems);
+        m_paths.m_pItems = 0;
+        m_paths.m_uReserved = 0;
+    }
+    m_paths.m_pItems = in_rOther.m_paths.m_pItems;
+    m_paths.m_uLength = in_rOther.m_paths.m_uLength;
+    m_paths.m_uReserved = in_rOther.m_paths.m_uReserved;
+    in_rOther.m_paths.m_pItems = 0;
+    in_rOther.m_paths.m_uLength = 0;
+    in_rOther.m_paths.m_uReserved = 0;
+
+    m_pPoolRef->Transfer(*in_rOther.m_pPoolRef);
+
+    m_table.m_uSpare = in_rOther.m_table.m_uSpare;
+    m_table.m_uBuilt = in_rOther.m_table.m_uBuilt;
+    m_masksA = in_rOther.m_masksA;
+    m_masksB = in_rOther.m_masksB;
+    m_uState = in_rOther.m_uState;
+    m_iHold = in_rOther.m_iHold;
+    in_rOther.m_table.m_uSpare = 0;
+    in_rOther.m_table.m_uBuilt = 0;
+    in_rOther.m_masksA = SpatialPathMasks();
+    in_rOther.m_masksB = SpatialPathMasks();
+    in_rOther.m_uState = 0;
+    in_rOther.m_iHold = 3;
 }

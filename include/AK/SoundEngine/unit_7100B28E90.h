@@ -416,14 +416,9 @@ void fn_7100B2AC80();
 
 // TUnk_B0EA20 (TUnk_E60678::m_blocks) is in AkGeometrySet.h: SpatialNodeOwner holds one too.
 
-// The 0x128-byte items of TUnk_E60678::m_records (TUnk_<destructor>: no table; role unknown). fn_7100B3D920 is its
-// destructor: the pool array's Term runs it on every item (it terms a SpatialPathSet-like member at +0x78).
-class TUnk_B3D920 {
-public:
-    ~TUnk_B3D920();
-
-    AkUInt8 pad_0[0x128];
-};
+// The 0x128-byte items of TUnk_E60678::m_records (TUnk_<destructor>), laid out in unit_7100AD42F0.h: its members
+// need TUnk_E60558.h, which includes this header.
+class TUnk_B3D920;
 
 // The handler TUnk_E60678's slot 2 hands the game object's TUnk_E5E978 (unit_7100B37200, not written).
 // TUnk_E5E978::fn_7100A97DF0 calls it with the game object (whose slot-7 component, +0x40, it reads as the

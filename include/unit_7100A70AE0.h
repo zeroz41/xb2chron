@@ -136,6 +136,17 @@ struct AkPoolArray {
             m_uReserved = 0;
         }
     }
+    // Terms it and takes in_rSource's block, leaving in_rSource empty (the SDK's AkArray::Transfer role;
+    // TUnk_B3D920's assignment, fn_7100B3DCE0).
+    void Transfer(AkPoolArray& in_rSource) {
+        Term();
+        m_pItems = in_rSource.m_pItems;
+        m_uLength = in_rSource.m_uLength;
+        m_uReserved = in_rSource.m_uReserved;
+        in_rSource.m_pItems = 0;
+        in_rSource.m_uLength = 0;
+        in_rSource.m_uReserved = 0;
+    }
 
     // Grows the reserve by half (at least one item), through GrowArray(AkUInt32) (the SDK's AkArray::GrowArray with
     // the proportional policy; out of line with that body inlined: fn_7100A74EE0, fn_7100A755E0; inlined into the

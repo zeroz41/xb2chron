@@ -132,6 +132,30 @@ struct SpatialPodArray {
             m_capacity = 0;
         }
     }
+    // Destroys the items, empties it and gives the block back (the SDK's AkArray::Term role for items with a
+    // destructor; TUnk_E60518::Term).
+    void Term() {
+        if (m_items) {
+            for (T *it = m_items, *end = m_items + m_length; it != end; ++it) {
+                it->~T();
+            }
+            m_length = 0;
+            fn_710096C3B0(TPool, m_items);
+            m_items = 0;
+            m_capacity = 0;
+        }
+    }
+    // Terms it and takes in_rSource's block, leaving in_rSource empty (the SDK's AkArray::Transfer role;
+    // TUnk_E60518::Transfer).
+    void Transfer(SpatialPodArray& in_rSource) {
+        Term();
+        m_items = in_rSource.m_items;
+        m_length = in_rSource.m_length;
+        m_capacity = in_rSource.m_capacity;
+        in_rSource.m_items = 0;
+        in_rSource.m_length = 0;
+        in_rSource.m_capacity = 0;
+    }
 };
 
 // The items of the TUnk_E60558 / TUnk_E60578 arrays (not read yet; role name, not the original's).
@@ -1010,6 +1034,23 @@ struct SpatialPathPoolRef {
             m_pPool = 0;
         }
     }
+    // Holds in_rOther's pool and drops in_rOther's hold (inline in SpatialPathSet::fn_7100B3DE40; role name, not the
+    // original's).
+    void Transfer(SpatialPathPoolRef& in_rOther) {
+        Set(in_rOther.m_pPool);
+        in_rOther.Set(0);
+    }
+    // Holds in_pPool (counted) instead, dropping the pool it held (role name, not the original's).
+    void Set(SpatialPathPool* in_pPool) {
+        if (in_pPool) {
+            ++in_pPool->m_uRefCount;
+        }
+        SpatialPathPool* pOld = m_pPool;
+        m_pPool = in_pPool;
+        if (pOld && --pOld->m_uRefCount == 0) {
+            fn_710096C3B0(11, pOld);
+        }
+    }
 
     SpatialPathPool* m_pPool;
 };
@@ -1105,6 +1146,10 @@ public:
     // TUnk_E606A0::fn_7100ADAE00 without the pairs and fn_7100ADAEE0 with a flag; defined after TUnk_E60BB0 in
     // unit_7100B49580.h; role name, not the original's).
     void Reset(bool in_bPairs = true);
+    // Drops what it holds and takes in_rOther's paths, pairs, table and values, leaving in_rOther as built
+    // (unit_7100B37200; the SDK's Transfer role, inferred; callers TUnk_B3D920's assignment fn_7100B3DCE0 and
+    // fn_7100B4CB20).
+    void fn_7100B3DE40(SpatialPathSet& in_rOther);
 
     // The names below are not the original's (roles unproven).
     SpatialPathPoolRef* m_pPoolRef;  // +0x0: the holder's pool reference, just before it (fn_7100ADA8B0 sets it)

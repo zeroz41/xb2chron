@@ -219,8 +219,26 @@ inline TUnk_E604D8* SpatialOwnerEntries::Exists(unsigned long long in_firstID, u
 }
 
 // table 0x7100E60518 (no RTTI, no destructor slots; set up by fn_7100B14800): the same list of SpatialPathB.
-class TUnk_E60518 {
+// The values a TUnk_E60518 holds before its paths (role name, not the original's; TUnk_E604D8 has the same fields at
+// the same offsets, unproven as a shared base there). A base of its own: TUnk_E60518::Transfer copies them as one
+// 0x24-byte block (8, 8, 8, 8 and 4 bytes, without the tail padding), which is how a base subobject is assigned.
+struct SpatialPathListState {
+    SpatialPathListState()
+        : m_uValues(), m_uState(0), m_bPending(false), m_bDirect(false), m_bDirectChanged(false), m_bReserved(false) {}
+
+    AkUInt64 m_uValues[3];  // +0x8 in TUnk_E60518 (role unknown)
+    AkUInt64 m_uState;      // +0x20 (role unproven)
+    bool m_bPending;        // +0x28 (role unproven)
+    bool m_bDirect;  // +0x29: as TUnk_E604D8's (fn_7100AFA120 keeps the first path) (role unproven; not the original's)
+    bool m_bDirectChanged;  // +0x2A (role unproven)
+    bool m_bReserved;       // +0x2B (role unproven)
+};
+
+class TUnk_E60518 : public SpatialPathListState {
 public:
+    // Inline where a TUnk_B3D920 is built (its pool array's GrowArray fn_7100B3DBA0 and Resize fn_7100B3C580): every
+    // value 0, no paths.
+    TUnk_E60518() : m_paths() {}
     virtual SpatialPathB* fn_7100AFE960();  // appends a default path (AddLast role)
     virtual unsigned int fn_7100AFEA70();   // the path count
     virtual void fn_7100AFEA80();           // destroys every path (the block stays)
@@ -232,13 +250,21 @@ public:
     void fn_7100AFA120();
     // Sets each path's first keys to in_key: only the first when its m_fSpread is 0.001 or more, else one per point.
     void fn_7100AFA600(unsigned long long in_key);
+    // Destroys every path and gives the block back (inline in TUnk_B3D920::fn_7100B3D9E0, which holds one at +0x20;
+    // role name, not the original's).
+    void Term() { m_paths.Term(); }
+    // Takes in_rOther's values and paths (its paths are left empty; inline in TUnk_B3D920's assignment fn_7100B3DCE0;
+    // the SDK's Transfer role, inferred).
+    inline void Transfer(TUnk_E60518& in_rOther) {
+        static_cast<SpatialPathListState&>(*this) = in_rOther;
+        m_paths.Transfer(in_rOther.m_paths);
+    }
 
-    unsigned char pad_8[0x21];
-    bool m_bDirect;  // +0x29: as TUnk_E604D8's (fn_7100AFA120 keeps the first path) (role unproven; not the original's)
-    unsigned char pad_2A[0x6];
 
 private:
-    SpatialPodArray<SpatialPathB> m_paths;  // +0x30 (pool not read: it grows out of line; the name is not the original's)
+    // +0x30: pool 9 (fn_7100AFEEC0 frees the old block there; TUnk_B3D920::fn_7100B3D9E0 terms it; the name is not the
+    // original's)
+    SpatialPodArray<SpatialPathB, 9> m_paths;
 };
 
 // A game object a SpatialVisitContext has visited, kept sorted by m_key (role name, not the original's): the object
