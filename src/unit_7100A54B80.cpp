@@ -124,6 +124,12 @@ void TUnk_1CA640::fn_7100A563C0(AkUInt32 in_uBufferTick) {
     }
 }
 
+void TUnk_A56450::fn_7100A56680() {
+    for (Iterator it = Begin(); it != End(); ++it)
+        (*it)->m_voices.term();
+    m_table.term();
+}
+
 AKRESULT TUnk_A56450::fn_7100A56770(const TUnk_A56770Event& in_event, TUnk_A567A0::Callback in_pfnCallback,
                                     void* in_pCookie, AkUInt32 in_uRegisteredNotif, AkUInt32 in_eventID) {
     return fn_7100A567A0(in_event.playingID, in_event.gameObjID, &in_event.customParams, in_pfnCallback, in_pCookie,
@@ -320,6 +326,19 @@ void TUnk_A56450::fn_7100A57860(AkUInt32 in_playingID, const TypeBit15Data* in_p
         info.data.uData = in_pData->uData;
         info.data.uSize = in_pData->uSize;
         CallClient(pItem->m_pfnCallback, 0x8000, &info);
+        return;
+    }
+    m_lock.Unlock();
+}
+
+void TUnk_A56450::fn_7100A57BE0(AkUInt32 in_playingID, TUnk_E5BE80* in_pVoice) {
+    m_lock.Lock();
+    TUnk_A567A0* pItem = Exists(in_playingID);
+    if (pItem) {
+        AkNodeArray<TUnk_E5BE80*>::Iterator it = pItem->m_voices.FindEx(in_pVoice);
+        if (it != pItem->m_voices.EndIt())
+            pItem->m_voices.Erase(it);
+        fn_7100A56B20(in_playingID, pItem);
         return;
     }
     m_lock.Unlock();

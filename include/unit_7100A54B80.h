@@ -12,16 +12,23 @@
 // callback types the client registered; notifications call the client callback outside the lock while a thread
 // marker and an event let Stop/unregister wait for it. The type names below are placeholders (no name survives).
 
+class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
+class TUnk_A70410;  // the game object (unit_71009F6DB0.h)
+
 // One playing id's entry (0x70 bytes, allocated from pool 0 by fn_7100A567A0, which names it).
 struct TUnk_A567A0 {
     // The client callback (inferred AkCallbackFunc): callback type bit, then the type's info structure.
     typedef void (*Callback)(AkUInt32 in_eType, void* in_pInfo);
 
-    void* pad_0[4];
+    void* pad_0[2];
+    // 0x10: the voices playing for the id (fn_7100A57980 adds one, fn_7100A57BE0 takes it out; inferred the SDK's
+    // PlayingMgrItem PBI list; the name is not the original's)
+    AkNodeArray<TUnk_E5BE80*> m_voices;
     AkUInt32 m_cActive;    // 0x20: starts at 1; added to and taken from by id (the name is not the original's)
     AkUInt32 m_eventID;    // 0x24 (the name is not the original's)
     AkUInt64 m_gameObjID;  // 0x28 (the name is not the original's)
-    void* pad_30[3];
+    TUnk_A70410* m_pGameObj;  // 0x30: the first voice's game object, a reference held (the name is not the original's)
+    void* pad_38[2];
     AkUInt32 pad_48;
     AkUInt32 m_playingID;  // 0x4C: the hash key (the name is not the original's)
     Callback m_pfnCallback;  // 0x50 (the name is not the original's)
@@ -149,6 +156,43 @@ public:
         return nullptr;
     }
 
+    // Walks the entries bucket by bucket (inferred the SDK's AkHashListBare::Iterator; fn_7100A56680).
+    struct Iterator {
+        AkNodeArray<TUnk_A567A0*>* pTable;
+        AkUInt32 uiTable;
+        TUnk_A567A0* pItem;
+
+        // The next entry, the first of the following buckets after the last of one.
+        Iterator& operator++() {
+            pItem = pItem->m_pNextItem;
+            while (pItem == nullptr && ++uiTable < pTable->m_length)
+                pItem = pTable->m_items[uiTable];
+            return *this;
+        }
+        TUnk_A567A0* operator*() { return pItem; }
+        bool operator!=(const Iterator& in_rOp) const { return pItem != in_rOp.pItem; }
+    };
+    Iterator Begin() {
+        Iterator returnedIt;
+        if (m_table.m_length > 0) {
+            returnedIt.pTable = &m_table;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = m_table.m_items[0];
+            while (returnedIt.pItem == nullptr && ++returnedIt.uiTable < m_table.m_length)
+                returnedIt.pItem = m_table.m_items[returnedIt.uiTable];
+        } else {
+            returnedIt.pTable = nullptr;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = nullptr;
+        }
+        return returnedIt;
+    }
+    Iterator End() {
+        Iterator returnedIt;
+        returnedIt.pItem = nullptr;
+        return returnedIt;
+    }
+
     // Calls the client back outside the lock (held on entry, released here): marks the calling thread and clears
     // the event for the call, so fn_7100A56A40 can wait for it from another thread.
     void CallClient(TUnk_A567A0::Callback in_pfnCallback, AkUInt32 in_eType, void* in_pInfo) {
@@ -165,6 +209,8 @@ public:
     // Empties the table and sizes it to in_uHashSize buckets, all null (false when they cannot be allocated; the set-up
     // fn_7100A56450 passes 11; inferred the SDK's AkHashListBare::Init; near miss in lane w46's wip, as fn_7100A55760).
     bool fn_7100A564C0(AkUInt32 in_uHashSize);
+    // Lets go of every entry's voice list, then of the table (inferred Term; the sound engine's term fn_71009D1AC0).
+    void fn_7100A56680();
     // Registers a playing id: a new entry with the client's callback, cookie and notification mask (AK_Success; out
     // of memory AK_InsufficientMemory; inferred AddPlayingID). Not written (the entry's constructor fields at +0x0,
     // +0x8 and +0x30 are not identified yet).
@@ -212,6 +258,13 @@ public:
     void fn_7100A57440(const MarkerNotification* in_pMarkers, AkUInt32 in_uNumMarkers);
     // Calls the client back with type 0x8000 when it has a callback and asked for it.
     void fn_7100A57860(AkUInt32 in_playingID, const TypeBit15Data* in_pData);
+    // Adds the voice to the entry's list and takes a reference to its game object for the entry (once); out_uRegisteredNotif
+    // gets the entry's callback mask (AK_Fail without a voice or when the list cannot grow; inferred SetPBI). Not
+    // written: identical only with AkNodeArray::AddLast forced inline, which costs three matches elsewhere (lane v34).
+    AKRESULT fn_7100A57980(AkUInt32 in_playingID, TUnk_E5BE80* in_pVoice, TUnk_A70410* in_pGameObj,
+                           AkUInt32* out_uRegisteredNotif);
+    // Takes the voice out of the entry's list, then lets fn_7100A56B20 remove the entry (inferred Remove).
+    void fn_7100A57BE0(AkUInt32 in_playingID, TUnk_E5BE80* in_pVoice);
     // Adds one to the entry's active count (playing id 0: nothing).
     void fn_7100A57CE0(AkUInt32 in_playingID);
     // Takes one from the entry's active count, then lets fn_7100A56B20 remove it.

@@ -20,6 +20,20 @@ bool fn_7100B34120(const SpatialVec3f& in_rAxis, const SpatialVec3f& in_rVertexA
     return bBelow && bAbove;
 }
 
+void TUnk_B35500::fn_7100B35500() {
+    m_items.m_items = 0;
+    m_items.m_length = 0;
+    m_items.m_capacity = 0;
+    m_pLinks[0] = 0;
+    m_pLinks[1] = 0;
+    m_pOwner = 0;
+}
+
+void TUnk_B35500::fn_7100B35510(TUnk_B1D680* in_pOwner) {
+    m_pOwner = in_pOwner;
+    fn_7100B35520();
+}
+
 void TUnk_B35500::fn_7100B35A60() {
     m_items.term();
 }
