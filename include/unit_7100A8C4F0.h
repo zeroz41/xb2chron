@@ -43,6 +43,10 @@ public:
     AkUInt32 fn_7100A083D0() override { return 6; }
     AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;  // slot 87: fn_7100A8D820 (not written)
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A8F0C0
+    bool fn_71009772D0(AkNodeActionParams& io_params) override;  // slot 22: fn_7100A8E610, fn_7100A8E3E0's tail call
+    // The shared body of slots 21 and 22 (fn_7100A8E3E0, not written: it reads io_params' kind, +8 and +0x10 and calls
+    // fn_7100A8D260).
+    bool fn_7100A8E3E0(AkNodeActionParams& io_params);
 
     // Role names below are inferred from use and the SDK's switch container; none is the original's.
     AkUInt32 m_ulGroupID;          // +0x108 (role unproven)

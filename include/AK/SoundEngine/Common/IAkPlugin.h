@@ -107,6 +107,12 @@ struct AkChannelConfig {
 
     // Channels, or an objects configuration (type 3) (fn_7100AD0370; the SDK's AkChannelConfig::IsValid, inferred).
     bool IsValid() const { return uNumChannels != 0 || eConfigType == 3; }
+    // An objects configuration: no channels, type 3, no mask (the SDK's AkChannelConfig::SetObject, inferred).
+    void SetObject() {
+        uNumChannels = 0;
+        eConfigType = 3;
+        uChannelMask = 0;
+    }
 
     bool operator==(const AkChannelConfig& in_other) const {
         return uNumChannels == in_other.uNumChannels && eConfigType == in_other.eConfigType &&
@@ -307,7 +313,24 @@ class IAkGrainCodec;
 class TUnk_E602B8;  // unit_7100ACD620.h: the platform output object
 class TUnk_A6C1C0;
 struct TUnk_E5BE80Event;
-struct TUnk_ACE5D0Out;
+// What the source plug-in node's +0x28 slot 12 clears and the mixing node's mixer-context slot 14 copies from the
+// device's +0x80 (14 bytes of data, 4-aligned: both copies move 14 bytes, a channel config first). The sinks keep one
+// (TUnk_E5D528::m_record, copied from AkSinkParamsStereo::m_settings). Lead: the SDK's Ak3DAudioSinkCapabilities
+// {channelConfig, uMaxSystemAudioObjects, uAvailableSystemAudioObjects, bPassthrough, bMultiChannelObjects}. The names
+// are not the original's.
+struct TUnk_ACE5D0Out {
+    // The sink's constructor zeroes the 14 bytes field by field (fn_7100A6D680).
+    TUnk_ACE5D0Out() : m_uValue4(0), m_uValue8(0), m_bFlagC(false), m_bFlagD(false) {}
+    // AkSinkParamsStereo's constructor assigns one made from its stereo configuration (fn_7100A6DE50).
+    explicit TUnk_ACE5D0Out(AkChannelConfig in_channelConfig)
+        : m_channelConfig(in_channelConfig), m_uValue4(0), m_uValue8(0), m_bFlagC(false), m_bFlagD(false) {}
+
+    AkChannelConfig m_channelConfig;
+    AkUInt32 m_uValue4;
+    AkUInt32 m_uValue8;
+    bool m_bFlagC;
+    bool m_bFlagD;
+};
 
 namespace AK {
 
@@ -569,7 +592,9 @@ public:
     virtual void Consume(AkAudioBuffer* in_pInputBuffer) = 0;
     virtual bool IsStarved() = 0;
     virtual void ResetStarved() = 0;
-    virtual AkUInt32 fn_7100A6D820() = 0;  // 12: the default sink answers 1 (role unproven)
+    // 12: 1 unless overridden (role unproven): an inline default here, both sinks' tables (E5D528, E602F0) hold its one
+    // copy fn_7100A6D820.
+    virtual AkUInt32 fn_7100A6D820() { return 1; }
     // 13: the default sink copies its 14-byte record (+0x8) out; TUnk_A3FA40::fn_7100A3D320 has its sink fill the
     // device's m_record (role unproven)
     virtual void fn_7100A6D7D0(TUnk_ACE5D0Out& out_rRecord) = 0;

@@ -18,17 +18,7 @@
 // while it waits for a pool slot: it tail-calls an SDK function with 100000 (a sleep, by its use in wait loops).
 void fn_7100AD01F0();
 
-// What the source plug-in node's +0x28 slot 12 clears and the mixing node's mixer-context slot 14 copies from the
-// device's +0x80 (14 bytes of data, 4-aligned: both copies move 14 bytes, a channel config first). Lead: the SDK's
-// Ak3DAudioSinkCapabilities {channelConfig, uMaxSystemAudioObjects, uAvailableSystemAudioObjects, bPassthrough,
-// bMultiChannelObjects}. The names are not the original's.
-struct TUnk_ACE5D0Out {
-    AkChannelConfig m_channelConfig;
-    AkUInt32 m_uValue4;
-    AkUInt32 m_uValue8;
-    bool m_bFlagC;
-    bool m_bFlagD;
-};
+// TUnk_ACE5D0Out (the 14-byte record the device and the sinks keep) is in IAkPlugin.h.
 
 // The source plug-in node's +0x30 base (sub-table lbl_7100E5FE50+0x2F8): what its +0x28 slot 1 hands out, answered
 // from the voice's game object. Slots are named after the node's overriders (lead, not applied: the SDK's
