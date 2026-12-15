@@ -3,6 +3,8 @@
 #include <math.h>
 
 #include "AK/Tools/Common/AkMath.h"
+#include "unit_71009CF7B0.h"  // g_pObjectRegistry
+#include "unit_7100A66EA0.h"  // TUnk_1CA628
 
 TUnk_E58100::~TUnk_E58100() {
     fn_71009D4FD0(0);
@@ -101,4 +103,25 @@ void TUnk_E58100::fn_71009D4EE0() {
         bool bExists;
         g_listenerChangedIDs.fn_71009DA1E0(pListener->m_pGameObj->m_id, bExists);
     }
+}
+
+void fn_71009D4A80() {}
+
+TUnk_E58100* TUnk_E58100::fn_71009D4E50(AkUInt64 in_id) {
+    TUnk_A70410* pObj = g_pObjectRegistry->fn_7100A67720(in_id);
+    return pObj ? static_cast<TUnk_E58100*>(pObj->m_pMidComponents[0]) : 0;
+}
+
+AkReal32* TUnk_E58100::fn_71009D4F70(AkUInt64 in_id) {
+    TUnk_E58100* pListener = fn_71009D4E50(in_id);
+    return pListener ? pListener->m_matrix[0] : 0;
+}
+
+void TUnk_E58100::fn_71009D9730(TUnk_E5D3F0* in_pEmitter, TUnk_D9B00Out& io_pair, AkReal32 in_fDistance) {
+    AkReal32 fScaling = m_fScaling;
+    if (in_pEmitter->m_pGameObj->m_id != m_pGameObj->m_id) {
+        fScaling = in_pEmitter->m_fScaling * fScaling;
+    }
+    io_pair.m_fScaling = fScaling;
+    io_pair.m_fDistance = in_fDistance / fScaling;
 }

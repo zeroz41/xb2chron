@@ -21,6 +21,21 @@ extern AkNodePool4HybridArray<AkUInt64, 0x10> g_listenerChangedIDs;
 // role unproven).
 void fn_71009D4E80();
 
+// An empty function at the start of the unit (no code or data reference; role unknown).
+void fn_71009D4A80();
+
+class TUnk_E5D3F0;
+
+// The 0x78-byte record TUnk_E58128's slot 11 fills and fn_7100B0F8A0 builds (inferred: the SDK's
+// AkEmitterListenerPair). Only the fields this unit reads are named; the names are not the original's.
+struct TUnk_D9B00Out {
+    TUnk_9FAD10Out m_emitter;  // +0x0: the emitter's transform (fn_7100B0F8A0 writes front, top, position doubles)
+    AkReal32 m_fDistance;      // +0x30: fn_71009D9730 divides it by the scaling
+    AkUInt8 pad_34[0x2C];
+    AkReal32 m_fScaling;       // +0x60: the scaling fn_71009D9730 applied
+    AkUInt8 pad_64[0x14];
+};
+
 // The listener component of a game object (table lbl_7100E58100, 0xA0 bytes; its listed base's table is
 // lbl_7100E581B8 with list lbl_71011CAA60): a transform with its rotation rows, a scaling and an optional game object
 // whose first position it follows. Every change adds the game object's id to lbl_71011CAA90. Inferred: the SDK's
@@ -46,6 +61,13 @@ public:
     AkReal32 fn_71009D5130();
     // Recomputes every listed listener's rotation rows from its transform and marks its game object.
     static void fn_71009D4EE0();
+    // The listener component of the registered game object in_id (its component slot 3, +0x20), or null.
+    static TUnk_E58100* fn_71009D4E50(AkUInt64 in_id);
+    // The rotation rows (m_matrix) of in_id's listener component, or null (fn_7100A553E0).
+    static AkReal32* fn_71009D4F70(AkUInt64 in_id);
+    // Scales out_pair's distance by the listener's scaling, times in_pEmitter's when the emitter is another game
+    // object, and keeps that scaling in the pair (fn_7100B0F8A0, for an emitter flagged at +0xBA).
+    void fn_71009D9730(TUnk_E5D3F0* in_pEmitter, TUnk_D9B00Out& io_pair, AkReal32 in_fDistance);
 
     // The rows of the rotation (side = top x front, top, front).
     void UpdateMatrix(const TUnk_9FAD10Out& in_transform) {

@@ -8,7 +8,7 @@
 // Wwise (Audiokinetic) Opus decoder code of unit_7100990A50 (see AK/SoundEngine/unit_710098CF00.h: its .data sits
 // between that unit's, so the two are likely one file). No symbols, no RTTI. The names are not the original's.
 
-class TUnk_9B4CC0;
+#include "opus/opusfile.h"  // OggOpusFile
 
 // The Opus streamed source (vtable lbl_7100E56E60, 0xC8 bytes from pool 5, built by fn_7100990860 over the voice
 // context). It keeps a stream handle (+0xA0) whose read/tell/close callbacks (table lbl_7100E56E40: read, no seek,
@@ -36,7 +36,7 @@ public:
     static AkUInt64 fn_7100992030(TUnk_E56E60* in_pStream);
     static int fn_7100992040(TUnk_E56E60* in_pStream);
 
-    TUnk_9B4CC0* m_pHandle;  // +0xA0 (the name is not the original's)
+    OggOpusFile* m_pHandle;  // +0xA0 (the name is not the original's)
     // +0xA8: a position for fn_71009B5820 on the handle, -1 for none; set to the base's +0x40 when looping (the
     // name is not the original's).
     AkUInt32 m_uPendingSeek;

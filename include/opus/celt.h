@@ -148,6 +148,14 @@ void fn_710099EE80(ec_enc* _this, int _val, unsigned _logp);                    
 void fn_710099EFE0(ec_enc* _this, opus_uint32 _fl, opus_uint32 _ft);            // inferred ec_enc_uint
 void fn_710099F100(ec_enc* _this, opus_uint32 _fl, unsigned _bits);             // inferred ec_enc_bits
 
+// celt/ecintrin.h: the integer log (the bit count of _x; _x != 0)
+#define EC_CLZ0 ((int)sizeof(unsigned) * 8)
+#define EC_CLZ(_x) (__builtin_clz(_x))
+#define EC_ILOG(_x) (EC_CLZ0 - EC_CLZ(_x))
+
+// celt/mathops.c (unit_71009AF7A0)
+unsigned fn_71009AF7A0(opus_uint32 _val);  // inferred isqrt32
+
 #ifdef __cplusplus
 }
 #endif
