@@ -84,10 +84,27 @@ struct SpatialShapePairValue {
     AkReal32 m_fValue;  // +0x10: what fn_7100B19B40 answers for the pair (role unproven)
 };
 
+// The 0x70-byte items of TUnk_B36EE0::m_entries (TUnk_<destructor>: no table, role unknown; its destructor
+// fn_7100B35C00 is unit_7100B35C00's).
+class TUnk_B35C00 {
+public:
+    ~TUnk_B35C00();  // fn_7100B35C00
+
+    AkUInt8 pad_0[0x60];
+    AkUInt32 m_uState;  // +0x60: cleared by TUnk_B36EE0::fn_7100B37320 (role unproven; not the original's name)
+    AkUInt8 pad_64[0xC];
+};
 // unit_7100B36E50's pool-10 object a SpatialManager keeps at +0x88 (TUnk_<destructor>: no table, role unknown).
+// Its destructor terms m_entries, then the member at +0x28 (fn_7100B36F80).
 class TUnk_B36EE0 {
 public:
     ~TUnk_B36EE0();  // fn_7100B36EE0
+    // Clears m_bSet and every entry's m_uState (unit_7100B37200; caller fn_7100B19220, AkGeometrySet.cpp's unit).
+    void fn_7100B37320();
+
+    AkUInt8 pad_0[0x10];
+    AkPoolArray<TUnk_B35C00, 9> m_entries;  // +0x10 (the name is not the original's)
+    bool m_bSet;                             // +0x20 (role unproven; not the original's name)
 };
 // The 0x10-byte items of TUnk_B383E0's inner arrays: a key first (fn_7100B39380 removes the items of a key from every
 // inner array; role unknown, the names are not the original's).

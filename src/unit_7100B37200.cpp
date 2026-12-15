@@ -11,6 +11,17 @@ TUnk_B383E0::~TUnk_B383E0() {
     m_lists.Term();
 }
 
+void TUnk_B36EE0::fn_7100B37320() {
+    m_bSet = false;
+    for (TUnk_B35C00* it = m_entries.m_pItems; it != m_entries.m_pItems + m_entries.m_uLength; ++it)
+        it->m_uState = 0;
+}
+
+void TUnk_B3D500::fn_7100B3BF60(SpatialVisitContext* io_pCtx) {
+    for (SpatialNodeOwner** it = m_owners.m_pItems; it != m_owners.m_pItems + m_owners.m_uLength; ++it)
+        (*it)->fn_7100B01BA0(io_pCtx);
+}
+
 TUnk_E60678::~TUnk_E60678() {
     if (m_pLinked) {
         --m_pLinked->m_uLinkCount;
@@ -29,6 +40,25 @@ TUnk_E60678::~TUnk_E60678() {
     m_slots[1].fn_7100B3E0C0();
     m_slots[0].fn_7100B3E0C0();
     m_firstArray.Term();
+}
+
+AKRESULT TUnk_E60678::fn_71009DA480(AkUInt64 in_id) {
+    TUnk_A70410* pGameObj = m_pGameObj;
+    TUnk_E5E978* pComp = pGameObj->m_pLinkedComp;
+    if (!pComp) {
+        pComp = AkNew(4, TUnk_E5E978());
+        if (!pComp)
+            return AK_Fail;
+        pGameObj->m_pLinkedComp = pComp;
+        pComp->m_pGameObj = pGameObj;
+        if (pComp->fn_71009DA480(pGameObj->m_id) != AK_Success) {
+            AkDelete(4, pComp);
+            pGameObj->m_pLinkedComp = 0;
+            return AK_Fail;
+        }
+    }
+    pComp->fn_7100A97E40(fn_7100B3C0E0);
+    return AK_Success;
 }
 
 AkUInt32 TUnk_E60678::fn_7100B3CC80() {

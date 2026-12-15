@@ -25,6 +25,8 @@
 class TUnk_E60718;
 struct TUnk_AEE500;  // AkGeometrySet.h: the side item a TUnk_E60AA8 keeps
 class SpatialManager;  // unit_7100AD42F0.h: the slot-3 argument of the tasks
+class SpatialNodeOwner;        // AkGeometrySet.h: the owners TUnk_B3D500::m_owners holds
+struct SpatialVisitContext;    // AkGeometrySet.h
 
 // The slot a task is scheduled through (fn_7100B3E0F0 fills it in; the task points back at it through m_slot).
 // m_value is set through the task's slot 5. (role name, not the original's)
@@ -63,18 +65,22 @@ public:
     ~TUnk_B3D500() {
         ReleaseAll();
         m_objects.Term();
-        m_second.Term();
+        m_owners.Term();
     }
     // Releases every game object and empties both arrays (role name, not the original's).
     void ReleaseAll() {
         for (SpatialGameObjEntry* it = m_objects.m_pItems; it != m_objects.m_pItems + m_objects.m_uLength; ++it)
             it->m_pGameObj->release();
         m_objects.RemoveAll();
-        m_second.RemoveAll();
+        m_owners.RemoveAll();
     }
+    // Runs SpatialNodeOwner::fn_7100B01BA0 on every owner of m_owners (fn_7100ADD2A0 passes the TUnk_E606A0 holding
+    // it as the context).
+    void fn_7100B3BF60(SpatialVisitContext* io_pCtx);
 
     AkPoolArray<SpatialGameObjEntry, 9> m_objects;  // +0x0
-    AkPoolArray<AkUInt64, 9> m_second;              // +0x10: item type unknown
+    // +0x10: the owners fn_7100B3BF60 visits (item type from it; the name is not the original's)
+    AkPoolArray<SpatialNodeOwner*, 9> m_owners;
 };
 
 // The items of TUnk_E606A0::m_children: defined in TUnk_E60558.h (it holds a TUnk_E604D8).
@@ -434,6 +440,11 @@ public:
 
     AkUInt8 pad_0[0x128];
 };
+
+// The handler TUnk_E60678's slot 2 hands the game object's TUnk_E5E978 (unit_7100B37200, not written).
+// TUnk_E5E978::fn_7100A97DF0 calls it with the game object (whose slot-7 component, +0x40, it reads as the
+// TUnk_E60678) and a stack record; declared without them like TUnk_E5E978Handler until that typedef is fixed.
+void fn_7100B3C0E0();
 
 // table 0x7100E60678 (no RTTI): the component built by fn_7100ADAA20 (AkSink.cpp's unit), 0x118 bytes (its deleting
 // destructor fn_7100B3C380, its destructor fn_7100B3C200). The subject of the TUnk_E607D0 / TUnk_E60838 tasks. Its
