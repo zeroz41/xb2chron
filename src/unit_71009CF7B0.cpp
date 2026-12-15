@@ -108,19 +108,19 @@ AkUInt32 TUnk_E57D28::fn_71009D0900() {
     return g_akRandomSeed >> 33;
 }
 
-void TUnk_E57D28::fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3) {
-    fn_7100A03DB0(in_pArg3);
+AKRESULT TUnk_E57D28::fn_71009D0930(void* in_pData, AkUInt32 in_uSize, TUnk_A03900* in_pCaptureFile) {
+    return in_pCaptureFile->fn_7100A03DB0(in_pData, in_uSize);
 }
 
-void* TUnk_E57D28::fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+TUnk_A03900* TUnk_E57D28::fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
                                   AkUInt32 in_uFormat, AkChannelConfig in_channelConfig) {
     return TUnk_E5A2F0::fn_7100A03660()->fn_7100A03710(in_pszFileName, in_uSampleRate, in_uArg3, in_uFormat,
                                                        in_channelConfig);
 }
 
-void TUnk_E57D28::fn_71009D09B0(void** io_ppArg1) {
-    fn_7100A039A0(*io_ppArg1);
-    *io_ppArg1 = NULL;
+void TUnk_E57D28::fn_71009D09B0(TUnk_A03900*& io_pCaptureFile) {
+    io_pCaptureFile->fn_7100A039A0();
+    io_pCaptureFile = NULL;
 }
 
 AkUInt32 TUnk_E57D28::fn_71009D09E0() const {

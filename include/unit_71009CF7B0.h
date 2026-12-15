@@ -152,11 +152,11 @@ public:
     virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID);
     virtual AkUInt32 fn_71009D0F20() const;
     virtual AkUInt32 fn_71009D0900();
-    virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3);
+    virtual AKRESULT fn_71009D0930(void* in_pData, AkUInt32 in_uSize, TUnk_A03900* in_pCaptureFile);
     // Makes a capture file writer through the default writer factory (TUnk_E5A2F0::fn_7100A03710, the same arguments).
-    virtual void* fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+    virtual TUnk_A03900* fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
                                 AkUInt32 in_uFormat, AkChannelConfig in_channelConfig);
-    virtual void fn_71009D09B0(void** io_ppArg1);
+    virtual void fn_71009D09B0(TUnk_A03900*& io_pCaptureFile);
     virtual AkUInt32 fn_71009D09E0() const;
     virtual AkUInt32 fn_71009D09F0() const;
     virtual AkUInt32 fn_71009D0A00() const;
@@ -251,10 +251,6 @@ AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 
 AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const AkCodecDescriptor& in_rDescriptor);
 // unit_7100A70AE0: ambisonic encoding gains of a direction for a channel count (order from table lbl_7100C44B88).
 void fn_7100A777C0(AkReal32* out_pVolumes, AkUInt32 in_uNumChannels, AkReal32 in_fAzimuth, AkReal32 in_fElevation);
-// unit_7100A02D00
-void fn_7100A03DB0(void* in_pArg0);
-// unit_7100A02D00: frees *io_ppArg1's block (the caller then clears the pointer).
-void fn_7100A039A0(void* in_pArg0);
 
 class TUnk_9F33E0;
 

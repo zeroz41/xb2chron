@@ -171,6 +171,7 @@ public:
 class TUnk_A58590;  // the plug-in services' shared base (AkPluginServices.h)
 struct TUnk_1CB120;  // the platform init settings (lbl_71011CB120, 0xF8 bytes; inferred AkPlatformInitSettings)
 struct TUnk_E5E928Params;  // an index-12 object's parameters (unit_7100A96280.h; inferred AkAcousticTexture)
+class TUnk_A03900;  // a capture file (unit_7100A03900.h)
 struct TUnk_1CA690;  // the init settings (lbl_71011CA690, 0xB0 bytes; inferred AkInitSettings)
 
 // The engine's audio settings as the global context's slot fn_71009CFCD0 fills them (inferred SDK AkAudioSettings:
@@ -530,11 +531,13 @@ public:
     virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID) = 0;  // GetPluginService
     virtual AkUInt32 fn_71009D0F20() const = 0;                            // GetBufferTick
     virtual AkUInt32 fn_71009D0900() = 0;  // the next number of the engine's random generator
-    virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3) = 0;
+    // Appends in_uSize bytes of in_pData to the capture file (TUnk_A03900::fn_7100A03DB0; inferred PassSampleData).
+    virtual AKRESULT fn_71009D0930(void* in_pData, AkUInt32 in_uSize, TUnk_A03900* in_pCaptureFile) = 0;
     // a capture file writer from the default writer factory
-    virtual void* fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+    virtual TUnk_A03900* fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
                                 AkUInt32 in_uFormat, AkChannelConfig in_channelConfig) = 0;
-    virtual void fn_71009D09B0(void** io_ppArg1) = 0;
+    // Closes the capture file (TUnk_A03900::fn_7100A039A0) and clears the pointer.
+    virtual void fn_71009D09B0(TUnk_A03900*& io_pCaptureFile) = 0;
     virtual AkUInt32 fn_71009D09E0() const = 0;
     virtual AkUInt32 fn_71009D09F0() const = 0;  // the sample rate again
     virtual AkUInt32 fn_71009D0A00() const = 0;  // the frames per buffer

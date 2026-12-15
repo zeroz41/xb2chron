@@ -185,6 +185,6 @@ public:
     bool fn_7100A3C5D0() override;  // whether a capture file is open
     void fn_7100A3C5E0() override;  // (not written) passes m_buffer's samples on
 
-    void* m_pCaptureFile;  // +0x50: closed by fn_7100A039A0 (role unproven; the name is not the original's)
+    TUnk_A03900* m_pCaptureFile;  // +0x50: closed by its fn_7100A039A0 (the name is not the original's)
 };
 #endif

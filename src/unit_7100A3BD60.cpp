@@ -9,7 +9,7 @@
 
 TUnk_E5BE48::~TUnk_E5BE48() {
     if (m_pCaptureFile) {
-        fn_7100A039A0(m_pCaptureFile);
+        m_pCaptureFile->fn_7100A039A0();
     }
 }
 

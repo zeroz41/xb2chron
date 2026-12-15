@@ -3,6 +3,7 @@
 #include "unit_7100A03900.h"
 #include "unit_7100A02D00.h"
 #include "unit_71009CF7B0.h"  // g_uNumSamplesPerFrame
+#include "unit_7100A06DD0.h"  // TUnk_A06E20
 #include "AK/Tools/Common/AkAtomic.h"
 #include <string.h>
 
@@ -16,6 +17,17 @@ TUnk_A03900::~TUnk_A03900() {
         fn_710096C3B0(0, m_markers.m_items[i].m_pszLabel);
     }
     m_markers.term();
+}
+
+AKRESULT TUnk_A03900::fn_7100A03DB0(void* in_pData, AkUInt32 in_uSize) {
+    AKRESULT eResult = AK_Fail;
+    if (m_pWriter && in_pData) {
+        eResult = m_pWriter->fn_7100A98790(in_pData, in_uSize);
+        if (eResult == AK_Success) {
+            m_uDataSize += in_uSize;
+        }
+    }
+    return eResult;
 }
 
 AKRESULT TUnk_A03900::fn_7100A03E10(const char* in_pszLabel, AkUInt32 in_uSize) {
@@ -92,3 +104,5 @@ static const AkUInt8 s_aChannelIndices[8][8] = {
 AkUInt8 fn_7100A044A0(const AkChannelConfig& in_config, AkUInt8 in_uIndex) {
     return s_aChannelIndices[in_config.uNumChannels - 1][in_uIndex];
 }
+
+TUnk_A06E20::TUnk_A06E20() : m_iRefCount(1) {}

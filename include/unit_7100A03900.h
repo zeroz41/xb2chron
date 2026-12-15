@@ -90,6 +90,14 @@ public:
     // Adds a marker labelled with a copy of in_uSize bytes of in_pszLabel at the data written so far: AK_Fail without
     // a writer, AK_InsufficientMemory when the copy or the marker cannot be made (fn_7100A400A0 calls it).
     AKRESULT fn_7100A03E10(const char* in_pszLabel, AkUInt32 in_uSize);
+    // Closes the file: writes the marker chunks (when there are markers) and the final header, closes and deletes
+    // the writer, then destroys the file and gives it back to pool 0 (inferred the SDK's StopCapture role). The
+    // writer's answer to the header write.
+    AKRESULT fn_7100A039A0();
+    // Writes the markers' chunks through the writer; their size in bytes (not written).
+    AkUInt32 fn_7100A03A60();
+    // Appends in_uSize bytes of in_pData (writer slot 2) and counts them on success; AK_Fail without data or writer.
+    AKRESULT fn_7100A03DB0(void* in_pData, AkUInt32 in_uSize);
 
     TUnk_A03900Header m_header;                  // +0x0
     AkNodeArray<TUnk_A03900Marker> m_markers;    // +0x48 (its GrowArray() is fn_7100A03F00)

@@ -189,7 +189,7 @@ public:
     // The instance (a function-local static, lbl_71011CABA0 behind guard lbl_71011CAB98).
     static TUnk_E5A2F0* fn_7100A03660();
     // Makes a capture file writer (0x68 bytes from pool 0: header +0, fn_7100A03900 / fn_7100A03920); not written.
-    virtual void* fn_7100A03710(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+    virtual TUnk_A03900* fn_7100A03710(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
                                 AkUInt32 in_uFormat, AkChannelConfig in_channelConfig);  // config: one x register
 
     void* m_pFileLocation;  // +0x8: set from fn_7100A98800 on first use (the name is not the original's)
