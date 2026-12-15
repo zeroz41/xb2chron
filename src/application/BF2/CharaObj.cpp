@@ -12612,7 +12612,7 @@ void Manager::play(const char* name, gf::GF_OBJ_HANDLE* handle, unsigned int wor
     pad_288 = word0;
     m_playScheType = word1;
     pad_290 = word2;
-    pad_294 = word3;
+    m_playUiLayer = word3;
     m_languageMode = LANGUAGE_MODE_NONE;
     m_playPos = mm::Vec3::zero;
     pad_2b0 = 0.0f;
