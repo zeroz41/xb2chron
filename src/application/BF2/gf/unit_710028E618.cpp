@@ -114,12 +114,12 @@ void GfArenaReward::dropClearReward(const ArenaBattleInfo& info) {
         emit.m_items.setAllocator(fw::FrameworkMemory::getAllocator(5));
         emit.m_items.reserve(1);
         GfDropitemInfo item;
-        item.pad_0x0 = itemId;
-        item.pad_0x4 = 1;
-        item.pad_0x5 = 100;
-        item.pad_0x8 = 0;
-        item.pad_0xc = 0;
-        item.pad_0x10 = 0.0f;
+        item.m_itemId = itemId;
+        item.m_count = 1;
+        item.m_weight = 100;
+        item.m_gold = 0;
+        item.m_etherCube = 0;
+        item.m_setupValue = 0.0f;
         emit.m_items.push_back(item);
         GfFobjDropitem::emitDropitems(emit);
     }

@@ -31,7 +31,7 @@ public:
         // EmitInfo::createDropitemInfos (the name is not the original's)
         bool m_isBattleChallenge;
         // GfFieldCollect::seqDo sets it from GfGameManager::isGameTypeIra and then stops staggering its emitters'
-        // m_dropDelay; seqWaitBeginDrop copies it into EmitInfo::pad_0x56 (the name is not the original's)
+        // m_dropDelay; seqWaitBeginDrop copies it into EmitInfo::m_isIra (the name is not the original's)
         bool m_isIra;
         // the items' rows (GfFobjDropitem::EmitInfo::createDropitemInfos takes them with m_itemCount); update runs
         // only with both

@@ -286,7 +286,7 @@ void GfDropitemEmitter::seqWaitBeginDrop(float dt) {
     info.m_dropDistance = m_info.m_dropDistance;
     info.m_appearDelay = m_info.m_appearDelay;
     info.m_appearDelayRange = m_info.m_appearDelayRange;
-    info.pad_0x56 = m_info.m_isIra;
+    info.m_isIra = m_info.m_isIra;
     m_endTime = GfFobjDropitem::emitDropitems(info) + m_timer;
     m_seq = &GfDropitemEmitter::seqWaitEndDrop;
 }

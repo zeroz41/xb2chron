@@ -9,16 +9,21 @@ namespace fw { class UpdateInfo; }
 namespace gf { class GF_OBJ_HANDLE; struct GfDropitemParam; }
 
 namespace gf {
-// one entry of GfFobjDropitem::EmitInfo's drop list (0x14 bytes by its Vector's indexing): emitDropitems reads an
-// item id at 0x0, a count at 0x4 and the float it hands to emitDropitem at 0x10
+// one entry of GfFobjDropitem::EmitInfo's drop list (0x14 bytes by its Vector's indexing). emitDropitems sums the
+// entries: an item id above 0 drops items, else a gold amount drops gold, else an ether cube amount drops ether
+// cubes (emitDropgold/emitDropEtherCube); the field names are not the original's
 struct GfDropitemInfo {
-    // btl::ChallengeBattleManager::DropLoseEtherCube's one entry: 0, 10, 100, 0, 10, 0
-    unsigned int pad_0x0;   // item id? (inferred, 0 = ether cube in DropLoseEtherCube)
-    unsigned char pad_0x4;  // a count (10 in DropLoseEtherCube)
-    unsigned char pad_0x5;  // 100 in DropLoseEtherCube
-    unsigned int pad_0x8;
-    unsigned int pad_0xc;   // 10 in DropLoseEtherCube
-    float pad_0x10;  // the float emitDropitems hands to emitDropitem
+    // btl::ChallengeBattleManager::DropLoseEtherCube's one entry: 0, 10, 100, 0, 10, 0;
+    // GfArenaReward::dropClearReward's: BTL_ChBtlClearReward's item, 1, 100, 0, 0, 0
+    int m_itemId;  // GfArenaReward::dropClearReward stores BTL_ChBtlClearReward's item; 0 for gold or ether cubes
+    unsigned char m_count;  // how many drops the entry makes (emitDropitems adds them up)
+    // the entry's weight in the random pick of EmitInfo::m_extraDropCount's drops (emitDropitems compares a random
+    // share of the weights' sum with it)
+    unsigned char m_weight;
+    unsigned int m_gold;       // the gold amount, when m_itemId is 0 (emitDropgold)
+    unsigned int m_etherCube;  // the ether cube amount, when m_itemId and m_gold are 0 (emitDropEtherCube)
+    // the float emitDropitems hands to emitDropitem, which stores it in the item's setup (GfObjSetupFieldObj 0x8c)
+    float m_setupValue;
 };
 
 // table 0x7100B52910
@@ -32,7 +37,7 @@ public:
         EmitInfo(mm::mtl::IAllocator* allocator = fw::FrameworkMemory::getAllocator(5))
             : m_pos(mm::Vec3::zero), m_angle(0.0f), m_angleRange(3.14159265f), m_dropDistance(0.0f),
               m_appearDelay(0.0f), m_appearDelayRange(0.0f), m_items(allocator),
-              pad_0x50(0), m_paramId(0), pad_0x55(false), pad_0x56(0), m_reserved4f(0) {}
+              m_extraDropCount(0), m_paramId(0), m_limitUniqueItem(false), m_isIra(0), m_reserved4f(0) {}
         // fills m_items from count rows of items (the item and gold tables)
         void createDropitemInfos(unsigned char* items, int count);
         // 2.0.0's symbols name it. What it does: fills m_items (Vector<GfDropitemInfo>::expand) from count random rows
@@ -49,10 +54,13 @@ public:
         float m_appearDelay;
         float m_appearDelayRange;
         mm::mtl::Vector<GfDropitemInfo> m_items;  // the items to drop
-        unsigned int pad_0x50;  // emitDropitems makes this many more drops after m_items' (a count)
+        // emitDropitems makes this many more drops after m_items', picking entries by m_weight
+        unsigned int m_extraDropCount;
         unsigned char m_paramId;  // emitDropitem/emitDropgold's paramId
-        bool pad_0x55;  // emitDropitems tests it for item 0x61C3
-        unsigned char pad_0x56;  // copied into each item's setup (0x90)
+        // emitDropitems drops item 0x61C3 only while local flag 0xC4D5 is clear, and sets it, when this is set
+        bool m_limitUniqueItem;
+        // GfDropitemEmitter's m_isIra (seqWaitBeginDrop); copied into each item's setup (0x90)
+        unsigned char m_isIra;
         // the name is not the original's: only the constructor writes it (Switch 2 clears 0x48..0x4F with one
         // 8-byte store in seqWaitBeginDrop and DropLoseEtherCube)
         unsigned char m_reserved4f;
@@ -97,7 +105,7 @@ public:
     // block
     unsigned short m_se[4];
     unsigned char m_limitType;  // "limitType"
-    unsigned char pad_0x11[0x1];
+    unsigned char pad_11[0x1];
     unsigned char m_rarity;  // the item's "Rarity" (initialize reads it when the item table has the member)
     // update sets it when it sends SCOM_DESTROY_GAME_OBJ for the item, once (the name is not the original's)
     bool m_destroyRequested;
@@ -111,15 +119,15 @@ public:
     float m_blinkTime;
     // update adds each frame's time step once the bounces reach the param's limit (the name is not the original's)
     float m_restTime;
-    unsigned char pad_0x2c[0x4];
+    unsigned char pad_2c[0x4];
     // the item's object: GfFobjManager finds an item by it (listenerGfObj, leaveGameField) and destroys it
     // (GfObjUtil::destroy) (the name is not the original's)
     GF_OBJ_HANDLE* m_handle;
-    unsigned char pad_0x38[0x8];
+    unsigned char pad_38[0x8];
     // initialize sets it from the drop angles and the param's speeds; update moves the item by it, damps it each
     // bounce (the name is not the original's)
     float m_velocity[3];
-    unsigned char pad_0x4c[0x4];
+    unsigned char pad_4c[0x4];
     // the item's row of GfFobjManager's GfDropitemParams (initialize picks it; the name is not the original's)
     const GfDropitemParam* m_param;
     // initialize: the param's base plus a random part of its range (0x0/0x4); the jump's initial vertical speed

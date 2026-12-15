@@ -63,10 +63,10 @@ public:
     UISelectObjList* m_list;
     float m_scale;                // the content's scale over m_baseScale
     mm::Rect<short> m_rect;       // the content's rectangle at create
-    unsigned char pad_0x5C[4];
+    unsigned char pad_5C[4];
     mm::Vec2 m_baseScale;         // the content's scale at create
     mm::Pnt<short> m_offsPos;     // m_offsObj's corner from the content's at create; nothing in 3.0.1 reads it
-    unsigned char pad_0x74[4];
+    unsigned char pad_74[4];
     UICtrlSimple<2> m_move;       // m_point's x and y on a move
     float m_moveTime;
     CURVE_TYPE m_moveCurve;       // nothing in 3.0.1 sets it
