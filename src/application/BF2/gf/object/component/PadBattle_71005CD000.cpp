@@ -65,7 +65,7 @@ void StateWalk::updateGoalPos(GfComBehaviorNpc& owner) {
         naviInfo.m_pos.z = pos.z;
         navi->update(naviInfo);
         if (navi->isValid()) {
-            owner.setGoalPos(navi->pad_90);
+            owner.setGoalPos(navi->m_targetPos);
         }
     } else if (gmk::AGmkBase* gmk = owner.getBindedGmkInst()) {
         owner.setGoalPos(*gmk->m_pos);

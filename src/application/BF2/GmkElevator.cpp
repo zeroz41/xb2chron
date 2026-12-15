@@ -878,39 +878,39 @@ void GmkManager::seqUpdate(float dt) {
             (squad.*squad.m_seq)(dt);
         }
     }
-    TGmkActiveList<GmkPrecious>::sys()->pad_20 = true;
+    TGmkActiveList<GmkPrecious>::sys()->m_updating = true;
     {
         TGmkActiveList<GmkPrecious>* list = TGmkActiveList<GmkPrecious>::sys();
         for (mm::mtl::IntrusiveList<GmkPrecious>::iterator it = list->m_list.begin(); it != list->m_list.end(); ++it) {
             (*it).updateInActiveList(dt);
         }
     }
-    TGmkActiveList<GmkPrecious>::sys()->pad_20 = false;
-    TGmkActiveList<GmkSe>::sys()->pad_20 = true;
+    TGmkActiveList<GmkPrecious>::sys()->m_updating = false;
+    TGmkActiveList<GmkSe>::sys()->m_updating = true;
     {
         TGmkActiveList<GmkSe>* list = TGmkActiveList<GmkSe>::sys();
         for (mm::mtl::IntrusiveList<GmkSe>::iterator it = list->m_list.begin(); it != list->m_list.end(); ++it) {
             (*it).updateInActiveList(dt);
         }
     }
-    TGmkActiveList<GmkSe>::sys()->pad_20 = false;
-    TGmkActiveList<GmkSeLine>::sys()->pad_20 = true;
+    TGmkActiveList<GmkSe>::sys()->m_updating = false;
+    TGmkActiveList<GmkSeLine>::sys()->m_updating = true;
     {
         TGmkActiveList<GmkSeLine>* list = TGmkActiveList<GmkSeLine>::sys();
         for (mm::mtl::IntrusiveList<GmkSeLine>::iterator it = list->m_list.begin(); it != list->m_list.end(); ++it) {
             (*it).updateInActiveList(dt);
         }
     }
-    TGmkActiveList<GmkSeLine>::sys()->pad_20 = false;
-    TGmkActiveList<GmkEvent>::sys()->pad_20 = true;
+    TGmkActiveList<GmkSeLine>::sys()->m_updating = false;
+    TGmkActiveList<GmkEvent>::sys()->m_updating = true;
     {
         TGmkActiveList<GmkEvent>* list = TGmkActiveList<GmkEvent>::sys();
         for (mm::mtl::IntrusiveList<GmkEvent>::iterator it = list->m_list.begin(); it != list->m_list.end(); ++it) {
             (*it).updateInActiveList(dt);
         }
     }
-    TGmkActiveList<GmkEvent>::sys()->pad_20 = false;
-    TGmkActiveList<GmkTutorial>::sys()->pad_20 = true;
+    TGmkActiveList<GmkEvent>::sys()->m_updating = false;
+    TGmkActiveList<GmkTutorial>::sys()->m_updating = true;
     {
         TGmkActiveList<GmkTutorial>* list = TGmkActiveList<GmkTutorial>::sys();
         for (mm::mtl::IntrusiveList<GmkTutorial>::iterator it = list->m_list.begin(); it != list->m_list.end(); ++it) {
@@ -921,7 +921,7 @@ void GmkManager::seqUpdate(float dt) {
             }
         }
     }
-    TGmkActiveList<GmkTutorial>::sys()->pad_20 = false;
+    TGmkActiveList<GmkTutorial>::sys()->m_updating = false;
     size_t num = m_gmkSets.size();
     for (size_t i = 0; i < num; ++i) {
         if (GmkSet* set = m_gmkSets[i]) {
@@ -2372,7 +2372,7 @@ void GmkAcc::CreateInfo::validate(const AGmkBase& gmk) {
     unsigned int num = list->getInstNum();
     for (unsigned int i = 0; i < num; i++) {
         if (list->getInst(i) == &gmk) {
-            pad_8 = i;
+            m_indx = i;
         }
     }
 }
@@ -2384,7 +2384,7 @@ GmkAcc::GmkAcc(const CreateInfo& info) : m_gmk(nullptr) { create(info); }
 void GmkAcc::create(const CreateInfo& info) {
     dispose();
     m_info = info;
-    if (info.pad_c != 0) {
+    if (info.m_findNow != 0) {
         update();
     }
     GmkAccManager* manager = GmkAccManager::sys();
@@ -2446,7 +2446,7 @@ void GmkAcc::update() {
         AGmkBase* gmk = nullptr;
         GmkType type = m_info.m_type;
         GmkManager* manager = GmkManager::sys();
-        unsigned int idx = m_info.pad_8;
+        unsigned int idx = m_info.m_indx;
         GmkSet* set = manager->findGmkSet(m_info.m_bdatId);
         if (set != nullptr) {
             IGmkList* list = set->getGmkList(type);
@@ -3027,14 +3027,14 @@ void GmkRoutePoint::debugDraw() const {
         col.b = cyan.b;
         col.a = 0.8f;
         const Data* data = getData();
-        fw::debug::drawLine(data->m_pos + data->pad_10, data->m_pos - data->pad_10, col);
+        fw::debug::drawLine(data->m_pos + data->m_offsetAxis, data->m_pos - data->m_offsetAxis, col);
     }
 }
 // kinds whose create is the base one
 void GmkRoute::create(const CreateInfo& info) { AGmkBase::create(info); }
 
 GmkRouteNavi::CreateInfo::CreateInfo(const GmkRoute* route)
-    : m_bdatId(-1), m_type(GMK_TYPE_NUM), m_routeIndx(0), m_offset(0.0f), pad_10(1.0f), pad_14(2.0f), pad_18(0x10),
+    : m_bdatId(-1), m_type(GMK_TYPE_NUM), m_routeIndx(0), m_offset(0.0f), m_arriveRadius(1.0f), m_arriveHeight(2.0f), pad_18(0x10),
       m_initResult(nullptr) {
     if (route != nullptr) {
         IGmkList* list = route->m_list;
@@ -3066,22 +3066,22 @@ bool GmkRouteNavi::CreateInfo::isValid() const {
 }
 
 GmkRouteNavi::GmkRouteNavi(const CreateInfo* info)
-    : pad_68(1.0f), pad_6c(2.0f), m_seq(nullptr), pad_80(false), pad_90(0.0f, 0.0f, 0.0f), pad_a0(0), pad_a4(false),
+    : m_arriveRadius(1.0f), m_arriveHeight(2.0f), m_seq(nullptr), pad_80(false), m_targetPos(0.0f, 0.0f, 0.0f), m_nextPointIndx(0), m_reverse(false),
       pad_a8(0), pad_ac(0) {
     if (info != nullptr) {
         create(*info);
     }
 }
 
-// a quadratic curve through the corner at the point: from the radius (the route's pad_8, at most half of each side)
+// a quadratic curve through the corner at the point: from the radius (the route's m_cornerRadius, at most half of each side)
 // before it to the radius after it
 bool GmkRouteNavi::getPosDirOnCurve(mm::Vec3& pos, mm::Vec3& dir, unsigned int indx, float t) const {
     const GmkRoute* route = getRoute();
     if (route == nullptr) {
         return false;
     }
-    int step = pad_a4 ? -1 : 1;
-    bool reverse = pad_a4;
+    int step = m_reverse ? -1 : 1;
+    bool reverse = m_reverse;
     int prev = wrapPointIndx(indx - step, reverse);
     int next = wrapPointIndx(step + indx, reverse);
     const GmkRoutePoint* from = route->getRoutePoint(prev);
@@ -3094,17 +3094,17 @@ bool GmkRouteNavi::getPosDirOnCurve(mm::Vec3& pos, mm::Vec3& dir, unsigned int i
     const GmkRoutePoint::Data* cornerData = corner->getData();
     const GmkRoutePoint::Data* toData = to->getData();
     float offset = getPointOffset();
-    mm::Vec3 a(offset * fromData->pad_10.x, offset * fromData->pad_10.y, offset * fromData->pad_10.z);
+    mm::Vec3 a(offset * fromData->m_offsetAxis.x, offset * fromData->m_offsetAxis.y, offset * fromData->m_offsetAxis.z);
     a += fromData->m_pos;
-    mm::Vec3 b(offset * cornerData->pad_10.x, offset * cornerData->pad_10.y, offset * cornerData->pad_10.z);
+    mm::Vec3 b(offset * cornerData->m_offsetAxis.x, offset * cornerData->m_offsetAxis.y, offset * cornerData->m_offsetAxis.z);
     b += cornerData->m_pos;
-    mm::Vec3 c(offset * toData->pad_10.x, offset * toData->pad_10.y, offset * toData->pad_10.z);
+    mm::Vec3 c(offset * toData->m_offsetAxis.x, offset * toData->m_offsetAxis.y, offset * toData->m_offsetAxis.z);
     c += toData->m_pos;
     mm::Vec3 in = b - a;
     mm::Vec3 out = c - b;
     float inLen = in.length();
     float outLen = out.length();
-    float radius = route->getData()->pad_8;
+    float radius = route->getData()->m_cornerRadius;
     float inRadius = radius < inLen * 0.5 ? radius : inLen * 0.5f;
     float outRadius = radius < outLen * 0.5 ? radius : outLen * 0.5f;
     mm::Vec3 begin = b - in * (inRadius / inLen);
@@ -3121,8 +3121,8 @@ bool GmkRouteNavi::getPosDirOnLine(mm::Vec3& pos, mm::Vec3& dir, unsigned int in
     if (route == nullptr) {
         return false;
     }
-    bool reverse = pad_a4;
-    int prev = wrapPointIndx(indx - (pad_a4 ? -1 : 1), reverse);
+    bool reverse = m_reverse;
+    int prev = wrapPointIndx(indx - (m_reverse ? -1 : 1), reverse);
     const GmkRoutePoint* from = route->getRoutePoint(prev);
     const GmkRoutePoint* to = route->getRoutePoint(indx);
     if (from == nullptr || to == nullptr) {
@@ -3131,10 +3131,10 @@ bool GmkRouteNavi::getPosDirOnLine(mm::Vec3& pos, mm::Vec3& dir, unsigned int in
     const GmkRoutePoint::Data* fromData = from->getData();
     const GmkRoutePoint::Data* toData = to->getData();
     float offset = getPointOffset();
-    mm::Vec3 a(offset * fromData->pad_10.x + fromData->m_pos.x, offset * fromData->pad_10.y + fromData->m_pos.y,
-               offset * fromData->pad_10.z + fromData->m_pos.z);
-    mm::Vec3 b(offset * toData->pad_10.x + toData->m_pos.x, offset * toData->pad_10.y + toData->m_pos.y,
-               offset * toData->pad_10.z + toData->m_pos.z);
+    mm::Vec3 a(offset * fromData->m_offsetAxis.x + fromData->m_pos.x, offset * fromData->m_offsetAxis.y + fromData->m_pos.y,
+               offset * fromData->m_offsetAxis.z + fromData->m_pos.z);
+    mm::Vec3 b(offset * toData->m_offsetAxis.x + toData->m_pos.x, offset * toData->m_offsetAxis.y + toData->m_pos.y,
+               offset * toData->m_offsetAxis.z + toData->m_pos.z);
     dir = b - a;
     pos = a + dir * t;
     return true;
@@ -3148,54 +3148,54 @@ void GmkRouteNavi::update(const UpdateInfo& info) {
 
 void GmkRouteNavi::updateNextPos() {
     UpdateInfo info;
-    info.m_pos.x = pad_90.x;
-    info.m_pos.y = pad_90.y;
-    info.m_pos.z = pad_90.z;
+    info.m_pos.x = m_targetPos.x;
+    info.m_pos.y = m_targetPos.y;
+    info.m_pos.z = m_targetPos.z;
     update(info);
 }
 
 bool GmkRouteNavi::isArrived(const mm::Vec3& pos, const mm::Vec3& target) const {
     float dy = pos.y - target.y;
-    if (pad_6c < dy) {
+    if (m_arriveHeight < dy) {
         return false;
     }
     float dx = pos.x - target.x;
     float dz = pos.z - target.z;
     float distSq = dx * dx + dz * dz;
-    float rSq = pad_68 * pad_68;
+    float rSq = m_arriveRadius * m_arriveRadius;
     return !(rSq < distSq);
 }
 
 void GmkRouteNavi::updateNextPointIndx() {
-    if (pad_a4) {
-        pad_a0 = wrapPointIndx(pad_a0 - 1, pad_a4);
+    if (m_reverse) {
+        m_nextPointIndx = wrapPointIndx(m_nextPointIndx - 1, m_reverse);
     } else {
-        pad_a0 = wrapPointIndx(pad_a0 + 1, pad_a4);
+        m_nextPointIndx = wrapPointIndx(m_nextPointIndx + 1, m_reverse);
     }
 }
 
 void GmkRouteNavi::create(const CreateInfo& info) {
     dispose();
     m_info = info;
-    pad_68 = info.pad_10;
-    pad_6c = info.pad_14;
-    pad_a0 = 1;
+    m_arriveRadius = info.m_arriveRadius;
+    m_arriveHeight = info.m_arriveHeight;
+    m_nextPointIndx = 1;
     pad_a8 = 0;
     {
         GmkAcc::CreateInfo accInfo;
         accInfo.m_bdatId = info.m_bdatId;
         accInfo.m_type = info.m_type;
-        accInfo.pad_8 = info.m_routeIndx;
+        accInfo.m_indx = info.m_routeIndx;
         m_acc.create(accInfo);
     }
     if (isValid()) {
         unsigned int flags = getRoute()->getData()->m_flags;
         if ((flags & 6) == 6) {
-            pad_a4 = ml::mtRandf1() > 0.5f;
+            m_reverse = ml::mtRandf1() > 0.5f;
         } else if (flags & 2) {
-            pad_a4 = false;
+            m_reverse = false;
         } else if (flags & 4) {
-            pad_a4 = true;
+            m_reverse = true;
         }
     }
     if (info.m_initResult != nullptr) {
@@ -3207,8 +3207,8 @@ void GmkRouteNavi::create(const CreateInfo& info) {
 
 void GmkRouteNavi::dispose() {
     pad_ac = 0;
-    pad_a4 = false;
-    pad_a0 = 0;
+    m_reverse = false;
+    m_nextPointIndx = 0;
     pad_80 = false;
     m_info = CreateInfo();
 }
@@ -3231,7 +3231,7 @@ GmkRoutedEnemy::GmkRoutedEnemy() : m_navis(gf::getAllocator(gf::ALLOCATOR(0))) {
 
 bool GmkRoutedEnemy::isPopPointRouteEnd(const GmkRouteNavi& navi) const {
     if (navi.isValid()) {
-        bool reverse = navi.pad_a4;
+        bool reverse = navi.m_reverse;
         const Data* data = getData();
         if (data->m_pointBegin == data->m_popPointIndx) {
             if (reverse && (data->m_flags & 8)) {
@@ -5202,7 +5202,7 @@ void GmkEnemyWave::create(const CreateInfo& info) {
             GmkAcc::CreateInfo accInfo;
             accInfo.m_bdatId = getSet()->m_createInfo.m_bdatId;
             accInfo.m_type = GmkType(0xb);
-            accInfo.pad_8 = lockName;
+            accInfo.m_indx = lockName;
             m_acc.create(accInfo);
             m_isAccCounted = false;
         }
@@ -7533,7 +7533,7 @@ void GmkMplusEnemyWave::create(const CreateInfo& info) {
             GmkAcc::CreateInfo accInfo;
             accInfo.m_bdatId = getSet()->m_createInfo.m_bdatId;
             accInfo.m_type = GmkType(0xb);
-            accInfo.pad_8 = lockName;
+            accInfo.m_indx = lockName;
             m_acc.create(accInfo);
             m_isAccCounted = false;
         }
@@ -8206,38 +8206,38 @@ void GmkSe::createInst() {
         return;
     }
     mm::mtl::PtrSingleton<fw::SoundManager>::sys()->setVolume(m_seHandle, info->m_volumeMin * 0.01f, 1.0f);
-    pad_f8 = 0;
+    m_playTime = 0;
     m_isPlayedOnce = 1;
     TGmkActiveList<GmkSe>::addGmk(this);
 }
 
-// a second after it starts, its volume by the player's distance: volumeMIN beyond the data's pad_0, volumeMAX within
-// pad_4, in between from the one to the other (scaled by InRoom_volume in a room)
+// a second after it starts, its volume by the player's distance: volumeMIN beyond the data's m_outerRange, volumeMAX
+// within m_innerRange, in between from the one to the other (scaled by InRoom_volume in a room)
 void GmkSe::updateInActiveList(float dt) {
     if (m_seHandle == fw::SoundManager::kNoHandle) {
         return;
     }
-    pad_f8 += dt;
-    if (pad_f8 < 1.0f || pad_100) {
+    m_playTime += dt;
+    if (m_playTime < 1.0f || pad_100) {
         return;
     }
     const Data* data = getData();
-    if (data->pad_0 <= 0.0f || !isPlayerExist()) {
+    if (data->m_outerRange <= 0.0f || !isPlayerExist()) {
         return;
     }
     const mm::Vec3& playerPos = getPlayerPos();
     float dist = (*m_pos - playerPos).length();
-    pad_fc = dist;
+    m_playerDist = dist;
     const BdatInfo* info = getBdatInfo();
     float volume;
-    if (data->pad_0 <= dist) {
+    if (data->m_outerRange <= dist) {
         volume = info->m_volumeMin * 0.01f;
-    } else if (dist <= data->pad_4) {
+    } else if (dist <= data->m_innerRange) {
         volume = info->m_volumeMax * 0.01f;
     } else {
         float rate = 0.0f;
-        if (data->pad_4 < data->pad_0) {
-            rate = (data->pad_0 - dist) / (data->pad_0 - data->pad_4);
+        if (data->m_innerRange < data->m_outerRange) {
+            rate = (data->m_outerRange - dist) / (data->m_outerRange - data->m_innerRange);
         }
         float range = (info->m_volumeMax - info->m_volumeMin) * 0.01f;
         mm::clampSelf(range, 0.0f, 1.0f);
@@ -8254,8 +8254,8 @@ void GmkSe::debugDraw() const {
         mm::Mat44 mtx;
         mtx.setTrans(*m_pos);
         const Data* data = getData();
-        fw::debug::drawCircleLine(mtx, data->pad_4, mm::Col4::blue);
-        fw::debug::drawCircleLine(mtx, data->pad_0, mm::Col4::red);
+        fw::debug::drawCircleLine(mtx, data->m_innerRange, mm::Col4::blue);
+        fw::debug::drawCircleLine(mtx, data->m_outerRange, mm::Col4::red);
     }
 }
 
@@ -9001,7 +9001,7 @@ void GmkMobInsts::createSquad(unsigned short squadId) {
     if (squadId != 0) {
         GmkSquad::CreateInfo info;
         info.m_gmkSetId = static_cast<const GmkSet*>(m_createInfo.m_gmk->m_list->getCreateInfo().m_param)->m_createInfo.m_bdatId;
-        info.pad_4 = squadId - 1;
+        info.m_leaderIndx = squadId - 1;
 #line 716 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_mob/gmk_mob_impl.h"
         GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSquad;
         squad->create(info);
@@ -11213,7 +11213,7 @@ void GmkSquad::create(const CreateInfo& info) {
     GmkAcc::CreateInfo accInfo;
     accInfo.m_bdatId = info.m_gmkSetId;
     accInfo.m_type = GmkSquadLeader::TYPE;
-    accInfo.pad_8 = info.pad_4;
+    accInfo.m_indx = info.m_leaderIndx;
     m_acc.create(accInfo);
     m_seq = &GmkSquad::seqInit;
     mm::mtl::IntrusiveList<GmkSquad>& list = GmkSquadManager::sys()->m_list;
@@ -11238,7 +11238,7 @@ void GmkSquad::seqInit(float) {
     if (data->m_memberDefType == 1) {
         m_memberNum = data->m_lastMember + 1 - data->m_firstMember;
     } else if (data->m_memberDefType == 2) {
-        m_memberNum = m_info.pad_8;
+        m_memberNum = m_info.m_memberNum;
     }
     m_vec3s.destroy();
     m_vec3s.setAllocator(fw::FrameworkMemory::getAllocator(5));
@@ -12270,14 +12270,14 @@ void GmkEnemyInsts::createSquad(unsigned short squadId, unsigned int num, float 
     if (squadId != 0) {
         GmkSquad::CreateInfo info;
         info.m_gmkSetId = static_cast<const GmkSet*>(m_createInfo.m_gmk->m_list->getCreateInfo().m_param)->m_createInfo.m_bdatId;
-        info.pad_4 = squadId - 1;
-        info.pad_8 = num;
+        info.m_leaderIndx = squadId - 1;
+        info.m_memberNum = num;
 #line 1311 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_enemy/gmk_enemy_impl.h"
         GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSquad;
         squad->create(info);
         m_squad = squad;
         squad->addRef();
-        m_squad->pad_2c = scale;
+        m_squad->m_scale = scale;
     }
 }
 

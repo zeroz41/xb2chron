@@ -10,7 +10,7 @@ template <typename T0>
 class TGmkActiveList : public ::mm::mtl::PtrSingleton< ::gmk::TGmkActiveList< T0>> {
 public:
     // inline: GmkManager's constructor inlines it (no symbol)
-    TGmkActiveList() : pad_20(false) {}
+    TGmkActiveList() : m_updating(false) {}
     // inline: GmkManager's constructor emits it with the table (a `;` body: an empty one would be the base's D2,
     // the original has a D2 of its own)
     virtual ~TGmkActiveList() { ; }  // slot 0
@@ -32,7 +32,8 @@ public:
     }
     // 0x8: the active gimmicks (the name is not the original's)
     mm::mtl::IntrusiveList<T0> m_list;
-    bool pad_20;
+    // set while GmkManager::seqUpdate walks m_list (the name is not the original's)
+    bool m_updating;
 };
 }  // namespace gmk
 

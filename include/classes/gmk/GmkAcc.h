@@ -15,7 +15,7 @@ public:
     // create the access when it names one (a row above 0, a kind other than GMK_TYPE_NUM)
     class CreateInfo {
     public:
-        CreateInfo() : m_bdatId(-1), m_type(GMK_TYPE_NUM), pad_8(0), pad_c(1) {}  // pad_c: a byte the original stores 1 to
+        CreateInfo() : m_bdatId(-1), m_type(GMK_TYPE_NUM), m_indx(0), m_findNow(1) {}
         void validate(const AGmkBase& gmk);
         // the name is not the original's
         bool isValid() const {
@@ -24,8 +24,11 @@ public:
 
         int m_bdatId;    // the name is not the original's
         GmkType m_type;  // the name is not the original's
-        unsigned int pad_8;
-        unsigned char pad_c;
+        // the gimmick's index in its kind's list of the set (validate finds it, update reads it back; the name is not
+        // the original's)
+        unsigned int m_indx;
+        // create looks the gimmick up at once (update) when set (the name is not the original's)
+        unsigned char m_findNow;
     };
     // a gimmick named by its type and BDAT row (GfAutoTalk::create reaches its MOBID's mob so: type 0x12; the
     // names are not the original's)

@@ -41,11 +41,11 @@ public:
         BootedGmkCond m_bootedGmk;          // 0x38: the row's gimmickType/ID, no prefix (must be booted)
         BootedGmkCond m_bootedGmkNot;       // 0x3C: the row's OP_gimmickType/ID (must NOT be booted)
     };
-    // its data in the gimmick section (m_createInfo.m_data): debugDraw draws circles of radius pad_4 (blue) and
-    // pad_0 (red) around the gimmick (meanings not known)
+    // its data in the gimmick section (m_createInfo.m_data): debugDraw draws circles of radius m_innerRange (blue)
+    // and m_outerRange (red) around the gimmick (names are not the original's)
     struct Data {
-        float pad_0;
-        float pad_4;
+        float m_outerRange;  // volumeMIN beyond it, nothing played when not above 0 (updateInActiveList)
+        float m_innerRange;  // volumeMAX within it
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
@@ -72,8 +72,9 @@ public:
     // 0xf4: the playing sound (dispose stops it; the name is not the original's); Switch 2: 0xf8, 64 bits (dispose
     // 0x7100685740 reads it at 0xf8, the fields after it move 4 on)
     fw::SoundManager::Handle m_seHandle = fw::SoundManager::kNoHandle;
-    float pad_f8 = 0.0f;  // createInst clears it; updateInActiveList adds dt and sets the volume from 1.0 on
-    float pad_fc = 0.0f;  // updateInActiveList stores the player's distance here
+    // createInst clears it; updateInActiveList adds dt and sets the volume from 1.0 on (the name is not the original's)
+    float m_playTime = 0.0f;
+    float m_playerDist = 0.0f;  // updateInActiveList stores the player's distance here (the name is not the original's)
     bool pad_100 = false;
     // 0x101..0x110: tail padding (not copied); size from TGmkList::getInst's stride (0x110)
 };

@@ -15,11 +15,13 @@ public:
         // inline and empty: initGmkBdatInfo reads the table pointer (getBindedBdatFp) and stores nothing
         void create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {}
     };
-    // its data in the gimmick section (m_createInfo.m_data): debugDraw draws a line from m_pos - pad_10 to
-    // m_pos + pad_10 (pad_10's meaning not known)
+    // its data in the gimmick section (m_createInfo.m_data): debugDraw draws a line from m_pos - m_offsetAxis to
+    // m_pos + m_offsetAxis
     struct Data {
         mm::Vec3 m_pos;  // the point's position: GmkRoute::getRoutePointPos copies it (the name is not the original's)
-        mm::Vec3 pad_10;
+        // the axis a navigator's lane offset moves along: GmkRouteNavi scales it by getPointOffset and adds m_pos
+        // (the name is not the original's)
+        mm::Vec3 m_offsetAxis;
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     // writable: the route point lists' createGmk move the points by the list's placement in place (the name is

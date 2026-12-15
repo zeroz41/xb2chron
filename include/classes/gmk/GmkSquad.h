@@ -21,10 +21,10 @@ public:
     // not the original's
     class CreateInfo {
     public:
-        CreateInfo() : m_gmkSetId(-1), pad_4(-1), pad_8(1) {}
+        CreateInfo() : m_gmkSetId(-1), m_leaderIndx(-1), m_memberNum(1) {}
         int m_gmkSetId;  // create finds the gimmick set (GmkManager::findGmkSet) and reaches its squad leader in it
-        int pad_4;       // the leader's row (GmkAcc::CreateInfo's pad_8)
-        unsigned int pad_8;
+        int m_leaderIndx;  // the leader's index in its list (GmkAcc::CreateInfo's m_indx; the name is not the original's)
+        unsigned int m_memberNum;  // init copies it to m_memberNum (the name is not the original's)
     };
     // out of line on Switch 2 (0x7100698510): the default create info, then create when given one
     explicit GmkSquad(const CreateInfo* info = nullptr);
@@ -62,7 +62,9 @@ public:
     void updateMemberPosRotY_MemberDef_Circle(unsigned int index);
     void removeGmkSquadNavi(GmkSquadNavi* navi);
     CreateInfo m_info;  // 0x20: the name is not the original's
-    float pad_2c = 1.0f;  // 1.0 at construction (GmkMobInsts::createSquad); GmkEnemyInsts::createSquad stores its float argument
+    // the scale of its leader's circle (GmkSquadLeader::Data::m_radius): 1.0 at construction
+    // (GmkMobInsts::createSquad); GmkEnemyInsts::createSquad stores its float argument (the name is not the original's)
+    float m_scale = 1.0f;
     // 0x30: the destructor ends this access after dispose (GmkAcc's table and GmkAccManager::removeGmkAcc); the name
     // is not the original's
     GmkAcc m_acc;

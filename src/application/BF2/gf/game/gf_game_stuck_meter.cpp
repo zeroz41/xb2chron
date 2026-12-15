@@ -53,7 +53,7 @@ void validateGmkRouteNaviConsideringGfLocalSteer(gmk::GmkRouteNavi& navi, const 
                                                  const mm::Vec3& pos) {
     if (navi.m_info.isValid() && navi.m_acc.isValid() && navi.pad_80 &&
         steer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && steer.pad_20) {
-        if ((navi.pad_90 - pos).length() < steer.m_info.pad_8) {
+        if ((navi.m_targetPos - pos).length() < steer.m_info.pad_8) {
             navi.updateNextPos();
         }
     }

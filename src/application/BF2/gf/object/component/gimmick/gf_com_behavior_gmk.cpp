@@ -312,7 +312,7 @@ void GfComBehaviorGmk::update(const fw::UpdateInfo& info) {
         naviInfo.m_pos.y = pos.y;
         naviInfo.m_pos.z = pos.z;
         m_routeNavi->update(naviInfo);
-        mm::Vec3 dir = m_routeNavi->pad_90 - pos;
+        mm::Vec3 dir = m_routeNavi->m_targetPos - pos;
         dir.normalize();
         velocity = dir * 2.0f;
     }

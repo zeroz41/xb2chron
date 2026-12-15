@@ -40,7 +40,7 @@
 namespace gf {
 namespace enemy {
 
-// the command each route point action (StateFieldWalk::pad_90) plays there, none for 0, 1 and 6 (lbl_7100B65D78;
+// the command each route point action (StateFieldWalk::m_pointAction) plays there, none for 0, 1 and 6 (lbl_7100B65D78;
 // the name is not the original's)
 __attribute__((used)) static const char* s_routePointCmdNames[7] = {nullptr, nullptr, "C_uniqueA", "C_uniqueB", "C_specialA_00", "C_specialB_00", nullptr};
 
@@ -60,7 +60,7 @@ void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
     }
     Bdat::uVal interval;
     interval.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0x34, 8);
-    pad_98 = interval.real;
+    m_speedInterval = interval.real;
     int slope = 1;
     if (m_actMoveAtr & 0x20) {
         float pitch = owner->m_field.m_pitchRoll.pad_28;
@@ -71,8 +71,8 @@ void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
             slope = 2;
         }
     }
-    if (pad_1c != slope) {
-        pad_1c = slope;
+    if (m_slope != slope) {
+        m_slope = slope;
         switch (slope) {
         case 1: {
             GfBehaviorEnemyField::MoveSpeed speed =
@@ -102,7 +102,7 @@ void StateFieldWalk::seqInitGoalPos(GfComBehaviorEnemy& owner, const fw::UpdateI
         naviInfo.m_pos.y = pos.y;
         naviInfo.m_pos.z = pos.z;
         navi->update(naviInfo);
-        owner.m_field.m_goalPos = navi->pad_90;
+        owner.m_field.m_goalPos = navi->m_targetPos;
     }
     if (owner.m_field.isArrivedToGoal()) {
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
@@ -121,7 +121,7 @@ void StateFieldWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
         return;
     }
     if (gmk::GmkRouteNavi* navi = owner->m_field.getGmkRouteNavi()) {
-        pad_84 = navi->pad_a0;
+        m_pointIndx = navi->m_nextPointIndx;
     }
     if (m_seq) {
         (this->*m_seq)(*owner, info);
@@ -136,8 +136,8 @@ void StateFieldWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
             slope = 2;
         }
     }
-    if (pad_1c != slope) {
-        pad_1c = slope;
+    if (m_slope != slope) {
+        m_slope = slope;
         switch (slope) {
         case 1:
             owner->m_field.applyFieldMoveSpeed(
@@ -153,9 +153,9 @@ void StateFieldWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
     }
     gmk::GmkRouteNavi* navi = owner->m_field.getGmkRouteNavi();
     if (navi != nullptr && navi->m_acc.m_gmk != nullptr && m_actMoveAtr == 0) {
-        pad_9c += info.m_deltaTime;
-        if (pad_98 <= pad_9c) {
-            pad_9c = 0.0f;
+        m_speedTimer += info.m_deltaTime;
+        if (m_speedInterval <= m_speedTimer) {
+            m_speedTimer = 0.0f;
             owner->m_field.applyFieldMoveSpeed(
                 static_cast<GfBehaviorEnemyField::MoveSpeed>((owner->getNextFieldStateId() & ~1u) == 10 ? 2 : 1), *owner);
         }
@@ -167,11 +167,11 @@ void StateFieldWalk::pollToShiftLandingSeq(GfComBehaviorEnemy& owner, const fw::
         return;
     }
     gmk::GmkRouteNavi* navi = owner.m_field.getGmkRouteNavi();
-    if (navi == nullptr || pad_90 != 6 || navi->m_acc.m_gmk == nullptr) {
+    if (navi == nullptr || m_pointAction != 6 || navi->m_acc.m_gmk == nullptr) {
         return;
     }
     mm::Vec3 pointPos;
-    if (!static_cast<gmk::GmkRoute*>(navi->m_acc.m_gmk)->getRoutePointPos(pointPos, pad_84)) {
+    if (!static_cast<gmk::GmkRoute*>(navi->m_acc.m_gmk)->getRoutePointPos(pointPos, m_pointIndx)) {
         return;
     }
     owner.m_field.m_goalPos = pointPos;
@@ -214,18 +214,18 @@ void StateFieldWalk::seqWaitToIdleAtRoutePoint(GfComBehaviorEnemy& owner, const 
 
 void StateFieldWalk::seqWaitTurnEndAtRoutePoint(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
-        if (pad_90 != 1 && s_routePointCmdNames[pad_90] != nullptr) {
+        if (m_pointAction != 1 && s_routePointCmdNames[m_pointAction] != nullptr) {
             m_execCmd.create(
-                TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, s_routePointCmdNames[pad_90]));
+                TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, s_routePointCmdNames[m_pointAction]));
         }
-        pad_68 = 0.0f;
+        m_idleTime = 0.0f;
         m_seq = &StateFieldWalk::seqPlayMotAtRoutePoint;
     }
 }
 
 void StateFieldWalk::seqWaitSpecialEndAtRoutePoint(GfComBehaviorEnemy& owner, const fw::UpdateInfo& info) {
     // actions 4 and 5 (C_specialA_00, C_specialB_00) move the enemy by the motion
-    auto isSpecial = [this]() { return pad_90 == 4 || pad_90 == 5; };
+    auto isSpecial = [this]() { return m_pointAction == 4 || m_pointAction == 5; };
     if (isSpecial()) {
         owner.extractLoco();
     }
@@ -259,8 +259,8 @@ void StateFieldWalk::seqWaitSyncLoco(GfComBehaviorEnemy& owner, const fw::Update
 }
 
 void StateFieldWalk::seqLandingIdle(GfComBehaviorEnemy& owner, const fw::UpdateInfo& info) {
-    pad_68 += info.m_deltaTime;
-    if (!owner.m_reqChangeBattleAfterIdle && pad_68 < pad_94) {
+    m_idleTime += info.m_deltaTime;
+    if (!owner.m_reqChangeBattleAfterIdle && m_idleTime < pad_94) {
         return;
     }
     m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_specialA_02"));
@@ -279,7 +279,7 @@ void StateFieldWalk::seqWaitTakeOffEnd(GfComBehaviorEnemy& owner, const fw::Upda
         gmk::GmkRouteNavi* navi = owner.m_field.getGmkRouteNavi();
         if (navi != nullptr && navi->m_acc.m_gmk != nullptr) {
             gmk::GmkRouteNavi::InitResult result;
-            navi->init(result, navi->pad_a0, 0.0f);
+            navi->init(result, navi->m_nextPointIndx, 0.0f);
             owner.m_field.m_goalPos = result.m_pos;
             m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
             m_seq = &StateFieldWalk::seqUpdateMove;
@@ -288,7 +288,7 @@ void StateFieldWalk::seqWaitTakeOffEnd(GfComBehaviorEnemy& owner, const fw::Upda
             owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0),
                                               static_cast<GfBehaviorEnemyField::MoveSpeed>((m_stateID & ~1u) == 10 ? 2 : 1),
                                               owner);
-            pad_90 = 0;
+            m_pointAction = 0;
             return;
         }
     }

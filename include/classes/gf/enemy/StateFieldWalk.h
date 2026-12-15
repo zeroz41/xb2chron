@@ -17,7 +17,7 @@ class StateFieldWalk : public ::gf::GfStateBase {
 public:
     // a step of the state: the sequence update runs, none when null
     typedef void (StateFieldWalk::*Seq)(GfComBehaviorEnemy& owner, const fw::UpdateInfo& info);
-    StateFieldWalk() : m_actMoveAtr(0), pad_19(false), pad_1c(0), m_seq(nullptr), pad_68(0), pad_70(mm::Vec3::zero), pad_80(-1), pad_84(-1), m_hasPointRotY(false), m_pointRotY(0.0f), pad_90(0), pad_94(0.0f), pad_98(5.0f), pad_9c(0.0f) {}
+    StateFieldWalk() : m_actMoveAtr(0), pad_19(false), m_slope(0), m_seq(nullptr), m_idleTime(0), pad_70(mm::Vec3::zero), pad_80(-1), m_pointIndx(-1), m_hasPointRotY(false), m_pointRotY(0.0f), m_pointAction(0), pad_94(0.0f), m_speedInterval(5.0f), m_speedTimer(0.0f) {}
     // what GfComBehaviorEnemy::createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateFieldWalk; }
     virtual ~StateFieldWalk() {}  // slot 0: inline (emitted with the table by the registering unit)
@@ -50,23 +50,28 @@ public:
     // its actMove row's actMove_Atr (enter reads it; bit 5: the walk speed follows the pitch)
     unsigned char m_actMoveAtr;  // FLD_ENActMove's "actMove_Atr" (named from the column; not the original's name)
     bool pad_19;
-    unsigned int pad_1c;
+    // the slope class of the pitch (1 level, 3 up, ...) the walk speed was last set for (the name is not the original's)
+    unsigned int m_slope;
     TFieldExecCmd<GfComAsm> m_execCmd;
     Seq m_seq;
-    // the time seqLandingIdle counts up (seqWaitTurnEndAtRoutePoint clears it)
-    float pad_68;
+    // the time seqLandingIdle counts up (seqWaitTurnEndAtRoutePoint clears it; the name is not the original's)
+    float m_idleTime;
     mm::Vec3 pad_70;
     int pad_80;
-    int pad_84;
+    // the route navigator's next point (update copies it; pollToShiftLandingSeq lands there; the name is not the
+    // original's)
+    int m_pointIndx;
     // whether a route point has a direction to turn to, and that direction (seqWaitToIdleAtRoutePoint turns the
     // enemy to it; the names are not the original's)
     bool m_hasPointRotY;
     float m_pointRotY;
     // the route point action: 2, 3 play a unique motion, 4, 5 a special one moving by its locomotion, 6 lands
-    unsigned int pad_90;
+    unsigned int m_pointAction;  // (the name is not the original's)
     float pad_94;
-    float pad_98;
-    float pad_9c;
+    // seqUpdateMove re-applies the field move speed every m_speedInterval seconds (wildcardData row 0x34), m_speedTimer
+    // counting (the names are not the original's)
+    float m_speedInterval;
+    float m_speedTimer;
 };
 }}  // namespace gf::enemy
 
