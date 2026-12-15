@@ -50,7 +50,9 @@ public:
     // +0x14: the loops left (fn_7100A86090 counts it down, 1 is the last loop, 0 loops for ever); TUnk_E5E160 sets it
     // to 1 or 2 from the stream's bit 2 (its name there predates this reading; the name is not the original's).
     AkUInt16 m_uBlockCount;
-    AkUInt8 pad_16[0x6];
+    // 0x18 bytes: the source's constructor clears +0x24..+0x3B and the Opus decoder's +0x78..+0x8F, which keeps its
+    // packet reader at +0x90.
+    AkUInt8 pad_16[0x2];
 };
 
 // What TUnk_A86480::fn_7100A864B0 answers (x0: the result and the samples consumed, x1: the frames made; the names are
@@ -95,6 +97,35 @@ struct TUnk_CodecSeekPos {
     AkUInt64 m_uFileOffset;
 };
 
+// What a codec's slot 11 and the hardware Opus codec's decode steps answer: 8 bytes returned in x0 (that codec builds
+// slot 11's with a 64-bit cinc, fn_7100AD3140 answers {AK_Fail, 0x42} when a dequeue fails; the Opus decoder's slot 11
+// tail-calls fn_71009911F0, which answers the same pair). The source (fn_7100A84AC0) reads m_eResult only. Role names,
+// not the original's.
+struct SourceCodecResult {
+    SourceCodecResult(AKRESULT in_eResult) : m_eResult(in_eResult), m_uDetail(0) {}
+    SourceCodecResult(AKRESULT in_eResult, AkUInt32 in_uDetail) : m_eResult(in_eResult), m_uDetail(in_uDetail) {}
+
+    AKRESULT m_eResult;
+    AkUInt32 m_uDetail;  // (role unproven)
+};
+
+// What a codec's slot 6 decodes into: a stack object of the source's fn_7100A84D60 (no data, the voice's channel
+// configuration, AK_DataNeeded, no frames), an AkAudioBuffer whose data, maximum and valid frames the codec sets,
+// and at +0x18 a frame count the Opus decoders set with the valid frames (role unproven). The name is not the
+// original's.
+struct TUnk_A84D60Output : public AkAudioBuffer {
+    // Hands out in_uValidFrames of in_pData (in_uMaxFrames decoded; the Opus decoder's fn_7100990F30).
+    void SetFrames(void* in_pData, AkUInt16 in_uMaxFrames, AkUInt16 in_uValidFrames) {
+        uMaxFrames = in_uMaxFrames;
+        uValidFrames = in_uValidFrames;
+        m_uFrames = in_uValidFrames;
+        pData = in_pData;
+    }
+
+    AkUInt8 pad_14[0x4];
+    AkUInt16 m_uFrames;  // +0x18 (role unproven)
+};
+
 // Return types: slots 5, 9, 10, 11 and 13 return 1 in the ADPCM codec (TUnk_E5F1C0); the source compares slot 9's
 // answer with 1 (AK_Success; a bool would be tested by bit) and returns slot 13's as its own AKRESULT (fn_7100993BE0,
 // which passes the other source's codec). Slot 5 keeps the Opus decoder's bool.
@@ -105,12 +136,18 @@ public:
     virtual bool fn_7100991E50() = 0;
     virtual void fn_7100990E60() = 0;  // slot 4: run before the codec is deleted (inferred Term)
     virtual bool fn_7100991E60() = 0;
-    virtual void fn_7100990EE0() = 0;
+    // Slot 6: decodes into io_pOutput (the source's fn_7100A84D60 passes its stream, the frames it asks for and its
+    // stack output; it compares the answer with AK_Fail).
+    virtual SourceCodecResult fn_7100990EE0(TUnk_A867D0* io_pStream, AkUInt16 in_uMaxFrames, TUnk_A84D60Output* io_pOutput) = 0;
     virtual void fn_7100991E70(TUnk_A867D0* io_pStream) = 0;  // slot 7: the source's buffer release forwards to it
     virtual void fn_7100991E80() = 0;
     virtual AKRESULT fn_7100991F00() = 0;
     virtual AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) = 0;
-    virtual AKRESULT fn_7100991170() = 0;
+    // Slot 11: restarts decoding at a seek position (slot 10's answer) for in_uLength samples with in_uLoopCount loops
+    // left (the source's fn_7100A84AC0 passes its stream, the position, the end minus the position's sample and its
+    // loop count; the Opus decoders read the position and the loop count, the hardware one also the length).
+    virtual SourceCodecResult fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos, AkUInt32 in_uLength,
+                                            AkUInt16 in_uLoopCount) = 0;
     virtual void fn_71009912D0(TUnk_A86010* io_pPosition) = 0;  // slot 12: after the stream is ready
     virtual AKRESULT fn_7100991F10(SourceCodec* in_pOther) = 0;
 };
@@ -129,13 +166,15 @@ public:
     void fn_7100991E80() override;      // slot 8: gives both buffers back
     AKRESULT fn_7100991F00() override;  // slot 9: AK_Success
     AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;  // slot 10: sample * block align
-    AKRESULT fn_7100991170() override;  // slot 11: forgets the bytes consumed, gives both buffers back
+    // slot 11: forgets the bytes consumed, gives both buffers back
+    SourceCodecResult fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos, AkUInt32 in_uLength,
+                                    AkUInt16 in_uLoopCount) override;
     void fn_71009912D0(TUnk_A86010* io_pPosition) override;  // slot 12: empty
     AKRESULT fn_7100991F10(SourceCodec* in_pOther) override;  // slot 13: AK_Success
     // Slot 2 (fn_7100A857B0: reads the format; the base's signature lacks its two arguments) and slot 6
     // (fn_7100A85920: decodes) are not written. Declared after slot 3 so that slot 3 stays the key function.
     void fn_7100990AC0() override;
-    void fn_7100990EE0() override;
+    SourceCodecResult fn_7100990EE0(TUnk_A867D0* io_pStream, AkUInt16 in_uMaxFrames, TUnk_A84D60Output* io_pOutput) override;
 
 private:
     // Gives both pool-5 buffers back (inline in slots 4, 8 and 11).

@@ -19,6 +19,10 @@ struct TUnk_B6F070Vorbis {
     // Copies each channel's second quarter of the current block (blocksize m_iBlockFlag) from its work buffer to the
     // channel's saved buffer and sets m_bReady (inferred the overlap carried to the next block)
     void fn_7100B6F580();
+    // Restarts the state: +0x30 to -1, +0x40 = in_uA and m_uLoopCountCopy = in_uLoopCount; answers 0 (from its bytes;
+    // the file codec's slot 11 passes the seek position's skip and the loop count it picks; inferred
+    // vorbis_dsp_restart; not written).
+    AkInt32 fn_7100B6EEA0(AkUInt32 in_uA, AkUInt32 in_uLoopCount);
 
     AkUInt8 pad_0[0x10];
     AkInt32 m_iChannels;  // +0x10: fn_7100B6EEC0's channel count

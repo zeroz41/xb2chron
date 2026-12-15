@@ -47,6 +47,32 @@ public:
     AkUInt32 m_uBufferSize;  // +0xC0 (the name is not the original's)
 };
 
+// Opus WEM data's packet reader (+0x90 of TUnk_E56D98, 0x20 bytes): the next packet of m_uSize bytes from a stream,
+// in place or copied into m_pData (from pool 5) when it spans the stream's buffers. Named after its function; role
+// and member names are not the original's.
+class TUnk_9912E0Packet {
+public:
+    // Points *out_ppData / *out_puSize at the next packet of m_uSize bytes: AK_DataReady, AK_NoMoreData at the end of
+    // the stream, AK_InsufficientMemory without a copy buffer, else what the stream answers (not written).
+    AKRESULT fn_71009912E0(TUnk_A867D0* io_pStream, AkUInt8** out_ppData, AkUInt32* out_puSize);
+    // Gives the copy back (inline in slots 4 and 11 and fn_7100990F30).
+    void Release() {
+        if (m_bOwnsData == true && m_pData) {
+            fn_710096C3B0(5, m_pData);
+            m_bOwnsData = false;
+        }
+        m_pData = 0;
+        m_uFill = 0;
+        m_uCapacity = 0;
+    }
+
+    AkUInt16 m_uSize;      // +0x0: the packet's bytes (fn_7100990F30 sets it from TUnk_E56D98's frame sizes)
+    AkUInt8* m_pData;      // +0x8: the copy, from pool 5 when m_bOwnsData
+    AkUInt32 m_uFill;      // +0x10: the bytes copied so far
+    AkUInt32 m_uCapacity;  // +0x14: m_pData's size
+    bool m_bOwnsData;      // +0x18
+};
+
 // The Opus WEM decoder (vtable lbl_7100E56D98, 0xB8 bytes; constructor fn_7100990A50, also called by fn_7100AD4050
 // and by the second codec's file codec slot fn_71009916A0). A SourceCodec: its slots are the ones TUnk_E60378 (the
 // hardware Opus decoder) overrides. Slot 4 releases everything slot 8 does and the block at +0x48; the destructor
@@ -58,18 +84,20 @@ public:
     virtual ~TUnk_E56D98() { fn_7100990E60(); }
     // Declared first so that slot 4 is the key function (an override keeps its base slot whatever its place here).
     void fn_7100990E60() override;
-    // Slots 2, 6 and 11 (fn_7100990AC0, fn_7100990EE0, fn_7100991170) take arguments the base's signatures lack:
-    // not written.
+    // Slot 2 (fn_7100990AC0) takes arguments the base's signature lacks: not written.
     void fn_7100990AC0() override;
     bool fn_7100991E50() override { return true; }
     bool fn_7100991E60() override { return true; }
-    void fn_7100990EE0() override;
+    // Slot 6: decodes packets until one gives frames (fn_7100990F30 answers AK_DataNeeded while the skip eats them).
+    SourceCodecResult fn_7100990EE0(TUnk_A867D0* io_pStream, AkUInt16 in_uMaxFrames, TUnk_A84D60Output* io_pOutput) override;
     void fn_7100991E70(TUnk_A867D0* io_pStream) override {}
     void fn_7100991E80() override;
     AKRESULT fn_7100991F00() override { return fn_7100990D20(); }
     AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;
-    AKRESULT fn_7100991170() override;
-    void fn_71009912D0(TUnk_A86010* io_pPosition) override { m_uLoopCount = io_pPosition->m_uBlockCount; }  // slot 12
+    // Slot 11: drops the owned data, takes the loops left and the position's sample and skip, makes the decoder again.
+    SourceCodecResult fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos, AkUInt32 in_uLength,
+                                    AkUInt16 in_uLoopCount) override;
+    void fn_71009912D0(TUnk_A86010* io_pPosition) override { m_position.m_uBlockCount = io_pPosition->m_uBlockCount; }  // slot 12
     AKRESULT fn_7100991F10(SourceCodec* in_pOther) override { return AK_Success; }
 
     // The multistream layout of a channel configuration (fn_7100993D60 fills the mapping family and the coupled
@@ -84,7 +112,11 @@ public:
     // (AK_InsufficientMemory without the decoder's memory; inferred the decoder's init).
     AKRESULT fn_7100990D20();
     // Makes the multistream decoder again over its memory (slot 11's end, after a seek; role inferred).
-    AKRESULT fn_71009911F0();
+    // Decodes the next packet into io_pOutput (slot 6's step): AK_DataNeeded while the skip eats its samples, AK_DataReady
+    // with frames, {AK_Fail, 0x42} when the decoder fails.
+    SourceCodecResult fn_7100990F30(TUnk_A867D0* io_pStream, TUnk_A84D60Output* io_pOutput);
+    // Answers slot 11's pair (slot 11 tail-calls it).
+    SourceCodecResult fn_71009911F0();
 
     // The names below are not the original's (roles from the constructor, slots 2, 4, 9, 11 and 12).
     AkUInt16 m_uSamplesPerFrame;  // +0x8: the format's +0x12, the frame length slot 2 divides by (role inferred)
@@ -97,22 +129,14 @@ public:
     AkUInt8 m_uMappingFamily;     // +0x6C: the format's +0x23; 1 picks s_vorbisMappings (role inferred)
     AkUInt32 m_uFrame;            // +0x70: the frame slot 2 starts from (role inferred)
     AkUInt32 m_uFrameSkip;        // +0x74: the samples into it (role inferred)
-    // +0x78..+0x8F: what fn_7100A85FE0 fills from the format (roles unproven but +0x7C, set by slot 11 from the seek
-    // position, and +0x88, the format's last sample when it reads 0).
-    AkUInt32 m_uPosSampleRate;    // +0x78 (role unproven)
-    AkUInt32 m_uCurSample;        // +0x7C
-    AkUInt32 m_uTotalSamples;     // +0x80 (role unproven)
-    AkUInt32 m_uLoopStart;        // +0x84 (role unproven)
-    AkUInt32 m_uLoopEnd;          // +0x88
-    AkUInt16 m_uLoopCount;        // +0x8C: the loops left (slots 11 and 12)
-    AkUInt16 m_uLoopFlags;        // +0x8E: cleared by the constructor (role unproven)
-    AkUInt8 pad_90[0x8];
-    AkUInt8* m_pData;             // +0x98: from pool 5 when m_bOwnsData
-    AkUInt8* m_pDataCursor;       // +0xA0: cleared with m_pData
-    bool m_bOwnsData;             // +0xA8
-    AkUInt8 pad_A9[0x7];
+    // +0x78: the decode position fn_7100A85FE0 fills from the format (slot 11 sets the sample, slot 12 the loops left;
+    // fn_7100990F30 moves it by the frames it makes).
+    TUnk_A86010 m_position;
+    TUnk_9912E0Packet m_packet;   // +0x90
     AkUInt32 m_uSkip;             // +0xB0: the samples to drop (slot 2: the pre-skip; slot 11: the seek position's)
-    AkUInt32 m_uSkipDone;         // +0xB4: cleared by the constructor (role unproven)
+    // +0xB4: the frame to decode next (slot 10 sets it, fn_7100990F30 reads its size from m_block and counts it up;
+    // role inferred)
+    AkUInt32 m_uCurFrame;
 };
 
 #endif

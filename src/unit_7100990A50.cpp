@@ -42,7 +42,7 @@ static AkUInt8 s_vorbisMappings[8][8] = {
 };
 
 
-AKRESULT TUnk_E56D98::fn_71009911F0() {
+SourceCodecResult TUnk_E56D98::fn_71009911F0() {
     // The mapping shares its stack slot with the configuration's copy (declared first, as in the original frame).
     AkUInt8 mapping[256];
     StreamLayout layout;
@@ -67,12 +67,7 @@ AKRESULT TUnk_E56D98::fn_71009911F0() {
 }
 
 void TUnk_E56D98::fn_7100990E60() {
-    if (m_bOwnsData == true && m_pData) {
-        fn_710096C3B0(5, m_pData);
-        m_bOwnsData = false;
-    }
-    m_pData = 0;
-    m_pDataCursor = 0;
+    m_packet.Release();
     if (m_pDecoder) {
         fn_710096C3B0(5, m_pDecoder);
         m_pDecoder = 0;
@@ -98,17 +93,91 @@ AKRESULT TUnk_E56D98::fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_
     out_pPos->m_uSample = in_uSample;
     out_pPos->m_uFileOffset = m_block.fn_7100A863C0(uFrame);
     out_pPos->m_uSkip = uSkip;
-    m_uSkipDone = uFrame;
+    m_uCurFrame = uFrame;
     return AK_Success;
 }
 
-void TUnk_E56D98::fn_7100991E80() {
-    if (m_bOwnsData == true && m_pData) {
-        fn_710096C3B0(5, m_pData);
-        m_bOwnsData = false;
+SourceCodecResult TUnk_E56D98::fn_7100990EE0(TUnk_A867D0* io_pStream, AkUInt16 in_uMaxFrames,
+                                             TUnk_A84D60Output* io_pOutput) {
+    for (;;) {
+        SourceCodecResult result = fn_7100990F30(io_pStream, io_pOutput);
+        if (result.m_eResult != AK_DataNeeded) {
+            return result;
+        }
     }
-    m_pData = 0;
-    m_pDataCursor = 0;
+}
+
+// The float output writer fn_71009952C0 calls for TUnk_E56D98: libopus's opus_copy_channel_out_float form, dropping
+// the first *user_data samples of each channel (TUnk_E56D98::m_uSkip), packed at dst_channel * frame_size (inferred).
+// Static: the decoder's call takes its address without the GOT.
+static void fn_71009914E0(void* dst, int dst_stride, int dst_channel, const opus_val16* src, int src_stride,
+                          int frame_size, void* user_data) {
+    const AkInt32 iSkip = *static_cast<AkInt32*>(user_data);
+    float* pDst = static_cast<float*>(dst);
+    if (src) {
+        for (AkInt32 i = iSkip; i < frame_size; i++) {
+            pDst[(AkUInt32)(frame_size * dst_channel + i - iSkip)] = src[i * src_stride];
+        }
+    } else {
+        for (AkInt32 i = iSkip; i < frame_size; i++) {
+            pDst[(AkUInt32)(frame_size * dst_channel + i - iSkip)] = 0;
+        }
+    }
+}
+
+// Not identical (2 words: the failure block sets the answer's two halves in the other order; sweep: no gain). Kept as
+// the only caller of the static fn_71009914E0 above (identical), which is emitted only with it.
+SourceCodecResult TUnk_E56D98::fn_7100990F30(TUnk_A867D0* io_pStream, TUnk_A84D60Output* io_pOutput) {
+    AkUInt8* pPacket = 0;
+    AkUInt32 uPacketSize = 0;
+    m_packet.m_uSize = m_block.fn_7100A863A0(m_uCurFrame);
+    AKRESULT eResult = m_packet.fn_71009912E0(io_pStream, &pPacket, &uPacketSize);
+    if (eResult != AK_DataReady) {
+        return eResult;
+    }
+    m_uCurFrame++;
+    AkInt32 iSamples = fn_71009952C0(m_pDecoder, pPacket, uPacketSize, m_buffer.pData, fn_71009914E0,
+                                     m_uSamplesPerFrame, 0, 0, &m_uSkip);
+    if (iSamples < 0) {
+        return SourceCodecResult(AK_Fail, 0x42);
+    }
+    m_packet.Release();
+    AkUInt32 uSamples = iSamples;
+    AkUInt32 uSkipped = AkMin(uSamples, m_uSkip);
+    m_uSkip -= uSkipped;
+    if (uSamples <= m_uSkip + uSkipped) {
+        return AK_DataNeeded;
+    }
+    AkUInt32 uFrames = uSamples - uSkipped;
+    AkUInt32 uEnd = m_position.m_uBlockCount == 1 ? m_position.m_uTotalSamples : m_position.m_uLoopEnd + 1;
+    if (m_position.m_uCurSample + uFrames > uEnd) {
+        uFrames = uEnd - m_position.m_uCurSample;
+    }
+    io_pOutput->SetFrames(m_buffer.pData, uSamples, uFrames);
+    bool bLooped;
+    m_position.fn_7100A86090(uFrames, bLooped);
+    if (bLooped == true) {
+        m_uSkip = m_uFrameSkip;
+        m_uCurFrame = m_uFrame;
+        eResult = fn_71009911F0().m_eResult;
+        if (eResult != AK_Success) {
+            return eResult;
+        }
+    }
+    return AK_DataReady;
+}
+
+SourceCodecResult TUnk_E56D98::fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos, AkUInt32 in_uLength,
+                                             AkUInt16 in_uLoopCount) {
+    m_packet.Release();
+    m_position.m_uCurSample = in_pPos->m_uSample;
+    m_position.m_uBlockCount = in_uLoopCount;
+    m_uSkip = in_pPos->m_uSkip;
+    return fn_71009911F0();
+}
+
+void TUnk_E56D98::fn_7100991E80() {
+    m_packet.Release();
     if (m_pDecoder) {
         fn_710096C3B0(5, m_pDecoder);
         m_pDecoder = 0;

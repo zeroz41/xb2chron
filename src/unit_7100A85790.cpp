@@ -32,7 +32,8 @@ AKRESULT TUnk_E5E2A0::fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_
     return AK_Success;
 }
 
-AKRESULT TUnk_E5E2A0::fn_7100991170() {
+SourceCodecResult TUnk_E5E2A0::fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos,
+                                             AkUInt32 in_uLength, AkUInt16 in_uLoopCount) {
     m_uBytesConsumed = 0;
     freeBuffers();
     return AK_Success;

@@ -19,17 +19,6 @@
 
 class TUnk_E60378;
 
-// What the codec's decode steps answer: 8 bytes returned in x0 (fn_7100AD3140 answers {AK_Fail, 0x42} when a dequeue
-// fails, fn_7100AD3360 passes it on; inferred: SourceCodec's slot 11 answers the same pair, the codec building it with a
-// 64-bit cinc). Role names, not the original's.
-struct SourceCodecResult {
-    SourceCodecResult(AKRESULT in_eResult) : m_eResult(in_eResult), m_uDetail(0) {}
-    SourceCodecResult(AKRESULT in_eResult, AkUInt32 in_uDetail) : m_eResult(in_eResult), m_uDetail(in_uDetail) {}
-
-    AKRESULT m_eResult;
-    AkUInt32 m_uDetail;  // (role unproven)
-};
-
 // 128 decoder slots as two 64-bit words (role name, not the original's; inferred an SDK bit array): bit i of word
 // i / 64.
 struct HwOpusDecoderBits {
@@ -224,13 +213,15 @@ public:
     void fn_7100990AC0() override;
     bool fn_7100991E50() override { return true; }  // slot 3
     bool fn_7100991E60() override;
-    void fn_7100990EE0() override;
+    SourceCodecResult fn_7100990EE0(TUnk_A867D0* io_pStream, AkUInt16 in_uMaxFrames, TUnk_A84D60Output* io_pOutput) override;
     void fn_7100991E70(TUnk_A867D0* io_pStream) override {}  // slot 7
     void fn_7100991E80() override;                           // slot 8: fn_7100AD2D00
     AKRESULT fn_7100991F00() override;  // slot 9: the buffers and the decoders for the channel configuration
     // Slot 10: the frame to start decoding from (up to 4 frames of pre-roll before the sample) and its file offset.
     AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;
-    AKRESULT fn_7100991170() override;  // slot 11 (wip: its real arguments and 8-byte answer, see the lane notes)
+    // slot 11: restarts the decoders at the position
+    SourceCodecResult fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos, AkUInt32 in_uLength,
+                                    AkUInt16 in_uLoopCount) override;
     void fn_71009912D0(TUnk_A86010* io_pPosition) override { m_uLoopCount = io_pPosition->m_uBlockCount; }  // slot 12
     AKRESULT fn_7100991F10(SourceCodec* in_pOther) override { return AK_Success; }  // slot 13
 

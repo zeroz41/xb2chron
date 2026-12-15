@@ -29,6 +29,16 @@ void TUnk_E61830::fn_7100991E80() {
     freeBuffers();
 }
 
+SourceCodecResult TUnk_E61830::fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos, AkUInt32 in_uLength,
+                                             AkUInt16 in_uLoopCount) {
+    freeMedia();
+    m_uLoopsLeft = in_uLoopCount;
+    m_state.m_dsp.fn_7100B6EEA0(in_pPos->m_uSkip,
+                                in_uLoopCount == 1 ? m_state.m_uLoopCountInit : m_state.m_uLoopEndExtra);
+    m_state.m_iDecoderStage = 3;
+    return AK_Success;
+}
+
 void TUnk_E61830::fn_71009912D0(TUnk_A86010* io_pPosition) {
     m_uLoopsLeft = io_pPosition->m_uBlockCount;
     if (m_uLoopsLeft == 1) {
