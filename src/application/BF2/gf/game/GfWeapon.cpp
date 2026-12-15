@@ -1843,9 +1843,13 @@ bool GfGameUtil::isBattleWeapon(GF_OBJ_HANDLE* handle) {
                 }
             }
         }
-        OPTMNT type = GfMountManager::getMountType(handle, static_cast<GFATTACH>(0));
-        if (type == 1 || type == 3) {
+        // a switch: the original tests (type - 1) & ~2, the lowering of cases 1 and 3
+        switch (GfMountManager::getMountType(handle, static_cast<GFATTACH>(0))) {
+        case 1:
+        case 3:
             return true;
+        default:
+            break;
         }
     }
     return false;
@@ -2069,8 +2073,13 @@ bool GfGameUtil::getGmkTargetPointPos(mm::Vec3& pos, GF_OBJ_HANDLE* handle) {
         switch (gmk->getGmkType()) {
         case gmk::GmkEnemy::TYPE:
         case gmk::GmkRoutedEnemy::TYPE: {
+            // the found path returns on its own and a miss falls to the shared false (the original keeps the
+            // inlined lookup's false return apart from the null and type ones)
             const gmk::GmkEnemy::BdatInfo* info = static_cast<const gmk::GmkEnemy::BdatInfo*>(gmk->m_createInfo.m_bdatInfo);
-            return getGmkTargetPointPos(pos, info->m_targetPointName);
+            if (getGmkTargetPointPos(pos, info->m_targetPointName)) {
+                return true;
+            }
+            break;
         }
         default:
             break;
@@ -3583,15 +3592,18 @@ bool GfGameUtil::setupSaveAchievementPopup(unsigned int blade, unsigned int line
     }
     SDataGameAchievementPopup popup = {(unsigned short)blade, (unsigned char)line, (unsigned char)level};
     SDataGame* game = GfDataManager::getDataGame();
+    // one pointer to the queue for the search and the append (the original indexes the append from the queue's
+    // start: add #0x1d8; str [base, count, lsl #2])
+    SDataGameAchievementPopup* popups = game->m_achievementPopups;
     unsigned int count = game->m_achievementPopupCount;
     for (unsigned int i = 0; i < count; i++) {
-        if (game->m_achievementPopups[i] == popup) {
+        if (popups[i] == popup) {
             return true;
         }
     }
     if (count < 100) {
         game->m_achievementPopupCount = count + 1;
-        game->m_achievementPopups[count] = popup;
+        popups[count] = popup;
     }
     return true;
 }
