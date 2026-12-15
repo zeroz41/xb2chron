@@ -21,8 +21,11 @@ struct TUnk_AA0CC0Arg;  // unit_7100ABA820.h
 // is not recovered stay void*; their names are roles.
 struct AkRamp;
 
-void fn_7100AA1810(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames);
-void fn_7100AA1920(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames);
+// Mixes in_pSrc into io_pDst through the routine table fn_7100AA1740 fills, picked by both buffers' channel masks
+// (mono, stereo, 5.1, 7.1, other) and in_bFlag.
+void fn_7100AA1810(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag);
+// Picks one of two mixing routines by a flag (it tests bit 0 only: a bool).
+void fn_7100AA1920(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag);
 // Ramped mix of one channel: in_uNumFrames frames from in_fGain stepping by in_fStep per frame.
 void fn_7100AA1930(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal32 in_fGain, AkReal32 in_fStep);
 // Mixes a buffer into a buffer of the given channel setup (the services pass it without the LFE) with a gain ramp;
@@ -43,6 +46,10 @@ void fn_7100AA1E50(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg
 void fn_7100AA4260(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal32 in_fGain, AkReal32 in_fStep);
 void fn_7100AA37A0(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, const AkRamp& in_gain,
                    AkReal32 in_fOneOverNumFrames);
+void fn_7100AA3320(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA34E0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA4140(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, AkChannelConfig in_channelConfig,
+                   const AkRamp& in_gain, void* in_pArg4, void* in_pArg5, AkReal32 in_fOneOverNumFrames);
 void fn_7100AA5F00(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
                    AkUInt32 in_uArg6);
 
@@ -82,6 +89,10 @@ public:
 // steps it): the bit's row and column, the matrix's size, the word being read, its bits left and the words. Named after
 // the matrix; the names are not the original's.
 struct TUnk_A9FDF0Iter {
+    // Out of line (fn_7100A9FDC0): the position in_matrix's fn_7100A9FC40 / fn_7100A9FDA0 start from.
+    TUnk_A9FDF0Iter(const TUnk_A9FDF0& in_matrix, AkUInt32 in_uRow, AkUInt32 in_uCol, AkUInt32 in_uWord,
+                    AkUInt32 in_uBitsLeft);
+
     // The next set bit (row-major), or the end.
     void fn_7100A9FD20();
 
@@ -277,8 +288,25 @@ public:
 };
 
 
-// The lower engine's init (fn_7100A98850) calls it second: fills the routine table at lbl_71011CBB90
-// (fn_7100AA2500, fn_7100AA1EA0, ...; not written; role unproven).
+// An empty function between the effect contexts and the bus context (no caller, no table refers to it; role unproven).
+void fn_7100AA0D60();
+
+// The mixing routines fn_7100AA1810 dispatches to (role names, not the original's): a source and a destination
+// buffer.
+typedef void (*TUnk_AA1810Fn)(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA1EA0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2500(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2A40(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2B00(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2C60(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2D60(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2E60(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2FA0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA30E0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA31E0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+
+// The lower engine's init (fn_7100A98850) calls it second: fills fn_7100AA1810's routine table (lbl_71011CBB90): the
+// generic pair (fn_7100AA2500 / fn_7100AA1EA0) everywhere, then the routines of the mono, stereo, 5.1 and 7.1 pairs.
 void fn_7100AA1740();
 
 #endif

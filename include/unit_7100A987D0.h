@@ -24,6 +24,9 @@ void fn_7100A9A240(AkUInt32 in_busID, TUnk_A70410* in_pGameObj);
 // The bus node's slot 28 (TUnk_E59980) hands it its id, the property id and the value: fn_71009FA770 on the contexts
 // of the lower engine's nodes of bus in_busID (roles unproven).
 void fn_7100A9A340(AkUInt32 in_busID, AkUInt32 in_id, AkReal32 in_fValue);
+// fn_7100A02060 hands it a bus id: the contexts of the lower engine's nodes of bus in_busID get their slot 5
+// (fn_710097BCA0) with (false, 4) (roles unproven).
+void fn_7100A99FA0(AkUInt32 in_busID);
 
 // The ProcessPlayCmds job calls it every iteration (walks lbl_71011CBB10 when lbl_71011CBB70 is set; role unproven).
 void fn_7100A9C300();
@@ -138,6 +141,10 @@ void fn_7100A99A80();
 void fn_7100A9D710();
 // True when jobs of type 1 may run on more than one worker (role unproven).
 bool fn_7100A99AA0();
+// Deletes every voice of g_lengineVoices (fn_7100A228D0), then fn_7100A99BA0 and fn_7100A22760 (role unproven).
+void fn_7100A99AE0();
+// Destroys the lower engine's nodes, last first (pool 5), and empties g_lengineNodes (not written; role unproven).
+void fn_7100A99BA0();
 // Processes a mixing node that has an output (size 0x10D0; not written).
 void fn_7100A989A0(TUnk_E5F2D0* in_pNode, TUnk_A3FA40* in_pOutput);
 // Processes a voice of the voice graph (not written).

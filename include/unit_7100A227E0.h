@@ -26,6 +26,9 @@ class TUnk_E5F870;  // unit_7100ABA820.h
 // Deletes a lower-engine voice: fn_7100AC54B0 (in_uArg), the voice's slot 0, then gives it back to pool 5. Every
 // caller passes 0, 0; the second argument is not read (roles unproven).
 void fn_7100A228D0(TUnk_E5F870* in_pVoice, AkUInt32 in_uUnused, AkUInt32 in_uArg);
+// Deletes the voices of the list at lbl_71011CB0D8 with fn_7100A228D0 (fn_7100A99AE0's last step; it lies in
+// unit_7100A1F7E0's range; role unproven).
+void fn_7100A22760();
 
 // Copies the given platform init settings into g_platformInitSettings (4 for a zero +0xE8 count) and back, or takes
 // the defaults (fn_7100AD0220) without them; the sound engine's init fn_71009D1200 calls it (inferred the lower
