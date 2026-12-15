@@ -62,7 +62,15 @@ public:
     TUnk_A29DC0* m_pInputs;  // +0x30: a list linked through the inputs' +0x18 (the name is not the original's)
 
 private:
-    AkUInt8 pad_38[0x28];
+    AkUInt8 pad_38[0x20];
+
+public:
+    // +0x58 bit 0: set by TUnk_E5F870::fn_7100AC54B0 after it ended the first source and released the nodes (role
+    // unproven; the name is not the original's)
+    AkUInt8 m_bSourceEnded : 1;
+
+private:
+    AkUInt8 pad_59[7];
 };
 
 #endif

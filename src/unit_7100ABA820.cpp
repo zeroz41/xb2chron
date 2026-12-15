@@ -204,3 +204,86 @@ TUnk_E5FB18::TUnk_E5FB18() : m_uState(0) {}
 void TUnk_E5F870::fn_7100ACA320(TUnk_E5F870State* in_pState) {
     m_pCtx->m_fStoppedValue = 101.0f;
 }
+
+void TUnk_E5F870::fn_7100AC5570() {
+    if (m_eReleaseState != 0) {
+        if (m_eReleaseState != 2) {
+            if (m_pSource)
+                m_pSource->fn_7100ACD340();
+            m_eReleaseState = 2;
+            m_state.m_uStopCode = 0x11;
+        }
+        return;
+    }
+    m_pSource->fn_7100ACD1F0();
+    m_eReleaseState = 1;
+}
+
+void TUnk_E5F870::fn_7100AC5730() {
+    if (m_eReleaseState == 3)
+        return;
+    if (m_eReleaseState == 1) {
+        m_pSource->fn_7100ACD3A0();
+        m_eReleaseState = 3;
+    } else {
+        if (m_pSource)
+            m_pSource->fn_7100ACD340();
+        m_eReleaseState = 2;
+        m_state.m_uStopCode = 0x11;
+    }
+}
+
+void TUnk_E5F870::fn_7100AC57B0() {
+    if (m_eReleaseState == 1)
+        return;
+    if (m_eReleaseState == 3) {
+        m_pSource->fn_7100ACD400(m_pPitchNode ? m_pPitchNode->m_resampler.fn_7100AA8F80() : 1.0f);
+        m_eReleaseState = 1;
+    } else {
+        if (m_pSource)
+            m_pSource->fn_7100ACD340();
+        m_eReleaseState = 2;
+        m_state.m_uStopCode = 0x11;
+    }
+}
+
+bool TUnk_E5F870::fn_7100ACA600(TUnk_E5BE80* in_pVoice) {
+    if (m_pSource && m_pSource->m_pCtx == in_pVoice && m_pSource->fn_7100AAE5D0())
+        return true;
+    if (m_pNextSource && m_pNextSource->m_pCtx == in_pVoice && m_pNextSource->fn_7100AAE5D0())
+        return true;
+    return false;
+}
+
+void TUnk_E5F870::fn_7100ACA330(TUnk_E5BE80* in_pVoice) {
+    if (m_pSource && m_pSource->m_pCtx == in_pVoice) {
+        if (m_pSource->m_bIOReady && m_pSource->fn_7100AADEC0() == AK_Success)
+            return;
+        if (m_pSource)
+            m_pSource->fn_7100ACD340();
+        m_eReleaseState = 2;
+        m_state.m_uStopCode = 0x11;
+    } else if (m_pNextSource && m_pNextSource->m_pCtx == in_pVoice) {
+        m_pNextSource->fn_7100ACD170(0);
+        if (m_pNextSource)
+            AkDelete(5, m_pNextSource);
+        m_pNextSource = 0;
+    }
+}
+
+void TUnk_E5F870::fn_7100AC54B0(AkUInt32 in_uArg) {
+    if (m_pSource) {
+        m_pSource->fn_7100ACD170(in_uArg);
+        if (m_pSource)
+            AkDelete(5, m_pSource);
+        m_pSource = 0;
+    }
+    fn_7100AC91A0();
+    m_bSourceEnded = true;
+    if (m_pNextSource) {
+        m_pNextSource->fn_7100ACD170(in_uArg);
+        if (m_pNextSource)
+            AkDelete(5, m_pNextSource);
+        m_pNextSource = 0;
+    }
+}

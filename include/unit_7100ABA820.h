@@ -165,6 +165,9 @@ void fn_7100ACBF90(TUnk_E5BE80* in_pVoice, AKRESULT in_eResult, AkUInt32 in_uPlu
 // The name is not the original's.
 class TUnk_E5FC78 : public TUnk_E5FA68 {
 public:
+    // fn_7100AC90C0 (out of line in unit_7100ABA820; fn_7100AC89C0 calls it): both buffers cleared (not written: a
+    // store-order near miss)
+    TUnk_E5FC78();
     // Slot 3 is declared first: it is the key function (slot 2's body is not written), so this unit emits the table.
     void fn_7100AAE5A0() override;                          // slot 3: frees the output buffer (pool 5)
     // Slot 2: after the plug-in ran, hands the output buffer on in io_state once it is ready (and the input's
@@ -293,7 +296,11 @@ struct TUnk_A3FA40 {
 struct TUnk_E5F870State {
     // +0x0: tested non-null before the +0xB8 node's fn_7100ACEDB0 runs (role unproven; the name is not the original's)
     void* m_pData;
-    AkUInt8 pad_8[0x24];
+    AkUInt8 pad_8[4];
+    // +0xC: 0x11 when the voice node stops its source (fn_7100AC5570, fn_7100AC5730, fn_7100AC57B0; role unproven, the
+    // name is not the original's)
+    AkUInt32 m_uStopCode;
+    AkUInt8 pad_10[0x1C];
     AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
 };
 
@@ -346,6 +353,9 @@ public:
     // Hands in_uArg to both sources' slot 12, deletes the first (pool 5), runs fn_7100AC91A0, sets bit 0 of +0x58,
     // then does the same for the second (not written; role unproven).
     void fn_7100AC54B0(AkUInt32 in_uArg);
+    // Releases the voice's nodes: the resampling node (m_pPitchNode), the effect nodes of m_outputs (their slot 13,
+    // then deleted), m_passThrough, ... (364 bytes; not written; role unproven).
+    void fn_7100AC91A0();
 
     // fn_7100ACA320, fn_7100AC86C0, fn_7100AC86D0, fn_7100AC7F40: the "CAkLEngine::SoftwarePerformEpilogue" job's
     // clean-up calls them on every voice: the first in state 0x2E (it marks the voice context, in_pState unread), the
@@ -355,6 +365,20 @@ public:
     void fn_7100AC86C0();
     void fn_7100AC86D0();
     void fn_7100AC7F40(TUnk_E5F870State* in_pState);
+
+    // The voice manager's fn_7100A221E0 calls these (roles unproven; lead: the SDK's CAkVPLSrcCbxNode Start/Stop,
+    // Pause and Resume): fn_7100AC5570 starts the source from state 0, else stops it; fn_7100AC5730 pauses a playing
+    // source; fn_7100AC57B0 resumes a paused one. Any other state stops the source (code 0x11).
+    void fn_7100AC5570();
+    void fn_7100AC5730();
+    void fn_7100AC57B0();
+    // Whether one of the two sources plays in_pVoice and answers true to fn_7100AAE5D0 (the voice's fn_7100A458A0 asks
+    // it about its m_pSourceNode; role unproven).
+    bool fn_7100ACA600(TUnk_E5BE80* in_pVoice);
+    // The voice manager's fn_7100A221E0 calls it for in_pVoice: the first source of that voice is kept when its data
+    // is ready and its slot 18 answers AK_Success, else stopped; the second is ended (slot 12 with 0) and deleted
+    // (role unproven).
+    void fn_7100ACA330(TUnk_E5BE80* in_pVoice);
 
 private:
     AkUInt8 pad_68[8];
@@ -368,11 +392,12 @@ public:
     TUnk_E5FD28* m_pSource;
     TUnk_E5FD28* m_pNextSource;
 
-private:
-    AkUInt8 pad_E0[0x8];
-
-public:
-    AkUInt32 m_eReleaseState;  // +0xE8: 2 when the epilogue removes the voice from the list (role unproven)
+    // +0xE0: the voice's resampling node (TUnk_E5F9F8: fn_7100AC57B0 resumes the source at its resampler's last
+    // rate, slot 13 reads its +0x92; may be null; the name is not the original's)
+    TUnk_E5F9F8* m_pPitchNode;
+    // +0xE8: 0 before the start, 1 playing, 2 stopped (fn_7100AC5570 and siblings; the epilogue removes the voice in
+    // 2), 3 paused (roles unproven)
+    AkUInt32 m_eReleaseState;
 
 private:
     AkUInt8 pad_EC[0x24];
@@ -538,6 +563,9 @@ public:
     void fn_7100ABD220(AkUInt32 in_uID, void*& out_rpData, AkUInt32& out_rDataSize);
     AkUInt32 fn_7100ABD9C0(AkUInt32 in_uID, AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord);
     void fn_7100ABDE80(AkUInt32 in_uID, AkUInt32& out_uValue);
+    // Sets m_uAllEntriesSwitch from the lower engine's fn_7100A9A040; on a change it marks the node and sets the voice
+    // context's m_fStoppedValue to 101.0f (role unproven).
+    void fn_7100ABCA60(bool in_bValue);
     void fn_7100ABEC80(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt64 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
                        AkUInt64 in_uArg5);
 
@@ -554,8 +582,23 @@ private:
 public:
     TUnk_AA0020 m_media;  // +0x128: the plug-in media of the mixer's contexts (the name is not the original's)
 
+public:
+    // +0x138: the node-wide switch fn_7100ABCA60 sets from the lower engine's fn_7100A9A040 (bus id, bool, game
+    // object); the destructor's entry loop tests it next to each entry's own value (lead: the SDK's "bypass all
+    // effects" of a bus; role unproven, the name is not the original's).
+    AkUInt16 m_uAllEntriesSwitch;
+
 private:
-    AkUInt8 pad_138[8];
+    AkUInt8 pad_13A[2];
+
+public:
+    // +0x13C: bit 1 is set when that switch or an entry's value changes (fn_7100ABCA60, fn_7100ABCAC0); the
+    // destructor clears bits 0..1 (roles unproven, the names are not the original's).
+    AkUInt8 m_bFlag0 : 1;
+    AkUInt8 m_bSwitchChanged : 1;
+
+private:
+    AkUInt8 pad_13D[3];
 };
 
 #endif
