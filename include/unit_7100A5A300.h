@@ -7,6 +7,7 @@
 #include "unit_7100A48490.h"  // AkNodeArray
 #include "AK/Tools/Common/AkLock.h"
 #include "AkAudiolib/Common/AkKeyArray.h"  // AkStateMap
+#include "unit_7100A5D500.h"  // TUnk_A5EDC0Table, TUnk_E5CDE0
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A5A300 with no symbols, no RTTI. The class and field names are not
 // the original's.
@@ -20,20 +21,21 @@ struct TUnk_A5B640Pair {
     AkUInt32 m_uSecond;  // +0x4
 };
 
-// The entries of TUnk_A5B150's first table (0x38 bytes, pool 0): two id arrays the owner releases and a third array
-// fn_7100A5C020 empties. The names are not the original's.
+// The entries of TUnk_A5B150's first table (0x38 bytes, pool 0): two id arrays the owner releases and a table of
+// TUnk_E5CDE0 entries fn_7100A5C020 empties (the root level of the walkers fn_7100A5B9A0 makes). The names are not
+// the original's.
 struct TUnk_A5B640Item {
+    // m_others terms itself after these.
     ~TUnk_A5B640Item() {
         m_pairs.term();
         m_ids.term();
-        m_others.term();
     }
 
     AkUInt32 m_uKey;                    // +0x0 (role unproven)
     AkUInt32 m_uCount;                  // +0x4: cleared when the table is emptied (role unproven)
     AkNodeArray<TUnk_A5B640Pair> m_pairs;  // +0x8
     AkNodeArray<AkUInt32> m_ids;        // +0x18
-    AkNodeArray<AkUInt32> m_others;     // +0x28 (role unproven)
+    TUnk_A5EDC0Table<TUnk_E5CDE0, TUnk_E5CDC0> m_others;  // +0x28: the walkers' root table (role name)
 };
 
 // The entries of TUnk_A5B150's second table (0x18 bytes, pool 0): an id array the owner releases.
@@ -45,6 +47,44 @@ struct TUnk_A5B540Item {
     AkNodeArray<AkUInt32> m_ids;  // +0x8
 };
 
+// An item of TUnk_A5B380Item::m_second (0x10 bytes): a TUnk_E5CDE0 entry and the root it was made under
+// (fn_7100A5E780 sets m_pRoot when fn_7100A5D640 adds the item). Role names, not the original's.
+struct TUnk_A5D640Item {
+    TUnk_A5D640Item() : m_pEntry(0), m_pRoot(0) {}
+
+    TUnk_E5CDE0* m_pEntry;      // +0x0: the key
+    TUnk_A5B640Item* m_pRoot;   // +0x8
+};
+
+// TUnk_A5B380Item::m_second: the items sorted by entry pointer (role name, not the original's).
+struct TUnk_A5D640List : AkNodeArray<TUnk_A5D640Item> {
+    // The item of in_pEntry (out_bFound set), else where it would go; the pivot kept as an index (as
+    // AkNodeSortedKeyArray::BinarySearchSet, unit_7100A61E00.h; role name, not the original's).
+    TUnk_A5D640Item* BinarySearch(TUnk_E5CDE0* in_pEntry, bool& out_bFound) {
+        AkUInt32 uNumToSearch = m_length;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            TUnk_E5CDE0* pPivotEntry = m_items[iPivot].m_pEntry;
+            if (pPivotEntry == in_pEntry) {
+                out_bFound = true;
+                return m_items + iPivot;
+            }
+            if (pPivotEntry < in_pEntry) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_items + iBase;
+    }
+    // The item of in_pEntry (*out_pbFound true), else a new one inserted in its place (null when the array cannot
+    // grow; unit_7100A5D500, inferred the SDK's AkSortedKeyArray::Set).
+    TUnk_A5D640Item* fn_7100A5D640(TUnk_E5CDE0* in_pEntry, bool* out_pbFound);
+};
+
 // The entries of TUnk_A5B150's third table (0x28 bytes, pool 0, 64-bit keys).
 struct TUnk_A5B380Item {
     ~TUnk_A5B380Item() {
@@ -54,7 +94,7 @@ struct TUnk_A5B380Item {
 
     AkUInt64 m_key;                  // +0x0 (role unproven)
     AkNodeArray<AkUInt32> m_first;   // +0x8 (role unproven)
-    AkNodeArray<AkUInt32> m_second;  // +0x18 (role unproven)
+    TUnk_A5D640List m_second;       // +0x18: the TUnk_E5CDE0 entries listed under the key
 };
 
 // TUnk_A5B150's first table (values: TUnk_A5B640Item*); fn_7100A5B7E0 deletes the entries and gives the block back.
@@ -73,6 +113,9 @@ struct TUnk_A5B540Table : AkHashTableBase<AkUInt32> {
 // TUnk_A5B150's third table (values: TUnk_A5B380Item*); fn_7100A5B460 deletes the entries and gives the block back.
 struct TUnk_A5B380Table : AkHashTableBase<AkUInt64> {
     void fn_7100A5B460();
+    // The entry of in_key, made (pool 0) when there is none; null when it cannot be (callers fn_7100A5CA00,
+    // fn_7100A5D240, TUnk_E5CD48::fn_7100A5E780 pass the key (group type << 32) | group id).
+    TUnk_A5B380Item* fn_7100A5CB20(const AkUInt64& in_key);
     TUnk_A5B380Item** items() { return reinterpret_cast<TUnk_A5B380Item**>(m_pValues); }
 };
 
@@ -114,7 +157,28 @@ public:
     void fn_7100A5BBC0(AkUInt32 in_uID);
     void fn_7100A5C4C0(AkUInt32 in_uID);
     // Empties an entry's third array (fn_7100A5B640 passes 1).
-    void fn_7100A5C020(AkNodeArray<AkUInt32>* io_pArray, bool in_bFlag);
+    void fn_7100A5C020(TUnk_A5EDC0Table<TUnk_E5CDE0, TUnk_E5CDC0>* io_pArray, bool in_bFlag);
+
+    // Lists in_pEntry, made under in_pRoot, in the third table under the group key (AK_Fail when it is listed
+    // already). Role name, not the original's (inlined into TUnk_E5CD48::fn_7100A5E780).
+    AKRESULT AddGroupEntry(AkInt32 in_iGroupType, AkUInt32 in_uGroupID, TUnk_E5CDE0* in_pEntry,
+                           TUnk_A5B640Item* in_pRoot) {
+        AkUInt64 groupKey = ((AkUInt64)in_iGroupType << 32) | in_uGroupID;
+        TUnk_A5B380Item* pGroup = m_table3.fn_7100A5CB20(groupKey);
+        if (!pGroup) {
+            return AK_InsufficientMemory;
+        }
+        bool bListed;
+        TUnk_A5D640Item* pItem = pGroup->m_second.fn_7100A5D640(in_pEntry, &bListed);
+        if (!pItem) {
+            return AK_InsufficientMemory;
+        }
+        if (bListed) {
+            return AK_Fail;
+        }
+        pItem->m_pRoot = in_pRoot;
+        return AK_Success;
+    }
 
     TUnk_9F3320* m_pOwner;                     // +0x0
     bool m_bFlag;                              // +0x8 (the init settings' +0x10; role unproven)

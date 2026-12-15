@@ -20,20 +20,55 @@ struct AkNodeOwnedArray : AkNodeArray<T> {
 // through the GOT): D2 fn_7100A5D500, D0 fn_7100A5F1F0.
 class TUnk_E5CDA0 {
 public:
+    TUnk_E5CDA0() : m_uKey(0) {}
+    TUnk_E5CDA0(AkUInt32 in_uKey) : m_uKey(in_uKey) {}
     virtual ~TUnk_E5CDA0() {}
+
+    bool operator==(const TUnk_E5CDA0& in_rOther) const { return m_uKey == in_rOther.m_uKey; }
+    bool operator<(const TUnk_E5CDA0& in_rOther) const { return m_uKey < in_rOther.m_uKey; }
 
     AkUInt32 m_uKey;  // +0x8
 };
 
 // table 0x7100E5CDC0 (0x18 bytes): a two-key lookup key made on the stack (fn_7100A5E780) for the table of
-// TUnk_E5CDE0 entries; inline virtuals: D2 fn_7100A5EFE0, D0 fn_7100A5F200.
+// TUnk_E5CDE0 entries; inline virtuals: D2 fn_7100A5EFE0, D0 fn_7100A5F200. The first two keys are a game-sync group
+// type and id (fn_7100A5E780 makes the bank manager's 64-bit key (type << 32) | id from them, as
+// TUnk_A5B150::fn_7100A5CA00 does); the type compares signed. Role names, not the original's.
 class TUnk_E5CDC0 {
 public:
+    // A new entry's key before its own is copied in (fn_7100A5EDC0 stores 1, 0, 0).
+    TUnk_E5CDC0() : m_iGroupType(1), m_uGroupID(0), m_uValue(0) {}
+    TUnk_E5CDC0(AkInt32 in_iGroupType, AkUInt32 in_uGroupID, AkUInt32 in_uValue)
+        : m_iGroupType(in_iGroupType), m_uGroupID(in_uGroupID), m_uValue(in_uValue) {}
     virtual ~TUnk_E5CDC0() {}
 
-    AkUInt32 m_uKeyA;   // +0x8
-    AkUInt32 m_uKeyB;   // +0xC
-    AkUInt32 m_uValue;  // +0x10
+    bool operator==(const TUnk_E5CDC0& in_rOther) const {
+        return m_iGroupType == in_rOther.m_iGroupType && m_uGroupID == in_rOther.m_uGroupID &&
+               m_uValue == in_rOther.m_uValue;
+    }
+    bool operator<(const TUnk_E5CDC0& in_rOther) const {
+        if (m_iGroupType != in_rOther.m_iGroupType) {
+            return m_iGroupType < in_rOther.m_iGroupType;
+        }
+        if (m_uGroupID != in_rOther.m_uGroupID) {
+            return m_uGroupID < in_rOther.m_uGroupID;
+        }
+        return m_uValue < in_rOther.m_uValue;
+    }
+
+    AkInt32 m_iGroupType;  // +0x8
+    AkUInt32 m_uGroupID;   // +0xC
+    AkUInt32 m_uValue;     // +0x10: the walker's m_uKey
+};
+
+// A table of pool-0 entries kept sorted by their key (T derives from T_KEY), terms itself when destroyed. Named after
+// its find-or-insert fn_7100A5EDC0; the name is not the original's.
+template <typename T, typename T_KEY>
+struct TUnk_A5EDC0Table : AkNodeOwnedArray<T*> {
+    // The entry with in_key (*out_pbFound true), else a new one inserted in its place: null when it cannot be made
+    // or inserted. Out of line in unit_7100A5D500: fn_7100A5EDC0 for the TUnk_E5CDE0 entries, fn_7100A5F000 for the
+    // TUnk_E5CE00 ones (one template; named after the first).
+    T* fn_7100A5EDC0(const T_KEY& in_key, bool* out_pbFound);
 };
 
 class TUnk_E5CE00;
@@ -44,7 +79,7 @@ class TUnk_E5CDE0 : public TUnk_E5CDC0 {
 public:
     virtual ~TUnk_E5CDE0();
 
-    AkNodeOwnedArray<TUnk_E5CE00*> m_children;  // +0x18
+    TUnk_A5EDC0Table<TUnk_E5CE00, TUnk_E5CDA0> m_children;  // +0x18
 };
 
 // table 0x7100E5CE00 (0x40 bytes, pool 0): an entry of a sorted table keyed like TUnk_E5CDA0 (made by
@@ -54,22 +89,18 @@ class TUnk_E5CE00 : public TUnk_E5CDA0 {
 public:
     virtual ~TUnk_E5CE00() { m_children.term(); }
 
-    AkNodeOwnedArray<TUnk_E5CDE0*> m_children;  // +0x10
+    TUnk_A5EDC0Table<TUnk_E5CDE0, TUnk_E5CDC0> m_children;  // +0x10
     AkNodeOwnedArray<void*> m_listB;            // +0x20 (item type unknown)
     AkNodeOwnedArray<void*> m_listC;            // +0x30 (item type unknown)
 };
 
-// The context the TUnk_E5CD48 walkers are made from (fn_7100A5B9A0, fn_7100A5C360 and fn_7100A5D0A0 pass it): a flag
-// byte at +0x8, a table at +0x60 (fn_7100A5CB20). Named after the first function that makes a walker; the name is not
-// the original's. Only the fields this unit reads are declared.
-class TUnk_A5B9A0 {
-public:
-    AkUInt8 pad_0[0x8];
-    bool m_bFlag;  // +0x8 (role unknown; the walker's slot 6 answers it)
-};
-// The tree level a walker made by fn_7100A5B9A0 starts from (a table of TUnk_E5CDE0 entries at +0x28) and the one
-// fn_7100A5C360 passes; not declared further yet (names are placeholders).
-class TUnk_A5B9A0Root;
+// The walkers' owner: the bank manager's game-sync member (TUnk_A5B150, unit_7100A5A300.h): its fn_7100A5B9A0 /
+// fn_7100A5C360 make a walker with `this` (slot 6 reads its m_bFlag at +0x8, fn_7100A5E780 its m_table3 at +0x60).
+class TUnk_A5B150;
+// The tree level a walker made by fn_7100A5B9A0 starts from: the entry of the owner's first table it found
+// (TUnk_A5B640Item, unit_7100A5A300.h; its m_others at +0x28 is a table of TUnk_E5CDE0 entries). The one fn_7100A5C360
+// passes is not declared further yet (name a placeholder).
+struct TUnk_A5B640Item;
 class TUnk_A5C360Root;
 
 // An item of TUnk_E5CD48::m_path (0x18 bytes): slot 1 (fn_7100A5ECE0) pushes the walker's position with its argument.
@@ -88,9 +119,9 @@ struct TUnk_A5ECE0Item {
 // fn_7100A5D9D0). Field names are roles.
 class TUnk_E5CD48 final {  // final: its destructor stores no table pointer
 public:
-    TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_A5B9A0Root* in_pRoot, void* in_pCookie);  // fn_7100A5D8C0
-    TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_A5C360Root* in_pRoot, void* in_pCookie);  // fn_7100A5D8F0
-    TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_E5CDE0* in_pEntry, void* in_pCookie);     // fn_7100A5D920
+    TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_A5B640Item* in_pRoot, void* in_pCookie);  // fn_7100A5D8C0
+    TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_A5C360Root* in_pRoot, void* in_pCookie);  // fn_7100A5D8F0
+    TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_E5CDE0* in_pEntry, void* in_pCookie);     // fn_7100A5D920
     virtual void fn_7100A5E8C0();
     // Slot 1: pushes {in_uArg, m_uKey, m_pEntry, m_pChild} on m_path (AK_Fail without an entry and a child,
     // AK_InsufficientMemory when it cannot grow: its GrowArray is out of line, fn_7100A5F960).
@@ -110,9 +141,14 @@ public:
     // m_uFlags, the parent (slot 8) the same way without bit 1, then, with bit 1, the node's slot 42 without bit 0.
     // m_uKey and m_uFlags are put back before it returns the last answer (role from the body).
     AKRESULT fn_7100A5DD10(TUnk_A4BE10* in_pNode);
+    // Slot 5's step (fn_7100A5E780): makes m_pEntry the entry of {in_iGroupType, in_uGroupID, m_uKey} in the current
+    // level's table (m_pChild's, else m_pRoot's): AK_Success when it was there; a new one is also listed with m_pRoot
+    // in the owner's third table under (type << 32) | id (AK_Fail when that list had it already).
+    // AK_Fail without a level or key, AK_InsufficientMemory when something cannot be made.
+    AKRESULT fn_7100A5E780(AkInt32 in_iGroupType, AkUInt32 in_uGroupID);
 
-    TUnk_A5B9A0* m_pOwner;           // +0x8
-    TUnk_A5B9A0Root* m_pRoot;        // +0x10
+    TUnk_A5B150* m_pOwner;           // +0x8
+    TUnk_A5B640Item* m_pRoot;        // +0x10
     TUnk_A5C360Root* m_pOtherRoot;   // +0x18
     TUnk_E5CDE0* m_pEntry;           // +0x20
     TUnk_E5CE00* m_pChild;           // +0x28

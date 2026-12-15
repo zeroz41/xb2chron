@@ -6,15 +6,15 @@
 
 #include <string.h>
 
-TUnk_E5CD48::TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_A5B9A0Root* in_pRoot, void* in_pCookie)
+TUnk_E5CD48::TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_A5B640Item* in_pRoot, void* in_pCookie)
     : m_pOwner(in_pOwner), m_pRoot(in_pRoot), m_pOtherRoot(0), m_pEntry(0), m_pChild(0), m_pCookie(in_pCookie),
       m_uKey(0), m_uFlags(0) {}
 
-TUnk_E5CD48::TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_A5C360Root* in_pRoot, void* in_pCookie)
+TUnk_E5CD48::TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_A5C360Root* in_pRoot, void* in_pCookie)
     : m_pOwner(in_pOwner), m_pRoot(0), m_pOtherRoot(in_pRoot), m_pEntry(0), m_pChild(0), m_pCookie(in_pCookie),
       m_uKey(0), m_uFlags(0) {}
 
-TUnk_E5CD48::TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_E5CDE0* in_pEntry, void* in_pCookie)
+TUnk_E5CD48::TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_E5CDE0* in_pEntry, void* in_pCookie)
     : m_pOwner(in_pOwner), m_pRoot(0), m_pOtherRoot(0), m_pEntry(in_pEntry), m_pChild(0), m_pCookie(in_pCookie),
       m_uKey(0), m_uFlags(0) {}
 
@@ -91,6 +91,42 @@ AKRESULT TUnk_E5CD48::fn_7100A5E2E0(AkUInt32 in_id) {
     m_uFlags = uFlags;
     pItem->Release();
     return eResult;
+}
+
+// Not identical (39 words: the callee-saved registers of the arguments, `this` and the root are assigned in another
+// order, and the listed flag is tested with tbz where the original has cmp #1). Kept as the only user of TUnk_E5CDC0:
+// it emits that class's inline destructors fn_7100A5EFE0 / fn_7100A5F200 identical.
+AKRESULT TUnk_E5CD48::fn_7100A5E780(AkInt32 in_iGroupType, AkUInt32 in_uGroupID) {
+    if ((!m_pRoot && !m_pChild) || !m_uKey) {
+        return AK_Fail;
+    }
+    TUnk_E5CDC0 key(in_iGroupType, in_uGroupID, m_uKey);
+    bool bFound = false;
+    TUnk_A5EDC0Table<TUnk_E5CDE0, TUnk_E5CDC0>& table = m_pChild ? m_pChild->m_children : m_pRoot->m_others;
+    TUnk_E5CDE0* pEntry = table.fn_7100A5EDC0(key, &bFound);
+    m_pEntry = pEntry;
+    if (!pEntry) {
+        return AK_InsufficientMemory;
+    }
+    if (bFound) {
+        return AK_Success;
+    }
+    return m_pOwner->AddGroupEntry(in_iGroupType, in_uGroupID, pEntry, m_pRoot);
+}
+
+TUnk_A5D640Item* TUnk_A5D640List::fn_7100A5D640(TUnk_E5CDE0* in_pEntry, bool* out_pbFound) {
+    TUnk_A5D640Item* pItem = BinarySearch(in_pEntry, *out_pbFound);
+    if (!*out_pbFound) {
+        if (pItem) {
+            pItem = Insert((AkUInt32)(pItem - m_items));
+        } else {
+            pItem = AddLast();
+        }
+        if (pItem) {
+            pItem->m_pEntry = in_pEntry;
+        }
+    }
+    return pItem;
 }
 
 bool TUnk_E5CD48::fn_7100A5F1E0() {
