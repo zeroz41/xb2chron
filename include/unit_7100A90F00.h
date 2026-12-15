@@ -23,6 +23,14 @@ public:
 // What fn_7100A919A0 starts a transition from (0x28 bytes; the voice's fn_7100A43230 fills one on its stack).
 // Inferred the SDK's TransitionParameters; the names are not the original's.
 struct TUnk_A919A0Params {
+    // The music context's fades build one this way (the arguments are read before any store).
+    TUnk_A919A0Params(TUnk_E5C0D8* in_pUser, AkInt64 in_eTarget, AkReal32 in_fStartValue, AkReal32 in_fTargetValue,
+                      AkInt32 in_iTime, AkUInt32 in_eCurve, AkUInt32 in_eKind, bool in_bFlagA, bool in_bFlagB,
+                      bool in_bFlagC)
+        : m_pUser(in_pUser), m_eTarget(in_eTarget), m_fStartValue(in_fStartValue), m_fTargetValue(in_fTargetValue),
+          m_iTime(in_iTime), m_eCurve(in_eCurve), m_eKind(in_eKind), m_bFlagA(in_bFlagA), m_bFlagB(in_bFlagB),
+          m_bFlagC(in_bFlagC) {}
+
     TUnk_E5C0D8* m_pUser;     // +0x0
     AkInt64 m_eTarget;        // +0x8: a pointer-sized target (the SDK types it AkIntPtr)
     AkReal32 m_fStartValue;   // +0x10

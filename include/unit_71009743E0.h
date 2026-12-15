@@ -133,6 +133,14 @@ public:
     void fn_7100974270();                                          // forwards to slot 7
     void fn_7100973D70(TUnk_CtxFade* in_pFade);  // starts the context with a fade (unit_7100972DB0)
     void fn_7100973EC0(TUnk_CtxTransition* in_pTrans, AkInt32 in_iOffset);  // stops it with a fade (unit_7100972DB0)
+    // The first pause (m_uPauseCount 0 -> 1) fades the context out over in_pTrans (target 0x4000000; unit_7100972DB0,
+    // no callers in the binary).
+    void fn_7100974040(TUnk_CtxTransition* in_pTrans);
+    // Slot 1's body (the same code; no callers in the binary).
+    void fn_7100973CE0();
+    // Whether the stop/play transition (+0x38) runs a pause or resume target (fn_7100A90F80); false without one (no
+    // callers in the binary).
+    bool fn_71009742A0() const;
     // Inline (no copy): counts the context up, as slot 8 (fn_710097B780) does; the chain item's constructor runs it
     // (inferred the SDK's AddRef; the name is not the original's).
     void AddRef() { ++m_uCount; }
@@ -158,7 +166,9 @@ protected:
     AkReal32 m_fStopValue;
     AkReal32 m_fPauseValue;
     AkUInt32 m_uMinTime;
-    AkUInt16 m_uAux;  // +0x58: zeroed by the constructor (role unknown; the name is not the original's)
+    // +0x58: the pauses in effect (fn_7100974040 fades out on the first; fn_7100974130 counts down). Role name, not
+    // the original's.
+    AkUInt16 m_uPauseCount;
     // +0x5A: a 4-bit state (slot 14 sets 1, slot 2 sets 2, slot 15 sets 4) and a flag slot 3 sets and slot 4 clears.
     AkUInt8 m_uState : 4;
     AkUInt8 m_bPaused : 1;

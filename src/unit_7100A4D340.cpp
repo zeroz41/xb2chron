@@ -2,6 +2,26 @@
 // names are not the original's).
 #include "unit_7100A48490.h"
 #include "unit_71009F6DB0.h"
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
+#include "unit_7100A924E0.h"  // TUnk_1CBA30 (the renderer's node list)
+
+AKRESULT TUnk_A4BE10::fn_7100A4D340() {
+    if (m_pChildData && !m_pChildData->m_bInRendererList) {
+        AKRESULT eResult = TUnk_1CBA30::fn_7100A92740(this);
+        if (eResult == AK_Success) {
+            m_pChildData->m_bInRendererList = 1;
+        }
+        return eResult;
+    }
+    return AK_Success;
+}
+
+void TUnk_A4BE10::fn_7100A4D3B0() {
+    if (m_pChildData && m_pChildData->m_bInRendererList && m_pChildData->m_iUserCount == 0) {
+        TUnk_1CBA30::fn_7100A92920(this);
+        m_pChildData->m_bInRendererList = 0;
+    }
+}
 
 TUnk_A6C680* TUnk_A4BE10::fn_7100A4E110(const void* in_pKey, bool in_bCreate) {
     return m_childIndex.fn_7100A6C680(in_pKey, this, in_bCreate);
@@ -89,6 +109,24 @@ void TUnk_A4BE10::fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) {
             it->m_pContext->fn_710097BCB0(in_bFlag, in_uMask);
         }
     }
+}
+
+AKRESULT TUnk_A4BE10::fn_7100A4D780(AkUInt32 in_uCount, AkInt32 in_iPriority) {
+    if (!m_pAuxList) {
+        m_pAuxList = AkPlacementNew(fn_710096C370(2, sizeof(AkNodeAuxList))) AkNodeAuxList;
+        if (!m_pAuxList) {
+            return AK_InsufficientMemory;
+        }
+    }
+    if (m_pAuxList->m_iPriority <= in_iPriority) {
+        m_pAuxList->m_iPriority = in_iPriority;
+        m_pAuxList->m_pItems = static_cast<AkNodeAuxListItem*>(fn_710096C370(2, in_uCount * (AkUInt32)sizeof(AkNodeAuxListItem)));
+        if (!m_pAuxList->m_pItems) {
+            return AK_InsufficientMemory;
+        }
+        m_pAuxList->m_iOffset = in_uCount;
+    }
+    return AK_Success;
 }
 
 AKRESULT TUnk_A4BE10::fn_7100A4D850(AkUInt32 in_uIndex, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iPriority) {
