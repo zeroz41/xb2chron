@@ -63,7 +63,9 @@ public:
     GfMenuIDList* m_idList;            // the constructor's create
     unsigned int pad_308;  // a count ctrlScheduleUp and ctrlScheduleDown take down; the LAY_schedule listener clears it
     bool pad_30C;
-    unsigned int pad_310;
+    // the layout a listener opened last (its m_handle): the close paths disable its input, remove its operation
+    // info and close it (the name is not the original's)
+    unsigned int m_openLayout;
     unsigned int pad_314;
 };
 

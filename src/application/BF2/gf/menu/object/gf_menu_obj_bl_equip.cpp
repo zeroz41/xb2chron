@@ -35,7 +35,7 @@ namespace gf {
 
 GfMenuObjBlEquip::GfMenuObjBlEquip(unsigned int handle)
     : GfMenuObject(handle), m_items(nullptr), m_cursor(nullptr), m_items2(nullptr), m_selectList(nullptr),
-      m_context2(nullptr), m_context(nullptr), pad_60(0) {
+      m_context2(nullptr), m_context(nullptr), m_sortIndex(0) {
     m_context = GfMenuCallContext::create();
 }
 
@@ -415,7 +415,7 @@ void GfMenuObjBlEquip::ItemSelectListener::reciveEvent(ui::EventData const& even
         refreshItemList(owner, m_owner->m_items2, m_owner->m_selectList, slot);
         unsigned short sortId = GfMenuObjSort::getSortID(0xF, 0);
         GfMenuObjSort::setSortLabelText(sortId, owner.searchChild("TXT_item_sort_label"));
-        m_owner->pad_60 = 0;
+        m_owner->m_sortIndex = 0;
         sortOrb(m_owner->m_items2, sortId);
         break;
     }
@@ -515,7 +515,7 @@ void GfMenuObjBlEquip::ItemSelectListener::reciveEvent(ui::EventData const& even
             GfMenuObjUtil::playSECommonCancel();
             break;
         case 0x11:
-            GfMenuObjSort::open(acc.m_handle, owner.searchChild("TXT_item_sort_label"), 0xF, m_owner->pad_60);
+            GfMenuObjSort::open(acc.m_handle, owner.searchChild("TXT_item_sort_label"), 0xF, m_owner->m_sortIndex);
             GfMenuObject::disableInput(handle);
             GfMenuObjOperationInfo::remove(handle, 0, 0, 0);
             break;
@@ -596,10 +596,10 @@ void GfMenuObjBlEquip::ItemSelectListener::reciveEvent(ui::EventData const& even
         if (GfMenuObjUtil::isValidExpansion(3)) {
             GfMenuObjOperationInfo::changeText(handle, 0x12, !GfMenuObjCmnStatus::isOpenBlStatus());
         }
-        if (m_owner->pad_60 != event.m_param0) {
+        if (m_owner->m_sortIndex != event.m_param0) {
             unsigned short sortId = GfMenuObjSort::getSortID(0xF, event.m_param0);
             sortOrb(m_owner->m_items2, sortId);
-            m_owner->pad_60 = event.m_param0;
+            m_owner->m_sortIndex = event.m_param0;
             unsigned int slot = m_owner->m_items->getIndex(true);
             refreshItemList(acc, m_owner->m_items2, m_owner->m_selectList, slot);
         }

@@ -102,7 +102,8 @@ public:
     ui::UICtrlCursorSelect* m_presetCursor;   // 0xB0
     GfMenuCallContext* m_context;             // 0xB8
     std::array<mm::mtl::IntrusivePtr<GfMenuReferenceNumber>, 8> m_numbers;  // 0xC0
-    unsigned int pad_100;
+    // the blade list's sort: GfMenuObjSort::open's index and getSortID's (the name is not the original's)
+    unsigned int m_sortIndex;
     unsigned int m_waitFrames;                // 0x104: update counts it down
     GfMenuSequence<GfMenuObjMercenaryForm, 10> m_seq;    // 0x108
     bool m_seqStep;                           // 0x430: a job's first step done (seqRevertBladeSet: the window is open)

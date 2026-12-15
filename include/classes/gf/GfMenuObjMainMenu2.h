@@ -39,7 +39,7 @@ public:
         bool pad_04;  // MainMenu2's open (0x21) sets it when the event's third parameter is 1
         int m_prevKind;  // 0x8 the listener's list kind before this event
         bool m_isOpen;  // 0xC the listener's state was 1 (open)
-        unsigned int m_target;  // 0x10 BlWeapon2: the open event's object / LAY_chips; MainMenu2: its own 0x88
+        unsigned int m_target;  // 0x10 BlWeapon2: the open event's object / LAY_chips; MainMenu2: its own m_chrChangeTarget
         GfMenuDriverList* m_driverList;  // 0x18
         GfMenuBladeList* m_bladeList;  // 0x20
         unsigned int m_driverId;  // 0x28 MainMenu2's open: GfMenuReference::getReferenceDriverID(0)
@@ -185,7 +185,9 @@ public:
     SelectionChecker* m_checker;  // 0x58 (the name is not the original's)
     // 0x60 the contents' BDAT ids initialize collects (the name is not the original's)
     mm::mtl::FixedVector<unsigned int, 8> m_contentsIds;
-    int pad_88;
+    // the character change's target: the 0x21 event's m_param1, handed on as ChrChangeParam::m_target (the name is
+    // not the original's)
+    int m_chrChangeTarget;
     bool pad_8C;
     GfMenuSequence<GfMenuObjMainMenu2, 8> m_seq;  // 0x90 (the name is not the original's)
     bool m_jobStarted;  // 0x320 seqExecTerm reads and clears it (the name is not the original's)

@@ -70,7 +70,7 @@ GfMenuObjShop::GfMenuObjShop(unsigned int handle)
     : GfMenuObject(handle), m_shopId(0), pad_34(0), m_guideTextId(0), m_selectList(nullptr), m_sellItemList(nullptr),
       m_sellObjList(nullptr), m_useFilterItemType(false), m_refreshItemList(false), m_stockNumDirty(false),
       m_filterIndex(0), m_cursor(nullptr), pad_D0(0), pad_D8(nullptr), pad_E0(nullptr), m_orbItemList(nullptr),
-      m_getItemId(0), pad_14C(0), m_seq(this), m_seqStarted(false), pad_4F0(nullptr), pad_504(-1),
+      m_getItemId(0), m_sortIndex(0), m_seq(this), m_seqStarted(false), pad_4F0(nullptr), pad_504(-1),
       pad_548(QuestID(), 0, 0, TASK_STATE(0)), pad_568(0), m_blWeaponContext(nullptr), m_callContext(nullptr),
       m_sellHandle(), m_isIraCampCraft(false), m_forceQuitCraft(false) {
     pad_130.setAllocator(getAllocator(ALLOCATOR(0)));
@@ -1521,7 +1521,7 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
             close = true;
             break;
         case 0x11:
-            GfMenuObjSort::open(acc.m_handle, acc.searchChild("TXT_orb_item_sort_label"), 8, m_owner->pad_14C);
+            GfMenuObjSort::open(acc.m_handle, acc.searchChild("TXT_orb_item_sort_label"), 8, m_owner->m_sortIndex);
             close = false;
             break;
         default:
@@ -1557,10 +1557,10 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
     case 0x148:
         GfMenuObject::enableInput(handle);
         GfMenuObjOperationInfo::add(acc.m_handle, 0, 0, 0);
-        if (m_owner->pad_14C != event.m_param0) {
+        if (m_owner->m_sortIndex != event.m_param0) {
             unsigned short sortId = GfMenuObjSort::getSortID(8, event.m_param0);
             m_owner->m_orbItemList->sort(sortId, false);
-            m_owner->pad_14C = event.m_param0;
+            m_owner->m_sortIndex = event.m_param0;
         }
         GfMenuObject::resetInputSelection(acc.m_handle);
         GfMenuObject::setupInputSelectionFromList(acc.m_handle, *m_owner->m_orbItemList);
