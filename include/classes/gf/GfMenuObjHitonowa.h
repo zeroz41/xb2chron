@@ -304,11 +304,6 @@ public:
     GfMenuObjHitonowa* m_owner;
 };
 
-// 2.0.0's symbols name it, a free function of gf; its code is in gf_menu_obj_hitonowa.cpp, after
-// GfMenuObjHitonowa::finalize. What it does: reads BDAT table 0xA8's row id: "AreaNumber3" when its "Condition2" is
-// set and holds (GfGameCond::isGameCond), else "AreaNumber2" when "Condition1" is set and holds, else
-// "AreaNumber1". Callers: GfMenuObjHitonowa::initialize and seqInEntry.
-unsigned int getNpcGroup(unsigned int id);
 }  // namespace gf
 
 #endif
