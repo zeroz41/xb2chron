@@ -128,9 +128,13 @@ public:
     virtual ~TUnk_E5CE20();
     virtual void fn_7100A60260() { AkDelete(0, this); }
     virtual AkUInt32 fn_7100A60A50() { return 0; }
-    virtual TUnk_PlaylistInfo* fn_7100A610B0(AkUInt16 in_uCount);                 // fn_7100A60560 (not written)
-    virtual AKRESULT fn_7100A61100(AK::IWriteBytes* in_pBytes, AkUInt16 in_uCount);  // fn_7100A60AA0 (not written)
-    virtual AKRESULT fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCount);   // fn_7100A60C40 (not written)
+    // fn_7100A60560: a copy for in_uCount items (null for none): weights, counts, both bit sets and the avoid list.
+    virtual TUnk_PlaylistInfo* fn_7100A610B0(AkUInt16 in_uCount);
+    // fn_7100A60AA0: the item count, weights, counts, avoid-list length, both bit sets, the avoid list.
+    virtual AKRESULT fn_7100A61100(AK::IWriteBytes* in_pBytes, AkUInt16 in_uCount);
+    // fn_7100A60C40: reads what fn_7100A61100 writes (AK_Fail for another item count); when the avoid list cannot be
+    // read, the weights and count to play start over and the blocked bits are cleared.
+    virtual AKRESULT fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCount);
 
     void fn_7100A60940(AkUInt16 in_uIndex);  // sets played bit in_uIndex
     bool fn_7100A60970(AkUInt16 in_uIndex);  // tests played bit in_uIndex
@@ -139,9 +143,10 @@ public:
     void fn_7100A60A00(AkUInt16 in_uIndex);  // clears blocked bit in_uIndex
     bool fn_7100A60A30(AkUInt16 in_uIndex);  // tests blocked bit in_uIndex
     AkUInt32 fn_7100A60A60();                // a random value below m_uRemainingWeight
-    // Sets up the bit sets and the avoid list for in_uValue items to avoid (clamped; called after the constructor by
-    // fn_7100986E80 and the bank readers); AK_Success when it could. Not written; role unproven.
-    AKRESULT fn_7100A602E0(AkUInt16 in_uValue);
+    // Makes the two bit sets (one pool-0 block, cleared; AK_Fail without it) and reserves the avoid list for
+    // in_uAvoidCount items, at most 4 (called after the constructor by fn_7100986E80 and the bank readers; inferred the
+    // SDK's CAkRandomInfo::Init).
+    AKRESULT fn_7100A602E0(AkUInt16 in_uAvoidCount);
 
     AkUInt32 m_uTotalWeight;                    // +0x8
     AkUInt32 m_uRemainingWeight;                // +0xC

@@ -358,15 +358,47 @@ public:
     virtual AkUInt32 fn_7100A12EC0();  // fn_7100A12F50
 };
 
+// A counted pointer to an indexable: Attach takes over a reference already raised and releases the one it held, the
+// destructor releases (the SDK's CAkSmartPtr role, inferred; fn_7100A0B060 returns one). Role name, not the original's.
+template <class T>
+class AkIndexablePtr {
+public:
+    AkIndexablePtr() : m_pT(0) {}
+    ~AkIndexablePtr() {
+        if (m_pT) {
+            m_pT->Release();
+        }
+    }
+    void Attach(T* in_pT) {
+        T* pOld = m_pT;
+        m_pT = in_pT;
+        if (pOld) {
+            pOld->Release();
+        }
+    }
+    T* operator->() const { return m_pT; }
+    operator T*() const { return m_pT; }
+
+private:
+    T* m_pT;
+};
+
 // One entry of TUnk_A0B8D0 (12 bytes, kept sorted by m_index; fn_7100A0B320 reads them from a bank: an index byte, a
 // 32-bit id, a flag byte).
 struct TUnk_A0B8D0Entry {
+    // No id, index 0xFF (fn_7100A0C600 and the array's GrowArray fn_7100A0C800 build entries this way).
+    TUnk_A0B8D0Entry() : m_id(0), m_extraA(0), m_bFlag(false), m_index(0xFF), m_extraB(0), m_value(0) {}
+
     AkUInt32 m_id;      // +0x0: 0 for an entry without an id (the name is not the original's)
     AkUInt8 m_extraA;   // +0x4 (role unproven; the name is not the original's)
     bool m_bFlag;       // +0x5: bit 1 of the bank's flag byte (the name is not the original's)
     AkUInt8 m_index;    // +0x6: the sort key
     AkUInt8 m_extraB;   // +0x7 (role unproven; the name is not the original's)
     AkUInt8 m_value;    // +0x8 (the name is not the original's)
+
+    // The plug-in parameters the entry names, a reference raised: index entry 10 (TUnk_E5A728) when m_bFlag is set,
+    // else entry 9 (TUnk_E5A980); empty without an id (inferred the SDK's FX lookup by share-set flag).
+    AkIndexablePtr<TUnk_E5A620> fn_7100A0B060() const;
 };
 
 // A sorted list of TUnk_A0B8D0Entry with a flag (0x18 bytes): in TUnk_A0B320 at +8 and in TUnk_A6C680 at +0x20.
@@ -374,13 +406,40 @@ struct TUnk_A0B8D0Entry {
 struct TUnk_A0B8D0 {
     // The entry at in_uIndex, or null past the end.
     TUnk_A0B8D0Entry* fn_7100A0B8D0(AkUInt32 in_uIndex);
-    // The entry with m_index in_index (binary search), or null (0x64 bytes; not written).
+    // The same body again (another member or overload; the name is not the original's): fn_7100A6C940 of
+    // unit_7100A6C1C0 calls it on TUnk_A6C680's list.
+    TUnk_A0B8D0Entry* fn_7100A0BD90(AkUInt32 in_uIndex);
+    // The entry at in_uIndex, unchecked (fn_7100AA11C0 calls it for each index below the length).
+    TUnk_A0B8D0Entry* fn_7100A0C2F0(AkUInt32 in_uIndex);
+    // The entry with m_index in_index (out_bFound), else where it would go (the SDK's AkSortedKeyArray::BinarySearch
+    // role, inferred: fn_7100A0B760 and its inlined copies match only in this form).
+    TUnk_A0B8D0Entry* BinarySearch(AkUInt8 in_index, bool& out_bFound) {
+        AkUInt32 uNumToSearch = m_entries.m_length;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            AkUInt8 pivotKey = m_entries.m_items[iPivot].m_index;
+            if (pivotKey == in_index) {
+                out_bFound = true;
+                return m_entries.m_items + iPivot;
+            }
+            if (pivotKey < in_index) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_entries.m_items + iBase;
+    }
+    // The entry with m_index in_index, or null (the SDK's AkSortedKeyArray::Exists role, inferred).
     TUnk_A0B8D0Entry* fn_7100A0B760(AkUInt8 in_index);
-    // The entry with m_index in_index, inserted in order when missing (*out_pbAdded); null when out of memory (0x1FC
-    // bytes; not written).
-    TUnk_A0B8D0Entry* fn_7100A0C600(AkUInt8 in_index, bool* out_pbAdded);
-    // The entry with m_index in_index, added when missing and in_bCreate (fn_7100A0C600); null otherwise (0x94 bytes;
-    // not written).
+    // The entry with m_index in_index (*out_pbExisted set), else one inserted in order (at the end when the array has
+    // no block yet); null when out of memory (the SDK's AkSortedKeyArray::Set role, inferred). The array's GrowArray
+    // is emitted with it (fn_7100A0C800).
+    TUnk_A0B8D0Entry* fn_7100A0C600(AkUInt8 in_index, bool* out_pbExisted);
+    // The entry with m_index in_index, added when missing and in_bCreate (fn_7100A0C600); null otherwise.
     TUnk_A0B8D0Entry* fn_7100A0B900(AkUInt8 in_index, bool in_bCreate);
     // Takes over in_pOther's flag and entries; true when something changed (0x1CC bytes; not written).
     bool fn_7100A0C300(const TUnk_A0B8D0* in_pOther);

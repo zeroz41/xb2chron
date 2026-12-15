@@ -56,6 +56,7 @@ enum AKRESULT {
     AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
     AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
     AK_FileNotFound = 66,
+    AK_RenderedFX = 71,  // an FX slot marked rendered (TUnk_A0B2C0::fn_7100A0BF40; the SDK's name for 71, inferred)
     // The node slot 37 answer the voice count passes up (TUnk_E59980::fn_7100A4ACF0 keeps an earlier failure over it);
     // the SDK's name for 80 (inferred).
     AK_MustBeVirtualized = 80,

@@ -75,6 +75,24 @@ struct AkNodeArray {
         }
         return 0;
     }
+    // A default-built item at in_uIndex, the later ones moved up (memmove); null when the array cannot grow (the
+    // SDK's AkArray::Insert role, inferred: TUnk_A0B8D0::fn_7100A0C600 inlines it).
+    T* Insert(AkUInt32 in_uIndex) {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_reserved) {
+            T* pItem = m_items + in_uIndex;
+            if (in_uIndex < m_length) {
+                AKPLATFORM::AkMemMove(pItem + 1, pItem, (m_length - in_uIndex) * sizeof(T));
+            }
+            AkPlacementNew(pItem) T;
+            ++m_length;
+            return m_items + in_uIndex;
+        }
+        return 0;
+    }
     // A copy of in_rItem at the end, null when the array cannot grow.
     T* AddLast(const T& in_rItem) {
         T* pItem = AddLast();
@@ -151,6 +169,16 @@ struct AkNodeArray {
         return AK_Fail;
     }
 
+    // Grows the reserve to in_uReserve when it is smaller (the SDK's AkArray::Reserve role, inferred:
+    // TUnk_E5CE20::fn_7100A602E0 returns it).
+    AKRESULT Reserve(AkUInt32 in_uReserve) {
+        if (in_uReserve > m_reserved) {
+            if (!GrowArray(in_uReserve - m_reserved)) {
+                return AK_InsufficientMemory;
+            }
+        }
+        return AK_Success;
+    }
     // For an array used with the SDK's no-grow policy (the path manager's list): reserves once, a second, larger
     // reserve is refused (the SDK's AkArray::Reserve role with that policy).
     AKRESULT ReserveFixed(AkUInt32 in_uReserve) {
@@ -264,6 +292,10 @@ public:
     void fn_7100A0C220();  // the node root's slot 41 forwards to it
     // m_pBlock's list flag, false without a block (fn_7100A0B7D0, unit_7100A099B0; not written).
     bool fn_7100A0B7D0() const;
+    // Whether the entry for in_index has an id (TUnk_A6C5A0::fn_7100A6CE60 asks).
+    bool fn_7100A0B800(AkUInt8 in_index);
+    // Whether any entry has an id (role unproven).
+    bool fn_7100A0B880();
     // AK_Success, or 0x47 when the entry for in_index has bit 0 of its m_extraA set (unit_7100A099B0).
     AKRESULT fn_7100A0BF40(AkUInt8 in_index);
     // Sets one entry (fn_7100A50270 forwards its arguments; unit_7100A099B0, not written).

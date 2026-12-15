@@ -1004,7 +1004,10 @@ public:
 public:
     // +0x302..+0x306: one run of bit fields (read and written as 32 bits at +0x302 and 8 bits at +0x306);
     // fn_7100A433C0 and fn_7100A42E70 test bits 20 and 22 of +0x302.
-    AkUInt8 pad_302_0 : 3;
+    // +0x302 bits 0..2: 0 playing, 1 paused, 2 stopped (TUnk_E5A360's slot 3 sets 2 when its play/stop transition
+    // cannot be added, 1 when a playing voice is paused without a pause/resume transition; inferred the SDK's
+    // m_eInitialState; the name is not the original's).
+    AkUInt8 m_eInitialState : 3;
     // +0x302 bits 3..6: set to 0, 1 or 3 by fn_7100A442B0/A442D0/A442F0 (the TUnk_E5FD28 sources) and fn_7100A44310
     // (role unproven; the name is not the original's).
     AkUInt8 m_eSourceState : 4;
@@ -1125,13 +1128,17 @@ public:
     void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;
     // fn_7100A09CA0: releases m_pInstigator and the continuation list.
     ~TUnk_E5A360() override;
+    // Slot 3 (fn_7100A09B70, thunk fn_7100A09C90): the voice's, then adds the voice to its running transitions (a
+    // fade notice, slot 26, for each one added; inferred the SDK's CAkContinuousPBI::Init).
+    AKRESULT fn_7100A422C0() override;
     bool fn_710097BC00() override;  // slot 5 (fn_7100A0B040): true here
     // slot 10 (fn_7100A0A300): the voice's fn_7100A436B0 once fn_7100A0A360 answers true.
     void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) override;
     // slot 11 (fn_7100A0A460): the voice's fn_7100A43720 once fn_7100A0A360 answers true.
     void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) override;
 
-    // fn_7100A0A360 (0xF8 bytes, not written; reads TUnk_E5CEB0::fn_7100A63620): gates slot 13 (role unproven).
+    // False when a random/sequence container (type 5) up the node's parents is in mode 1, 2 or 5; else true unless
+    // one is in mode 4 (m_bForceContinue still answers true). Gates slots 10 and 11 (role unproven).
     bool fn_7100A0A360();
 
     // Slot 16 (fn_7100A0B020): keeps in_bFlag in m_bSlot16Flag (role unproven).
@@ -1151,7 +1158,10 @@ public:
     // +0x3DC: the +0x20 word of the list item last taken (slot 30), handed to a slot of the node; slot 0 clears it
     // (role unproven; the name is not the original's).
     AkUInt32 m_uItemValue;
-    AkUInt8 pad_3E0_0 : 5;
+    AkUInt8 pad_3E0_0 : 4;
+    // +0x3E0 bit 4: fn_7100A0A360 answers true when it is set, whatever the parent containers' modes (role unproven;
+    // the name is not the original's).
+    AkUInt8 m_bForceContinue : 1;
     AkUInt8 m_bSlot16Flag : 1;  // +0x3E0 bit 5: slot 16's flag (role unproven; the name is not the original's)
     // +0x3E0 bit 6: set by slot 0 when it gives the continuation list back; slot 30 then leaves the list alone (role
     // unproven; the name is not the original's).

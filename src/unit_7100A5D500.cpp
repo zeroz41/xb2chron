@@ -40,6 +40,19 @@ TUnk_E5CE20::~TUnk_E5CE20() {
     }
 }
 
+AKRESULT TUnk_E5CE20::fn_7100A602E0(AkUInt16 in_uAvoidCount) {
+    AkUInt32 uFlagBytes = (m_uCount + 7) / 8;  // one bit per item
+    // The blocked bits follow the played bits in one block.
+    m_pPlayedFlags = static_cast<AkUInt8*>(fn_710096C370(0, uFlagBytes * 2));
+    if (!m_pPlayedFlags) {
+        return AK_Fail;
+    }
+    m_pBlockedFlags = &m_pPlayedFlags[uFlagBytes];
+    memset(m_pPlayedFlags, 0, uFlagBytes * 2);
+    AkUInt16 uAvoid = in_uAvoidCount < 4 ? in_uAvoidCount : 4;
+    return m_avoidList.Reserve(uAvoid);
+}
+
 void TUnk_E5CE20::fn_7100A60940(AkUInt16 in_uIndex) {
     m_pPlayedFlags[in_uIndex >> 3] |= 1 << (in_uIndex & 7);
 }
