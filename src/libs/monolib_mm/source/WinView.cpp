@@ -614,7 +614,7 @@ void WinView::initializeClientScreen(bool skip) {
     DebDraw* draw = DebDraw::get(0xFFFFFFFF);
     draw->setZComp(false);
     draw->setZWrite(true);
-    draw->pad_14c = 1.0f;
+    draw->m_z2D = 1.0f;
     draw->setDoubleSide(true);
     draw->setCol(mm::Col4(m_backCol.r, m_backCol.g, m_backCol.b, m_backCol.a * m_backAlpha));
     draw->begin(9, 1);

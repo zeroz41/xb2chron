@@ -1588,8 +1588,8 @@ static mm::Vec3 s_cylinderT[16];
 static mm::Vec3 s_cylinderB[16];
 
 DebDraw::DebDraw()
-    : m_flags(0), pad_01c(1.0f), pad_020(-1), pad_024(0), pad_028(0), pad_140(0), m_lineWidth(1), pad_148(0), pad_14c(0.0f),
-      pad_150(0), m_zComp(true), m_zWrite(true), pad_170(-1), pad_178(nullptr), pad_1f8(-1), pad_200(0),
+    : m_flags(0), pad_01c(1.0f), pad_020(-1), pad_024(0), pad_028(0), m_vertexCount(0), m_lineWidth(1), pad_148(0), m_z2D(0.0f),
+      pad_150(0), m_zComp(true), m_zWrite(true), m_primType(-1), pad_178(nullptr), pad_1f8(-1), pad_200(0),
       pad_208(nullptr), m_cache(nullptr), m_cacheOnRender(false) {
     s_debDraw = this;
     m_cache = new (MlMem::getProductMem(), nullptr, 0) CacheDraw(MlMem::getDebugMem(), 0x20000);
@@ -1690,7 +1690,7 @@ void DebDraw::setCol(float r, float g, float b, float a) {
 DebDrawCmd::DebDrawCmd()
     : pad_219(false), pad_21c(mm::Col4::white), pad_230(mm::Vec3::unitY), pad_240(mm::Col4::white),
       pad_250(mm::Col4::white), pad_260(mm::Col4::white), pad_270(false), m_vtx(nullptr), m_pool(nullptr),
-      m_poolMem(nullptr), pad_2d8(0), m_cur(nullptr) {
+      m_poolMem(nullptr), m_drawOfs(0), m_cur(nullptr) {
     WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false);
 }
 
@@ -1733,12 +1733,12 @@ unsigned int DebDrawCmd::thDestroy(void* p, void*) {
 void DebDrawCmd::fastSetup() {
     pad_156 = false;
     if (pad_2f0) {
-        pad_2d8 = m_size / 2;
-        m_ofs = pad_2d8;
+        m_drawOfs = m_size / 2;
+        m_ofs = m_drawOfs;
         pad_2f0 = false;
     } else {
-        pad_2d8 = 0;
-        m_ofs = pad_2d8;
+        m_drawOfs = 0;
+        m_ofs = m_drawOfs;
         pad_2f0 = true;
     }
 }
@@ -1747,15 +1747,15 @@ void DebDrawCmd::end() {
     if (m_cache->end()) {
         return;
     }
-    if (pad_140 != 0 && pad_170 >= 0) {
+    if (m_vertexCount != 0 && m_primType >= 0) {
         if (!pad_156) {
             grlib::CGLibColorCtl::setBlendControl(GrlBlendFunc(5), GrlBlendFunc(6), GrlBlendCombine(1), GrlLogicType(3));
             pad_156 = true;
         }
-        unsigned int start = pad_2d8;
+        unsigned int start = m_drawOfs;
         if (m_ofs != start) {
             m_pool->fn_71008D8D10(start, m_ofs - start);
-            pad_2d8 = m_ofs;
+            m_drawOfs = m_ofs;
         }
         unsigned int mode = grlib::CGLibCtlShader::getDecShader()->getDeclarationOfs("DEBUG_MODE");
         unsigned int flags = m_flags;
@@ -1779,8 +1779,8 @@ void DebDrawCmd::end() {
             unsigned int loc = grlib::CGLibCtlShader::getDecShader()->getCurrentShader().getTextureLocation("tex");
             grlib::CGLibCtlTexture::setTexture(*m_tex, *grlib::CGLibCtlShader::getSampler(grlib::GrlUtilSampler(0)), loc);
         }
-        grlib::CGLibCtlVertex::renderVertex(GrlPrimitiveType(pad_170), pad_140);
-        pad_140 = 0;
+        grlib::CGLibCtlVertex::renderVertex(GrlPrimitiveType(m_primType), m_vertexCount);
+        m_vertexCount = 0;
     }
     m_flags &= ~0x200;
 }
@@ -1804,20 +1804,20 @@ void DebDrawCmd::add(const mm::Vec3& p0, const mm::Vec3& p1) {
             putVtx(*q0, m_col);
             putVtx(*q1, m_col);
         }
-        pad_140 += 2;
+        m_vertexCount += 2;
     }
 }
 
 void DebDrawCmd::add(const mm::Pnt<int>& p0, const mm::Pnt<int>& p1) {
-    putVtx(p0.x, p0.y, pad_14c, m_col);
-    putVtx(p1.x, p1.y, pad_14c, m_col);
-    pad_140 += 2;
+    putVtx(p0.x, p0.y, m_z2D, m_col);
+    putVtx(p1.x, p1.y, m_z2D, m_col);
+    m_vertexCount += 2;
 }
 
 void DebDrawCmd::add(int x0, int y0, int x1, int y1) {
-    putVtx(x0, y0, pad_14c, m_col);
-    putVtx(x1, y1, pad_14c, m_col);
-    pad_140 += 2;
+    putVtx(x0, y0, m_z2D, m_col);
+    putVtx(x1, y1, m_z2D, m_col);
+    m_vertexCount += 2;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p) {
@@ -1827,12 +1827,12 @@ void DebDrawCmd::add(const mm::Vec3& p) {
     mm::Vec3 tmp;
     const mm::Vec3* q = transform(&p, tmp);
     putVtx(*q, m_col);
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Pnt<int>& p) {
-    putVtx(p.x, p.y, pad_14c, m_col);
-    pad_140++;
+    putVtx(p.x, p.y, m_z2D, m_col);
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(float x, float y, float z) {
@@ -1841,41 +1841,41 @@ void DebDrawCmd::add(float x, float y, float z) {
 
 void DebDrawCmd::add(int x, int y, int z) {
     putVtx(x, y, z, m_col);
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(int x, int y) {
-    putVtx(x, y, pad_14c, m_col);
-    pad_140++;
+    putVtx(x, y, m_z2D, m_col);
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p, const mm::Col4& col) {
     mm::Vec3 tmp;
     const mm::Vec3* q = transform(&p, tmp);
     putVtx(*q, col);
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p, const mm::Col3& col) {
     mm::Vec3 tmp;
     const mm::Vec3* q = transform(&p, tmp);
     putVtx(*q, mm::Col4(col.r, col.g, col.b, m_col.a));
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(int x, int y, const mm::Col4& col) {
-    putVtx(x, y, pad_14c, col);
-    pad_140++;
+    putVtx(x, y, m_z2D, col);
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(int x, int y, const mm::Col3& col) {
-    putVtx(x, y, pad_14c, mm::Col4(col.r, col.g, col.b, m_col.a));
-    pad_140++;
+    putVtx(x, y, m_z2D, mm::Col4(col.r, col.g, col.b, m_col.a));
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p, const mm::Vec3& uv, const mm::Col4& col) {
     putVtx(p, col, uv.x, uv.y);
-    pad_140++;
+    m_vertexCount++;
 }
 
 // tells the DevFontLayer serving it that it is done (wkUpdate then sends event 0)

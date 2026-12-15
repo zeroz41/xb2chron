@@ -6623,25 +6623,25 @@ void DofManager::playSimple(int type, int id) {
     m_name = name;
 }
 
-FadeUpdater::FadeUpdater() : pad_0(0), pad_4(false), pad_c(false) {}
+FadeUpdater::FadeUpdater() : m_layer(0), m_requested(false), m_hasColor(false) {}
 
 FadeCtrl::FadeCtrl() : pad_68(0) {
-    pad_8[0].pad_0 = 0;
-    pad_8[1].pad_0 = 1;
-    pad_8[2].pad_0 = 2;
+    m_updaters[0].m_layer = 0;
+    m_updaters[1].m_layer = 1;
+    m_updaters[2].m_layer = 2;
 }
 
 void FadeCtrl::clear() {
     for (int i = 0; i < 3; i++) {
-        pad_8[i].update();
-        pad_8[i].pad_4 = false;
-        pad_8[i].pad_c = false;
+        m_updaters[i].update();
+        m_updaters[i].m_requested = false;
+        m_updaters[i].m_hasColor = false;
     }
     pad_68 = 0;
 }
 
 void FadeCtrl::update() {
-    for (int i = 0; i < 3; i++) pad_8[i].update();
+    for (int i = 0; i < 3; i++) m_updaters[i].update();
 }
 
 void DofManager::clear() {
@@ -6835,7 +6835,7 @@ void FadeManager::update() {
 bool FadeManager::isFading() const {
     FadeCtrl* ctrl = mm::mtl::Singleton<FadeCtrl>::getPtr();
     for (int i = 0; i < 3; i++) {
-        if (ctrl->pad_8[i].pad_4 || gf::GfGameManager::isFading(ctrl->pad_8[i].pad_0)) return true;
+        if (ctrl->m_updaters[i].m_requested || gf::GfGameManager::isFading(ctrl->m_updaters[i].m_layer)) return true;
     }
     return false;
 }

@@ -127,16 +127,20 @@ public:
     mm::Mat44 pad_080;                    // 0x80 identity from clear
     mm::Mat44 m_mtx;                      // 0xC0 identity from the constructor (the name is not the original's)
     mm::Mat44 pad_100;                    // 0x100 getScreenPos projects the view-space point with it
-    int pad_140;
+    // the vertices put since the last draw: the adds count them, DebDrawCmd::end draws them (renderVertex's count)
+    // and clears it (the name is not the original's)
+    int m_vertexCount;
     unsigned int m_lineWidth;             // 0x144 setLineWidth's (the name is not the original's)
     int pad_148;
-    float pad_14c;                        // 0x14C DebDrawCmd's 2D adds take z from it
+    float m_z2D;  // 0x14C DebDrawCmd's 2D adds take z from it (the name is not the original's)
     int pad_150;
     bool m_zComp;                         // 0x154 true from the constructor, setZComp's (the name is not the original's)
     bool m_zWrite;                        // 0x155 true from the constructor, setZWrite's (the name is not the original's)
     bool pad_156;                         // DebDrawCmd::fastSetup clears it
     mm::Vec3 pad_160;                     // zero from the constructor
-    int pad_170;                          // -1 from the constructor
+    // the primitive type DebDrawCmd::end draws the vertices as (renderVertex's GrlPrimitiveType; none while < 0,
+    // -1 from the constructor; the name is not the original's)
+    int m_primType;
     void* pad_178;
     grlib::CGLibTextureBuffer* m_tex;     // 0x180 setTex's (the name is not the original's)
     fixed_size_alloc<PRM_DATA> m_prmAlloc;  // 0x188 (the name is not the original's)

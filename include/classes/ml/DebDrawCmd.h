@@ -147,7 +147,9 @@ public:
     // Switch 2 builds the buffer in a pool of its own over debug memory (thInitialize; the size is 0x310)
     grlib::CGLibVtlMemPool* m_pool;  // 0x2D8 (the name is not the original's)
     void* m_poolMem;                 // 0x2E0 m_size bytes, 0x1000-aligned (the name is not the original's)
-    unsigned int pad_2d8;            // 0x2D8 (Switch 2 0x2E8) the frame's first byte offset (fastSetup)
+    // 0x2D8 (Switch 2 0x2E8) the first byte offset not yet drawn: fastSetup sets the frame's, end flushes the pool
+    // from it to m_ofs and moves it there (the name is not the original's)
+    unsigned int m_drawOfs;
     unsigned int m_ofs;              // 0x2DC (0x2EC) byte offset of the cursor (the name is not the original's)
     unsigned int m_size;             // 0x2E0 (0x2F0) the buffer's bytes, 0xC00000 (the name is not the original's)
     VERTEX* m_cur;                   // 0x2E8 (0x2F8) the next vertex (the name is not the original's)
