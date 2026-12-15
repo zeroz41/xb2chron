@@ -531,6 +531,11 @@ struct AkNodeAuxList;
 class TUnk_A44420;  // unit_71009F6DB0.h
 // An item of AkNodeChildData::m_activeChildren (0x10 bytes). Role names, not the original's.
 struct AkNodeActiveChild {
+    // The array's grow (fn_7100A53F20) builds each new item zeroed before it copies the old one over.
+    AkNodeActiveChild() : m_pNode(0), m_uCount(0) {}
+    // Items are keyed by the node (fn_7100A52D80's search).
+    bool operator==(const AkNodeActiveChild& in_rOther) const { return m_pNode == in_rOther.m_pNode; }
+
     TUnk_A4BE10* m_pNode;
     AkUInt32 m_uCount;  // +0x8: 0 for a released place (role unproven)
 };
@@ -552,7 +557,7 @@ struct AkNodeChildData {
     // the parents' slots 2, 3, 24, 26..28 and 30..34 walk it from the last item (TUnk_975C60). Role name.
     AkNodeArray<AkNodeActiveChild> m_activeChildren;
     AkInt16 m_iActiveCount;      // +0xC0: same while above 0 (role unproven)
-    AkUInt8 pad_C2[2];
+    AkInt16 m_iActiveCount2;     // +0xC2: and the in_bBoth ones (fn_7100A52D80 / fn_7100A52EC0; role unproven)
     AkInt16 m_iUserCount;        // +0xC4: fn_7100A520F0 counts every user (role unproven)
     AkInt16 m_iUserCount2;       // +0xC6: and the in_bBoth ones (role unproven)
     // +0xC8: flags. Bit 1: fn_7100A4D340 sets it once the node is in the renderer's list; bit 2: set while a parent

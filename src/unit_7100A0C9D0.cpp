@@ -12,6 +12,10 @@
 #include "unit_7100A85790.h"  // TUnk_E5E2A0
 #include "unit_7100A987D0.h"
 
+void fn_7100A0C9D0() {}
+
+void fn_7100A0C9E0() {}
+
 SourceCodec* fn_7100A0C9F0() {
     return AkNew(5, TUnk_E5E2A0());
 }
@@ -30,6 +34,22 @@ AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const Ak
         return AK_InsufficientMemory;
     }
     return AK_Success;
+}
+
+// Registers a plug-in's factories under its key (type, company << 4, id << 16); a key already listed keeps its
+// record (inferred the SDK's CAkEffectsMgr::RegisterPlugin). The map's Set stays out of line (fn_7100A0D2A0).
+AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                       AkCreatePluginCallback in_pCreateFunc, AkCreateParamCallback in_pCreateParamFunc,
+                       AkGetDeviceListCallback in_pGetDeviceListFunc) {
+    AkUInt32 ulPluginID = in_eType + (in_ulCompanyID << 4) + (in_ulPluginID << 16);
+    if (g_registeredPlugins.Exists(ulPluginID)) {
+        return AK_Success;
+    }
+    PluginFactoryRecord record;
+    record.pCreateFunc = in_pCreateFunc;
+    record.pCreateParamFunc = in_pCreateParamFunc;
+    record.pGetDeviceListFunc = in_pGetDeviceListFunc;
+    return g_registeredPlugins.Set(ulPluginID, record) ? AK_Success : AK_InsufficientMemory;
 }
 
 // The original calls this from TUnk_E5A620's bank read and fn_7100A0F400 (another SDK source file there): kept out
@@ -528,4 +548,16 @@ void TUnk_E5A598::fn_7100A083E0() {
 
 void TUnk_E5A598::fn_7100A08420() {
     fn_7100A1F340(this, 2);
+}
+
+void TUnk_E5A620::fn_7100A0FB40() {
+    for (TUnk_E5AA88* pUser = m_pFirstUser; pUser != 0; pUser = pUser->m_pNextUser) {
+        if (pUser->m_pFx) {
+            for (TUnk_E5A620Entry* it = pUser->m_pFx->m_entries.Begin(); it != pUser->m_pFx->m_entries.End(); ++it) {
+                if (it->m_bOn) {
+                    pUser->fn_7100A11A20(it->m_id, it->m_fValue);
+                }
+            }
+        }
+    }
 }

@@ -126,6 +126,10 @@ void fn_7100A0D1F0();
 // CAkEffectsMgr::AllocParams). TUnk_E5A620's bank read and fn_7100A0F400 call it with g_pool2PluginAlloc.
 AKRESULT fn_7100A0D640(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_pluginKey, AK::IAkPluginParam*& out_pParam);
 
+// Two empty functions at the start of the unit (a bare return each; no caller or table reaches them in the binary).
+void fn_7100A0C9D0();
+void fn_7100A0C9E0();
+
 class SourceCodec;  // unit_7100A85790.h
 SourceCodec* fn_7100A0C9F0();
 // Deletes a file codec fn_7100A0D780 made (slot 0, then pool 5); null is ignored, the codec key is not looked at. The

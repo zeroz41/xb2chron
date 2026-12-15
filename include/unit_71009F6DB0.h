@@ -397,7 +397,13 @@ public:
                        AkReal32 in_fArg) override;
 
 private:
-    AkUInt8 pad_68[0x30];
+    AkUInt8 pad_68[0x10];
+
+public:
+    AkInt16 m_iProp35Value;  // +0x78: slot 10's value of id 0x35, as a 16-bit integer (role unproven)
+
+private:
+    AkUInt8 pad_7A[0x1E];
 };
 
 // The voice context's second base, at its +0x68 (sub-table lbl_7100E5C068 of TUnk_E5BE80): destructors and five

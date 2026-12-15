@@ -286,7 +286,9 @@ public:
 // One parameter entry of TUnk_E5A620 (8 bytes, read by fn_7100A0ECC0: an id, a flag and a value).
 struct TUnk_E5A620Entry {
     AkUInt16 m_id;     // +0x0
-    bool m_bOn;        // +0x2 (the name is not the original's)
+    // +0x2 (the name is not the original's). A byte, not a bool: fn_7100A0FB40 tests it with cbz, a bool load
+    // gives cmp #1.
+    AkUInt8 m_bOn;
     AkReal32 m_fValue;  // +0x4 (the name is not the original's)
 };
 

@@ -1,6 +1,7 @@
 #include "unit_7100A48490.h"
 
 #include "unit_7100A02D00.h"  // TUnk_A0B320
+#include "unit_71009F6DB0.h"  // TUnk_E5C650
 
 // Wwise (Audiokinetic) 2024.1 sound engine: more of the node hierarchy's root TUnk_A4BE10 (it reads like the SDK's
 // CAkParameterNodeBase; inferred). No symbols, RTTI or donor: names are placeholders.
@@ -136,4 +137,41 @@ bool TUnk_A4BE10::fn_7100A53000(AkInt32& out_value) {
     AkInt32* pValue = pNode->m_props.FindProp<AkInt32>(0x41);
     out_value = pValue ? *pValue : 60;
     return pNode->m_bProp41Flag;
+}
+
+// Slot 37's first call (inferred the SDK's play-count increment): counts the instance in the child data and the child
+// node it came through (a key/count list; a new key starts at 1).
+AKRESULT TUnk_A4BE10::fn_7100A52D80(bool in_bBoth, TUnk_A4BE10* in_pFromNode) {
+    AKRESULT eResult = fn_7100A4D000() ? AK_Success : AK_Fail;
+    AkNodeChildData* pChildData = m_pChildData;
+    if (pChildData) {
+        ++pChildData->m_iActiveCount;
+        if (in_bBoth)
+            ++pChildData->m_iActiveCount2;
+        eResult = AK_Success;
+        if (in_pFromNode) {
+            AkNodeArray<AkNodeActiveChild>& children = pChildData->m_activeChildren;
+            AkNodeActiveChild child;
+            child.m_pNode = in_pFromNode;
+            AkNodeArray<AkNodeActiveChild>::Iterator it = children.FindEx(child);
+            if (it == children.EndIt()) {
+                child.m_uCount = 1;
+                if (!children.AddLast(child))
+                    eResult = AK_InsufficientMemory;
+            } else {
+                ++(*it).m_uCount;
+            }
+        }
+    }
+    return eResult;
+}
+
+AkUInt64 TUnk_E5C650::fn_71009FD660() const {
+    return 1ULL << 0x35;
+}
+
+void TUnk_E5C650::fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+                                AkReal32 in_fArg) {
+    if (in_paramID == 0x35)
+        m_iProp35Value = (AkInt16)in_fValue;
 }
