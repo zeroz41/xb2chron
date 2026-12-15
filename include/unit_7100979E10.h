@@ -548,6 +548,23 @@ struct TUnk_97A2A0Item {
 // table 0x7100E54A90 (constructor fn_7100979E10, created by fn_710097A0A0); 0x178 bytes; type id 11. The node with a
 // play list (lead, inferred: the SDK's CAkMusicRanSeqCntr): its root node and, per key, a play-list state it keeps
 // across plays (slot 2 of the state destroys it).
+// A kept play-list state of TUnk_E54A90's m_infos: a pointer that starts null (new map items zero it, also in the
+// grow loop of the map's out-of-line Set fn_710097ACE0, where the other AkStateMap<.., T*> instances leave the value
+// unset). Inferred: the SDK's CAkContainerBaseInfoPtr role (a lead, not proven); the name is not the original's.
+class TUnk_97ACE0Ptr {
+public:
+    TUnk_97ACE0Ptr() : m_pInfo(0) {}
+    TUnk_97ACE0Ptr& operator=(TUnk_PlaylistInfo* in_pInfo) {
+        m_pInfo = in_pInfo;
+        return *this;
+    }
+    TUnk_PlaylistInfo* operator->() const { return m_pInfo; }
+    operator TUnk_PlaylistInfo*() const { return m_pInfo; }
+
+private:
+    TUnk_PlaylistInfo* m_pInfo;
+};
+
 class TUnk_E54A90 : public TUnk_E56158 {
 public:
     TUnk_E54A90();
@@ -581,14 +598,14 @@ private:
     // Deletes the play-list nodes under the root and destroys the kept states (both lists keep their blocks).
     void flushPlaylist() {
         m_playlistRoot.RemoveAllChildren();
-        for (AkStateMap<AkUInt32, TUnk_PlaylistInfo*>::Iterator it = m_infos.Begin(); it != m_infos.End(); ++it) {
+        for (AkStateMap<AkUInt32, TUnk_97ACE0Ptr>::Iterator it = m_infos.Begin(); it != m_infos.End(); ++it) {
             (*it).item->fn_7100A60260();
         }
         m_infos.m_length = 0;
     }
 
     TUnk_E56578 m_playlistRoot;                         // +0x128 (the name is not the original's)
-    AkStateMap<AkUInt32, TUnk_PlaylistInfo*> m_infos;  // +0x168 (the name is not the original's)
+    AkStateMap<AkUInt32, TUnk_97ACE0Ptr> m_infos;  // +0x168 (the name is not the original's)
 };
 
 // table 0x7100E565A0 (constructor fn_710098AD80 -> fn_71009784A0, destructor fn_710098ADE0 -> fn_71009784F0;

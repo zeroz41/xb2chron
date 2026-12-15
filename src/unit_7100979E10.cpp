@@ -117,7 +117,7 @@ AKRESULT TUnk_E54A90::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
 }
 
 TUnk_PlaylistInfo* TUnk_E54A90::fn_710097ABE0(AkUInt32 in_key) {
-    TUnk_PlaylistInfo** ppInfo = m_infos.Exists(in_key);
+    TUnk_97ACE0Ptr* ppInfo = m_infos.Exists(in_key);
     return ppInfo ? *ppInfo : nullptr;
 }
 
@@ -126,7 +126,7 @@ bool TUnk_E54A90::fn_710097AC40(AkUInt32 in_key, TUnk_PlaylistInfo* in_pInfo, Ak
     if (!pCopy) {
         return false;
     }
-    TUnk_PlaylistInfo** ppInfo = m_infos.Set(in_key);
+    TUnk_97ACE0Ptr* ppInfo = m_infos.Set(in_key);
     if (ppInfo) {
         if (*ppInfo) {
             (*ppInfo)->fn_7100A60260();

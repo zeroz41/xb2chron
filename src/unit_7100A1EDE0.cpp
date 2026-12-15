@@ -6,6 +6,12 @@
 #include "unit_710096A780.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A987D0.h"
+#include "unit_7100A17480.h"
+#include "unit_7100A54B80.h"
+
+AKRESULT TUnk_A1EDB0::fn_7100A1EE40(TUnk_A54640* in_pPath, TUnk_A54FE0State* io_pState) {
+    return g_pTickedArray->fn_7100A56170(in_pPath, m_pLists, m_uNumLists, m_uCount, m_bListsFlag, io_pState);
+}
 
 void TUnk_E5AB90::fn_7100A083E0() {
     AkDelete(2, this);
