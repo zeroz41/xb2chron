@@ -17,7 +17,6 @@ extern "C" {
 #endif
 
 typedef long long opus_int64;
-typedef short opus_int16;
 
 // internal.h's branch hints (clang defines __GNUC__: opusfile takes the __builtin_expect forms)
 #define OP_LIKELY(_x) (__builtin_expect(!!(_x), 1))
@@ -28,6 +27,7 @@ typedef short opus_int16;
 
 // opusfile's error codes
 #define OP_FALSE (-1)
+#define OP_EOF (-2)
 #define OP_HOLE (-3)
 #define OP_EREAD (-128)
 #define OP_EFAULT (-129)
@@ -181,6 +181,8 @@ int fn_71009B3BE0(OggOpusFile* _of);  // inferred op_open2 (not written)
 // inferred op_open_memory
 OggOpusFile* fn_71009B4C20(const unsigned char* _data, size_t _size, int* _error);
 void fn_71009B4CC0(OggOpusFile* _of);  // inferred op_free
+// inferred op_fetch_and_process_page
+int fn_71009B4D00(OggOpusFile* _of, ogg_page* _og, opus_int64 _page_offset, int _spanp, int _ignore_holes);
 void fn_71009B69C0(OggOpusFile* _of);  // inferred op_update_gain
 int fn_71009B6D80(OggOpusFile* _of);   // inferred op_init_buffer
 // a Wwise variant of op_open_callbacks: keeps the reader when op_open1 fails to read (OP_EREAD)

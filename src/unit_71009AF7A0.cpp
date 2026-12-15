@@ -1,7 +1,7 @@
 // libopus 1.3 (C code): the end of the CELT layer (celt/*.c), then src/opus.c and src/opus_multistream.c, then
 // opusfile 0.12's opusfile.c and info.c. The function names are placeholders (stripped); the libraries' names are given
 // in opus/celt.h, opus/opus.h and opus/opusfile.h as inferred names. The unit spans several of the libraries' files:
-// the bodies whose callees live in another of those files (op_clear, op_decode_clear, op_update_gain,
+// the bodies whose callees live in another of those files (op_clear, op_update_gain,
 // op_collect_audio_packets) are left out until the unit is split, as clang would inline the callees here.
 #include <math.h>
 #include <limits.h>
@@ -32,6 +32,68 @@ unsigned fn_71009AF7A0(opus_uint32 _val) {
     return g;
 }
 
+// libopus: celt/pitch.h
+
+void fn_71009B0B40(const opus_val16* x, const opus_val16* y, opus_val32 sum[4], int len) {
+    int j;
+    opus_val16 y_0, y_1, y_2, y_3;
+    y_3 = 0;  // gcc doesn't realize that y_3 can't be used uninitialized
+    y_0 = *y++;
+    y_1 = *y++;
+    y_2 = *y++;
+    for (j = 0; j < len - 3; j += 4) {
+        opus_val16 tmp;
+        tmp = *x++;
+        y_3 = *y++;
+        sum[0] = sum[0] + tmp * y_0;
+        sum[1] = sum[1] + tmp * y_1;
+        sum[2] = sum[2] + tmp * y_2;
+        sum[3] = sum[3] + tmp * y_3;
+        tmp = *x++;
+        y_0 = *y++;
+        sum[0] = sum[0] + tmp * y_1;
+        sum[1] = sum[1] + tmp * y_2;
+        sum[2] = sum[2] + tmp * y_3;
+        sum[3] = sum[3] + tmp * y_0;
+        tmp = *x++;
+        y_1 = *y++;
+        sum[0] = sum[0] + tmp * y_2;
+        sum[1] = sum[1] + tmp * y_3;
+        sum[2] = sum[2] + tmp * y_0;
+        sum[3] = sum[3] + tmp * y_1;
+        tmp = *x++;
+        y_2 = *y++;
+        sum[0] = sum[0] + tmp * y_3;
+        sum[1] = sum[1] + tmp * y_0;
+        sum[2] = sum[2] + tmp * y_1;
+        sum[3] = sum[3] + tmp * y_2;
+    }
+    if (j++ < len) {
+        opus_val16 tmp = *x++;
+        y_3 = *y++;
+        sum[0] = sum[0] + tmp * y_0;
+        sum[1] = sum[1] + tmp * y_1;
+        sum[2] = sum[2] + tmp * y_2;
+        sum[3] = sum[3] + tmp * y_3;
+    }
+    if (j++ < len) {
+        opus_val16 tmp = *x++;
+        y_0 = *y++;
+        sum[0] = sum[0] + tmp * y_1;
+        sum[1] = sum[1] + tmp * y_2;
+        sum[2] = sum[2] + tmp * y_3;
+        sum[3] = sum[3] + tmp * y_0;
+    }
+    if (j < len) {
+        opus_val16 tmp = *x++;
+        y_1 = *y++;
+        sum[0] = sum[0] + tmp * y_2;
+        sum[1] = sum[1] + tmp * y_3;
+        sum[2] = sum[2] + tmp * y_0;
+        sum[3] = sum[3] + tmp * y_1;
+    }
+}
+
 // libopus: opus.c
 
 int fn_71009B2E90(const unsigned char* data, opus_int32 Fs) {
@@ -49,6 +111,145 @@ int fn_71009B2E90(const unsigned char* data, opus_int32 Fs) {
             audiosize = (Fs << audiosize) / 100;
     }
     return audiosize;
+}
+
+// inferred parse_size (inlined)
+static int parse_size(const unsigned char* data, opus_int32 len, opus_int16* size) {
+    if (len < 1) {
+        *size = -1;
+        return -1;
+    } else if (data[0] < 252) {
+        *size = data[0];
+        return 1;
+    } else if (len < 2) {
+        *size = -1;
+        return -1;
+    } else {
+        *size = 4 * data[1] + data[0];
+        return 2;
+    }
+}
+
+int fn_71009B2F40(const unsigned char* data, opus_int32 len, int self_delimited, unsigned char* out_toc,
+                  const unsigned char* frames[48], opus_int16 size[48], int* payload_offset,
+                  opus_int32* packet_offset) {
+    int i, bytes;
+    int count;
+    int cbr;
+    unsigned char ch, toc;
+    int framesize;
+    opus_int32 last_size;
+    opus_int32 pad = 0;
+    const unsigned char* data0 = data;
+
+    if (size == NULL || len < 0) return OPUS_BAD_ARG;
+    if (len == 0) return OPUS_INVALID_PACKET;
+
+    framesize = fn_71009B2E90(data, 48000);
+
+    cbr = 0;
+    toc = *data++;
+    len--;
+    last_size = len;
+    switch (toc & 0x3) {
+    // One frame
+    case 0:
+        count = 1;
+        break;
+    // Two CBR frames
+    case 1:
+        count = 2;
+        cbr = 1;
+        if (!self_delimited) {
+            if (len & 0x1) return OPUS_INVALID_PACKET;
+            last_size = len / 2;
+            // If last_size doesn't fit in size[0], we'll catch it later
+            size[0] = (opus_int16)last_size;
+        }
+        break;
+    // Two VBR frames
+    case 2:
+        count = 2;
+        bytes = parse_size(data, len, size);
+        len -= bytes;
+        if (size[0] < 0 || size[0] > len) return OPUS_INVALID_PACKET;
+        data += bytes;
+        last_size = len - size[0];
+        break;
+    // Multiple CBR/VBR frames (from 0 to 120 ms)
+    default:  // case 3:
+        if (len < 1) return OPUS_INVALID_PACKET;
+        // Number of frames encoded in bits 0 to 5
+        ch = *data++;
+        count = ch & 0x3F;
+        if (count <= 0 || framesize * (opus_int32)count > 5760) return OPUS_INVALID_PACKET;
+        len--;
+        // Padding flag is bit 6
+        if (ch & 0x40) {
+            int p;
+            do {
+                int tmp;
+                if (len <= 0) return OPUS_INVALID_PACKET;
+                p = *data++;
+                len--;
+                tmp = p == 255 ? 254 : p;
+                len -= tmp;
+                pad += tmp;
+            } while (p == 255);
+        }
+        if (len < 0) return OPUS_INVALID_PACKET;
+        // VBR flag is bit 7
+        cbr = !(ch & 0x80);
+        if (!cbr) {
+            // VBR case
+            last_size = len;
+            for (i = 0; i < count - 1; i++) {
+                bytes = parse_size(data, len, size + i);
+                len -= bytes;
+                if (size[i] < 0 || size[i] > len) return OPUS_INVALID_PACKET;
+                data += bytes;
+                last_size -= bytes + size[i];
+            }
+            if (last_size < 0) return OPUS_INVALID_PACKET;
+        } else if (!self_delimited) {
+            // CBR case
+            last_size = len / count;
+            if (last_size * count != len) return OPUS_INVALID_PACKET;
+            for (i = 0; i < count - 1; i++) size[i] = (opus_int16)last_size;
+        }
+        break;
+    }
+    // Self-delimited framing has an extra size for the last frame.
+    if (self_delimited) {
+        bytes = parse_size(data, len, size + count - 1);
+        len -= bytes;
+        if (size[count - 1] < 0 || size[count - 1] > len) return OPUS_INVALID_PACKET;
+        data += bytes;
+        // For CBR packets, apply the size to all the frames.
+        if (cbr) {
+            if (size[count - 1] * count > len) return OPUS_INVALID_PACKET;
+            for (i = 0; i < count - 1; i++) size[i] = size[count - 1];
+        } else if (bytes + size[count - 1] > last_size)
+            return OPUS_INVALID_PACKET;
+    } else {
+        // Because it's not encoded explicitly, it's possible the size of the last packet (or all the packets, for
+        // the CBR case) is larger than 1275. Reject them here.
+        if (last_size > 1275) return OPUS_INVALID_PACKET;
+        size[count - 1] = (opus_int16)last_size;
+    }
+
+    if (payload_offset) *payload_offset = (int)(data - data0);
+
+    for (i = 0; i < count; i++) {
+        if (frames) frames[i] = data;
+        data += size[i];
+    }
+
+    if (packet_offset) *packet_offset = pad + (opus_int32)(data - data0);
+
+    if (out_toc) *out_toc = toc;
+
+    return count;
 }
 
 #define MIN16(a, b) ((a) < (b) ? (a) : (b))
@@ -115,6 +316,44 @@ int fn_71009B36B0(ogg_int64_t* _dst_gp, ogg_int64_t _src_gp, opus_int32 _delta) 
     }
     *_dst_gp = _src_gp + _delta;
     return 0;
+}
+
+// inferred op_granpos_diff (inlined)
+static int op_granpos_diff(ogg_int64_t* _delta, ogg_int64_t _gp_a, ogg_int64_t _gp_b) {
+    int gp_a_negative;
+    int gp_b_negative;
+    gp_a_negative = OP_UNLIKELY(_gp_a < 0);
+    gp_b_negative = OP_UNLIKELY(_gp_b < 0);
+    if (OP_UNLIKELY(gp_a_negative ^ gp_b_negative)) {
+        ogg_int64_t da;
+        ogg_int64_t db;
+        if (gp_a_negative) {
+            // _gp_a has wrapped to a negative value but _gp_b hasn't: the difference should be positive.
+            da = (OP_INT64_MIN - _gp_a) - 1;
+            db = OP_INT64_MAX - _gp_b;
+            if (OP_UNLIKELY(OP_INT64_MAX + da < db)) return OP_EINVAL;
+            *_delta = db - da;
+        } else {
+            // _gp_b has wrapped to a negative value but _gp_a hasn't: the difference should be negative.
+            da = _gp_a + OP_INT64_MIN;
+            db = OP_INT64_MIN - _gp_b;
+            if (OP_UNLIKELY(da < OP_INT64_MIN - db)) return OP_EINVAL;
+            *_delta = da + db;
+        }
+    } else
+        *_delta = _gp_a - _gp_b;
+    return 0;
+}
+
+// inferred op_decode_clear (its opus_tags_clear call stays a call: info.c is another file of the original)
+void fn_71009B3750(OggOpusFile* _of) {
+    // We don't actually free the decoder. We might be able to re-use it for the next link.
+    _of->op_count = 0;
+    _of->od_buffer_size = 0;
+    _of->prev_packet_gp = -1;
+    _of->prev_page_offset = -1;
+    if (!_of->seekable) fn_71009B8300(&_of->links[0].tags);
+    _of->ready_state = OP_OPENED;
 }
 
 int fn_71009B37B0(OggOpusFile* _of, void* _stream, const OpusFileCallbacks* _cb, const unsigned char* _initial_data,
@@ -238,6 +477,241 @@ void fn_71009B4CC0(OggOpusFile* _of) {
     if (_of != NULL) {
         fn_71009B3A20(_of);
         fn_7100990990(_of);
+    }
+}
+
+// inferred op_get_link_from_serialno (its _of argument is promoted to nlinks and links)
+static int fn_71009B7F60(const OggOpusFile* _of, int _cur_link, opus_int64 _page_offset, ogg_uint32_t _serialno) {
+    const OggOpusLink* links;
+    int nlinks;
+    int li_lo;
+    int li_hi;
+    links = _of->links;
+    nlinks = _of->nlinks;
+    li_lo = 0;
+    // Start off by guessing we're just a multiplexed page in the current link.
+    li_hi = _cur_link + 1 < nlinks && _page_offset < links[_cur_link + 1].offset ? _cur_link + 1 : nlinks;
+    do {
+        if (_page_offset >= links[_cur_link].offset)
+            li_lo = _cur_link;
+        else
+            li_hi = _cur_link;
+        _cur_link = li_lo + (li_hi - li_lo >> 1);
+    } while (li_hi - li_lo > 1);
+    // We've identified the link that should contain this page. Make sure it's a page we care about.
+    if (links[_cur_link].serialno != _serialno) return OP_FALSE;
+    return _cur_link;
+}
+
+// inferred op_fetch_and_process_page. Not identical yet (0xAF8 bytes against 0xB04: the code is the same, but four cold
+// blocks are placed elsewhere, among them the after-seek EOS block our build rotates to the loop top); kept because it
+// is the only emitter of fn_71009B7F60, which is identical.
+int fn_71009B4D00(OggOpusFile* _of, ogg_page* _og, opus_int64 _page_offset, int _spanp, int _ignore_holes) {
+    OggOpusLink* links;
+    ogg_uint32_t cur_serialno;
+    int seekable;
+    int cur_link;
+    int ret;
+    seekable = _of->seekable;
+    links = _of->links;
+    cur_link = seekable ? _of->cur_link : 0;
+    cur_serialno = links[cur_link].serialno;
+    // Handle one page.
+    for (;;) {
+        ogg_page og;
+        // If we were given a page to use, use it.
+        if (_og != NULL) {
+            *&og = *_og;
+            _og = NULL;
+        }
+        // Keep reading until we get a page with the correct serialno.
+        else
+            _page_offset = fn_71009B7800(_of, &og, _of->end);
+        // EOF: Leave uninitialized.
+        if (_page_offset < 0) return _page_offset < OP_FALSE ? (int)_page_offset : OP_EOF;
+        if (OP_LIKELY(_of->ready_state >= OP_STREAMSET) && OP_UNLIKELY(cur_serialno != (ogg_uint32_t)fn_7100993F60(&og))) {
+            // Two possibilities: 1) Another stream is multiplexed into this logical section, or
+            if (!fn_7100993F40(&og)) continue;
+            // 2) Our decoding just traversed a bitstream boundary.
+            if (!_spanp) return OP_EOF;
+            if (OP_LIKELY(_of->ready_state >= OP_INITSET)) fn_71009B3750(_of);
+        }
+        // Bitrate tracking: add the header's bytes here. The body bytes are counted when we consume the packets.
+        else
+            _of->bytes_tracked += og.header_len;
+        // Do we need to load a new machine before submitting the page?
+        if (OP_UNLIKELY(_of->ready_state < OP_STREAMSET)) {
+            if (seekable) {
+                ogg_uint32_t serialno;
+                serialno = fn_7100993F60(&og);
+                // Match the serialno to bitstream section.
+                if (links[cur_link].serialno != serialno) {
+                    // It wasn't a page from the current link. Is it from the next one?
+                    if (OP_LIKELY(cur_link + 1 < _of->nlinks && links[cur_link + 1].serialno == serialno)) {
+                        cur_link++;
+                    } else {
+                        int new_link;
+                        new_link = fn_71009B7F60(_of, cur_link, _page_offset, serialno);
+                        // Not a desired Opus bitstream section. Keep trying.
+                        if (new_link < 0) continue;
+                        cur_link = new_link;
+                    }
+                }
+                cur_serialno = serialno;
+                _of->cur_link = cur_link;
+                fn_7100994D90(&_of->os, serialno);
+                _of->ready_state = OP_STREAMSET;
+                // If we're at the start of this link, initialize the granule position and pre-skip tracking.
+                if (OP_LIKELY(_page_offset <= links[cur_link].data_offset)) {
+                    _of->prev_packet_gp = links[cur_link].pcm_start;
+                    _of->prev_page_offset = -1;
+                    _of->cur_discard_count = links[cur_link].head.pre_skip;
+                    // Ignore a hole at the start of a new link (this is common for streams joined in the middle) or
+                    // after seeking.
+                    _ignore_holes = 1;
+                }
+            } else {
+                do {
+                    // We're streaming. Fetch the two header packets, build the info struct.
+                    ret = fn_71009B7420(_of, &links[0].head, &links[0].tags, NULL, NULL, NULL, &og);
+                    if (OP_UNLIKELY(ret < 0)) return ret;
+                    // op_find_initial_pcm_offset() will suppress any initial hole for us, so no need to set
+                    // _ignore_holes.
+                    ret = fn_71009B7040(_of, links, &og);
+                    if (OP_UNLIKELY(ret < 0)) return ret;
+                    _of->links[0].serialno = cur_serialno = _of->os.serialno;
+                    _of->cur_link++;
+                }
+                // If the link was empty, keep going, because we already have the BOS page of the next one in og.
+                while (OP_UNLIKELY(ret > 0));
+                // If we didn't get any packets out of op_find_initial_pcm_offset(), keep going (this is possible if
+                // end-trimming trimmed them all).
+                if (_of->op_count <= 0) continue;
+                // Otherwise, we're done.
+                return fn_71009B7A00(_of);
+            }
+        }
+        // The buffered page is the data we want, and we're ready for it. Add it to the stream state.
+        if (OP_UNLIKELY(_of->ready_state == OP_STREAMSET)) {
+            ret = fn_71009B7A00(_of);
+            if (OP_UNLIKELY(ret < 0)) return ret;
+        }
+        // Extract all the packets from the current page.
+        fn_7100994800(&_of->os, &og);
+        if (_of->ready_state >= OP_INITSET) {
+            opus_int32 total_duration;
+            int durations[255];
+            int op_count;
+            int report_hole;
+            report_hole = 0;
+            total_duration = fn_71009B8000(_of, durations);
+            if (OP_UNLIKELY(total_duration < 0)) {
+                // libogg reported a hole (a gap in the page sequence numbers). Drain the packets from the page
+                // anyway. If we don't, they'll still be there when we fetch the next page.
+                total_duration = fn_71009B8000(_of, durations);
+                if (!_ignore_holes) {
+                    // Report the hole to the caller after we finish timestamping the packets.
+                    report_hole = 1;
+                    // We had lost or damaged pages, so reset our granule position tracking.
+                    _of->prev_packet_gp = -1;
+                }
+            }
+            op_count = _of->op_count;
+            // If we found at least one audio data packet, compute per-packet granule positions for them.
+            if (op_count > 0) {
+                ogg_int64_t diff;
+                ogg_int64_t prev_packet_gp;
+                ogg_int64_t cur_packet_gp;
+                ogg_int64_t cur_page_gp;
+                int cur_page_eos;
+                int pi;
+                cur_page_gp = _of->op[op_count - 1].granulepos;
+                cur_page_eos = _of->op[op_count - 1].e_o_s;
+                prev_packet_gp = _of->prev_packet_gp;
+                if (OP_UNLIKELY(prev_packet_gp == -1)) {
+                    opus_int32 cur_discard_count;
+                    // This is the first call after a raw seek. Try to reconstruct prev_packet_gp from scratch.
+                    if (OP_UNLIKELY(cur_page_eos)) {
+                        // If the first page we hit after our seek was the EOS page, and we didn't start from
+                        // data_offset or before, we don't have enough information to do end-trimming.
+                        _of->op_count = 0;
+                        if (report_hole) return OP_HOLE;
+                        continue;
+                    }
+                    // By default discard 80 ms of data after a seek, unless we seek into the pre-skip region.
+                    cur_discard_count = 80 * 48;
+                    cur_page_gp = _of->op[op_count - 1].granulepos;
+                    // Try to initialize prev_packet_gp.
+                    prev_packet_gp = links[cur_link].pcm_start;
+                    if (OP_LIKELY(cur_page_gp != -1)) {
+                        fn_71009B36B0(&prev_packet_gp, cur_page_gp, -total_duration);
+                    }
+                    if (OP_LIKELY(!op_granpos_diff(&diff, prev_packet_gp, links[cur_link].pcm_start))) {
+                        opus_int32 pre_skip;
+                        // If we start at the beginning of the pre-skip region, or we're at least 80 ms from the end
+                        // of the pre-skip region, we discard to the end of the pre-skip region.
+                        pre_skip = links[cur_link].head.pre_skip;
+                        if (diff >= 0 && diff <= OP_MAX(0, pre_skip - 80 * 48)) {
+                            cur_discard_count = pre_skip - (int)diff;
+                        }
+                    }
+                    _of->cur_discard_count = cur_discard_count;
+                }
+                if (OP_UNLIKELY(cur_page_gp == -1)) {
+                    // This page had completed packets but didn't have a valid granule position.
+                    if (fn_71009B36B0(&cur_page_gp, prev_packet_gp, total_duration) < 0) {
+                        // The timestamp for this page overflowed.
+                        cur_page_gp = links[cur_link].pcm_end;
+                    }
+                }
+                // If we hit the last page, handle end-trimming.
+                if (OP_UNLIKELY(cur_page_eos) && OP_LIKELY(!op_granpos_diff(&diff, cur_page_gp, prev_packet_gp)) &&
+                    OP_LIKELY(diff < total_duration)) {
+                    cur_packet_gp = prev_packet_gp;
+                    for (pi = 0; pi < op_count; pi++) {
+                        // Check for overflow.
+                        if (diff < 0 && OP_UNLIKELY(OP_INT64_MAX + diff < durations[pi])) {
+                            diff = durations[pi] + 1;
+                        } else
+                            diff = durations[pi] - diff;
+                        // If we have samples to trim...
+                        if (diff > 0) {
+                            // If we trimmed the entire packet, stop.
+                            if (OP_UNLIKELY(diff > durations[pi])) break;
+                            cur_packet_gp = cur_page_gp;
+                            // Move the EOS flag to this packet, if necessary, so we'll trim the samples during decode.
+                            _of->op[pi].e_o_s = 1;
+                        } else {
+                            // Update the granule position as normal.
+                            fn_71009B36B0(&cur_packet_gp, cur_packet_gp, durations[pi]);
+                        }
+                        _of->op[pi].granulepos = cur_packet_gp;
+                        op_granpos_diff(&diff, cur_page_gp, cur_packet_gp);
+                    }
+                } else {
+                    // Propagate timestamps to earlier packets.
+                    if (OP_UNLIKELY(fn_71009B36B0(&prev_packet_gp, cur_page_gp, -total_duration) < 0)) {
+                        // The starting timestamp for the first packet on this page underflowed.
+                        prev_packet_gp = 0;
+                    }
+                    for (pi = 0; pi < op_count; pi++) {
+                        if (OP_UNLIKELY(fn_71009B36B0(&cur_packet_gp, cur_page_gp, -total_duration) < 0)) {
+                            // The start timestamp for this packet underflowed.
+                            cur_packet_gp = 0;
+                        }
+                        total_duration -= durations[pi];
+                        fn_71009B36B0(&cur_packet_gp, cur_packet_gp, durations[pi]);
+                        _of->op[pi].granulepos = cur_packet_gp;
+                    }
+                }
+                _of->prev_packet_gp = prev_packet_gp;
+                _of->prev_page_offset = _page_offset;
+                _of->op_count = op_count = pi;
+            }
+            if (report_hole) return OP_HOLE;
+            // If end-trimming didn't trim all the packets, we're done.
+            if (op_count > 0) return 0;
+        }
     }
 }
 
