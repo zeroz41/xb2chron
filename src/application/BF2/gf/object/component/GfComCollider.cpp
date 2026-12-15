@@ -74,7 +74,7 @@ void GfComCollider::createColi(const Create& create, unsigned int index, const I
     m_coliObjects[index]->setUserData(&m_userData);
     if (info.m_shape != nullptr && info.m_shape->m_kind == 5) {
         if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
-            m_poseModifier.bind(model->m_model, m_coliObjects[index], getAllocator(ALLOCATOR(0)));
+            m_poseModifier.bind(model->m_model, m_coliObjects[index]);
             if (fw::AnimationManager* manager = mm::mtl::PtrSingleton<fw::AnimationManager>::get()) {
                 manager->addAfterModifier(getLayer(), m_poseModifier);
             }

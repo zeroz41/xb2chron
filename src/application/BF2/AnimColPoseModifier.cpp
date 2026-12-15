@@ -17,7 +17,7 @@ AnimColPoseModifier::AnimColPoseModifier(mm::mtl::IAllocator* allocator)
 
 AnimColPoseModifier::~AnimColPoseModifier() {}
 
-void AnimColPoseModifier::bind(ModelObject* model, ColiObject* coli, mm::mtl::IAllocator* allocator) {
+void AnimColPoseModifier::bind(ModelObject* model, ColiObject* coli) {
     unbind();
     if (model != nullptr) {
         m_model = model;

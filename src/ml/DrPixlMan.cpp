@@ -1114,11 +1114,12 @@ void DrPixlPostMan::resetColorBuff() {
     if (m_shadowRaytrace != nullptr) {
         m_shadowRaytrace->resetColorBuff();
     }
-    if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_iblColorMode == 2) {
-        return;
-    }
+    // Switch 2 resets the depth of field before the colour-mode check (Switch 1: after it)
     if (m_depthOfField != nullptr) {
         m_depthOfField->resetColorBuff();
+    }
+    if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_iblColorMode == 2) {
+        return;
     }
     if (m_motionBlur != nullptr) {
         m_motionBlur->calcBludBuffColorBuff();
@@ -1670,35 +1671,12 @@ GrlDepthFormat DrPixlFormat::s_ShadowFormat = static_cast<GrlDepthFormat>(0x32);
 
 float DrPixlPostObjBloom::BLOOMTEX_SCALE = 0.25f;
 
-void DrPixlPostObjBloom::resetColorBuff(bool all) {
-    DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
-    float width;
-    float height;
-    if (parm->m_reduction) {
-        DrMan* drMan = DrMan::getIns();
-        float scale = parm->m_bloomReductionScale[0];
-        if (drMan->m_qualityMode == 0) {
-            width = scale * parm->m_bloomAspect[0];
-            height = parm->m_bloomReductionScale[1] * parm->m_bloomAspect[1];
-            DrMan::ViewInfo* view = m_drMan->m_curViewInfo;
-            float screen = (scale * (float)view->m_captureWidth) / (scale * (float)view->m_captureHeight);
-            float target = (parm->m_bloomAspect[0] / parm->m_bloomAspect[1]) * screen;
-            if (screen < target) {
-                height *= target / screen;
-            } else {
-                width *= screen / target;
-            }
-        } else {
-            width = scale;
-            height = parm->m_bloomReductionScale[1];
-        }
-    } else {
-        width = 1.0f;
-        height = 1.0f;
-    }
+// Switch 2 dropped Switch 1's DrPixlPostParm reduction scaling and inlines this into both callers (no out-of-line
+// copy; 0x7100856DB0 is createBloomTexture: the same prologue and setTextureInfo calls as Switch 1's)
+inline void DrPixlPostObjBloom::resetColorBuff(bool all) {
     DrMan::ViewInfo* view = m_drMan->m_curViewInfo;
-    createBloomTexture(width * ((float)view->m_captureWidth * BLOOMTEX_SCALE),
-                       height * (BLOOMTEX_SCALE * (float)view->m_captureHeight), all);
+    createBloomTexture((float)view->m_width * BLOOMTEX_SCALE, (float)view->m_height * BLOOMTEX_SCALE,
+                       all);
 }
 
 void DrPixlPostObjDepthofField::resetColorBuff() {
@@ -1824,7 +1802,8 @@ void DrPixlPostObjBloom::calcRender() {
     if (m_bloomType != type) {
         BLOOMTEX_SCALE = type == 1 ? 0.25f : 0.5f;
         releaseColorBuff(true);
-        resetColorBuff(true);
+        // Switch 2 passes false here (Switch 1: true)
+        resetColorBuff(false);
         m_flags |= 1;
         m_bloomType = type;
     }

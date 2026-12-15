@@ -1418,7 +1418,8 @@ void DrResMdoTexList::changeMemTexList(const unsigned char* mem) {
     size += -size & 0xFFF;
     m_pool.setupBuffer(const_cast<unsigned char*>(m_mem) + info[0].m_ofs, size);
     for (int i = 0; i < m_texNum; i++) {
-        grlib::CGLibTexture::changeTextureImagePtrs(m_texBuf[i], info[i].m_size, m_pool, info[i].m_ofs - base);
+        grlib::CGLibTexture::changeTextureImagePtrs(m_texBuf[i], info[i].m_size, m_pool, info[i].m_ofs - base,
+                                                    nullptr);
     }
 }
 

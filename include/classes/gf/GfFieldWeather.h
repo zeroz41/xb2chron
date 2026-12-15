@@ -64,7 +64,8 @@ public:
     // 2.0.0's symbols name it. It lives in this class's unit among its functions and applyNowMapWeather hands it
     // this. What it does: brings the weather list to the map's record (0x6E0 bytes, not written yet). Caller:
     // applyNowMapWeather with the new map's record.
-    void execChangeWeather(const WeatherParam& data);
+    // Switch 2 adds a flag (the body tests bit 0 of w2): applyNowMapWeather passes true, updateWeather false
+    void execChangeWeather(const WeatherParam& data, bool);
     void updateEvent(const fw::UpdateInfo& info);
     void updateWeather(const fw::UpdateInfo& info);
     static bool isDispWeather();  // whether the weather shows (WeatherEff and WeatherSnd play only then)  // the weather now (GfMenuBdat::getIconIDFromWeatherType takes it)

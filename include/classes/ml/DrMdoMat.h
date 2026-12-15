@@ -167,8 +167,10 @@ public:
     // free a seam material's resources: vertex, textures, samplers, shader object and uniform arrays
     void releaseBaseMapSeamMat(MdoWrkMatRes* res);
     void releaseInstMapSeamMat(MdoWrkMatRes* res);
+    // Switch 2 added an int before Switch 1's last argument (w7; the old last one now goes on the stack, read by
+    // the body at [sp_entry]); every caller passes 0 for it
     void initBaseMapMaterial(MdoWrkMatRes*& res, const unsigned char*, const unsigned char*, const unsigned char*,
-                             const unsigned char*, const unsigned char*, int);
+                             const unsigned char*, const unsigned char*, int, int);
     void resetBaseMapMaterial(MdoWrkMatRes* res, const unsigned char*, const unsigned char*, const unsigned char*,
                               const unsigned char*, const unsigned char*, int);
     void initInstMapMaterial(MdoWrkMatRes*& res, const unsigned char*, const unsigned char*, const unsigned char*,

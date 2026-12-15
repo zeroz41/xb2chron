@@ -84,9 +84,11 @@ public:
     // original's)
     static int createTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned int size, CGLibVtlMemPool& pool,
                                       unsigned int offset, bool flag, const CGLibTexSwizzle* swizzle, bool flag2);
-    // the buffer's image moved to offset of pool's memory (DrResMdoTexList)
+    // the buffer's image moved to offset of pool's memory (DrResMdoTexList). Switch 2 adds swizzle (x4: when
+    // non-null its four u32 go to nvnTextureBuilderSetSwizzle, as in the overload below) and returns an int (3 when
+    // the image footer's magic or version is wrong); DrResMdoTexList::changeMemTexList passes null
     static void changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned int size, CGLibVtlMemPool& pool,
-                                       unsigned int offset);
+                                       unsigned int offset, const CGLibTexSwizzle* swizzle);
     // the buffer's image moved to new memory holding the same size bytes (DrResMdoSeamTexture::changeMemTexture).
     // Switch 2 adds swizzle (x3, read as four u32 when non-null); all five Switch 2 callers pass null
     static int changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,

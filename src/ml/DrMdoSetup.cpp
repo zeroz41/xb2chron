@@ -5234,7 +5234,7 @@ void DrMdoCtlSeamLowMap::initLowMapParts(DrResMdoSeamWrkLow* wrk) {
     const unsigned char* data = reinterpret_cast<const unsigned char*>(head);
     MdoWrkMatRes* matRes = nullptr;
     initBaseMapMaterial(matRes, data + head->m_dataOfs[1], data + head->m_dataOfs[0], data + head->m_matOfs[0],
-                        data + head->m_matOfs[2], data + head->m_matOfs[1], 0);
+                        data + head->m_matOfs[2], data + head->m_matOfs[1], 0, 0);
     m_pWrkMatRes = matRes;
     if (head->m_dataOfs[2] != 0) {
         const unsigned char* blockData = data + head->m_dataOfs[2];

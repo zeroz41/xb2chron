@@ -2164,8 +2164,9 @@ int CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned in
     return 0;
 }
 
+// Switch 1's body: the Switch 2 footer check and swizzle path are not written yet
 void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned int size, CGLibVtlMemPool& pool,
-                                          unsigned int offset) {
+                                          unsigned int offset, const CGLibTexSwizzle* swizzle) {
     unsigned char* image = pool.m_pMem + offset;
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
         image + size - sizeof(CGLibTexImageFooter));
