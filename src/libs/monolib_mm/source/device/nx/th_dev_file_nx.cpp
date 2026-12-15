@@ -2944,7 +2944,7 @@ MemoryAutoReleaser::~MemoryAutoReleaser() {
 }
 
 DevFileNxTh::DevFileNxTh(mtl::ALLOC_HANDLE handle)
-    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0) Impl()) {
+    : m_alloc(handle), m_state(0), m_impl(new (handle, nullptr, 0) Impl()) {
     __atomic_store_n(&m_impl->m_threadCount, 0, __ATOMIC_SEQ_CST);
     __atomic_store_n(&m_impl->m_quit, false, __ATOMIC_SEQ_CST);
 }
@@ -2952,7 +2952,7 @@ DevFileNxTh::DevFileNxTh(mtl::ALLOC_HANDLE handle)
 DevFileNxTh::~DevFileNxTh() {}
 
 bool DevFileNxTh::initialize() {
-    if (pad_18 == 0) {
+    if (m_state == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
             m_impl->m_params[i].m_owner = this;
             // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
@@ -2963,7 +2963,7 @@ bool DevFileNxTh::initialize() {
                 thread->resume();
             }
         }
-        pad_18 = 1;
+        m_state = 1;
     }
     return true;
 }
@@ -2980,7 +2980,7 @@ unsigned int DevFileNxTh::thFileLoader(void* arg) {
 }
 
 bool DevFileNxTh::finalize() {
-    switch (pad_18) {
+    switch (m_state) {
     case 1:
         __atomic_store_n(&m_impl->m_quit, true, __ATOMIC_SEQ_CST);
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
@@ -2988,11 +2988,11 @@ bool DevFileNxTh::finalize() {
                 m_impl->m_params[i].m_thread->setSignalEvent(true);
             }
         }
-        pad_18 = 2;
+        m_state = 2;
         break;
     case 2:
         if (__atomic_load_n(&m_impl->m_threadCount, __ATOMIC_SEQ_CST) == 0) {
-            pad_18 = 3;
+            m_state = 3;
         }
         break;
     case 3:
@@ -3001,10 +3001,10 @@ bool DevFileNxTh::finalize() {
                 m_impl->m_params[i].m_thread->release();
             }
         }
-        pad_18 = 4;
+        m_state = 4;
         break;
     }
-    return pad_18 == 4;
+    return m_state == 4;
 }
 
 // Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)
@@ -3476,7 +3476,7 @@ void DevFileArchiveNx::Param::finalize() {
 }
 
 DevFileArchiveNx::DevFileArchiveNx(mtl::ALLOC_HANDLE handle)
-    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0) Param()) {
+    : m_alloc(handle), m_state(0), m_impl(new (handle, nullptr, 0) Param()) {
     __atomic_store_n(&m_impl->m_threadCount, 0, __ATOMIC_SEQ_CST);
     __atomic_store_n(&m_impl->m_quit, false, __ATOMIC_SEQ_CST);
 }
@@ -3486,7 +3486,7 @@ DevFileArchiveNx::~DevFileArchiveNx() {
 }
 
 bool DevFileArchiveNx::initialize() {
-    if (pad_18 == 0) {
+    if (m_state == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
             // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
             Thread* thread = Thread::create("", false, thFileLoader, &m_impl->m_params[i], 0x10000,
@@ -3497,7 +3497,7 @@ bool DevFileArchiveNx::initialize() {
                 thread->resume();
             }
         }
-        pad_18 = 1;
+        m_state = 1;
     }
     return true;
 }
@@ -3514,7 +3514,7 @@ unsigned int DevFileArchiveNx::thFileLoader(void* arg) {
 }
 
 bool DevFileArchiveNx::finalize() {
-    switch (pad_18) {
+    switch (m_state) {
     case 1:
         __atomic_store_n(&m_impl->m_quit, true, __ATOMIC_SEQ_CST);
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
@@ -3522,11 +3522,11 @@ bool DevFileArchiveNx::finalize() {
                 m_impl->m_params[i].m_thread->setSignalEvent(true);
             }
         }
-        pad_18 = 2;
+        m_state = 2;
         break;
     case 2:
         if (__atomic_load_n(&m_impl->m_threadCount, __ATOMIC_SEQ_CST) == 0) {
-            pad_18 = 3;
+            m_state = 3;
         }
         break;
     case 3:
@@ -3535,10 +3535,10 @@ bool DevFileArchiveNx::finalize() {
                 m_impl->m_params[i].m_thread->release();
             }
         }
-        pad_18 = 4;
+        m_state = 4;
         break;
     }
-    return pad_18 == 4;
+    return m_state == 4;
 }
 
 // Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)

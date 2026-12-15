@@ -82,7 +82,9 @@ public:
 
     unsigned char pad_10[4];
     mtl::ALLOC_HANDLE m_alloc;  // the handle the constructor is given (the name is not the original's)
-    int pad_18;
+    // 0 before initialize, 1 its loader threads run; finalize steps 2 (told to quit), 3 (all stopped), 4 (released)
+    // (the name is not the original's)
+    int m_state;
     mm::mtl::UniquePtr<Param> m_impl;
 };
 }  // namespace ml
