@@ -2335,11 +2335,12 @@ void DrMdoCtlMpf::setupMpf(const unsigned char* data) {
         mtl::MemManager::allocate(m_pDrMan->m_allocHandle, size, 0x20, "no name", 0));
     m_pMpfWork = reinterpret_cast<DrMdoCtlMpfWork*>(m_pWorkBuf);
     new (m_pMpfWork) DrMdoCtlMpfWork();
-    m_pMpfAuto = reinterpret_cast<DrMdoCtlMpfAuto*>(m_pWorkBuf + 0x48);
+    m_pMpfAuto = reinterpret_cast<DrMdoCtlMpfAuto*>(m_pWorkBuf + sizeof(DrMdoCtlMpfWork));
     new (m_pMpfAuto) DrMdoCtlMpfAuto();
-    m_pMpfInst = reinterpret_cast<DrMdoCtlMpfInst*>(m_pWorkBuf + 0x1B8);
+    m_pMpfInst = reinterpret_cast<DrMdoCtlMpfInst*>(m_pWorkBuf + sizeof(DrMdoCtlMpfWork) + sizeof(DrMdoCtlMpfAuto));
     new (m_pMpfInst) DrMdoCtlMpfInst();
-    m_pPosMpf = reinterpret_cast<DrResMdoSeamWrkPosMpf*>(m_pWorkBuf + 0x1D0);
+    m_pPosMpf = reinterpret_cast<DrResMdoSeamWrkPosMpf*>(m_pWorkBuf + sizeof(DrMdoCtlMpfWork) + sizeof(DrMdoCtlMpfAuto) +
+                                                        sizeof(DrMdoCtlMpfInst));
     m_pMpfInst->setupInstMpf(data);
     m_pPosMpf->setupMpfBasePos(data);
     DrMdoMpfMan* mpfMan = m_pDrMan->m_mdlMan->m_mpfMan;
@@ -2389,7 +2390,7 @@ void DrMdoCtlMpfAuto::setupAutoMpf(const unsigned char* data, const unsigned cha
     m_pPoliData = nullptr;
     int size = 0;
     if (head->m_poliOfs == 0) {
-        m_pBuffTbl = reinterpret_cast<_wkMpfAutoBuff**>(work + 0x70);
+        m_pBuffTbl = reinterpret_cast<_wkMpfAutoBuff**>(work + sizeof(_wkMpfAutoBuff));
         m_pBuffTbl[0] = buff;
         m_buffNum = 1;
         m_pCurBuff->m_max[0] = m_pHeader->m_buffMax[0];
