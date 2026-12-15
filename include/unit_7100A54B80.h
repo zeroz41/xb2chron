@@ -296,7 +296,42 @@ public:
 };
 
 class TUnk_9FA300;   // unit_71009F6DB0.h: the voice contexts that use a path
-struct TUnk_A54FE0Vertex;  // the path's points (0x18 bytes each; fn_7100A54FE0 keeps the pointer)
+// Three floats (inferred the SDK's AkVector; named after the function that first takes one, not the original's name).
+struct TUnk_A54A30Vector {
+    // The sum by components (the path's users add its position with it; role name).
+    TUnk_A54A30Vector operator+(const TUnk_A54A30Vector& in_b) const {
+        TUnk_A54A30Vector v;
+        v.X = X + in_b.X;
+        v.Y = Y + in_b.Y;
+        v.Z = Z + in_b.Z;
+        return v;
+    }
+
+    AkReal32 X;
+    AkReal32 Y;
+    AkReal32 Z;
+};
+// A point of a path (0x10 bytes; inferred the SDK's AkPathVertex). Role names, not the original's.
+struct TUnk_A547A0Point {
+    TUnk_A54A30Vector m_position;  // +0x0
+    AkInt32 m_iDuration;           // +0xC: the time to the next point in ms (fn_7100A547A0 turns it into buffer ticks)
+};
+// One list of points of a path's play list (0x18 bytes each; fn_7100A54FE0 keeps the array; inferred the SDK's
+// AkPathListItem). The ranges randomize each point the path reaches (fn_7100A54A30); the +0x10 one moves Z and the
+// +0x14 one Y. Role names, not the original's.
+struct TUnk_A54FE0Vertex {
+    TUnk_A547A0Point* m_pPoints;  // +0x0
+    AkInt32 m_iNumPoints;         // +0x8
+    AkReal32 m_fRangeX;           // +0xC
+    AkReal32 m_fRangeZ;           // +0x10
+    AkReal32 m_fRangeY;           // +0x14
+};
+// What a path moves: the voice context's m_pPathTarget (unit_71009F6DB0.h). Laid out only as far as read; role
+// names, not the original's.
+struct TUnk_A54AE0Target {
+    AkUInt8 pad_0[0x4];
+    TUnk_A54A30Vector m_position;  // +0x4: the path adds its position to it (fn_7100A54AE0)
+};
 struct TUnk_A54FE0State;   // a play state a path resumes from (u32 index, then the shared play list)
 struct TUnk_A55260;        // a play list paths share (fn_7100A55260 makes it; AkNodeArray + 16-bit count at +0x10)
 
@@ -323,20 +358,35 @@ public:
     // Sets m_bFlag (the voice's fn_7100A45500 passes bit 31 of its positioning word).
     void fn_7100A55370(bool in_bFlag);
 
+    // Starts the path at in_uBufferTick from its current list's first point (AK_Fail without a list, 0x25 without
+    // points; inferred Start). Puts the voices at the first point (fn_7100A54AE0, inline here).
+    AKRESULT fn_7100A547A0(AkUInt32 in_uBufferTick);
+    // Moves io_position by a random amount within the current list's ranges (inferred the SDK's RandomizePosition).
+    void fn_7100A54A30(TUnk_A54A30Vector& io_position);
+    // Adds the start position to each user's m_pPathTarget and keeps it as the last position.
+    void fn_7100A54AE0();
+
     AkUInt32 m_eState;  // +0x00: 0 idle, 1 running, 2 paused (the name is not the original's)
 
 private:
-    AkUInt8 pad_4[0x24];
+    AkUInt8 pad_4[0x4];
+
+public:
+    TUnk_A54FE0Vertex* m_pLists;         // +0x08: fn_7100A54FE0's in_pVertices (role name)
+    TUnk_A1EFB0Shared* m_pPlayedLists;   // +0x10: the play list's flags, shared (the destructor lets go of it)
+    TUnk_A54FE0Vertex* m_pCurrentList;   // +0x18: m_pLists + m_uCurrentList
+    AkUInt16 m_uCurrentList;             // +0x20
+    AkUInt16 m_uNumLists;                // +0x22: fn_7100A54FE0's in_uNumVertices
+    AkUInt16 m_uCurrentPoint;            // +0x24: the next point of the current list (role name)
+
+private:
+    AkUInt8 pad_26[0x2];
 
 public:
     // +0x28: fn_7100A54FE0's in_uMode; bit 1 marks a continuous path (the voice's slot 0 then resets its node's play
     // state; inferred the SDK's AkPathMode, ContinuousSequence = 2; the name is not the original's).
     AkUInt32 m_eMode;
-
-private:
-    AkUInt8 pad_2C[0x1];
-
-public:
+    bool m_bStarted;  // +0x2C: set by fn_7100A547A0 (the manager's fn_7100A56190 then only moves the users; role name)
     bool m_bFlag;  // +0x2D: bit 31 of the positioning word (role unproven)
 
 private:
@@ -346,9 +396,20 @@ public:
     AkNodeArray<TUnk_9FA300*> m_potentialUsers;  // +0x30: the voice contexts that may use it (role inferred)
     AkUInt16 m_uNumUsers;           // +0x40: counted by the manager's fn_7100A55FA0 / fn_7100A56040 (role inferred)
     AkUInt16 m_uNumPotentialUsers;  // +0x42: the voices that may use it (role inferred)
+    AkUInt32 m_uStartTick;          // +0x44: fn_7100A547A0's tick (role name)
+    AkUInt32 m_uEndTick;            // +0x48: m_uStartTick + m_uDurationTicks (role name)
+    AkUInt32 m_uDurationTicks;      // +0x4C: the current point's duration in buffer ticks, at least 1 (role name)
+    AkReal32 m_fInvDuration;        // +0x50: 1 / m_uDurationTicks (role name)
+    AkUInt32 m_uPauseTick;          // +0x54: fn_7100A54B40's tick (role name)
+    TUnk_A54A30Vector m_startPosition;  // +0x58: the position at the current point, randomized (role name)
+    TUnk_A54A30Vector m_delta;          // +0x64: to the next point's (randomized) position (role name)
+    TUnk_A54A30Vector m_lastPosition;   // +0x70: the position the users were last moved by (role name)
 
 private:
-    AkUInt8 pad_44[0x54];
+    AkUInt8 pad_7C[0xC];
+
+public:
+    AkNodeArray<void*> m_listTerm;  // +0x88: ended by fn_7100A546F0 (item type and role unknown)
 };
 
 // The path manager behind lbl_71011CA640 (g_pTickedArray, 0x18 bytes from pool 16; inferred the SDK's CAkPathManager):

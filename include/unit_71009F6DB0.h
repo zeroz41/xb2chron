@@ -572,6 +572,7 @@ struct TUnk_9FA300Params {
 };
 
 class TUnk_A54640;  // unit_7100A54B80.h (a path)
+struct TUnk_A54AE0Target;  // unit_7100A54B80.h (what a path moves)
 
 template <typename T, AkUInt32 N>
 struct AkNodePool4HybridArray;  // unit_7100A64F90.h
@@ -731,7 +732,9 @@ public:
     AkNodeArray<TUnk_9FA300Item> m_listA;
     AkUInt8 pad_1A0[0x8];
     AkNodeArray<TUnk_9FA300Item> m_listB;  // +0x1A8
-    AkUInt8 pad_1B8[0x8];
+    // +0x1B8: what the paths the context is a user of move (TUnk_A54640's fn_7100A54AE0 adds the path's position to it;
+    // the constructor zeroes it; role name, not the original's).
+    TUnk_A54AE0Target* m_pPathTarget;
     // +0x1C0: the node the context plays (its m_key is fn_71009FAC30's value; inferred: the SDK's sound node) (role
     // name, not the original's).
     TUnk_A4BE10* m_pNode;

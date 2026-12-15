@@ -1,0 +1,34 @@
+// Wwise (Audiokinetic) 2024.1 code with no symbols: the 3D position path's destructor, end and start (inferred the
+// SDK's AkPath.cpp; see unit_7100A54B80.h, the names are not the original's).
+#include "unit_7100A54B80.h"
+
+#include "unit_71009F6DB0.h"  // TUnk_9FA300::m_pPathTarget
+
+TUnk_A54640::~TUnk_A54640() {
+    if (m_pPlayedLists) {
+        m_pPlayedLists->Release();
+    }
+}
+
+void TUnk_A54640::fn_7100A546F0() {
+    m_eState = 0;
+    m_potentialUsers.term();
+    if (m_eMode & 2) {
+        if (m_pPlayedLists) {
+            m_pPlayedLists->Release();
+        }
+        m_pPlayedLists = 0;
+    }
+    m_listTerm.term();
+}
+
+// fn_7100A547A0 (inferred Start) and fn_7100A54A30 (inferred RandomizePosition) are not written yet: near misses only
+// by the random value's conversion (ucvtf from x where the original converts w) and two swapped float registers.
+
+void TUnk_A54640::fn_7100A54AE0() {
+    for (AkNodeArray<TUnk_9FA300*>::Iterator it = m_potentialUsers.BeginIt(); it != m_potentialUsers.EndIt(); ++it) {
+        TUnk_A54A30Vector& position = (*it)->m_pPathTarget->m_position;
+        position = position + m_startPosition;
+    }
+    m_lastPosition = m_startPosition;
+}
