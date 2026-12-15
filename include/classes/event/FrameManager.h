@@ -40,7 +40,7 @@ public:
     // holds (the call comes first), and m_stepRate is added
     const FrameInfo& frameInfo() {
         bool graph = ml::DevGraph::fn_7100B86990();
-        m_frameInfo.pad_0 = m_frame;
+        m_frameInfo.m_frame = m_frame;
         float step = m_nextFrame - m_frame;
         if (m_pauseBits != 0) step = 0.0f;
         m_frameInfo.m_frameStep = step;
@@ -50,7 +50,7 @@ public:
         if (!m_state.test(0) && !(m_state.test(2) && graph)) m_frameInfo.m_step = fmaxf(m_advance, 0.0f) + 1.0f;
         if (m_pauseBits & 0x38300a) m_frameInfo.m_step = 0.0f;
         m_frameInfo.m_stepRate = m_frameInfo.m_step / m_sec / 30.0f;
-        m_frameInfo.pad_10 = m_advance;
+        m_frameInfo.m_advance = m_advance;
         return m_frameInfo;
     }
 

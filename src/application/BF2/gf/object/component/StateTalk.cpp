@@ -97,8 +97,8 @@ void StateTalk::seqWaitTalkEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo& in
     if (owner.m_talking) {
         return;
     }
-    if (owner.m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && owner.m_turnCmd.m_info.pad_c >= 0.0f &&
-        owner.m_turnCmd.m_info.pad_c <= 3.14159274f && owner.m_turnCmd.m_info.pad_10 >= 0.0f &&
+    if (owner.m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && owner.m_turnCmd.m_info.m_dirCurve >= 0.0f &&
+        owner.m_turnCmd.m_info.m_dirCurve <= 3.14159274f && owner.m_turnCmd.m_info.pad_10 >= 0.0f &&
         owner.m_turnCmd.m_info.pad_10 <= 3.14159274f && owner.m_turnCmd.m_info.pad_14 > 0.0f &&
         !owner.m_turnCmd.m_turnEnd) {
         return;

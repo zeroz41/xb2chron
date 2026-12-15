@@ -374,8 +374,8 @@ void GfComBehaviorNpc::update(const fw::UpdateInfo& info) {
     m_pluginManager.update(info);
     if (m_velocity.x != 0.0f && m_velocity.z != 0.0f) {
         GfFieldLocalSteer::UpdateInfo steerInfo;
-        steerInfo.pad_0 = m_goalPos;
-        steerInfo.pad_10 = info.m_deltaTime;
+        steerInfo.m_goalPos = m_goalPos;
+        steerInfo.m_deltaTime = info.m_deltaTime;
         m_localSteer.castRay(m_goalPos);
         m_localSteer.update(steerInfo);
     } else {
@@ -523,8 +523,8 @@ void GfComBehaviorNpc::execTurnCmd(float rotY, float speed, float threshold, flo
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
     info.handle = getObj()->m_handle;
     float steer = m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) ? m_localSteer.getCurAngle() : 0.0f;
-    info.pad_8 = steer + rotY;
-    info.pad_c = threshold;
+    info.m_angle = steer + rotY;
+    info.m_dirCurve = threshold;
     info.pad_14 = speed;
     info.pad_18 = delay;
     m_turnCmd.create(info);

@@ -16,14 +16,17 @@ public:
     // what create takes (the destructor resets it to these values)
     struct CreateInfo {
         CreateInfo()
-            : handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_8(0.0f), pad_c(0.785398185f), pad_10(1.57079637f),
+            : handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_angle(0.0f), m_dirCurve(0.785398185f), pad_10(1.57079637f),
               pad_14(1.0f), pad_18(0.0f) {}
         // a turn of the object by angle (GfComBehaviorMob::execTurnCmdToPos)
         CreateInfo(GF_OBJ_HANDLE* handle_, float angle)
-            : handle(handle_), pad_8(angle), pad_c(0.785398185f), pad_10(1.57079637f), pad_14(1.0f), pad_18(0.0f) {}
+            : handle(handle_), m_angle(angle), m_dirCurve(0.785398185f), pad_10(1.57079637f), pad_14(1.0f), pad_18(0.0f) {}
         GF_OBJ_HANDLE* handle;
-        float pad_8;
-        float pad_c;
+        // the angle to turn the object to (the constructor's angle; the behaviors' execTurnCmd add their rotY to the
+        // steer's current angle; the name is not the original's)
+        float m_angle;
+        // GfComBehaviorEnemy::execTurnCmd passes its field's m_dirCurve (the name is not the original's)
+        float m_dirCurve;
         float pad_10;
         float pad_14;
         float pad_18;  // GfComBehaviorNpc::execTurnCmd stores its float fourth argument in it

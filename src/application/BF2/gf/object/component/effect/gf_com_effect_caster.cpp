@@ -56,9 +56,9 @@ void GfComEffectCaster::procMsgFxForceCancel(fw::MessageObject*, MsgFxForceCance
     if (m_resData) {
         for (fw::EffectAnnotationData* it = m_resData->m_annotations.begin(); it != m_resData->m_annotations.end();
              ++it) {
-            if (it->pad_f8 && it->pad_10c) {
-                effectEnd(it->pad_10c);
-                it->pad_10c = 0;
+            if (it->pad_f8 && it->m_effectHandle) {
+                effectEnd(it->m_effectHandle);
+                it->m_effectHandle = 0;
             }
         }
     }
@@ -72,9 +72,9 @@ void GfComEffectCaster::procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg) {
              ++it) {
             if (it->m_type == 9 && strstr(it->m_stateName.m_str, com->getStateName(AnimLayer(0))) != nullptr) {
                 EffectSetUp setup;
-                setup.m_name = it->pad_54.m_str;
+                setup.m_name = it->m_effectName.m_str;
                 setup.pad_44 = it->pad_108;
-                setup.m_scale = m_effectScale * it->pad_c4;
+                setup.m_scale = m_effectScale * it->m_scale;
                 setup.pad_48 = it->pad_f5;
                 setup.pad_49 = it->pad_f4;
                 setup.pad_20 = msg.pad_10;
@@ -84,9 +84,9 @@ void GfComEffectCaster::procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg) {
                 setup.pad_4c = it->pad_fa;
                 setup.pad_4d = it->pad_fb;
                 if (it->pad_fb == 1) {
-                    setup.m_scale = it->pad_c4;
+                    setup.m_scale = it->m_scale;
                 }
-                it->pad_10c = effectStart(setup, it->pad_78.m_str);
+                it->m_effectHandle = effectStart(setup, it->pad_78.m_str);
             }
         }
     }
@@ -100,9 +100,9 @@ void GfComEffectCaster::procMsgFxWeapon(fw::MessageObject*, MsgFxWeapon& msg) {
                 switch (msg.m_type) {
                 case 0: {
                     EffectSetUp setup;
-                    setup.m_name = it->pad_54.m_str;
+                    setup.m_name = it->m_effectName.m_str;
                     setup.pad_44 = it->pad_108;
-                    setup.m_scale = m_effectScale * it->pad_c4;
+                    setup.m_scale = m_effectScale * it->m_scale;
                     setup.pad_48 = it->pad_f5;
                     setup.pad_49 = it->pad_f4;
                     setup.pad_4a = 1;
@@ -112,13 +112,13 @@ void GfComEffectCaster::procMsgFxWeapon(fw::MessageObject*, MsgFxWeapon& msg) {
                     setup.pad_4c = it->pad_fa;
                     setup.pad_4d = it->pad_fb;
                     if (it->pad_fb == 1) {
-                        setup.m_scale = it->pad_c4;
+                        setup.m_scale = it->m_scale;
                     }
-                    it->pad_10c = effectStart(setup, it->pad_78.m_str);
+                    it->m_effectHandle = effectStart(setup, it->pad_78.m_str);
                     break;
                 }
                 case 1:
-                    effectEnd(it->pad_10c);
+                    effectEnd(it->m_effectHandle);
                     break;
                 }
             }
@@ -193,12 +193,12 @@ void GfComEffectCaster::cleanup() {
 void GfComEffectCaster::setup(const SetupInfo& info) {
     pad_48 = nullptr;
     m_viewnum = info.m_viewnum;
-    m_layer = info.pad_10;
+    m_layer = info.m_layer;
     pad_117ac = info.m_kind;
     GfAssetResource* efb = GfObjUtil::getResourceEfb(getObj()->m_handle);
     pad_48 = efb ? fw::EffectPack::createFromMemory(efb->getAssetData(), efb->getAssetSize(), efb->getAssetName(), false)
                  : nullptr;
-    m_effectScale = info.pad_18;
+    m_effectScale = info.m_effectScale;
     mm::mtl::FixedVector<const char*, 128> names;
     GfAssetManager::getFileNameByExt(names, info.m_asset, ".wiefb");
     for (const char*& name : names) {
@@ -240,13 +240,13 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
                  it != packing->m_pEffectResData->m_annotations.end(); ++it) {
                 if (it->m_type == 0) {
                     EffectSetUp setup;
-                    setup.m_name = it->pad_54.m_str;
+                    setup.m_name = it->m_effectName.m_str;
                     if (it->pad_108 == 1) {
                         setup.m_caster = m_caster;
                     } else {
                         setup.m_caster = nullptr;
                     }
-                    setup.m_scale = m_effectScale * it->pad_c4;
+                    setup.m_scale = m_effectScale * it->m_scale;
                     setup.pad_48 = it->pad_f5;
                     setup.pad_49 = it->pad_f4;
                     setup.m_pos = it->m_position;
@@ -255,7 +255,7 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
                     setup.pad_4c = it->pad_fa;
                     setup.pad_4d = it->pad_fb;
                     if (it->pad_fb == 1) {
-                        setup.m_scale = it->pad_c4;
+                        setup.m_scale = it->m_scale;
                     }
                     effectStart(setup, it->pad_78.m_str);
                 }
@@ -291,7 +291,7 @@ void GfComEffectCaster::setupEfp(const SetupInfo& info) {
     }
     if (resource) {
         fw::EfpInitData init;
-        init.pad_0 = info.pad_10;
+        init.pad_0 = info.m_layer;
         init.scale = 1.0f;
         if (GfComModel* model = owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             init.createFrame.set(model, &GfComModel::createBoneReferenceFrame);

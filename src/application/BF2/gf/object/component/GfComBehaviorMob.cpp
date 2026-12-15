@@ -128,8 +128,8 @@ const mm::Quat& GfComBehaviorMob::getRot() const {
 }
 
 bool GfComBehaviorMob::isMove() const {
-    if (m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && m_turnCmd.m_info.pad_c >= 0.0f &&
-        m_turnCmd.m_info.pad_c <= 3.14159274f && m_turnCmd.m_info.pad_10 >= 0.0f &&
+    if (m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && m_turnCmd.m_info.m_dirCurve >= 0.0f &&
+        m_turnCmd.m_info.m_dirCurve <= 3.14159274f && m_turnCmd.m_info.pad_10 >= 0.0f &&
         m_turnCmd.m_info.pad_10 <= 3.14159274f && m_turnCmd.m_info.pad_14 > 0.0f && !m_turnCmd.m_turnEnd) {
         return false;
     }
@@ -197,8 +197,8 @@ void GfComBehaviorMob::update(const fw::UpdateInfo& info) {
     m_turnCmd.update(info.m_deltaTime);
     m_pluginManager.update(info);
     GfFieldLocalSteer::UpdateInfo steerInfo;
-    steerInfo.pad_0 = m_goalPos;
-    steerInfo.pad_10 = info.m_deltaTime;
+    steerInfo.m_goalPos = m_goalPos;
+    steerInfo.m_deltaTime = info.m_deltaTime;
     m_localSteer.castRay(m_goalPos);
     m_localSteer.update(steerInfo);
 }

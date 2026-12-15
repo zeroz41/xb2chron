@@ -29,8 +29,10 @@ public:
     // what update takes (GfComBehaviorMob::update fills it on the stack: its goal m_goalPos and the frame's time)
     class UpdateInfo {
     public:
-        mm::Vec3 pad_0;  // 16 bytes
-        float pad_10;  // update adds it to pad_24 (seconds)
+        mm::Vec3 m_goalPos;  // the behavior's m_goalPos (the name is not the original's)
+        // the frame's time: update adds it to pad_24 (seconds; the behaviors pass their delta time; the name is not
+        // the original's)
+        float m_deltaTime;
     };
     template <typename T>
     class TIsTargetNotSameSquad;

@@ -138,10 +138,11 @@ public:
         unsigned int m_kind;  // setup's pad_117ac (the name is not the original's)
         unsigned char pad_4[0x4];
         GF_ASSET_HANDLE* m_asset;  // the asset setupEfp takes its effect point file from
-        // setupEfp hands it to the effect point's EfpInitData (its first field); setup makes it m_layer
-        unsigned int pad_10;
+        // setupEfp hands it to the effect point's EfpInitData (its first field); setup makes it m_layer (the name
+        // is not the original's)
+        unsigned int m_layer;
         unsigned int m_viewnum;  // setup's m_viewnum (the name is not the original's)
-        float pad_18;  // setup's m_effectScale
+        float m_effectScale;  // setup's m_effectScale (the name is not the original's)
     };
 
     GfComEffectCaster();
@@ -173,7 +174,7 @@ public:
     int calcFollowAnnotetionTag(Param* param, effect::SendParam& sendParam);
     // kills the running effect with the handle (its Param's pad_ba set); defined inline in gf_com_effect_caster.cpp
     void effectEnd(unsigned int handle);
-    // the handle of the effect started (procMsgFxBuff and procMsgFxWeapon keep it in the annotation's pad_10c)
+    // the handle of the effect started (procMsgFxBuff and procMsgFxWeapon keep it in the annotation's m_effectHandle)
     unsigned int effectStart(const EffectSetUp& setup, const char*);
     // starts the PROG_BUFF annotations (type 9) of the current animation state
     void procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg);

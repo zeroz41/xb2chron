@@ -2235,10 +2235,10 @@ void fn_7100626980(GfObj* obj, unsigned int kind, float value) {
     if (GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         GfComEffectCaster::SetupInfo info;
         info.m_asset = acc.getAssetHandle();
-        info.pad_10 = caster->getLayer();
+        info.m_layer = caster->getLayer();
         info.m_viewnum = acc.getView();
         info.m_kind = kind;
-        info.pad_18 = value;
+        info.m_effectScale = value;
         caster->setup(info);
     }
 }

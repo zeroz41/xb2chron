@@ -10003,7 +10003,7 @@ void SeamlessManager::update() {
     if (m_keys.empty()) {
         return;
     }
-    while (m_keys.begin()->m_frame + 5.0f <= info.pad_0) {
+    while (m_keys.begin()->m_frame + 5.0f <= info.m_frame) {
         m_keys.erase(m_keys.begin());
         m_flags &= ~2;
         if (m_keys.empty()) {

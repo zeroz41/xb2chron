@@ -149,7 +149,7 @@ void EffectResData::initSub(unsigned int count, EffectAnnotationTbl* table) {
         data.m_endStateName = table[i].m_endStateName;
         data.m_endFrame = table[i].m_endFrame;
         data.pad_50 = table[i].pad_f8;
-        data.pad_54 = table[i].pad_80;
+        data.m_effectName = table[i].m_effectName;
         data.pad_78 = table[i].pad_c0;
         data.m_position = mm::Vec3(table[i].m_position[0], table[i].m_position[1], table[i].m_position[2]);
         data.m_rotation = mm::Vec3(table[i].m_rotation[0] * 0.017453292f, table[i].m_rotation[1] * 0.017453292f,
@@ -160,7 +160,7 @@ void EffectResData::initSub(unsigned int count, EffectAnnotationTbl* table) {
         data.pad_f5 = table[i].pad_f7;
         data.pad_f4 = table[i].pad_f6;
         data.pad_f6 = table[i].pad_114;
-        data.pad_c4 = table[i].pad_108;
+        data.m_scale = table[i].m_scale;
         data.pad_f7 = table[i].pad_115;
         data.pad_100 = table[i].pad_10c;
         data.pad_f0 = table[i].pad_116;
