@@ -255,6 +255,9 @@ public:
     virtual ~TUnk_E5CEB0();  // fn_7100A61980
     // A new container from pool 2 (fn_71009F4340 calls it; inferred the SDK's Create, which takes the id).
     static TUnk_E5CEB0* fn_7100A61CA0();
+    // Reads its bank data (unit_7100A610B0, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A612A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
     // Slot 10: the base's, then destroys and drops the game object's play-list state (fn_7100A61CE0).
     void fn_7100A4CA80(TUnk_A70410* in_pGameObj) override;
     AkUInt32 fn_7100A083C0() override;  // 1

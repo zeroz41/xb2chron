@@ -34,6 +34,9 @@ public:
     TUnk_E5E418();
     virtual ~TUnk_E5E418();
     static TUnk_E5E418* fn_7100A8D7E0();
+    // Reads its bank data (unit_7100A8C4F0, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A8C7E0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
 
     bool fn_7100A3A190() override;  // slot 92: m_bFlag
     AkUInt32 fn_7100A083C0() override { return 1; }

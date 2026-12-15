@@ -220,6 +220,9 @@ public:
     TUnk_E5A308();  // fn_7100A082A0
     // Makes one from pool 1 (the constructor stays out of line).
     static TUnk_E5A308* fn_7100A080F0();
+    // Reads its bank data (unit_7100A06DD0, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A08130(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
     // fn_7100A082F0, D0 fn_7100A08350 (the deleting destructor inlines it: defined in the class).
     virtual ~TUnk_E5A308() {
         if (m_pBlock38) {

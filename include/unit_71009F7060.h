@@ -158,7 +158,9 @@ public:
     }
     AkUInt32 fn_7100A083C0() override { return 4; }  // slot 89
     AkUInt32 fn_7100A083D0() override { return 1; }  // slot 90
-    virtual void fn_7100A01780();  // slot 91 (not written)
+    // Slot 91: reads its bank data (91 for an unexpected kind; not written; the bank readers fn_71009F1580 and
+    // TUnk_9F3320::fn_71009F0760<TUnk_E59408> call it on a new bus; inferred the SDK's SetInitialValues).
+    virtual AKRESULT fn_7100A01780(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
     void fn_7100A08420() override { fn_7100A1F340(this, 1); }  // slot 92: back to index 1
 
     // Under s_lock: takes the bus out of s_pendingBuses when bit 6 of +0x18C says it is listed there and runs slot

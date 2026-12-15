@@ -186,6 +186,9 @@ public:
     TUnk_9DA4A0();  // fn_71009F7670
     ~TUnk_9DA4A0() override;  // fn_71009F77E0 (D0 fn_71009F7A90)
     static TUnk_9DA4A0* fn_71009F7630();  // made from pool 2
+    // Reads its bank data (unit_71009F7060, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_71009F7AC0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
     AkUInt32 fn_7100A083C0() override;  // fn_71009F8020: 0
     AkUInt32 fn_7100A083D0() override;  // fn_71009F8030: type 24
     void fn_7100A08420() override;      // fn_71009F8040: index 5
@@ -674,6 +677,9 @@ public:
     TUnk_E58FB0();
     virtual ~TUnk_E58FB0();
     static TUnk_E58FB0* fn_71009F7300();
+    // Reads its bank data (unit_71009F7060, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_71009F7420(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
 
     AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;  // slot 87: 0
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;

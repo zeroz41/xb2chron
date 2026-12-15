@@ -557,6 +557,16 @@ struct AkIdHashList {
     AkUInt32 m_uCount;             // +0x10
 };
 
+// The header of one object in a bank's object section (5 bytes, packed): its kind, then the size of its data, which
+// follows (fn_71009EE920 reads it before each object; inferred the SDK's AKBKSubHircSection). The names are not the
+// original's.
+#pragma pack(push, 1)
+struct TUnk_9EE920Section {
+    AkUInt8 m_eHircType;      // +0x0
+    AkUInt32 m_uSectionSize;  // +0x1
+};
+#pragma pack(pop)
+
 // A bank command (0x50 bytes: slot 0's frame; built on the stack by fn_71009F0040; fn_71009EFBA0 keys the bank list with its id and
 // type). The names are not the original's.
 struct TUnk_9EFBA0Item {
@@ -635,6 +645,24 @@ public:
     // Drops a bank slot's media references (when it holds them), under the lock.
     void fn_71009EBBE0(TUnk_9EB7D0* in_pSlot);
     AKRESULT fn_71009EFBA0(TUnk_9EFBA0Item* in_pItem, AkUInt32 in_eArg, bool in_bArg4, bool in_bArg5);
+    // Reads one object of kind T from the bank: finds it in the index by the id its data starts with, else makes it
+    // (AkIndexItem::fn_71009F3FA0) and has it read its data (TUnk_9F3FA0Traits<T>::SetInitialValues), then adds it to
+    // the slot's loaded objects and hands it out. AK_BankReadError when the data cannot be read, AK_InsufficientMemory
+    // when it cannot be made; the id held by another kind (91) is not an error. One copy per kind (fn_71009F0760 ..
+    // fn_71009F2C00, called by fn_71009EE920); inferred the SDK's CAkBankMgr::StdBankRead, named after the first copy.
+    template <class T>
+    AKRESULT fn_71009F0760(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot, TUnk_A1F340*& out_pObject);
+    // Reads one sound (TUnk_E5D688) from the bank: the index's node, else a new one, which reads its data under the
+    // engine's lock even when it was already there (inferred the SDK's CAkBankMgr::ReadSourceParent<CAkSound>). Not
+    // written (a 46-word near miss is kept by lane v11).
+    AKRESULT fn_71009F09C0(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot);
+    // Adds an object to the slot's loaded objects; the array was sized for the bank's objects before (fn_71009EE920),
+    // so it does not grow (inferred the SDK's CAkBankMgr::AddLoadedItem; inlined in this unit, called by the node
+    // readers of unit_71009743E0).
+    void fn_71009F0260(TUnk_9EB7D0* in_pSlot, TUnk_A1F340* in_pItem);
+    // Does nothing in this build: the node readers of unit_71009743E0 call it when the index already holds the id
+    // (the id, 0, 9; a report stub, role inferred).
+    void fn_71009F3080(AkUInt32 in_uID, AkUInt32 in_uArg, AkUInt32 in_eKind);
 
     // Fills a handle with the media of a source id under the lock (nothing for id ~0 or type 2); the two flags are
     // not read in this build.
@@ -901,10 +929,11 @@ struct AkIndexItem {
     // CAkIndexItem::GetPtrAndAddRef). A member template: the entries are one array (fn_7100A1F340 indexes them by
     // number), yet two out-of-line copies return different kinds: fn_71009E04C0 (T = TUnk_E5A980, entry 9; the
     // indexable at +0) and 0x71009E0600 (T = TUnk_A4BE10, the node entries 0 / 1; the indexable at +0x10). Named after
-    // the first copy. Forced inline: the node lookup fn_7100978260 (and its callers) and fn_7100A969E0 inline it,
-    // only the long queue processing fn_71009DD060 calls the copies.
+    // the first copy. Inline (not forced): the node lookup fn_7100978260 (and its callers), fn_7100A969E0 and the bank
+    // readers TUnk_9F3320::fn_71009F0760<T> inline it, only the long queue processing fn_71009DD060 calls the copies.
+    // Forced inlining makes the bank readers test a flag after the unlock where the original tests the object.
     template <class T>
-    AkForceInline T* fn_71009E04C0(AkUInt32 in_key) {
+    inline T* fn_71009E04C0(AkUInt32 in_key) {
         m_lock.LockRead();
         TUnk_A1F340* pItem = m_list.Exists(in_key);
         if (pItem) {

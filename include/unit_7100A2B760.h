@@ -312,6 +312,9 @@ public:
     // handed back (wip): the original reaches the derived tables directly (adrp + add, the +0x10 added in the shared
     // tail), so they are file-local there; ours fold the +0x10 into the reference (19 words).
     static TUnk_E5B5A0* fn_7100A2B9B0(AkUInt32 in_eKind);
+    // Reads its bank data (unit_7100A2B760, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A2BB30(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
 
     AkUInt32 fn_7100A083C0() override { return 6; }               // fn_7100A2ED40
     void fn_7100A08420() override { fn_7100A1F340(this, 6); }     // fn_7100A2ED60: index 6

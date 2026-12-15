@@ -20,6 +20,9 @@ public:
     // Clears every layer's owner and releases it, then empties both arrays.
     virtual ~TUnk_E5ACF8();
     static TUnk_E5ACF8* fn_7100A25970();
+    // Reads its bank data (unit_7100A227E0, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A24CC0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
 
     void fn_7100A4BFC0() override;                               // slot 5: fn_7100A24420 (not written)
     bool fn_7100977330(AkNodeActionParams& io_params) override;  // slot 21: fn_7100A259C0 (not written)
