@@ -40,6 +40,22 @@ void TUnk_A70410::fn_7100A138C0() {
     g_pObjectRegistry->fn_7100A67D20(this);
 }
 
+AKRESULT TUnk_SwitchMgr::fn_7100A138E0() {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult = AK_InsufficientMemory;
+    if (m_entries[0].fn_7100A13A40(g_akHashPrimes[5]) && m_entries[1].fn_7100A13A40(g_akHashPrimes[1]) &&
+        m_entries[2].fn_7100A13A40(g_akHashPrimes[3])) {
+        TUnk_SwitchArg arg;
+        arg.m_groupID = 0x83;
+        arg.m_eGroupType = 1;
+        if (fn_7100A15200(arg, 64.0f)) {
+            eResult = AK_Success;
+        }
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
 AKRESULT TUnk_SwitchMgr::fn_7100A140C0(TUnk_SwitchArg in_arg, TUnk_E5ACE0* in_pWatcher) {
     m_lock.fn_710096A5E0();
     AKRESULT eResult;
@@ -210,6 +226,49 @@ AKRESULT TUnk_SwitchMgr::fn_7100A15060(AkUInt32 in_id, const TUnk_SwitchRtpcKey*
     return eResult;
 }
 
+bool TUnk_SwitchMgr::fn_7100A15200(TUnk_SwitchArg in_arg, AkReal32 in_fValue) {
+    m_lock.fn_710096A5E0();
+    bool bResult;
+    TUnk_A17B50* pEntry = GetOrAddEntry(in_arg);
+    if (pEntry) {
+        TUnk_A177E0Number value;
+        value.m_fValue = in_fValue;
+        pEntry->fn_7100A181C0(&value);
+        bResult = true;
+    } else {
+        bResult = false;
+    }
+    m_lock.UnlockWrite();
+    return bResult;
+}
+
+bool TUnk_SwitchMgr::fn_7100A15460(TUnk_SwitchArg in_arg, const TUnk_A171C0Ramp& in_ramp) {
+    m_lock.fn_710096A5E0();
+    bool bResult;
+    TUnk_A17B50* pEntry = GetOrAddEntry(in_arg);
+    if (pEntry) {
+        pEntry->m_ramp = in_ramp;
+        bResult = true;
+    } else {
+        bResult = false;
+    }
+    m_lock.UnlockWrite();
+    return bResult;
+}
+
+void TUnk_SwitchMgr::fn_7100A15660(TUnk_SwitchArg in_arg, AkUInt32 in_uParam) {
+    m_lock.fn_710096A5E0();
+    TUnk_A17B50* pEntry = GetOrAddEntry(in_arg);
+    if (pEntry) {
+        pEntry->m_uBuiltInParam = in_uParam;
+        fn_7100A15780(in_arg);
+        if (in_uParam) {
+            m_builtInBindings[in_uParam].AddLast(in_arg);
+        }
+    }
+    m_lock.UnlockWrite();
+}
+
 TUnk_A17B50* TUnk_SwitchMgr::fn_7100A15550(TUnk_SwitchArg in_arg) {
     if (in_arg.m_eGroupType == 8 || in_arg.m_groupID == 0) {
         return 0;
@@ -223,6 +282,27 @@ TUnk_A17B50* TUnk_SwitchMgr::fn_7100A15550(TUnk_SwitchArg in_arg) {
         return 0;
     }
     return pEntry;
+}
+
+AKRESULT TUnk_SwitchMgr::fn_7100A15C20(TUnk_SwitchArg in_param, TUnk_SwitchArg in_arg, TUnk_9DA4A0::Point* in_pPoints,
+                                       AkUInt32 in_uNumPoints) {
+    if (in_param.m_eGroupType == 8 || in_param.m_groupID == 0) {
+        return AK_InvalidParameter;
+    }
+    if (in_arg.m_eGroupType == 8 || in_arg.m_groupID == 0) {
+        return AK_InvalidParameter;
+    }
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult;
+    TUnk_A17B50* pEntry = GetOrAddEntry(in_arg);
+    if (pEntry) {
+        pEntry->fn_7100A18950(TUnk_E5ACE0::fn_7100A19340(in_param, pEntry, in_pPoints, in_uNumPoints));
+        eResult = AK_Success;
+    } else {
+        eResult = AK_InsufficientMemory;
+    }
+    m_lock.UnlockWrite();
+    return eResult;
 }
 
 TUnk_E5ACA8::~TUnk_E5ACA8() {

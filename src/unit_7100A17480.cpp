@@ -140,7 +140,7 @@ TUnk_A17B50::~TUnk_A17B50() {
 }
 
 TUnk_A17B50::TUnk_A17B50(TUnk_SwitchArg in_arg)
-    : m_pNext(0), m_arg(in_arg), m_ramp(), m_uSpare(0), m_pWatcher(0), m_default() {}
+    : m_pNext(0), m_arg(in_arg), m_ramp(), m_uBuiltInParam(0), m_pWatcher(0), m_default() {}
 
 void TUnk_A17B50::fn_7100A186E0(TUnk_SwitchRtpcKey& in_key) {
     TUnk_SwitchRtpcKey key;

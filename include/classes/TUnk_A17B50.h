@@ -35,6 +35,11 @@ public:
     // on the owner (fn_7100A19450, not written).
     void fn_7100A19450(TUnk_SwitchArg in_param, TUnk_SwitchRtpcKey* in_pKey, const AkReal32* in_pOldValue,
                        const AkReal32* in_pValue) override;
+    // Makes one (pool 16) for in_param with a curve of the points, for in_pOwner, and adds it to the parameter's
+    // listeners (TUnk_SwitchMgr::fn_7100A140C0); null when it cannot (fn_7100A19340, not written; no this: the
+    // parameter comes in x0; the switch manager's fn_7100A15C20 calls it).
+    static TUnk_E5ACE0* fn_7100A19340(TUnk_SwitchArg in_param, TUnk_A17B50* in_pOwner,
+                                      TUnk_9DA4A0::Point* in_pPoints, AkUInt32 in_uNumPoints);
 
     TUnk_9DA4A0::Curve m_curve;  // +0x8
     TUnk_A17B50* m_pOwner;       // +0x20
@@ -265,7 +270,9 @@ public:
     TUnk_A17B50* m_pNext;  // +0x0: the next entry of the manager's bucket
     TUnk_SwitchArg m_arg;  // +0x8: the group
     TUnk_A171C0Ramp m_ramp;  // +0x10: the group's ramping (fn_7100A179A0 hands it to the value's transition)
-    AkUInt32 m_uSpare;       // +0x1C: only the constructor clears it (role unproven)
+    // +0x1C: the built-in parameter the group is bound to, 0 for none (the switch manager's fn_7100A15660 sets it,
+    // fn_7100A14C60 reads it; role unproven)
+    AkUInt32 m_uBuiltInParam;
     // +0x20: the game-parameter watcher that sets this group's values (taken off the switch manager and freed by the
     // destructor; role unproven)
     TUnk_E5ACE0* m_pWatcher;
@@ -277,5 +284,14 @@ public:
     // TUnk_E5B5A0's m_listB; role unproven)
     TUnk_E5B5A0List<TUnk_E5B5A0Listener> m_listeners;
 };
+
+// TUnk_SwitchMgr's entry lookup (unit_710097EF80.h), defined where TUnk_A17B50 is complete.
+inline TUnk_A17B50* TUnk_SwitchMgr::GetOrAddEntry(TUnk_SwitchArg in_arg) {
+    TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
+    if (!pEntry) {
+        pEntry = fn_7100A15550(in_arg);
+    }
+    return pEntry;
+}
 
 #endif

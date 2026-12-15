@@ -20,6 +20,7 @@ class TUnk_E55BC0;
 class TUnk_E5ACE0;  // classes/TUnk_A17B50.h
 class TUnk_A17B50;  // classes/TUnk_A17B50.h
 struct TUnk_A179A0Options;  // classes/TUnk_A17B50.h
+struct TUnk_A171C0Ramp;  // classes/TUnk_A17B50.h
 class TUnk_E5B5A0;  // unit_7100A2B760.h
 
 // TUnk_SwitchRtpcKey moved to unit_7100A13620.h (TUnk_E5ACA8 holds one; that header cannot include this one).
@@ -67,6 +68,20 @@ struct TUnk_SwitchEntryHashList {
     // out of line; the caller passes the bucket count in w1, as TUnk_AE3D00::fn_7100AE3D00's callers do; not written).
     AKRESULT fn_7100A164A0(AkUInt32 in_uCurrentSize);
 
+    // Empties the list and sizes its buckets to in_uNumBuckets, all null; false when they cannot grow (fn_7100A13A40,
+    // out of line: the switch manager's fn_7100A138E0 calls it for its three lists; inferred the SDK's
+    // AkHashListBare::Init).
+    bool fn_7100A13A40(AkUInt32 in_uNumBuckets) {
+        m_uCount = 0;
+        if (!m_buckets.Resize(in_uNumBuckets)) {
+            return false;
+        }
+        for (AkUInt32 i = 0; i < m_buckets.m_length; ++i) {
+            m_buckets.m_items[i] = 0;
+        }
+        return true;
+    }
+
     AkNodeArray<T*> m_buckets;  // +0x0
     AkUInt32 m_uCount;          // +0x10
 };
@@ -96,6 +111,11 @@ public:
                            bool in_bNotify);
     // The entry of a group, made and added when missing (fn_7100A15550; 0 without memory).
     TUnk_A17B50* fn_7100A15550(TUnk_SwitchArg in_arg);
+    // The entry of a group: the one in its kind's list, else a new one (fn_7100A15550); 0 without memory. Inlined; it
+    // takes the group by value (fn_7100A15660 passes its own copy on unchanged to fn_7100A15780). Role name, not
+    // the original's.
+    // Defined in classes/TUnk_A17B50.h (it needs the entry's type).
+    TUnk_A17B50* GetOrAddEntry(TUnk_SwitchArg in_arg);
 
     // Registers a monitor for a group (fn_7100A144C0; lead: SubscribeSwitch); 1 on success.
     AkUInt32 fn_7100A144C0(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
@@ -114,13 +134,41 @@ public:
     // found (fn_7100A16260 compares the answer with 1 and then reads the value's bits as a switch id).
     AKRESULT fn_7100A14C60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue, const void* in_pUnused);
 
+    // Sizes the three entry lists (g_akHashPrimes[5], [1], [3] buckets) and gives group {0x83, kind 1} the default
+    // 64.0f; AK_InsufficientMemory when it cannot (fn_7100A138E0; fn_71009D1520 calls it; inferred: the manager's
+    // Init).
+    AKRESULT fn_7100A138E0();
+    // Sets the group's default value through its entry (made when missing; TUnk_A17B50::fn_7100A181C0); false
+    // without memory (fn_7100A15200; the bank reader fn_71009EF140 passes each parameter's float; lead: a default
+    // parameter value).
+    bool fn_7100A15200(TUnk_SwitchArg in_arg, AkReal32 in_fValue);
+    // Copies in_ramp into the group's entry (made when missing); false without memory (fn_7100A15460; the bank reader
+    // fn_71009EF140 calls it).
+    bool fn_7100A15460(TUnk_SwitchArg in_arg, const TUnk_A171C0Ramp& in_ramp);
+    // Binds the group to a built-in parameter (0 for none): the entry (made when missing) keeps it,
+    // fn_7100A15780 takes the group out of the bindings first and m_builtInBindings[in_uParam] gets it
+    // (fn_7100A15660; the bank reader fn_71009EF140 passes a byte it read).
+    void fn_7100A15660(TUnk_SwitchArg in_arg, AkUInt32 in_uParam);
+    // Takes the group out of every m_builtInBindings list (fn_7100A15780, not written; the result is not read).
+    void fn_7100A15780(TUnk_SwitchArg in_arg);
+    // Drives the group in_arg by the game parameter in_param through a curve of the points: a watcher
+    // (TUnk_E5ACE0::fn_7100A19340) set on the group's entry (made when missing); AK_InvalidParameter for a missing
+    // group or parameter, AK_InsufficientMemory without the entry (fn_7100A15C20; fn_7100A15D80 converts the points
+    // and calls it).
+    AKRESULT fn_7100A15C20(TUnk_SwitchArg in_param, TUnk_SwitchArg in_arg, TUnk_9DA4A0::Point* in_pPoints,
+                           AkUInt32 in_uNumPoints);
+
     // +0x0: the entries by group kind (indexed by the kind byte; fn_7100A138E0 sizes these three, kinds 3 (states)
     // and 4 (game parameters) are kept elsewhere)
     TUnk_SwitchEntryHashList<TUnk_A17B50> m_entries[3];
     // +0x48: raised around an entry's value removal (fn_7100A14B60), which is refused with AK_Fail while it is
     // positive (role unproven)
     AkInt16 m_sRemoveDepth;
-    AkUInt8 pad_4A[0xA6];
+    AkUInt8 pad_4A[0x6];
+    // +0x50: the groups bound to each built-in parameter, by the parameter's number (fn_7100A15660 adds; 0 is
+    // none and stays empty; role unproven)
+    AkNodeArray<TUnk_SwitchArg> m_builtInBindings[10];
+
     TUnk_96A5E0 m_lock;  // +0xF0 (write-locked by every member but fn_7100A15060, which reads)
 };
 extern TUnk_SwitchMgr* g_pSwitchMgr;  // lbl_71011CA648 (the name is not the original's)
