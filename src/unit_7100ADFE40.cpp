@@ -44,6 +44,45 @@ SpatialBox TUnk_E605B8_Item::fn_7100AE0530() const {
     return m_bounds;
 }
 
+SpatialPairRecord* SpatialPairStore::fn_7100AE0560(const TUnk_AE0560* in_pKey) {
+    TUnk_AE05C0Item* pItem = m_records.FindOne(in_pKey->m_uId);
+    return pItem ? &pItem->m_record : NULL;
+}
+
+SpatialPairRecord* SpatialPairStore::fn_7100AE05C0(const TUnk_AE0560* in_pKey) {
+    AkUInt32 key = in_pKey->m_uId;
+    TUnk_AE05C0Item* pItem = m_records.FindOne(key);
+    if (pItem) {
+        return &pItem->m_record;
+    }
+    pItem = AkNew(10, TUnk_AE05C0Item());
+    if (!pItem) {
+        return NULL;
+    }
+    pItem->m_key = key;
+    if (!m_records.Insert(pItem)) {
+        AkDelete(10, pItem);
+        return NULL;
+    }
+    return &pItem->m_record;
+}
+
+void SpatialPairStore::fn_7100AE0720() {
+    for (TUnk_AE3D00<TUnk_AE05C0Item>::IteratorEx it = m_records.BeginEx(); it.pItem != NULL;) {
+        TUnk_AE05C0Item* pItem = it.pItem;
+        it = m_records.Erase(it);
+        AkDelete(10, pItem);
+    }
+}
+
+AkUInt64 TUnk_AE2330::fn_7100AE2330() {
+    SpatialNodeOwner* pOwner = fn_7100ADABB0()->fn_7100B16860(m_ownerKey);
+    if (pOwner) {
+        return pOwner->fn_7100B01120();
+    }
+    return ~0ULL;
+}
+
 bool SpatialNodeShape::fn_7100AEB7E0() {
     if (m_bOpen) {
         return true;

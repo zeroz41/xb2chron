@@ -175,15 +175,127 @@ void fn_7100ADDB00();
 // SpatialPairEntry, SpatialPairArray and TUnk_ADE120 are declared in unit_7100B49580.h (SpatialPathSet holds one).
 // What fn_7100AE0560 (unit_7100ADFE40) finds: two pair groups (role names, not the original's).
 struct SpatialPairRecord {
+    // The destructor empties both groups first (inline in fn_7100AE05C0 / fn_7100AE0720, then the members' own).
+    ~SpatialPairRecord() { fn_7100ADF110(); }
     // Empties both groups under g_spatialPairLock's write lock (callers in unit_7100ADFE40).
     void fn_7100ADF110();
 
     TUnk_ADE120 m_first;   // +0x0
     TUnk_ADE120 m_second;  // +0x18
 };
+// What SpatialPairStore keys its records by: an object with a 32-bit id at +0x8 (fn_7100AE0560 / fn_7100AE05C0 read
+// it; the callers hold it next to the store). Named after the function; the names are not the original's.
+struct TUnk_AE0560 {
+    AkUInt8 pad_0[0x8];
+    AkUInt32 m_uId;  // +0x8 (role unproven)
+};
+// TUnk_AE05C0Item (role: SpatialPairItem), an item of SpatialPairStore's table (0x40 bytes from pool 10): the key first, the next item last (role names).
+struct TUnk_AE05C0Item {
+    AkUInt32 m_key;                // +0x0: the TUnk_AE0560's id
+    SpatialPairRecord m_record;    // +0x8
+    TUnk_AE05C0Item* pNextItem;    // +0x38
+};
+// TUnk_AE3D00 (role: SpatialHashList), a chained hash list keyed by 32-bit ids, the next item inside the item (inferred the SDK's AkHashListBare: buckets
+// from pool 0, the bucket the key modulo the bucket count). The names are not the original's.
+template <typename T_ITEM>
+struct TUnk_AE3D00 {
+    AkUInt32 HashSize() const { return m_table.m_length; }
+    // The item of in_key, or null (inferred AkHashListBare::FindOne).
+    T_ITEM* FindOne(AkUInt32 in_key) {
+        if (HashSize() > 0) {
+            AkUInt32 uiTable = in_key % HashSize();
+            T_ITEM* pItem = m_table.m_items[uiTable];
+            while (pItem) {
+                if (pItem->m_key == in_key) {
+                    break;
+                }
+                pItem = pItem->pNextItem;
+            }
+            return pItem;
+        }
+        return NULL;
+    }
+
+    // Walks the items so that the current one can be erased (inferred AkHashListBare::IteratorEx).
+    struct IteratorEx {
+        AkNodeArray<T_ITEM*>* pTable;
+        AkUInt32 uiTable;
+        T_ITEM* pItem;
+        T_ITEM* pPrevItem;
+    };
+    IteratorEx BeginEx() {
+        IteratorEx returnedIt;
+        if (HashSize() > 0) {
+            returnedIt.pTable = &m_table;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = m_table.m_items[0];
+            returnedIt.pPrevItem = NULL;
+            while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
+                returnedIt.pItem = m_table.m_items[returnedIt.uiTable];
+            }
+        } else {
+            returnedIt.pTable = NULL;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = NULL;
+            returnedIt.pPrevItem = NULL;
+        }
+        return returnedIt;
+    }
+    // Unlinks the iterator's item and returns the iterator of the next one (inferred AkHashListBare::Erase).
+    IteratorEx Erase(const IteratorEx& in_rIter) {
+        IteratorEx returnedIt;
+        returnedIt.pTable = in_rIter.pTable;
+        returnedIt.uiTable = in_rIter.uiTable;
+        returnedIt.pItem = in_rIter.pItem->pNextItem;
+        returnedIt.pPrevItem = in_rIter.pPrevItem;
+        while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
+            returnedIt.pPrevItem = NULL;
+            returnedIt.pItem = returnedIt.pTable->m_items[returnedIt.uiTable];
+        }
+        if (in_rIter.pPrevItem) {
+            in_rIter.pPrevItem->pNextItem = in_rIter.pItem->pNextItem;
+        } else {
+            m_table.m_items[in_rIter.uiTable] = in_rIter.pItem->pNextItem;
+        }
+        --m_uiSize;
+        return returnedIt;
+    }
+    // Grows the buckets to the first of g_akHashPrimes above in_uCurrentSize and rehashes the items (the
+    // TUnk_AE05C0Item instance is fn_7100AE3D00; fn_7100AE4100 / fn_7100AE47E0 are the same code over 0x18-byte
+    // items; inferred AkHashListBare::Resize); AK_Fail when none is bigger or out of memory.
+    AKRESULT fn_7100AE3D00(AkUInt32 in_uCurrentSize);
+    // Links in in_pItem; false when there are no buckets (inferred AkHashListBare's insert with its size check:
+    // grown past 0.9 items per bucket).
+    bool Insert(T_ITEM* in_pItem) {
+        AkUInt32 uiSize = HashSize();
+        if (uiSize == 0 || (float)m_uiSize / (float)uiSize > 0.9f) {
+            fn_7100AE3D00(uiSize);
+            if (HashSize() == 0) {
+                return false;
+            }
+        }
+        AkUInt32 uiTable = in_pItem->m_key % HashSize();
+        in_pItem->pNextItem = m_table.m_items[uiTable];
+        m_table.m_items[uiTable] = in_pItem;
+        ++m_uiSize;
+        return true;
+    }
+
+    AkNodeArray<T_ITEM*> m_table;  // +0x0: the buckets
+    AkUInt32 m_uiSize;             // +0x10: the number of items
+};
 class SpatialPairStore {
 public:
-    SpatialPairRecord* fn_7100AE0560(AkUInt64 in_key);
+    // The record of in_pKey, or null (inferred AkHashListBare::Exists).
+    SpatialPairRecord* fn_7100AE0560(const TUnk_AE0560* in_pKey);
+    // The record of in_pKey, a new empty one when there is none; null when out of memory (callers: fn_7100ADEFE0).
+    SpatialPairRecord* fn_7100AE05C0(const TUnk_AE0560* in_pKey);
+    // Erases and frees every record (callers in unit_7100B28E90's range: fn_7100B2CFA0, fn_7100B2D500, fn_7100B2DFB0).
+    void fn_7100AE0720();
+
+private:
+    AkUInt8 pad_0[0x48];
+    TUnk_AE3D00<TUnk_AE05C0Item> m_records;  // +0x48
 };
 // A value and its key, as fn_7100ADDC90 answers them.
 struct SpatialPair {
@@ -195,8 +307,8 @@ struct SpatialPair {
 // unit_7100AF0380's file and unit_7100B4DC40's).
 class SpatialPairIter {
 public:
-    // Reads in_pStore's record of in_key under g_spatialPairLock (the first array, or the second when in_bSecond).
-    void fn_7100ADDA00(AkUInt64 in_key, SpatialPairStore* in_pStore, AkInt32 in_bSecond);
+    // Reads in_pStore's record of in_pKey's id under g_spatialPairLock (the first array, or the second when in_bSecond).
+    void fn_7100ADDA00(const TUnk_AE0560* in_pKey, SpatialPairStore* in_pStore, AkInt32 in_bSecond);
     void fn_7100ADDB50(SpatialPairArray* in_pArray);  // starts at in_pArray's first value
     bool fn_7100ADDB90();  // past the last entry
     bool fn_7100ADDBC0();  // past the current entry's last value

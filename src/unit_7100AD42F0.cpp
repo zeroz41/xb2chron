@@ -155,10 +155,10 @@ bool fn_7100ADACD0() {
 
 TUnk_96A5E0 g_spatialPairLock;
 
-void SpatialPairIter::fn_7100ADDA00(AkUInt64 in_key, SpatialPairStore* in_pStore, AkInt32 in_bSecond) {
+void SpatialPairIter::fn_7100ADDA00(const TUnk_AE0560* in_pKey, SpatialPairStore* in_pStore, AkInt32 in_bSecond) {
     m_pArray = 0;
     g_spatialPairLock.LockRead();
-    SpatialPairRecord* pRecord = in_pStore->fn_7100AE0560(in_key);
+    SpatialPairRecord* pRecord = in_pStore->fn_7100AE0560(in_pKey);
     if (pRecord) {
         fn_7100ADDB50(in_bSecond ? &pRecord->m_second.m_array : &pRecord->m_first.m_array);
     }
