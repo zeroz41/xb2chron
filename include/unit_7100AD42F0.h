@@ -179,6 +179,11 @@ struct SpatialPairRecord {
     ~SpatialPairRecord() { fn_7100ADF110(); }
     // Empties both groups under g_spatialPairLock's write lock (callers in unit_7100ADFE40).
     void fn_7100ADF110();
+    // Removes in_key's entries (fn_7100ADF180, unit_7100AD42F0; SpatialPairStore::fn_7100AE0840 runs it on every
+    // record, then frees the records left empty).
+    void fn_7100ADF180(AkUInt64 in_key);
+    // Both groups are empty.
+    bool IsEmpty() const { return m_first.m_uCount == 0 && m_second.m_uCount == 0; }
 
     TUnk_ADE120 m_first;   // +0x0
     TUnk_ADE120 m_second;  // +0x18
@@ -222,6 +227,18 @@ struct TUnk_AE3D00 {
         AkUInt32 uiTable;
         T_ITEM* pItem;
         T_ITEM* pPrevItem;
+
+        // The next item, the first of the following buckets after the last of one (inferred
+        // AkHashListBare::IteratorEx::operator++).
+        IteratorEx& operator++() {
+            pPrevItem = pItem;
+            pItem = pItem->pNextItem;
+            while (pItem == NULL && ++uiTable < pTable->m_length) {
+                pPrevItem = NULL;
+                pItem = pTable->m_items[uiTable];
+            }
+            return *this;
+        }
     };
     IteratorEx BeginEx() {
         IteratorEx returnedIt;
@@ -292,6 +309,9 @@ public:
     SpatialPairRecord* fn_7100AE05C0(const TUnk_AE0560* in_pKey);
     // Erases and frees every record (callers in unit_7100B28E90's range: fn_7100B2CFA0, fn_7100B2D500, fn_7100B2DFB0).
     void fn_7100AE0720();
+    // Removes in_key from every record (SpatialPairRecord::fn_7100ADF180) and erases and frees the records left
+    // empty (callers in unit_7100B2A640: fn_7100B2CFA0, fn_7100B2D500).
+    void fn_7100AE0840(AkUInt64 in_key);
 
 private:
     AkUInt8 pad_0[0x48];

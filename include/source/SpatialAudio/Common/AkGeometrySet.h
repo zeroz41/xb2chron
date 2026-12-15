@@ -231,6 +231,20 @@ struct SpatialVec3f {
         return v;
     }
     float Length() const { return sqrtf(X * X + Y * Y + Z * Z); }
+    // Scales this to unit length, to the zero vector when its length is 0 (the SDK's Normalize role; inferred from
+    // SpatialNodeShape::fn_7100AEB290, which makes the box's axes with it).
+    void Normalize() {
+        float len = Length();
+        if (len != 0.0f) {
+            X /= len;
+            Y /= len;
+            Z /= len;
+        } else {
+            X = 0.0f;
+            Y = 0.0f;
+            Z = 0.0f;
+        }
+    }
 
     float X;
     float Y;
@@ -752,6 +766,11 @@ void SpatialBoxTree<DATATYPE>::fn_7100B138C0(PartitionVars* a_parVars) {
 struct TUnk_E605B8_Item {
     // A copy of m_bounds (unit_7100ADFE40).
     SpatialBox fn_7100AE0530() const;
+    // Whether in_point is in the item (fn_7100AE37C0 without its second answer; unit_7100ADFE40).
+    bool fn_7100AE3790(const SpatialVec3d& in_point);
+    // The test fn_7100AE3790 and fn_7100B18460 run: m_bounds first, then the item's shape; out_b is a second
+    // answer (role unproven).
+    bool fn_7100AE37C0(const SpatialVec3d& in_point, bool& out_b);
 
     unsigned char pad_0[0xE8];
     SpatialBox m_bounds;  // +0xE8: the box the item is kept under (role read from fn_7100B2BB30; not the original's name)
@@ -1008,16 +1027,28 @@ struct TUnk_AEF020;  // unit_7100B49580.h (SpatialNodeShape::m_seenIDs' items)
 // One side of a SpatialNodeShape (0x3B8 bytes; TUnk_<constructor>: no table, role unknown, the names are not the
 // original's). fn_7100AEDA30 builds it: four TUnk_E604B8 (0x68 each, FNV seed 0x811C9DC5 at +0x8), eight 0x40-byte
 // members (fn_7100B28E90) from +0x1A0, then pointers at +0x398 / +0x3A8 / +0x3B0.
+// The transform a side reads through +0x3A0 (not laid out yet; TUnk_<user>, the name is not the original's).
+struct TUnk_AEAD30Transform;
 struct TUnk_AEDA30 {
     // A point of the side in world space (fn_7100AEAD30, unit_7100ADFE40: the four corners' mean through the
     // transform at +0x3A0; roles read from the code).
     SpatialVec3d fn_7100AEAD30();
+    // The side's two in-plane directions in world space (unit_7100ADFE40: its axes rotated by m_pTransform; roles
+    // read from SpatialNodeShape::fn_7100AEBD50, which projects onto them).
+    SpatialVec3d fn_7100AEAEB0();
+    SpatialVec3d fn_7100AEB000();
 
-    unsigned char pad_0[0x3A8];
+    unsigned char pad_0[0x3A0];
+    // +0x3A0: the transform fn_7100AEAD30 / fn_7100AEAEB0 apply (rotation floats +0x10, position doubles +0x20, scale
+    // floats +0x38); the side is unused while it is null (role read from the code, not the original's name)
+    const TUnk_AEAD30Transform* m_pTransform;
     // +0x3A8: what the side belongs to (only compared: fn_7100AEEC30 against its argument's +0x48; type unknown,
     // role unproven, the name is not the original's)
     const void* m_pSource;
-    unsigned char pad_3B0[0x8];
+    // +0x3B0, +0x3B4: the half extents along fn_7100AEAEB0's and fn_7100AEB000's directions (fn_7100AEBD50 clamps
+    // to them; roles unproven, the names are not the original's)
+    float m_halfWidth;
+    float m_halfHeight;
 };
 
 // A 0x70-byte item fn_7100AF36C0 makes for fn_7100AF0CB0 (from a pool, freed by fn_7100AF2020), kept in a
@@ -1038,6 +1069,19 @@ struct TUnk_AEE500 {
 
 // Something that joins owners (role name, not the original's): m_owners (+0x58, length +0x60) lists them; an owner
 // keeps the ones it is in at its own +0x58.
+// What SpatialNodeShape::fn_7100AEB290 takes (0x3C+ bytes; laid out like the SDK's AkPortalParams: transform
+// front/top/position, extent, enabled; inferred, so TUnk_<function>, the names are not the original's).
+struct TUnk_AEB290Params {
+    // The position by value (the doubles are copied as doubles, all read before the shape's are written).
+    SpatialVec3d GetPosition() const { return m_position; }
+
+    SpatialVec3f m_front;     // +0x0: m_axes[2] once normalized
+    SpatialVec3f m_top;       // +0xC: m_axes[1] once normalized
+    SpatialVec3d m_position;  // +0x18: m_center
+    SpatialVec3f m_extent;    // +0x30: m_halfExtents
+    bool m_bEnabled;          // +0x3C: m_bEnabled
+};
+
 struct SpatialNodeShape {
     // The functions below are in unit_7100ADFE40. An owner's "root id" is fn_7100B01120 (its tree root's key).
     // True when it has two owners whose trees' roots differ (compares their roots' ids).
@@ -1085,6 +1129,25 @@ struct SpatialNodeShape {
     float fn_7100AEC800(const SpatialVec3d& in_point) const;
     // 0.5 - 0.5 * cos of half that angle (0.5 when in_point is on the face).
     float fn_7100AEC730(const SpatialVec3d& in_point) const;
+    // Takes the box (centre, normalized front/top axes and their cross product, half extents) and the enabled flag
+    // from in_params, sets m_bOpen and runs fn_7100AEB370 (roles read from the code).
+    void fn_7100AEB290(const TUnk_AEB290Params& in_params);
+    // Recomputes the sides from the box (calls fn_7100AEB150 / fn_7100AEAEB0 / fn_7100AEB000 / fn_7100AEAD30; not
+    // read yet).
+    void fn_7100AEB370();
+    // in_point projected onto side in_uSide (0: m_sideA, 1: m_sideB; the other side when that one has no transform)
+    // and clamped to its half extents, in out_point; false when neither side has a transform (roles read from the
+    // code).
+    bool fn_7100AEBD50(AkUInt32 in_uSide, const SpatialVec3d& in_point, SpatialVec3d& out_point);
+    // With fn_7100AED090's answer (or when in_bForce): fn_7100AEBEC0; false otherwise. out_bHit starts false.
+    bool fn_7100AECFD0(const SpatialVec3d& in_point, SpatialNodeOwner* in_pOwner, SpatialNodeOwner*& out_pFirst,
+                       SpatialNodeOwner*& out_pSecond, float& out_fA, float& out_fB, bool& out_bHit,
+                       bool in_bForce) const;
+    // The owners in_point goes between and two distances (sets out_bHit; not read in full yet). in_bInside is
+    // fn_7100AED090's second answer.
+    bool fn_7100AEBEC0(const SpatialVec3d& in_point, SpatialNodeOwner* in_pOwner, SpatialNodeOwner*& out_pFirst,
+                       SpatialNodeOwner*& out_pSecond, float& out_fA, float& out_fB, bool in_bInside,
+                       bool& out_bHit) const;
     // The functions below are in TUnk_E604B8.cpp's unit (roles read from their code and callers).
     // The item of side in_uSide (0 or 1, fn_7100AEC9F0).
     TUnk_AEE500* fn_7100AEE500(unsigned int in_uSide);
