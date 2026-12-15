@@ -47,7 +47,9 @@ public:
         if (obj->m_prev != nullptr) {
             if (obj->m_next != nullptr) {
                 obj->m_prev->m_next = obj->m_next;
-                obj->m_next->m_prev = obj->m_prev;
+                // the next object is read before m_prev (LayerObjTopLayout::updateDispOffLayout's register order)
+                T* next = obj->m_next;
+                next->m_prev = obj->m_prev;
             } else {
                 m_tail = obj->m_prev;
                 m_tail->m_next = nullptr;

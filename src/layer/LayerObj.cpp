@@ -1579,16 +1579,19 @@ void LayerObjTopLayout::workLayoutCreate(const void* resource) {
     m_renderInfo.m_pixelHeight = 0;
 }
 void LayerObjTopLayout::updateDispOffLayout(LayerResUpdateInfo& info, const LayerRenderView* view) {
-    for (LayerBase* obj = m_objList.m_head; obj != nullptr;) {
-        LayerBase* next = obj->m_next;
+    // SW2 reads the release bit from the update copy (csel on s_nStkIdx == s_nDebIdx) and takes the next object in
+    // each branch (the release one reads it with m_prev in one ldp)
+    LayerBase* obj = m_objList.m_head;
+    while (obj != nullptr) {
         LayerObj* layer = static_cast<LayerObj*>(obj);
-        if (layer->isFlag(LayerObj::FLAG_RELEASE)) {
-            m_objList.removeList(obj);
-            mm::mtl::PtrSingleton<LayerManager>::sys()->m_objManager->m_deleteList.addListNotNull(obj);
-        } else {
+        if (!(layer->getUpdateFlags() & LayerObj::FLAG_RELEASE)) {
+            obj = layer->m_next;
             layer->applyBegin(info, view);
+        } else {
+            obj = obj->m_next;
+            m_objList.removeList(layer);
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_objManager->m_deleteList.addListNotNull(layer);
         }
-        obj = next;
     }
     if (m_renderFlags & RENDER_TEXTURE) {
         m_texObj->applyBegin(info, view);
