@@ -38,6 +38,18 @@ struct TUnk_A919A0Params {
 class TUnk_A90F80 {
 public:
     bool fn_7100A90F80() const;  // its target (+0) is 0x2000000 or 0x4000000
+
+    AkInt64 m_eTarget;  // +0x0: the target fn_7100A919A0 is given (the name is not the original's)
+
+private:
+    AkUInt8 pad_8[0x10];
+
+public:
+    // +0x18, +0x1C: the buffer tick it started at and its length in buffers (fn_7100A91420 sets them from the audio
+    // manager's tick and the time in ms at g_uSampleRate / g_uNumSamplesPerFrame; the voice's fn_7100A434F0 skips its
+    // pause behind a zero-length stop). The names are not the original's.
+    AkUInt32 m_uStartTick;
+    AkUInt32 m_uDuration;
 };
 
 // The transition manager (named after its first function); one instance, lbl_71011CA638.

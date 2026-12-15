@@ -10,6 +10,10 @@ struct TUnk_A39CA0Shared {
     // fn_7100A39560 (unit_7100A35800): hands in_iDelta to fn_7100A32D40 for the object of each entry of the list
     // (TUnk_9FA300::fn_71009FA520 passes 0; role unproven).
     void fn_7100A39560(AkInt32 in_iDelta);
+    // fn_7100A395A0 / fn_7100A39600 (unit_7100A35800): count a pause up / down (+0xD8) on the object of each entry
+    // of the list; the voice's pause (fn_7100A434F0) and resume (fn_7100A435C0) call them (roles from those callers).
+    void fn_7100A395A0();
+    void fn_7100A39600();
 };
 
 // A 0x10-byte member with an out-of-line constructor (fn_7100A39CA0: no shared object, id -1) and destructor

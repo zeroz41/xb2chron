@@ -508,6 +508,24 @@ struct AkNodeVoiceSource {
     AkUInt16 pad_C_7 : 9;
 };
 
+// What TUnk_A46230::fn_7100A462A0 copies (u16 counts at +0x0 and +0x2, a u32 count at +0x4 size the copy; not mapped).
+// The name is not the original's.
+struct TUnk_A462A0Record;
+
+// The voice's +0x360 object (0x28 bytes from pool 6; the voice's fn_7100A43760 makes it, its destructor gives it back).
+// Members in unit_7100A46060: the constructor fn_7100A46230 zeroes the five words, the destructor fn_7100A46240 gives
+// the blocks at +0x0, +0x18 and +0x20 back to pool 5, fn_7100A462A0 copies a TUnk_A462A0Record into pool-5 blocks
+// (false when it could not). No table; named after its constructor (role unproven).
+class TUnk_A46230 {
+public:
+    TUnk_A46230();
+    ~TUnk_A46230();
+    bool fn_7100A462A0(const TUnk_A462A0Record* in_pData);
+
+private:
+    AkUInt8 pad_0[0x28];
+};
+
 // table 0x7100E5BE80: a voice (constructor fn_7100A41ED0, destructor fn_7100A423F0; unit AkHashTable by address);
 // 0x388 bytes. Bases: TUnk_E5C0B0 at +0, TUnk_E5C0D8 at +0x10, the voice context level TUnk_A44420 at +0x18. Its own
 // primary slots 3..29 are declared in order (named after its table's entries); slots 3, 4, 12 and 22 implement the
@@ -554,9 +572,14 @@ public:
     // Slot 21: fills io_pRecord from the voice (the voice context level's slot 13, fn_7100A44420, has the same body).
     virtual void fn_7100A443C0(TUnk_9FA500Record* io_pRecord, bool in_bFlag);
     void fn_7100A445A0(TUnk_A445A0Params* in_pParams) override;  // slot 22
+    // Slot 23: the context level's slot 15 (fn_7100A45020) for the voice: the offsets raise the values, then
+    // m_fPitchOffset and m_fLPFOffset are added.
     virtual void fn_7100A44F60();
-    virtual void fn_7100A434F0(bool in_bFlag);  // slot 24
-    virtual void fn_7100A435C0();               // slot 25
+    // Slots 24/25: pause and resume (inferred the SDK's _Pause/_Resume): mark m_bPaused, pause or resume the context
+    // (fn_71009FD4A0), count the shared parameter set's pauses, queue action 2 (not from a transition) / 3 and pause or
+    // resume the play/stop transition. A pause is skipped once stopped or paused, or behind a zero-length stop.
+    virtual void fn_7100A434F0(bool in_bFromTransition);  // slot 24
+    virtual void fn_7100A435C0();                          // slot 25
     virtual void fn_7100A44200(AkUInt32 in_eReason, AkInt32 in_iTime);  // slot 26: empty here (fn_7100A43230 passes 13 and the fade time)
     // Slot 27: the priority for a distance (the voice context level's slot 18, fn_7100A45200, has the same body).
     virtual void fn_7100A450E0(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation);
@@ -601,6 +624,23 @@ public:
     void fn_7100A45720(AkUInt32 in_eMode);
     TUnk_A90F80* fn_7100A44210();  // m_pPlayStopTransition (fn_7100A935A0 reads it)
     TUnk_A90F80* fn_7100A44220();  // m_pPauseResumeTransition
+    // The below-threshold behavior (answer) and the virtual queue behavior (out_eQueue), asked of m_pNode once and kept
+    // in the +0x303 bits (inferred the SDK's CAkPBI::GetVirtualBehavior; callers fn_7100A94040, TUnk_1CBA30's
+    // fn_7100A94560, fn_7100AC8180).
+    AkUInt32 fn_7100A44150(AkUInt32& out_eQueue);
+    // By that behavior: 2 marks the context m_bForceVirtual, 1 stops the voice in mode in_eMode (fn_7100A45720); the
+    // node's fn_7100A4BC60 calls it (inferred the SDK's ForceVirtualize).
+    void fn_7100A45B40(AkUInt32 in_eMode);
+    // Once (m_bCountedInLimiters): counts the voice in each limiter's m_uCountedVoices and in TUnk_1CBA30's
+    // s_uVirtualCount, and in s_uCountB (fn_7100A94000) when its behaviors (fn_7100A44150) are 2 and not 1 (the
+    // reverse of fn_7100A45F40's count; callers fn_7100AC6EA0, fn_7100AC8180; role unproven).
+    void fn_7100A45C20();
+    // Its reverse: once counted, counts the voice out again (fn_7100A94020, fn_7100A93FE0). in_bFlag is not read (the
+    // callers in this unit pass false; fn_7100A425A0, fn_7100A428A0, fn_7100AC6EA0 call it).
+    void fn_7100A44040(bool in_bFlag);
+    // Replaces m_pCopiedData with a new one holding a copy of in_pData (dropped again when the copy fails; caller
+    // fn_7100A84500; role unproven).
+    void fn_7100A43760(const TUnk_A462A0Record* in_pData);
 
 private:
     AkUInt8 pad_220[0x10];
@@ -616,7 +656,17 @@ public:
     AkNodeArray<TUnk_E57AD0Gain> m_gains;
 
 private:
-    AkUInt8 pad_248[0x28];
+    AkUInt8 pad_248[0xC];
+
+public:
+    // +0x254, +0x258: added to the context's values of parameter ids 2 and 3 (inferred the SDK's pitch and low-pass
+    // filter; slot 23 and the context level's slot 15 apply them after the offsets; the constructor zeroes them). The
+    // names are not the original's.
+    AkReal32 m_fPitchOffset;
+    AkReal32 m_fLPFOffset;
+
+private:
+    AkUInt8 pad_25C[0x14];
 
 public:
     // +0x270: the id the playing-id registry (TUnk_A56450::fn_7100A57E20) files the voice under (the name is not the
@@ -636,9 +686,9 @@ private:
 
 public:
     // +0x288: the indexed object the parameters name at +0x8 (the constructor stores it; TUnk_E5A360's constructor adds
-    // a reference and its destructor releases it). Inferred the SDK's CAkPBI::m_pInstigator role (unproven); the name is
-    // not the original's.
-    TUnk_A1F340* m_pInstigator;
+    // a reference and its destructor releases it). A node's indexable base: fn_7100A44150 hands it to m_pNode's slot 86
+    // (fn_7100A53120). Inferred the SDK's CAkPBI::m_pInstigator role (unproven); the name is not the original's.
+    TUnk_E54428* m_pInstigator;
 
     // +0x290: the constructor's in_pSource (the source nodes read its id and media kind; inferred the SDK's
     // CAkPBI::m_pSource; the name is not the original's).
@@ -699,7 +749,13 @@ public:
     // (role unproven; the name is not the original's).
     AkUInt8 m_eSourceState : 4;
     AkUInt8 pad_302_7 : 1;
-    AkUInt8 pad_303_0 : 8;
+    // +0x303 bits 0..2 and 3..6 (bits 8..14 of the run): the out value and the answer of m_pNode's fn_7100A4A820 (an
+    // answer of 3 becomes 2 or 1 by m_pNode's slot 86), kept by fn_7100A44150 the first time; bit 7 (bit 15) marks them
+    // kept. Inferred the SDK's virtual queue / below-threshold behaviors (the node's own field names have them the other
+    // way round); the names are not the original's.
+    AkUInt8 m_eVirtualQueueBehavior : 3;
+    AkUInt8 m_eBelowThresholdBehavior : 4;
+    AkUInt8 m_bVirtualBehaviorKept : 1;
     // +0x304 bit 0 (bit 16 of the run): set by command 3, cleared by command 4 with argument 1 (fn_7100A44330; role
     // unproven; the name is not the original's).
     AkUInt8 m_bCommand3Seen : 1;
@@ -710,10 +766,11 @@ public:
     // +0x304 bit 4 (bit 20 of the run): set by slot 0 (fn_7100A433C0) the first time it runs; TUnk_E5A360's slot 0
     // does nothing once it is set (inferred the SDK's CAkPBI::m_bWasStopped role; the name is not the original's).
     AkUInt8 m_bWasStopped : 1;
-    // +0x304 bit 5 (bit 21): set when fn_7100A45720 fades the voice out; bit 6 (bit 22): fn_7100A45720 stops at once
-    // when it is set (roles unproven; the names are not the original's).
+    // +0x304 bit 5 (bit 21): set when fn_7100A45720 fades the voice out; bit 6 (bit 22): set by the pause (slot 24,
+    // fn_7100A434F0), cleared by the resume (slot 25, fn_7100A435C0); fn_7100A45720 stops a paused voice at once
+    // (inferred the SDK's m_bWasPaused; the names are not the original's).
     AkUInt8 m_bStopFading : 1;
-    AkUInt8 m_bStopAtOnce : 1;
+    AkUInt8 m_bPaused : 1;
     // +0x304 bit 7 (bit 23): set the first time fn_7100A42AC0 runs, which then calls the context's fn_71009FA480
     // (role unproven; the name is not the original's).
     AkUInt8 m_bLoopCountRead : 1;
@@ -778,8 +835,8 @@ public:
     // original's).
     TUnk_9CD6A0* m_pNote;
 
-private:
-    AkUInt8 pad_360[0x8];
+public:
+    TUnk_A46230* m_pCopiedData;  // +0x360: made by fn_7100A43760 (the name is not the original's)
 
 public:
     // +0x368: the limiters the voice is in (one inline slot at +0x368; GrowArray fn_7100A46060; inferred the SDK's

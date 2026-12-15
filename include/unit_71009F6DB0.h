@@ -634,7 +634,10 @@ public:
     AkUInt8 m_bHeld : 1;
     AkUInt8 pad_1F8_3 : 1;
     AkUInt8 m_bBit4 : 1;  // bit 4: slot 16's base body clears it (role unproven)
-    AkUInt8 pad_1F8_5 : 3;
+    AkUInt8 pad_1F8_5 : 2;
+    // bit 7: set by the voice's fn_7100A45B40 when its below-threshold behavior is 2 (inferred the SDK's forced
+    // virtualization; the name is not the original's)
+    AkUInt8 m_bForceVirtual : 1;
     AkUInt8 pad_1F9[0xF];
 };
 

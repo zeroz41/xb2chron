@@ -109,7 +109,7 @@ void TUnk_E5BE80::fn_7100A45720(AkUInt32 in_eMode) {
         m_eStopMode = in_eMode;
         m_bStopModeSet = true;
     }
-    if (m_bStopAtOnce) {
+    if (m_bPaused) {
         fn_7100A433C0(0, false);
         return;
     }
@@ -363,4 +363,141 @@ void TUnk_A44420::fn_7100A45200(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuat
             pVoice->m_fPriority = newPriority.f;
         }
     }
+}
+
+void TUnk_E5BE80::fn_7100A434F0(bool in_bFromTransition) {
+    if (m_bWasStopped || m_bPaused) {
+        return;
+    }
+    TUnk_A90F80* pTrans = m_pPlayStopTransition;
+    if (pTrans && pTrans->fn_7100A90F80() && pTrans->m_uDuration == 0) {
+        return;
+    }
+    m_fLevel = 0.0f;
+    m_params.m_fFadeRatio = 0.0f;
+    m_bPaused = true;
+    if (!in_bFromTransition) {
+        fn_7100A21EE0(2, this);
+    }
+    if (m_pPlayStopTransition) {
+        g_pTransitionManager->fn_7100A91F40(m_pPlayStopTransition);
+    }
+    fn_71009FD4A0(true);
+    if (m_paramSet.m_pShared) {
+        m_paramSet.m_pShared->fn_7100A395A0();
+    }
+}
+
+void TUnk_E5BE80::fn_7100A435C0() {
+    if (m_bPaused && !m_bWasStopped) {
+        fn_71009FD4A0(false);
+        if (m_paramSet.m_pShared) {
+            m_paramSet.m_pShared->fn_7100A39600();
+        }
+        m_bPaused = false;
+        fn_7100A21EE0(3, this);
+        if (m_pPlayStopTransition) {
+            g_pTransitionManager->fn_7100A91F70(m_pPlayStopTransition);
+        }
+    }
+}
+
+void TUnk_E5BE80::fn_7100A44F60() {
+    TUnk_A44420::fn_7100A45020();
+}
+
+void TUnk_A44420::fn_7100A45020() {
+    if (m_params.m_bOffsetsDirty) {
+        if (g_uParamMode == 1) {
+            m_params.m_fValues[2] = 0.0f;
+            m_params.m_fValues[3] = 0.0f;
+            for (AkUInt32 i = 12; i < 24; ++i) {
+                m_params.m_fValues[i] = 0.0f;
+            }
+        }
+        AkNodeArray<TUnk_9FA300ParamOffset>& offsets = m_params.m_offsets.m_items;
+        for (TUnk_9FA300ParamOffset* it = offsets.Begin(); it != offsets.End(); ++it) {
+            AkUInt32 uSlot = it->m_uID <= 30 ? g_aParamSlotOfId[it->m_uID] : 26;
+            m_params.m_fValues[uSlot] = AkMax(m_params.m_fValues[uSlot], it->m_fValue);
+        }
+        m_params.m_bOffsetsDirty = false;
+        TUnk_E5BE80* pVoice = GetVoice();
+        m_params.m_fValues[2] += pVoice->m_fPitchOffset;
+        m_params.m_fValues[3] += pVoice->m_fLPFOffset;
+    }
+}
+
+AkUInt32 TUnk_E5BE80::fn_7100A44150(AkUInt32& out_eQueue) {
+    if (!m_bVirtualBehaviorKept) {
+        m_bVirtualBehaviorKept = true;
+        // The voice's node is a parameter node (TUnk_E5C258 owns the behavior lookup).
+        AkUInt32 eBehavior = static_cast<TUnk_E5C258*>(m_pNode)->fn_7100A4A820(out_eQueue);
+        if (eBehavior == 3) {
+            eBehavior = m_pNode->fn_7100A53120(m_pInstigator) ? 2 : 1;
+        }
+        m_eVirtualQueueBehavior = out_eQueue;
+        m_eBelowThresholdBehavior = eBehavior;
+        return eBehavior;
+    }
+    out_eQueue = m_eVirtualQueueBehavior;
+    return m_eBelowThresholdBehavior;
+}
+
+void TUnk_E5BE80::fn_7100A45B40(AkUInt32 in_eMode) {
+    AkUInt32 eQueue;
+    AkUInt32 eBehavior = fn_7100A44150(eQueue);
+    if (eBehavior == 1) {
+        fn_7100A45720(in_eMode);
+    } else if (eBehavior == 2) {
+        m_bForceVirtual = true;
+    }
+}
+
+void TUnk_E5BE80::fn_7100A45C20() {
+    if (m_bCountedInLimiters) {
+        return;
+    }
+    m_bCountedInLimiters = true;
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->m_uCountedVoices++;
+    }
+    AkUInt32 eQueue;
+    if (fn_7100A44150(eQueue) == 2 && eQueue != 1) {
+        TUnk_1CBA30::fn_7100A94000();
+    }
+    ++TUnk_1CBA30::s_uVirtualCount;
+}
+
+void TUnk_E5BE80::fn_7100A44040(bool in_bFlag) {
+    if (!m_bCountedInLimiters) {
+        return;
+    }
+    m_bCountedInLimiters = false;
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->m_uCountedVoices--;
+    }
+    AkUInt32 eQueue;
+    if (fn_7100A44150(eQueue) == 2 && eQueue != 1) {
+        TUnk_1CBA30::fn_7100A94020();
+    }
+    TUnk_1CBA30::fn_7100A93FE0();
+}
+
+void TUnk_E5BE80::fn_7100A43760(const TUnk_A462A0Record* in_pData) {
+    if (m_pCopiedData) {
+        AkDelete(6, m_pCopiedData);
+        m_pCopiedData = nullptr;
+    }
+    m_pCopiedData = AkNew(6, TUnk_A46230());
+    if (m_pCopiedData) {
+        if (m_pCopiedData->fn_7100A462A0(in_pData)) {
+            return;
+        }
+        if (m_pCopiedData) {
+            AkDelete(6, m_pCopiedData);
+        }
+    }
+    m_pCopiedData = nullptr;
 }
