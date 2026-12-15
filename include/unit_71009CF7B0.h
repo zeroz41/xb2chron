@@ -661,9 +661,15 @@ public:
     // +0x8: the action that runs (the audio manager's fn_71009E36E0 reads its type at +0x34 and casts a 0x503 one
     // to the play-and-continue action; lead: the SDK's pAction)
     TUnk_E58508* m_pAction;
-    AkUInt8 pad_10[0xC];
-    TUnk_E57C70Source m_source;  // +0x1C (role unproven)
-    AkUInt8 pad_34[0x4];
+    // +0x10 / +0x18: the buffer tick the action is due at and the tick it was paused at (the audio manager's
+    // fn_71009E2300 moves the due tick on by the paused time; inferred the SDK's LaunchTick / PausedTick)
+    AkUInt32 m_uLaunchTick;
+    AkUInt32 m_uLaunchFrameOffset;  // +0x14 (inferred, role unproven)
+    AkUInt32 m_uPausedTick;
+    // +0x1C (role unproven); its m_uC (+0x30) is the playing id the audio manager's fn_71009E0D20 matches
+    TUnk_E57C70Source m_source;
+    // +0x34: the pauses still to resume (fn_71009E0D20 counts it down; inferred the SDK's ulPauseCount)
+    AkUInt32 m_uPauseCount;
     AkUInt32 m_playingID;         // +0x38
     TUnk_A70410* m_pGameObj;  // +0x40: null for a global action
 };

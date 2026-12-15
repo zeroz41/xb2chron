@@ -91,6 +91,11 @@ public:
     void fn_71009E5300();  // the playback state becomes 1
     // Gives the running transition back to the transition manager once it has reached its target (fn_71009E5310).
     void fn_71009E5310();
+    // Gives the held pause transition back (when there is a user) and takes in_pTransition in its place, adding
+    // in_pUser to its users; in_pUser is kept at m_pTransitionUser (fn_71009E4DF0; lead: SetPauseResumeTransition).
+    AKRESULT fn_71009E4DF0(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in_pUser);
+    // The same for the play/stop transition at m_pTransition (fn_71009E4E70; lead: SetPlayStopTransition).
+    AKRESULT fn_71009E4E70(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in_pUser);
 
     TUnk_A90F80* m_pPauseTransition;  // +0x40: given back by the destructor (role unproven)
     TUnk_A90F80* m_pTransition;       // +0x48 (role unproven)
@@ -110,7 +115,10 @@ public:
     AkUInt8 pad_CF[0x11];
     TUnk_E5C0D8* m_pTransitionUser;   // +0xE0: passed with the transitions given back (role unproven)
     TUnk_E54428* m_pInstigator;       // +0xE8: a reference is held
-    AkUInt8 pad_F0[0x18];
+    // +0xF0: pauses counted on the action itself; the audio manager's fn_71009E3D80 hands them to the pending action
+    // it pauses (all but one while it waits, all of them once paused) and clears them on the way (role unproven)
+    AkUInt32 m_uActionPauseCount;
+    AkUInt8 pad_F4[0x14];
     TUnk_PlayMidiEvent m_midiEvent;   // +0x108: 0xFF channel from the constructor (role unproven)
     AkUInt8 pad_114[0x4];
     TUnk_9CD6A0* m_pMidiNote;         // +0x118: a reference is held (role unproven)

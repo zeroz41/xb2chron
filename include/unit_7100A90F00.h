@@ -47,6 +47,10 @@ public:
     TUnk_A90F80* fn_7100A919A0(const TUnk_A919A0Params& in_rParams, AkUInt32 in_eList);
     // Gives a transition back: drops in_pUser from its users (inferred the SDK's RemoveTransitionUser).
     void fn_7100A91EC0(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in_pUser);
+    // Adds in_pUser to a transition's users (array at +0x28, count +0x30, capacity +0x34, grown by half from pool 0):
+    // AK_Success, or AK_Fail when it is already there or the array cannot grow (inferred the SDK's
+    // AddTransitionToList role; not written).
+    AKRESULT fn_7100A91CA0(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in_pUser);
     void fn_7100A91F40(TUnk_A90F80* in_pTransition);  // state +0x3C: 0 -> 1, 3 -> 2
     void fn_7100A91F70(TUnk_A90F80* in_pTransition);
     // Points a running transition at a new target, value, time and curve (inferred the SDK's ChangeParameter).
