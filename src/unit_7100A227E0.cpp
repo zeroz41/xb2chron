@@ -73,6 +73,27 @@ void fn_7100A22970() {
 
 void fn_7100A22980() {}
 
+// lbl_71011CB220 (proposed name, not the original's): the pool of the layer-container contexts. File-local: the
+// original reaches it with adrp/add, not through the GOT.
+static TUnk_1CB220Pool<TUnk_E5B118> s_layerContextPool;
+// The pool's New: its only caller (fn_71009F7400) is not written yet.
+template TUnk_E5B118* TUnk_1CB220Pool<TUnk_E5B118>::fn_7100A24880();
+
+void TUnk_E5ACF8::fn_7100A4BFC0() {
+    if (m_pChildData && (m_pChildData->m_iActiveCount > 0 || m_pChildData->m_iUserCount > 0)) {
+        for (AkNodeArray<TUnk_E5B118*>::Iterator it = m_contexts.BeginIt(); it != m_contexts.EndIt();) {
+            TUnk_E5B118* pContext = *it;
+            m_contexts.Erase(it.pItem);
+            if (pContext->m_pOwner->m_bContinuousValidation) {
+                fn_7100A52140(true);
+            }
+            pContext->fn_7100A22F00();
+            s_layerContextPool.fn_7100A24A40(pContext);
+        }
+    }
+    TUnk_E5B8A0::fn_7100A4BFC0();
+}
+
 TUnk_E5ACF8::TUnk_E5ACF8() : m_bContinuousValidation(false) {}
 
 TUnk_E5ACF8::~TUnk_E5ACF8() {
