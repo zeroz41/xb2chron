@@ -74,15 +74,64 @@ public:
     TUnk_E55BC0* m_pCtx;          // +0x48: the context that owns it
 };
 
-// An item of a switch context's chain (0x50 bytes; constructor fn_710097EF00 and destructor fn_710097EF40 in
-// unit_7100979E10): the next item and the segment context it plays. Role names, not the original's.
-class TUnk_97EF00 {
+// A counted pointer to a context: counts the context up when it takes it (AddRef) and releases that count
+// (fn_7100973740) when it lets it go (lead, inferred: the SDK's CAkSmartPtr). Role name, not the original's.
+template <class T>
+class AkCountedPtr {
 public:
-    TUnk_97EF00* m_pNext;  // +0x0
-    TUnk_E565A0* m_pCtx;   // +0x8
+    explicit AkCountedPtr(T* in_pT) : m_pT(in_pT) {
+        if (m_pT) {
+            m_pT->AddRef();
+        }
+    }
+    ~AkCountedPtr() { Release(); }
+
+    AkCountedPtr& operator=(T* in_pT) {
+        if (in_pT) {
+            in_pT->AddRef();
+        }
+        T* pOld = m_pT;
+        m_pT = in_pT;
+        if (pOld) {
+            pOld->fn_7100973740();
+        }
+        return *this;
+    }
+    void Release() {
+        if (m_pT) {
+            m_pT->fn_7100973740();
+            m_pT = 0;
+        }
+    }
+    T* operator->() const { return m_pT; }
+    operator T*() const { return m_pT; }
 
 private:
-    unsigned char pad_10[0x40];
+    T* m_pT;
+};
+
+// An item of a switch context's chain (0x50 bytes; constructor fn_710097EF00 and destructor fn_710097EF40 in
+// unit_7100979E10): the next item and the segment context it plays (counted while the item holds it). Role names, not
+// the original's.
+class TUnk_97EF00 {
+public:
+    explicit TUnk_97EF00(TUnk_E565A0* in_pCtx);
+    ~TUnk_97EF00();
+
+    TUnk_97EF00* m_pNext;              // +0x0
+    AkCountedPtr<TUnk_E565A0> m_pCtx;  // +0x8
+    AkInt64 m_iTime;                   // +0x10: zeroed by the constructor (role unproven)
+    bool m_bStarted;                   // +0x18: cleared by the constructor (role unproven)
+
+private:
+    unsigned char pad_19[0x27];
+
+public:
+    TUnk_CtxTransition m_transition;  // +0x40: time 0, curve 4 from the constructor (role unproven)
+    // +0x48: three flags the constructor clears (roles unproven).
+    AkUInt8 m_bFlag0 : 1;
+    AkUInt8 m_bFlag1 : 1;
+    AkUInt8 m_bFlag2 : 1;
 };
 
 // An item of TUnk_E55BC0's m_values (0x20 bytes).

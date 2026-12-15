@@ -8,6 +8,7 @@
 #include "unit_71009743E0.h"
 #include "unit_7100A5D500.h"
 #include "unit_7100A54B80.h"
+#include "AkAudiolib/Common/AkKeyArray.h"  // AkStateMap
 
 // Wwise (Audiokinetic) sound-engine node classes with no symbols, RTTI or donor (neither Switch 1 nor the 2.0.0
 // dump holds them). The classes are known by their tables only (TUnk_<table>, or TUnk_<constructor> where no table
@@ -71,6 +72,8 @@ public:
     void fn_7100975B80(bool& out_bOwn, AkInt32& out_value);
     // m_bOwnTiming and the own tempo (0 without own timing) (fn_71009C9D60 asks).
     void fn_7100975BF0(bool& out_bOwnTiming, AkReal32& out_fTempo);
+    // Slot 21 (fn_7100974EE0, not written): the track and the segment hand kinds other than 4 to it.
+    bool fn_7100977330(AkNodeActionParams& io_params) override;
     void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
     void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
     void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
@@ -150,6 +153,10 @@ public:
     virtual ~TUnk_E56158();
     void fn_7100A4CE60() override;  // slot 41: fn_7100986260
 
+    // Reads the base values from the bank data (unit_71009827E0, not written; the track's and the switch's readers call
+    // it first with false and go on with the data after it).
+    AKRESULT fn_71009852A0(AkUInt8*& io_pData, AkUInt32& io_uDataSize, bool in_bFlag);
+
     // Empties the lists of the unit's default rule (lbl_71011CA2D8); called by fn_710096F600.
     static void fn_71009861E0();
 
@@ -180,6 +187,8 @@ public:
     AkUInt32 fn_710097D390();  // the first item's position
     AkUInt32 fn_710097D3A0();  // m_count less the last item's position
     AkUInt32 fn_710097D3C0();  // the last item's position less the first's
+
+    bool fn_7100977330(AkNodeActionParams& io_params) override;      // slot 21: a seek here, else the base's
 
     virtual AkUInt32 fn_7100A083C0();
     virtual AkUInt32 fn_7100A083D0();
@@ -251,21 +260,35 @@ private:
 };
 
 // The common head of TUnk_E54EB8 (a leaf, slot 2 answers 1) and TUnk_E56578 (a node with children, slot 2 answers 0):
-// no table or constructor of its own is seen; fn_710097A6E0 builds both heads the same way (owner, 0, 1, 0, 50000).
-// TUnk_E56578's destructor deletes its children through slot 0 (lead, inferred: the music playlist's nodes). Role
-// name, not the original's.
+// no table or constructor of its own is seen; the track TUnk_E54A90 builds both heads the same way (owner, 0, 1, 0,
+// 50000). TUnk_E56578's destructor deletes its children through slot 0 (lead, inferred: the music playlist's nodes,
+// the SDK's CAkRSNode / CAkRSSub / CAkRSSegment). Role names, not the original's.
 class TUnk_E56578;
+
+// A play-list item's loop counts (copied as one 6-byte value from the bank item into the node). Role names, not the
+// original's.
+struct AkPlaylistLoop {
+    AkInt16 m_iLoop;
+    AkInt16 m_iLoopMin;
+    AkInt16 m_iLoopMax;
+};
 
 class TUnk_PlaylistNode {
 public:
+    explicit TUnk_PlaylistNode(TUnk_E56578* in_pParent)
+        : m_pParent(in_pParent), m_uPlaylistItemID(0), m_loop{1, 0, 0}, m_uWeight(50000) {}
     virtual ~TUnk_PlaylistNode() {}
     virtual AkUInt32 fn_710097AFB0() = 0;  // slot 2: whether the node is a leaf (role unproven)
 
 protected:
     TUnk_E56578* m_pParent;  // +0x8: the node holding this one in its children (the name is not the original's)
 
-private:
-    unsigned char pad_10[0x10];
+public:
+    // +0x10..+0x1F: the play-list item's id, loop counts and weight, copied from the bank's 0x1E-byte play-list item
+    // (fn_710097A2A0 for the root; 50000 is the default weight). Role names, not the original's.
+    AkUInt32 m_uPlaylistItemID;  // +0x10
+    AkPlaylistLoop m_loop;       // +0x14
+    AkUInt32 m_uWeight;          // +0x1C
 };
 
 // table 0x7100E54EB8: three slots (destructors and one returning 1); 0x28 bytes (the deleting destructor's size).
@@ -276,6 +299,108 @@ public:
 
 private:
     unsigned char pad_20[0x8];
+};
+
+// table 0x7100E56578 (destructor fn_7100986600 in unit_7100986600; built inline by the track TUnk_E54A90, which also
+// holds one as its play-list root); 0x40 bytes: a playlist node with children (they are deleted through their slot 0
+// and given back to pool 2).
+class TUnk_E56578 : public TUnk_PlaylistNode {
+public:
+    explicit TUnk_E56578(TUnk_E56578* in_pParent)
+        : TUnk_PlaylistNode(in_pParent), m_eMode(0), m_bUsingWeight(false), m_bShuffle(true), m_bMarked(false),
+          m_uAvoidRepeatCount(0) {}
+    ~TUnk_E56578() override;
+    AkUInt32 fn_710097AFB0() override;  // slot 2: fn_7100989A50 (0)
+
+    // Sets m_bMarked here and, the first time, up the parents (called by fn_710097A6E0).
+    void fn_71009866E0();
+
+    // Deletes the children and empties the list, keeping its block (inline in the track's destructor and
+    // fn_710097A2A0).
+    void RemoveAllChildren() {
+        for (TUnk_PlaylistNode** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+            TUnk_PlaylistNode* pChild = *it;
+            if (pChild) {
+                pChild->~TUnk_PlaylistNode();
+                fn_710096C3B0(2, pChild);
+            }
+        }
+        m_children.m_length = 0;
+    }
+
+private:
+    AkNodeArray<TUnk_PlaylistNode*> m_children;  // +0x20
+
+public:
+    // +0x30..+0x39: the bank play-list item's mode (random / sequence), weight and shuffle flags and avoid-repeat
+    // count (fn_710097A2A0 copies them for the root, which keeps m_bUsingWeight false). Role names, not the original's.
+    AkUInt32 m_eMode;              // +0x30
+    bool m_bUsingWeight;           // +0x34
+    bool m_bShuffle;               // +0x35
+
+private:
+    bool m_bMarked;  // +0x36 (role unproven; the name is not the original's)
+
+public:
+    AkUInt16 m_uAvoidRepeatCount;  // +0x38
+};
+
+// An item of the track's play list as fn_710097A0E0 unpacks it from the bank (0x1E packed bytes -> 0x20): the
+// segment id (0 for a node with children), the item's id, its child count, then the values fn_710097A2A0 and
+// fn_710097A6E0 copy into the play-list nodes (lead, inferred: the SDK's AkMusicRanSeqPlaylistItem). Role names, not
+// the original's.
+struct TUnk_97A2A0Item {
+    AkUInt32 m_segmentID;          // +0x0
+    AkUInt32 m_playlistItemID;     // +0x4
+    AkUInt32 m_uNumChildren;       // +0x8
+    AkUInt32 m_eMode;              // +0xC
+    AkPlaylistLoop m_loop;         // +0x10
+    AkUInt32 m_uWeight;            // +0x18
+    AkUInt16 m_uAvoidRepeatCount;  // +0x1C
+    bool m_bUsingWeight;           // +0x1E
+    bool m_bShuffle;               // +0x1F
+};
+
+// table 0x7100E54A90 (constructor fn_7100979E10, created by fn_710097A0A0); 0x178 bytes; type id 11. The node with a
+// play list (lead, inferred: the SDK's CAkMusicRanSeqCntr): its root node and, per key, a play-list state it keeps
+// across plays (slot 2 of the state destroys it).
+class TUnk_E54A90 : public TUnk_E56158 {
+public:
+    TUnk_E54A90();
+    virtual ~TUnk_E54A90();
+    static TUnk_E54A90* fn_710097A0A0();
+
+    // Reads the base values, then the play list (count, then 0x1E-byte items) from the bank data; the play list's own
+    // result is not passed on. 91 for a node that is not of type 11, 52 without memory for the items.
+    AKRESULT fn_710097A0E0(AkUInt8* in_pData, AkUInt32 in_uDataSize);
+    // Empties the play list and the states, copies the first item into the root and builds its children from the
+    // items after it.
+    AKRESULT fn_710097A2A0(TUnk_97A2A0Item* in_pItems);
+    // Builds in_uNumItems children of in_pParent from io_pItems (moved past every item it reads; not written).
+    AKRESULT fn_710097A6E0(TUnk_E56578* in_pParent, TUnk_97A2A0Item*& io_pItems, AkUInt32 in_uNumItems);
+    // The state kept for in_key, null when none.
+    TUnk_PlaylistInfo* fn_710097ABE0(AkUInt32 in_key);
+    // Keeps a copy of in_pInfo (for in_uCount items) under in_key, destroying the one it replaces.
+    bool fn_710097AC40(AkUInt32 in_key, TUnk_PlaylistInfo* in_pInfo, AkUInt16 in_uCount);
+
+    bool fn_7100977330(AkNodeActionParams& io_params) override;  // slot 21: not for kind 4, else the base's
+    AkUInt32 fn_71009F7400() override;                            // slot 87: fn_710097A5F0 (not written)
+    AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;          // slot 91: category 10 children only
+    AkUInt32 fn_7100A083C0() override;                            // slot 93: 3
+    AkUInt32 fn_7100A083D0() override;                            // slot 95: 11
+
+private:
+    // Deletes the play-list nodes under the root and destroys the kept states (both lists keep their blocks).
+    void flushPlaylist() {
+        m_playlistRoot.RemoveAllChildren();
+        for (AkStateMap<AkUInt32, TUnk_PlaylistInfo*>::Iterator it = m_infos.Begin(); it != m_infos.End(); ++it) {
+            (*it).item->fn_7100A60260();
+        }
+        m_infos.m_length = 0;
+    }
+
+    TUnk_E56578 m_playlistRoot;                         // +0x128 (the name is not the original's)
+    AkStateMap<AkUInt32, TUnk_PlaylistInfo*> m_infos;  // +0x168 (the name is not the original's)
 };
 
 // table 0x7100E565A0 (constructor fn_710098AD80 -> fn_71009784A0, destructor fn_710098ADE0 -> fn_71009784F0;
@@ -442,6 +567,7 @@ private:
 // table 0x7100E55A28: 0x90 bytes (the deleting destructor's size); destructor with no work of its own.
 class TUnk_E55A28 : public TUnk_E565A0 {
 public:
+    explicit TUnk_E55A28(TUnk_E565A0* in_pParent);  // fn_710097ED90
     ~TUnk_E55A28() override;
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;
     void fn_7100973B40() override;  // slot 15: fn_710097EE70
@@ -452,6 +578,13 @@ public:
 // A free function of the unit at 0x7100970940 (AkMeterManager by address): sets lbl_71011CA2D4 to 1 and
 // lbl_71011CA2D5 to in_bFlag.
 void fn_7100970940(bool in_bFlag);
+// Free functions of the same unit (0x7100970380, 0x71009705E0): the seek of a music node to a time in milliseconds or
+// to a fraction of its duration for a game object and playing id (lead, inferred: the SDK's music renderer
+// SeekTimeAbsolute / SeekPercent); the segment's and switch's slots 21 and 22 return their answer.
+bool fn_7100970380(TUnk_E54108* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_iSeekTime,
+                   bool in_bSnapToMarker);
+bool fn_71009705E0(TUnk_E54108* in_pNode, AkReal32 in_fSeekPercent, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID,
+                   bool in_bSnapToMarker);
 // A free function of the same unit (0x7100970960): makes the TUnk_971F40 a root context shares (fn_7100971F40) for
 // in_rParams and in_pGameObj (lead, inferred: the SDK's CAkMusicRenderer::AddChild; its owner class is unproven).
 AKRESULT fn_7100970960(TUnk_E54930* in_pCtx, TUnk_E57C70Source& in_rParams, TUnk_A70410* in_pGameObj);
