@@ -36,6 +36,9 @@ public:
     void fn_71009CC8C0(TUnk_E57C70* in_pCtx);
     void fn_71009CBE00(TUnk_E57C70* in_pCtx);  // TUnk_E57C70::fn_71009CB300 calls it; not written
     void fn_71009CC9E0(TUnk_E57C70* in_pCtx);
+    // Called when a MIDI clip context mutes (TUnk_E57AD0::fn_71009CA100): for the context's entry, posts a 0x80
+    // event for each of its due notes (role inferred: note-offs); not written.
+    void fn_71009CC3C0(TUnk_E57C70* in_pCtx);
 
     TUnk_E57C70* m_pFirstCtx;                // +0x8 (the name is not the original's)
     AkNodeArray<TUnk_E57CC8Entry> m_entries;  // +0x10 (the name is not the original's)

@@ -2,6 +2,7 @@
 #define UNIT_71009C9530_H
 
 #include "unit_71009CCCF0.h"
+#include "unit_71009827E0.h"  // TUnk_E55D50 (the node at +0xE0)
 #include "unit_71009743E0.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A6FA10.h"
@@ -65,9 +66,22 @@ public:
     void fn_710097B7A0() override { fn_71009CB370(); }
 
     bool fn_71009C9E90(const AkUInt8* in_pData);  // whether the media handle holds in_pData
+    // Whether the media handle holds in_pEntry (the manager's fn_71009CD520 stops the contexts that use it).
+    bool fn_71009C9E80(TUnk_9F33E0* in_pEntry);
+    // Slot 7: drops the node held at m_pNode, then asks m_pMidiNode and its parents (up to the first that has its
+    // own) for property 0x49 (m_uArg) and the flag given after it (m_uState: the bus index entry); looks that node
+    // up (m_pNode, a reference held) and whether it is there (inferred: the clip's MIDI target node). Not written:
+    // 40 words apart in block placement only (the original tests the item once per index entry).
+    bool fn_71009CA980() override;
+    // Property 0x48 of m_pMidiNode or its first parent that has its own; when it is 0, the own tempo of the first
+    // parent with its own timing (0 without one).
+    AkReal32 fn_71009C9D60();
+    // Sets in_pKey's gain (fn_71009CA220) and mutes the context (m_bDisabled) when the product of the gains is 0;
+    // the manager hears of it then (the E55D50 node's fn_71009849A0 / fn_7100984A40 call it).
+    void fn_71009CA100(const TUnk_A43A80Arg* in_pKey, AkReal32 in_fGain, bool in_bFlag);
 
     TUnk_E57CC8* m_pMgr;            // +0xD8 (the name is not the original's)
-    TUnk_A4BE10* m_pMidiNode;       // +0xE0: a reference is held (role unproven; the name is not the original's)
+    TUnk_E55D50* m_pMidiNode;       // +0xE0: a reference is held (role unproven; the name is not the original's)
     TUnk_A6F9E0* m_pMedia;          // +0xE8: fills m_handle (role unproven; the name is not the original's)
     TUnk_9EB340 m_handle;           // +0xF0 (the name is not the original's)
     TUnk_E57D08 m_track;            // +0x110: the MIDI track reader (the name is not the original's)

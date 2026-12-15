@@ -25,6 +25,8 @@ void TUnk_9F3320::fn_71009EBEC0() {
     m_gameSync.fn_7100A5B1C0();
 }
 
+void TUnk_9F3320::fn_71009ED520(TUnk_9EFBA0Item* in_pItem) {}
+
 void TUnk_9F3320::fn_71009F0220(AkUInt32 in_uBankID, AkUInt32 in_eBankType) {
     TUnk_9F67C0Key key = {in_uBankID, in_eBankType};
     TUnk_9EB7D0* pSlot = m_bankList.fn_71009F67C0(key, 0);

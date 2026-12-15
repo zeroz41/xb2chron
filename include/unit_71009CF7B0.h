@@ -273,9 +273,10 @@ public:
     ~TUnk_9EB340() { fn_71009EB340(); }
 
 private:
-    AkUInt8 pad_0[0x10];
+    AkUInt8 pad_0[0x8];
 
 public:
+    TUnk_9F33E0* m_pEntry;  // +0x8: the media entry fn_71009EB640 takes (the name is not the original's)
     AkUInt8* m_pData;  // +0x10: the in-memory data (the name is not the original's)
     AkUInt32 m_uSize;  // +0x18: its size (the name is not the original's)
 };
@@ -640,6 +641,9 @@ public:
 
     void fn_71009F35C0(AkUInt32* in_pArg);
     void fn_71009F3240(AkUInt32 in_uID);
+    // Does nothing in this build: TUnk_E5E8A0's slot 8 (fn_7100A908A0) calls it with the queued command (a report
+    // stub, role inferred).
+    void fn_71009ED520(TUnk_9EFBA0Item* in_pItem);
     void fn_71009EBF40();
     void fn_71009EC140();
     // Drops a bank slot's media references (when it holds them), under the lock.
