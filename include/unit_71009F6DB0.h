@@ -533,7 +533,7 @@ struct TUnk_9FA300Params {
         m_offsets.m_items.removeAll();
         m_uSourceFlag = 0;
         for (AkUInt32 i = 0; i < 4; ++i) {
-            m_fAux[i] = 0.0f;
+            m_uAux[i] = 0;
         }
         m_uTrackKey = 0;
         m_fFadeRatio = 1.0f;
@@ -553,7 +553,9 @@ struct TUnk_9FA300Params {
     // +0x100: the product of the voice's gains and fades, at least 0 (the voice's slot 15 and the context level's slot
     // 16 compute it; inferred the SDK's fade ratio; the name is not the original's).
     AkReal32 m_fFadeRatio;
-    AkReal32 m_fAux[4];  // +0x104: Clear() zeroes them (no reader found yet; role unproven)
+    // +0x104: Clear() zeroes them; TUnk_9FA300::fn_71009FD4D0 tests them as words (any set keeps the context
+    // tracked; role unproven, the name is not the original's)
+    AkUInt32 m_uAux[4];
     AkUInt32 m_uTrackKey;  // +0x114
     void* m_pExtra;  // +0x118: 0 from the constructor only (type not recovered; role unproven)
     // +0x120: a mask of parameters (0x3FFC00C from the constructor; slot 10 tests bit 0) (role unproven; the name is
@@ -575,6 +577,14 @@ template <typename T, AkUInt32 N>
 struct AkNodePool4HybridArray;  // unit_7100A64F90.h
 struct TUnk_D9B00Out;           // unit_71009D4A80.h
 
+// What TUnk_9FA300::fn_71009FD5A0 fills per plug-in context (0x10 bytes; the callers fn_7100AC1B20 / fn_7100AC6EA0 keep
+// an array of them). Role names, not the original's.
+struct TUnk_9FD5A0Item {
+    AkUInt32 m_uID;                 // +0x0: the context's slot 2 answer (role unproven)
+    AkUInt32 m_uReserved;           // +0x4: 0 (role unproven)
+    AK::IAkPluginParam* m_pParam;   // +0x8: the context's parameters
+};
+
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
     // fn_71009F93A0 (not written: the near-miss is in lane w40's wip): the context of in_pNode played on in_pGameObj.
@@ -589,6 +599,13 @@ public:
     inline TUnk_A44420* AsVoice();
     // The key of the context's entry (reads +0x20 of the object at +0x1C0).
     AkUInt32 fn_71009FAC30();
+    // One item per plug-in context of m_fxContexts into out_pItems (in_uUnused is not read; callers fn_7100AC1B20,
+    // fn_7100AC6EA0).
+    void fn_71009FD5A0(TUnk_9FD5A0Item* out_pItems, AkUInt32 in_uUnused);
+    // Whether the context stays tracked: m_bAlwaysTracked or an aux word set, else (with a voice tracker and a game
+    // object tracker) the tracker's flags with the voice tracker's slot 6 or its level and key, else its key flags
+    // (callers fn_7100AA1030, fn_7100AB8DA0; role from the body; not written: block-layout near miss).
+    bool fn_71009FD4D0();
     // The attenuation when m_bScaleDistance is set (cached at +0x188, else looked up by the id at +0x16C under the
     // engine's lock; unit_71009CF7B0), else NULL.
     TUnk_9DA4A0* fn_71009DA4A0();
@@ -769,7 +786,7 @@ inline TUnk_A44420* TUnk_9FA300::AsVoice() { return static_cast<TUnk_A44420*>(th
 
 // table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot
 // fn_7100A083D0), 0 from fn_7100A083C0. A node with active children (TUnk_975C60, whose bodies fill its slots 2, 3,
-// 23, 24, 26..28 and 30..34) adding no fields; slots 21 (fn_71009F7520), 87 and 91 are its own.
+// 23, 24, 26..28 and 30..34, and slot 21 fn_71009F7520) adding no fields; slots 87 and 91 are its own.
 class TUnk_E58FB0 : public TUnk_975C60 {
 public:
     TUnk_E58FB0();

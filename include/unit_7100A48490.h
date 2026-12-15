@@ -1374,6 +1374,10 @@ class TUnk_975C60 : public TUnk_E54528 {
 public:
     void fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj) override;  // slot 2: fn_7100975C60
     void fn_7100977320() override;  // slot 3: fn_7100975D80
+    // Slot 21 (fn_71009F7520, unit_71009F7060; the tables of TUnk_E58FB0, TUnk_E5B198, TUnk_E5B8A0 and TUnk_E5CEB0 hold
+    // it): while m_pChildData is in use, slot 21 on each child from the last one, skipping children with an output bus
+    // when io_params comes from a bus; whether any answered true.
+    bool fn_7100977330(AkNodeActionParams& io_params) override;
     void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23
     void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24
     void fn_7100976540(AkReal32 in_fMuteRatio, const TUnk_A43A80Arg* in_pItem, bool in_bIsFromBus) override;

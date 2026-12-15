@@ -13,7 +13,8 @@
 // table 0x7100E59D90 (D2 fn_7100A02710, D0 fn_7100A029B0 traps: abstract; 0xE8 bytes): a node level directly under the
 // node root, beside TUnk_E5C258, with a child array at +0xD0. Adds slots 87 (the child count) and 88 (pure). Its
 // destructor is inline (TUnk_E59980's has it inlined; its own copy comes out with the table at the end of the unit).
-// It overrides the root's slots 11..14, 16, 18, 19 and 42 (42 not written: a visitor argument); 70 and 71 are the root's.
+// It overrides the root's slots 11..14, 16, 18, 19 and 42 (42 not written: the walker's slot 2 is called through the
+// table, so the parameter's type is a non-final base of TUnk_E5CD48); 70 and 71 are the root's.
 class TUnk_E59D90 : public TUnk_A4BE10 {
 public:
     TUnk_E59D90() {}

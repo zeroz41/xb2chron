@@ -22,6 +22,19 @@ AkUInt32 TUnk_E60BB0::fn_7100B49580() {
     return m_uHash;
 }
 
+bool SpatialPathNode::fn_7100B49800(const SpatialVec3f& in_from, const SpatialVec3f& in_to,
+                                    const SpatialVec3f& in_point, SpatialVec3f& out_point) const {
+    if (m_pSurface) {
+        const TUnk_B49800* pPlane = m_pSurface->m_pPlane;
+        SpatialVec3f normal = pPlane->m_normal;
+        SpatialVec3f toPlane = normal * pPlane->m_fDist - in_point;
+        AkReal32 fDot = normal.Dot(toPlane);
+        out_point = normal * (fDot + fDot) + in_point;
+        return true;
+    }
+    return m_pEdge->fn_7100AEFDD0(in_to, in_from, out_point);
+}
+
 SpatialTraceScratch::~SpatialTraceScratch() {}
 
 bool SpatialPathSet::fn_7100B49870() {
