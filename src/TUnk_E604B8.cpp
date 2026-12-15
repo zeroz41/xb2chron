@@ -66,6 +66,18 @@ void SpatialNodeShape::fn_7100AEE650() {
     }
 }
 
+bool SpatialNodeShape::fn_7100AEEC30(const TUnk_B29510* in_pItem, AkUInt32& out_uSide) const {
+    if (m_sideA.m_pSource == in_pItem->m_pSource) {
+        out_uSide = 0;
+        return true;
+    }
+    if (m_sideB.m_pSource == in_pItem->m_pSource) {
+        out_uSide = 1;
+        return true;
+    }
+    return false;
+}
+
 // fn_7100AEE2F0 (not written yet) starts a shape side's task through SpatialTaskSlot::fn_7100ADB1E0: the instance
 // (fn_7100AEE3C0) is spelled out here until its caller is.
 template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60B10>(SpatialManager* in_pManager, const AkUInt64& in_shapeID,

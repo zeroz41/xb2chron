@@ -265,7 +265,7 @@ public:
     SpatialPathPool* m_pPool;   // +0x1A0 (the name is not the original's)
 };
 
-inline void SpatialPathSet::Reset() {
+inline void SpatialPathSet::Reset(bool in_bPairs) {
     for (TUnk_E60BB0** it = m_paths.m_pItems, **end = m_paths.m_pItems + m_paths.m_uLength; it != end; ++it) {
         if (*it) {
             (*it)->fn_7100B496C0();
@@ -274,7 +274,9 @@ inline void SpatialPathSet::Reset() {
     }
     m_paths.m_uLength = 0;
     m_table.fn_7100ADCCA0();
-    m_pairs.fn_7100ADE120();
+    if (in_bPairs) {
+        m_pairs.fn_7100ADE120();
+    }
     m_table.m_uBuilt = 0;
     m_uState = 0;
     m_iHold = 3;

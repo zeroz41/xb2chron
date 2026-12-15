@@ -462,6 +462,9 @@ public:
     // Moves a paused pending action back to m_pending (its due tick moved on by the time it was paused), in due-tick
     // order; flushes the action when no list item can be had (inferred TransferToPending; not written).
     void fn_71009E2300(AkActionPending* in_pPending);
+    // Queues in_pPending to run in_uFrameOffset samples on (in_bFlag: bit 0 tested; 0x270 bytes, not written; callers
+    // fn_7100ADD800 and seven more; lead: the SDK's EnqueueOrExecuteAction, inferred).
+    void fn_71009DF360(AkActionPending* in_pPending, AkUInt32 in_uFrameOffset, bool in_bFlag);
     // Resumes the paused pending actions of in_playingID: those paused once more than resumed only count down
     // (inferred ResumePausedPendingItems).
     void fn_71009E0D20(AkUInt32 in_playingID);

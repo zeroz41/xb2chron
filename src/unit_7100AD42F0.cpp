@@ -4,6 +4,8 @@
 #include "classes/TUnk_1CA628.h"  // g_pObjectRegistry's class
 #include "TUnk_E60558.h"        // TUnk_ADCB20
 #include "unit_7100B49580.h"    // TUnk_E60BB0 (SpatialPathSet::m_paths' items)
+#include "unit_71009DB180.h"    // g_pAudioMgr
+#include "unit_7100A64F90.h"    // TUnk_E5D3F0
 
 #include <math.h>
 #include <new>
@@ -34,6 +36,50 @@ AkJobResult fn_7100AD4390() {
 }
 
 void fn_7100AD6A50(void* in_pMsg) {}
+
+AkJobResult fn_7100AD69B0() {
+    return AkJobResult::AkMakeJobNow(
+        [pMgr = g_pSpatialManager] {
+            fn_7100A1F4B0();
+            SpatialManager* pManager = pMgr;
+            bool bChanged = false;
+            for (SpatialListedComponent<TUnk_E60678>* pComp = TUnk_E60678::s_list.m_pLast; pComp; pComp = pComp->m_pPrev) {
+                TUnk_E60678* pSubject = static_cast<TUnk_E60678*>(pComp);
+                bool bUpdated = pSubject->m_blocks.fn_7100B0F1A0();
+                if (bUpdated)
+                    pSubject->m_pGameObj->m_pPositions->m_bFlag = 1;
+                bChanged |= bUpdated;
+            }
+            for (SpatialListedComponent<TUnk_E5E070>* pComp = TUnk_E5E070::s_list.m_pLast; pComp; pComp = pComp->m_pPrev) {
+                TUnk_E5E048* pTracker = pComp->m_pGameObj->m_pTracker;
+                if (!pTracker)
+                    continue;
+                AkUInt64 id = pTracker->m_pGameObj->m_id;
+                SpatialNodeOwner* pOwner = pManager->fn_7100B15380(id == (AkUInt64)-4 ? (AkUInt64)-1 : id);
+                if (!pOwner)
+                    continue;
+                bool bUpdated = pOwner->m_blocks.fn_7100B0F1A0();
+                if (bUpdated)
+                    pTracker->m_pGameObj->m_pPositions->m_bFlag = 1;
+                bChanged |= bUpdated;
+            }
+            if (bChanged) {
+                TUnk_E60420* pAction = AkNew(1, TUnk_E60420());
+                if (pAction) {
+                    AkActionPending* pPending = AkNew(0, AkActionPending(0));
+                    if (pPending) {
+                        pPending->m_pAction = pAction;
+                        g_pAudioMgr->fn_71009DF360(pPending, static_cast<AkUInt16>(g_uNumSamplesPerFrame), false);  // the original loads it with ldrh
+                    }
+                    pAction->Release();
+                }
+            }
+            AkJobResult result;
+            fn_7100A1F4F0();
+            return result;
+        },
+        0, 17);
+}
 
 // The game object's tracker, built (pool 4) when it has none; null when it cannot be built. Inline in the message
 // handlers (the steps fn_7100ADAA20 takes for its component).
@@ -92,6 +138,22 @@ void fn_7100AD7900(const TUnk_AD7720* in_pMsg) {
         for (SpatialListedComponent<TUnk_E60678>* pComp = TUnk_E60678::s_list.m_pLast; pComp; pComp = pComp->m_pPrev)
             static_cast<TUnk_E60678*>(pComp)->fn_7100B3CF60(in_pMsg->m_uKey);
     }
+}
+
+void fn_7100AD7990(const TUnk_AD7990* in_pMsg) {
+    g_pSpatialManager->m_uDirtyFlags |= 8;
+    fn_7100ADABC0();
+    SpatialNodeShape* pShape = g_pSpatialManager->fn_7100B16820(in_pMsg->m_shapeID);
+    if (!pShape)
+        return;
+    AkReal32 fValueA = in_pMsg->m_fValueA;
+    AkReal32 fValueB = in_pMsg->m_fValueB;
+    pShape->m_fValueA = fValueA;
+    pShape->m_fEdgeValue = fValueB;
+    for (int i = 0; i < 4; ++i)
+        pShape->m_sideA.m_edges[i].m_fShapeValue = fValueB;
+    for (int i = 0; i < 4; ++i)
+        pShape->m_sideB.m_edges[i].m_fShapeValue = fValueB;
 }
 
 void fn_7100AD7A10(const TUnk_AD7A10* in_pMsg) {
@@ -277,6 +339,33 @@ void fn_7100ADA740(const AkUInt8* in_pValue) {
     g_spatialSettings.m_uFlag3A = *in_pValue;
 }
 
+void fn_7100ADA760(const TUnk_ADA760* in_pMsg) {
+    if (in_pMsg->m_gameObjID == (AkUInt64)-1) {
+        g_spatialSettings.m_fTimeConstant = in_pMsg->m_fTimeConstant;
+        return;
+    }
+    g_pSpatialManager->m_uDirtyFlags |= 8;
+    fn_7100ADABC0();
+    AkUInt64 key = in_pMsg->m_gameObjID;
+    if (key == (AkUInt64)-4) {
+        key = (AkUInt64)-1;
+    }
+    SpatialNodeOwner* pOwner = g_pSpatialManager->fn_7100B15380(key);
+    if (pOwner) {
+        pOwner->m_blocks.SetTimeConstant(in_pMsg->m_fTimeConstant);
+        return;
+    }
+    TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+    if (!pGameObj)
+        return;
+    TUnk_E60678* pComp = fn_7100ADAA20(pGameObj);
+    if (!pComp)
+        return;
+    pComp->m_blocks.SetTimeConstant(in_pMsg->m_fTimeConstant);
+    if (pGameObj->m_pPositions)
+        pGameObj->m_pPositions->m_bFlag = 1;
+}
+
 AKRESULT fn_7100ADA840() {
     if (g_pSpatialRefTable == NULL) {
         g_pSpatialRefTable = static_cast<TUnk_1CE6C0*>(fn_710096C370(9, sizeof(TUnk_1CE6C0)));
@@ -332,6 +421,23 @@ SpatialManager* fn_7100ADABB0() {
 
 bool fn_7100ADACD0() {
     return g_pSpatialManager->m_uDirtyFlags != 0;
+}
+
+void TUnk_E606A0::fn_7100ADAE00() {
+    m_paths.Reset(false);
+    m_queues[0].m_items.RemoveAll();
+    m_queues[1].m_items.RemoveAll();
+}
+
+void TUnk_E606A0::fn_7100ADAEE0(bool in_bPairs) {
+    m_paths.Reset(in_bPairs);
+    m_queues[0].m_items.RemoveAll();
+    m_queues[1].m_items.RemoveAll();
+    for (TUnk_ADCB20** it = m_children.m_pItems; it != m_children.m_pItems + m_children.m_uLength; ++it) {
+        if (*it)
+            AkDelete(11, *it);
+    }
+    m_children.Term();
 }
 
 // fn_7100AD43A0 (not written yet) starts the components' tasks through SpatialTaskSlot::fn_7100ADB1E0: its instances

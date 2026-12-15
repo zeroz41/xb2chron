@@ -364,6 +364,14 @@ struct TUnk_AD81C0 {
 };
 void fn_7100AD81C0(TUnk_AD81C0* in_pMsg);
 void fn_7100AD8240(TUnk_AD81C0* in_pMsg);
+// Message 6 (fn_7100AD7990): a shape and two values for it; the second also goes to each edge of both its sides
+// (roles unproven; the names are not the original's).
+struct TUnk_AD7990 {
+    AkUInt64 m_shapeID;
+    AkReal32 m_fValueA;  // +0x8: SpatialNodeShape::m_fValueA
+    AkReal32 m_fValueB;  // +0xC: SpatialNodeShape::m_fEdgeValue and its edges' m_fShapeValue
+};
+void fn_7100AD7990(const TUnk_AD7990* in_pMsg);
 // Message 7 (fn_7100AD7A10): a game object, a shape and a value for the object's tracker (role unproven).
 struct TUnk_AD7A10 {
     AkUInt64 m_gameObjID;
@@ -399,6 +407,14 @@ void fn_7100AD8290(const AkUInt64* in_pID);
 void fn_7100ADA550(const SpatialLimitMsg* in_pMsg);  // the default limit or one object's limit
 void fn_7100ADA610(const AkUInt32* in_pValue);       // g_spatialSettings.m_uBudget
 void fn_7100ADA740(const AkUInt8* in_pValue);        // g_spatialSettings.m_uFlag3A
+// The message fn_7100ADA760 handles: a game object id (-1: the default, g_spatialSettings.m_fTimeConstant; -4 stands
+// for the hash's -1) and the time constant its owner's or component's TUnk_B0EA20 takes instead. Role names, not
+// the original's.
+struct TUnk_ADA760 {
+    AkUInt64 m_gameObjID;
+    AkReal32 m_fTimeConstant;  // +0x8
+};
+void fn_7100ADA760(const TUnk_ADA760* in_pMsg);
 
 // The table behind lbl_71011CE6C0 (0x28 bytes from pool 9, built by fn_7100ADA840; read by AkGeometrySet.cpp's unit:
 // fn_7100B24800 finds and releases a counted item by a 32-bit key). Named after its global; the names are not the
@@ -509,7 +525,9 @@ struct TUnk_B29510 {
 
     AkUInt8 pad_0[0x40];
     TUnk_B1F1B0* m_pGeometry;  // +0x40
-    AkUInt8 pad_48[0x8];
+    // +0x48: what SpatialNodeShape::fn_7100AEEC30 compares with its sides' TUnk_AEDA30::m_pSource (type unknown;
+    // role unproven, the name is not the original's)
+    const void* m_pSource;
 };
 // A geometry set as the manager keeps it (TUnk_<function>: no table; inferred: what fn_7100B13DA0 builds from message
 // 9's AkGeometryParams-like TUnk_B13DA0; role names, not the original's).
@@ -770,5 +788,19 @@ AkReal32 fn_7100AD4330(AkReal32 in_fAngle);
 // AkJobResult (x8 is passed through; fn_7100AD69B0, the same kind of function, builds one).
 AkJobResult fn_7100AD4390();
 AkJobResult fn_7100AD43A0(SpatialManager* in_pManager);
+// Kicks a job (slot argument 17, no name) that updates every TUnk_E60678's and every room owner's TUnk_B0EA20 under
+// the engine lock and, when one changed, posts a TUnk_E60420 action to the audio manager (no callers: its address is
+// taken; role read from its code).
+AkJobResult fn_7100AD69B0();
+
+// An action (table lbl_7100E60420, 0x38 bytes from pool 1, type 0x4000) whose slot 9 does nothing but answer
+// AK_Success: posting it makes the audio manager run once more (fn_7100AD69B0's job; role inferred). Its destructor
+// is TUnk_E58508's (slot 0); D0 fn_7100ADD780, slot 9 fn_7100ADD7E0. Named after its table; the name is not the
+// original's.
+class TUnk_E60420 : public TUnk_E58508 {
+public:
+    TUnk_E60420() : TUnk_E58508(0x4000) {}
+    AKRESULT fn_7100A02DD0(AkActionPending* in_pAction) override { return AK_Success; }
+};
 
 #endif

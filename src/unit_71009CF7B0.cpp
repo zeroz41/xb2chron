@@ -361,6 +361,10 @@ void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID)
     g_pExternalStateHandler = in_pHandler;
 }
 
+AKRESULT fn_71009D3CA0(AkEngineJobFunc in_pCallback, AkUInt32 in_eLocation) {
+    return fn_71009D3CC0(g_aEngineCallbacks, in_pCallback, in_eLocation);
+}
+
 void fn_71009D3E20(AKRESULT (*in_pHook)(const TUnk_9EE920Section&, TUnk_9EB7D0*, AkUInt32*, TUnk_A1F340*&)) {
     g_pBankChunkHook = in_pHook;
 }

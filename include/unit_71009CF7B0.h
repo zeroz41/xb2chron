@@ -208,11 +208,16 @@ public:
     TUnk_E57E70* m_pNextItem;
 };
 
+// What the engine's own callback lists hold: a job function answering a job result (fn_7100AD4390 and fn_7100AD69B0
+// are registered through fn_71009D3B80 and removed through fn_71009D3CA0). Role name, not the original's.
+class AkJobResult;  // AkAudiolib/Common/AkHashTable.h
+typedef AkJobResult (*AkEngineJobFunc)();
+
 // The same for the engine's own callback lists g_aEngineCallbacks (vtable lbl_7100E57FB8, 0x20 bytes, items made by
 // fn_71009D3B80). The name is not the original's.
 class TUnk_E57FB8 : public TUnk_E57D28 {
 public:
-    AkGlobalCallbackFunc m_pCallback;
+    AkEngineJobFunc m_pCallback;
     void* m_pCookie;
     TUnk_E57FB8* m_pNextItem;
 };
@@ -239,6 +244,23 @@ struct TUnk_1CA740 {
 // original's).
 extern TUnk_1CA740 g_aGlobalCallbacks[15];
 
+// One location's list of the engine's own callbacks (0x18 bytes, laid out as TUnk_1CA740). The name is not the
+// original's.
+struct TUnk_1CA8A8 {
+    AkUInt32 m_ulNumListItems;
+    TUnk_E57FB8* m_pLast;
+    TUnk_E57FB8* m_pFirst;
+};
+// The engine's own callbacks, one list per location bit (lbl_71011CA8A8, 0x168 bytes = 15 lists; fn_71009D1060 and
+// fn_71009D1AC0 read them; proposed name, not the original's).
+extern TUnk_1CA8A8 g_aEngineCallbacks[15];
+// Removes in_pCallback from every location list of the mask in io_pLists (fn_71009D3CC0, 0x148 bytes, not written:
+// the same steps as fn_71009CF840 over g_aGlobalCallbacks, with a byte table lbl_7100C44790 check); 31 for an empty
+// mask or one past bit 14.
+AKRESULT fn_71009D3CC0(TUnk_1CA8A8* io_pLists, AkEngineJobFunc in_pCallback, AkUInt32 in_eLocation);
+// fn_71009D3CC0 over g_aEngineCallbacks (caller fn_7100AD6A60 with fn_7100AD4390 / 8 and fn_7100AD69B0 / 0x20).
+AKRESULT fn_71009D3CA0(AkEngineJobFunc in_pCallback, AkUInt32 in_eLocation);
+
 // Adds a callback to every location of the mask (allocations from pool 0x10); calls it at once for the register
 // location (bit 0). 31 for no callback or a mask past bit 14, 52 when an allocation fails.
 AKRESULT fn_71009D39E0(TUnk_1CA740* io_pLists, AkGlobalCallbackFunc in_pCallback, AkUInt32 in_eLocation,
@@ -264,7 +286,6 @@ public:
 
 // Calls the plug-ins' global callbacks registered for in_eLocation (2 at the perform prologue, 0x40 at its end;
 // inferred the SDK's global-callback dispatch); answers a job result.
-class AkJobResult;  // AkAudiolib/Common/AkHashTable.h
 AkJobResult fn_71009D1060(AkUInt32 in_eLocation);
 
 // Callees in other units (placeholders; the classes they belong to are not known yet).

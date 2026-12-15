@@ -1100,10 +1100,11 @@ public:
     explicit SpatialPathSet(SpatialPathPoolRef* in_pPoolRef)
         : m_pPoolRef(in_pPoolRef), m_uState(0), m_iHold(3), m_uRays(0), m_uHits(0) { m_table.InitBlocks(); }
     ~SpatialPathSet() { fn_7100ADCBE0(); }
-    // Drops every path (the array is kept), empties the table and the pair group and starts over as built: no
-    // state, held 3 rounds, no rays (inline twice in SpatialNodeShape::fn_7100AED6A0; defined after TUnk_E60BB0 in
+    // Drops every path (the array is kept), empties the table and (in_bPairs) the pair group and starts over as
+    // built: no state, held 3 rounds, no rays (inline twice in SpatialNodeShape::fn_7100AED6A0, in
+    // TUnk_E606A0::fn_7100ADAE00 without the pairs and fn_7100ADAEE0 with a flag; defined after TUnk_E60BB0 in
     // unit_7100B49580.h; role name, not the original's).
-    void Reset();
+    void Reset(bool in_bPairs = true);
 
     // The names below are not the original's (roles unproven).
     SpatialPathPoolRef* m_pPoolRef;  // +0x0: the holder's pool reference, just before it (fn_7100ADA8B0 sets it)
@@ -1134,7 +1135,7 @@ class TUnk_E604B8 {
 public:
     TUnk_E604B8()
         : m_start(), m_direction(), m_normalA(), m_normalB(), m_geometryID(0), m_pSurfaceA(0), m_pSurfaceB(0),
-          m_fLength(0.0f), m_uGroup(0), m_bFixedId(false) {}
+          m_fLength(0.0f), m_fShapeValue(0.0f), m_bFixedId(false) {}
     virtual ~TUnk_E604B8() {}
 
     // Sets m_hash to the FNV-1 hash of in_key, in_value and in_index (fn_7100AEABD0 calls it on its four items
@@ -1180,7 +1181,9 @@ public:
     const TUnk_AEF480Surface* m_pSurfaceA;  // +0x48: the face of m_normalA (role unproven)
     const TUnk_AEF480Surface* m_pSurfaceB;  // +0x50: the face of m_normalB (role unproven)
     AkReal32 m_fLength;           // +0x58: the segment's length along m_direction (role unproven)
-    AkUInt32 m_uGroup;            // +0x5C: fn_7100AEABD0 copies its shape's +0x130 into it (role unproven)
+    // +0x5C: a float (ldr/str s): fn_7100AEABD0 copies its shape's m_fEdgeValue into it, message 6 (fn_7100AD7990)
+    // sets both (role unproven; the name is not the original's)
+    AkReal32 m_fShapeValue;
     bool m_bFixedId;              // +0x60: set, fn_7100AEF610 keeps m_hash (role read from the code)
 };
 
@@ -1228,7 +1231,7 @@ struct TUnk_AEDA30 {
     // +0x3A0: the transform fn_7100AEAD30 / fn_7100AEAEB0 apply (rotation floats +0x10, position doubles +0x20, scale
     // floats +0x38); the side is unused while it is null (role read from the code, not the original's name)
     const TUnk_AEAD30Transform* m_pTransform;
-    // +0x3A8: what the side belongs to (only compared: fn_7100AEEC30 against its argument's +0x48; type unknown,
+    // +0x3A8: what the side belongs to (only compared: fn_7100AEEC30 against TUnk_B29510::m_pSource; type unknown,
     // role unproven, the name is not the original's)
     const void* m_pSource;
     // +0x3B0, +0x3B4: the half extents along fn_7100AEAEB0's and fn_7100AEB000's directions (fn_7100AEBD50 clamps
@@ -1246,6 +1249,7 @@ struct TUnk_AF36C0 {
     AkUInt32 m_key;          // +0x50 (role unproven)
     AkUInt8 pad_54[0x1C];
 };
+
 
 // One of SpatialNodeShape's two 0x10-byte items at +0xAC0, one per side (fn_7100AEE500 hands out the item of a side
 // index from fn_7100AEC9F0; content not read yet). TUnk_<function>; the name is not the original's.
@@ -1349,6 +1353,9 @@ struct SpatialNodeShape {
     void fn_7100AEE640();                                                        // empties m_seenIDs
     // Marks both owners' trees dirty (SpatialNodeOwner::fn_7100B09120).
     void fn_7100AEE650();
+    // Whether one of its sides has in_pItem's source (TUnk_AEDA30::m_pSource against TUnk_B29510::m_pSource):
+    // out_uSide gets 0 for m_sideA, 1 for m_sideB (caller fn_7100AE11A0; role read from the code).
+    bool fn_7100AEEC30(const TUnk_B29510* in_pItem, AkUInt32& out_uSide) const;
     // Whether both sides have a source, different ones, and their points (TUnk_AEDA30::fn_7100AEAD30) are more than
     // FLT_EPSILON (squared) apart.
     bool fn_7100AEEB90();
@@ -1371,7 +1378,12 @@ struct SpatialNodeShape {
     // +0x80: the paths through the shape (SpatialNodeOwner::fn_7100B01E20 picks the shortest; the name is not the
     // original's)
     SpatialPodArray<SpatialRoomPath> m_paths;
-    unsigned char pad_90[0xA8];
+    unsigned char pad_90[0x9C];
+    // +0x12C, +0x130: set by message 6 (fn_7100AD7990); fn_7100AEABD0 copies m_fEdgeValue to its sides' edges
+    // (roles unproven; the names are not the original's)
+    AkReal32 m_fValueA;
+    AkReal32 m_fEdgeValue;
+    unsigned char pad_134[0x4];
     // +0x138, +0x4F0: its two sides (fn_7100AEEB90 compares their points; roles unproven, the names are not the
     // original's)
     TUnk_AEDA30 m_sideA;
@@ -1570,6 +1582,43 @@ public:
     bool m_dirty;                                     // the name is not the original's
 };
 
+// What TUnk_E60678 keeps at +0xE0 and SpatialNodeOwner at +0x160 (TUnk_<function>: the class has no table; role name,
+// not the original's): a pool-0
+// array of 0x10-byte entries, each owning a pool-11 block at +0x8. fn_7100B0EA20 (AkGeometrySet.cpp's unit, also
+// called by fn_7100B00200) frees the blocks, then the array.
+// Roles below read from fn_7100B0F1A0 (once per audio frame: eases each block's values towards their targets with
+// 1 - exp(-dt / time constant), drops blocks that are done; names are not the original's).
+struct TUnk_B0F1A0Record;  // the pool-11 block of an entry (+0x50.. values, +0x84 level, +0x94 state; not typed yet)
+class TUnk_B0EA20 {
+public:
+    struct Item {
+        AkUInt64 m_key;                // role unproven
+        TUnk_B0F1A0Record* m_pRecord;  // freed to pool 11
+    };
+
+    TUnk_B0EA20();  // fn_7100B0E9F0 (run by fn_7100ADAA20 when it builds a TUnk_E60678)
+    void fn_7100B0EA20();
+    // One update (fn_7100B0F1A0; the spatial job fn_7100AD69B0 runs it on every TUnk_E60678 and room owner): true
+    // when a value changed (m_bChanged); the same answer again within one audio frame.
+    bool fn_7100B0F1A0();
+    // Gives the blocks a time constant of their own (message fn_7100ADA760; role name, not the original's).
+    void SetTimeConstant(AkReal32 in_fTimeConstant) {
+        m_fTimeConstant = in_fTimeConstant;
+        m_bOwnTimeConstant = true;
+    }
+
+    AkPoolArray<Item, 0> m_items;  // +0x0
+    AkUInt64 m_uReserved;          // +0x10: only cleared by the constructor in the code read so far (role unproven)
+    AkReal32 m_fTimeConstant;      // +0x18: used instead of g_spatialSettings' when m_bOwnTimeConstant
+    AkReal32 m_fLastTime;          // +0x1C: the time (ms) of the last update
+    AkUInt32 m_uCleared;           // +0x20: only cleared by the constructor in the code read so far (role unproven)
+    AkUInt32 m_uLastFrame;         // +0x24: g_pAudioMgr's frame count at the last update
+    AkUInt32 m_uSpare;             // +0x28: only cleared by the constructor in the code read so far (role unproven)
+    bool m_bChanged;               // +0x2C: the last update's answer
+    bool m_bFirst;                 // +0x2D: set by the constructor, cleared by an update (role unproven)
+    bool m_bOwnTimeConstant;       // +0x2E
+};
+
 // The object a SpatialGraphNode belongs to (role name, not the original's): kept in a hash list by m_key
 // (fn_7100B15380 finds it; next item at +0x80), its node at +0xB0.
 class SpatialNodeOwner {
@@ -1653,6 +1702,12 @@ public:
     // +0x114: set by the same message as TUnk_E60678::m_iLimit (fn_7100ADA550; role unproven, not the original's name)
     int m_iLimit;
     float m_fSpan;  // +0x118: fn_7100B08850 takes the largest over a subtree (role unproven; not the original's name)
+    unsigned char pad_11C[0x44];
+    // +0x160: built by SpatialManager::fn_7100B14B40 with the owner (TUnk_B0EA20's constructor on +0x160); the
+    // spatial job fn_7100AD69B0 updates it (role name, not the original's)
+    TUnk_B0EA20 m_blocks;
+    // up to 0x1A8 bytes: the owners' block pool (fn_7100B1B3C0) steps by 0x1A8
+    unsigned char pad_190[0x18];
 };
 
 // A 0xB8-byte object from pool 9 holding two SpatialBoxTree<TUnk_E605B8_Item*> and one

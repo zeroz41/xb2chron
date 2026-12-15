@@ -70,6 +70,10 @@ public:
     // "CAkLEngine::SendHWSourcesCommands::PreProcess" job; the name is not the original's).
     template <typename F>
     static AkJobResult AkMakeJobNow(F in_func, const char* in_pszName);
+    // The same with the slot's argument in_uArg (fn_7100AD69B0 passes 17 and a null name; the name is not the
+    // original's).
+    template <typename F>
+    static AkJobResult AkMakeJobNow(F in_func, const char* in_pszName, AkUInt32 in_uArg);
 
     unsigned int m_result;
     unsigned long long m_handle;
@@ -380,6 +384,13 @@ AkJobResult AkJobResult::AkMakeJobAfter(F in_func, const char* in_pszName, AkUIn
 template <typename F>
 AkJobResult AkJobResult::AkMakeJobNow(F in_func, const char* in_pszName) {
     AkJob job = AkMakeJob(in_func, in_pszName);
+    return AkJobResult(static_cast<AkJob&&>(job), 1);
+}
+
+// The name is not the original's.
+template <typename F>
+AkJobResult AkJobResult::AkMakeJobNow(F in_func, const char* in_pszName, AkUInt32 in_uArg) {
+    AkJob job = AkMakeJob(in_func, in_pszName, in_uArg);
     return AkJobResult(static_cast<AkJob&&>(job), 1);
 }
 
