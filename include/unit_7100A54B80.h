@@ -131,7 +131,9 @@ public:
         Marker marker;
         AkUInt32 pad_18;
         AkUInt32 playingID;
-        void* pad_20;
+        // +0x20: the label is the notification's own (pool 5): TUnk_E5F870::fn_7100ACA220 frees it once notified
+        // (role from that reader; the name is not the original's).
+        bool bLabelOwned;
     };
     // The 12-byte argument of fn_7100A57860, copied into its info after the event fields.
     struct TypeBit15Data {

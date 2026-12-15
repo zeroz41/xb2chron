@@ -1067,7 +1067,15 @@ public:
     AkNodeArray<TUnk_E57AD0Gain> m_gains;
 
 private:
-    AkUInt8 pad_248[0xC];
+    AkUInt8 pad_248[0x4];
+
+public:
+    // +0x24C: added to the context's value of parameter id 5 (m_fValues[5]) before TUnk_E5F870::fn_7100ACA7C0 turns
+    // the sum into a gain (role inferred: the SDK's make-up gain in dB; the name is not the original's).
+    AkReal32 m_fMakeUpGainDB;
+
+private:
+    AkUInt8 pad_250[0x4];
 
 public:
     // +0x254, +0x258: added to the context's values of parameter ids 2 and 3 (inferred the SDK's pitch and low-pass

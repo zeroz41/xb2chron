@@ -767,7 +767,7 @@ public:
     AkReal32 fn_7100ACD610(AkUInt32 in_uBackFrames) override;  // fn_7100A85500
     AkUInt32 fn_7100993C20() override;                // fn_7100A85730
     AkUInt32 fn_7100993C30() override;                   // fn_7100A85760
-    void fn_7100993C70() override;                    // fn_7100A84F50
+    void fn_7100993C70(bool in_bHasNext) override;    // fn_7100A84F50
     void fn_7100AAE550(TUnk_BufferPosInfo& out_info) override;  // fn_7100A85560
 
     // Read the media header into a position and a count / set them (slot 28's helpers).

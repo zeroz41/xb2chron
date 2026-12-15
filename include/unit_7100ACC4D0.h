@@ -18,7 +18,11 @@ struct TUnk_AnalysisPoint {
 } __attribute__((packed));
 
 struct TUnk_AnalysisData {
-    AkUInt8 pad_0[0x8];
+    // +0x0, +0x4: gains TUnk_E5F870::fn_7100ACA7C0 multiplies its make-up gain by: the first only when the voice's
+    // m_bNormalizeLoudness is set, the second always (inferred the SDK's AnalysisData fLoudnessNormalizationGain and
+    // fDownmixNormalizationGain; the names are not the original's).
+    AkReal32 m_fLoudnessGain;
+    AkReal32 m_fDownmixGain;
     AkUInt32 m_uNumPoints;
     AkReal32 m_fOffset;
     TUnk_AnalysisPoint m_aPoints[1];
@@ -108,7 +112,9 @@ public:
     virtual AkUInt32 fn_7100993C20() { return 0; }
     virtual AkUInt32 fn_7100993C30() { return fn_7100993C20() == 1; }
     virtual AkUInt32 fn_7100993C60() { return 3; }
-    virtual void fn_7100993C70() {}
+    // Slot 33: TUnk_E5F870::fn_7100ACA140 passes whether a next source is queued to the first source and false to
+    // the second; TUnk_E5E160's override (fn_7100A84F50) hands the flag on (bit 0 of w1; role unproven).
+    virtual void fn_7100993C70(bool in_bHasNext) {}
     // Slot 34 fills the position information (current sample, rate 1.0, total samples, sample rate).
     virtual void fn_7100AAE550(TUnk_BufferPosInfo& out_info) = 0;
 

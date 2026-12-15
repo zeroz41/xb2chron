@@ -466,6 +466,65 @@ void TUnk_E5F870::fn_7100ACA330(TUnk_E5BE80* in_pVoice) {
     }
 }
 
+AkReal32 TUnk_E5F870::fn_7100ACA7C0() {
+    TUnk_E5FD28* pSource = m_pSource;
+    TUnk_E5BE80* pVoice = pSource->m_pCtx;
+    AkReal32 fParamDB = pVoice->m_params.m_fValues[5];
+    AkReal32 fMakeUpGainDB = pVoice->m_fMakeUpGainDB + fParamDB;
+    if (fMakeUpGainDB != m_fLastMakeUpGainDB) {
+        AkReal32 fGain = 1.0f;
+        TUnk_AnalysisData* pAnalysis = pSource->m_pAnalysis;
+        if (pAnalysis) {
+            fGain = pAnalysis->m_fDownmixGain;
+            if (pVoice->m_params.m_bNormalizeLoudness)
+                fGain = pAnalysis->m_fLoudnessGain * fGain;
+        }
+        fGain = AK::FastdBToLin(fMakeUpGainDB) * fGain;
+        m_fLastMakeUpGainDB = fMakeUpGainDB;
+        m_fMakeUpGain = fGain;
+    }
+    return m_fMakeUpGain;
+}
+
+void TUnk_E5F870::fn_7100ACA140() {
+    if (!m_pSource->fn_7100993C20())
+        return;
+    if (m_eReleaseState == 1 || (m_eReleaseState == 2 && m_pSource->m_pCtx->m_uPendingOffset != (AkUInt32)-1)) {
+        if (m_bNodesBuilt && m_state.m_eState != 2 && m_state.m_eState != 0x34) {
+            m_pSource->fn_7100993C70(m_pNextSource != 0);
+            if (m_pNextSource && m_pSource->m_bFlag2) {
+                m_pSource->fn_7100993BE0(m_pNextSource);
+                m_pNextSource->fn_7100993C70(false);
+            }
+        }
+    }
+}
+
+void TUnk_E5F870::fn_7100ACA220(TUnk_E5F870State* io_pState) {
+    AkUInt32 uNumMarkers = io_pState->m_uNumMarkers;
+    if (uNumMarkers == 0)
+        return;
+
+    TUnk_A56450::MarkerNotification* pMarkers = m_markers.m_uLength ? m_markers.m_pItems : 0;
+    g_pPlayingIdRegistry->fn_7100A57440(pMarkers + io_pState->m_uFirstMarker, uNumMarkers);
+    // Through a node pointer: the original calls slot 9 virtually (a call on the member itself is devirtualized).
+    TUnk_ACADC0* pNode = &m_passThrough;
+    pNode->fn_7100993B70(uNumMarkers);
+    for (AkInt32 i = 0; i < (AkInt32)uNumMarkers; ++i) {
+        if (m_markers.m_pItems[i].bLabelOwned) {
+            fn_710096C3B0(5, const_cast<char*>(m_markers.m_pItems[i].marker.strLabel));
+            m_markers.m_pItems[i].marker.strLabel = 0;
+        }
+    }
+    AkUInt32 uRemaining = m_markers.m_uLength - uNumMarkers;
+    if (uRemaining)
+        memmove(m_markers.m_pItems, m_markers.m_pItems + uNumMarkers,
+                uRemaining * sizeof(TUnk_A56450::MarkerNotification));
+    m_markers.m_uLength = uRemaining;
+    io_pState->m_uFirstMarker = 0;
+    io_pState->m_uNumMarkers = 0;
+}
+
 AKRESULT TUnk_E5F358::fn_7100ABD600() {
     TUnk_A0B8D0* pList = m_output.fn_7100A2AA40();
     AkUInt32 uNumEntries = pList ? pList->m_entries.m_length : 0;

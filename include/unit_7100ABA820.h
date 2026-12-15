@@ -420,7 +420,12 @@ struct TUnk_E5F870State {
     // +0xC: 0x11 when the voice node stops its source (fn_7100AC5570, fn_7100AC5730, fn_7100AC57B0; role unproven, the
     // name is not the original's)
     AkUInt32 m_uStopCode;
-    AkUInt8 pad_10[0x1C];
+    AkUInt8 pad_10[0x4];
+    // +0x14 / +0x18: the voice's markers to notify, m_markers' first index and count (TUnk_E5F870::fn_7100ACA220
+    // notifies and drops them, then clears both; the names are not the original's).
+    AkUInt32 m_uFirstMarker;
+    AkUInt32 m_uNumMarkers;
+    AkUInt8 pad_1C[0x10];
     AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
 };
 
@@ -513,6 +518,14 @@ public:
     // slot 26 answers true and the node serves in_pVoice) and the analysis data (slot 27). AK_InvalidParameter when
     // no source plays in_pVoice (lead: the SDK's CAkVPLSrcCbxNode::RelocateMedia).
     AKRESULT fn_7100ACA6A0(TUnk_E5BE80* in_pVoice, AkUInt8* in_pNewMedia, AkUInt8* in_pOldMedia);
+    // The voice's make-up gain as a linear factor: the first source's voice's m_fValues[5] plus its m_fMakeUpGainDB
+    // through FastdBToLin, times the source's analysis gains; cached in m_fLastMakeUpGainDB / m_fMakeUpGain (the
+    // lower engine's fn_7100A9C720 calls it; role inferred: the SDK's CAkVPLSrcCbxNode make-up gain).
+    AkReal32 fn_7100ACA7C0();
+    // Notifies the markers io_pState points at (m_markers from m_uFirstMarker, m_uNumMarkers of them), tells
+    // m_passThrough (slot 9) how many went, frees their owned labels and drops them from m_markers (the lower
+    // engine's fn_7100A9DD20 calls it with the voice's m_state; role inferred).
+    void fn_7100ACA220(TUnk_E5F870State* io_pState);
 
 private:
     AkUInt8 pad_68[8];
@@ -534,13 +547,37 @@ public:
     AkUInt32 m_eReleaseState;
 
 private:
-    AkUInt8 pad_EC[0x24];
+    AkUInt8 pad_EC[0x4];
+
+public:
+    // +0xF0: the markers the sources reached, notified through g_pPlayingIdRegistry (fn_7100ACA220); fn_7100AC91A0
+    // frees the owned labels and the array (pool 5) (role inferred; the name is not the original's).
+    LEngineArray<TUnk_A56450::MarkerNotification, 5> m_markers;
+
+private:
+    AkUInt8 pad_100[0x8];
+    AkUInt8 pad_108_0 : 1;
+
+public:
+    // +0x108 bit 1: fn_7100AC7780 sets it once it has built the voice's nodes, fn_7100AC91A0 clears it when it
+    // releases them; fn_7100ACA140 sends nothing without it (role inferred; the name is not the original's).
+    AkUInt8 m_bNodesBuilt : 1;
+
+private:
+    AkUInt8 pad_108_2 : 6;
+    AkUInt8 pad_109[0x7];
 
 public:
     TUnk_E5F870State m_state;  // +0x110
 
 private:
-    AkUInt8 pad_140[0x10];
+    AkUInt8 pad_140[0x8];
+
+public:
+    // +0x148 / +0x14C: fn_7100ACA7C0's cache: the last make-up gain in dB and the linear gain it gave (the names are
+    // not the original's).
+    AkReal32 m_fLastMakeUpGainDB;
+    AkReal32 m_fMakeUpGain;
 };
 
 // table lbl_7100E5F2C0+0x10 (abstract: slot 14 is pure; D2 fn_7100ABAEA0, D0 fn_7100ABAEE0): a mixing node over

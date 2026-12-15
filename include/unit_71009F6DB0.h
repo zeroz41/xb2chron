@@ -539,6 +539,8 @@ struct TUnk_9FA300Params {
         m_fFadeRatio = 1.0f;
         m_bAlwaysTracked = false;
         m_uOtherFlags = 0;
+        m_bNormalizeLoudness = false;
+        m_uOtherFlags2 = 0;
         m_bOffsetsDirty = false;
     }
     // +0xE8 (slot 24): the volume in dB the mixer-input context turns into a gain (unit_7100ABA820) and the tracker
@@ -565,7 +567,11 @@ struct TUnk_9FA300Params {
     // the name is not the original's)
     AkUInt16 m_uSourceFlag;
     AkUInt16 m_bAlwaysTracked : 1;  // +0x12A bit 0
-    AkUInt16 m_uOtherFlags : 9;     // bits 1..9: Clear() zeroes them (no reader found yet; role unproven)
+    AkUInt16 m_uOtherFlags : 4;     // bits 1..4: Clear() zeroes them (no reader found yet; role unproven)
+    // bit 5: TUnk_E5F870::fn_7100ACA7C0 applies the analysis data's loudness gain only when set (role inferred: the
+    // SDK's loudness normalization switch; the name is not the original's)
+    AkUInt16 m_bNormalizeLoudness : 1;
+    AkUInt16 m_uOtherFlags2 : 4;    // bits 6..9: Clear() zeroes them (no reader found yet; role unproven)
     // bit 10: TUnk_E5EE00's slot 10 sets it when it adds an offset, slot 15 applies the offsets and clears it
     AkUInt16 m_bOffsetsDirty : 1;
     AkUInt16 pad_12A_11 : 5;
