@@ -149,6 +149,12 @@ public:
     // out of line in the SDK (the derived player's inline constructor calls the base-object one)
     VibrationPlayer();
     void Load(const void* data, unsigned long size);
+    // the file the player runs, set without loading it and taken back (Switch 2's DevPadNx::Impl::fn_7100B91B80
+    // rebinds every entry's player to the loaded files)
+    void SetVibrationFileAddress(const void* address, unsigned long size);
+    void UnsetVibrationFileAddress();
+    // whether the set file loops (fn_7100B91B80 keeps it as the entry's loop)
+    bool IsLoop() const;
     void SetLoop(bool loop);
     void SetLoopInterval(int interval);
     void SetCurrentPosition(int position);
@@ -171,6 +177,8 @@ public:
 class VibrationNodeConnection {
 public:
     VibrationNodeConnection();
+    // links source's output into destination (DevPadNx::Impl::fn_7100B91B80: player -> mixer, mixer -> targets)
+    void Connect(VibrationNode* source, VibrationNode* destination);
     void Disconnect();
     void SetModulation(const VibrationModulation& modulation);
     // out of line in the SDK (DevPadNx::Impl::PadData's destructor calls it for its connections)
@@ -178,21 +186,31 @@ public:
     unsigned char pad_0[0x38];
 };
 // the SDK's vibration output node (DevPadNx::Impl::PadData holds two at 0x88 and 0xD8, its constructor and
-// destructor build and destroy both; the size is the room between them, its fields are not known)
-class VibrationTarget {
+// destructor build and destroy both; the size is the room between them, its fields are not known). A node: a
+// connection links the mixer into it (fn_7100B91B80)
+class VibrationTarget : public VibrationNode {
 public:
     VibrationTarget();
     void SetVibrationDeviceHandle(const VibrationDeviceHandle& handle);
     ~VibrationTarget();
-    unsigned char pad_0[0x50];
+    unsigned char pad_8[0x48];
+};
+// how a mixer combines its inputs (the SDK's type; fn_7100B91B80 sets mode 3, the enumerator names are the SDK's as
+// far as known, inferred)
+enum VibrationMixMode {
+    VibrationMixMode_None = 0,
+    VibrationMixMode_MaxAmplitudePerSubband = 1,
+    VibrationMixMode_MaxAmplitude = 2,
+    VibrationMixMode_AmplitudeSum = 3,
 };
 // the SDK's vibration mixer node (DevPadNx::Impl::PadData holds one at 0x128 between its targets and connections;
 // the size is the room it has there, its fields are not known)
-class VibrationMixer {
+class VibrationMixer : public VibrationNode {
 public:
     VibrationMixer();
     ~VibrationMixer();
-    unsigned char pad_0[0x48];
+    void SetMixMode(const VibrationMixMode& mode);
+    unsigned char pad_8[0x40];
 };
 // the SDK's mouse and keyboard setup (ml::DeviceNx::initializeSDK calls them)
 void InitializeMouse();

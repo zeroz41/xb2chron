@@ -2746,6 +2746,29 @@ bool DevPadNx::Impl::fn_7100B91A50(unsigned int id) {
     return false;
 }
 
+void DevPadNx::Impl::fn_7100B91B80(PadData& pad) {
+    int i = 0;
+    for (const VibFile& file : m_players) {
+        VibEntry& entry = pad.m_vibEntries[i];
+        if (entry.m_player.IsPlayable()) {
+            if (entry.m_player.IsPlaying()) {
+                entry.m_player.Stop();
+            }
+            entry.m_player.UnsetVibrationFileAddress();
+        }
+        if (file.m_data != nullptr) {
+            entry.m_player.SetVibrationFileAddress(file.m_data, file.m_size);
+            entry.m_loop = entry.m_player.IsLoop();
+            entry.m_connect.Connect(&entry.m_player, &pad.m_vibMixer);
+        }
+        i++;
+    }
+    pad.m_vibConnect0.Connect(&pad.m_vibMixer, &pad.m_vibTarget0);
+    pad.m_vibConnect1.Connect(&pad.m_vibMixer, &pad.m_vibTarget1);
+    nn::hid::VibrationMixMode mode = nn::hid::VibrationMixMode_AmplitudeSum;
+    pad.m_vibMixer.SetMixMode(mode);
+}
+
 DevPadNx::~DevPadNx() {}
 
 int DevPadNx::fn_7100B92430() const {
@@ -3386,11 +3409,19 @@ bool DevFileTh::isInitialized() {
     return false;
 }
 
+void* DevFileUtilNx::fn_7100B98350(void*, unsigned long size) {
+    void* ptr = mtl::MemManager::allocate(WorkRoot::getMemTMP(), size, 4, "no name", 0);
+    if (size != 0 && ptr != nullptr) {
+        memset(ptr, 0, size);
+    }
+    return ptr;
+}
+
 void* DevFileUtilNx::zlibAlloc(void*, unsigned int items, unsigned int size) {
     unsigned int total = items * size;
     void* ptr = mtl::MemManager::allocate(WorkRoot::getMemTMP(), total, 4, "no name", 0);
-    if (size != 0 && ptr != nullptr) {
-        memset(ptr, 0, size);
+    if (total != 0 && ptr != nullptr) {
+        memset(ptr, 0, total);
     }
     return ptr;
 }
