@@ -63,7 +63,10 @@ struct TUnk_1CA690 {
     // +0x65: the engine performs on its own audio thread (fn_71009DCA00 wakes it, else performs in the caller;
     // fn_71009E3800 stops it; inferred bUseLEngineThread)
     bool bUseAudioThread;
-    AkUInt8 pad_66[0x22];
+    AkUInt8 pad_66[0x1E];
+    // +0x84: the game units in one meter (the spatial-audio code divides distances by it: fn_7100AFBA60 turns a
+    // distance into centimetres with it, fn_7100AFB940 scales a log10 term; inferred fGameUnitsToMeters)
+    AkReal32 fGameUnitsToMeters;
     // +0x88: the least bytes of each half of the bank reader's read buffer (TUnk_9F8B00 allocates twice the larger
     // of it and the stream's block size; inferred uBankReadBufferSize)
     AkUInt32 uBankReadBufferSize;

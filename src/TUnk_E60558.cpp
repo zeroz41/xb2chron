@@ -189,7 +189,7 @@ void SpatialPathB::fn_7100AFF050(SpatialPathB& in_other) {
     }
     m_ends = in_other.m_ends;
     m_fWeight = in_other.m_fWeight;
-    m_uFlags = in_other.m_uFlags;
+    m_uFirstKeyCount = in_other.m_uFirstKeyCount;
     m_uOrder = in_other.m_uOrder;
     m_array.Transfer(in_other.m_array);
 }
@@ -343,4 +343,51 @@ SpatialKeyedLength* TUnk_AFE2A0::fn_7100AFE2A0(const SpatialRoomPath& in_path, S
 
 SpatialKeyedLength* TUnk_AFE2A0::fn_7100AFE2E0(const SpatialRoomPath& in_path, SpatialNodeOwner* in_pOwner) {
     return m_lengths.Exists((in_path.m_uCount > 1 ? in_path.m_owners[1] : in_pOwner)->m_key);
+}
+
+SpatialPathA* TUnk_E604D8::fn_7100AFE870() {
+    return AddPath();
+}
+
+void TUnk_E60518::fn_7100AFA600(unsigned long long in_key) {
+    for (SpatialPathB* it = m_paths.m_items; it != m_paths.m_items + m_paths.m_length; ++it) {
+        unsigned int uCount;
+        if (it->m_fSpread >= 0.001f) {
+            it->m_firstKeys[0] = in_key;
+            uCount = 1;
+        } else {
+            uCount = it->m_uPointCount;
+            for (unsigned int i = 0; i < uCount; i++) {
+                it->m_firstKeys[i] = in_key;
+            }
+        }
+        it->m_uFirstKeyCount = uCount;
+    }
+}
+
+void SpatialNodeOwner::fn_7100B01AC0(TUnk_B01AC0* out_pInfo) {
+    out_pInfo->m_key = m_key;
+    out_pInfo->m_rootKey = m_node.fn_7100B106A0();
+    unsigned int uDepth = 0;
+    SpatialGraphNode* pNode = m_node.fn_7100B10700();
+    while (pNode) {
+        pNode = pNode->fn_7100B10700();
+        uDepth++;
+    }
+    out_pInfo->m_uDepth = uDepth;
+    float fMax = m_fPriority;
+    out_pInfo->m_fPriority = fMax;
+    for (SpatialGraphNode* pParent = m_node.fn_7100B10700(); pParent; pParent = pParent->fn_7100B10700()) {
+        if (fMax <= pParent->fn_7100B107E0()->m_fPriority) {
+            fMax = pParent->fn_7100B107E0()->m_fPriority;
+        }
+    }
+    out_pInfo->m_fMaxPriority = fMax;
+}
+
+// The original stores m_id's default -1 before the id: the settings read in between may alias it (no strict aliasing).
+TUnk_AFBA60::TUnk_AFBA60(float in_fDistance, unsigned long long in_id) : m_id((unsigned long long)-1) {
+    float fUnitsToMeters = g_initSettings.fGameUnitsToMeters;
+    m_id = in_id;
+    m_uDistance = (unsigned int)(in_fDistance * 100.0f / fUnitsToMeters);
 }

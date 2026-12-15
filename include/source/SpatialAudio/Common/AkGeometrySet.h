@@ -78,6 +78,11 @@ struct SpatialPodArray {
     // Destroys the items from in_uSize on, or grows the block (fn_7100AFEEC0) and adds default items up to it (the
     // SDK's AkArray::Resize role); false when it cannot grow. Defined for TUnk_E60518's SpatialPathB array only.
     bool fn_7100AFA1E0(unsigned int in_uSize);
+    // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray(in_uGrowBy) role, out of line for the big
+    // path items); false when it cannot. Declared for SpatialPathA (TUnk_E604D8::fn_7100AFE870) and SpatialPathB
+    // (TUnk_E60518::fn_7100AFE960, fn_7100AFA1E0) only; not written yet.
+    bool fn_7100AFF200(unsigned int in_uGrowBy);
+    bool fn_7100AFEEC0(unsigned int in_uGrowBy);
     // The item in_key, inserted in order when missing (the SDK's AkSortedKeyArray::Set role over plain keys;
     // fn_7100AEECA0, TUnk_E604B8.cpp's unit, not written). Declared for SpatialNodeShape::m_linkedIDs only.
     T* fn_7100AEECA0(T in_key, bool& out_bExists);
@@ -856,6 +861,17 @@ struct SpatialPathA;
 
 // What a SpatialNodeOwner keeps at +0x88 (role name, not the original's; TUnk_E60558.cpp holds its code): an array of
 // pointers to pool-11 objects (the array block from pool 9).
+// What SpatialNodeOwner::fn_7100B01AC0 fills (0x1C bytes; fn_7100B07E30 builds two on its stack with both keys -1
+// and the count and priority zero, then hands them to fn_7100A735E0). Named after its first function; the field
+// names are roles, not the original's.
+struct TUnk_B01AC0 {
+    unsigned long long m_key;       // the owner's m_key
+    unsigned long long m_rootKey;   // its graph node's fn_7100B106A0
+    unsigned int m_uDepth;          // how many parents its graph node has
+    float m_fPriority;              // the owner's m_fPriority
+    float m_fMaxPriority;           // the largest m_fPriority of the owner and its parents
+};
+
 class SpatialOwnerEntries {
 public:
     // Frees every entry's pool-9 array and task slot (+0x50), gives the entry back to pool 11, then frees the array.
@@ -1360,6 +1376,9 @@ public:
     SpatialPathA* fn_7100B08D00(SpatialNodeShape* in_pA, SpatialNodeShape* in_pB);
     // Marks every entry of a pair holding the shape id in_shapeID (m_bDirty).
     void fn_7100B08D80(unsigned long long in_shapeID);
+    // Describes this owner into out_pInfo: its key, its root's key, how many parents it has, its m_fPriority and the
+    // largest m_fPriority of it and its parents (TUnk_E60558.cpp; roles read from the code).
+    void fn_7100B01AC0(TUnk_B01AC0* out_pInfo);
     // Whether one of its shapes joins it to the owner keyed in_key (inlined into fn_7100B04560).
     bool IsJoinedTo(unsigned long long in_key) {
         for (SpatialNodeShape** it = m_shapes.m_items; it != m_shapes.m_items + m_shapes.m_length; ++it) {

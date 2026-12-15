@@ -3,6 +3,7 @@
 
 #include "source/SpatialAudio/Common/AkGeometrySet.h"
 #include "AK/SoundEngine/unit_7100B28E90.h"
+#include "unit_71009CF7B0.h"  // g_initSettings
 
 // Wwise (Audiokinetic) spatial-audio code after AkGeometrySet.cpp's unit (0x7100AF71C0..0x7100B0E1C0), with no
 // symbols, RTTI or donor: the unit is named after its first table it owns (0x7100E60558). Type names are roles (the
@@ -12,15 +13,24 @@
 // A path record of 0x138 bytes (role name, not the original's; inferred: the SDK's diffraction path info). Its
 // default state (fn_7100AFE870's AddLast) is all zero with m_fValue134 100.0f; fields not read yet.
 struct SpatialPathA {
-    unsigned char pad_0[0x8];
+    // Everything zero but m_fLimit 100.0f; m_hashes is left as it is (TUnk_E604D8::fn_7100AFE870's AddLast).
+    SpatialPathA()
+        : m_uKind(0), m_from(), m_points(), m_to(), m_uPointCount(0), m_fSpread(0), m_fLength(0), m_fExtra(0),
+          m_fFirstValue(0), m_fSecondValue(0), m_uState(0), m_fLimit(100.0f) {}
+
+    unsigned int m_uKind;          // +0x0: zero by default (role unproven; the name is not the original's)
     SpatialVec3d m_from;           // +0x8: TUnk_E604D8::fn_7100AF84E0's second point (role unproven; not the original's)
-    unsigned char pad_20[0xC0];
+    // +0x20: the points between m_from and m_to (fn_7100AFB3C0 reverses the first m_uPointCount; role unproven, the
+    // name is not the original's)
+    SpatialVec3d m_points[8];
     SpatialVec3d m_to;             // +0xE0: TUnk_E604D8::fn_7100AF84E0's first point (role unproven; not the original's)
-    unsigned char pad_F8[0x20];
+    // +0xF8: a hash per point (fn_7100AF87C0 stores fn_7100AF00F0's; role unproven, the name is not the original's)
+    unsigned int m_hashes[8];
     unsigned int m_uPointCount;    // +0x118: 0 on a direct path (role unproven; the name is not the original's)
-    unsigned char pad_11C[0x4];
+    // +0x11C: from 0.001 up TUnk_E60518::fn_7100AFA600 keys only the first point (role unproven; not the original's)
+    float m_fSpread;
     float m_fLength;  // +0x120: TUnk_E604D8::fn_7100AFB1E0 picks the smallest (role unproven; not the original's name)
-    unsigned char pad_124[0x4];
+    float m_fExtra;                // +0x124: zero by default (role unproven; the name is not the original's)
     float m_fFirstValue;           // +0x128 (role unproven; the name is not the original's)
     float m_fSecondValue;          // +0x12C (role unproven; the name is not the original's)
     unsigned int m_uState;         // +0x130: 0 by default (role unproven; the name is not the original's)
@@ -45,6 +55,17 @@ struct SpatialPathB : public SpatialPathA {
     unsigned long long fn_7100AF8800() const;
     // The first of m_secondKeys from m_uPointCount - 1 on that is not -1 (the scan goes up: see the definition).
     unsigned long long fn_7100AF8840() const;
+    // m_ends is left as it is (TUnk_E60518::fn_7100AFE960's AddLast).
+    SpatialPathB() : m_fWeight(0), m_uFirstKeyCount(0), m_uOrder(0) {
+        for (int i = 0; i < 8; ++i) {
+            m_fPointValues[i] = 0;
+            m_firstKeys[i] = (unsigned long long)-1;
+            m_secondKeys[i] = (unsigned long long)-1;
+        }
+        m_array.m_items = 0;
+        m_array.m_length = 0;
+        m_array.m_reserved = 0;
+    }
     ~SpatialPathB() { m_array.Term(); }
 
     float m_fPointValues[8];                // +0x138 (role unproven; the name is not the original's)
@@ -52,12 +73,27 @@ struct SpatialPathB : public SpatialPathA {
     unsigned long long m_secondKeys[8];     // +0x198: -1 by default (role unproven; the name is not the original's)
     SpatialVec3dPair m_ends;                // +0x1D8: not set by the default state (role unproven; not the original's)
     float m_fWeight;                        // +0x208 (role unproven; the name is not the original's)
-    unsigned int m_uFlags;                  // +0x20C (role unproven; the name is not the original's)
+    // +0x20C: how many of m_firstKeys fn_7100AFA600 set (role unproven; the name is not the original's)
+    unsigned int m_uFirstKeyCount;
     unsigned int m_uOrder;                  // +0x210: fn_7100AF7C70's second argument (role unproven; not the original's)
     unsigned char pad_214[0x4];
     // +0x218 (item type unproven; the name is not the original's)
     SpatialHybridArray<unsigned long long, 8, 11> m_array;
 };
+
+// A sort key of a distance and an id (no table; named after its constructor, the field names are roles, not the
+// original's): fn_7100AF9D20 keeps its items sorted by m_uDistance, then m_id.
+struct TUnk_AFBA60 {
+    // m_uDistance is in_fDistance in centimetres (game units over g_initSettings.fGameUnitsToMeters, times 100).
+    TUnk_AFBA60(float in_fDistance, unsigned long long in_id);
+
+    unsigned int m_uDistance;
+    unsigned long long m_id;
+};
+
+// A path's cost from its log10-scaled first value and two weighted counts (role read from its code; fn_7100B091C0
+// calls it; the argument roles are unproven).
+float fn_7100AFB940(float in_fA, float in_fB, float in_fC);
 
 // table 0x7100E604D8 (no RTTI, no destructor slots; set up by fn_7100B02120): a list of SpatialPathA behind six
 // virtual functions (roles read from their code; the names stay fn_<addr>).
@@ -66,9 +102,28 @@ public:
     virtual SpatialPathA* fn_7100AFE870();  // appends a default path (AddLast role)
     virtual unsigned int fn_7100AFE940();   // the path count
     virtual void fn_7100AFE950();           // forgets every path (the block stays)
-    virtual SpatialPathA* fn_7100AFB4A0();  // inserts a default path first (0x2E0 bytes, not written yet)
+    virtual SpatialPathA* fn_7100AFB4A0();  // inserts a default path first
     virtual SpatialPathA* fn_7100AFB780();  // the paths
     virtual void fn_7100AFB790();           // removes the first path (moves the others down)
+
+    // Reverses every path: its points, and m_from with m_to.
+    void fn_7100AFB3C0();
+
+    // Appends a default path, growing the block out of line; null when it cannot grow (the SDK's AkArray::AddLast
+    // role; fn_7100AFE870 and fn_7100AFB4A0 inline it; the name is not the original's).
+    SpatialPathA* AddPath() {
+        unsigned int cItems = m_paths.m_length;
+        if (cItems >= m_paths.m_capacity &&
+            !m_paths.fn_7100AFF200(m_paths.m_capacity == 0 ? 1 : m_paths.m_capacity + (m_paths.m_capacity >> 1))) {
+            return 0;
+        }
+        if (cItems < m_paths.m_capacity) {
+            SpatialPathA* pEnd = m_paths.m_items + m_paths.m_length++;
+            AkPlacementNew(pEnd) SpatialPathA;
+            return pEnd;
+        }
+        return 0;
+    }
 
     // The path with the smallest m_fLength (the first of equals), or null.
     SpatialPathA* fn_7100AFB1E0();
@@ -156,6 +211,8 @@ public:
 
     // Drops every path but the direct one when m_bDirect, else every path.
     void fn_7100AFA120();
+    // Sets each path's first keys to in_key: only the first when its m_fSpread is 0.001 or more, else one per point.
+    void fn_7100AFA600(unsigned long long in_key);
 
     unsigned char pad_8[0x21];
     bool m_bDirect;  // +0x29: as TUnk_E604D8's (fn_7100AFA120 keeps the first path) (role unproven; not the original's)
