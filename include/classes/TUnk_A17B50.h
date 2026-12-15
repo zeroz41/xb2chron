@@ -29,12 +29,12 @@ class TUnk_A17B50;
 // value into the group's switch value, which it sets on its owner; the switch manager's fn_7100A14680 takes it out of
 // the parameter's listener list (lead, inferred: the SDK's game-parameter-to-switch conversion). Named after its
 // table; the names are not the original's.
-class TUnk_E5ACE0 {
+class TUnk_E5ACE0 : public TUnk_E5B5A0Listener {
 public:
     // slot 0: the parameter changed for a key (old and new value); converts the new one through the curve and sets it
     // on the owner (fn_7100A19450, not written).
-    virtual void fn_7100A19450(TUnk_SwitchArg in_param, TUnk_SwitchRtpcKey* in_pKey, const AkReal32* in_pOldValue,
-                               const AkReal32* in_pValue);
+    void fn_7100A19450(TUnk_SwitchArg in_param, TUnk_SwitchRtpcKey* in_pKey, const AkReal32* in_pOldValue,
+                       const AkReal32* in_pValue) override;
 
     TUnk_9DA4A0::Curve m_curve;  // +0x8
     TUnk_A17B50* m_pOwner;       // +0x20
@@ -187,6 +187,9 @@ public:
     // its value, a false flag, null, 0 and m_bReleaseAtEnd; types of the last four unproven.
     AKRESULT fn_7100A17480(TUnk_SwitchRtpcKey& in_key, const AkReal32* in_pValue, bool* io_bExists, const void* in_pArg,
                            AkUInt32 in_uFlags, bool in_bRelease);
+
+    // The hash key of the manager's lists (TUnk_SwitchEntryHashList): the group id.
+    AkUInt32 Key() const { return m_arg.m_groupID; }
 
     TUnk_A17B50* m_pNext;  // +0x0: the next entry of the manager's bucket
     TUnk_SwitchArg m_arg;  // +0x8: the group

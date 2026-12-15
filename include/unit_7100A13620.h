@@ -229,4 +229,5 @@ public:  // the node root and the voice code read the key of a listed context (u
     TUnk_WatchedSwitchArray m_args;      // +0x38: the groups it registered
 };
 
+
 #endif

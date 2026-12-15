@@ -8,6 +8,7 @@
 #include "unit_7100A70AE0.h"  // SpatialComponentBase
 #include "unit_710097EF80.h"  // g_pSwitchMgr
 #include "classes/TUnk_A17B50.h"  // TUnk_A17170
+#include "unit_7100A13620_ptr.h"  // TUnk_A14340Ptr (file-local)
 
 // The component slots are cleared in the body: the original stores the count and the flag first.
 TUnk_A70410::TUnk_A70410(AkUInt64 in_id) : m_id(in_id), m_lRef(1), m_bInRegistry(true) {
@@ -37,6 +38,190 @@ void TUnk_A70410::fn_7100A138A0() {
 
 void TUnk_A70410::fn_7100A138C0() {
     g_pObjectRegistry->fn_7100A67D20(this);
+}
+
+AKRESULT TUnk_SwitchMgr::fn_7100A140C0(TUnk_SwitchArg in_arg, TUnk_E5ACE0* in_pWatcher) {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult;
+    if (in_arg.m_eGroupType != 4) {
+        TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
+        if (!pEntry) {
+            pEntry = fn_7100A15550(in_arg);
+        }
+        if (pEntry) {
+            eResult = pEntry->m_listeners.Add(in_pWatcher);
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    } else {
+        TUnk_A14340Ptr pParam(in_arg.m_groupID);
+        if (pParam) {
+            eResult = pParam->m_listB.Add(in_pWatcher);
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
+AkUInt32 TUnk_SwitchMgr::fn_7100A144C0(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor) {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult;
+    if (in_arg.m_eGroupType == 4) {
+        // The original takes the lock again around the parameter's part (an inlined helper's own lock).
+        m_lock.fn_710096A5E0();
+        {
+            TUnk_A14340Ptr pParam(in_arg.m_groupID);
+            if (pParam) {
+                eResult = pParam->fn_7100A2BF40(in_pMonitor);
+            } else {
+                eResult = AK_IDNotFound;
+            }
+        }
+        m_lock.UnlockWrite();
+    } else if (in_arg.m_eGroupType == 3) {
+        eResult = g_pStateMgr->fn_7100A8A580(in_pMonitor, in_arg.m_groupID);
+    } else {
+        TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
+        if (!pEntry) {
+            pEntry = fn_7100A15550(in_arg);
+        }
+        if (pEntry) {
+            eResult = pEntry->fn_7100A17E80(in_pMonitor);
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
+AKRESULT TUnk_SwitchMgr::fn_7100A14680(TUnk_SwitchArg in_arg, TUnk_E5ACE0* in_pWatcher) {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult;
+    if (in_arg.m_eGroupType != 4) {
+        TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
+        if (pEntry) {
+            pEntry->m_listeners.Remove(in_pWatcher);
+            eResult = AK_Success;
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    } else {
+        TUnk_A14340Ptr pParam(in_arg.m_groupID);
+        if (pParam) {
+            pParam->m_listB.Remove(in_pWatcher);
+            eResult = AK_Success;
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
+AKRESULT TUnk_SwitchMgr::fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor) {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult;
+    if (in_arg.m_eGroupType == 4) {
+        // The original takes the lock again around the parameter's part (an inlined helper's own lock).
+        m_lock.fn_710096A5E0();
+        {
+            TUnk_A14340Ptr pParam(in_arg.m_groupID);
+            if (pParam) {
+                eResult = pParam->fn_7100A2C220(in_pMonitor);
+            } else {
+                eResult = AK_IDNotFound;
+            }
+        }
+        m_lock.UnlockWrite();
+    } else if (in_arg.m_eGroupType == 3) {
+        eResult = g_pStateMgr->fn_7100A8A660(in_pMonitor);
+    } else {
+        TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
+        if (pEntry) {
+            eResult = pEntry->fn_7100A18060(in_pMonitor);
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
+AKRESULT TUnk_SwitchMgr::fn_7100A14A00(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, AkReal32 in_fValue,
+                                       const void* in_pArg, AkUInt32 in_uFlags, bool in_bRelease) {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult;
+    TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
+    if (!pEntry) {
+        pEntry = fn_7100A15550(in_arg);
+    }
+    if (pEntry) {
+        if (!pEntry->m_pWatcher) {
+            bool bExists = false;
+            AkReal32 fValue = in_fValue;
+            eResult = pEntry->fn_7100A17480(in_key, &fValue, &bExists, in_pArg, in_uFlags, in_bRelease);
+        } else {
+            eResult = AK_Fail;
+        }
+    } else {
+        eResult = AK_InsufficientMemory;
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
+AKRESULT TUnk_SwitchMgr::fn_7100A14B60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, const void* in_pArg,
+                                       bool in_bNotify) {
+    m_lock.fn_710096A5E0();
+    AKRESULT eResult;
+    if (m_sRemoveDepth <= 0) {
+        TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
+        if (pEntry) {
+            ++m_sRemoveDepth;
+            eResult = pEntry->fn_7100A185F0(in_key, in_pArg, in_bNotify);
+            --m_sRemoveDepth;
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    } else {
+        eResult = AK_Fail;
+    }
+    m_lock.UnlockWrite();
+    return eResult;
+}
+
+AKRESULT TUnk_SwitchMgr::fn_7100A15060(AkUInt32 in_id, const TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue,
+                                       TUnk_SwitchRtpcKey* io_pKey) {
+    m_lock.LockRead();
+    AKRESULT eResult;
+    {
+        TUnk_A14340Ptr pParam(in_id);
+        if (pParam) {
+            eResult = pParam->GetValue(in_pKey, out_fValue, io_pKey) ? AK_Success : AK_PartialSuccess;
+        } else {
+            eResult = AK_IDNotFound;
+        }
+    }
+    m_lock.UnlockRead();
+    return eResult;
+}
+
+TUnk_A17B50* TUnk_SwitchMgr::fn_7100A15550(TUnk_SwitchArg in_arg) {
+    if (in_arg.m_eGroupType == 8 || in_arg.m_groupID == 0) {
+        return 0;
+    }
+    TUnk_A17B50* pEntry = AkNew(16, TUnk_A17B50(in_arg));
+    if (!pEntry) {
+        return 0;
+    }
+    if (!m_entries[in_arg.m_eGroupType].Set(pEntry)) {
+        AkDelete(16, pEntry);
+        return 0;
+    }
+    return pEntry;
 }
 
 TUnk_E5ACA8::~TUnk_E5ACA8() {

@@ -308,9 +308,15 @@ struct TUnk_E5B5A0ListItem {
     AkUInt8 m_eState;  // +0x8: the list's m_uFlags >> 2 when it was added (role unproven)
 };
 
-// What TUnk_E5B5A0's +0x30 list holds: fn_7100A2C380 calls their slot 0 with (the modulator's id as a group of type 4,
-// an argument, two float pointers). Not recovered.
-class TUnk_E5B5A0Listener;
+// What TUnk_E5B5A0's +0x30 list and a switch group's entry's +0x78 list hold: fn_7100A2C380 calls their slot 0 with
+// (the modulator's id as a group of type 4, a key, the old and the new value). The switch manager's fn_7100A140C0 adds
+// a TUnk_E5ACE0 (whose one slot has that shape) to either list, its fn_7100A14680 takes one out of the first. The
+// slot is named after TUnk_E5ACE0's overrider; the name is not the original's.
+class TUnk_E5B5A0Listener {
+public:
+    virtual void fn_7100A19450(TUnk_SwitchArg in_param, TUnk_SwitchRtpcKey* in_pKey, const AkReal32* in_pOldValue,
+                               const AkReal32* in_pValue) = 0;
+};
 
 // A subscriber list with a flag byte (0x18 bytes; fn_7100A2C380 counts in the flag byte's upper bits): the
 // modulator's +0x18 and +0x30 lists and each context's +0x48 one. Role names.
@@ -395,6 +401,19 @@ public:
     // The value of the context kept for the key (its m_fValue; the key is narrowed to the level that answered), 0 and
     // false when there is none (fn_7100A2C460; the switch manager's fn_7100A15060 passes its key copy).
     bool fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue);
+    // The same for a key given by pointer: io_pKey, set to in_pKey's key unless it is that key, is the one narrowed;
+    // without io_pKey a local copy is (inlined into the switch manager's fn_7100A15060: the copy's stack slot comes
+    // before the caller's own locals). Role name, not the original's.
+    bool GetValue(const TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue, TUnk_SwitchRtpcKey* io_pKey) {
+        if (io_pKey) {
+            if (io_pKey != in_pKey) {
+                *io_pKey = *in_pKey;
+            }
+            return fn_7100A2C460(*io_pKey, out_fValue);
+        }
+        TUnk_SwitchRtpcKey key = *in_pKey;
+        return fn_7100A2C460(key, out_fValue);
+    }
     // Widens the key to the scope (0 voice, 1 note or playing instance, 2 game object, 3 global; role names): each
     // scope from io_eScope on clears its fields, and an empty voice / note-and-playing / object field moves the scope
     // up. Defined here (inlined into fn_7100A2C4C0); the context's constructor fn_7100A323E0 calls it.

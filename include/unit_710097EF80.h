@@ -7,6 +7,8 @@
 #include "unit_71009743E0.h"
 #include "unit_7100979E10.h"
 #include "unit_7100A13620.h"  // TUnk_SwitchRtpcKey
+#include "AK/SoundEngine/Common/AkIndexable.h"  // AkIndexablePtr
+#include "AK/Tools/Common/AkLock.h"            // TUnk_96A5E0
 
 // Wwise (Audiokinetic) 2024.1 interactive-music switch context, no symbols or RTTI: known by its tables only, the names
 // are not the original's. Lead (inferred, not applied): TUnk_E55BC0 reads like CAkMusicSwitchCtx (TUnk_E55600, the
@@ -16,19 +18,87 @@
 class TUnk_A70410;
 class TUnk_E55BC0;
 class TUnk_E5ACE0;  // classes/TUnk_A17B50.h
+class TUnk_A17B50;  // classes/TUnk_A17B50.h
+class TUnk_E5B5A0;  // unit_7100A2B760.h
 
 // TUnk_SwitchRtpcKey moved to unit_7100A13620.h (TUnk_E5ACA8 holds one; that header cannot include this one).
 
 // TUnk_SwitchAware moved to unit_7100A13620.h too (TUnk_E5ACA8 derives from it).
 
-// The switch manager (lbl_71011CA648; code in unit_7100A02D00). Lead (inferred): the SDK's CAkSwitchMgr. Placeholder
+// The switch manager's switch-group entries of one group kind: a chained hash list keyed by the group id, the entries
+// chained through their own m_pNext (TUnk_A17B50; inferred the SDK's AkHashListBare). Role name, not the original's.
+template <class T>
+struct TUnk_SwitchEntryHashList {
+    // The entry of a group id (its bucket is the id modulo the bucket count), or 0.
+    T* Exists(AkUInt32 in_key) const {
+        if (!m_buckets.m_length) {
+            return 0;
+        }
+        AkUInt32 uIdx = in_key % m_buckets.m_length;
+        T* pItem = m_buckets.m_items[uIdx];
+        while (pItem) {
+            if (pItem->Key() == in_key) {
+                return pItem;
+            }
+            pItem = pItem->m_pNext;
+        }
+        return 0;
+    }
+
+    // Links in_pItem in at the head of its bucket, the buckets grown first (fn_7100A164A0) when there are none or the
+    // load passes 0.9; 0 when there are still none (inferred the SDK's AkHashListBare::Set; the same form as
+    // TUnk_AE3D00::Insert).
+    T* Set(T* in_pItem) {
+        AkUInt32 uiSize = m_buckets.m_length;
+        if (uiSize == 0 || (AkReal32)m_uCount / (AkReal32)uiSize > 0.9f) {
+            fn_7100A164A0(uiSize);
+            if (m_buckets.m_length == 0) {
+                return 0;
+            }
+        }
+        AkUInt32 uIdx = in_pItem->Key() % m_buckets.m_length;
+        in_pItem->m_pNext = m_buckets.m_items[uIdx];
+        m_buckets.m_items[uIdx] = in_pItem;
+        ++m_uCount;
+        return in_pItem;
+    }
+    // Grows the buckets to the first of g_akHashPrimes above in_uCurrentSize and rehashes the entries (fn_7100A164A0,
+    // out of line; the caller passes the bucket count in w1, as TUnk_AE3D00::fn_7100AE3D00's callers do; not written).
+    AKRESULT fn_7100A164A0(AkUInt32 in_uCurrentSize);
+
+    AkNodeArray<T*> m_buckets;  // +0x0
+    AkUInt32 m_uCount;          // +0x10
+};
+
+// The switch manager (lbl_71011CA648; code in unit_7100A13620). Lead (inferred): the SDK's CAkSwitchMgr. Placeholder
 // members; the name is not the original's.
 class TUnk_SwitchMgr {
 public:
+    // Adds a game-parameter watcher to the listeners of its group: a game parameter's (kind 4) +0x30 list, else the
+    // group entry's (made when missing); AK_IDNotFound without one, AK_InsufficientMemory when the list cannot grow
+    // (fn_7100A140C0; the watcher's maker fn_7100A19340 calls it; counterpart of fn_7100A14680).
+    AKRESULT fn_7100A140C0(TUnk_SwitchArg in_arg, TUnk_E5ACE0* in_pWatcher);
+    // A game parameter's value for a key (read-locked; fn_7100A14C60 calls it): the parameter answers for io_pKey,
+    // set to a copy of the key first (a local copy when there is none); AK_PartialSuccess when it holds no value for
+    // the key, AK_IDNotFound without the parameter (fn_7100A15060).
+    AKRESULT fn_7100A15060(AkUInt32 in_id, const TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue,
+                           TUnk_SwitchRtpcKey* io_pKey);
+    // Sets the group's value for the key through its entry (made when missing; TUnk_A17B50::fn_7100A17480):
+    // AK_InsufficientMemory without the entry, AK_Fail when a game-parameter watcher drives the group
+    // (fn_7100A14A00; the float's place among the parameters follows the order the prologue saves them in).
+    AKRESULT fn_7100A14A00(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, AkReal32 in_fValue, const void* in_pArg,
+                           AkUInt32 in_uFlags, bool in_bRelease);
+    // Drops the group's value for the key through its entry (TUnk_A17B50::fn_7100A185F0); AK_IDNotFound without the
+    // entry, AK_Fail during another removal (fn_7100A14B60).
+    AKRESULT fn_7100A14B60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, const void* in_pArg, bool in_bNotify);
+    // The entry of a group, made and added when missing (fn_7100A15550; 0 without memory).
+    TUnk_A17B50* fn_7100A15550(TUnk_SwitchArg in_arg);
+
     // Registers a monitor for a group (fn_7100A144C0; lead: SubscribeSwitch); 1 on success.
     AkUInt32 fn_7100A144C0(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
-    // Unregisters it (fn_7100A14860).
-    void fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
+    // Unregisters it (fn_7100A14860): states through the state manager, game parameters (kind 4) through the
+    // parameter, else through the group's entry; AK_IDNotFound when there is none (its callers ignore the result).
+    AKRESULT fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_SwitchAware* in_pMonitor);
     // Takes a game-parameter watcher out of the parameter's listener list (group kind 4: the parameter object's +0x30
     // list), else out of the manager's own list for the kind; the watcher's maker (fn_7100A19340), the entry's
     // destructor (fn_7100A17BA0) and fn_7100A18950 call it with the watcher's m_arg (fn_7100A14680, unit_7100A13620;
@@ -40,6 +110,15 @@ public:
     // with a null last argument, whose type is not recovered; lead: the SDK's GetRTPCValue role). AK_Success when
     // found (fn_7100A16260 compares the answer with 1 and then reads the value's bits as a switch id).
     AKRESULT fn_7100A14C60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue, const void* in_pUnused);
+
+    // +0x0: the entries by group kind (indexed by the kind byte; fn_7100A138E0 sizes these three, kinds 3 (states)
+    // and 4 (game parameters) are kept elsewhere)
+    TUnk_SwitchEntryHashList<TUnk_A17B50> m_entries[3];
+    // +0x48: raised around an entry's value removal (fn_7100A14B60), which is refused with AK_Fail while it is
+    // positive (role unproven)
+    AkInt16 m_sRemoveDepth;
+    AkUInt8 pad_4A[0xA6];
+    TUnk_96A5E0 m_lock;  // +0xF0 (write-locked by every member but fn_7100A15060, which reads)
 };
 extern TUnk_SwitchMgr* g_pSwitchMgr;  // lbl_71011CA648 (the name is not the original's)
 
