@@ -122,7 +122,7 @@ bool TUnk_E5D2D0::fn_7100A64F40(AkUInt32 in_uId, AkUInt16& out_uIndex) {
     return false;
 }
 
-TUnk_E5BE80* TUnk_E5CEB0::fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+TUnk_E5BE80* TUnk_E5CEB0::fn_7100A466E0(AkNodeVoiceSound* in_pSound, TUnk_A6F9E0* in_pSource,
                                        AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority) {
     if (in_rParams.m_eKind == 1) {
         return AkNew(0, TUnk_E5A360(in_rParams, in_pSound, in_pSource, in_rPriority));

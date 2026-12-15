@@ -6,6 +6,7 @@
 #include "unit_71009CF7B0.h"   // g_pFrameTicked
 #include "unit_7100979E10.h"   // TUnk_E5BE80
 #include "unit_7100A02D00.h"   // fn_7100A0D700
+#include "unit_7100A6FA10.h"   // TUnk_A6F9E0 (the voice's source description)
 #include "unit_7100A5A300.h"   // TUnk_1CA660
 #include "unit_7100ACD620.h"   // TUnk_E5FE50
 #include "unit_7100ABA820.h"   // TUnk_E5FC78
@@ -167,7 +168,7 @@ void TUnk_E5FD28::fn_7100ACD1F0() {
     AkReal32 fTime = exp2f(m_pCtx->m_params.m_fValues[1] * (-1.0f / 1200.0f)) * fDuration;
     m_pCtx->fn_7100A44290(fTime);
     g_pPlayingIdRegistry->fn_7100A56EC0(m_pCtx->GetPlayingID(), fDuration, fTime, m_pCtx->fn_71009FAC30(),
-                                        m_pCtx->m_pSource->m_uSourceID, m_pCtx->m_pSource->m_eMediaKind == 1);
+                                        m_pCtx->m_pSource->m_media.m_uId, m_pCtx->m_pSource->m_media.m_eType == 1);
     if (m_pCtx->m_uRegisteredNotif & 0x100000) {
         g_pFrameTicked->fn_7100A5A620(m_pCtx->GetPlayingID(), this);
     }

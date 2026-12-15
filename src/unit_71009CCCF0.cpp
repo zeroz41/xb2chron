@@ -69,10 +69,10 @@ void TUnk_9CD990::fn_71009CE900() {
     for (TUnk_9CD6A0Voice* pLink = m_pVoices->m_pVoices; pLink; pLink = pLink->m_pNext) {
         TUnk_E5BE80* pVoice = pLink->m_pVoice;
         pVoice->m_uPendingOffset = -1;
-        TUnk_A42E70Arg arg;
-        arg.m_uValue = 0;
-        arg.m_eKind = 4;
-        pVoice->fn_7100A42E70(&arg, true);
+        TUnk_CtxTransition trans;
+        trans.m_iTime = 0;
+        trans.m_eCurve = 4;
+        pVoice->fn_7100A42E70(trans, true);
     }
 }
 

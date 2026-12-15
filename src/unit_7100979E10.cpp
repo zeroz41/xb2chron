@@ -486,10 +486,10 @@ void TUnk_E54EE0::fn_710097B590(AkUInt32 in_uTime) {
             m_uPendingOffset = uOffset;
         }
     }
-    TUnk_A42E70Arg arg;
-    arg.m_uValue = 0;
-    arg.m_eKind = 4;
-    fn_7100A42E70(&arg, m_uPendingOffset == (AkUInt32)-1 || m_bNoPendingOffset);
+    TUnk_CtxTransition trans;
+    trans.m_iTime = 0;
+    trans.m_eCurve = 4;
+    fn_7100A42E70(trans, m_uPendingOffset == (AkUInt32)-1 || m_bNoPendingOffset);
 }
 
 void TUnk_E54EE0::fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) {}

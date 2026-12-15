@@ -63,10 +63,10 @@ void TUnk_E5B720::fn_7100A32660() {
         if (m_bStopVoice == 1) {
             TUnk_E5BE80* pVoice = static_cast<TUnk_E5BE80*>(m_rtpcKey.Voice());
             if (pVoice) {
-                TUnk_A42E70Arg arg;
-                arg.m_uValue = 0;
-                arg.m_eKind = 4;
-                pVoice->fn_7100A42E70(&arg, true);
+                TUnk_CtxTransition trans;
+                trans.m_iTime = 0;
+                trans.m_eCurve = 4;
+                pVoice->fn_7100A42E70(trans, true);
             }
         }
         break;
@@ -78,11 +78,11 @@ void TUnk_E5B720::fn_7100A32660() {
         if (m_voices.m_length == 0) {
             break;
         }
-        TUnk_A42E70Arg arg;
-        arg.m_uValue = 0;
-        arg.m_eKind = 4;
+        TUnk_CtxTransition trans;
+        trans.m_iTime = 0;
+        trans.m_eCurve = 4;
         for (AkNodeGrowArray<TUnk_E5BE80*>::Iterator it = m_voices.Begin(); it != m_voices.End(); ++it) {
-            (*it)->fn_7100A42E70(&arg, true);
+            (*it)->fn_7100A42E70(trans, true);
         }
         break;
     }

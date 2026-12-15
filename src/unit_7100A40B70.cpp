@@ -75,6 +75,34 @@ void TUnk_E5BE80::fn_7100A43020(TUnk_CtxTransition* in_pTrans, bool in_bAll) {
     }
 }
 
+void TUnk_E5BE80::fn_7100A42E70(const TUnk_CtxTransition& in_trans, bool in_bFlag) {
+    if (m_bPaused || (m_pPauseResumeTransition && m_pPauseResumeTransition->fn_7100A90F80())) {
+        fn_7100A433C0(0, false);
+        return;
+    }
+    m_bStopFading = true;
+    if (in_trans.m_iTime != 0 || m_pPlayStopTransition) {
+        fn_7100A43230(true, 0x2000000, in_trans);
+        if (m_pPlayStopTransition) {
+            return;
+        }
+    }
+    if (m_eSourceState == 0) {
+        fn_7100A433C0(0, true);
+        return;
+    }
+    if (!in_bFlag) {
+        return;
+    }
+    m_fPlayStopFade = 0.0f;
+    m_params.m_fFadeRatio = 0.0f;
+    if (!m_bStopModeSet) {
+        m_eStopMode = 0;
+        m_bStopModeSet = true;
+    }
+    fn_7100A433C0(0, false);
+}
+
 void TUnk_E5BE80::fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) {
     fn_71009FAC30();
     fn_71009FAC30();
@@ -312,6 +340,33 @@ void TUnk_E5BE80::fn_7100A42980(bool in_bNewInstance) {
             (*ppLimiter)->m_uCountedVoices++;
         }
     }
+}
+
+// Slot 11 for the voice (inferred the SDK's CAkPBI::Init tail): the context level's slot 11 first; then the voice
+// tracker, the global limiter and the voice in each limiter, the playing-id registry (AK_Fail without a playing id) and,
+// once registered, the media handle from the source description.
+AKRESULT TUnk_E5BE80::fn_7100A422C0() {
+    AKRESULT eResult = TUnk_A44420::fn_7100A422C0();
+    if (eResult != AK_Success) {
+        return eResult;
+    }
+    fn_71009FA300();
+    TUnk_1CBAC8** ppNew = m_limiters.AddLast();
+    if (ppNew) {
+        *ppNew = &TUnk_1CBA30::s_globalLimiter;
+    }
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->fn_7100A4B680(this);
+    }
+    if (GetPlayingID() == 0) {
+        return AK_Fail;
+    }
+    eResult = g_pPlayingIdRegistry->fn_7100A57980(GetPlayingID(), this, m_rtpcKey.GameObj(), &m_uRegisteredNotif);
+    if (eResult == AK_Success) {
+        m_pSource->fn_7100A6FE90(&m_media);
+    }
+    return eResult;
 }
 
 void TUnk_E5BE80::fn_7100A42AC0() {

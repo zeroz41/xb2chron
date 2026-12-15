@@ -5,7 +5,7 @@
 #include "unit_71009F6DB0.h"  // TUnk_E5BF98, TUnk_NodeContextTable
 #include "unit_7100A34280.h"  // fn_7100A34A00
 
-TUnk_E5BE80* TUnk_E54428::fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+TUnk_E5BE80* TUnk_E54428::fn_7100A466E0(AkNodeVoiceSound* in_pSound, TUnk_A6F9E0* in_pSource,
                                        AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority) {
     return AkNew(0, TUnk_E5BE80(in_rParams, in_pSound, in_pSource, in_rPriority, 0));
 }

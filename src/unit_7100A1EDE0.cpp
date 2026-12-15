@@ -34,6 +34,13 @@ void fn_7100A1F530() {
     g_engineLock.m_lock.Unlock();
 }
 
+void TUnk_A1EFB0::fn_7100A1F070() {
+    if (m_ref.m_pShared) {
+        m_ref.m_pShared->Release();
+    }
+    m_ref.m_pShared = NULL;
+}
+
 TUnk_A1F540::TUnk_A1F540() {
     if (g_engineLock.m_pOwner != nn::os::GetCurrentThread()) {
         g_engineLock.m_lock.Lock();

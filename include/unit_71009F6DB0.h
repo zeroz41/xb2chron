@@ -640,7 +640,10 @@ public:
     // +0x130: the context's path (TUnk_1CA640's fn_7100A56190 starts it with m_pNode's fn_7100A537C0 value,
     // fn_71009FD4A0 pauses or resumes it) (role from those calls; the name is not the original's).
     TUnk_A54640* m_pPath;
-    AkUInt8 pad_138[0x8];
+    // +0x138: cleared with m_pPath when the voice's slot 0 (fn_7100A433C0) lets the path go (inferred the SDK's
+    // PathOwnerID next to the path; the name is not the original's).
+    AkUInt32 m_uPathOwnerID;
+    AkUInt8 pad_13C[0x4];
     // +0x140: the 2D panner position in percent (the mixer-input context's slot 7 hands it out * 0.01, clamped to
     // -1..1; role from that slot, the name is not the original's)
     AkReal32 m_fPannerPos[3];

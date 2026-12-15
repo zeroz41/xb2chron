@@ -323,7 +323,7 @@ class TUnk_E5BE80;
 // constructor reads the parameters, from +0x8 up to +0x2F0, and copies 0x14 bytes of the priority). Role names, not
 // the original's; the slot reads like the SDK's CreatePBI (sound, source, parameters, priority; inferred).
 struct AkNodeVoiceSound;
-struct AkNodeVoiceSource;
+class TUnk_A6F9E0;  // the source description (unit_7100A6FA10.h)
 struct AkNodeVoicePriority;
 struct AkNodeVoiceParams {
     AkUInt32 m_eKind;  // +0x0: the random/sequence container makes a TUnk_E5A360 for kind 1 (role unproven)
@@ -341,7 +341,7 @@ public:
     // TUnk_E5AB90's (the root's slot 6 overrides it, thunk fn_7100A4C430).
     void fn_7100A08420() override;  // fn_71009771D0: index 0
     // Slot 6: a voice (TUnk_E5BE80, pool 0) for the parameters; the random/sequence container overrides it.
-    virtual TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+    virtual TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, TUnk_A6F9E0* in_pSource,
                                        AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority);
 };
 
@@ -1289,13 +1289,32 @@ struct AkNodeAuxList {
 };
 
 
-// A ref-counted pool-0 block (its u16 count at +0x10; at 0 its items and the block go back to pool 0). Not laid out.
-struct TUnk_A1EFB0Shared;
+// A ref-counted pool-0 block of 0x18 bytes: a byte array and its u16 count at +0x10 (fn_7100A55260 of unit_7100A54B80
+// makes it, zeroing a byte per path: its TUnk_A55260 there; inferred the SDK's shared path play list). The names are not
+// the original's.
+struct TUnk_A1EFB0Shared {
+    // Drops a reference; the last one ends the array and gives the block back to pool 0 (fn_7100A1F070 and the voice's
+    // slot 0, fn_7100A433C0, inline it; role name, not the original's).
+    void Release() {
+        if (m_uRefCount == 1) {
+            m_played.term();
+            AkDelete(0, this);
+        } else {
+            --m_uRefCount;
+        }
+    }
+
+    AkNodeArray<bool> m_played;  // +0x0: one flag per path (role unproven)
+    AkUInt16 m_uRefCount;        // +0x10
+};
 
 // The sub-object at +0x38 of TUnk_A1EFB0: fn_7100A537C0 hands it out (laid out only as far as read; role names, not
 // the original's).
 struct TUnk_A1EFB0Ref {
-    AkUInt8 pad_0[0x8];
+    // +0x0: cleared with m_pShared when the voice's slot 0 drops a continuous path (inferred the SDK's path state list
+    // index; the name is not the original's).
+    AkUInt32 m_uIndex;
+    AkUInt8 pad_4[0x4];
     TUnk_A1EFB0Shared* m_pShared;  // +0x8: fn_7100A1F070 releases it (role unproven)
 };
 

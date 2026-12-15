@@ -793,12 +793,6 @@ private:
 // The voice's base at +0x10 is the transition user TUnk_E5C0D8 (unit_7100A90F00.h; its table lbl_7100E5C0D8 is
 // emitted here, the constructor fn_7100A41ED0 stores it).
 
-// Argument of fn_7100A42E70 (8 bytes; the names are not the original's).
-struct TUnk_A42E70Arg {
-    AkUInt32 m_uValue;
-    AkUInt32 m_eKind;
-};
-
 class TUnk_E59980;  // unit_71009F7060.h: the bus
 
 // Argument of fn_7100A43A80 and of the mute notifications (inferred: the SDK's AkMutedMapItem, an identifier and its
@@ -823,20 +817,13 @@ AkUInt32 fn_7100A41EA0();
 // (inferred the SDK's CAkLEngineCmds sync count).
 extern AkUInt32 g_uLEngineSyncCount;
 
-// The voice's source description (TUnk_E5BE80::m_pSource, the constructor's in_pSource): its id and how its media
-// comes (inferred the SDK's source type information; the names are not the original's).
-struct AkNodeVoiceSource {
-    AkUInt32 m_uSourceID;  // +0x0: TUnk_E5FD28's start hands it to the playing-id registry
-    AkUInt8 pad_4[0x8];
-    AkUInt16 pad_C_0 : 1;
-    // +0xC bit 1: the music voice keeps its start position as it is (TUnk_E54EE0's fn_710097B8E0 does not snap it to
-    // a frame then; role unproven, the name is not the original's).
-    AkUInt16 m_bNoStartSnap : 1;
-    // +0xC bits 2..6: 1 streamed (the start tells the registry), 3 in memory through the bank manager (fn_7100ACD560
-    // asks for it first) (roles unproven).
-    AkUInt16 m_eMediaKind : 5;
-    AkUInt16 pad_C_7 : 9;
-};
+// The voice's source description (TUnk_E5BE80::m_pSource, the constructor's in_pSource) is a TUnk_A6F9E0
+// (unit_7100A6FA10.h): the voice's slot 11 (fn_7100A422C0) fills its media handle with that class's fn_7100A6FE90 on
+// it, and the fields the source nodes read sit where TUnk_A6F9E0 has them (m_media.m_uId at +0x0: TUnk_E5FD28's start
+// hands it to the playing-id registry; m_media.m_eType, +0xC bits 2..6: 1 streamed, 3 in memory through the bank
+// manager; m_media.m_bFlag1, +0xC bit 1: the music voice keeps its start position as it is, TUnk_E54EE0's
+// fn_710097B8E0 does not snap it to a frame then; roles unproven).
+class TUnk_A6F9E0;
 
 // What TUnk_A46230::fn_7100A462A0 copies (u16 counts at +0x0 and +0x2, a u32 count at +0x4 size the copy; not mapped).
 // The name is not the original's.
@@ -872,7 +859,7 @@ struct TUnk_E5BE80Modulators : public AkNodeArray<TUnk_E5BE80Modulator*> {
 class TUnk_E5BE80 : public TUnk_E5C0B0, public TUnk_E5C0D8, public TUnk_A44420 {
 public:
     // fn_7100A41ED0 (in_pSound is not read; in_uFlag sets the +0x2FC word and a mode bit).
-    TUnk_E5BE80(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+    TUnk_E5BE80(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, TUnk_A6F9E0* in_pSource,
                 const AkNodeVoicePriority& in_rPriority, AkUInt32 in_uFlag);
     void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;  // slot 0
     virtual ~TUnk_E5BE80();
@@ -927,8 +914,11 @@ public:
     // Slot 29: hands m_pNode's key and m_playingID to io_pTarget (the voice context level's slot 17 does the same).
     virtual void fn_7100A45FC0(TUnk_A55350* io_pTarget);
 
-    // Calls TUnk_9FA300::fn_71009FAA50 through +0x2FC checks (unit AkHashTable).
-    void fn_7100A42E70(const TUnk_A42E70Arg* in_pArg, bool in_bFlag);
+    // Stops the voice over in_trans (inferred the SDK's CAkPBI::_Stop with a transition): a paused voice (or one
+    // pausing) runs slot 0 at once; otherwise m_bStopFading, a stop fade (target 0x2000000) when in_trans has a time or a
+    // play/stop transition runs (which then ends it), slot 0 for a voice whose source has not started, and with
+    // in_bFlag a silent stop in mode 0.
+    void fn_7100A42E70(const TUnk_CtxTransition& in_trans, bool in_bFlag);
     // Starts the voice: a play fade from silence over in_trans when it has a duration (unless another play/stop
     // transition runs), then queues action 0, or action 1 paused (in_bPaused or m_eInitialState 1: m_bPaused, the
     // pause count at least 1, the transition, path and parameter points paused); once queued, a voice already stopped
@@ -1054,7 +1044,7 @@ public:
 
     // +0x290: the constructor's in_pSource (the source nodes read its id and media kind; inferred the SDK's
     // CAkPBI::m_pSource; the name is not the original's).
-    AkNodeVoiceSource* m_pSource;
+    TUnk_A6F9E0* m_pSource;
 
 public:
     // +0x298: the node the voice forwards to while set (fn_7100A43E50, fn_7100A43E70, fn_7100A45820, fn_7100A45830
@@ -1124,7 +1114,10 @@ public:
     // +0x304 bit 0 (bit 16 of the run): set by command 3, cleared by command 4 with argument 1 (fn_7100A44330; role
     // unproven; the name is not the original's).
     AkUInt8 m_bCommand3Seen : 1;
-    AkUInt8 pad_304_1 : 2;
+    AkUInt8 pad_304_1 : 1;
+    // +0x304 bit 2 (bit 18): set by slot 0's normal stop (fn_7100A433C0), which clears m_bCommand3Seen with it
+    // (inferred the SDK's m_bNeedNotifyEndReached; the name is not the original's).
+    AkUInt8 m_bNotifyEndPending : 1;
     // +0x304 bit 3 (bit 19): set by command 4 with argument 1 (fn_7100A44330; role unproven; the name is not the
     // original's).
     AkUInt8 m_bCommand4Seen : 1;
@@ -1224,7 +1217,7 @@ inline TUnk_E5BE80* TUnk_A44420::GetVoice() {
 // fn_7100A466E0. Inferred the SDK's continuous voice; the name is not the original's.
 class TUnk_E5A360 : public TUnk_E5BE80 {
 public:
-    TUnk_E5A360(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource,
+    TUnk_E5A360(AkNodeVoiceParams& in_rParams, AkNodeVoiceSound* in_pSound, TUnk_A6F9E0* in_pSource,
                 const AkNodeVoicePriority& in_rPriority);
     // Slot 0 (fn_7100A0AC90): once (m_bWasStopped), gives the continuation list back, then the voice's slot 0.
     void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;

@@ -326,7 +326,15 @@ public:
     AkUInt32 m_eState;  // +0x00: 0 idle, 1 running, 2 paused (the name is not the original's)
 
 private:
-    AkUInt8 pad_4[0x29];
+    AkUInt8 pad_4[0x24];
+
+public:
+    // +0x28: fn_7100A54FE0's in_uMode; bit 1 marks a continuous path (the voice's slot 0 then resets its node's play
+    // state; inferred the SDK's AkPathMode, ContinuousSequence = 2; the name is not the original's).
+    AkUInt32 m_eMode;
+
+private:
+    AkUInt8 pad_2C[0x1];
 
 public:
     bool m_bFlag;  // +0x2D: bit 31 of the positioning word (role unproven)

@@ -319,7 +319,7 @@ public:
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A63740
     // The +0x10 base's slot 6: a TUnk_E5A360 for kind-1 parameters, else the base's voice (fn_7100A64450; +0x10
     // thunk fn_7100A644D0).
-    TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource, AkNodeVoiceParams& in_rParams,
+    TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, TUnk_A6F9E0* in_pSource, AkNodeVoiceParams& in_rParams,
                                const AkNodeVoicePriority& in_rPriority) override;
 
     AkUInt32 fn_7100A63620() const;  // the play mode bits (m_uMode)
