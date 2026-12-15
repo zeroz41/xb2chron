@@ -71,6 +71,10 @@ public:
     // The id of m_pInfo, 0 without one.
     AkUInt32 fn_7100984450();
     TUnk_E55D50Info* info() const { return m_pInfo; }  // inline accessor (role name)
+    AkUInt32 mode() const { return m_eMode; }          // inline accessor (role name)
+    // A position for in_iPosition over the track's sources (unit_71009827E0, not written; TUnk_E56738's
+    // fn_710098BF20 keeps the largest over its tracks and fn_710098C400 calls it; role unproven).
+    AkInt32 fn_7100984820(AkInt32 in_iPosition);
 
 private:
     AkNodeArray<TUnk_E55D50Source> m_sources;  // +0xE0

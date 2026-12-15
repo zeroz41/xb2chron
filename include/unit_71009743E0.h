@@ -245,7 +245,7 @@ public:
     // Slot 27: the context's music node (the switch node, the sequence node, ...; null for TUnk_E55A28).
     virtual TUnk_E54108* fn_710097EED0() = 0;
     virtual bool fn_710098B880() = 0;
-    virtual void fn_710098B8C0() = 0;
+    virtual void fn_710098B8C0(AkInt64 in_iTime) = 0;  // slot 29
     virtual void fn_710098B4D0() = 0;
     virtual AkUInt32 fn_7100978600();  // slot 31
     virtual AkUInt32 fn_7100978610();  // slot 32

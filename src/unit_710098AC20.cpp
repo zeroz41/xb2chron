@@ -61,6 +61,21 @@ TUnk_ChainItem* TUnk_E565A0::fn_710098B0C0(AkInt64 in_iTime, TUnk_E56738* in_pCt
     return pItem;
 }
 
+void TUnk_E565A0::fn_710098B430(TUnk_989F50* in_pWindow) {
+    TUnk_ChainItem* pItem = in_pWindow->m_iter.m_pItem;
+    AkInt64 iTimeLeft = 0;
+    bool bUnbounded = true;
+    if (pItem->m_pNext || fn_710098B4E0()) {
+        AkInt64 iCur = toChainTime(pItem->m_iTime);
+        iCur = iCur > 0 ? iCur : 0;
+        AkInt64 iNext = toChainTime(pItem->m_pNext->m_iTime);
+        iNext = iNext > 0 ? iNext : 0;
+        iTimeLeft = iNext - iCur;
+        bUnbounded = false;
+    }
+    in_pWindow->fn_710098AAD0(iTimeLeft, bUnbounded);
+}
+
 bool TUnk_E565A0::fn_710098B4E0() {
     return false;
 }
@@ -79,6 +94,48 @@ bool TUnk_E565A0::fn_710098B880() {
         }
     }
     return true;
+}
+
+void TUnk_E565A0::fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) {
+    TUnk_ChainItem* pItem = m_pFirstItem;
+    TUnk_E56738* pCtx = pItem->m_pCtx;
+    if (!pCtx) {
+        *out_uFirst = 0;
+        *out_uSecond = 0;
+        return;
+    }
+    AkInt64 iFirst = pItem->m_iStartOffset + pItem->m_iTime;
+    AkInt64 iSecond = pItem->m_iTime + pCtx->m_iEndOffset;
+    for (pItem = pItem->m_pNext; pItem && pItem->m_pCtx; pItem = pItem->m_pNext) {
+        AkInt64 iItemFirst = pItem->m_iStartOffset + pItem->m_iTime;
+        AkInt64 iItemSecond = pItem->m_iTime + pItem->m_pCtx->m_iEndOffset;
+        if (iItemFirst < iFirst) {
+            iFirst = iItemFirst;
+        }
+        if (iItemSecond < iSecond) {
+            iSecond = iItemSecond;
+        }
+    }
+    *out_uFirst = toChainTime(iFirst);
+    *out_uSecond = toChainTime(iSecond);
+}
+
+void TUnk_E565A0::fn_710098B8C0(AkInt64 in_iTime) {
+    AddRef();
+    if (state() == 0) {
+        fn_7100973B40();
+    } else if (state() & 1) {
+        TUnk_ChainItem* pItem = m_pFirstItem;
+        if (pItem) {
+            AkInt64 iTime = in_iTime - m_uOffset;
+            AkUInt32 uChainValue = m_uChainValue;
+            do {
+                pItem->fn_7100971B20(iTime + uChainValue);
+                pItem = pItem->m_pNext;
+            } while (pItem);
+        }
+    }
+    fn_7100973740();
 }
 
 TUnk_ChainItem* TUnk_E565A0::fn_710098B960() {
@@ -107,6 +164,47 @@ TUnk_E56738::~TUnk_E56738() {
     }
 }
 
+void TUnk_E56738::fn_7100973B40() {
+    AddRef();
+    m_rules.fn_710098CE80();
+    if (TUnk_ChainItem* pItem = m_pItem) {
+        pItem->m_pCtx->m_pItem = 0;
+        TUnk_E56738* pCtx = pItem->m_pCtx;
+        pItem->m_pCtx = 0;
+        if (pCtx) {
+            pCtx->fn_7100973740();
+        }
+    }
+    TUnk_E53FC0::fn_7100973B40();
+    fn_7100973740();
+}
+
+AKRESULT TUnk_E56738::fn_710098BB60(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams) {
+    fn_7100973680();
+    AkUInt16 uNumTracks = m_pNode->fn_71009771A0();
+    for (AkUInt32 i = 0; i < uNumTracks; ++i) {
+        TUnk_E55D50* pTrack = m_pNode->fn_710097CD10(i);
+        if (pTrack->mode() != 3) {
+            continue;
+        }
+        TUnk_E56D68* pWatcher = TUnk_E56D68::fn_71009902D0(this, pTrack);
+        if (!pWatcher) {
+            continue;
+        }
+        if (pWatcher->m_pTrack->info()) {
+            pWatcher->fn_7100990620();
+        }
+        if (!m_pFirstWatcher) {
+            m_pFirstWatcher = pWatcher;
+            pWatcher->m_pNext = 0;
+        } else {
+            pWatcher->m_pNext = m_pFirstWatcher;
+            m_pFirstWatcher = pWatcher;
+        }
+    }
+    return AK_Success;
+}
+
 TUnk_A70410* TUnk_E56738::fn_710098BC20() {
     return parentCtx()->m_pShared->m_pGameObj;
 }
@@ -125,6 +223,36 @@ void TUnk_E56738::fn_710097B6B0() {
     if (m_pItem) {
         m_pItem->fn_7100971900();
     }
+}
+
+void TUnk_E56738::fn_710098BC40(AkInt32 in_iTime, AkUInt32 in_uFrames, AkReal32 in_fSpeed) {
+    AddRef();
+    AkUInt32 uFrames = ((state() & 2) && m_uMinTime != 0xFFFFFFFF) ? m_uMinTime : in_uFrames;
+    fn_710098BD00(in_iTime, uFrames);
+    AkUInt32 uFirst = m_pNode->fn_710097D390();
+    TUnk_E54098* pChild = m_pFirstChild;
+    while (pChild) {
+        TUnk_E56BF8* pTrackCtx = static_cast<TUnk_E56BF8*>(pChild);
+        pChild = pChild->m_pNextSibling;
+        if ((pTrackCtx->state() & 3) && !pTrackCtx->isPaused()) {
+            pTrackCtx->fn_710098F600(uFirst + in_iTime, uFrames, in_fSpeed);
+        }
+    }
+    fn_7100973740();
+}
+
+AkInt32 TUnk_E56738::fn_710098BF20(AkInt32 in_iValue) {
+    m_iEndOffset = in_iValue;
+    AkUInt32 uFirst = m_pNode->fn_710097D390();
+    AkUInt16 uNumTracks = m_pNode->fn_71009771A0();
+    AkInt32 iMax = 0;
+    for (AkUInt32 i = 0; i < uNumTracks; ++i) {
+        AkInt32 iPosition = m_pNode->fn_710097CD10(i)->fn_7100984820(uFirst + in_iValue);
+        if (iPosition > iMax) {
+            iMax = iPosition;
+        }
+    }
+    return iMax;
 }
 
 void TUnk_E56738::fn_710098C270(TUnk_E54098* in_pChild) {

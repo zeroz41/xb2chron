@@ -162,7 +162,7 @@ public:
     void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;  // slot 26: fn_71009812E0 (not written)
     TUnk_E54108* fn_710097EED0() override;  // slot 27: the node
     bool fn_710098B880() override;  // slot 28
-    void fn_710098B8C0() override;  // slot 29: fn_7100981420 (not written)
+    void fn_710098B8C0(AkInt64 in_iTime) override;  // slot 29: fn_7100981420 (not written)
     void fn_710098B4D0() override;  // slot 30: fn_710097FA40 (not written)
     AkUInt32 fn_7100978600() override;  // slot 31: fn_7100981E90 (not written)
     AkUInt32 fn_7100978610() override;  // slot 32: fn_7100981F90 (not written)

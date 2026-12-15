@@ -698,7 +698,8 @@ public:
     void fn_710098B430(TUnk_989F50* in_pWindow) override;
     void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;
     bool fn_710098B880() override;
-    void fn_710098B8C0() override;
+    // Counted up; unless stopped (slot 15 then), a playing chain stops each item at in_iTime made a chain time.
+    void fn_710098B8C0(AkInt64 in_iTime) override;
     void fn_710098B4D0() override;
     // Slots 34..40 (34 is pure here; named after lbl_7100E568C8's and lbl_7100E565A0's entries).
     virtual bool fn_710098DCB0() = 0;                                         // slot 34
@@ -1404,6 +1405,8 @@ public:
     void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
     void fn_71009739F0() override;                        // slot 14: the base's, then fn_710098C000
+    // Slot 15 (fn_710098C1C0): counted up, empties the rules, detaches its chain item, then the base's.
+    void fn_7100973B40() override;
 
     // A switch watcher of the context (TUnk_E56D68, unit_710098CF00) took a new value (fn_710098C400, not written).
     void fn_710098C400(TUnk_E56D68* in_pWatcher);
@@ -1413,6 +1416,9 @@ public:
     // The context's own frame work (in_iTime relative to its item; unit_710098AC20, not written): the chain item
     // runs it while the context plays and is not paused.
     void fn_710098BC40(AkInt32 in_iTime, AkUInt32 in_uFrames, AkReal32 in_fSpeed);
+    // The first part of fn_710098BC40's frame (0x210 bytes, not written; it creates the switch track contexts,
+    // TUnk_E56BF8::fn_710098EBF0; role unproven).
+    void fn_710098BD00(AkInt32 in_iTime, AkUInt32 in_uFrames);
     // A position for in_iValue (unit_710098AC20, not written); the chain item's fn_71009719A0 uses it.
     AkInt32 fn_710098BF20(AkInt32 in_iValue);
     // The game object, play parameters, playing id and shared value of the tree's shared object, read through the
