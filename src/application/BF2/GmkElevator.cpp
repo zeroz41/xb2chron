@@ -2258,8 +2258,8 @@ GmkEffect::GmkEffect()
     : pad_48(0), m_seq(nullptr), m_resHandle(nullptr), m_hasCamAxis(0), m_effectHandle(0), pad_b0(1), pad_b1(0), pad_b2(0), pad_c0(0), pad_c1(0) {}
 
 GmkSalvageLocator::GmkSalvageLocator()
-    : m_seq(nullptr), pad_58(0), m_dropitemEmitter(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_isAccessed(false),
-      m_salvage(nullptr), m_popWait(0.0f), m_popTimer(0.0f), m_disposeWait(0.0f), m_disposeTimer(0.0f), pad_e8(-1), pad_ec(0),
+    : m_seq(nullptr), m_isDropitemCreated(0), m_dropitemEmitter(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_isAccessed(false),
+      m_salvage(nullptr), m_popWait(0.0f), m_popTimer(0.0f), m_disposeWait(0.0f), m_disposeTimer(0.0f), m_popRowId(-1), pad_ec(0),
       pad_f0(0), m_enemyDead(false), m_enemyHomeToPlayerAccess(false) {}
 
 // ---- AGmkBase: its destructor is the key function (the table and its inline slots come out here)
@@ -4472,7 +4472,7 @@ void GmkSalvage::disposeRaffle(bool req) {
     for (unsigned int i = 0, n = drops.size(); i < n; i++) {
         GmkSalvageLocator* locator = drops[i];
         if (locator != nullptr) {
-            locator->pad_58 = 0;
+            locator->m_isDropitemCreated = 0;
             locator->m_dropitemEmitter.dispose();
         }
     }
@@ -4492,7 +4492,7 @@ void GmkSalvage::popByRaffleResult() {
             GmkSalvageLocator* locator = drops[i];
             CreateInfo info = locator->m_createInfo;
             locator->create(info);
-            locator->pad_e8 = m_raffleResult.m_dropIds[i];
+            locator->m_popRowId = m_raffleResult.m_dropIds[i];
             locator->m_popWait = 0.0f;
             locator->m_popTimer = 0.0f;
             locator->m_seq = &GmkSalvageLocator::seqWaitPop;
@@ -4504,7 +4504,7 @@ void GmkSalvage::popByRaffleResult() {
             GmkSalvageLocator* locator = tboxes[i];
             CreateInfo info = locator->m_createInfo;
             locator->create(info);
-            locator->pad_e8 = m_raffleResult.m_tboxIds[i];
+            locator->m_popRowId = m_raffleResult.m_tboxIds[i];
             locator->m_popWait = 0.0f;
             locator->m_popTimer = 0.0f;
             locator->m_seq = &GmkSalvageLocator::seqWaitPop;
@@ -4520,7 +4520,7 @@ void GmkSalvage::popByRaffleResult() {
             int id = m_raffleResult.m_enemyIds[i];
             unsigned int enemyId = enemy.m_id;
             unsigned char enemyPad = enemy.m_lvOffset;
-            locator->pad_e8 = id;
+            locator->m_popRowId = id;
             locator->pad_ec = enemyId;
             locator->pad_f0 = enemyPad;
             locator->m_popWait = 0.0f;
@@ -4995,11 +4995,11 @@ void GmkSalvageLocator::seqWaitPop(float dt) {
 
 void GmkSalvageLocator::dispose() {
     pad_f0 = 0;
-    pad_e8 = -1;
+    m_popRowId = -1;
     pad_ec = 0;
     m_disposeWait = 0.0f;
     m_disposeTimer = 0.0f;
-    pad_58 = 0;
+    m_isDropitemCreated = 0;
     m_dropitemEmitter.dispose();
     m_isAccessed = false;
     if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
@@ -5047,7 +5047,7 @@ void GmkSalvageLocator::createTboxGobInst() {
     m_isAccessed = false;
     disposeGobInst(false);
     CBdatWrapper bdat(gf::GfDataBdat::getFP(gf::BDAT_FLD_SalvageItemSet));
-    m_gob = gf::GfObjFactory::createGmkTbox(bdat, pad_e8);
+    m_gob = gf::GfObjFactory::createGmkTbox(bdat, m_popRowId);
     setGobUserData(m_gob, this);
     gf::GF_OBJ_HANDLE* handle = m_gob;
     // the original calls getGmkType here and drops its answer
@@ -11360,6 +11360,35 @@ void GmkClimbing::dispose() {
     AGmkBase::dispose();
 }
 
+// opens the icon while the row's conditions hold and the interest position is within its climiconRadius, closes
+// it otherwise
+void GmkClimbing::update(float dt) {
+    AGmkBase::update(dt);
+    if (!isValid()) {
+        return;
+    }
+    if (isInterestPosExist()) {
+        const BdatInfo* info = getBdatInfo();
+        bool inside = false;
+        if (info->isPopCondMatched()) {
+            mm::Vec3 d = getInterestPos() - *m_pos;
+            inside = d.dot(d) < info->m_climiconRadius * info->m_climiconRadius;
+        }
+        if (inside) {
+            if (m_iconContext == nullptr) {
+                createIcon();
+            }
+        } else if (m_iconContext != nullptr) {
+            gf::GfMenuObjFieldIcon::close(m_iconContext);
+            if (m_iconContext != nullptr) {
+                m_iconContext->release();
+                m_iconContext = nullptr;
+            }
+        }
+    }
+    updateIcon();
+}
+
 void GmkClimbing::createIcon() {
     const GmkSet* set = getSet();
     if (set != nullptr && set->m_createInfo.m_flag) {
@@ -12187,6 +12216,13 @@ bool GmkEnemyInsts::PopInfo::hasTypeGenus(unsigned char genus, bool popped) cons
         }
     }
     return false;
+}
+
+GmkEnemyInsts::PopInfo::PopInfo() {
+    m_enePriority = false;
+    m_popActType = 0;
+    m_created = false;
+    m_isMplusWaveImmediate = false;
 }
 
 unsigned int GmkEnemyInsts::PopInfo::getGobInstNum() const {

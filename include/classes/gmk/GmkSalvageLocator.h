@@ -41,7 +41,9 @@ public:
     GmkSalvageLocator();  // out of line: Switch 2's vector __append calls it per element
     // its current step (seqWaitPop stores &seqPop; the name is not the original's)
     void (GmkSalvageLocator::*m_seq)(float dt);
-    unsigned char pad_58;  // dispose clears it
+    // whether seqPop created m_dropitemEmitter (a drop item locator, kind 1, creates it once; dispose clears it; the
+    // name is not the original's)
+    unsigned char m_isDropitemCreated;
     // the destructor runs its destructor (gf::GfDropitemEmitter::dispose) after dispose; the name is not the original's
     gf::GfDropitemEmitter m_dropitemEmitter;
     gf::GF_OBJ_HANDLE* m_gob;  // dispose destroys it unless it is -1 (the name is not the original's)
@@ -55,7 +57,10 @@ public:
     // seqPop adds each frame's time step and disposes the treasure box once it reaches m_disposeWait (the name is not
     // the original's)
     mutable float m_disposeTimer;
-    int pad_e8;    // dispose sets it to -1
+    // the row it pops: GmkSalvage stores the raffle's drop item set, treasure box or enemy id; createTboxGobInst
+    // passes it to createGmkTbox, seqPop gives it to the drop emitter with FLD_SalvageItemSet; dispose sets it to
+    // -1 (the name is not the original's)
+    int m_popRowId;
     int pad_ec;    // dispose clears it
     unsigned char pad_f0;  // dispose clears it
     // syncDepopTboxes tests each as a bool (tbnz bit 0); the names are not the original's

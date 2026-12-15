@@ -115,12 +115,16 @@ public:
         // seqUpdateRepopCounter calls it as the counter runs out
         void removeDefeatedNamedEnemyInfo();
         // create's "flag" bit "ene_priority" and "pop_act_type" (the names are not the original's)
-        bool m_enePriority = false;
-        unsigned char m_popActType = 0;
+        // the constructor clears these four after the slots (its one word store comes last)
+        bool m_enePriority;
+        unsigned char m_popActType;
         // create clears it first and sets it at the end; a bool on Switch 2 (GmkEnemyWave::isPopCondMatched tests its
         // bit 0) (the name is not the original's)
-        bool m_created = false;
-        unsigned char pad_3[0x5];
+        bool m_created;
+        // GmkMplusEnemyWave's requestPopWaveEnemy counterpart (0x71006AD700) stores whether the wave pops at once
+        // (its timer or count condition set); the name is not the original's
+        bool m_isMplusWaveImmediate;
+        unsigned char pad_4[0x4];
         // 0x8: a std::array on Switch 2 (its destructor fn_71006CAC10 is a function of its own, ~GmkEnemyInsts calls
         // it after PopInfo::dispose) (the name is not the original's)
         std::array<PopEnemyInfo, 4> m_enemyInfos;
