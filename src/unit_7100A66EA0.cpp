@@ -3,6 +3,8 @@
 #include "unit_7100A66EA0.h"
 
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
+#include "unit_71009F6DB0.h"  // TUnk_A70410
+#include "classes/TUnk_E5D488.h"
 
 // No caller and no data pointer reaches it (declared in unit_7100A66EA0.h).
 void fn_7100A66EA0() {}
@@ -35,4 +37,28 @@ void TUnk_A6AAE0::fn_7100A6ABC0() {
 
 TUnk_A70410* TUnk_1CA628::fn_7100A69EB0(AkUInt64 in_id) {
     return g_pObjectRegistry->fn_7100A67720(in_id);
+}
+
+// Not identical yet (4 words: the inlined SpatialListedComponent constructor's zeroing store is scheduled before the
+// s_list GOT load; the original stores after it). Kept because it is the only function that emits the E5D488 and
+// SpatialListedComponent<E5D488> destructors and AkStateMap<AkUInt32, TUnk_E5D488Value>::GrowArray, all identical.
+AKRESULT TUnk_1CA628::fn_7100A69700(TUnk_A70410* in_pObj, AkUInt32 in_key, const TUnk_E5D488Value& in_value) {
+    if (!in_pObj) {
+        return AK_Fail;
+    }
+    TUnk_E5D488* pComp = in_pObj->m_pKeyedValues;
+    if (!pComp) {
+        pComp = AkNew(4, TUnk_E5D488);
+        if (!pComp) {
+            return AK_Fail;
+        }
+        in_pObj->m_pKeyedValues = pComp;
+        pComp->m_pGameObj = in_pObj;
+        if (pComp->fn_71009DA480(in_pObj->m_id) != AK_Success) {
+            AkDelete(4, pComp);
+            in_pObj->m_pKeyedValues = 0;
+            return AK_Fail;
+        }
+    }
+    return pComp->m_values.Set(in_key, in_value) ? AK_Success : AK_Fail;
 }
