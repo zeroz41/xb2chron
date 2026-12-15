@@ -1702,7 +1702,7 @@ unsigned int DebDrawCmd::thInitialize(void* p, void*) {
     cmd->m_pool->setupBuffer(cmd->m_poolMem, cmd->m_size);
     cmd->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtxVertex();
     cmd->m_vtx->createMemVertexBuff(cmd->m_pool, 0, cmd->m_size, sizeof(VERTEX));
-    cmd->pad_2f0 = false;
+    cmd->m_secondHalfNext = false;
     return 0;
 }
 
@@ -1731,15 +1731,15 @@ unsigned int DebDrawCmd::thDestroy(void* p, void*) {
 }
 
 void DebDrawCmd::fastSetup() {
-    pad_156 = false;
-    if (pad_2f0) {
+    m_blendSet = false;
+    if (m_secondHalfNext) {
         m_drawOfs = m_size / 2;
         m_ofs = m_drawOfs;
-        pad_2f0 = false;
+        m_secondHalfNext = false;
     } else {
         m_drawOfs = 0;
         m_ofs = m_drawOfs;
-        pad_2f0 = true;
+        m_secondHalfNext = true;
     }
 }
 
@@ -1748,9 +1748,9 @@ void DebDrawCmd::end() {
         return;
     }
     if (m_vertexCount != 0 && m_primType >= 0) {
-        if (!pad_156) {
+        if (!m_blendSet) {
             grlib::CGLibColorCtl::setBlendControl(GrlBlendFunc(5), GrlBlendFunc(6), GrlBlendCombine(1), GrlLogicType(3));
-            pad_156 = true;
+            m_blendSet = true;
         }
         unsigned int start = m_drawOfs;
         if (m_ofs != start) {

@@ -602,16 +602,16 @@ template <typename T>
 void StateAreaMove<T>::seqWaitMoveEnd(T& owner, const fw::UpdateInfo& info) {
     m_execCmd.update(info.m_deltaTime);
     if (m_execCmd.m_done) {
-        pad_60 = ml::mtRandf1(3.0f, 5.0f);
-        pad_64 = 0.0f;
+        m_idleDuration = ml::mtRandf1(3.0f, 5.0f);
+        m_idleTime = 0.0f;
         owner.init(false);
         m_seq = &StateAreaMove::seqIdle;
     }
 }
 template <typename T>
 void StateAreaMove<T>::seqIdle(T&, const fw::UpdateInfo& info) {
-    pad_64 += info.m_deltaTime;
-    if (!(pad_64 < pad_60)) {
+    m_idleTime += info.m_deltaTime;
+    if (!(m_idleTime < m_idleDuration)) {
         m_seq = &StateAreaMove::seqInitGoalPos;
     }
 }

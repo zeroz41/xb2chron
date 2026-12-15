@@ -136,7 +136,9 @@ public:
     int pad_150;
     bool m_zComp;                         // 0x154 true from the constructor, setZComp's (the name is not the original's)
     bool m_zWrite;                        // 0x155 true from the constructor, setZWrite's (the name is not the original's)
-    bool pad_156;                         // DebDrawCmd::fastSetup clears it
+    // DebDrawCmd::fastSetup clears it; end sets the debug blend state once and then sets it (the name is not the
+    // original's)
+    bool m_blendSet;
     mm::Vec3 pad_160;                     // zero from the constructor
     // the primitive type DebDrawCmd::end draws the vertices as (renderVertex's GrlPrimitiveType; none while < 0,
     // -1 from the constructor; the name is not the original's)

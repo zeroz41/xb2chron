@@ -153,7 +153,9 @@ public:
     unsigned int m_ofs;              // 0x2DC (0x2EC) byte offset of the cursor (the name is not the original's)
     unsigned int m_size;             // 0x2E0 (0x2F0) the buffer's bytes, 0xC00000 (the name is not the original's)
     VERTEX* m_cur;                   // 0x2E8 (0x2F8) the next vertex (the name is not the original's)
-    bool pad_2f0;                    // 0x2F0 (0x300) which half of the buffer (fastSetup flips it)
+    // 0x2F0 (0x300) which half of the buffer: fastSetup starts the next frame at the second half while it is set,
+    // else at the first, and flips it (the name is not the original's)
+    bool m_secondHalfNext;
 };
 }  // namespace ml
 
