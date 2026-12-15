@@ -56,6 +56,9 @@ enum AKRESULT {
     AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
     AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
     AK_FileNotFound = 66,
+    // The node slot 37 answer the voice count passes up (TUnk_E59980::fn_7100A4ACF0 keeps an earlier failure over it);
+    // the SDK's name for 80 (inferred).
+    AK_MustBeVirtualized = 80,
     AK_NotInitialized = 102,  // the sound engine's calls before it runs (fn_71009CFCD0, fn_71009D2000)
     AK_FilePermissionError = 104,
     AK_FilePathTooLong = 108,

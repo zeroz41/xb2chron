@@ -487,6 +487,55 @@ void TUnk_E59980::fn_7100A01190() {
     }
 }
 
+AKRESULT TUnk_E59980::fn_7100A4ACF0(TUnk_A4ACF0Params& io_params, bool in_bNewInstance, bool in_bSwitchingBus) {
+    AKRESULT eResult = AK_Success;
+    if (in_bNewInstance) {
+        eResult = fn_7100A52D80(true, io_params.m_pFromNode);
+    }
+    if (!in_bSwitchingBus && !io_params.m_bMaxConsidered) {
+        fn_7100A522A0(io_params, in_bNewInstance);
+        io_params.m_bMaxConsidered = m_bStateBit9;
+    }
+    if (m_pOutputBus) {
+        io_params.m_pFromNode = this;
+        AKRESULT eBusResult = m_pOutputBus->fn_7100A4ACF0(io_params, in_bNewInstance, in_bSwitchingBus);
+        if (eBusResult == AK_MustBeVirtualized) {
+            if (eResult == AK_Success) {
+                eResult = AK_MustBeVirtualized;
+            }
+        } else if (eBusResult != AK_Success) {
+            eResult = eBusResult;
+        }
+    }
+    if (m_pChildData && m_pChildData->m_iActiveCount == 1) {
+        m_uState = 1;
+        fn_7100A00BC0();
+    }
+    return eResult;
+}
+
+void TUnk_E59980::fn_7100A4AE90(TUnk_A4ACF0Params& io_params) {
+    fn_7100A52EC0(true, io_params.m_pFromNode);
+    fn_7100A52470();
+    if (m_pOutputBus) {
+        io_params.m_pFromNode = this;
+        m_pOutputBus->fn_7100A4AE90(io_params);
+    }
+    if (m_pChildData && m_pChildData->m_iActiveCount != 0) {
+        return;
+    }
+    if (m_uReserved != 0 && m_entries.m_ulNumListItems != 0) {
+        if (fn_7100A00DC0() == AK_Success) {
+            m_uState = 2;
+        } else {
+            m_uState = 0;
+        }
+    } else {
+        m_uState = 0;
+    }
+    fn_7100A00BC0();
+}
+
 bool TUnk_E59980::fn_7100A01160(TUnk_A4BE10* in_pBus) {
     for (TUnk_A4BE10* pBus = this; pBus; pBus = pBus->m_pOutputBus) {
         if (pBus == in_pBus) {

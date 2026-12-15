@@ -108,6 +108,16 @@ void TUnk_E54528::fn_7100A4CB80(AkNodeObjectKey in_id) {
     }
 }
 
+void TUnk_E54528::fn_7100A4B310(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,
+                                AkNodeArray<TUnk_SwitchArg>& io_gameSyncs, bool in_bIsActive,
+                                TUnk_A70410* in_pGameObj, AkUInt32 in_uUpdateGameSync,
+                                AkUInt32 in_uNewGameSyncValue) {
+    for (TUnk_A4BE10** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_7100A4B310(io_active, io_inactive, io_gameSyncs, in_bIsActive, in_pGameObj, in_uUpdateGameSync,
+                             in_uNewGameSyncValue);
+    }
+}
+
 void TUnk_975C60::fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) {
     for (TUnk_A4BE10** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
         (*it)->fn_71009764A0(in_pGameObj, in_pNode, in_playingID);

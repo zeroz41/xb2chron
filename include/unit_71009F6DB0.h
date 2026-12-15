@@ -521,6 +521,10 @@ public:
     // m_paramSet's shared object's fn_7100A39560 with 0 when there is one, else m_paramSet.m_iId = 0 (the voice's
     // fn_7100A42B20 calls it; role unproven).
     void fn_71009FA520();
+    // A property change of the context's node (the voice-level node's slot 24, fn_7100A6F100, hands it to each pending
+    // context): slot 4 (fn_7100A47350) with a target built from in_rParams (its m_uValue as the node key, its
+    // m_bIsFromBus as the bus flag). Lead, inferred: the SDK's CAkPBI::ParamNotification.
+    void fn_71009FA540(TUnk_975C60Params& in_rParams);
     // Lookups the source plug-in node's +0x30 slots 2, 4, 8 and 9 forward to (out records of unknown types).
     AKRESULT fn_71009FAEF0(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord);
     AKRESULT fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord);

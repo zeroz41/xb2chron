@@ -271,6 +271,49 @@ void TUnk_E5BE80::fn_7100A44330(AkUInt32 in_eCommand, AkUInt32 in_uArg, AkReal32
     }
 }
 
+void TUnk_E5BE80::fn_7100A428A0() {
+    if (m_bCountedInLimiters) {
+        fn_7100A44040(false);
+    }
+    if (m_bPlayCountReleased) {
+        return;
+    }
+    m_bPlayCountReleased = true;
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->fn_7100A4B700(this);
+    }
+    m_limiters.m_uLength = 0;
+    TUnk_A4ACF0Params params;
+    params.m_pGameObj = m_rtpcKey.GameObj();
+    params.m_pVoice = this;
+    m_pNode->fn_7100A4AE90(params);
+}
+
+void TUnk_E5BE80::fn_7100A42980(bool in_bNewInstance) {
+    if (m_limiters.m_uLength != 0) {
+        return;
+    }
+    TUnk_A4ACF0Params params;
+    params.m_pGameObj = m_rtpcKey.GameObj();
+    params.m_pLimiters = &m_limiters;
+    if (in_bNewInstance) {
+        params.m_pVoice = this;
+    }
+    m_pNode->fn_7100A4ACF0(params, in_bNewInstance, false);
+    TUnk_1CBAC8** ppNew = m_limiters.AddLast();
+    if (ppNew) {
+        *ppNew = &TUnk_1CBA30::s_globalLimiter;
+    }
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->fn_7100A4B680(this);
+        if (m_bCountedInLimiters) {
+            (*ppLimiter)->m_uCountedVoices++;
+        }
+    }
+}
+
 void TUnk_E5BE80::fn_7100A42AC0() {
     // The voice's node is a sound (TUnk_E5DA90 level; the context keeps it as the node root type).
     m_uLoopCount = static_cast<TUnk_E5DA90*>(m_pNode)->fn_7100A6F8C0();

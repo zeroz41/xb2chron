@@ -638,6 +638,13 @@ public:
     // Its reverse: once counted, counts the voice out again (fn_7100A94020, fn_7100A93FE0). in_bFlag is not read (the
     // callers in this unit pass false; fn_7100A425A0, fn_7100A428A0, fn_7100AC6EA0 call it).
     void fn_7100A44040(bool in_bFlag);
+    // Counts the voice out once: fn_7100A44040, takes it out of its limiters (fn_7100A4B700) and hands m_pNode's slot
+    // 38 the record (caller fn_7100A09E00; lead, inferred: the SDK's CAkPBI::DecrementPlayCount).
+    void fn_7100A428A0();
+    // With no limiters yet: m_pNode's slot 37 (with m_limiters and, for a new instance, the voice), then the global
+    // limiter is added and the voice to each limiter, counted when m_bCountedInLimiters is set (caller fn_7100A94BA0;
+    // lead, inferred: the SDK's CAkPBI::IncrementPlayCount).
+    void fn_7100A42980(bool in_bNewInstance);
     // Replaces m_pCopiedData with a new one holding a copy of in_pData (dropped again when the copy fails; caller
     // fn_7100A84500; role unproven).
     void fn_7100A43760(const TUnk_A462A0Record* in_pData);
@@ -778,7 +785,9 @@ public:
     // names are not the original's).
     AkUInt8 m_bStopModeSet : 1;
     AkUInt8 m_eStopMode : 3;
-    AkUInt8 pad_305_4 : 1;
+    // +0x305 bit 4 (bit 28): set by fn_7100A428A0 the first time it counts the voice out of its node (slot 38); it does
+    // nothing once set (inferred the SDK's m_bWasPlayCountDecremented role; the name is not the original's).
+    AkUInt8 m_bPlayCountReleased : 1;
     // +0x305 bit 5: copied to the streamed source's m_bWaitBuffering (TUnk_E5F058::fn_7100AAF5D0; role unproven).
     AkUInt8 m_bWaitBuffering : 1;
     AkUInt8 m_eOffsetState : 2;   // 1 once the offsets are set (the name is not the original's)
@@ -839,15 +848,7 @@ public:
     TUnk_A46230* m_pCopiedData;  // +0x360: made by fn_7100A43760 (the name is not the original's)
 
 public:
-    // +0x368: the limiters the voice is in (one inline slot at +0x368; GrowArray fn_7100A46060; inferred the SDK's
-    // AkArray over a hybrid allocator). Role names, not the original's.
-    struct LimiterArray {
-        TUnk_1CBAC8* m_aInline[1];
-        TUnk_1CBAC8** m_pItems;
-        AkUInt32 m_uLength;
-        AkUInt32 m_uReserved;
-    };
-    LimiterArray m_limiters;
+    TUnk_1CBAC8List m_limiters;  // +0x368: the limiters the voice is in (unit_7100A48490.h)
 
 public:
     AkUInt32 m_uPendingOffset;  // +0x380: -1 when none (the name is not the original's)

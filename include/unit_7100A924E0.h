@@ -92,6 +92,9 @@ public:
     // lbl_71011CBAB8 (proposed name): the limiters with voices, sorted by their key (fn_7100A94AA0 adds one through
     // fn_7100A94C80, the sorted insert).
     static AkNodeGrowArray<TUnk_1CBAC8*> s_limiters;
+    // lbl_71011CBAC8 (proposed name): the global limiter every voice is added to first (fn_7100A42980; this unit's
+    // static constructor sets its most to 256; not defined in source yet).
+    static TUnk_1CBAC8 s_globalLimiter;
 };
 
 // Called by fn_7100A9DE40 each frame before the voice jobs (not written; role unproven).

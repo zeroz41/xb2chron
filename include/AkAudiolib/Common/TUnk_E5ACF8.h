@@ -24,8 +24,8 @@ public:
     void fn_7100A4BFC0() override;                               // slot 5: fn_7100A24420 (not written)
     bool fn_7100977330(AkNodeActionParams& io_params) override;  // slot 21: fn_7100A259C0 (not written)
     AkUInt32 fn_71009772D0(AkNodeActionParams& io_params) override;  // slot 22: fn_7100A25D50, fn_7100A25AE0's
-    void fn_7100A4ACF0() override;                               // slot 37: fn_7100A26420 (not written)
-    void fn_7100A4AE90() override;                               // slot 38: fn_7100A265A0 (not written)
+    AKRESULT fn_7100A4ACF0(TUnk_A4ACF0Params& io_params, bool in_bNewInstance, bool in_bSwitchingBus) override;  // slot 37: fn_7100A26420 (not written)
+    void fn_7100A4AE90(TUnk_A4ACF0Params& io_params) override;  // slot 38: fn_7100A265A0 (not written)
     bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;      // slot 39: fn_7100A267A0 (not written)
     void fn_7100A52140(bool in_bBoth) override;                  // slot 40: fn_7100A26800 (not written)
     // Slot 46 (fn_7100A25800): for every layer whose list holds in_params' id (+0) and that is in m_contexts, hands

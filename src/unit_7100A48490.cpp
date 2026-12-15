@@ -38,6 +38,71 @@ void TUnk_E5C258::fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTim
     fn_7100A49360(in_eFadeCurve, in_transitionTime);
 }
 
+AKRESULT TUnk_E5C258::fn_7100A4ACF0(TUnk_A4ACF0Params& io_params, bool in_bNewInstance, bool in_bSwitchingBus) {
+    AKRESULT eResult = AK_Success;
+    if (in_bNewInstance) {
+        eResult = fn_7100A52D80(io_params.m_uForwardFlags & 1, io_params.m_pFromNode);
+    }
+    if (eResult == AK_Success && !io_params.m_bMaxConsidered) {
+        if (m_pChildData && !m_pChildData->m_bGlobalLimit) {
+            eResult = fn_7100A524C0(io_params, in_bNewInstance);
+        } else if (!in_bSwitchingBus) {
+            eResult = fn_7100A522A0(io_params, in_bNewInstance);
+        }
+        io_params.m_bMaxConsidered = m_bStateBit9;
+    }
+    bool bMaxConsidered = io_params.m_bMaxConsidered;
+    if ((io_params.m_uForwardFlags & 1) && m_pOutputBus) {
+        io_params.m_bMaxConsidered = false;
+        io_params.m_pFromNode = this;
+        io_params.m_uForwardFlags &= ~1;
+        AKRESULT eBusResult = m_pOutputBus->fn_7100A4ACF0(io_params, in_bNewInstance, in_bSwitchingBus);
+        if (eBusResult == AK_MustBeVirtualized) {
+            if (eResult == AK_Success) {
+                eResult = AK_MustBeVirtualized;
+            }
+        } else if (eBusResult != AK_Success) {
+            eResult = eBusResult;
+        }
+    }
+    if (m_pParent) {
+        io_params.m_bMaxConsidered = bMaxConsidered;
+        io_params.m_pFromNode = this;
+        AKRESULT eParentResult = m_pParent->fn_7100A4ACF0(io_params, in_bNewInstance, in_bSwitchingBus);
+        if (eParentResult == AK_MustBeVirtualized) {
+            if (eResult == AK_Success) {
+                eResult = AK_MustBeVirtualized;
+            }
+        } else if (eParentResult != AK_Success) {
+            eResult = eParentResult;
+        }
+    }
+    return eResult;
+}
+
+void TUnk_E5C258::fn_7100A4AE90(TUnk_A4ACF0Params& io_params) {
+    fn_7100A52EC0(io_params.m_uForwardFlags & 1, io_params.m_pFromNode);
+    if (m_pChildData) {
+        if (m_pChildData->m_bGlobalLimit) {
+            fn_7100A52470();
+        } else {
+            fn_7100A52BC0(io_params.m_pGameObj);
+        }
+    }
+    bool bMaxConsidered = io_params.m_bMaxConsidered;
+    if ((io_params.m_uForwardFlags & 1) && m_pOutputBus) {
+        io_params.m_bMaxConsidered = false;
+        io_params.m_pFromNode = this;
+        io_params.m_uForwardFlags &= ~1;
+        m_pOutputBus->fn_7100A4AE90(io_params);
+    }
+    if (m_pParent) {
+        io_params.m_bMaxConsidered = bMaxConsidered;
+        io_params.m_pFromNode = this;
+        m_pParent->fn_7100A4AE90(io_params);
+    }
+}
+
 AkUInt32 TUnk_E5C258::fn_7100A4A820(AkUInt32& out_uMode) {
     TUnk_E5C258* pNode = this;
     while (!pNode->m_bOverrideParent && pNode->fn_7100975EB0()) {

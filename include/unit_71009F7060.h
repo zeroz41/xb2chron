@@ -93,6 +93,7 @@ class TUnk_E59980 : public TUnk_E59D90 {
 public:
     TUnk_E59980();
     virtual ~TUnk_E59980();
+
     // Overrides of the root's pure slots (bodies not written).
     void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_71009FFFA0 (to fn_7100A9A5E0)
     void fn_7100A4C490(TUnk_A4BE10* in_pParent) override;  // slot 7 (fn_7100A01D00): empty
@@ -102,7 +103,9 @@ public:
     AKRESULT fn_7100A4CB50(TUnk_A4BE10* in_pChild) override;
     // Slot 14 (fn_7100A003C0): as TUnk_E59D90's, in m_busChildren for a bus key.
     void fn_7100A4CB80(AkNodeObjectKey in_id) override;
-    void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23
+    // Slot 23 (fn_71009FE680, not written: the two-array walk near-miss is in lane s1's wip): hands it to every child,
+    // m_busChildren first, then m_children.
+    void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;
     void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24
     void fn_7100976540(AkReal32 in_fMuteRatio, const TUnk_A43A80Arg* in_pItem, bool in_bIsFromBus) override;  // slot 26
     void fn_7100976700(AkReal32 in_fMuteRatio, TUnk_A70410* in_pGameObj, const TUnk_A43A80Arg* in_pItem,
@@ -114,8 +117,8 @@ public:
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32 (fn_71009FFFB0)
     void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 33 (fn_71009FFFC0)
     void fn_7100976E20(TUnk_A70410* in_pGameObj) override;  // slot 34 (fn_71009FFFD0)
-    void fn_7100A4ACF0() override;  // slot 37
-    void fn_7100A4AE90() override;  // slot 38
+    AKRESULT fn_7100A4ACF0(TUnk_A4ACF0Params& io_params, bool in_bNewInstance, bool in_bSwitchingBus) override;  // slot 37
+    void fn_7100A4AE90(TUnk_A4ACF0Params& io_params) override;  // slot 38
     // Slot 39: counts the bus's users (both kinds), then the output bus's; never the parent's (fn_7100A010C0).
     bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;
     void fn_7100A52140(bool in_bBoth) override;  // slot 40 (fn_7100A01110): the reverse
@@ -169,6 +172,9 @@ public:
     AkReal32 fn_71009FE9E0(AkUInt32 in_uList);
     // Bus work run when m_uState is 2 (0x1FC bytes; not written).
     void fn_7100A00BC0();
+    // Slot 38's check when the bus has m_uReserved and entries: a 0x38-byte message object (pool 1, TUnk_E5A180) with
+    // m_uReserved, the bus's key...; AK_Success makes m_uState 2 (not written).
+    AKRESULT fn_7100A00DC0();
     // Empty: TUnk_E5A348's slot 2 (fn_7100A084A0) calls it on its bus when its transition ends (fn_7100A00A50).
     void fn_7100A00A50();
     // When m_uState is 2: clears it and runs fn_7100A00BC0 (role unproven).
@@ -203,7 +209,9 @@ public:
     static void fn_7100A025E0(AkInt32 in_iOldId, AkInt32 in_iNewId);
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_busChildren;  // +0xE8: walked with m_children (fn_71009FE680) (role name)
-    AkUInt32 m_uReserved;       // +0x100: the constructor zeroes it; no reader seen (role unproven)
+    // +0x100: the constructor zeroes it; slot 38 (fn_7100A00FF0) runs fn_7100A00DC0 only when it is set, and that
+    // passes it on (role unproven).
+    AkUInt32 m_uReserved;
     // +0x104 (zeroed with +0x100 by one store): the bus's channel configuration (TUnk_A2AB10::fn_7100A2AA20 hands it
     // out; fn_7100A9BD70 tests its type and channel count).
     AkChannelConfig m_channelConfig;
