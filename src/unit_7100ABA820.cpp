@@ -272,7 +272,7 @@ void TUnk_E5F870::fn_7100AC86D0() {
     fn_7100AB8000();
 }
 
-TUnk_E5FB18::TUnk_E5FB18() : m_uState(0) {}
+TUnk_E5FB18::TUnk_E5FB18() {}
 
 TUnk_E5FBC8::TUnk_E5FBC8() {}
 

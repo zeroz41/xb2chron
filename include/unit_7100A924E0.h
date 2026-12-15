@@ -103,4 +103,8 @@ public:
 // Called by fn_7100A9DE40 each frame before the voice jobs (not written; role unproven).
 void fn_7100A94BA0();
 
+// lbl_71011CBAF8 (proposed name, not the original's): set by the nodes (fn_7100A4C710, fn_7100A4C5F0) when their
+// voices must be counted again; fn_7100A94BA0 then recounts every voice in the limiters and clears it.
+extern bool g_bVoiceRecountPending;
+
 #endif

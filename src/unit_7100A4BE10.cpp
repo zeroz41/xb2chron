@@ -3,6 +3,7 @@
 #include "unit_71009F6DB0.h"  // TUnk_9FA500Record
 #include "unit_7100A34280.h"  // TUnk_1CA668
 #include "unit_71009743E0.h"  // AkNodeObjectKey (slots 12/14 take one by value)
+#include "unit_7100A924E0.h"  // g_bVoiceRecountPending
 
 // Wwise (Audiokinetic) 2024.1 sound engine: the node hierarchy's root TUnk_A4BE10 (it reads like the SDK's
 // CAkParameterNodeBase; inferred). No symbols, RTTI or donor: names are placeholders. Its own translation unit: in
@@ -21,6 +22,13 @@ void TUnk_A4BE10::fn_7100A083E0() {
     fn_7100A4BFC0();
     this->~TUnk_A4BE10();
     fn_710096C3B0(2, this);
+}
+
+void TUnk_A4BE10::fn_7100A4C710() {
+    if (m_pChildData) {
+        fn_7100976980();
+        g_bVoiceRecountPending = true;
+    }
 }
 
 AKRESULT TUnk_A4BE10::fn_7100A4CB50(TUnk_A4BE10* in_pChild) {
@@ -101,6 +109,18 @@ bool TUnk_A4BE10::fn_7100A4CD30(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID,
     return fn_7100977330(params);
 }
 
+void TUnk_A4BE10::fn_7100A4CD80(AkUInt32 in_id, AkReal32 in_fDelta, AkReal32 in_fValue) {
+    if (fn_7100977080(in_id)) {
+        TUnk_975C60Params params;
+        params.m_eType = in_id;
+        params.m_uValue = m_key;
+        params.m_bIsFromBus = false;
+        params.m_fDelta = in_fDelta;
+        params.m_fValue = in_fValue;
+        fn_7100975180(params);
+    }
+}
+
 TUnk_E59980* TUnk_A4BE10::fn_7100A4CDF0() {
     if (m_pOutputBus) {
         return m_pOutputBus->fn_7100A4CDF0();
@@ -154,4 +174,9 @@ void TUnk_A4BE10::fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A
     } else if (pParent) {
         pParent->fn_7100A4CE90(in_params, scope, io_pData);
     }
+}
+
+AKRESULT TUnk_A4BE10::fn_7100A4CFA0(AkNodeArray<TUnk_A34BC0Item>* io_pOut, AkUInt32 in_uID) {
+    m_ownedEntries.fn_7100A34BC0(in_uID, io_pOut);
+    return AK_Success;
 }

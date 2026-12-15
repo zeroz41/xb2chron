@@ -124,7 +124,7 @@ public:
 
 // table lbl_7100E5FB18+0x10 (0xF8 bytes, D0 fn_7100ACC180; its own destructor is empty, so slot 0 is TUnk_E5FA68's
 // fn_7100ACBC00): the effect-like node fn_7100AC89C0 makes (constructor inline: fn_7100AC8F80). Its slots and key
-// function are in unit_7100ACBCC0 (bodies not written). The name is not the original's.
+// function are in unit_7100ACBCC0 (slots 4 and 17 not written). The name is not the original's.
 class TUnk_E5FB18 : public TUnk_E5FA68 {
 public:
     TUnk_E5FB18();  // fn_7100AC8F80 (out of line; fn_7100AC89C0 calls it)
@@ -143,11 +143,15 @@ public:
     AK::IAkPlugin* fn_7100ACC220() override;
     AkChannelConfig fn_7100ACC170() override;
 
-private:
-    AkUInt8 pad_E0[0x10];
-
-public:
-    AkUInt32 m_uState;  // +0xF0: 0 when built (fn_7100AC8F80; role unproven, the name is not the original's)
+    // +0xE0: the plug-in slot 12 keeps (slots 3/5/7/17 call its Reset, Init and Execute; slot 4 its slot after
+    // Execute, inferred TimeSkip). The name is not the original's.
+    AK::IAkInPlaceEffectPlugin* m_pEffect;
+    // +0xE8: the data slot 17 takes from pool 5 when the state has none (slots 3 and 14 give it back; the name is not
+    // the original's).
+    void* m_pData;
+    // +0xF0: the format's channel configuration slot 12 keeps (slot 19 returns it; cleared when built by
+    // AkChannelConfig's constructor; the name is not the original's).
+    AkChannelConfig m_channelConfig;
 
 private:
     AkUInt8 pad_F4[4];
@@ -159,7 +163,7 @@ private:
 class TUnk_E5FBC8 : public TUnk_E5FB18 {
 public:
     TUnk_E5FBC8();  // fn_7100AC9020 (out of line; fn_7100AC89C0 calls it)
-    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;    // slot 4: fn_7100ACC420 (unit_7100ACBCC0, not written)
+    AKRESULT fn_7100ACD4B0(AkUInt32& io_uFrames) override;    // slot 4: fn_7100ACC420 (unit_7100ACBCC0)
     void fn_7100ACBCC0(TUnk_ACD4B0State& io_state) override;  // slot 17: fn_7100ACC230 (unit_7100ACBCC0, not written)
 };
 

@@ -720,7 +720,9 @@ public:
     // Slot 24: a property change notification (the voice-level node hands it to each voice's fn_71009FA540; lead,
     // inferred: the SDK's ParamNotification(NotifParams&)).
     virtual void fn_7100975180(TUnk_975C60Params& in_rParams) = 0;
-    virtual void fn_7100A4CD80();
+    // Slot 25: when property in_id applies to the node (slot 71), slot 24 with in_id, the node's key, not from a bus
+    // and the two values (in_fValue goes to m_fValue, in_fDelta to m_fDelta; roles unproven).
+    virtual void fn_7100A4CD80(AkUInt32 in_id, AkReal32 in_fDelta, AkReal32 in_fValue);
     // Slots 26/27: a mute ratio for in_pItem's entry (slot 27: only for in_pGameObj's voices; null: all), handed to
     // the voices' fn_7100A43A30 (lead, inferred: the SDK's two MuteNotification overloads; in_bIsFromBus: slot 26's
     // parents skip children with an output bus when it is set).
@@ -927,6 +929,9 @@ public:
             fn_7100A4C1C0();
     }
     void fn_7100A4C1C0();  // releases m_pChildData (unit_7100A4BE10)
+    // fn_7100A4C710: with child data, slot 30 and g_bVoiceRecountPending set (callers fn_7100A012F0, fn_7100A4A890;
+    // role unproven).
+    void fn_7100A4C710();
     // m_bInherited of the first node up the parents that has m_bOverrideInherited set (or of the top node).
     bool fn_7100A530C0();
     // Property 0x41 (60 when unset) of the first node up the parents that has m_bOverrideProp41 set (or of the top
