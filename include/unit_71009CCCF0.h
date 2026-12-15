@@ -116,11 +116,80 @@ struct TUnk_E57D08Track {
         m_uDelta = 0xFFFFFFFF;
         return false;
     }
-    // Copies the event at the cursor (up to 6 bytes, zero-filled).
+    // Copies the event at the cursor (up to 6 bytes, zero-filled); a data byte at the cursor takes the running status.
     void ReadEvent() {
         memset(m_event, 0, sizeof(m_event));
-        AkUInt8 uSize = m_pCursor + sizeof(m_event) <= m_pEnd ? sizeof(m_event) : (AkUInt8)(m_pEnd - m_pCursor);
-        memcpy(m_event, m_pCursor, uSize);
+        AkUInt8* pDest = m_event;
+        AkUInt32 uMaxSize = sizeof(m_event);
+        if (m_byRunningStatus && !(*m_pCursor & 0x80)) {
+            pDest = &m_event[1];
+            uMaxSize = sizeof(m_event) - 1;
+            m_event[0] = m_byRunningStatus;
+        }
+        AkUInt8 uSize = m_pCursor + uMaxSize <= m_pEnd ? uMaxSize : (AkUInt8)(m_pEnd - m_pCursor);
+        memcpy(pDest, m_pCursor, uSize);
+    }
+    // Whether a status byte is a channel message (0x80..0xEF).
+    static bool IsChannelStatus(AkUInt8 in_uStatus) { return in_uStatus >= 0x80 && in_uStatus < 0xF0; }
+    // The size in the track of the sysex or meta event at the cursor (its status, its type for a meta event, the
+    // variable-length size they hold, the data); 0xFFFFFFFF when it is unreadable.
+    AkUInt32 GetSysExSize() const {
+        const AkUInt8* pLen;
+        if (m_event[0] == 0xF0 || m_event[0] == 0xF7)
+            pLen = &m_event[1];
+        else if (m_event[0] == 0xFF)
+            pLen = &m_event[2];
+        else
+            return 0xFFFFFFFF;
+        AkUInt32 uLen = 0;
+        for (AkUInt32 i = 0; i < 4; ++i) {
+            AkUInt8 byte = *pLen++;
+            uLen = (uLen << 7) | (byte & 0x7F);
+            if (!(byte & 0x80))
+                return uLen + (AkUInt32)(pLen - m_event);
+        }
+        return 0xFFFFFFFF;
+    }
+    // Past the end: no cursor, no event, no delta time.
+    void Close() {
+        m_pCursor = NULL;
+        m_byRunningStatus = 0;
+        memset(m_event, 0, sizeof(m_event));
+        m_uDelta = 0xFFFFFFFF;
+    }
+    // Moves to the next event (inlined in fn_71009CF020); false, and closed, past the end or when it is unreadable.
+    AkForceInline bool NextEvent() {
+        AkUInt8 uStatus = m_event[0];
+        AkUInt8* pNext;
+        if (IsChannelStatus(uStatus)) {
+            // A control change with a data byte past 0x7F is unreadable.
+            if ((uStatus & 0xF0) == 0xB0 && (m_event[1] & 0x80)) {
+                Close();
+                return false;
+            }
+            bool bRunning = !(*m_pCursor & 0x80);  // the event ran on the running status
+            pNext = m_pCursor + ((uStatus & 0xE0) == 0xC0 ? 2 : 3) - bRunning;
+            if (pNext > m_pEnd) {
+                Close();
+                return false;
+            }
+            m_byRunningStatus = uStatus;
+        } else {
+            AkUInt32 uSize = GetSysExSize();
+            pNext = m_pCursor + uSize;
+            if (uSize == 0xFFFFFFFF || pNext > m_pEnd) {
+                Close();
+                return false;
+            }
+            m_byRunningStatus = 0;
+        }
+        m_pCursor = pNext;
+        if (m_pCursor == m_pEnd || !ReadDelta() || m_pCursor >= m_pEnd) {
+            Close();
+            return false;
+        }
+        ReadEvent();
+        return true;
     }
 
     AkUInt8 m_bEnded;           // +0x00: cleared when the track is set (role unproven)
@@ -130,6 +199,34 @@ struct TUnk_E57D08Track {
     AkUInt32 m_uDelta;          // +0x20: the delta time of the event at the cursor
     AkUInt8 m_event[6];         // +0x24: the event at the cursor (status byte first)
     AkUInt8 m_byRunningStatus;  // +0x2A
+};
+
+// A MIDI event fn_71009CF440 queues (0x20 bytes, pool 0): the event, when it falls in the elapsed time, its index in
+// the track. The names are not the original's.
+struct TUnk_MidiEventItem {
+    TUnk_MidiEventItem() : m_fOffsetMs(0.0f), m_uEventIndex(0), m_pNext(NULL) {}
+
+    TUnk_MidiEvent m_event;          // +0x0
+    AkUInt8 pad_8[0x4];
+    float m_fOffsetMs;               // +0xC: from the start of the elapsed time
+    AkUInt32 m_uEventIndex;          // +0x10
+    TUnk_MidiEventItem* m_pNext;     // +0x18
+};
+
+// The queue fn_71009CF440 fills (last, then first: inferred the SDK's AkListBare with its last policy first). The
+// name is not the original's.
+struct TUnk_MidiEventList {
+    void AddLast(TUnk_MidiEventItem* in_pItem) {
+        in_pItem->m_pNext = NULL;
+        if (m_pFirst == NULL)
+            m_pFirst = in_pItem;
+        else
+            m_pLast->m_pNext = in_pItem;
+        m_pLast = in_pItem;
+    }
+
+    TUnk_MidiEventItem* m_pLast;   // +0x0
+    TUnk_MidiEventItem* m_pFirst;  // +0x8
 };
 
 // table 0x7100E57D08: a MIDI reader the clip context holds (constructor fn_71009CEAB0; destructor fn_71009CEB00, empty;
@@ -155,9 +252,26 @@ public:
     // Reads the next event (the track restarts when m_bLoop is set); false at the end of the track.
     bool fn_71009CF020();
     void fn_71009CF370();
+    // Advances by in_fElapsedMs and queues the channel events that fall in it (pool 0 items).
+    void fn_71009CF440(float in_fElapsedMs, TUnk_MidiEventList& io_events);
+    // Reads up to the next channel event: true with it, false at the end of the track; out_uEventIndex is its index.
+    bool fn_71009CF5A0(TUnk_MidiEvent& out_event, AkUInt32& out_uEventIndex);
     void fn_71009CF380(TUnk_E57D08Position& out_pos) const;
     void fn_71009CF3C0(const TUnk_E57D08Position& in_pos);
 
+    // The channel event at the cursor (a note-on without velocity turns into a note-off); false when there is none.
+    bool GetEvent(TUnk_MidiEvent& out_event) const {
+        if (m_bReady && m_track.m_pCursor && TUnk_E57D08Track::IsChannelStatus(m_track.m_event[0])) {
+            out_event.m_byType = m_track.m_event[0] & 0xF0;
+            out_event.m_byChan = m_track.m_event[0] & 0x0F;
+            out_event.m_byNote = m_track.m_event[1];
+            out_event.m_byVelocity = m_track.m_event[2];
+            if (out_event.m_byType == 0x90 && out_event.m_byVelocity == 0)
+                out_event.m_byType = 0x80;
+            return true;
+        }
+        return false;
+    }
     // Whether events remain: a cursor in the track, or a looping track.
     bool IsPlaying() const { return m_track.m_pCursor != NULL || m_bLoop; }
     void UpdateTickDurations() {

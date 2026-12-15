@@ -150,6 +150,22 @@ void TUnk_E57D08::fn_71009CEF10(bool in_bLoop) {
     m_bLoop = in_bLoop;
 }
 
+AkUInt32 TUnk_E57D08::fn_71009CEF40(float in_fElapsedMs) {
+    if (!m_bReady)
+        return 2;
+    fn_71009CECB0();
+    float fTicks = m_fTicksPerMs * in_fElapsedMs + m_pos.m_fTickFrac;
+    float fWholeTicks = floorf(fTicks);
+    m_pos.m_fTickFrac = fTicks - fWholeTicks;
+    m_pos.m_uTick = m_pos.m_uTick + (AkUInt32)fWholeTicks;
+    while (IsPlaying()) {
+        if (m_pos.m_uNextTick >= m_pos.m_uTick)
+            return 1;
+        fn_71009CF020();
+    }
+    return 2;
+}
+
 void TUnk_E57D08::fn_71009CF370() {
     fn_71009CECB0();
 }
@@ -169,3 +185,4 @@ void TUnk_E57D08::fn_71009CF3C0(const TUnk_E57D08Position& in_pos) {
     m_pos.m_uTick = in_pos.m_uTick;
     m_pos.m_fTickFrac = in_pos.m_fTickFrac;
 }
+
