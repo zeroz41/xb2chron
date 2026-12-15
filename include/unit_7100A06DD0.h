@@ -5,6 +5,7 @@
 #include "unit_71009743E0.h"
 #include "unit_7100A90F00.h"
 #include "unit_7100A48490.h"  // AkNodeArray
+#include "AK/SoundEngine/Common/AkIndexable.h"  // AkIndexablePtr
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A06DD0, no symbols or RTTI: the names are not the original's.
 
@@ -29,15 +30,33 @@ public:
 };
 
 class TUnk_E5B8A0;  // AkAudiolib/Common/TUnk_E5B198.h
+class TUnk_E5CEB0;  // unit_7100A61E00.h
+class TUnk_PlaylistInfo;  // unit_7100A5D500.h
 
-// One item of TUnk_A06E20 (0x28 bytes): its destructor fn_7100A06C30 (unit_7100A03900, not written) calls slot 2 of the
-// +0x8 object and releases the referenced objects at +0x18 and +0x0. Lead, inferred: the SDK's CAkContinueListItem;
-// role names, not the original's.
+// The loop state of a TUnk_A06E20Item (3 bytes of data: a copy moves a short and a byte, the constructor makes it
+// non-POD). Lead, inferred: the SDK's AkLoop; role names, not the original's.
+struct TUnk_A06E20Loop {
+    TUnk_A06E20Loop() : m_iCount(0), m_bEnabled(false), m_bInfinite(false) {}
+
+    AkInt16 m_iCount;          // +0x0
+    AkUInt8 m_bEnabled : 1;    // +0x2 bit 0
+    AkUInt8 m_bInfinite : 1;   // +0x2 bit 1
+};
+
+// One item of TUnk_A06E20 (0x28 bytes): the container (counted), a copy of its play-list state, the loop state, the
+// node (counted) and its list. Lead, inferred: the SDK's CAkContinueListItem (m_pContainer, m_pContainerInfo,
+// m_LoopingInfo, m_pMultiPlayNode, m_pAlternateContList); role names, not the original's.
 struct TUnk_A06E20Item {
-    ~TUnk_A06E20Item();  // fn_7100A06C30
+    TUnk_A06E20Item();   // fn_7100A06C10
+    ~TUnk_A06E20Item();  // fn_7100A06C30: destroys the play-list state, then releases the node and the container
+    // fn_7100A06CC0: takes the container and node (counted), a clone of the play-list state sized for the container's
+    // play list, the loop state and the list (not written: 14 words of tail duplication, see the lane notes).
+    TUnk_A06E20Item& operator=(const TUnk_A06E20Item& in_item);
 
-    AkUInt8 pad_0[0x18];
-    TUnk_E5B8A0* m_pNode;     // +0x18 (role unproven)
+    AkIndexablePtr<TUnk_E5CEB0> m_pContainer;  // +0x0 (role unproven)
+    TUnk_PlaylistInfo* m_pContainerInfo;       // +0x8 (role unproven)
+    TUnk_A06E20Loop m_loop;                    // +0x10
+    AkIndexablePtr<TUnk_E5B8A0> m_pNode;       // +0x18 (role unproven)
     TUnk_A06E20* m_pAltList;  // +0x20: a list m_pNode keeps a count of (role unproven)
 };
 

@@ -360,30 +360,7 @@ public:
     virtual AkUInt32 fn_7100A12EC0();  // fn_7100A12F50
 };
 
-// A counted pointer to an indexable: Attach takes over a reference already raised and releases the one it held, the
-// destructor releases (the SDK's CAkSmartPtr role, inferred; fn_7100A0B060 returns one). Role name, not the original's.
-template <class T>
-class AkIndexablePtr {
-public:
-    AkIndexablePtr() : m_pT(0) {}
-    ~AkIndexablePtr() {
-        if (m_pT) {
-            m_pT->Release();
-        }
-    }
-    void Attach(T* in_pT) {
-        T* pOld = m_pT;
-        m_pT = in_pT;
-        if (pOld) {
-            pOld->Release();
-        }
-    }
-    T* operator->() const { return m_pT; }
-    operator T*() const { return m_pT; }
-
-private:
-    T* m_pT;
-};
+// AkIndexablePtr (a counted pointer to an indexable) is in AK/SoundEngine/Common/AkIndexable.h.
 
 // One entry of TUnk_A0B8D0 (12 bytes, kept sorted by m_index; fn_7100A0B320 reads them from a bank: an index byte, a
 // 32-bit id, a flag byte).

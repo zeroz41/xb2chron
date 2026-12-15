@@ -5,6 +5,10 @@
 #include "unit_71009CF7B0.h"  // g_uNumSamplesPerFrame
 #include "unit_7100A06DD0.h"  // TUnk_A06E20
 #include "AK/Tools/Common/AkAtomic.h"
+#include "AkAudiolib/Common/TUnk_E5B198.h"  // TUnk_E5B8A0 (TUnk_A06E20Item::m_pNode)
+#include "classes/TUnk_E59930.h"
+#include "unit_7100A5D500.h"  // TUnk_PlaylistInfo
+#include "unit_7100A61E00.h"  // TUnk_E5CEB0
 #include <string.h>
 
 TUnk_A03900::TUnk_A03900(TUnk_A03900Writer* in_pWriter)
@@ -106,3 +110,42 @@ AkUInt8 fn_7100A044A0(const AkChannelConfig& in_config, AkUInt8 in_uIndex) {
 }
 
 TUnk_A06E20::TUnk_A06E20() : m_iRefCount(1) {}
+
+TUnk_A04610::~TUnk_A04610() {
+    m_listA.Term();
+    m_listB.Term();
+}
+
+void TUnk_E59930::fn_7100A05280() {
+    m_listsA.m_listA.Term();
+    m_listsA.m_listB.Term();
+    m_listsB.m_listA.Term();
+    m_listsB.m_listB.Term();
+    m_listC.Term();
+    m_bCurrent = s_pShared == this;
+}
+
+void TUnk_E59930::fn_7100A05DC0(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids) {
+    bool bWasActive = m_bActive;
+    m_bActive = true;
+    if (m_listsA.fn_7100A04DE0(in_ids) || !bWasActive) {
+        fn_7100A054E0();
+    }
+}
+
+void TUnk_E59930::fn_7100A06150() {
+    m_bActive = false;
+    m_listsA.m_listA.m_length = 0;
+    m_listsA.m_listB.m_length = 0;
+    fn_7100A054E0();
+}
+
+TUnk_A06E20Item::TUnk_A06E20Item() : m_pContainerInfo(0), m_pAltList(0) {}
+
+TUnk_A06E20Item::~TUnk_A06E20Item() {
+    if (m_pContainerInfo) {
+        m_pContainerInfo->fn_7100A60260();
+        m_pContainerInfo = 0;
+    }
+}
+

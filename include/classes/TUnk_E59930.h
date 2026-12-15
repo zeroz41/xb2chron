@@ -45,6 +45,11 @@ public:
     void fn_7100A047E0(TUnk_A047E0List& io_list, const SpatialHybridArray<AkUInt64, 2, 4>& in_other,
                        AkReal32 in_fVolume, AkReal32 in_fA, AkReal32 in_fB);
 
+    // Drops the entries of m_listA whose id in_ids lacks (and their ids from m_listB), then adds each id of in_ids
+    // (fn_7100A06A00, m_listB's sorted set); false when an entry could not be made (unit_7100A03900, not written; roles
+    // read from the decompiled body). Callers: TUnk_E59930::fn_7100A05DC0.
+    bool fn_7100A04DE0(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids);
+
     SpatialHybridArray<AkUInt64, 4, 4> m_listA;  // +0x0 (role unproven)
     SpatialHybridArray<AkUInt64, 2, 4> m_listB;  // +0x30 (role unproven)
 };
@@ -78,6 +83,15 @@ public:
     // original loops back to the flag test after making the shared one (tail recursion).
     TUnk_E59930* ForCurrent() { return m_bCurrent ? this : GetShared()->ForCurrent(); }
     TUnk_E59930* ForActive() { return m_bActive ? this : GetShared()->ForActive(); }
+
+    // Rebuilds the lists from the shared one's and m_listC (fn_7100A06500 twice, fn_7100A066C0), and the other listed
+    // components' when this is the shared one (unit_7100A03900, not written; roles read from the decompiled body).
+    void fn_7100A054E0();
+    // Marks it active, takes in_ids into m_listsA (fn_7100A04DE0) and rebuilds (fn_7100A054E0) when that failed or it
+    // was not active (callers fn_7100A681A0, fn_7100A685E0; role names, not the original's).
+    void fn_7100A05DC0(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids);
+    // Marks it inactive, empties m_listsA's two lists and rebuilds (fn_7100A054E0; caller fn_7100A687C0).
+    void fn_7100A06150();
 
     // fn_71009FC680's step: m_listsB of ForCurrent() appends its records over m_listsA.m_listB of ForActive().
     void fn_71009FCD60(TUnk_A047E0List& io_list, AkReal32 in_fVolume, AkReal32 in_fA, AkReal32 in_fB);

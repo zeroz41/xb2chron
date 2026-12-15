@@ -2,6 +2,7 @@
 #define UNIT_71009F6DB0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_710096A780.h"  // fn_710096C3B0 (TUnk_A65590::Term)
 #include "unit_7100A48490.h"
 #include "unit_7100A13620.h"  // TUnk_E5ACA8 (base of TUnk_E5BF98)
 #include "unit_7100A17480.h"  // TUnk_A1ECE0 (TUnk_9FA300::m_positioning)
@@ -74,6 +75,19 @@ public:
             uNumToSearch >>= 1;
         }
         return 0;
+    }
+
+    // Empties the set and gives a block from pool 4 back (not the inside room); TUnk_E59930::fn_7100A05280 runs it
+    // (the SpatialHybridArray::Term form). Role name, not the original's.
+    void Term() {
+        if (m_listeners.m_items) {
+            m_listeners.m_length = 0;
+            if (static_cast<void*>(m_listeners.m_items) != m_buffer) {
+                fn_710096C3B0(4, m_listeners.m_items);
+            }
+            m_listeners.m_items = 0;
+            m_listeners.m_reserved = 0;
+        }
     }
 
     AkUInt8 m_buffer[0x10];             // +0x0: room for two ids inside (a pool-4 hybrid array, TUnk_E59930::m_listC)
