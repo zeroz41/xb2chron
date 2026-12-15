@@ -369,12 +369,12 @@ AkInt32 TUnk_E54930::fn_71009785C0() {
     return static_cast<AkInt32>(uSecond - uFirst);
 }
 
-AkUInt32 TUnk_E54930::fn_7100978600() {
-    return 2;
+AKRESULT TUnk_E54930::fn_7100978600(AkInt32& io_iSeekTime) {
+    return AK_Fail;
 }
 
-AkUInt32 TUnk_E54930::fn_7100978610() {
-    return 2;
+AKRESULT TUnk_E54930::fn_7100978610(AkReal32& io_fSeekPercent) {
+    return AK_Fail;
 }
 
 AKRESULT TUnk_E54930::fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo) {

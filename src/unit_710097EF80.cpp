@@ -1,5 +1,7 @@
 #include "unit_710097EF80.h"
 #include "unit_7100986600.h"
+#include "unit_7100971350.h"  // SamplesToMs
+#include "unit_7100971C80.h"  // TUnk_971F40
 
 void TUnk_E55BC0::fn_71009785B0() {
     for (TUnk_97EF00* pItem = m_pFirstItem; pItem; pItem = pItem->m_pNext) {
@@ -131,4 +133,58 @@ void TUnk_E55BC0::fn_710098B430(TUnk_989F50* in_pWindow) {
         }
     }
     --in_pWindow->m_uLevel;
+}
+
+void TUnk_E55BC0::fn_710098B8C0(AkInt64 in_iTime) {
+    AddRef();
+    if (state() == 0) {
+        fn_7100973B40();
+    } else if (state() & 1) {
+        TUnk_CtxTransition trans;
+        trans.m_iTime = SamplesToMs((AkInt32)(m_uOffset - in_iTime));
+        trans.m_eCurve = 4;
+        fn_7100973EC0(&trans, -1);
+    }
+    fn_7100973740();
+}
+
+AKRESULT TUnk_E55BC0::fn_7100978600(AkInt32& io_iSeekTime) {
+    TUnk_CtxSeek seekInfo;
+    AkInt32 iSamples = (AkInt32)((AkInt64)io_iSeekTime * g_uSampleRate / 1000);
+    seekInfo.m_iSeekSamples = iSamples > 0 ? iSamples : 0;
+    seekInfo.m_bPercent = false;
+    return seek(&seekInfo);
+}
+
+void TUnk_E55BC0::fn_710098B4D0() {
+    if (!(state() & 1) && state() != 0) {
+        return;
+    }
+    if (m_bResolvePending) {
+        TUnk_CtxRequest request;
+        request.m_pSeek = 0;
+        request.m_bFlag = false;
+        resolveSwitch(&request);
+    }
+    forwardToItems();
+}
+
+void TUnk_E55BC0::fn_7100981180(TUnk_97EF00* const& in_pItem) {
+    m_pActiveItem = in_pItem;
+    if (m_pShared->fn_7100972B70() & 0x4000) {
+        TUnk_989F50 window(this, false);
+        TUnk_ChainItem* pItem = window.m_iter.m_pItem;
+        if (pItem) {
+            TUnk_A56450::SegmentInfo info;
+            AkInt64 iNow = m_pShared->m_iTime;
+            AkInt64 iOffset = globalOffset();
+            AkInt32 iPosition = 0;
+            if (pItem->m_pCtx) {
+                iPosition = window.m_iter.fn_710098AD40(iNow - window.fn_710098AC20(0) - iOffset);
+            }
+            pItem->fn_7100971620(iPosition, m_pShared->m_fSpeed, &info);
+            g_pPlayingIdRegistry->fn_7100A574A0(m_pShared->m_params.m_uC, 0x4000, info);
+        }
+    }
+    forwardToItems();
 }

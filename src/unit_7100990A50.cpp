@@ -38,8 +38,9 @@ void TUnk_E56E60::fn_7100AADEB0() {
 // The Opus channel mappings for mapping family 1 (lbl_7100E8FFE8, .data; libopus's vorbis_mappings, the name is
 // inferred).
 static AkUInt8 s_vorbisMappings[8][8] = {
-    {0}, {0, 1}, {0, 2, 1}, {0, 1, 2, 3}, {0, 4, 1, 2, 3}, {0, 4, 1, 2, 3, 5}, {0, 4, 1, 2, 3, 5, 6}, {0, 6, 1, 2, 3, 4, 5, 7},
+    {0}, {0, 1}, {0, 2, 1}, {0, 1, 2, 3}, {0, 4, 1, 2, 3}, {0, 4, 1, 2, 3, 5}, {0, 6, 1, 2, 3, 4, 5}, {0, 6, 1, 2, 3, 4, 5, 7},
 };
+
 
 AKRESULT TUnk_E56D98::fn_71009911F0() {
     // The mapping shares its stack slot with the configuration's copy (declared first, as in the original frame).
@@ -80,6 +81,25 @@ void TUnk_E56D98::fn_7100990E60() {
         m_buffer.fn_7100A04380();
     }
     m_block.fn_7100A86360();
+}
+
+AKRESULT TUnk_E56D98::fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) {
+    AkUInt32 uSample = m_uPreSkip + in_uSample;
+    AkUInt32 uFrame = uSample / m_uSamplesPerFrame;
+    AkUInt32 uSkip = uSample - uFrame * m_uSamplesPerFrame;
+    // 80 ms of pre-roll.
+    if (uSample >= m_uSamplesPerFrame) {
+        AkUInt32 uPreRoll = (AkUInt32)((AkReal32)(m_uSampleRate * 80) * 0.001f);
+        while (uSkip < uPreRoll && uFrame > 0) {
+            uSkip += m_uSamplesPerFrame;
+            --uFrame;
+        }
+    }
+    out_pPos->m_uSample = in_uSample;
+    out_pPos->m_uFileOffset = m_block.fn_7100A863C0(uFrame);
+    out_pPos->m_uSkip = uSkip;
+    m_uSkipDone = uFrame;
+    return AK_Success;
 }
 
 void TUnk_E56D98::fn_7100991E80() {

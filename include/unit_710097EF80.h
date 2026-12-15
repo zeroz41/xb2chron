@@ -143,6 +143,23 @@ struct TUnk_CtxValueEntry {
 
 // table 0x7100E55BC0: the switch context (constructor fn_710097F230, destructor fn_710097F2C0, created by
 // TUnk_E55600's slot 92, fn_710097E060); 0xC8 bytes. It overrides slots 13..15 and 17..32 of TUnk_E54930.
+// What slots 31/32 hand the transition (their stack): the seek position, in samples or as a fraction, and which
+// one. Role names, not the original's (lead, inferred: the SDK's AkSeekingInfo).
+struct TUnk_CtxSeek {
+    union {
+        AkInt32 m_iSeekSamples;
+        AkReal32 m_fSeekPercent;
+    };
+    bool m_bPercent;
+};
+
+// The request fn_710097FD20 receives: an optional seek and a flag the callers clear (role unproven). Role names, not
+// the original's.
+struct TUnk_CtxRequest {
+    TUnk_CtxSeek* m_pSeek;
+    bool m_bFlag;
+};
+
 class TUnk_E55BC0 : public TUnk_E54930 {
 public:
     TUnk_E55BC0(TUnk_E55600* in_pNode, TUnk_E565A0* in_pParent);
@@ -162,10 +179,65 @@ public:
     void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;  // slot 26: fn_71009812E0 (not written)
     TUnk_E54108* fn_710097EED0() override;  // slot 27: the node
     bool fn_710098B880() override;  // slot 28
-    void fn_710098B8C0(AkInt64 in_iTime) override;  // slot 29: fn_7100981420 (not written)
-    void fn_710098B4D0() override;  // slot 30: fn_710097FA40 (not written)
-    AkUInt32 fn_7100978600() override;  // slot 31: fn_7100981E90 (not written)
-    AkUInt32 fn_7100978610() override;  // slot 32: fn_7100981F90 (not written)
+    void fn_710098B8C0(AkInt64 in_iTime) override;  // slot 29: fn_7100981420
+    void fn_710098B4D0() override;  // slot 30: fn_710097FA40
+    AKRESULT fn_7100978600(AkInt32& io_iSeekTime) override;      // slot 31: fn_7100981E90
+    AKRESULT fn_7100978610(AkReal32& io_fSeekPercent) override;  // slot 32: fn_7100981F90 (wip: 2 words of scheduling)
+
+    // The switch the node's decision tree picks for the monitors' values (fn_7100A07BB0 over a stack copy; not written).
+    AkUInt32 fn_710097FB40();
+    // The chained context playing in_switchID (fn_71009818C0), else a new TUnk_E55A28 started under this one; 0 when
+    // it cannot start (not written).
+    TUnk_E565A0* fn_710097FC50(AkUInt32 in_switchID);
+    // Chains io_ppCtx for in_switchID after the current item (4.8 KB; not written).
+    void fn_710097FD20(AkUInt32 in_switchID, TUnk_CtxRequest* in_pRequest, TUnk_E565A0** io_ppCtx);
+    // Sets the active item to in_pItem (slot 22 passes its list iterator's item, as TUnk_989F50::fn_710098AA30 takes
+    // one) and, when the shared object asks for it (bit 0x4000), posts the playing segment's
+    // information to the playing id registry; then forwardToItems() (called by slot 22 for the items it passes; role
+    // names, not the original's).
+    void fn_7100981180(TUnk_97EF00* const& in_pItem);
+    // Slot 30 for every chained context unless this context or one above it has a next item chained (inline in slot
+    // 30 and fn_7100981180; role name, not the original's).
+    void forwardToItems() {
+        for (TUnk_E55BC0* pCtx = this; pCtx; pCtx = static_cast<TUnk_E55BC0*>(pCtx->m_pParent)) {
+            if (pCtx->m_pActiveItem && pCtx->m_pActiveItem->m_pNext) {
+                return;
+            }
+        }
+        for (TUnk_97EF00* pItem = m_pFirstItem; pItem; pItem = pItem->m_pNext) {
+            if (pItem->m_pCtx) {
+                pItem->m_pCtx->fn_710098B4D0();
+            }
+        }
+    }
+    // The common part of slots 31/32 (inline in both): only a stopped or playing top context seeks (role names, not
+    // the original's).
+    AKRESULT seek(TUnk_CtxSeek* in_pSeek) {
+        if ((state() & 0xE) != 0 || m_pParent) {
+            return AK_Fail;
+        }
+        TUnk_CtxRequest request;
+        request.m_pSeek = in_pSeek;
+        request.m_bFlag = false;
+        resolveSwitch(&request);
+        return AK_Success;
+    }
+    // Resolves the switch again and chains its context (inline in slots 30..32; the inlined locals' frame slots say
+    // it is a helper of its own; role names, not the original's).
+    void resolveSwitch(TUnk_CtxRequest* in_pRequest) {
+        m_bResolvePending = false;
+        if ((state() & 0xE) != 0) {
+            return;
+        }
+        AkUInt32 switchID = fn_710097FB40();
+        TUnk_E565A0* pCtx = fn_710097FC50(switchID);
+        if (pCtx) {
+            fn_710097FD20(switchID, in_pRequest, &pCtx);
+            if (pCtx) {
+                pCtx->fn_71009785B0();
+            }
+        }
+    }
 
     // The parent as the chain context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
     // original's).
