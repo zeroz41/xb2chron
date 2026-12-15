@@ -179,3 +179,20 @@ void TUnk_E60A40::fn_7100B3F7F0(SpatialManager* in_pManager) {
     m_pChild->m_shapePaths.fn_7100AFAFC0(0, pShape);
     m_pEmitter->m_pGameObj->m_pPositions->m_bFlag = 1;
 }
+SpatialVec3f TUnk_E60B78::fn_7100B49480() {
+    AkUInt32 uHeight = NextRandom(m_pRandom->m_uFirst);
+    AkReal32 fHeight = uHeight * (m_fHeightRange * (1.0f / 2147483648.0f)) - 1.0f;
+    AkUInt32 uAngle = NextRandom(m_pRandom->m_uSecond);
+    AkReal32 fAngle = uAngle * (m_fAngleRange * (1.0f / 2147483648.0f));
+    AkReal32 fRadius = sqrtf(1.0f - fHeight * fHeight);
+    SpatialVec3f dir;
+    dir.X = cosf(fAngle) * fRadius;
+    dir.Y = sinf(fAngle) * fRadius;
+    dir.Z = fHeight;
+    m_pRandom->m_uThird = m_pRandom->m_uFirst ^ m_pRandom->m_uSecond;
+    return dir;
+}
+
+AkReal32 TUnk_E60B78::fn_7100B49550() {
+    return NextRandom(m_pRandom->m_uThird) * (1.0f / 2147483648.0f);
+}
