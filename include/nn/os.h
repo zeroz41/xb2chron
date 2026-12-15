@@ -246,6 +246,17 @@ void FinalizeMutex(MutexType* mutex);
 void LockMutex(MutexType* mutex);
 void UnlockMutex(MutexType* mutex);
 
+// 0x18 bytes (unit_7100B6F0E0's small-arena bins keep one at 0x50 and a pointer at 0x68, the next bin at 0x70);
+// InitializeBusyMutex is called on it without clearing it first. Fields not recovered
+struct BusyMutexType {
+    unsigned char _storage[0x18];
+};
+void InitializeBusyMutex(BusyMutexType* mutex);
+void FinalizeBusyMutex(BusyMutexType* mutex);
+void LockBusyMutex(BusyMutexType* mutex);
+bool TryLockBusyMutex(BusyMutexType* mutex);
+void UnlockBusyMutex(BusyMutexType* mutex);
+
 // the SDK's C++ wrapper over MutexType (inline: constructed with InitializeMutex, destroyed with FinalizeMutex). Its
 // MutexType is value-initialized first: every Switch 2 movie class clears its mutexes field by field right before
 // InitializeMutex, and the members that follow a mutex are stored after that call (MovieEventCallbacks 0x268)

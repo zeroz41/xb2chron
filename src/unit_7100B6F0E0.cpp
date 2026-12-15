@@ -1,8 +1,21 @@
 // Wwise's Vorbis decoder (the rest of it) and Switch 2's general allocator; see the header for the evidence.
 #include "unit_7100B6F0E0.h"
 #include <new>
+#include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "unit_7100B6EB00.h"
 
 // ---- Wwise Vorbis decoder ----
+
+void TUnk_B6F070Vorbis::fn_7100B6F580() {
+    int i = 0;
+    do {
+        int blockSize = m_pEntry->m_blockSizes[m_iBlockFlag];
+        float* src = m_ppWork[i];
+        float* dst = m_ppSaved[i];
+        AKPLATFORM::AkMemCpy(dst, src + blockSize / 4, blockSize / 4 * sizeof(float));
+    } while (++i < m_iChannels);
+    m_bReady = true;
+}
 
 VorbisDecodeStepFn g_pfnVorbisDecodeStep;
 
@@ -18,10 +31,10 @@ int fn_7100B76450(TUnk_VorbisBlockSizes* out_pSizes, int in_shortExp, int in_lon
     for (int i = 0; i < 8; i++) {
         out_pSizes->m_tables[i] = nullptr;
     }
-    out_pSizes->m_blockSize0 = 1 << in_shortExp;
-    out_pSizes->m_blockSize1 = 1 << in_longExp;
-    if (out_pSizes->m_blockSize0 < 64 || out_pSizes->m_blockSize1 < out_pSizes->m_blockSize0 ||
-        out_pSizes->m_blockSize1 > 8192) {
+    out_pSizes->m_blockSizes[0] = 1 << in_shortExp;
+    out_pSizes->m_blockSizes[1] = 1 << in_longExp;
+    if (out_pSizes->m_blockSizes[0] < 64 || out_pSizes->m_blockSizes[1] < out_pSizes->m_blockSizes[0] ||
+        out_pSizes->m_blockSizes[1] > 8192) {
         return -133;
     }
     return 0;
@@ -61,6 +74,17 @@ void fn_7100B79180() {
     s_pMallocHeap = nullptr;
 }
 
+void TUnk_MallocHeap::fn_7100B791E0() {
+    m_large.release();
+    m_small.release();
+    if (m_region.m_base != 0) {
+        fn_7100B7BE80(m_region.m_base);
+    }
+    m_region.m_base = 0;
+    fn_7100B7BEA0(0, true);
+    fn_7100B7C760();
+}
+
 bool fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
                    void* in_tag, TUnk_MallocBlockInfo* out_pInfo) {
     return s_pMallocHeap->fn_7100B792D0(in_size, in_align, in_minSize, in_flags, in_tag, out_pInfo);
@@ -88,6 +112,14 @@ float fn_7100B79900() {
     return (float)__atomic_load_n(&heap.m_inUse, __ATOMIC_SEQ_CST) / (float)heap.m_capacity;
 }
 
+TUnk_E61B60::TUnk_E61B60() {}
+
+TUnk_E61B80::TUnk_E61B80() {}
+
 bool TUnk_E61B60::fn_7100B79EB0(unsigned long in_address) {
     return false;
 }
+
+TUnk_E61B80::~TUnk_E61B80() {}
+
+TUnk_E61B60::~TUnk_E61B60() {}
