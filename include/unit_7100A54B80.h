@@ -200,7 +200,9 @@ public:
     // Fills the event fields of the caller's info and calls the client back with type 0x10 when it asked for it
     // (inferred NotifySpeakerVolumeMatrix).
     void fn_7100A57340(AkUInt32 in_playingID, EventInfo* io_pInfo);
-    // fn_7100A574A0 (a music sync type) is a near miss kept out of the tree, not declared here.
+    // Calls the client back with a music sync type (0x100 beat .. 0x2000 user cue) for the segment at in_rInfo when it
+    // asked for it (TUnk_ChainItem::fn_7100971D80 calls it per bar, beat, grid, entry and exit; inferred NotifyMusic).
+    void fn_7100A574A0(AkUInt32 in_playingID, AkUInt32 in_eSyncType, const SegmentInfo& in_rInfo);
     // The user cue callback (type 0x2000) for in_pszCue (not written; the music segment's fn_710097D3E0 calls it for
     // each cue in a range; inferred NotifyMusicUserCues).
     void fn_7100A57600(AkUInt32 in_playingID, SegmentInfo& in_rInfo, char* in_pszCue);

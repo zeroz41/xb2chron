@@ -1,5 +1,6 @@
 #include "unit_7100979E10.h"
 #include "AK/SoundEngine/unit_710098CF00.h"  // TUnk_E56D68 (the watchers), TUnk_E55D50 (TUnk_E56830::m_pTrack)
+#include "unit_7100971C80.h"  // TUnk_971F40 (m_pShared's members)
 
 // Wwise (Audiokinetic) 2024.1 interactive music: TUnk_E565A0 (a chain context of a shared tree; lead, inferred: the
 // SDK's CAkChainCtx) and its chain's position helpers. No symbols, RTTI or donor: names are placeholders.

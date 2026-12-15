@@ -57,6 +57,9 @@ public:
     TUnk_E566F8() : m_uValue(0) {}
     virtual void fn_7100974280();
     virtual ~TUnk_E566F8() {}
+    // The music callbacks the context was registered for (TUnk_971F40 masks them with 0x7F00, the SDK's
+    // AK_MusicSyncAll: inferred, the SDK's GetRegisteredNotif; the name is not the original's).
+    AkUInt32 registeredNotif() const { return m_uValue; }
 
 protected:
     // +8: the music context's constructor zeroes it (+0x20); TUnk_E54930::fn_71009787E0 sets it (fn_7100970960 passes
@@ -159,33 +162,9 @@ protected:
     AkUInt8 m_bPaused : 1;
 };
 
-// The object a context tree shares (constructor fn_7100971F40, unit_7100971C80; 0x80 bytes): the root context
-// creates it (fn_7100970940's unit, fn_7100970960), the children copy their parent's (fn_7100978530). The constructor
-// stores table lbl_7100E53F68, copies the play parameters (+0x18, counting the block up), counts the game object up
-// (+0x30) and sets +0x40 to 0 and +0x44 to 1.0f. Role names, not the original's.
-class TUnk_971F40 {
-public:
-    void fn_71009723C0();  // called by a root context's slot 15
-    void fn_7100972460();  // called by a root context before its release (fn_71009787F0)
-
-private:
-    unsigned char pad_0[0x18];  // +0x0: the table, +0x8, +0x10 (the constructor's second argument): not mapped
-
-public:
-    // +0x18: the play parameters (the same 0x18-byte counted record a MIDI context is made from; its m_uC, +0x2C, is
-    // what the children read as the playing id: inferred, the SDK's UserParams).
-    TUnk_E57C70Source m_params;
-    TUnk_A70410* m_pGameObj;  // +0x30: counted up by the constructor (+0x60 of the game object)
-
-private:
-    unsigned char pad_38[0x8];
-
-public:
-    AkUInt32 m_uSharedValue;  // +0x40: 0 from the constructor (role unproven)
-
-private:
-    unsigned char pad_44[0x3C];  // +0x44: 1.0f from the constructor; +0x48 u16; +0x50 a TUnk_E57CE8
-};
+// The object a context tree shares (lead: the SDK's CAkMatrixSequencer): defined in unit_7100971C80.h (its members
+// hold a MIDI manager, whose header includes this one).
+class TUnk_971F40;
 
 // A shared, reference-counted block (the first word of the block is its count; given back to pool m_pool at 0):
 // 0x10 bytes. Role names, not the original's.
@@ -267,7 +246,9 @@ public:
     AKRESULT fn_7100978530(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rParams);
     AkInt32 fn_71009785C0();  // slot 26's second value minus its first
     void fn_71009787E0(AkUInt32 in_uValue);  // sets TUnk_E566F8::m_uValue (+0x20)
-    void fn_71009787F0();
+    // At the root: the shared object's frame work for in_iTime over in_uFrames (TUnk_971F40::fn_7100972460, which
+    // uses both); then the release (fn_7100973740).
+    void fn_71009787F0(AkInt64 in_iTime, AkUInt32 in_uFrames);
 
 public:
     TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's; read by TUnk_E56738's accessors)

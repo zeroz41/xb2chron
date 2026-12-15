@@ -136,6 +136,9 @@ public:
         }
         return iOffset;
     }
+    // The sum of the stacked items' context offsets from level in_uLevel up (out of line; TUnk_971F40's frame work
+    // takes it from level 0).
+    AkInt64 fn_710098AC20(AkUInt32 in_uLevel);
     // Sets the time left (slot 25, and fn_71009814E0 when it finds a nearer item).
     void fn_710098AAD0(AkInt64 in_iTimeLeft, bool in_bUnbounded);
 

@@ -556,6 +556,9 @@ public:
     void fn_7100971900();  // called by the track context's slot 3: drops the kind-1 commands (unit_7100971350)
     // Destroys the item and gives it back to pool 0 (fn_71009713B0, then fn_710096C3B0; unit_7100971C80).
     void fn_7100971D40();
+    // Whether the item is done: no context, no stop waiting and no command left (the chain context's slot 22 asks
+    // before it drops the item; unit_7100971C80).
+    bool fn_7100971D10();
     // Runs the item over a frame (chain time, frame length, flag, speed): pending start and stop, the context's own
     // frame, then the commands due before the frame's end (unit_7100971350).
     void fn_7100971400(AkInt64 in_iTime, AkUInt32 in_uFrames, bool in_bFlag, AkReal32 in_fSpeed);

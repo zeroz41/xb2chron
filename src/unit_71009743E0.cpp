@@ -1,6 +1,7 @@
 #include "unit_71009743E0.h"
 #include "unit_7100979E10.h"
 #include "unit_71009CF7B0.h"
+#include "unit_7100971C80.h"  // TUnk_971F40
 
 // Wwise (Audiokinetic) 2024.1 interactive music: the child/music context bases and the music node base
 // (TUnk_E54108), plus the out-of-line copies of the node bases' inline members this unit emits. No symbols, RTTI or
@@ -304,9 +305,9 @@ void TUnk_E54930::fn_71009787E0(AkUInt32 in_uValue) {
     m_uValue = in_uValue;
 }
 
-void TUnk_E54930::fn_71009787F0() {
+void TUnk_E54930::fn_71009787F0(AkInt64 in_iTime, AkUInt32 in_uFrames) {
     if (!m_pParent) {
-        m_pShared->fn_7100972460();
+        m_pShared->fn_7100972460(in_iTime, in_uFrames);
     }
     fn_7100973740();
 }
