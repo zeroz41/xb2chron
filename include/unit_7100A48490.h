@@ -63,8 +63,11 @@ struct AkNodeArray {
     // By half the reserve, at least one item (the SDK's AkArray::GrowArray() role with the proportional policy; out of
     // line for the modulator's subscriber lists: fn_7100A19700).
     bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
-    // A default-built item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role).
-    T* AddLast() {
+    // A default-built item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role). Both AddLast
+    // forms say inline: the hint (a larger inline budget, not a forced inline) puts them inline in
+    // TUnk_E5B8A0Items::Set (fn_7100A3A720) and TUnk_A56450::fn_7100A57980 while the sorted arrays' Set copies of
+    // unit_7100A17480 keep their GrowArray out of line, as the original has both.
+    inline T* AddLast() {
         AkUInt32 cItems = m_length;
         if (cItems >= m_reserved && !GrowArray()) {
             return 0;
@@ -95,7 +98,7 @@ struct AkNodeArray {
         return 0;
     }
     // A copy of in_rItem at the end, null when the array cannot grow.
-    T* AddLast(const T& in_rItem) {
+    inline T* AddLast(const T& in_rItem) {
         T* pItem = AddLast();
         if (pItem) {
             *pItem = in_rItem;
@@ -561,8 +564,9 @@ struct AkNodeHybridArray {
     }
     // By half the reserve, at least one item.
     bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
-    // A new item at the end, null without memory (the SDK's AkArray::AddLast role).
-    T* AddLast() {
+    // A new item at the end, null without memory (the SDK's AkArray::AddLast role; inline: the same hint as
+    // AkNodeArray::AddLast).
+    inline T* AddLast() {
         AkUInt32 cItems = m_length;
         if (cItems >= m_reserved && !GrowArray()) {
             return 0;

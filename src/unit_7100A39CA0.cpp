@@ -41,6 +41,16 @@ AKRESULT TUnk_A39CA0::fn_7100A39E40() {
     return AK_Success;
 }
 
+TUnk_A39F00::TUnk_A39F00(TUnk_97A5F0Params& in_rParams, TUnk_E5B8A0* in_pNode) {
+    if (in_rParams.m_eType != 0 && in_rParams.m_pContParams) {
+        TUnk_A06E20* pList = in_rParams.m_pContParams->m_spContList.m_pList;
+        if (pList) {
+            m_spList = pList;
+            in_pNode->RefList(m_spList.m_pList);
+        }
+    }
+}
+
 TUnk_E5B8A0::TUnk_E5B8A0() {}
 
 TUnk_E5B8A0::~TUnk_E5B8A0() {
@@ -78,10 +88,10 @@ inline void TUnk_E5B8A0::RefList(TUnk_A06E20* in_pList) {
     }
 }
 
-// Not identical (146 words: our build keeps AkNodeArray::AddLast out of line and inlines TUnk_E5B8A0Items::Set, the
-// original the reverse; with AddLast forced inline only 2 instructions differ). Kept: it is the only function that
-// emits AkNodeArray<TUnk_A06E20Item>::GrowArray (fn_7100A3AC80) and AkNodeArray<TUnk_E5B8A0Item>::Insert
-// (fn_7100A3AA00), both identical.
+// Not identical (2 instructions, 13 words: the original keeps its own "mov w0, #1" on the counted path, our build
+// merges it into the shared return block). Kept: it is the only function that emits
+// AkNodeArray<TUnk_A06E20Item>::GrowArray (fn_7100A3AC80) and AkNodeArray<TUnk_E5B8A0Item>::Insert (fn_7100A3AA00),
+// both identical.
 AKRESULT TUnk_E5B8A0::fn_7100A3A390(TUnk_A3A390Params& io_rContParams, TUnk_97A5F0Params& in_rParams,
                                     TUnk_A39F00& in_rSafeList) {
     TUnk_A06E20Item* pItem = io_rContParams.m_spContList.m_pList->m_items.AddLast();
