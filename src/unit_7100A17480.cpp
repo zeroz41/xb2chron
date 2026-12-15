@@ -15,6 +15,12 @@ void TUnk_A1ECE0::fn_7100A1ED50() {
     }
 }
 
+TUnk_A1EDB0::TUnk_A1EDB0()
+    : m_uOwnerID(0), m_uWordB(0), m_uWordC(0), m_uCount(0), m_uStamp(0), m_pItems(0), m_uNumItems(0), m_pLists(0),
+      m_uNumLists(0), m_bListsFlag(0) {}
+
+TUnk_A1EDB0::~TUnk_A1EDB0() {}
+
 AKRESULT TUnk_A17B50::fn_7100A17E80(TUnk_SwitchAware* in_pSubscriber) {
     TUnk_SwitchRtpcKey key = *in_pSubscriber->fn_710097F0C0();
     AkUInt16* pIndex = m_values.m_tree.Get(key);
@@ -86,3 +92,20 @@ TUnk_A17B50::~TUnk_A17B50() {
     }
     m_values.fn_7100A17D20();
 }
+
+TUnk_A17B50::TUnk_A17B50(TUnk_SwitchArg in_arg)
+    : m_pNext(0), m_arg(in_arg), m_uSpare(), m_pWatcher(0), m_uDefault(0) {}
+
+void TUnk_A17B50::fn_7100A186E0(TUnk_SwitchRtpcKey& in_key) {
+    TUnk_SwitchRtpcKey key;
+    m_values.m_tree.fn_7100A1B1A0(m_values, in_key, key, key);
+    if (!m_values.m_tree.m_bValueSet && m_values.m_tree.m_children.m_length == 0) {
+        m_values.fn_7100A17D20();
+    }
+}
+
+// Out of line here for the tree's unsets that are not written yet: the target level's term (fn_7100A19A80, called by
+// fn_7100A1AA20, fn_7100A1B480, fn_7100A1B900 and fn_7100A1E580) and the MIDI channel level's unset (fn_7100A1E880,
+// called by fn_7100A1E700).
+template void TUnk_A17B50TargetNode::Term();
+template bool TUnk_A17B50MidiChannelNode::Unset(TUnk_A17B50MidiChannelNode::SearchKey&);

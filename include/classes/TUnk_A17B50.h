@@ -49,6 +49,10 @@ struct TUnk_A17B50Tree : TUnk_E5B5A0Node<AkUInt16, AkUInt16, TUnk_A17B50ObjectNo
     // the lower levels follow at fn_7100A1A820 and on, freeing values' transition users and terming emptied children
     // with fn_7100A198C0). Not written.
     bool fn_7100A1A640(TUnk_A17B50Values& io_values, SearchKey& in_key);
+    // Unsets the values of every key in_key matches (a zero object level matches every object), the pool getting
+    // back what is dropped; out_key gets the key of the level being walked (fn_7100A1B1A0: the lower levels follow
+    // at fn_7100A1B480 and on). fn_7100A186E0 passes one all-wildcard local as in_scope and out_key. Not written.
+    bool fn_7100A1B1A0(TUnk_A17B50Values& io_values, SearchKey& in_key, SearchKey& in_scope, SearchKey& out_key);
 };
 
 class TUnk_A17B50;
@@ -98,6 +102,9 @@ struct TUnk_A17B50Value {
 // head, and the tree mapping keys to pool indices. fn_7100A17D20 terms it (the tree's root term is inlined there).
 // Lead (inferred, not applied): the SDK's AkRTPCValueTree-like keyed value store. Role names, not the original's.
 struct TUnk_A17B50Values {
+    // The pool starts with no free index and the tree all zero (fn_7100A17B50 inlines it).
+    TUnk_A17B50Values() : m_uFreeHead(0xFFFF), m_tree() {}
+
     AkNodeArray<TUnk_A17B50Value> m_values;  // +0x0
     AkUInt16 m_uFreeHead;                    // +0x10: 0xFFFF when there is none (role unproven)
     TUnk_A17B50Tree m_tree;                  // +0x18
@@ -130,6 +137,8 @@ class TUnk_A17B50 {
 public:
     // fn_7100A17BA0 (AkDelete(16) in fn_7100A13C00 and fn_7100A15550's failure path): the watcher goes first, then
     // the values.
+    // fn_7100A17B50 (fn_7100A15550 makes the entry for a group).
+    TUnk_A17B50(TUnk_SwitchArg in_arg);
     ~TUnk_A17B50();
     // Subscribes in_pSubscriber to the value kept for its key, else to m_listA (once); AK_InsufficientMemory when the
     // list cannot grow (fn_7100A17E80; the switch manager's fn_7100A144C0 calls it; twin of TUnk_E5B5A0::fn_7100A2BF40).
@@ -148,6 +157,19 @@ public:
     // Drops the group's value for the key (with in_bNotify, through fn_7100A18360 first: AK_Success when it keeps
     // it); the values are termed once the tree is empty. AK_Fail when the key has no value (fn_7100A185F0).
     AKRESULT fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const void* in_pArg, bool in_bNotify);
+    // Drops the group's values for every key in_key matches; the values are termed once the tree is empty
+    // (fn_7100A186E0; the switch manager's fn_7100A15EA0 calls it).
+    void fn_7100A186E0(TUnk_SwitchRtpcKey& in_key);
+    // Sets the group's default value; when it changed, m_listA's subscribers are told (slot 1: m_arg, the wildcard
+    // key, &old, &new) unless they are being told already (fn_7100A181C0, not written).
+    void fn_7100A181C0(const AkUInt32* in_pValue);
+    // Hands the values over between the old game-parameter watcher and the new one (fn_7100A18A60; null when there is
+    // no old one; not written).
+    void fn_7100A18A60(TUnk_E5ACE0* in_pOldWatcher);
+    // Sets the game-parameter watcher: the old one is taken off the switch manager and freed; a new one first sets the
+    // default value from the parameter's value through its curve (fn_7100A18950, not written; the switch manager's fn_7100A15C20
+    // calls it with the watcher fn_7100A19340 made).
+    void fn_7100A18950(TUnk_E5ACE0* in_pWatcher);
     // Sets the group's value for the key (fn_7100A17480; not written): gets or makes the key's value
     // (fn_7100A18760 fills *io_bExists), AK_InsufficientMemory when it cannot. A fade's step (fn_7100A173D0) passes
     // its value, a false flag, null, 0 and m_bReleaseAtEnd; types of the last four unproven.
@@ -156,7 +178,8 @@ public:
 
     TUnk_A17B50* m_pNext;  // +0x0: the next entry of the manager's bucket
     TUnk_SwitchArg m_arg;  // +0x8: the group
-    AkUInt8 pad_10[0x10];
+    // +0x10: two words only the constructor clears; nothing of this unit reads them (role unproven).
+    AkUInt64 m_uSpare[2];
     // +0x20: the game-parameter watcher that sets this group's values (taken off the switch manager and freed by the
     // destructor; role unproven)
     TUnk_E5ACE0* m_pWatcher;
