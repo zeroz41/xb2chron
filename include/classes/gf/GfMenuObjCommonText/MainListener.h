@@ -13,6 +13,10 @@ public:
     MainListener(GfMenuObjCommonText* owner) : m_savedLayer(0), m_kind(0), pad_14(), m_owner(owner) {}
     virtual ~MainListener() {}  // slot 0: weak in the original, and its D1 slot is the base's destructor
     virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    // Switch 2: the open event's (0x21) LAY_dialog: sets the fit plugin of its window (IMG_dialog_win@01) to a margin
+    // height by the dialog type (0..2): fixed with a title, else from the text's line count. It reads no member, so
+    // the caller leaves x0 unset
+    void fn_710045A420(unsigned int window, unsigned short type, unsigned short title, unsigned short text);
     // ui::UIInputManager's m_minimumLayerHandle while no dialog was open: the open event (0x21) saves it before raising
     // it to group 4's priority, the close event (0x22) puts it back (the name is not the original's)
     unsigned int m_savedLayer;

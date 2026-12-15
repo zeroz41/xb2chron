@@ -105,10 +105,8 @@ void GfMenuObjSpecialGauge::MainListener::reciveEvent(const ui::EventData& event
             name.format("LAY_gauge_lv@%d", level);
             if (value == 1) {
                 GfMenuObjUtil::playSE(0x27);
-                acc.setDispChild(false, name.m_str);
-            } else {
-                acc.setDispChild(true, name.m_str);
             }
+            acc.setDispChild(value != 1, name.m_str);
         } else if (event.m_param1 == 1) {
             if (value == 1) {
                 acc.setDispChild(false, "LAY_arts_lv");
@@ -122,12 +120,11 @@ void GfMenuObjSpecialGauge::MainListener::reciveEvent(const ui::EventData& event
         if (GfMenuManager::isBattleState(0)) {
             m_state.m_open = 1;
             if (m_state.m_shown == 0 && m_state.m_enabled == 1) {
-                int slot = m_state.m_ctrl;
                 GfMenuObjUtil::PresetCtrlParam param;
                 param.m_preset = 0;
                 param.m_out = 0;
                 param.m_startFlag4 = true;
-                param.m_slot = slot;
+                param.m_slot = m_state.m_ctrl;
                 int ctrl = GfMenuObjUtil::startPresetCtrl(acc.m_handle, param);
                 if (ctrl != -1) {
                     m_state.m_ctrl = ctrl;
@@ -139,10 +136,12 @@ void GfMenuObjSpecialGauge::MainListener::reciveEvent(const ui::EventData& event
     case 0x101:
         m_state.m_open = 0;
         if (m_state.m_shown != 0) {
-            int slot = m_state.m_ctrl;
             GfMenuObjUtil::PresetCtrlParam param;
-            param.m_out = 1;
+            // the original stores the flag, reads the slot, then stores the preset pair and the slot
             param.m_startFlag4 = true;
+            int slot = m_state.m_ctrl;
+            param.m_preset = 0;
+            param.m_out = 1;
             param.m_slot = slot;
             GfMenuObjUtil::startPresetCtrl(acc.m_handle, param);
             m_state.m_shown = 0;
@@ -154,9 +153,9 @@ void GfMenuObjSpecialGauge::MainListener::reciveEvent(const ui::EventData& event
         }
         break;
     case 0x10B: {
-        int reverse = event.m_param0;
+        bool disp = event.m_param0 != 1;
         ui::UIObjectAcc parent(acc.getParentHandle());
-        parent.setDisp(reverse != 1);
+        parent.setDisp(disp);
         break;
     }
     default:
