@@ -33,6 +33,14 @@ void AkMultiBandEQ::fn_710094E110(AkUInt32 in_uBand, bool in_bActive) {
         m_uEnabledBandMask &= ~(1 << in_uBand);
 }
 
+void AkMultiBandEQ::fn_710094E140(AkAudioBuffer* io_pBuffer) {
+    const AkUInt32 uNumFrames = io_pBuffer->uValidFrames;
+    for (AkUInt32 i = 0; i < m_uNumBands; i++) {
+        if (m_uEnabledBandMask & (1 << i))
+            m_pBands[i].fn_710094E1E0(io_pBuffer->GetChannel(0), uNumFrames, io_pBuffer->MaxFrames());
+    }
+}
+
 AkDistortionShaper::AkDistortionShaper()
     : eType(0), fDrive(0.0f), fPrevDrive(0.0f), fGain(0.0f), fPrevGain(0.0f), fTone(0.0f), fPrevTone(0.0f) {}
 

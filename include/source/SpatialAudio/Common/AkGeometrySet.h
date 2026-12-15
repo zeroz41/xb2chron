@@ -387,6 +387,9 @@ struct SpatialBlockPool {
         --pBlock->m_uFree;
         return pItem;
     }
+    // Destroys in_pItem and gives it back (out of line in the SpatialManager geometry pool's instance,
+    // fn_7100B14160; the name is not the original's).
+    void fn_7100B14160(T* in_pItem);
     // the item's own storage holds the free-list link while it is free
     AkForceInline void Free(T* in_pItem) {
         Block* pPrev = NULL;
@@ -425,7 +428,8 @@ struct SpatialBlockPool {
 // adapted it: a node keeps its boxes and its children/items in separate arrays, allocation can fail and reports
 // AK_InsufficientMemory). Instances (each with its own table, no RTTI): SpatialBoxTree<SpatialNodeShape*> =
 // table 0x7100E60598, SpatialBoxTree<TUnk_E605B8_Item*> = 0x7100E605B8, SpatialBoxTree<TUnk_E605D8_Item*> =
-// 0x7100E605D8; tables 0x7100E605F8 and 0x7100E60618 are two more (built by fn_7100B13DA0 / fn_7100B14160 /
+// 0x7100E605D8, SpatialBoxTree<TUnk_E605F8_Item*> = 0x7100E605F8 and SpatialBoxTree<TUnk_E60618_Item*> =
+// 0x7100E60618 (TUnk_B1F1B0's two trees: fn_7100B13DA0 builds them, fn_7100B14160 destroys them; also built by
 // fn_7100B2CDE0 / fn_7100B2DFB0; their items not read yet). The member functions keep the fn_<addr> name of the
 // 0x7100E60598 instance; the inferred RTree name is in each comment.
 class TUnk_B10080;
@@ -577,6 +581,12 @@ public:
     Node* m_root;  // the name is not the original's
     SpatialBlockPool<Node, 4, 10> m_pool;  // the name is not the original's
 };
+
+template <typename T, int TCount, int TPool>
+void SpatialBlockPool<T, TCount, TPool>::fn_7100B14160(T* in_pItem) {
+    in_pItem->~T();
+    Free(in_pItem);
+}
 
 template <typename DATATYPE>
 void SpatialBoxTree<DATATYPE>::fn_7100B11540(Node* a_node) {
@@ -843,6 +853,10 @@ struct TUnk_E605B8_Item {
     SpatialBox m_bounds;  // +0xE8: the box the item is kept under (role read from fn_7100B2BB30; not the original's name)
 };
 struct TUnk_E605D8_Item;
+// The items of the 0x7100E605F8 / 0x7100E60618 tree instances (TUnk_B1F1B0's m_treeA / m_treeB; placeholder names
+// after the tables, items not read yet).
+struct TUnk_E605F8_Item;
+struct TUnk_E60618_Item;
 
 // A SpatialPodArray of pointers kept sorted by the pointer value (role name, not the original's; inferred: the SDK's
 // AkSortedKeyArray keyed by the item itself). The search halves an index range; Unset moves the following items down.

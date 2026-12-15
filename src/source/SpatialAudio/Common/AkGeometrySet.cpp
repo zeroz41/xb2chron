@@ -508,3 +508,8 @@ __attribute__((noinline)) TUnk_B10080Item* TUnk_B116E0::Set(double in_key, bool&
 // SpatialManager's +0x78 array grows out of line (fn_7100B1EAC0) for fn_7100B19220, which is not written yet: the
 // instance is spelled out here until its caller is.
 template bool AkPoolArray<TUnk_B163A0Item, 0>::GrowArray(AkUInt32 in_uGrowBy);
+// SpatialManager's geometry pool (+0xA8, blocks of 64 from pool 10): its out-of-line delete. Not identical yet
+// (54 words: the original tail-duplicates the free-list test into the block search's exits; every loop form tried
+// compiles the same), kept as the only emitter of the identical inline destructors of
+// SpatialBoxTree<TUnk_E605F8_Item*> and SpatialBoxTree<TUnk_E60618_Item*> (its callers are not written yet).
+template void SpatialBlockPool<TUnk_B1F1B0, 64, 10>::fn_7100B14160(TUnk_B1F1B0* in_pItem);

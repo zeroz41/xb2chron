@@ -51,6 +51,9 @@ public:
 
 // One band (0x20 bytes).
 struct AkMultiBandEQBand {
+    // Runs the band's biquads over io_pfBuffer's in_uNumFrames frames per channel, channels in_uMaxFrames apart
+    // (fn_710094E1E0, not written: a stack array of channel pointers; role read from fn_710094E140).
+    void fn_710094E1E0(AkReal32* io_pfBuffer, AkUInt32 in_uNumFrames, AkUInt32 in_uMaxFrames);
     void Term(AK::IAkPluginMemAlloc* in_pAllocator) {
         Memory.Term(in_pAllocator);
         Filter.Term(in_pAllocator);
@@ -79,6 +82,8 @@ public:
                        AkReal32 in_fGain, AkReal32 in_fQFactor);
     // Turns one band on or off (its bit in the enabled mask).
     void fn_710094E110(AkUInt32 in_uBand, bool in_bActive);
+    // ProcessBuffer (inferred): runs every enabled band over io_pBuffer's valid frames.
+    void fn_710094E140(AkAudioBuffer* io_pBuffer);
 
     AkMultiBandEQBand* m_pBands;    // 0x00
     AkUInt32 m_uEnabledBandMask;    // 0x08: all bands enabled by the constructor

@@ -507,13 +507,19 @@ public:
     // Takes in_pParams' triangles and vertices over (clearing them there) and copies its surfaces into a pool-10 block
     // of its own (caller SpatialManager::fn_7100B13DA0); AK_Success.
     AKRESULT fn_7100B1F060(TUnk_B13DA0* in_pParams);
+    // Lets the parameters go again when m_bSet (fn_7100B13DA0 runs it before taking new ones; role unproven).
+    void fn_7100B1F460();
+    // The destructor runs fn_7100B1F460, then the trees' (inline in SpatialBlockPool::fn_7100B14160).
+    ~TUnk_B1F1B0() { fn_7100B1F460(); }
 
     AkUInt8 pad_0[0x8];
     SpatialTriangle* m_pTriangles;  // +0x8
     void* m_pVertices;              // +0x10 (taken from TUnk_B13DA0::m_pVertices)
     SpatialSurface* m_pSurfaces;    // +0x18
     TUnk_B29510* m_pItems;          // +0x20: one per triangle
-    AkUInt8 pad_28[0x48];
+    AkUInt8 pad_28[0x8];
+    SpatialBoxTree<TUnk_E605F8_Item*> m_treeA;  // +0x30: table 0x7100E605F8 (the name is not the original's)
+    SpatialBoxTree<TUnk_E60618_Item*> m_treeB;  // +0x50: table 0x7100E60618 (the name is not the original's)
     AkUInt16 m_uNumTriangles;       // +0x70
     AkUInt16 m_uNumVertices;        // +0x72
     AkUInt16 m_uNumSurfaces;        // +0x74
