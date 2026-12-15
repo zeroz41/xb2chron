@@ -223,6 +223,72 @@ public:
 // contexts' slot 14 hands out its +0x50 value and the 14-byte record at +0x80. The names are not the original's.
 class TUnk_E5F2D0;  // below
 
+class TUnk_E5AB38;  // unit_7100A0C9D0.h
+class TUnk_E5BCB0;  // unit_7100A3BD60.h
+class TUnk_E5BE10;  // unit_7100A3BD60.h
+class TUnk_E5BE48;  // unit_7100A3BD60.h
+
+// An effect slot of an output device (0x20 bytes; the device's m_effects keeps them sorted by m_uKey): its effect
+// context (a TUnk_E5AB38, pool 0) and the plug-in context it hands the effect's Init (a TUnk_E5BCB0, pool 0), both
+// given back by the out-of-line destructor fn_7100A3D560. Built with key 0xFF and the rest zero (fn_7100A40980's
+// copy loop). The names are not the original's.
+struct TUnk_A3D560Item {
+    TUnk_A3D560Item() : m_uKey(0xFF), m_pContext(0), m_pPluginContext(0), m_bEnabled(false), m_bFlag19(false),
+                        m_uUsers(0) {}
+    ~TUnk_A3D560Item();  // fn_7100A3D560 (unit_7100A3BD60)
+    AkUInt8 GetKey() const { return m_uKey; }
+    // Nothing left in the slot: fn_7100A3DCA0 drops it then (the name is not the original's).
+    bool IsUnused() const { return !m_pContext && !m_pPluginContext && !m_bEnabled && !m_uUsers; }
+
+    AkUInt8 m_uKey;                     // +0x0: the effect index (fn_7100A3DCA0 / fn_7100A3DDE0's argument)
+    TUnk_E5AB38* m_pContext;            // +0x8: terminated (slot 3), then deleted (pool 0)
+    TUnk_E5BCB0* m_pPluginContext;      // +0x10: deleted (pool 0)
+    bool m_bEnabled;                    // +0x18: fn_7100A3DDE0's flag (role unproven)
+    bool m_bFlag19;                     // +0x19 (role unproven)
+    AkUInt32 m_uUsers;                  // +0x1C: fn_7100A3D840 answers 0xF while it is set (role unproven)
+};
+
+// An AkPoolSortedKeyArray whose Set appends the new item while the array has no block yet (fn_7100A407C0: the found
+// place is null then, so it adds at the end; both paths grow through the out-of-line GrowArray fn_7100A40980). Role
+// name, not the original's (inferred: the SDK's AkSortedKeyArray::Set of another AkArray version).
+template <typename KEY, typename T, int TPool>
+struct AkPoolSortedKeyArrayAppend : public AkPoolSortedKeyArray<KEY, T, TPool> {
+    T* AddLast() {
+        AkUInt32 cItems = this->m_uLength;
+        if (cItems >= this->m_uReserved && !this->GrowArray()) {
+            return 0;
+        }
+        if (cItems < this->m_uReserved) {
+            T* pEnd = this->m_pItems + this->m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    T* Set(KEY in_key, bool& out_bExists);
+    // Inline in fn_7100A3DCA0 (search and erase).
+    AkForceInline void Unset(KEY in_key) {
+        bool bFound;
+        T* pItem = this->BinarySearch(in_key, bFound);
+        if (bFound) {
+            this->Erase(pItem);
+        }
+    }
+};
+
+// Out of line in the original (fn_7100A407C0, called from fn_7100A3DCA0 and fn_7100A3DDE0).
+template <typename KEY, typename T, int TPool>
+__attribute__((noinline)) T* AkPoolSortedKeyArrayAppend<KEY, T, TPool>::Set(KEY in_key, bool& out_bExists) {
+    T* pItem = this->BinarySearchSet(in_key, out_bExists);
+    if (!out_bExists) {
+        pItem = pItem ? this->Insert((AkUInt32)(pItem - this->m_pItems)) : AddLast();
+        if (pItem) {
+            pItem->m_uKey = in_key;
+        }
+    }
+    return pItem;
+}
+
 // Polymorphic (table lbl_7100E5BDF0 holds only its destructors; 0x300 bytes, constructor fn_7100A3AE90 in
 // unit_7100A3AE50, which also has its destructors).
 struct TUnk_A3FA40 {
@@ -246,17 +312,30 @@ struct TUnk_A3FA40 {
     void fn_7100A3D320();
     // fn_7100A3DCA0, fn_7100A3B730, fn_7100A3DDE0 (unit_7100A3BD60): what fn_7100A9A720, fn_7100A9A7A0 and
     // fn_7100A9A820 call on each matching device with their remaining arguments (roles unproven).
-    void fn_7100A3DCA0(AkUInt8 in_index);
+    AKRESULT fn_7100A3DCA0(AkUInt8 in_index);
     void fn_7100A3B730(bool in_bFlag);
     // fn_7100A3B7E0 (unit_7100A3AE50, 0x56C bytes, not written): fn_7100A40360 calls it on every device with false
     // and keeps the first result other than AK_Success (argument type and role unproven).
     AKRESULT fn_7100A3B7E0(bool in_bArg);
     void fn_7100A3DDE0(AkUInt8 in_index, bool in_bValue);
+    // fn_7100A3D840 (unit_7100A3BD60, 0x444 bytes, not written): (re)builds the effect of an m_effects slot
+    // (AK_InsufficientMemory, 0xF, ...; role unproven).
+    AKRESULT fn_7100A3D840(TUnk_A3D560Item* io_pItem);
+    // fn_7100A3D760 (unit_7100A3BD60): sets the users of effect slot in_index (making the slot when in_uUsers is not
+    // 0) and rebuilds it through fn_7100A3D840; AK_Success for a missing slot and no users (TUnk_1CA618::fn_71009DD060
+    // calls it; role unproven).
+    AKRESULT fn_7100A3D760(AkUInt8 in_index, AkUInt32 in_uUsers);
+    // fn_7100A3BD60 (unit_7100A3BD60): with a file name, replaces m_pCapture by a new capture into that file (pool 5)
+    // and appends it to the capture list (fn_7100A3E760 and fn_7100A3FD40 call it; role inferred: start capture).
+    void fn_7100A3BD60(const char* in_pszFile);
     // fn_7100A3B590 (unit_7100A3AE50): drops m_pCaptureNode and clears m_bCaptureDone (fn_7100A99BA0, fn_7100A9B8A0,
     // fn_7100A9C300, fn_7100A9DA40 call it; roles unproven).
     void fn_7100A3B590();
     // The device of plug-in in_pluginID with key in_id (inlined in fn_7100A9A720, fn_7100A9A7A0, fn_7100A9A820: both
     // fields are loaded before the compares, as from a member; the name is not the original's).
+    // The device's 64-bit output id: m_uOutputID above m_uDeviceKey (fn_7100A3FC40 compares it with one 64-bit load;
+    // inferred the SDK's AkOutputDeviceID, device id << 32 | share set; the name is not the original's).
+    AkUInt64 GetOutputDeviceID() const { return ((AkUInt64)m_uOutputID << 32) | m_uDeviceKey; }
     bool IsDevice(AkUInt32 in_pluginID, AkUInt32 in_id) const {
         AkUInt32 uKey = m_uDeviceKey;  // read first: the original gives the key the earlier register (w8 vs w9)
         return m_uDevicePluginID == in_pluginID && uKey == in_id;
@@ -275,7 +354,15 @@ struct TUnk_A3FA40 {
     AkUInt32 m_uDevicePluginID;
     AkUInt8 pad_24[0x2C];
     AkUInt32 m_uValue;  // +0x50 (role unproven)
-    AkUInt8 pad_54[0x2C];
+    AkUInt8 pad_54[0x14];
+    // +0x68: the device's output capture (fn_7100A3BD60 replaces it; fn_7100A400A0 writes a label into its file; the
+    // name is not the original's)
+    TUnk_E5BE48* m_pCapture;
+    // +0x70 / +0x78: the device's capture list, last then first, linked through the captures' +0x8 (fn_7100A3BD60 adds
+    // and removes, fn_7100A3C040 walks it from the first; inferred an AkListBare with a last policy; the names are not
+    // the original's)
+    TUnk_E5BE10* m_pCapturesLast;
+    TUnk_E5BE10* m_pCapturesFirst;
     TUnk_ACE5D0Out m_record;  // +0x80 (role unproven)
     // By value: the mixing node's mixer-context slot 14 loads all 16 bytes as a pair and stores 14 (an inlined
     // getter's return in two registers; the name is not the original's).
@@ -285,7 +372,10 @@ struct TUnk_A3FA40 {
     // device's panning rule calls were written against). The mixing nodes' mixer-context slots (TUnk_AA0A00 16..28)
     // pan through it. The name is not the original's.
     TUnk_A82990 m_panner;
-    AkUInt8 pad_198[0xC8];
+    // +0x198: the device's effect slots, sorted by index (fn_7100A407C0 is its Set, fn_7100A40980 its GrowArray; the
+    // name is not the original's)
+    AkPoolSortedKeyArrayAppend<AkUInt8, TUnk_A3D560Item, 0> m_effects;
+    AkUInt8 pad_1A8[0xB8];
     AK::IAkSinkPlugin* m_pSink;  // +0x260: the device's sink plug-in (null when none; the name is not the original's)
     AkUInt8 pad_268[0x80];
     // +0x2E8: a mixing node of the device (unit_7100A3AE50's fn_7100A3B4F0 destroys it from pool 5; fn_7100A3B450
@@ -527,16 +617,21 @@ class TUnk_E5F358;
 
 // What a TUnk_ABBAA0Item owns at +0x18 (pool 5): two blocks of plug-in allocators, an array (+0x60..+0x74, lead: an
 // AkArray with a plug-in allocator) and a buffer it may own (+0x78..+0x88). Its destructor (inline in
-// fn_7100ABF600) gives them back. The names are not the original's.
+// fn_7100ABF600) gives them back. The 0xB0-byte values of TUnk_A40B70's tables have the same layout (fn_7100A40A90
+// gives the same blocks back, after m_pScratch). The names are not the original's.
 struct TUnk_ABF600Record {
     ~TUnk_ABF600Record() {
         TermItems();
-        if (m_pBuffer && m_bOwnsBuffer) {
-            m_pBufferAlloc->Free(m_pBuffer);
-            m_bOwnsBuffer = false;
-        }
-        m_pBuffer = 0;
+        TermBuffer();
     }
+
+    // Gives m_pScratch back and the rest as the destructor does (unit_7100A3BD60; TUnk_A40B70's fn_7100A40C20 and
+    // fn_7100A40F40 call it on each value; role inferred).
+    void fn_7100A40A90();
+    // Gives m_pScratch back to pool 16 (unit_7100A3BD60; the plug-in services' jobs fn_7100A59B00 / fn_7100A59D20).
+    void fn_7100A40B10();
+    // Takes in_uSize bytes of pool 16 as m_pScratch (unit_7100A3BD60; the same jobs).
+    void fn_7100A40B40(AkUInt32 in_uSize);
 
     // Gives the array's block back (inline in the destructor and fn_7100ABB440; lead: AkArray::Term).
     void TermItems() {
@@ -546,6 +641,15 @@ struct TUnk_ABF600Record {
             m_pItems = 0;
             m_uReserved = 0;
         }
+    }
+
+    // Gives the buffer back when it owns it (inline in the destructor and fn_7100A40A90).
+    void TermBuffer() {
+        if (m_pBuffer && m_bOwnsBuffer) {
+            m_pBufferAlloc->Free(m_pBuffer);
+            m_bOwnsBuffer = false;
+        }
+        m_pBuffer = 0;
     }
 
 private:
@@ -565,6 +669,12 @@ public:
     AK::IAkPluginMemAlloc* m_pBufferAlloc;  // +0x78
     void* m_pBuffer;                        // +0x80
     bool m_bOwnsBuffer;                     // +0x88: the buffer is given back only while it is set
+
+private:
+    AkUInt8 pad_89[0xA8 - 0x89];
+
+public:
+    void* m_pScratch;  // +0xA8: pool 16, fn_7100A40B40 / fn_7100A40B10 (role unproven; the name is not the original's)
 };
 
 // The 32-byte items of a TUnk_ABBAA0 (+0x10; fn_7100ABF600 releases the object an item owns at +0x18). The names are
