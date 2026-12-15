@@ -477,6 +477,8 @@ public:
     }
     // RemoveAll (inferred): frees every node and starts over with an empty leaf root.
     AKRESULT fn_7100B111E0();
+    // Insert (inferred): adds a_data with box a_rect (inlined into SpatialGraphNode::fn_7100B10840).
+    AKRESULT Insert(const SpatialBox& a_rect, DATATYPE a_data);
     // InsertRect (inferred): inserts a_branch at a_level below *a_root; true when the root split (a new root).
     bool fn_7100B11FA0(const Branch& a_branch, Node** a_root, int a_level, AKRESULT& io_res);
     // InsertRectRec (inferred): true when a_node split (*a_newNode is the other half).
@@ -568,6 +570,20 @@ AKRESULT SpatialBoxTree<DATATYPE>::fn_7100B111E0() {
     if (m_root) {
         m_root->m_level = 0;
     }
+    return res;
+}
+
+template <typename DATATYPE>
+AKRESULT SpatialBoxTree<DATATYPE>::Insert(const SpatialBox& a_rect, DATATYPE a_data) {
+    if (!m_root) {
+        return AK_Fail;
+    }
+    Branch branch;
+    branch.m_rect = a_rect;
+    branch.m_child = NULL;
+    branch.m_data = a_data;
+    AKRESULT res = AK_Success;
+    fn_7100B11FA0(branch, &m_root, 0, res);
     return res;
 }
 

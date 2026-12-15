@@ -60,6 +60,27 @@ SpatialNodeOwner* SpatialGraphNode::fn_7100B107E0() const {
     return m_owner;
 }
 
+// Not identical: 2 words (the order of the two loads of m_halfExtents for the stack argument); kept as the only
+// emitter of SpatialBoxTree<SpatialNodeShape*>::fn_7100B111E0 (identical) and fn_7100B11FA0 / fn_7100B123C0.
+void SpatialGraphNode::fn_7100B10840() {
+    m_shapes.m_length = 0;
+    m_owner->m_entries.fn_7100B00140();
+    fn_7100B10FA0(m_shapes);
+    m_tree.fn_7100B111E0();
+    for (SpatialNodeShape** it = m_shapes.m_items; it != m_shapes.m_items + m_shapes.m_length; ++it) {
+        SpatialNodeShape* pShape = *it;
+        SpatialBox box = fn_7100B112F0(pShape->m_axes[0], pShape->m_axes[1], pShape->m_axes[2], pShape->m_center,
+                                       pShape->m_halfExtents);
+        SpatialBox rect;
+        for (int axis = 0; axis < 3; ++axis) {
+            rect.m_min[axis] = box.m_min[axis];
+            rect.m_max[axis] = box.m_max[axis];
+        }
+        m_tree.Insert(rect, pShape);
+    }
+    m_dirty = false;
+}
+
 SpatialPodArray<SpatialNodeShape*, 9>* SpatialGraphNode::fn_7100B107F0() {
     if (m_dirty) {
         fn_7100B10840();
@@ -324,4 +345,66 @@ SpatialItemEntry* SpatialManager::fn_7100B186C0(AkUInt64 in_id) {
         }
     }
     return 0;
+}
+
+TUnk_B0EA20::TUnk_B0EA20()
+    : m_uReserved(0), m_fTimeConstant(0.0f), m_fLastTime(0.0f), m_uCleared(0), m_uLastFrame(0), m_uSpare(0),
+      m_bChanged(false), m_bFirst(true), m_bOwnTimeConstant(false) {}
+
+void TUnk_B0EA20::fn_7100B0EA20() {
+    for (Item* it = m_items.m_pItems; it != m_items.m_pItems + m_items.m_uLength; ++it) {
+        if (it->m_pRecord) {
+            fn_710096C3B0(11, it->m_pRecord);
+            it->m_pRecord = NULL;
+        }
+    }
+    m_items.Term();
+}
+
+AkReal32 SpatialManager::fn_7100B19B40(AkUInt64 in_idA, AkUInt64 in_idB) {
+    SpatialShapePairValue* pItem = m_pairValues.Exists(SpatialShapePairKey(in_idA, in_idB));
+    return pItem ? pItem->m_fValue : 0.0f;
+}
+
+void SpatialManager::fn_7100B14EE0() {
+    for (AkUInt32 i = 0; i < m_recordBuckets.m_uLength; ++i) {
+        TUnk_B14EE0Item* pItem = m_recordBuckets.m_pItems[i];
+        while (pItem) {
+            TUnk_B14EE0Item* pNextItem = pItem->pNextItem;
+            pItem->~TUnk_B14EE0Item();
+            fn_710096C3B0(9, pItem);
+            pItem = pNextItem;
+        }
+        m_recordBuckets.m_pItems[i] = NULL;
+    }
+    m_uNumRecords = 0;
+}
+
+SpatialSurface g_spatialDefaultSurface;
+
+const SpatialSurface* TUnk_B1F1B0::fn_7100B1F1B0(const TUnk_B29510* in_pItem) const {
+    AkUInt16 uSurface = fn_7100B1F200(in_pItem);
+    if (m_uNumSurfaces > uSurface) {
+        return &m_pSurfaces[uSurface];
+    }
+    return &g_spatialDefaultSurface;
+}
+
+AkUInt16 TUnk_B1F1B0::fn_7100B1F200(const TUnk_B29510* in_pItem) const {
+    AkUInt16 uTriangle = fn_7100B1F230(in_pItem);
+    return m_pTriangles[uTriangle].m_uSurface;
+}
+
+AkUInt32 TUnk_B1F1B0::fn_7100B1F230(const TUnk_B29510* in_pItem) const {
+    return in_pItem - m_pItems;
+}
+
+void SpatialManager::fn_7100B163A0() {
+    for (TUnk_B163A0Ref* it = m_objects.m_pItems; it != m_objects.m_pItems + m_objects.m_uLength; ++it) {
+        if (it->m_pObject) {
+            AkDelete(10, it->m_pObject);
+        }
+    }
+    m_objects.Term();
+    m_values.Term();
 }

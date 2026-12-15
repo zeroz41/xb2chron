@@ -386,12 +386,29 @@ void fn_7100B2AC80();
 // What TUnk_E60678 keeps at +0xE0 (TUnk_<function>: the class has no table; role name, not the original's): a pool-0
 // array of 0x10-byte entries, each owning a pool-11 block at +0x8. fn_7100B0EA20 (AkGeometrySet.cpp's unit, also
 // called by fn_7100B00200) frees the blocks, then the array.
+// Roles below read from fn_7100B0F1A0 (once per audio frame: eases each block's values towards their targets with
+// 1 - exp(-dt / time constant), drops blocks that are done; names are not the original's).
+struct TUnk_B0F1A0Record;  // the pool-11 block of an entry (+0x50.. values, +0x84 level, +0x94 state; not typed yet)
 class TUnk_B0EA20 {
 public:
+    struct Item {
+        AkUInt64 m_key;                // role unproven
+        TUnk_B0F1A0Record* m_pRecord;  // freed to pool 11
+    };
+
     TUnk_B0EA20();  // fn_7100B0E9F0 (run by fn_7100ADAA20 when it builds a TUnk_E60678)
     void fn_7100B0EA20();
 
-    AkUInt8 pad_0[0x30];  // 0x30 bytes: fn_7100B0E9F0 clears +0x0..+0x2D and sets the bytes at +0x2D/+0x2E to 1
+    AkPoolArray<Item, 0> m_items;  // +0x0
+    AkUInt64 m_uReserved;          // +0x10: only cleared by the constructor in the code read so far (role unproven)
+    AkReal32 m_fTimeConstant;      // +0x18: used instead of g_spatialSettings' when m_bOwnTimeConstant
+    AkReal32 m_fLastTime;          // +0x1C: the time (ms) of the last update
+    AkUInt32 m_uCleared;           // +0x20: only cleared by the constructor in the code read so far (role unproven)
+    AkUInt32 m_uLastFrame;         // +0x24: g_pAudioMgr's frame count at the last update
+    AkUInt32 m_uSpare;             // +0x28: only cleared by the constructor in the code read so far (role unproven)
+    bool m_bChanged;               // +0x2C: the last update's answer
+    bool m_bFirst;                 // +0x2D: set by the constructor, cleared by an update (role unproven)
+    bool m_bOwnTimeConstant;       // +0x2E
 };
 
 // The 0x128-byte items of TUnk_E60678::m_records (TUnk_<destructor>: no table; role unknown). fn_7100B3D920 is its

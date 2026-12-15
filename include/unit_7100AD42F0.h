@@ -55,6 +55,66 @@ struct TUnk_AD7CD0 {
     TUnk_B142C0 m_params;  // +0x8
 };
 
+// A key made of two shape ids, the smaller first (SpatialManager::fn_7100B19B40 orders them so; role name, not the
+// original's): ordered by the first id, then the second.
+struct SpatialShapePairKey {
+    SpatialShapePairKey(AkUInt64 in_idA, AkUInt64 in_idB)
+        : m_first(in_idA < in_idB ? in_idA : in_idB), m_second(in_idA > in_idB ? in_idA : in_idB) {}
+    bool operator==(const SpatialShapePairKey& in_rOther) const {
+        return m_first == in_rOther.m_first && m_second == in_rOther.m_second;
+    }
+    bool operator<(const SpatialShapePairKey& in_rOther) const {
+        return m_first == in_rOther.m_first ? m_second < in_rOther.m_second : m_first < in_rOther.m_first;
+    }
+
+    AkUInt64 m_first;
+    AkUInt64 m_second;
+};
+// The 0x18-byte items of SpatialManager::m_pairValues (role name, not the original's).
+struct SpatialShapePairValue {
+    const SpatialShapePairKey& GetKey() const { return m_key; }
+
+    SpatialShapePairKey m_key;
+    AkReal32 m_fValue;  // +0x10: what fn_7100B19B40 answers for the pair (role unproven)
+};
+
+// unit_7100B36E50's pool-10 object a SpatialManager keeps at +0x88 (TUnk_<destructor>: no table, role unknown).
+class TUnk_B36EE0 {
+public:
+    ~TUnk_B36EE0();  // fn_7100B36EE0
+};
+// A 0x10-byte value with an out-of-line destructor (TUnk_<destructor>, unit_7100B37200; role unknown).
+class TUnk_B383E0 {
+public:
+    ~TUnk_B383E0();  // fn_7100B383E0
+
+    AkUInt8 pad_0[0x10];
+};
+// The items of SpatialManager's arrays at +0x78 / +0x88 (fn_7100B163A0 terms both; role names, not the original's).
+struct TUnk_B163A0Item {
+    AkUInt64 m_key;       // (role unproven)
+    TUnk_B383E0 m_value;  // +0x8
+};
+struct TUnk_B163A0Ref {
+    AkUInt64 m_key;           // (role unproven)
+    TUnk_B36EE0* m_pObject;   // +0x8: deleted to pool 10
+};
+
+// The pool-9 items of SpatialManager's hash at +0x60 (TUnk_<function>: no table, role unknown; the names are not the
+// original's). fn_7100B14EE0 and fn_7100B15B20 run this destructor before giving an item back.
+struct TUnk_B14EE0Item {
+    ~TUnk_B14EE0Item() {
+        m_values.Term();
+        m_bSet = false;
+    }
+
+    TUnk_B14EE0Item* pNextItem;  // +0x0: the next item of its bucket
+    AkUInt64 m_key;              // +0x8 (role unproven)
+    // +0x10: 0x2A0 bytes kept inline (item type and count unknown), items +0x2B0, length +0x2B8
+    SpatialHybridArray<AkUInt8, 0x2A0, 9> m_values;
+    bool m_bSet;  // +0x2C0: cleared with the array (role unproven)
+};
+
 // The spatial-audio manager behind lbl_71011CE678 (AkSink.cpp's unit .bss): 0x2F0 bytes from pool 9, built by
 // fn_7100AD6D00 (its first 0xD0 bytes by fn_7100B15AA0). Role name, not the original's.
 class SpatialManager {
@@ -102,6 +162,13 @@ public:
     void fn_7100B19090();                // message 14 for the id -1
     // message 17 (fn_7100AD81C0): the id, the message's parameters and its buffer's block
     void fn_7100B153C0(AkUInt64 in_id, TUnk_B153C0* in_pParams, void* in_pData);
+    // The value kept for the shapes in_idA and in_idB (in either order), 0 when there is none (caller fn_7100B091C0,
+    // TUnk_E60558.cpp's unit).
+    AkReal32 fn_7100B19B40(AkUInt64 in_idA, AkUInt64 in_idB);
+    // Empties the hash at +0x60 (each item destroyed and given back to pool 9; caller fn_7100AD43A0).
+    void fn_7100B14EE0();
+    // Terms the arrays at +0x88 (deleting each object) and +0x78 (fn_7100B15B20 runs it first).
+    void fn_7100B163A0();
 
     // +0x0: the owners by m_key (fn_7100B16860, the same lookup, hands one to SpatialNodeOwner::fn_7100B01120)
     SpatialNodeOwner** m_ppBuckets;
@@ -110,7 +177,17 @@ public:
     // +0x18: the shapes by m_id (fn_7100B16820 / fn_7100B168A0; the names are not the original's)
     SpatialNodeShape** m_ppShapeBuckets;
     AkUInt32 m_uNumShapeBuckets;     // +0x20
-    AkUInt8 pad_24[0x94];
+    AkUInt8 pad_24[0x24];
+    // +0x48: values per shape pair (fn_7100B19B40; fn_7100B15B20 terms it to pool 9; the name is not the original's)
+    AkPoolSortedKeyArray<SpatialShapePairKey, SpatialShapePairValue, 9> m_pairValues;
+    AkUInt8 pad_58[0x8];
+    // +0x60: a hash list's buckets and item count (fn_7100B14EE0; the names are not the original's)
+    AkPoolArray<TUnk_B14EE0Item*, 9> m_recordBuckets;
+    AkUInt32 m_uNumRecords;  // +0x70
+    AkUInt8 pad_74[0x4];
+    AkPoolArray<TUnk_B163A0Item, 0> m_values;  // +0x78 (the name is not the original's)
+    AkPoolArray<TUnk_B163A0Ref, 9> m_objects;  // +0x88 (the name is not the original's)
+    AkUInt8 pad_98[0x20];
     // +0xB8..+0xC8: the SpatialItemB8 chain (fn_7100B15DB0 / fn_7100B15DF0 / fn_7100B16480; fn_7100B186C0 walks it
     // from fn_7100ADABB0's manager). The names are not the original's.
     SpatialItemB8* m_lastItem;  // the item fn_7100B15DB0 made last
@@ -261,10 +338,32 @@ void fn_7100ADA740(const AkUInt8* in_pValue);        // g_spatialSettings.m_uFla
 // The table behind lbl_71011CE6C0 (0x28 bytes from pool 9, built by fn_7100ADA840; read by AkGeometrySet.cpp's unit:
 // fn_7100B24800 finds and releases a counted item by a 32-bit key). Named after its global; the names are not the
 // original's. Plain data: fn_7100ADA840 value-initializes it (all 0x28 bytes cleared).
+// A counted string of TUnk_1CE6C0 (pool 9; read from fn_7100B1EF60, which releases one; the names are not the
+// original's).
+struct TUnk_1CE6C0Item {
+    // A string and whether it owns its block (inferred: the SDK's AkString; role names, not the original's).
+    struct String {
+        void Term() {
+            if (m_pString && m_bOwns) {
+                fn_710096C3B0(9, m_pString);
+                m_bOwns = false;
+            }
+            m_pString = NULL;
+        }
+
+        char* m_pString;  // freed to pool 9 when m_bOwns
+        bool m_bOwns;     // +0x8
+    };
+
+    TUnk_1CE6C0Item* pNextItem;  // +0x0: the next item of its bucket
+    AkUInt32 m_uKey;             // +0x8
+    String m_string;             // +0x10
+    AkInt32 m_iRefCount;         // +0x20
+};
 struct TUnk_1CE6C0 {
     void* m_pFirst;        // +0x0 (role unproven)
     void* m_pLast;         // +0x8 (role unproven)
-    void** m_ppBuckets;    // +0x10
+    TUnk_1CE6C0Item** m_ppBuckets;  // +0x10
     AkUInt32 m_uNumBuckets;  // +0x18
     AkUInt32 m_uReserved;    // +0x1C
     AkUInt32 m_uCount;       // +0x20: items in the table
@@ -273,6 +372,86 @@ struct TUnk_1CE6C0 {
 extern TUnk_1CE6C0* g_pSpatialRefTable;
 // Builds g_pSpatialRefTable: AK_Success, or AK_Fail when it is there already or the pool has no room.
 AKRESULT fn_7100ADA840();
+
+// A reference to a counted string of g_pSpatialRefTable by its key (0: none). The destructor drops the reference: the
+// item goes when its count reaches 0 (inferred: the SDK's AkDbString; role names, not the original's).
+struct SpatialNameRef {
+    SpatialNameRef() : m_uKey(0) {}
+    ~SpatialNameRef() {
+        if (m_uKey) {
+            TUnk_1CE6C0* pTable = g_pSpatialRefTable;
+            if (pTable) {
+                AkUInt32 uBucket = m_uKey % pTable->m_uNumBuckets;
+                TUnk_1CE6C0Item* pPrev = NULL;
+                TUnk_1CE6C0Item* pItem = pTable->m_ppBuckets[uBucket];
+                while (pItem->m_uKey != m_uKey) {
+                    pPrev = pItem;
+                    pItem = pItem->pNextItem;
+                }
+                if (--pItem->m_iRefCount == 0) {
+                    if (pPrev) {
+                        pPrev->pNextItem = pItem->pNextItem;
+                    } else {
+                        pTable->m_ppBuckets[uBucket] = pItem->pNextItem;
+                    }
+                    pItem->m_string.Term();
+                    fn_710096C3B0(9, pItem);
+                    --pTable->m_uCount;
+                }
+            }
+            m_uKey = 0;
+        }
+    }
+
+    AkUInt32 m_uKey;
+};
+
+// A 12-byte surface of a TUnk_B1F1B0 (inferred: the SDK's AkAcousticSurface as the geometry keeps it: texture id,
+// transmission loss, name; role names, not the original's).
+struct SpatialSurface {
+    SpatialSurface() : m_uTextureID(0), m_fTransmissionLoss(1.0f) {}
+
+    AkUInt32 m_uTextureID;        // +0x0 (role unproven)
+    AkReal32 m_fTransmissionLoss;  // +0x4 (role unproven)
+    SpatialNameRef m_name;        // +0x8
+};
+// lbl_71011CE870 (AkGeometrySet.cpp's .bss; proposed name): the surface of triangles that name none (its destructor
+// fn_7100B1EF60 is registered by _GLOBAL__sub_I_AkGeometrySet.cpp).
+extern SpatialSurface g_spatialDefaultSurface;
+
+// One 8-byte triangle of a TUnk_B1F1B0: three vertex indices and a surface index (inferred: the SDK's AkTriangle;
+// role names, not the original's).
+struct SpatialTriangle {
+    AkUInt16 m_uPoint[3];  // (role unproven)
+    AkUInt16 m_uSurface;   // +0x6
+};
+class TUnk_B1F1B0;
+// The 0x50-byte per-triangle objects of a TUnk_B1F1B0 (TUnk_<function>: no table; fn_7100B29510 / fn_7100B29530 in
+// unit_7100B28E90 read its geometry; role unknown).
+struct TUnk_B29510 {
+    AkUInt8 pad_0[0x40];
+    TUnk_B1F1B0* m_pGeometry;  // +0x40
+    AkUInt8 pad_48[0x8];
+};
+// A geometry set as the manager keeps it (TUnk_<function>: no table; inferred: what fn_7100B13DA0 builds from message
+// 9's AkGeometryParams-like TUnk_B13DA0; role names, not the original's).
+class TUnk_B1F1B0 {
+public:
+    // The surface of in_pItem's triangle, g_spatialDefaultSurface when its index is out of range.
+    const SpatialSurface* fn_7100B1F1B0(const TUnk_B29510* in_pItem) const;
+    // The surface index of in_pItem's triangle.
+    AkUInt16 fn_7100B1F200(const TUnk_B29510* in_pItem) const;
+    // in_pItem's index in m_pItems (callers in unit_7100ADFE40).
+    AkUInt32 fn_7100B1F230(const TUnk_B29510* in_pItem) const;
+
+    AkUInt8 pad_0[0x8];
+    SpatialTriangle* m_pTriangles;  // +0x8
+    AkUInt8 pad_10[0x8];
+    SpatialSurface* m_pSurfaces;    // +0x18
+    TUnk_B29510* m_pItems;          // +0x20: one per triangle
+    AkUInt8 pad_28[0x4C];
+    AkUInt16 m_uNumSurfaces;        // +0x74
+};
 
 // The reader/writer lock lbl_71011CE6C8 (this file's static; proposed name): fn_7100ADDA00 reads under it,
 // fn_7100ADDB00 ends the read.
