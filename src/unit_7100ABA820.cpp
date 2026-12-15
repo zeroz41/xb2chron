@@ -79,6 +79,16 @@ AKRESULT TUnk_E5F358::fn_7100ABE380(AkReal32* io_pfSpeakerAngles, AkUInt32& io_u
     return AK_Fail;
 }
 
+AKRESULT TUnk_E5F358::fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) {
+    TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
+    if (pDevice) {
+        out_uValue = pDevice->m_uValue;
+        out_rRecord = pDevice->GetRecord();
+        return AK_Success;
+    }
+    return AK_Fail;
+}
+
 AKRESULT TUnk_E5F358::fn_7100ABE7A0(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
                                     AkReal32* out_pVolumes) {
     TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
@@ -286,4 +296,51 @@ void TUnk_E5F870::fn_7100AC54B0(AkUInt32 in_uArg) {
             AkDelete(5, m_pNextSource);
         m_pNextSource = 0;
     }
+}
+
+AkChannelConfig TUnk_E5F358::fn_7100ABCFC0() {
+    AkChannelConfig config = m_channelConfig;
+    if (m_uAllEntriesSwitch == 0) {
+        for (AkUInt32 i = m_entries.m_uLength - 1; i > 0; --i) {
+            TUnk_ABBAA0* pEffect = m_entries.m_pItems[i].m_pEffect;
+            if (pEffect->m_bSkipped || pEffect->m_uBypass != 0) {
+                continue;
+            }
+            if (!pEffect->m_bObjectConfig && pEffect->m_items.m_uLength == 1) {
+                config = pEffect->m_items.m_pItems[0].m_channelConfig;
+            } else {
+                config = AkChannelConfig();
+                config.eConfigType = 3;  // an objects configuration (the SDK's AkChannelConfig::SetObject)
+            }
+            break;
+        }
+    }
+    return config;
+}
+
+void TUnk_E5F358::fn_7100ABCAB0(AkUInt8 in_uIndex, bool in_bValue) {
+    fn_7100ABCAC0(in_uIndex, in_bValue);
+}
+
+TUnk_E5F358::~TUnk_E5F358() {
+    AkUInt32 uPrevious = 0;
+    for (AkUInt32 i = 1; i < m_entries.m_uLength; ++i) {
+        TUnk_ABBAA0* pEffect = m_entries.m_pItems[i].m_pEffect;
+        bool bActive = !pEffect->m_bSkipped && pEffect->m_uBypass == 0 && m_uAllEntriesSwitch == 0;
+        m_entries.m_pItems[uPrevious].m_uIndex = uPrevious;
+        if (m_entries.m_pItems[i].m_pEffect) {
+            m_entries.m_pItems[i].m_pEffect->fn_7100ABB9C0();
+        }
+        if (bActive) {
+            uPrevious = i;
+        }
+    }
+    m_bFlag0 = false;
+    m_bSwitchChanged = false;
+}
+
+TUnk_ABBAA0::~TUnk_ABBAA0() {
+    m_inputs.term();
+    m_items.Term();
+    fn_7100A2B310(&m_table, &g_pool6PluginAlloc);
 }

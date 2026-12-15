@@ -263,7 +263,10 @@ struct TUnk_A3FA40 {
     AkUInt32 m_uValue;  // +0x50 (role unproven)
     AkUInt8 pad_54[0x2C];
     TUnk_ACE5D0Out m_record;  // +0x80 (role unproven)
-    AkUInt8 pad_8E[0x7A];
+    // By value: the mixing node's mixer-context slot 14 loads all 16 bytes as a pair and stores 14 (an inlined
+    // getter's return in two registers; the name is not the original's).
+    TUnk_ACE5D0Out GetRecord() const { return m_record; }
+    AkUInt8 pad_90[0x78];
     // +0x108: the device's panner block (the constructor builds it with fn_7100A82990; its +0x30 byte is what the
     // device's panning rule calls were written against). The mixing nodes' mixer-context slots (TUnk_AA0A00 16..28)
     // pan through it. The name is not the original's.
@@ -414,7 +417,7 @@ private:
 class TUnk_E5F2D0 : public TUnk_E5F250 {
 public:
     virtual ~TUnk_E5F2D0();
-    virtual void fn_7100ABCFC0() = 0;  // slot 14 (named after TUnk_E5F358's overrider; signature not recovered)
+    virtual AkChannelConfig fn_7100ABCFC0() = 0;  // slot 14 (named after TUnk_E5F358's overrider)
 
     // Answers the output id and device for the plug-in context's slot 4 (both -1 without an output).
     void fn_7100ABAEF0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
@@ -506,6 +509,153 @@ public:
     virtual void fn_7100ABEBE0(AkUInt32 in_uKey) = 0;                                            // 28
 };
 
+class TUnk_E5F358;
+
+// The 32-byte items of a TUnk_ABBAA0 (+0x10; fn_7100ABF600 releases the object an item owns at +0x18). The names are
+// not the original's.
+struct TUnk_ABBAA0Item {
+    // fn_7100ABF600 (not written): destroys and frees (pool 5) the object the item holds at +0x18, after giving back
+    // that object's +0x68 and +0x80 blocks through their allocators' slot 3. The lists of items call it on each one.
+    ~TUnk_ABBAA0Item();
+
+    AkUInt8 pad_0[8];
+    // +0x8: the channel config TUnk_E5F358's slot 14 hands out when its last active effect has exactly one item
+    // (role unproven)
+    AkChannelConfig m_channelConfig;
+    AkUInt8 pad_C[0x14];
+};
+
+// The effect object of a TUnk_E5F358 entry (not polymorphic, made from pool 5): fn_7100ABBB40 makes a TUnk_E5ED38
+// plug-in context for it, fn_7100ABB9C0 tears it down, fn_7100ABBAA0 is its destructor. The name is not the original's.
+// The +0x10 items of a TUnk_ABBAA0 (pool 5; lead: an AkArray). The name is not the original's.
+struct TUnk_ABBAA0ItemList {
+    // Destroys the items and gives the block back (inline in fn_7100ABBAA0; lead: AkArray::Term).
+    void Term() {
+        if (m_pItems) {
+            for (TUnk_ABBAA0Item *it = m_pItems, *end = m_pItems + m_uLength; it != end; ++it) {
+                it->~TUnk_ABBAA0Item();
+            }
+            m_uLength = 0;
+            fn_710096C3B0(5, m_pItems);
+            m_pItems = 0;
+            m_uReserved = 0;
+        }
+    }
+
+    TUnk_ABBAA0Item* m_pItems;
+    AkUInt32 m_uLength;
+    AkUInt32 m_uReserved;
+};
+
+struct TUnk_ABBAA0Input;  // what a TUnk_ABBAA0's +0x0 list points at (type not recovered)
+
+class TUnk_ABBAA0 {
+public:
+    ~TUnk_ABBAA0();  // fn_7100ABBAA0 (not written)
+    // fn_7100ABB9C0 (not written): releases what the effect holds (its +0x0 list item by item through
+    // fn_7100ABB190, its items, its hash table); TUnk_E5F358's destructor calls it on every entry past the first.
+    void fn_7100ABB9C0();
+    // fn_7100ABC140 (not written): what TUnk_E5F358's fn_7100ABCC80 asks each effect of its unflagged entries with
+    // the entry's index and the node; true when the node has to be marked (role unproven).
+    bool fn_7100ABC140(AkUInt8 in_uIndex, TUnk_E5F358* in_pNode);
+
+    AkNodeArray<TUnk_ABBAA0Input*> m_inputs;  // +0x0 (fn_7100ABBB40 appends to it; role unproven)
+    TUnk_ABBAA0ItemList m_items;               // +0x10
+    AkHashTableBase<AkUInt64> m_table;         // +0x20 (given back to g_pool6PluginAlloc; role unproven)
+
+private:
+    AkUInt8 pad_48[5];
+
+public:
+    // +0x4D: fn_7100ABBB40 sets it from its bool argument; slot 14 of TUnk_E5F358 answers an object config while it
+    // is set (role unproven; the name is not the original's)
+    bool m_bObjectConfig;
+    AkUInt8 pad_4E;
+    // +0x4F / +0x54: an effect with the flag set or a nonzero value is skipped by the node's entry walks;
+    // fn_7100ABCAC0 sets the value (lead: the SDK's effect bypass; roles unproven, the names are not the original's)
+    bool m_bSkipped;
+    AkUInt8 pad_50[4];
+    AkUInt16 m_uBypass;
+
+private:
+    AkUInt8 pad_56[2];
+};
+
+// The sort key of a TUnk_E5F358 entry (+0x10 of the entry): an effect index and a flag; flagged keys sort first.
+// The names are not the original's.
+struct TUnk_E5F358Key {
+    AkUInt8 m_uIndex;
+    bool m_bFlag;
+
+    bool operator==(const TUnk_E5F358Key& in_other) const {
+        return m_bFlag == in_other.m_bFlag && m_uIndex == in_other.m_uIndex;
+    }
+    bool operator<(const TUnk_E5F358Key& in_other) const {
+        return m_bFlag != in_other.m_bFlag ? m_bFlag : m_uIndex < in_other.m_uIndex;
+    }
+};
+
+// An entry of a TUnk_E5F358's effect list (0x18 bytes; the names are not the original's).
+struct TUnk_E5F358Item {
+    // Destroys and frees its effect (inline in TUnk_E5F358's destructor).
+    ~TUnk_E5F358Item() {
+        if (m_pEffect) {
+            AkDelete(5, m_pEffect);
+            m_pEffect = 0;
+        }
+    }
+
+    AkUInt32 m_uIndex;      // +0x0: the destructor's walk and fn_7100ABCD40 store entry positions here (role unproven)
+    TUnk_ABBAA0* m_pEffect;  // +0x8 (pool 5)
+    TUnk_E5F358Key m_key;    // +0x10
+};
+
+// The effect list of a TUnk_E5F358 (+0xA0), sorted by key (lead: the SDK's AkSortedKeyArray; pool 5). The name is not
+// the original's.
+struct TUnk_E5F358List {
+    // fn_7100ABC2E0 (not written): the entry of in_key, added in order when missing (lead: AkSortedKeyArray::Set).
+    TUnk_E5F358Item* fn_7100ABC2E0(const TUnk_E5F358Key& in_key);
+    // The entry of in_key: added when in_bAdd is set, else null when there is none (TUnk_E5ED38's
+    // fn_7100AA11C0 and fn_7100AA1400 call it).
+    TUnk_E5F358Item* fn_7100ABD340(const TUnk_E5F358Key& in_key, bool in_bAdd);
+
+    // Destroys the entries and gives the block back (inline in TUnk_E5F358's destructor; lead: AkArray::Term).
+    ~TUnk_E5F358List() {
+        if (m_pItems) {
+            for (TUnk_E5F358Item *it = m_pItems, *end = m_pItems + m_uLength; it != end; ++it) {
+                it->~TUnk_E5F358Item();
+            }
+            m_uLength = 0;
+            fn_710096C3B0(5, m_pItems);
+            m_pItems = 0;
+            m_uReserved = 0;
+        }
+    }
+
+    TUnk_E5F358Item* m_pItems;
+    AkUInt32 m_uLength;
+    AkUInt32 m_uReserved;
+};
+
+// What a TUnk_E5F358 owns at +0xF8 (pool 5): fn_7100AC3DC0, its destructor, frees its seven pool-5 blocks (+0x0,
+// +0x10, +0x8, +0x30, +0x28, +0x38, +0x40). The name is not the original's.
+class TUnk_AC3DC0 {
+public:
+    ~TUnk_AC3DC0();  // fn_7100AC3DC0 (not written)
+};
+
+// The owner of a TUnk_E5F358's TUnk_AC3DC0 (inline in its destructor). The name is not the original's.
+struct TUnk_AC3DC0Owner {
+    ~TUnk_AC3DC0Owner() {
+        if (m_pObject) {
+            AkDelete(5, m_pObject);
+            m_pObject = 0;
+        }
+    }
+
+    TUnk_AC3DC0* m_pObject;
+};
+
 // table lbl_7100E5F348+0x10 (D2 fn_7100ABAF60, D0 fn_7100ABB120; second base TUnk_AA0A00 at +0x98, sub-table +0x178;
 // lbl_7100E5F5A8+0x10's class derives from it): the mixing node fn_7100ABBB40 makes a TUnk_E5ED38 plug-in context
 // for (its owner). Slots 15..17 are what that context forwards its slots 11, 14 and 24 to. Its primary slots 15..42
@@ -514,7 +664,10 @@ public:
 class TUnk_E5F358 : public TUnk_E5F2D0, public TUnk_AA0A00 {
 public:
     virtual ~TUnk_E5F358();
-    void fn_7100ABCFC0() override;
+    // Slot 14: the channel config of the last entry past the first whose effect is not skipped (an object config
+    // when that effect has m_bObjectConfig or not exactly one item); m_channelConfig when there is none or
+    // m_uAllEntriesSwitch is set (role unproven).
+    AkChannelConfig fn_7100ABCFC0() override;
     AKRESULT fn_7100ABE140(AkChannelConfig& out_channelConfig) override;                 // slot 15
     AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) override;  // slot 16
     AKRESULT fn_7100ABE440(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
@@ -566,18 +719,32 @@ public:
     // Sets m_uAllEntriesSwitch from the lower engine's fn_7100A9A040; on a change it marks the node and sets the voice
     // context's m_fStoppedValue to 101.0f (role unproven).
     void fn_7100ABCA60(bool in_bValue);
+    // Asks every unflagged entry's effect (fn_7100ABC140) and marks the node when one answers true (role unproven).
+    void fn_7100ABCC80();
+    // Adds the entry of effect in_uIndex (unflagged key) and hands the index to fn_7100ABC680 (lower engine's
+    // fn_7100A9A5E0 calls it; role unproven).
+    void fn_7100ABC280(AkUInt8 in_uIndex);
+    void fn_7100ABC680(AkUInt8 in_uIndex, bool in_bFlag);  // not written
+    // The lower engine's fn_7100A9A140 calls fn_7100ABCAB0 on its node list's nodes; it forwards to fn_7100ABCAC0
+    // (not written), which sets the value of the entry of effect in_uIndex (role unproven).
+    void fn_7100ABCAB0(AkUInt8 in_uIndex, bool in_bValue);
+    void fn_7100ABCAC0(AkUInt8 in_uIndex, AkUInt16 in_uValue);
     void fn_7100ABEC80(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt64 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
                        AkUInt64 in_uArg5);
 
-private:
-    AkUInt8 pad_A0[0x10];
-
 public:
+    TUnk_E5F358List m_entries;  // +0xA0: the effects (the name is not the original's)
     // +0xB0: what slot 11 (fn_7100ABE140) hands out when the node has no input (the name is not the original's)
     AkChannelConfig m_channelConfig;
 
 private:
-    AkUInt8 pad_B4[0x74];
+    AkUInt8 pad_B4[0x44];
+
+public:
+    TUnk_AC3DC0Owner m_owned;  // +0xF8 (role unproven; the name is not the original's)
+
+private:
+    AkUInt8 pad_100[0x28];
 
 public:
     TUnk_AA0020 m_media;  // +0x128: the plug-in media of the mixer's contexts (the name is not the original's)
