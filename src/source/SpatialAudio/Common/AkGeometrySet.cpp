@@ -3,6 +3,8 @@
 #include "unit_710096A780.h"
 #include "unit_7100AD42F0.h"
 
+#include <algorithm>
+#include <float.h>
 #include <new>
 
 SpatialGraphNode::~SpatialGraphNode() {
@@ -178,6 +180,41 @@ AKRESULT SpatialGraphNode::fn_7100B10CE0(SpatialNodeOwner* in_pParent) {
 
 void SpatialGraphNode::fn_7100B10E60() {
     fn_7100B106C0()->m_dirty = true;
+}
+
+// Not identical (20 words: the box's min/max and stores schedule differently; sweep 57 variants nothing). Kept as
+// the only emitter of SpatialBoxTree<SpatialNodeShape*>::fn_7100B11DC0 (identical).
+void SpatialGraphNode::fn_7100B10E80(SpatialVec3d in_pos, float in_fRadius, TUnk_B10080* io_pQuery) {
+    if (m_dirty) {
+        fn_7100B10840();
+    }
+    io_pQuery->m_hits.RemoveAll();
+    io_pQuery->m_pos = in_pos;
+    double fRadius = in_fRadius;
+    SpatialBox box;
+    for (int index = 0; index < 3; ++index) {
+        box.m_min[index] = DBL_MAX;
+        box.m_max[index] = -DBL_MAX;
+    }
+    double far[3] = {in_pos.X + fRadius, in_pos.Y + fRadius, in_pos.Z + fRadius};
+    for (int index = 0; index < 3; ++index) {
+        box.m_min[index] = std::min(far[index], box.m_min[index]);
+    }
+    for (int index = 0; index < 3; ++index) {
+        box.m_max[index] = std::max(box.m_max[index], far[index]);
+    }
+    double near[3] = {in_pos.X - fRadius, in_pos.Y - fRadius, in_pos.Z - fRadius};
+    for (int index = 0; index < 3; ++index) {
+        box.m_min[index] = std::min(near[index], box.m_min[index]);
+    }
+    for (int index = 0; index < 3; ++index) {
+        box.m_max[index] = std::max(box.m_max[index], near[index]);
+    }
+    if (m_tree.m_root) {
+        m_tree.fn_7100B11DC0(m_tree.m_root, &box, io_pQuery);
+    }
+    io_pQuery->m_rootKey = fn_7100B106A0();
+    io_pQuery->m_bValid = true;
 }
 
 void SpatialGraphNode::fn_7100B10FA0(SpatialPodArray<SpatialNodeShape*, 9>& io_shapes) {
@@ -390,6 +427,34 @@ const SpatialSurface* TUnk_B1F1B0::fn_7100B1F1B0(const TUnk_B29510* in_pItem) co
     return &g_spatialDefaultSurface;
 }
 
+AKRESULT TUnk_B1F1B0::fn_7100B1F060(TUnk_B13DA0* in_pParams) {
+    m_pTriangles = in_pParams->m_pTriangles;
+    m_uNumTriangles = in_pParams->m_uNumTriangles;
+    m_pVertices = in_pParams->m_pVertices;
+    m_uNumVertices = in_pParams->m_uNumVertices;
+    m_pSurfaces = static_cast<SpatialSurface*>(fn_710096C370(10, in_pParams->m_uNumSurfaces * sizeof(SpatialSurface)));
+    if (m_pSurfaces) {
+        for (AkUInt32 i = 0; i < in_pParams->m_uNumSurfaces; ++i) {
+            AkPlacementNew(&m_pSurfaces[i]) SpatialSurface();
+            SpatialSurface& surface = m_pSurfaces[i];
+            const SpatialSurfaceEntry& entry = in_pParams->m_pSurfaces[i];
+            surface.m_uTextureID = entry.m_uTextureID;
+            surface.m_fTransmissionLoss = entry.m_fTransmissionLoss;
+            surface.m_name = entry.m_pName;
+        }
+        m_uNumSurfaces = in_pParams->m_uNumSurfaces;
+    }
+    m_bSet = true;
+    m_bEnableDiffraction = in_pParams->m_bEnableDiffraction;
+    m_bEnableDiffractionOnBoundaryEdges = in_pParams->m_bEnableDiffractionOnBoundaryEdges;
+    m_bBuilt = false;
+    in_pParams->m_pTriangles = NULL;
+    in_pParams->m_uNumTriangles = 0;
+    in_pParams->m_pVertices = NULL;
+    in_pParams->m_uNumVertices = 0;
+    return AK_Success;
+}
+
 AkUInt16 TUnk_B1F1B0::fn_7100B1F200(const TUnk_B29510* in_pItem) const {
     AkUInt16 uTriangle = fn_7100B1F230(in_pItem);
     return m_pTriangles[uTriangle].m_uSurface;
@@ -408,3 +473,38 @@ void SpatialManager::fn_7100B163A0() {
     m_objects.Term();
     m_values.Term();
 }
+
+template <typename DATATYPE>
+bool SpatialBoxTree<DATATYPE>::fn_7100B11DC0(Node* a_node, const SpatialBox* a_rect, TUnk_B10080* a_query) {
+    if (a_node->IsInternalNode()) {
+        for (int index = 0; index < a_node->m_count; ++index) {
+            if (Overlap(a_rect, &a_node->m_rect[index])) {
+                if (!fn_7100B11DC0(a_node->m_branch[index].m_child, a_rect, a_query)) {
+                    return false;
+                }
+            }
+        }
+    } else {
+        for (int index = 0; index < a_node->m_count; ++index) {
+            if (Overlap(a_rect, &a_node->m_rect[index])) {
+                a_query->fn_7100B10080(a_node->m_branch[index].m_data);
+            }
+        }
+    }
+    return true;
+}
+
+__attribute__((noinline)) TUnk_B10080Item* TUnk_B116E0::Set(double in_key, bool& out_bExists) {
+    TUnk_B10080Item* pItem = BinarySearch(in_key, out_bExists);
+    if (!out_bExists) {
+        pItem = pItem ? Insert((unsigned int)(pItem - m_items)) : AddLast();
+        if (pItem) {
+            pItem->m_fDistSq = in_key;
+        }
+    }
+    return pItem;
+}
+
+// SpatialManager's +0x78 array grows out of line (fn_7100B1EAC0) for fn_7100B19220, which is not written yet: the
+// instance is spelled out here until its caller is.
+template bool AkPoolArray<TUnk_B163A0Item, 0>::GrowArray(AkUInt32 in_uGrowBy);

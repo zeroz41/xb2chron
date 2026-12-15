@@ -138,6 +138,9 @@ class TUnk_E60678;
 // A string that owns its pool-9 copy when m_bOwner (inferred: the SDK's AkString; fn_7100B2A790 assigns one).
 struct SpatialOwnedString {
     SpatialOwnedString() : m_pStr(0), m_bOwner(false) {}
+    // Points at in_pStr without owning it (inferred AkString's constructor from a string; TUnk_B1F1B0::fn_7100B1F060
+    // builds one on its stack for SpatialNameRef::fn_7100B24800).
+    SpatialOwnedString(const char* in_pStr) : m_pStr(const_cast<char*>(in_pStr)), m_bOwner(false) {}
     ~SpatialOwnedString() { Term(); }
     void Term() {
         if (m_pStr && m_bOwner) {

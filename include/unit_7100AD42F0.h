@@ -23,16 +23,22 @@
 // One of TUnk_B13DA0's 0x10-byte surfaces: a name block at +0x8 (pool 10) that message 9's cleanup fn_7100AD7BC0 frees
 // (inferred: the SDK's AkAcousticSurface and its strName). The names are not the original's.
 struct SpatialSurfaceEntry {
-    AkUInt8 pad_0[0x8];
+    AkUInt32 m_uTextureID;         // +0x0: TUnk_B1F1B0::fn_7100B1F060 copies it to its SpatialSurface
+    AkReal32 m_fTransmissionLoss;  // +0x4: the same
     char* m_pName;  // +0x8
 };
+struct SpatialTriangle;
 struct TUnk_B13DA0 {
-    void* m_pTriangles;        // +0x0
+    SpatialTriangle* m_pTriangles;  // +0x0
     AkUInt16 m_uNumTriangles;  // +0x8
     void* m_pVertices;         // +0x10
     AkUInt16 m_uNumVertices;   // +0x18
     SpatialSurfaceEntry* m_pSurfaces;  // +0x20
     AkUInt16 m_uNumSurfaces;   // +0x28
+    // +0x2A, +0x2B: copied by TUnk_B1F1B0::fn_7100B1F060 (inferred: AkGeometryParams' EnableDiffraction and
+    // EnableDiffractionOnBoundaryEdges)
+    bool m_bEnableDiffraction;
+    bool m_bEnableDiffractionOnBoundaryEdges;
 };
 // What fn_7100B142C0 takes (message 11, fn_7100AD7CD0): the set id it looks up at +0x40 (-1: none). The layout reads
 // like Wwise's AkGeometryInstanceParams (a transform and scale, then the geometry set id; inferred). The names are not
@@ -86,12 +92,16 @@ public:
 // A 0x10-byte value with an out-of-line destructor (TUnk_<destructor>, unit_7100B37200; role unknown).
 class TUnk_B383E0 {
 public:
+    TUnk_B383E0();   // fn_7100B383D0: zeroes the 0x10 bytes (out of line; SpatialManager's +0x78 GrowArray calls it)
     ~TUnk_B383E0();  // fn_7100B383E0
 
     AkUInt8 pad_0[0x10];
 };
 // The items of SpatialManager's arrays at +0x78 / +0x88 (fn_7100B163A0 terms both; role names, not the original's).
 struct TUnk_B163A0Item {
+    // As the array's GrowArray (fn_7100B1EAC0) builds each new item: key -1, then the value's constructor.
+    TUnk_B163A0Item() : m_key(-1) {}
+
     AkUInt64 m_key;       // (role unproven)
     TUnk_B383E0 m_value;  // +0x8
 };
@@ -377,6 +387,14 @@ AKRESULT fn_7100ADA840();
 // item goes when its count reaches 0 (inferred: the SDK's AkDbString; role names, not the original's).
 struct SpatialNameRef {
     SpatialNameRef() : m_uKey(0) {}
+    // Drops the reference held, then refers to in_name's string (found, else added with a copy); inferred: the SDK's
+    // AkDbString::Set (0x370 bytes, not written; the return value is not read by its caller).
+    AKRESULT fn_7100B24800(const SpatialOwnedString& in_name);
+    // The assignment from a name (inline in TUnk_B1F1B0::fn_7100B1F060: a temporary string that does not own it).
+    SpatialNameRef& operator=(const char* in_pName) {
+        fn_7100B24800(in_pName);
+        return *this;
+    }
     ~SpatialNameRef() {
         if (m_uKey) {
             TUnk_1CE6C0* pTable = g_pSpatialRefTable;
@@ -443,14 +461,25 @@ public:
     AkUInt16 fn_7100B1F200(const TUnk_B29510* in_pItem) const;
     // in_pItem's index in m_pItems (callers in unit_7100ADFE40).
     AkUInt32 fn_7100B1F230(const TUnk_B29510* in_pItem) const;
+    // Takes in_pParams' triangles and vertices over (clearing them there) and copies its surfaces into a pool-10 block
+    // of its own (caller SpatialManager::fn_7100B13DA0); AK_Success.
+    AKRESULT fn_7100B1F060(TUnk_B13DA0* in_pParams);
 
     AkUInt8 pad_0[0x8];
     SpatialTriangle* m_pTriangles;  // +0x8
-    AkUInt8 pad_10[0x8];
+    void* m_pVertices;              // +0x10 (taken from TUnk_B13DA0::m_pVertices)
     SpatialSurface* m_pSurfaces;    // +0x18
     TUnk_B29510* m_pItems;          // +0x20: one per triangle
-    AkUInt8 pad_28[0x4C];
+    AkUInt8 pad_28[0x48];
+    AkUInt16 m_uNumTriangles;       // +0x70
+    AkUInt16 m_uNumVertices;        // +0x72
     AkUInt16 m_uNumSurfaces;        // +0x74
+    AkUInt8 pad_76[0x4A];
+    bool m_bSet;                    // +0xC0: true once fn_7100B1F060 took the parameters (role unproven)
+    bool m_bEnableDiffraction;      // +0xC1 (from TUnk_B13DA0)
+    bool m_bEnableDiffractionOnBoundaryEdges;  // +0xC2 (from TUnk_B13DA0)
+    AkUInt8 pad_C3[0x1];
+    bool m_bBuilt;                  // +0xC4: cleared by fn_7100B1F060 (role unproven)
 };
 
 // The reader/writer lock lbl_71011CE6C8 (this file's static; proposed name): fn_7100ADDA00 reads under it,

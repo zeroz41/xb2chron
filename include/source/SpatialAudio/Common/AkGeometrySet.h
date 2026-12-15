@@ -412,6 +412,7 @@ struct SpatialBlockPool {
 // 0x7100E605D8; tables 0x7100E605F8 and 0x7100E60618 are two more (built by fn_7100B13DA0 / fn_7100B14160 /
 // fn_7100B2CDE0 / fn_7100B2DFB0; their items not read yet). The member functions keep the fn_<addr> name of the
 // 0x7100E60598 instance; the inferred RTree name is in each comment.
+class TUnk_B10080;
 template <typename DATATYPE>
 class SpatialBoxTree {
 public:
@@ -495,6 +496,18 @@ public:
     void fn_7100B138C0(PartitionVars* a_parVars);
     // RemoveAllRec (inferred): frees a_node and its subtree.
     void fn_7100B11540(Node* a_node);
+    // Search (inferred): hands every leaf item whose box overlaps a_rect to a_query (fn_7100B10080); false once a
+    // subtree search stopped. Defined in AkGeometrySet.cpp (the shape query is declared after the tree).
+    bool fn_7100B11DC0(Node* a_node, const SpatialBox* a_rect, TUnk_B10080* a_query);
+    // Overlap (inferred): whether the boxes overlap on every axis.
+    static AkForceInline bool Overlap(const SpatialBox* a_rectA, const SpatialBox* a_rectB) {
+        for (int index = 0; index < 3; ++index) {
+            if (a_rectA->m_min[index] > a_rectB->m_max[index] || a_rectB->m_min[index] > a_rectA->m_max[index]) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     // AllocNode (inferred): a fresh node (no branches, level -1), or null with io_res = AK_InsufficientMemory.
     AkForceInline Node* AllocNode(AKRESULT& io_res) {
@@ -1281,6 +1294,97 @@ struct SpatialRoomPath {
     unsigned char pad_88[0x8];
 };
 
+// A hit of a shape query: the shape and its squared distance to the query's position (0x10 bytes; the names are not
+// the original's).
+struct TUnk_B10080Item {
+    double GetKey() const { return m_fDistSq; }
+
+    SpatialNodeShape* m_pShape;
+    double m_fDistSq;  // the key the hits are sorted by
+};
+// The hits kept sorted by distance (pool 9; TUnk_<function>: the class of its out-of-line Set). Inferred: the SDK's
+// AkSortedKeyArray of an AkArray version whose Set appends while the array has no block; Insert is out of line
+// (fn_7100B10160, called by fn_7100B10080 and Set).
+struct TUnk_B116E0 : public SpatialPodArray<TUnk_B10080Item, 9> {
+    // Inserts a default item at in_uIndex, moving the following ones up (the SDK's AkArray::Insert role; out of line
+    // at fn_7100B10160).
+    TUnk_B10080Item* Insert(unsigned int in_uIndex) {
+        unsigned int cItems = m_length;
+        if (cItems >= m_capacity && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_capacity) {
+            TUnk_B10080Item* pItem = m_items + in_uIndex;
+            if (in_uIndex < m_length) {
+                AKPLATFORM::AkMemMove(pItem + 1, pItem, (AkUInt32)(m_length - in_uIndex) * sizeof(TUnk_B10080Item));
+            }
+            AkPlacementNew(pItem) TUnk_B10080Item;
+            ++m_length;
+            return m_items + in_uIndex;
+        }
+        return 0;
+    }
+    // The item of in_key, or where it would go (the SDK's AkSortedKeyArray search role).
+    TUnk_B10080Item* BinarySearch(double in_key, bool& out_bFound) const {
+        int iBase = 0;
+        unsigned int uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            int iPivot = iBase + (uNumToSearch >> 1);
+            double pivotKey = m_items[iPivot].GetKey();
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return m_items + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_items + iBase;
+    }
+    // The item of in_key, inserted with that key when missing; appended while the array has no block
+    // (fn_7100B116E0).
+    TUnk_B10080Item* Set(double in_key, bool& out_bExists);
+    TUnk_B10080Item* Set(double in_key) {
+        bool bExists;
+        return Set(in_key, bExists);
+    }
+    // A new item placed after the items with smaller keys (equal keys kept; the search has no equality exit). The
+    // original hands an array with no block to Set (fn_7100B10080).
+    AkForceInline TUnk_B10080Item* Add(double in_key) {
+        TUnk_B10080Item* pItems = m_items;
+        unsigned int iBase = 0;
+        unsigned long uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            unsigned int iPivot = iBase + (unsigned int)(uNumToSearch >> 1);
+            if (pItems[iPivot].GetKey() < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        TUnk_B10080Item* pItem = pItems ? pItems + iBase : 0;
+        if (pItem) {
+            return Insert((unsigned int)(pItem - m_items));
+        }
+        return Set(in_key);
+    }
+};
+// What SpatialGraphNode::fn_7100B10E80 fills: the shapes near m_pos sorted by distance, the root key it was built
+// for and whether it is valid (no table; role names, not the original's).
+class TUnk_B10080 {
+public:
+    // Adds in_pShape with its squared distance to m_pos (from the shape's closest point fn_7100AEBC30); true.
+    bool fn_7100B10080(SpatialNodeShape* in_pShape);
+
+    TUnk_B116E0 m_hits;
+    SpatialVec3d m_pos;              // +0x10
+    unsigned long long m_rootKey;    // +0x28: SpatialGraphNode::fn_7100B106A0 of the tree searched
+    bool m_bValid;                   // +0x30
+};
+
 // A 4-byte value fn_7100B09140 hands down a subtree by value (a one-field struct: passed as one, it keeps the node
 // in x19 and the value in w20 where a plain integer swaps them). Role name, not the original's.
 struct SpatialTreeValue {
@@ -1323,6 +1427,10 @@ public:
     void fn_7100B10580();
     // Marks the root dirty.
     void fn_7100B10E60();
+    // Fills io_pQuery with the shapes whose boxes overlap the cube of half side in_fRadius around in_pos, nearest
+    // first, and marks it valid for this tree's root key (callers fn_7100B01580 / fn_7100B02C20 skip it while the
+    // query is valid for the same key and position; role read from the code).
+    void fn_7100B10E80(SpatialVec3d in_pos, float in_fRadius, TUnk_B10080* io_pQuery);
     // The functions below are in TUnk_E60558.cpp's unit (recursive walks over the subtree; roles read from their code).
     // io_bFound |= whether in_key is an owner's m_key or an id one of its shapes knows (fn_7100AEC640).
     void fn_7100B04560(bool& io_bFound, const unsigned long long& in_key);
