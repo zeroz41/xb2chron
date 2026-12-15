@@ -63,6 +63,13 @@ public:
     bool fn_71009CE600();
     // Stops every voice of the note (TUnk_E5BE80::fn_7100A42E70 with kind 4, after clearing its pending offset).
     void fn_71009CE900();
+    // For each voice of the note (TUnk_9CD6A0 +0x48 list): TUnk_E5BE80::fn_7100A42F80 with kind 4; then each item of
+    // the +0x70 list to the audio manager's fn_71009E2200 (pause role, inferred from TUnk_E57CC8::fn_71009CC8C0).
+    // in_uOffset is unused here; the callers pass 0 (w1 = 0 at both call sites, as for fn_71009CEA00).
+    void fn_71009CE960(AkUInt32 in_uOffset);
+    // The same walk with TUnk_E5BE80::fn_7100A43020 (in_uOffset stored in the voice's m_uSeekPosition first) and
+    // fn_71009E30C0 (resume role, inferred).
+    void fn_71009CEA00(AkUInt32 in_uOffset);
 
     TUnk_9CD990* m_pNext;     // +0x0: TUnk_E57CC8's note list
     AkInt32 m_iRef;           // +0x8
@@ -300,7 +307,7 @@ class TUnk_E57CE8 : public TUnk_E57CC8 {
 public:
     TUnk_E57CE8();
     ~TUnk_E57CE8();
-    void fn_71009CCF80(const AkUInt64* in_pArg, TUnk_E57C70* in_pCtx) override;
+    void fn_71009CCF80(TUnk_9CB180List* io_pList, TUnk_9CB180Item* in_pItem) override;
 };
 
 // whether the sound engine is initialized (reads g_bInitialized) (inferred AK::SoundEngine::IsInitialized;
