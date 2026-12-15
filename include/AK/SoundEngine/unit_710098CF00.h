@@ -32,6 +32,13 @@ public:
                                    AkUInt32& out_uSize) = 0;
 };
 
+// A codec's grain decoder (the interface of the descriptors' fourth entry; inferred the SDK's IAkGrainCodec). Only
+// its destructor is known: fn_7100A0D8B0 deletes one through slot 0. Its other slots are not recovered.
+class IAkGrainCodec {
+public:
+    virtual ~IAkGrainCodec() {}
+};
+
 // table 0x7100E56FC8 (8 bytes from pool 5, made by fn_71009908A0): the Opus codec's file codec; its deleting
 // destructor fn_7100993C90 and slot 2 fn_7100993760 are in unit_7100990A50 (not written). The name is not the
 // original's.

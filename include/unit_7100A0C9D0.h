@@ -4,6 +4,9 @@
 #include "unit_7100A02D00.h"
 #include "unit_7100A13620.h"
 
+class TUnk_9FA300;  // unit_71009F7060.h: the voice
+class TUnk_A39CA0;  // unit_7100A39CA0.h
+
 // Wwise (Audiokinetic) 2024.1 plug-in contexts, no symbols or RTTI: known by their tables only, the names are not the
 // original's.
 
@@ -62,6 +65,18 @@ public:
     // Sets parameter in_id to in_fValue (drops its m_items entries, records it in m_params, passes it to m_pParam's
     // slot 2); 0x230 bytes, not written. The answer is a kind byte (3, 4, 5 seen; role unproven).
     AkUInt8 fn_7100A11A20(AkUInt16 in_id, AkReal32 in_fValue);
+    // Copies m_pFx's set entries and subscribes the context for a voice (in_pVoice, its key at +8; or for in_key when
+    // null); false makes the callers terminate it (fn_7100A10860, fn_7100A10920; 0x31C bytes, not written).
+    bool fn_7100A10A20(TUnk_9FA300* in_pVoice, const TUnk_SwitchRtpcKey& in_key, TUnk_A39CA0* in_pArg);
+    // Uses in_pFx's parameters (a pool-6 clone): joins its users' list under its lock, holds a reference, then
+    // subscribes for the voice's key (fn_7100A10A20; on failure the context terminates itself, slot 3). Answers the
+    // clone (null without in_pFx; unchanged when in_pFx has no parameters). Callers: the voice's effect set-up.
+    AK::IAkPluginParam* fn_7100A10860(TUnk_E5A620* in_pFx, TUnk_9FA300* in_pVoice);
+    // The same for a key without a voice; subscribes only when in_bSubscribe (fn_7100A10920).
+    AK::IAkPluginParam* fn_7100A10920(TUnk_E5A620* in_pFx, const TUnk_SwitchRtpcKey& in_key, TUnk_A39CA0* in_pArg,
+                                      bool in_bSubscribe);
+    // With parameters: fn_7100A10A20 with no voice and a key of all wildcards (fn_7100A3CCA0 calls it).
+    void fn_7100A10D40();
 
     AK::IAkPluginParam* m_pParam;           // +0x50: its clone of the parameters (pool 6 allocator)
     TUnk_E5A620* m_pFx;                     // +0x58: whose parameters (reference held, in its users' list)
@@ -103,5 +118,23 @@ public:
 // block, pool 0). Not written; roles unproven.
 AKRESULT fn_7100A0CA80();
 void fn_7100A0D1F0();
+
+// The PCM codec's file source factory: a TUnk_E5E2A0 from pool 5 (fn_7100A0CA30 hands it to the source constructor
+// fn_7100A840E0 as its SourceCodecFactory).
+// Makes the parameter object of a registered plug-in key with its parameter factory (out_pParam stays null when it
+// has none: AK_Success); 88 for an unknown key, AK_Fail when the factory gives null (inferred the SDK's
+// CAkEffectsMgr::AllocParams). TUnk_E5A620's bank read and fn_7100A0F400 call it with g_pool2PluginAlloc.
+AKRESULT fn_7100A0D640(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_pluginKey, AK::IAkPluginParam*& out_pParam);
+
+class SourceCodec;  // unit_7100A85790.h
+SourceCodec* fn_7100A0C9F0();
+// Deletes a file codec fn_7100A0D780 made (slot 0, then pool 5); null is ignored, the codec key is not looked at. The
+// voice's file decode (fn_71009F3090) passes the key and the codec after its slot-2 decode.
+void fn_7100A0D7F0(AkUInt32 in_codecKey, IAkFileCodec* in_pCodec);
+// Checks a plug-in's reported info against the type it is registered as: 0 when it fits, 10 for another type, 41 for
+// a build version outside 2022.1 .. 2024.1 (0x7E601 .. AK_WWISESDK_VERSION_COMBINED). The key is not looked at. The
+// effect and source contexts' init (fn_7100ABBB40, fn_7100ACD8C0, ...) stop on a nonzero answer. The results are
+// monitor error codes (0 = no error), not AKRESULTs (inferred); their names are not recovered.
+AkUInt32 fn_7100A0D950(AkUInt32 in_pluginKey, AkPluginType in_eType, const AkPluginInfo& in_info);
 
 #endif

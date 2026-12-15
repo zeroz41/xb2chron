@@ -3,10 +3,18 @@
 
 #include <string.h>
 
+#include "AK/SoundEngine/Common/AkBankReadHelpers.h"
+#include "AK/SoundEngine/unit_710098CF00.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
 #include "unit_71009CF7B0.h"
+#include "unit_71009F6DB0.h"  // TUnk_9FA300
+#include "unit_7100A85790.h"  // TUnk_E5E2A0
 #include "unit_7100A987D0.h"
+
+SourceCodec* fn_7100A0C9F0() {
+    return AkNew(5, TUnk_E5E2A0());
+}
 
 // Registers a codec's descriptor under its class id (inferred SDK CAkEffectsMgr::RegisterCodec): a known id is kept,
 // both source factories are required.
@@ -20,6 +28,21 @@ AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const Ak
     }
     if (!g_registeredCodecs.Set(ulPluginID, in_rDescriptor)) {
         return AK_InsufficientMemory;
+    }
+    return AK_Success;
+}
+
+// The original calls this from TUnk_E5A620's bank read and fn_7100A0F400 (another SDK source file there): kept out
+// of line here, where one translation unit holds them.
+__attribute__((noinline)) AKRESULT fn_7100A0D640(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_pluginKey, AK::IAkPluginParam*& out_pParam) {
+    out_pParam = 0;
+    PluginFactoryRecord* pRecord = g_registeredPlugins.Exists(in_pluginKey);
+    if (!pRecord) {
+        return static_cast<AKRESULT>(88);  // no SDK enumerator is declared for it yet (inferred AK_PluginNotRegistered)
+    }
+    if (pRecord->pCreateParamFunc) {
+        out_pParam = pRecord->pCreateParamFunc(in_pAllocator);
+        return out_pParam ? AK_Success : AK_Fail;
     }
     return AK_Success;
 }
@@ -48,8 +71,27 @@ IAkGrainCodec* fn_7100A0D840(AkUInt32 in_codecKey) {
     return 0;
 }
 
+void fn_7100A0D7F0(AkUInt32 in_codecKey, IAkFileCodec* in_pCodec) {
+    if (in_pCodec) {
+        AkDelete(5, in_pCodec);
+    }
+}
+
+void fn_7100A0D8B0(IAkGrainCodec* in_pCodec) {
+    if (in_pCodec) {
+        AkDelete(5, in_pCodec);
+    }
+}
+
 PluginFactoryRecord* fn_7100A0D900(AkUInt32 in_pluginKey) {
     return g_registeredPlugins.Exists(in_pluginKey);
+}
+
+AkUInt32 fn_7100A0D950(AkUInt32 in_pluginKey, AkPluginType in_eType, const AkPluginInfo& in_info) {
+    if (in_info.uBuildVersion < ((2022 << 8) | 1) || in_info.uBuildVersion > AK_WWISESDK_VERSION_COMBINED) {
+        return 41;
+    }
+    return in_info.eType == in_eType ? 0 : 10;
 }
 
 void* TUnk_E5A5D8::Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) {
@@ -214,6 +256,62 @@ void TUnk_E5AA88::fn_7100A126C0() {
     }
     m_params.term();
     m_items.term();
+}
+
+AK::IAkPluginParam* TUnk_E5AA88::fn_7100A10860(TUnk_E5A620* in_pFx, TUnk_9FA300* in_pVoice) {
+    if (!in_pFx) {
+        return 0;
+    }
+    if (in_pFx->m_pParam) {
+        m_pParam = in_pFx->m_pParam->Clone(&g_pool6PluginAlloc);
+        m_pFx = in_pFx;
+        in_pFx->m_lock.Lock();
+        if (in_pFx->m_pFirstUser == 0) {
+            in_pFx->m_pFirstUser = this;
+            m_pNextUser = 0;
+        } else {
+            m_pNextUser = in_pFx->m_pFirstUser;
+            in_pFx->m_pFirstUser = this;
+        }
+        in_pFx->m_lock.Unlock();
+        in_pFx->AddRef();
+        if (!fn_7100A10A20(in_pVoice, in_pVoice->m_rtpcKey, 0)) {
+            fn_7100A126C0();
+        }
+    }
+    return m_pParam;
+}
+
+AK::IAkPluginParam* TUnk_E5AA88::fn_7100A10920(TUnk_E5A620* in_pFx, const TUnk_SwitchRtpcKey& in_key,
+                                               TUnk_A39CA0* in_pArg, bool in_bSubscribe) {
+    if (!in_pFx) {
+        return 0;
+    }
+    if (in_pFx->m_pParam) {
+        m_pParam = in_pFx->m_pParam->Clone(&g_pool6PluginAlloc);
+        m_pFx = in_pFx;
+        in_pFx->m_lock.Lock();
+        if (in_pFx->m_pFirstUser == 0) {
+            in_pFx->m_pFirstUser = this;
+            m_pNextUser = 0;
+        } else {
+            m_pNextUser = in_pFx->m_pFirstUser;
+            in_pFx->m_pFirstUser = this;
+        }
+        in_pFx->m_lock.Unlock();
+        in_pFx->AddRef();
+        if (in_bSubscribe && !fn_7100A10A20(0, in_key, in_pArg)) {
+            fn_7100A126C0();
+        }
+    }
+    return m_pParam;
+}
+
+void TUnk_E5AA88::fn_7100A10D40() {
+    if (m_pFx) {
+        TUnk_SwitchRtpcKey key;
+        fn_7100A10A20(0, key, 0);
+    }
 }
 
 TUnk_E5AA88& TUnk_E5AA88::operator=(const TUnk_E5AA88& in_rOther) {
@@ -398,6 +496,22 @@ TUnk_E5A598::~TUnk_E5A598() {
 
 TUnk_E5A598* TUnk_E5A598::fn_7100A0DEE0() {
     return AkNew(1, TUnk_E5A598());
+}
+
+AKRESULT TUnk_E5A598::fn_7100A0E0A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize) {
+    AK::ReadBankData<AkUInt32>(in_pData);  // the event's id, not looked at
+    AkUInt32 uCount = *in_pData & 0x7F;
+    while (*in_pData++ & 0x80) {
+        uCount = (uCount << 7) | (*in_pData & 0x7F);
+    }
+    TUnk_E58508* pLast = 0;
+    for (; uCount; --uCount) {
+        AKRESULT eResult = fn_7100A0DF20(AK::ReadBankData<AkUInt32>(in_pData), pLast);
+        if (eResult != AK_Success) {
+            return eResult;
+        }
+    }
+    return AK_Success;
 }
 
 AkUInt32 TUnk_E5A598::fn_7100A083C0() {

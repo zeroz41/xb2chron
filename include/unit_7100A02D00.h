@@ -303,6 +303,10 @@ public:
     // Reads the plug-in id and its parameter block, the media ids and the parameter entries from a bank stream
     // (0x640 bytes; 52 when pool memory runs out); not written.
     virtual AKRESULT fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
+    // Makes the parameters of plug-in in_pluginID (fn_7100A0D640) and inits them from the block; on success they
+    // replace m_pParam (terminated). m_paramPluginID takes the id even when nothing was made; a failed init's result
+    // comes back (the parameters terminated). Inferred the SDK's CAkFxBase::SetFX; TUnk_1CA618::fn_71009DD060 calls it.
+    AKRESULT fn_7100A0F400(AkUInt32 in_pluginID, const void* in_pParamBlock, AkUInt32 in_uParamBlockSize);
     // Sets the flag of entry in_id in the +0x60 array, adding it if it is missing (0x134 bytes; not written).
     void fn_7100A0FA00(AkUInt16 in_id, bool in_bOn);
     // Passes every set entry's value to each user (0x7C bytes; not written).
@@ -482,6 +486,14 @@ public:
     virtual void fn_7100A083E0();      // fn_7100A0E240: destructor, then pool 1
     virtual void fn_7100A08420();      // fn_7100A0E280: index 2
 
+    // Appends the action of an id (taken from the index's actions entry, its count raised) after io_pLast (first when
+    // null) and makes it the new last: 14 (AK_InvalidID) for id 0, 15 (AK_IDNotFound) for an unknown one (inferred
+    // the SDK's CAkEvent::AddAction).
+    AKRESULT fn_7100A0DF20(AkUInt32 in_actionID, TUnk_E58508*& io_pLast);
+    // Reads the event's bank data: its id (skipped), a variable-size count, then that many action ids, each appended
+    // with fn_7100A0DF20 (the bank reader fn_71009F0760; inferred the SDK's CAkEvent::SetInitialValues).
+    AKRESULT fn_7100A0E0A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
+
     TUnk_E58508* m_pFirstItem;  // +0x18: the first action (the name is not the original's)
 };
 
@@ -489,6 +501,9 @@ public:
 // through (true); otherwise it narrows io_pData / io_uSize to the container's "data" chunk (false when there is
 // none or it overruns). The effect contexts' media slots call it.
 bool fn_7100A0E820(AkUInt8*& io_pData, AkUInt32& io_uSize);
+// The same for a "MIDI" container with a "hash" form (fn_7100A0E900; the MIDI media readers fn_71009CEB40 /
+// fn_71009CEE00 call it).
+bool fn_7100A0E900(AkUInt8*& io_pData, AkUInt32& io_uSize);
 
 // Channel index functions (TUnk_ChannelIndexFunc; inferred SDK channel mapping functions): the resampler's set-up
 // (fn_7100AA9520) picks fn_7100A04430 (the index itself) for float formats, fn_7100A04440 (remapped by the
