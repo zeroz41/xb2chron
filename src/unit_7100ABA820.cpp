@@ -5,6 +5,8 @@
 #include "unit_7100A987D0.h"
 #include "AK/Tools/Common/AkMath.h"  // FastdBToLin
 #include "AkAudiolib/Common/AkVBAP.h"
+#include "unit_7100A03900.h"  // GetNumNonZeroBits
+#include <math.h>
 
 TUnk_E5F2D0::~TUnk_E5F2D0() {}
 
@@ -137,6 +139,67 @@ void TUnk_E5F358::fn_7100ABEBE0(AkUInt32 in_uKey) {
     }
 }
 
+// The speaker volumes of in_emitter's position for the plane speakers of in_inputConfig, then the LFE to the LFE
+// (both last in their configurations); inline in slots 18 and 19 (it takes the configurations by value: the LFE
+// index is recomputed from them). Lead: the SDK's 3D panning entry; the name is not the original's.
+static inline void ComputeSpeakerVolumes3D(const TUnk_A77D40Transform& in_emitter, AkReal32 in_fCenterPerc,
+                                           AkReal32 in_fSpread, AkReal32 in_fFocus, AkReal32* out_pVolumes,
+                                           AkChannelConfig in_inputConfig, AkUInt32 in_uInputChanSel,
+                                           AkChannelConfig in_outputConfig, TUnk_A82990* in_pPanner) {
+    // Only the plane speakers of a standard input pan (the SDK's AK_SPEAKER_SETUP_7 mask).
+    AkChannelConfig supportedConfig = in_inputConfig;
+    if (in_inputConfig.eConfigType == 1) {
+        AkUInt32 uChannelMask = in_inputConfig.uChannelMask & 0x637;
+        supportedConfig = AkChannelConfig(GetNumNonZeroBits(uChannelMask), uChannelMask);
+    }
+    if (supportedConfig.uNumChannels) {
+        fn_7100A77D40(in_emitter, in_fCenterPerc, in_fSpread, in_fFocus, out_pVolumes, supportedConfig,
+                      in_uInputChanSel, in_outputConfig, 0, in_pPanner);
+    }
+    if (in_inputConfig.HasLFE() && in_outputConfig.HasLFE()) {
+        AkReal32* pLFEChannel =
+            out_pVolumes + (in_inputConfig.uNumChannels - 1) * ((in_outputConfig.uNumChannels + 3) & ~3u);
+        pLFEChannel[in_outputConfig.uNumChannels - 1] = 1.0f;
+    }
+}
+
+// Slot 18 (lead: the SDK's Compute3DPositioning from an angle and an elevation).
+AKRESULT TUnk_E5F358::fn_7100ABEDE0(AkReal32 in_fAngle, AkReal32 in_fElevation, AkReal32 in_fSpread, AkReal32 in_fFocus,
+                                    AkChannelConfig in_inputConfig, AkUInt32 in_uInputChanSel,
+                                    AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc, AkReal32* out_pVolumes) {
+    if (in_fSpread < 0.0f || in_fFocus < 0.0f || in_fSpread > 1.0f || in_fFocus > 1.0f) {
+        return AK_InvalidParameter;
+    }
+    // A matrix of in_inputConfig's channels by the output's channels padded to 4 (the SDK's SpeakerVolumes::Matrix).
+    AkUInt32 uNumElements = ((in_outputConfig.uNumChannels + 3) & ~3u) * in_inputConfig.uNumChannels;
+    if (uNumElements) {
+        AKPLATFORM::AkMemSet(out_pVolumes, 0, uNumElements * sizeof(AkReal32));
+    }
+    AkReal32 fCosElevation = cosf(in_fElevation);
+    AkReal32 fX = fCosElevation * sinf(in_fAngle);
+    AkReal32 fY = sinf(in_fElevation);
+    AkReal32 fZ = fCosElevation * cosf(in_fAngle);
+    TUnk_A77D40Transform emitter;
+    emitter.position[0] = fX;
+    emitter.position[1] = fY;
+    emitter.position[2] = fZ;
+    emitter.orientationFront[0] = 0.0f;
+    emitter.orientationFront[1] = 0.0f;
+    emitter.orientationFront[2] = 1.0f;
+    emitter.orientationTop[0] = 0.0f;
+    emitter.orientationTop[1] = 1.0f;
+    emitter.orientationTop[2] = 0.0f;
+    TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
+    if (!pDevice) {
+        return AK_Fail;
+    }
+    if (pDevice->m_panner.fn_7100A81A00(in_outputConfig) == AK_Success) {
+        ComputeSpeakerVolumes3D(emitter, in_fCenterPerc, in_fSpread, in_fFocus, out_pVolumes, in_inputConfig,
+                                in_uInputChanSel, in_outputConfig, &pDevice->m_panner);
+    }
+    return AK_Success;
+}
+
 AKRESULT TUnk_E5F358::fn_7100ABF270(const void* in_pSource, AkChannelConfig in_inputConfig,
                                     AkChannelConfig in_outputConfig, AkReal32* out_pVolumes) {
     TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
@@ -210,6 +273,8 @@ void TUnk_E5F870::fn_7100AC86D0() {
 }
 
 TUnk_E5FB18::TUnk_E5FB18() : m_uState(0) {}
+
+TUnk_E5FBC8::TUnk_E5FBC8() {}
 
 void TUnk_E5F870::fn_7100ACA320(TUnk_E5F870State* in_pState) {
     m_pCtx->m_fStoppedValue = 101.0f;
@@ -303,11 +368,11 @@ AkChannelConfig TUnk_E5F358::fn_7100ABCFC0() {
     if (m_uAllEntriesSwitch == 0) {
         for (AkUInt32 i = m_entries.m_uLength - 1; i > 0; --i) {
             TUnk_ABBAA0* pEffect = m_entries.m_pItems[i].m_pEffect;
-            if (pEffect->m_bSkipped || pEffect->m_uBypass != 0) {
+            if (pEffect->m_bInPlace || pEffect->m_uBypass != 0) {
                 continue;
             }
             if (!pEffect->m_bObjectConfig && pEffect->m_items.m_uLength == 1) {
-                config = pEffect->m_items.m_pItems[0].m_channelConfig;
+                config = pEffect->m_items.m_pItems[0].m_buffer.channelConfig;
             } else {
                 config = AkChannelConfig();
                 config.eConfigType = 3;  // an objects configuration (the SDK's AkChannelConfig::SetObject)
@@ -326,7 +391,7 @@ TUnk_E5F358::~TUnk_E5F358() {
     AkUInt32 uPrevious = 0;
     for (AkUInt32 i = 1; i < m_entries.m_uLength; ++i) {
         TUnk_ABBAA0* pEffect = m_entries.m_pItems[i].m_pEffect;
-        bool bActive = !pEffect->m_bSkipped && pEffect->m_uBypass == 0 && m_uAllEntriesSwitch == 0;
+        bool bActive = !pEffect->m_bInPlace && pEffect->m_uBypass == 0 && m_uAllEntriesSwitch == 0;
         m_entries.m_pItems[uPrevious].m_uIndex = uPrevious;
         if (m_entries.m_pItems[i].m_pEffect) {
             m_entries.m_pItems[i].m_pEffect->fn_7100ABB9C0();
@@ -343,4 +408,75 @@ TUnk_ABBAA0::~TUnk_ABBAA0() {
     m_inputs.term();
     m_items.Term();
     fn_7100A2B310(&m_table, &g_pool6PluginAlloc);
+}
+
+void TUnk_ABBAA0::fn_7100ABB9C0() {
+    for (AkUInt32 i = m_inputs.m_length; i > 0; --i) {
+        fn_7100ABB190(i - 1);
+    }
+    m_items.RemoveAll();
+    m_fxID = 0xFFFFFFFFu;  // the SDK's AK_INVALID_PLUGINID
+    m_bCanProcessObjects = false;
+    m_bObjectConfig = false;
+    m_bUsesGainAttribute = false;
+    m_bInPlace = true;
+    m_items.Term();
+    m_inputs.term();
+    fn_7100A2B310(&m_table, &g_pool6PluginAlloc);
+}
+
+void TUnk_ABBAA0::fn_7100ABB190(AkUInt32 in_uIndex) {
+    TUnk_E5F808* pInput = m_inputs.m_items[in_uIndex];
+    if (pInput) {
+        pInput->Release();
+        if (m_inputs.m_items[in_uIndex]) {
+            AkDelete(5, m_inputs.m_items[in_uIndex]);
+        }
+    }
+    AkNodeArray<TUnk_E5F808*>::Iterator it;
+    it.pItem = m_inputs.m_items + in_uIndex;
+    m_inputs.EraseSwap(it);
+    m_bCanProcessObjects = false;
+}
+
+AKRESULT TUnk_ABBAA0::fn_7100ABC0D0() {
+    if (m_bMediaReady || m_inputs.m_length == 0) {
+        return AK_Success;
+    }
+    TUnk_E5F808* pInput = m_inputs.m_items[0];
+    if (!pInput->m_pContext) {
+        return AK_Success;
+    }
+    AKRESULT eResult = pInput->m_pContext->fn_7100AA0650(pInput->m_pFx, 1);
+    if (eResult == AK_Success) {
+        m_bMediaReady = true;
+    }
+    return eResult;
+}
+
+TUnk_ABBAA0Item::~TUnk_ABBAA0Item() {
+    if (m_pRecord) {
+        AkDelete(5, m_pRecord);
+        m_pRecord = 0;
+    }
+}
+
+void TUnk_ABBAA0::fn_7100ABB440() {
+    if (m_bInPlace) {
+        return;
+    }
+    AkUInt32 uNumItems = m_items.m_uLength;
+    for (AkUInt32 i = 0; i < uNumItems; ++i) {
+        TUnk_ABBAA0Item& item = m_items.m_pItems[i];
+        TUnk_ABF600Record* pRecord = item.m_pRecord;
+        item.m_buffer.pData = 0;
+        item.m_buffer.uValidFrames = 0;
+        item.m_buffer.eState = AK_NoMoreData;
+        pRecord->m_fGains[0] = 1.0f;
+        pRecord->m_fGains[1] = 1.0f;
+        pRecord->TermItems();
+        if (!pRecord->m_bOwnsBuffer) {
+            pRecord->m_pBuffer = 0;
+        }
+    }
 }

@@ -722,6 +722,9 @@ public:
     // in_pLayout (a TUnk_A95170 VBAP map) / dropped (roles unproven).
     AKRESULT fn_7100A833C0(AkUInt8 in_uKey, const void* in_pLayout, AkUInt32 in_uPannerKey);
     void fn_7100A83920(AkUInt8 in_uKey, AkUInt32 in_uPannerKey);
+    // fn_7100A81A00: readies the panning for in_outputConfig; TUnk_E5F358's 3D positioning slots pan only on
+    // AK_Success (lead: the SDK's pan cache update; not written).
+    AKRESULT fn_7100A81A00(AkChannelConfig in_outputConfig);
 
     AkPoolArray<TUnk_A82990PluginEntry, 0> m_plugins;  // +0x0 (role unproven)
     AkPoolArray<TUnk_A82990ListEntry, 0> m_lists;      // +0x10 (role unproven)
@@ -761,6 +764,21 @@ void fn_7100A7DB90(AkReal32* out_pVolumes, AkUInt32 in_uChannelMask, AkReal32 in
 // share) and the back pair; the back share is 1 - 1.2 y below y = 0.5, else 0.8 (1 - y) (caller fn_7100A7C300;
 // roles unproven).
 void fn_7100A7DCB0(AkReal32* out_pVolumes, AkReal32 in_fX, AkReal32 in_fY);
+// What fn_7100A77D40 pans from: the front and top orientation vectors, then the position, all 32-bit floats (0x24
+// bytes; TUnk_E5F358's slot 18 builds one at the origin's unit sphere from an angle and an elevation). Lead: the SDK's
+// AkTransform. The names are not the original's.
+struct TUnk_A77D40Transform {
+    AkReal32 orientationFront[3];  // +0x0
+    AkReal32 orientationTop[3];    // +0xC
+    AkReal32 position[3];          // +0x18
+};
+// fn_7100A77D40 (0x2488 bytes, not written): the speaker volumes of in_emitter for in_inputConfig's channels selected
+// by in_uInputChanSel over in_outputConfig through in_pPanner (TUnk_E5F358's slots 18 and 19 pass 0 for in_uArg;
+// lead: the SDK's 3D speaker panning; roles from those callers).
+void fn_7100A77D40(const TUnk_A77D40Transform& in_emitter, AkReal32 in_fCenterPerc, AkReal32 in_fSpread,
+                   AkReal32 in_fFocus, AkReal32* out_pVolumes, AkChannelConfig in_inputConfig,
+                   AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig, AkUInt32 in_uArg,
+                   TUnk_A82990* in_pPanner);
 // fn_7100A76BC0: 31 for an objects output configuration (type 3); reads in_pSource's +0x44 / +0x45 bytes and its
 // first 0x48 bytes (type not recovered). The sink context's slot 18 (fn_7100A40630) passes key 0.
 AKRESULT fn_7100A76BC0(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
