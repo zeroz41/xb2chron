@@ -5,6 +5,7 @@
 // fn_<addr>.
 
 #include "source/SpatialAudio/Common/AkGeometrySet.h"
+#include "unit_7100AD42F0.h"  // TUnk_AE3D00
 #include "unit_7100B49580.h"  // TUnk_AEF020
 #include <float.h>
 
@@ -55,3 +56,23 @@ void SpatialNodeShape::fn_7100AEE650() {
         pSecond->fn_7100B09120();
     }
 }
+
+void TUnk_E604B8::fn_7100AF0020(AkUInt64 in_key, AkUInt32 in_value, AkUInt32 in_index) {
+    SpatialFnvHash32 hash;
+    hash.Compute(&in_key, sizeof(in_key));
+    hash.Compute(&in_value, sizeof(in_value));
+    m_hash.m_uHash = hash.Compute(&in_index, sizeof(in_index));
+}
+
+AkUInt64 SpatialPathEdge::fn_7100AF02B0(const AkUInt64& in_key, AkUInt8 in_flag) const {
+    SpatialFnvHash64 hash;
+    hash.Compute(&in_flag, sizeof(in_flag));
+    // hashed from copies: the original reads the key and the id with one load each, after the flag's step
+    AkUInt64 key = in_key;
+    hash.Compute(&key, sizeof(key));
+    AkUInt32 id = m_uId;
+    return hash.Compute(&id, sizeof(id));
+}
+
+// fn_7100AF0CB0 calls the hash list's Insert out of line; the instance lives here (fn_7100AF38B0).
+template bool TUnk_AE3D00<TUnk_AF36C0>::Insert(TUnk_AF36C0* in_pItem);

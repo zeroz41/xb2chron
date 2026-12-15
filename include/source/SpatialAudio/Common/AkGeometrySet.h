@@ -154,9 +154,84 @@ private:
     SpatialPodArray<SpatialQueryItem> m_array;  // the name is not the original's
 };
 
+// FNV-1 32-bit hash (offset basis 0x811C9DC5, prime 0x01000193; multiply, then xor each byte). The role of the SDK's
+// AK::FNVHash32 (inferred); the name is not the original's.
+class SpatialFnvHash32 {
+public:
+    SpatialFnvHash32() : m_uHash(2166136261u) {}
+
+    AkUInt32 Compute(const void* in_pData, AkUInt32 in_uSize) {
+        const AkUInt8* pData = static_cast<const AkUInt8*>(in_pData);
+        const AkUInt8* pEnd = pData + in_uSize;
+        AkUInt32 uHash = m_uHash;
+        while (pData < pEnd) {
+            uHash *= 16777619u;
+            uHash ^= *pData++;
+        }
+        m_uHash = uHash;
+        return uHash;
+    }
+    AkUInt32 Get() const { return m_uHash; }
+
+    AkUInt32 m_uHash;
+};
+
+// FNV-1 64-bit hash (offset basis 0xCBF29CE484222325, prime 0x100000001B3), the 64-bit twin of SpatialFnvHash32:
+// the SDK's AK::FNVHash64 role (inferred); the name is not the original's.
+class SpatialFnvHash64 {
+public:
+    SpatialFnvHash64() : m_uHash(14695981039346656037ull) {}
+
+    AkUInt64 Compute(const void* in_pData, AkUInt32 in_uSize) {
+        const AkUInt8* pData = static_cast<const AkUInt8*>(in_pData);
+        const AkUInt8* pEnd = pData + in_uSize;
+        AkUInt64 uHash = m_uHash;
+        while (pData < pEnd) {
+            uHash *= 1099511628211ull;
+            uHash ^= *pData++;
+        }
+        m_uHash = uHash;
+        return uHash;
+    }
+
+    AkUInt64 m_uHash;
+};
+
 // Three floats / three doubles (role names, not the original's; inferred: the SDK's AkVector / AkVector64). Passed
 // by value, each is a homogeneous aggregate (registers s0-s2 / d0-d2).
 struct SpatialVec3f {
+    // The SDK's Ak3DVector operator roles (inferred; SpatialPathEdge's segment math uses them).
+    SpatialVec3f operator-(const SpatialVec3f& in_b) const {
+        SpatialVec3f v;
+        v.X = X - in_b.X;
+        v.Y = Y - in_b.Y;
+        v.Z = Z - in_b.Z;
+        return v;
+    }
+    SpatialVec3f operator+(const SpatialVec3f& in_b) const {
+        SpatialVec3f v;
+        v.X = X + in_b.X;
+        v.Y = Y + in_b.Y;
+        v.Z = Z + in_b.Z;
+        return v;
+    }
+    SpatialVec3f operator*(float in_f) const {
+        SpatialVec3f v;
+        v.X = X * in_f;
+        v.Y = Y * in_f;
+        v.Z = Z * in_f;
+        return v;
+    }
+    float Dot(const SpatialVec3f& in_b) const { return X * in_b.X + Y * in_b.Y + Z * in_b.Z; }
+    SpatialVec3f Cross(const SpatialVec3f& in_b) const {
+        SpatialVec3f v;
+        v.X = Y * in_b.Z - Z * in_b.Y;
+        v.Y = Z * in_b.X - X * in_b.Z;
+        v.Z = X * in_b.Y - Y * in_b.X;
+        return v;
+    }
+    float Length() const { return sqrtf(X * X + Y * Y + Z * Z); }
+
     float X;
     float Y;
     float Z;
@@ -944,6 +1019,16 @@ struct TUnk_AEDA30 {
     unsigned char pad_3B0[0x8];
 };
 
+// A 0x70-byte item fn_7100AF36C0 makes for fn_7100AF0CB0 (from a pool, freed by fn_7100AF2020), kept in a
+// TUnk_AE3D00<TUnk_AF36C0> (fn_7100AF0CB0's first argument +0x10; its Insert is fn_7100AF38B0, its resize
+// fn_7100AF7880) by its 32-bit key (fn_7100AF02B0's hash). TUnk_<function>; the name is not the original's.
+struct TUnk_AF36C0 {
+    AkUInt8 pad_0[0x48];
+    TUnk_AF36C0* pNextItem;  // +0x48: the next item of its bucket
+    AkUInt32 m_key;          // +0x50 (role unproven)
+    AkUInt8 pad_54[0x1C];
+};
+
 // One of SpatialNodeShape's two 0x10-byte items at +0xAC0, one per side (fn_7100AEE500 hands out the item of a side
 // index from fn_7100AEC9F0; content not read yet). TUnk_<function>; the name is not the original's.
 struct TUnk_AEE500 {
@@ -1273,8 +1358,14 @@ class TUnk_E604B8 {
 public:
     virtual ~TUnk_E604B8() {}
 
+    // Sets m_hash to the FNV-1 hash of in_key, in_value and in_index (fn_7100AEABD0 calls it on its four items
+    // with indices 0..3; argument roles inferred).
+    void fn_7100AF0020(AkUInt64 in_key, AkUInt32 in_value, AkUInt32 in_index);
+
+    SpatialFnvHash32 m_hash;  // +0x8: the builder stores the offset basis (role unproven)
+
 private:
-    unsigned char pad_8[0x60];
+    unsigned char pad_C[0x5C];
 };
 
 // table 0x7100E60638 (no RTTI; slots fn_7100B1BF60, fn_7100B1BF50). fn_7100B14FA0 keeps one on its stack;
