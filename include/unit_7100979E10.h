@@ -554,8 +554,8 @@ public:
     virtual ~TUnk_E565A0();
     void fn_710098B140() override;
     void fn_710098B500() override;
-    void fn_710098B2E0() override;
-    void fn_710098B430() override;
+    void fn_710098B2E0(TUnk_989F50* in_pWindow, bool in_bFlag) override;
+    void fn_710098B430(TUnk_989F50* in_pWindow) override;
     void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;
     bool fn_710098B880() override;
     void fn_710098B8C0() override;

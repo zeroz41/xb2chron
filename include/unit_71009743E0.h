@@ -11,6 +11,7 @@
 // CAkMusicCtx, TUnk_E54930 like CAkMatrixAwareCtx (TUnk_971F40 its CAkMatrixSequencer).
 
 class TUnk_E565A0;
+class TUnk_989F50;  // the playing window slots 24 and 25 fill (unit_7100986600.h)
 class TUnk_E53FC0;
 class TUnk_A90F80;
 class TUnk_A70410;
@@ -243,8 +244,10 @@ public:
     virtual TUnk_CtxValue* fn_7100978860(AkUInt32 in_key);                        // slot 21
     virtual void fn_710098B140() = 0;
     virtual void fn_710098B500() = 0;
-    virtual void fn_710098B2E0() = 0;
-    virtual void fn_710098B430() = 0;
+    // Slots 24/25 fill a playing window (its constructor fn_7100989F80 calls slot 24 with false; slot 25 sets the time
+    // left to the next chain item).
+    virtual void fn_710098B2E0(TUnk_989F50* in_pWindow, bool in_bFlag) = 0;
+    virtual void fn_710098B430(TUnk_989F50* in_pWindow) = 0;
     virtual void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) = 0;  // slot 26 (fn_71009785C0)
     virtual void* fn_710097EED0() = 0;  // slot 27
     virtual bool fn_710098B880() = 0;

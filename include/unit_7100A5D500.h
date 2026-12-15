@@ -139,6 +139,9 @@ public:
     void fn_7100A60A00(AkUInt16 in_uIndex);  // clears blocked bit in_uIndex
     bool fn_7100A60A30(AkUInt16 in_uIndex);  // tests blocked bit in_uIndex
     AkUInt32 fn_7100A60A60();                // a random value below m_uRemainingWeight
+    // Sets up the bit sets and the avoid list for in_uValue items to avoid (clamped; called after the constructor by
+    // fn_7100986E80 and the bank readers); AK_Success when it could. Not written; role unproven.
+    AKRESULT fn_7100A602E0(AkUInt16 in_uValue);
 
     AkUInt32 m_uTotalWeight;                    // +0x8
     AkUInt32 m_uRemainingWeight;                // +0xC

@@ -156,8 +156,8 @@ public:
     TUnk_CtxValue* fn_7100978860(AkUInt32 in_key) override;                        // slot 21
     void fn_710098B140() override;  // slot 22: fn_7100980FE0 (not written)
     void fn_710098B500() override;  // slot 23: forwarded to the first chained context
-    void fn_710098B2E0() override;  // slot 24: fn_71009814E0 (not written)
-    void fn_710098B430() override;  // slot 25: fn_7100981630 (not written)
+    void fn_710098B2E0(TUnk_989F50* in_pWindow, bool in_bFlag) override;  // slot 24: fn_71009814E0 (not written)
+    void fn_710098B430(TUnk_989F50* in_pWindow) override;  // slot 25: fn_7100981630 (not written)
     void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;  // slot 26: fn_71009812E0 (not written)
     void* fn_710097EED0() override;  // slot 27: the node
     bool fn_710098B880() override;  // slot 28
