@@ -55,6 +55,10 @@ void GfInfo::initialize(const GfSetupParam& param) {
     m_initialized = true;
 }
 
+GfInfo::GfInfo(const GfSetupParam& param) : m_initialized(false) {
+    initialize(param);
+}
+
 GfInfo::~GfInfo() {}
 
 void GfInfo::build(const GfSetupParam& param) {
