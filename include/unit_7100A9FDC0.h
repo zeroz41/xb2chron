@@ -16,6 +16,18 @@ class TUnk_AA0A00;     // unit_7100ABA820.h
 struct TUnk_AA0A20Out;  // unit_7100ABA820.h
 struct TUnk_AA0CC0Arg;  // unit_7100ABA820.h
 
+struct TUnk_ABF600Record;  // unit_7100ABA820.h
+
+// What a plug-in context's slot 19 fills (0x18 bytes): asked with uNumObjects 0, it answers the effect's object
+// count; otherwise it hands out up to uNumObjects buffers and their object records (TUnk_E5F358::fn_7100ABDE80).
+// Lead (inferred, not applied): the SDK's AkAudioObjects (uNumObjects, ppObjectBuffers, ppObjects). Role names, not
+// the original's.
+struct TUnk_ABDE80Objects {
+    AkUInt32 uNumObjects;                 // +0x0
+    AkAudioBuffer** ppObjectBuffers;      // +0x8
+    TUnk_ABF600Record** ppObjects;        // +0x10
+};
+
 // Wwise (Audiokinetic) mixing routines with no symbols; placeholders of unit_7100A9FDC0. The plug-in services' mixer
 // (TUnk_E5CAE8 in AkPluginServices.h) forwards its entries here unchanged. Pointer parameters whose pointee type
 // is not recovered stay void*; their names are roles.
@@ -171,7 +183,7 @@ public:
     virtual TUnk_E601B8* fn_7100AA0960() = 0;                               // 16: the voice's information (lead)
     virtual TUnk_AA0A00* fn_7100AA0D00() = 0;                               // 17
     virtual AkUInt32 fn_7100AA0D10(AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord) = 0;  // 18
-    virtual void fn_7100AA0D20(AkUInt32& out_uValue) = 0;                   // 19
+    virtual void fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) = 0;          // 19: the effect's objects (lead)
     virtual AK::IAkStreamMgr* fn_7100AA02E0();  // 20 (lead: GetStreamMgr)
     virtual bool fn_7100AA02F0();               // 21 (lead: IsRenderingOffline)
 
@@ -204,7 +216,7 @@ public:
     TUnk_E601B8* fn_7100AA0960() override;
     TUnk_AA0A00* fn_7100AA0D00() override { return 0; }
     AkUInt32 fn_7100AA0D10(AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord) override { return 0; }
-    void fn_7100AA0D20(AkUInt32& out_uValue) override { out_uValue = 0; }
+    void fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) override { io_objects.uNumObjects = 0; }
 
     TUnk_E5F870* m_pOwner;  // +0x20 (the name is not the original's)
 };
@@ -233,7 +245,7 @@ public:
     AkUInt16 fn_7100AA06C0() override;                                                               // AA09E0
     TUnk_AA0A00* fn_7100AA0D00() override;                                                           // AA0A00
     AkUInt32 fn_7100AA0D10(AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord) override;                  // AA0A20
-    void fn_7100AA0D20(AkUInt32& out_uValue) override;                                               // AA0A40
+    void fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) override;                                     // AA0A40
     virtual AkUInt32 fn_7100AA0D50() { return g_uNumSamplesPerFrame; }  // 22 (lead: GetMaxBufferLength)
     virtual void fn_7100AA0CC0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
                                AkUInt32 in_uArg5);       // 23

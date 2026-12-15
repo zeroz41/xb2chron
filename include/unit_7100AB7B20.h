@@ -47,10 +47,13 @@ private:
 public:
     AkReal32 m_fVolumeDB;  // +0x14: the effect contexts' slot 10 turns it into a gain (the name is not the original's)
 
-private:
-    AkUInt8 pad_18[0x10];
-
 public:
+    // +0x18 / +0x20: the inputs that feed the node, linked through their m_pNextFeed; fn_7100ABA3E0 appends one,
+    // m_cInputs counts them; TUnk_E5F2D0::fn_7100AC0040 walks them (lead: an AkListBare with last and count
+    // policies; roles unproven, the names are not the original's)
+    TUnk_A29DC0* m_pLastFeed;
+    TUnk_A29DC0* m_pFirstFeed;
+
     // +0x28: how many inputs feed it; the lower engine's "AK BusTask Graph" makes a node's job wait for the voices too
     // when fewer bus edges than this lead into it (the name is not the original's; role unproven).
     AkInt32 m_cInputs;

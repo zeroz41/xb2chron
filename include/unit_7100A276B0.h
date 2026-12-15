@@ -316,10 +316,9 @@ public:
     AkRamp m_rampA = {1.0f, 1.0f};  // +0x0 (role unproven)
     AkRamp m_rampB = {1.0f, 1.0f};  // +0x8 (role unproven)
 
-private:
-    AkUInt8 pad_10[0x8];  // set to 0 by fn_7100ABA3E0 after fn_7100A2A2D0
-
-public:
+    // +0x10: the next input in its target's feed list (TUnk_E5F250::m_pFirstFeed); fn_7100ABA3E0 clears it when it
+    // appends the input there (role unproven; the name is not the original's)
+    TUnk_A29DC0* m_pNextFeed;
     TUnk_A29DC0* m_pNext;          // +0x18
     TUnk_A29CC0List m_entries;     // +0x20
     // +0x138: the mixing node it comes from (its m_pCtx is the voice context; fn_7100A2A3A0 calls its slot 12; the

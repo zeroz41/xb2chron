@@ -435,8 +435,7 @@ public:
     // Slot 0: fn_7100A228D0 runs it before giving the voice back to pool 5.
     virtual ~TUnk_E5F870();
     TUnk_E601B8* fn_7100ABA7F0() override;  // slot 12: fn_7100ACA8C0
-    // slot 13: fn_7100ACA8D0 (m_pSource's slot 29 with a 16-bit value at +0x92 of the object at +0xE0, else 0; not
-    // written)
+    // slot 13: fn_7100ACA8D0 (m_pSource's slot 29 with m_pPitchNode's buffered input frames, else 0)
     AkReal32 fn_7100ABA800() override;
     // TUnk_E601B8's slots (fn_7100ACA900, fn_7100ACA920, fn_7100ACA940), answered from the voice.
     AkUInt32 fn_7100ACE9F0() override;
@@ -528,6 +527,9 @@ public:
     // The lower engine (unit_7100A987D0) calls these on the nodes of its node list (lbl_71011CBB10): the job to wait
     // for before the node is processed (handle -1 when none), and the node's own processing step (roles unproven).
     AkJobResult fn_7100AC0040();
+    // fn_7100AC00E0 (not written): the node's job over in_uNumFeeds feeds (in_ppFeeds) with in_uNumEntries entries in
+    // all (role unproven).
+    AkJobResult fn_7100AC00E0(AkUInt32 in_uNumEntries, AkUInt32 in_uNumFeeds, TUnk_A29DC0** in_ppFeeds, bool in_bArg);
     void fn_7100AC1520();
     // The "CAkLEngine::ReleaseBuffersAndFeedback" job calls fn_7100ABFAE0 on every node (last first), then
     // fn_7100AC0640 when g_bLengineReleaseFeedback is set (roles unproven).
@@ -762,6 +764,10 @@ public:
     // fn_7100ABC0D0: once, fills the first input's context media from its parameters object (m_bMediaReady on
     // AK_Success); AK_Success when already done or without inputs or context (fn_7100ABBB40 calls it).
     AKRESULT fn_7100ABC0D0();
+    // fn_7100ABBB40 (not written): sets the effect up on in_pInput (the effect of entry in_uFXIndex of in_pNode) and
+    // hands out its output item in out_pOutput; AK_Success when it runs (role unproven).
+    AKRESULT fn_7100ABBB40(TUnk_ABBAA0Item* in_pInput, TUnk_ABBAA0Item*& out_pOutput, bool in_bObjectConfig,
+                           AkUInt8 in_uFXIndex, TUnk_E5F358* in_pNode, bool in_bArg);
     // fn_7100ABB440: unless in place, empties every item's buffer (AK_NoMoreData), resets its record's gains to 1 and
     // gives back the record's array and a buffer it does not own (role unproven).
     void fn_7100ABB440();
@@ -785,9 +791,10 @@ public:
     bool m_bInPlace;
 
 private:
-    AkUInt8 pad_50;  // +0x50: bit 0 makes fn_7100ABBB40 answer 2 at once
-
 public:
+    // +0x50: makes fn_7100ABBB40 answer 2 at once; TUnk_E5F358::fn_7100ABCD40 clears it on the entries it rebuilds
+    // (role unproven; the name is not the original's)
+    bool m_bSetupFailed;
     bool m_bMediaReady;  // +0x51: fn_7100ABC0D0 filled the media (the name is not the original's)
 
 private:
@@ -839,6 +846,24 @@ struct TUnk_E5F358List {
     // The entry of in_key: added when in_bAdd is set, else null when there is none (TUnk_E5ED38's
     // fn_7100AA11C0 and fn_7100AA1400 call it).
     TUnk_E5F358Item* fn_7100ABD340(const TUnk_E5F358Key& in_key, bool in_bAdd);
+    // The entry of in_key, null when there is none (inline in fn_7100ABD220; lead: AkSortedKeyArray::Exists).
+    TUnk_E5F358Item* Exists(TUnk_E5F358Key in_key) {
+        AkUInt32 uNumToSearch = m_uLength;
+        AkInt32 iBase = 0;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            TUnk_E5F358Key pivotKey = m_pItems[iPivot].m_key;
+            if (pivotKey == in_key) {
+                return m_pItems + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        return 0;
+    }
 
     // Destroys the entries and gives the block back (inline in TUnk_E5F358's destructor; lead: AkArray::Term).
     ~TUnk_E5F358List() {
@@ -885,7 +910,7 @@ struct TUnk_AC3DC0Owner {
 class TUnk_E5F358 : public TUnk_E5F2D0, public TUnk_AA0A00 {
 public:
     virtual ~TUnk_E5F358();
-    // Empty (a bare return each, not written): an input's constructor (fn_7100A29890) tail-calls fn_7100AC0010 with
+    // Empty (a bare return each): an input's constructor (fn_7100A29890) tail-calls fn_7100AC0010 with
     // itself when it starts feeding this node, its destructor (fn_7100A29C20) calls fn_7100AC0020 (roles inferred).
     void fn_7100AC0010(TUnk_A29DC0* in_pInput);
     void fn_7100AC0020(TUnk_A29DC0* in_pInput);
@@ -940,7 +965,7 @@ public:
     // What the mixer context's slots 6, 18, 19 and 23 forward to with its id (roles unproven).
     void fn_7100ABD220(AkUInt32 in_uID, void*& out_rpData, AkUInt32& out_rDataSize);
     AkUInt32 fn_7100ABD9C0(AkUInt32 in_uID, AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord);
-    void fn_7100ABDE80(AkUInt32 in_uID, AkUInt32& out_uValue);
+    void fn_7100ABDE80(AkUInt32 in_uID, TUnk_ABDE80Objects& io_objects);
     // Sets m_uAllEntriesSwitch from the lower engine's fn_7100A9A040; on a change it marks the node and sets the voice
     // context's m_fStoppedValue to 101.0f (role unproven).
     void fn_7100ABCA60(bool in_bValue);
@@ -954,6 +979,14 @@ public:
     // (not written), which sets the value of the entry of effect in_uIndex (role unproven).
     void fn_7100ABCAB0(AkUInt8 in_uIndex, bool in_bValue);
     void fn_7100ABCAC0(AkUInt8 in_uIndex, AkUInt16 in_uValue);
+    // Rebuilds the effect chain from entry in_uStart: each entry from there links to itself and its effect is torn
+    // down, then every item of entry in_uPrev's effect (the node's m_items for entry 0) is set up again through
+    // fn_7100ABCE80 (role unproven).
+    void fn_7100ABCD40(AkUInt32 in_uStart, AkUInt32 in_uPrev);
+    // Sets up the effects from entry in_uStart on in_pInput, linking each running, not in-place, not bypassed one to
+    // the last (m_uIndex of entry in_uPrev); an effect that fails is torn down and, unless in place, rebuilds the rest
+    // through fn_7100ABCD40 (role unproven).
+    void fn_7100ABCE80(AkUInt32 in_uPrev, AkUInt32 in_uStart, bool in_bObjectConfig, TUnk_ABBAA0Item* in_pInput);
     void fn_7100ABEC80(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt64 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
                        AkUInt64 in_uArg5);
 
@@ -963,7 +996,15 @@ public:
     AkChannelConfig m_channelConfig;
 
 private:
-    AkUInt8 pad_B4[0x44];
+    AkUInt8 pad_B4[4];
+
+public:
+    // +0xB8: the node's own items (entry 0's input in fn_7100ABCD40; TUnk_E5F5A8's destructor terms them; the name is
+    // not the original's)
+    TUnk_ABBAA0ItemList m_items;
+
+private:
+    AkUInt8 pad_C8[0x30];
 
 public:
     TUnk_AC3DC0Owner m_owned;  // +0xF8 (role unproven; the name is not the original's)

@@ -183,8 +183,8 @@ TUnk_AA0A00* TUnk_E5ED38::fn_7100AA0D00() {
     return m_pOwner;
 }
 
-void TUnk_E5ED38::fn_7100AA0D20(AkUInt32& out_uValue) {
-    m_pOwner->fn_7100ABDE80(m_uID, out_uValue);
+void TUnk_E5ED38::fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) {
+    m_pOwner->fn_7100ABDE80(m_uID, io_objects);
 }
 
 void fn_7100AA0D60() {}

@@ -3,6 +3,7 @@
 #include "unit_7100ABA820.h"
 #include "unit_71009F7060.h"  // TUnk_E59980 (the bus of m_output)
 #include "unit_7100A987D0.h"
+#include "unit_7100A276B0.h"  // TUnk_A29DC0 (the feeds fn_7100AC0040 walks)
 #include "AK/Tools/Common/AkMath.h"  // FastdBToLin
 #include "AkAudiolib/Common/AkVBAP.h"
 #include "unit_7100A03900.h"  // GetNumNonZeroBits
@@ -37,6 +38,87 @@ void TUnk_E5F358::fn_7100ABD100(AkUInt32 in_uIndex, AkUInt8*& out_rpData, AkUInt
 void TUnk_E5F358::fn_7100ABD1F0(void*& out_rpData, AkUInt32& out_rDataSize) {
     out_rpData = 0;
     out_rDataSize = 0;
+}
+
+// The plug-in data block of the effect in_uID for this node's bus and game object (lead: the SDK's
+// GetPluginCustomGameData).
+void TUnk_E5F358::fn_7100ABD220(AkUInt32 in_uID, void*& out_rpData, AkUInt32& out_rDataSize) {
+    AkUInt64 gameObjID = m_output.m_pDevice ? m_output.fn_7100A2A940() : (AkUInt64)-1;
+    TUnk_E5F358Key key = {(AkUInt8)in_uID, false};
+    TUnk_E5F358Item* pEntry = m_entries.Exists(key);
+    AkUInt32 fxID = (pEntry && pEntry->m_pEffect) ? pEntry->m_pEffect->m_fxID : 0;
+    AkUInt32 busID = m_output.m_pDevice ? m_output.m_pDevice->m_key : 0;
+    fn_7100A071C0(busID, gameObjID, fxID, out_rpData, out_rDataSize);
+}
+
+// Hands out the objects of the effect in_uID when it processes objects: their count when io_objects asks for none,
+// else up to io_objects.uNumObjects buffers and records (lead: the SDK's GetOutputObjects).
+void TUnk_E5F358::fn_7100ABDE80(AkUInt32 in_uID, TUnk_ABDE80Objects& io_objects) {
+    TUnk_E5F358Key key = {(AkUInt8)in_uID, false};
+    TUnk_E5F358Item* pEntry = m_entries.Exists(key);
+    if (pEntry && pEntry->m_pEffect->m_bCanProcessObjects) {
+        TUnk_ABBAA0* pEffect = pEntry->m_pEffect;
+        AkUInt32 uMaxObjects = io_objects.uNumObjects;
+        AkUInt32 uNumObjects = pEffect->m_items.m_uLength;
+        if (uMaxObjects == 0) {
+            io_objects.uNumObjects = uNumObjects;
+            return;
+        }
+        if (uMaxObjects > uNumObjects) {
+            io_objects.uNumObjects = uNumObjects;
+        }
+        for (AkUInt32 i = 0; i < io_objects.uNumObjects; ++i) {
+            io_objects.ppObjectBuffers[i] = &pEffect->m_items.m_pItems[i].m_buffer;
+            io_objects.ppObjects[i] = pEffect->m_items.m_pItems[i].m_pRecord;
+        }
+        return;
+    }
+    io_objects.uNumObjects = 0;
+}
+
+// Empty (an input starting and ending to feed the node; roles inferred).
+void TUnk_E5F358::fn_7100AC0010(TUnk_A29DC0* in_pInput) {}
+
+void TUnk_E5F358::fn_7100AC0020(TUnk_A29DC0* in_pInput) {}
+
+// The feeds still active (not both flags A and B, not flag C) on the stack, then the node's job over them.
+AkJobResult TUnk_E5F2D0::fn_7100AC0040() {
+    AkUInt32 uMaxFeeds = m_cInputs;
+    TUnk_A29DC0* ppFeeds[uMaxFeeds];  // on the stack (the SDK's AkAlloca role)
+    AkUInt32 uNumEntries = 0;
+    AkUInt32 uNumFeeds = 0;
+    for (TUnk_A29DC0* pFeed = m_pFirstFeed; pFeed; pFeed = pFeed->m_pNextFeed) {
+        if (!(pFeed->m_bFlagA && pFeed->m_bFlagB) && !pFeed->m_bFlagC) {
+            uNumEntries += pFeed->m_entries.Length();
+            ppFeeds[uNumFeeds++] = pFeed;
+        }
+    }
+    return fn_7100AC00E0(uNumEntries, uNumFeeds, ppFeeds, true);
+}
+
+void TUnk_E5F358::fn_7100ABCD40(AkUInt32 in_uStart, AkUInt32 in_uPrev) {
+    m_entries.m_pItems[in_uPrev].m_uIndex = in_uPrev;
+    if (in_uStart == 0 || in_uStart >= m_entries.m_uLength) {
+        return;
+    }
+    bool bObjectConfig;
+    TUnk_ABBAA0ItemList* pItems;
+    if (in_uPrev != 0) {
+        TUnk_ABBAA0* pEffect = m_entries.m_pItems[in_uPrev].m_pEffect;
+        bObjectConfig = pEffect->m_bObjectConfig;
+        pItems = &pEffect->m_items;
+    } else {
+        bObjectConfig = m_channelConfig.eConfigType == 3;  // an objects configuration
+        pItems = &m_items;
+    }
+    for (AkUInt32 i = in_uStart; i < m_entries.m_uLength; ++i) {
+        m_entries.m_pItems[i].m_uIndex = i;
+        m_entries.m_pItems[i].m_pEffect->fn_7100ABB9C0();
+        m_entries.m_pItems[i].m_pEffect->m_bSetupFailed = false;
+    }
+    for (TUnk_ABBAA0Item* it = pItems->m_pItems; it != pItems->m_pItems + pItems->m_uLength; ++it) {
+        fn_7100ABCE80(in_uPrev, in_uStart, bObjectConfig, it);
+    }
 }
 
 AKRESULT TUnk_E5F358::fn_7100ABDF90(void* in_pData, AkUInt32 in_uDataSize) {
@@ -226,6 +308,12 @@ TUnk_E60148* TUnk_E5F358::fn_7100AC3D30() {
 
 TUnk_E601B8* TUnk_E5F870::fn_7100ABA7F0() {
     return this;
+}
+
+// The source's analysis value before the frames the resampling node still buffers (inferred the SDK's
+// GetAnalyzedEnvelope).
+AkReal32 TUnk_E5F870::fn_7100ABA800() {
+    return m_pSource->fn_7100ACD610(m_pPitchNode ? m_pPitchNode->m_inputBuffer.uValidFrames : 0);
 }
 
 // The voice context of these nodes is the third base of a voice (TUnk_E5BE80).
