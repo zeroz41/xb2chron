@@ -30,7 +30,7 @@ struct AkNodeArray {
     T* End() { return m_items + m_length; }
 
     // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray role: reallocates a block it has, else
-    // allocates one and moves the items over by assignment); pool 0. The name is not the original's.
+    // allocates one and moves the items over by assignment, destroying each old item); pool 0. The name is not the original's.
     bool GrowArray(AkUInt32 in_uGrowBy) {
         AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
         size_t cbNewSize = sizeof(T) * uNewReserve;
@@ -47,9 +47,10 @@ struct AkNodeArray {
                 return false;
             }
             if (m_items && m_items != pNewItems) {
-                for (AkUInt32 i = 0; i < cItems; ++i) {
+                for (size_t i = 0; i < cItems; ++i) {
                     AkPlacementNew(pNewItems + i) T;
                     pNewItems[i] = m_items[i];
+                    m_items[i].~T();
                 }
                 fn_710096C3B0(0, m_items);
             }
