@@ -107,6 +107,9 @@ public:
     };
     // the margin update adds around m_mapEntry's box (DrMdoCtlSeamMpfMap::readMpfMapCheck stores it)
     static float SEAM_MPFMAP_READ_CHECK;
+    // 0x7100E8ECD4 (Switch 2 only, 20): update counts m_readCnt up to it while the work is out of range and
+    // updateRenderList lists nothing once it is reached (the name is not the original's)
+    static int SEAM_MPFMAP_READ_CNT;
 
     DrResMdoSeamWrkMpf();
     virtual ~DrResMdoSeamWrkMpf();  // slot 0
@@ -119,7 +122,13 @@ public:
     void releaseCache(DrMdoCtlSeamMpfMap* ctl);
     // returns true when the work wants to be read (the caller is DrMdoCtlSeamMpfMap::readMpfMapCheck)
     bool update(const DrResMdoSeamParmRead* parm, bool force, unsigned int flags);
-    void setupMpfPoliWork(int idx);
+    // inline on Switch 2: setMpfPoliCache and calcCacheInfo inline it (2.0.0 has it out of line, 0x71009AC5D8)
+    inline void setupMpfPoliWork(int idx);
+    // re-points the etc works and the polygon caches whose blocks are read in (0x7100893940; 2.0.0 0x71009AC2B0,
+    // whose updateRenderList inlines it)
+    void calcCacheInfo();
+    // 0x7100892B80 (2.0.0 0x71009ABA8C: the call before seachMpfPoli in updateRenderList)
+    void seachEtcMpfPos(DrResMdoSeamParmRead* parm, DrMdoCtlSeamMpfMap* ctl);
     void seachMpfPoli(DrResMdoSeamParmRead* parm, DrMdoCtlSeamMpfMap* ctl);
     // true when it stocked a polygon cache to read for pos
     bool seachMpfPoliPos(const MdsMpfAutoHead* head, const mm::Vec3& pos, DrResMdoSeamParmRead* parm);
@@ -133,7 +142,9 @@ public:
     const MdsSeamMpfMapHead* m_head;  // 0x30: setupWork's head
     const MdsMpfObjData* m_objData;   // 0x38
     const EtcEntry* m_etcEntry;       // 0x40: m_etcNum entries
-    unsigned char pad_48[0x4];
+    // 0x48: updateRenderList clears it and sets bit 0 when an object is listed; its return value (the name is
+    // not the original's)
+    unsigned int m_renderFlags;
     // 0x4C: zeroed by the constructor; its m_mapEntry's index (DrMdoCtlSeamRead::callMpfMdlStream; the name is not the
     // original's)
     unsigned short m_dataIdx;

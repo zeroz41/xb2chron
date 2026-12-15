@@ -14,6 +14,7 @@ class DrResMdoInstAnmObj;
 class DrResMdoSeamParmRead;
 class DrResMdoSeamVertex;
 class DrResMdoSeamTexture;
+class DrResWrkClipList;
 // One read tree entry of a seam map's position data (0x30 bytes: seachReadTreeMdl steps them 0x30 apart). The
 // field names are not the original's.
 struct MdsPosReadTreeData {
@@ -44,25 +45,6 @@ public:
         unsigned int m_ofs10;
         unsigned int pad_14;
         int m_treeNum;  // 0x18: the MdsPosReadTreeData entries at m_subTbl10
-    };
-    // the head block m_head points at
-    // m_body holds m_groupNum Groups; a group's m_num Records start at m_data + its m_ofs
-    struct HeadBlock {
-        const unsigned char* m_data;
-        const unsigned char* m_body;
-        int m_groupNum;          // 0x10
-        int m_bitsSize;          // 0x14: m_bits's size in bytes
-        unsigned int* m_bits;    // 0x18: one bit per group, set by update
-    };
-    struct Group {
-        unsigned int m_ofs;
-        int m_num;
-    };
-    struct Record {
-        unsigned short m_bit;    // 0x0: its bit in DrCalcClipMan::m_pBitTbl
-        unsigned short m_type;   // 0x2
-        unsigned short m_level;  // 0x4: the records of a group run while it does not fall
-        unsigned short pad_6;
     };
     // the position data of the base positions (the seam map's own data)
     struct BaseData {
@@ -117,7 +99,9 @@ public:
     const MdsPosReadTreeData* m_subTbl10;  // 0x28: m_data + m_sub->m_ofs10
     const unsigned short* m_subTbl0;       // 0x30: m_data + m_sub->m_ofs0: vertex ids (s_pVertexTbl indices)
     const unsigned short* m_subTbl8;       // 0x38: m_data + m_sub->m_ofs8: texture ids (s_pTextureTbl indices)
-    HeadBlock* m_head;                // 0x40
+    // 0x40: the groups update clip-tests (SW2 update inlines DrResWrkClipList::update on it with the current
+    // DrCalcMan's clip manager; the name is not the original's)
+    DrResWrkClipList* m_clipList;
     // 0x48: m_entryNum entries (SW2 releaseCache and the destructor call ~DrResMdoPos on each)
     DrResMdoPos* m_entries;
     DrResMdoSeamMemObj* m_memObj;     // 0x50: the etc position block (null for the base positions)
@@ -126,7 +110,7 @@ public:
     unsigned char pad_64[0x8];
     int m_entryNum;                   // 0x6C
     unsigned char pad_70[0x4];
-    unsigned int m_flags;             // 0x74: bit 0 cleared by seachReadTreeMdl; update does nothing while bit 1 is set
+    unsigned int m_flags;             // 0x74: bit 0 cleared by seachReadTreeMdl; update skips the clip test while bit 1 is set
     void* m_buf;                      // 0x78: freed on release
 };
 }  // namespace ml

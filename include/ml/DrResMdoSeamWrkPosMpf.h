@@ -2,6 +2,7 @@
 #define ML_DRRESMDOSEAMWRKPOSMPF_H
 
 namespace ml {
+class DrResMdoSeamMemObj;
 // The mpf base positions of a seam map (DrMdoCtlMpf::setupMpf sets it up from the mpf data; DrMdoCtlMpfInst::
 // calcSeamInstMpf reads it). Field and struct names are not the original's.
 class DrResMdoSeamWrkPosMpf {
@@ -23,7 +24,9 @@ public:
     const unsigned char* m_data;  // 0x10
     int m_posNum;                 // 0x18: also the count of m_info's 0x20-byte MdsMpfObjTreeData entries
     unsigned char pad_1C[0x4];
-    void* m_work;                 // 0x20: cleared by setupMpfBasePos
+    // 0x20: the etc block DrResMdoSeamWrkMpf::setEtcMpfCache hands it (releaseCache gives it back); cleared by
+    // setupMpfBasePos
+    DrResMdoSeamMemObj* m_work;
     unsigned int m_workNum;       // 0x28: cleared by setupMpfBasePos
 };
 }  // namespace ml

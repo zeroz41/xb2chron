@@ -61,6 +61,8 @@ public:
             m_state = 8;
         }
     }
+    // returns true when the group's pick changed (DrResMdoLodObj::update ors the results; 0x7100877BC0)
+    bool update(DrResMdlLodArg& arg, unsigned int& dispBits);
 
     DrResMdoLodParts* m_parts;  // 0x0
     int m_num;                  // 0x8
@@ -98,6 +100,9 @@ public:
     static unsigned int create(unsigned char* work, const unsigned char* data);
     unsigned int setup(const unsigned char* data, unsigned char* work);
     static void release(DrResMdoLodObj*& obj);
+    // updates the groups' picks; returns true when one changed (0x71008781C0: the only caller of DrResMdoLodGrp::update,
+    // as 2.0.0's DrResMdoLodObj::update is; DrMdoCtlNom::updateEtcMdl calls it)
+    bool update(DrResMdlLodArg& arg);
     // create places the object's data 0x30 bytes after it: m_partsNum parts, then m_grpNum groups (setup)
     DrResMdoLodParts* m_parts;  // 0x0 (the name is not the original's)
     DrResMdoLodGrp* m_grp;      // 0x8 (the name is not the original's)
