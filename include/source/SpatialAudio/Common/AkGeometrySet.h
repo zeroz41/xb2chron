@@ -137,17 +137,6 @@ struct SpatialPodArray {
 // The items of the TUnk_E60558 / TUnk_E60578 arrays (not read yet; role name, not the original's).
 struct SpatialQueryItem;
 
-// table 0x7100E60558 (no RTTI; slots fn_7100B0B050, fn_7100B0B0A0). Built by fn_7100B0AD40 and fn_7100B16BE0;
-// 0x1A0 bytes (the deleting destructor's sized delete). An array of 0x190 bytes of unknown use, then m_array.
-class TUnk_E60558 {
-public:
-    virtual ~TUnk_E60558() { m_array.term(); }
-
-private:
-    unsigned char pad_8[0x188];
-    SpatialPodArray<SpatialQueryItem> m_array;  // the name is not the original's
-};
-
 // table 0x7100E60578 (no RTTI; slots fn_7100B0C930, fn_7100B0C980). Built by fn_7100B0C660; 0x1A0 bytes, the
 // same shape as TUnk_E60558.
 class TUnk_E60578 {
@@ -269,6 +258,33 @@ struct SpatialVec3d {
     double X;
     double Y;
     double Z;
+};
+
+// table 0x7100E60558 (no RTTI; slots fn_7100B0B050, fn_7100B0B0A0). Built by fn_7100B0AD40 and fn_7100B16BE0;
+// 0x1A0 bytes (the deleting destructor's sized delete). An array of 0x190 bytes of unknown use, then m_array.
+struct SpatialScaledTransform;  // unit_7100AD42F0.h
+struct TUnk_B29510;            // unit_7100AD42F0.h
+class TUnk_E60558 {
+public:
+    virtual ~TUnk_E60558() { m_array.term(); }
+
+    // Keeps in_point (a point of in_pTriangle, inferred) placed by m_pTransform's rotation and position when it is
+    // nearer m_position than the nearest so far; sets m_bFound. Answers false (fn_7100B0B2E0 calls it per point; the
+    // roles are read from its code, unproven).
+    bool fn_7100B0C190(const TUnk_B29510* in_pTriangle, const SpatialVec3f& in_point);
+
+private:
+    // The names below are roles read from fn_7100B0AD40 / fn_7100B0C190, not the original's (unproven).
+    unsigned char pad_8[0x110];
+    SpatialVec3d m_position;                // +0x118: the point the distances are measured from
+    unsigned char pad_130[0x10];
+    SpatialScaledTransform* m_pTransform;   // +0x140: the item entry the triangles are placed by
+    unsigned char pad_148[0x24];
+    float m_fNearestDistSq;                 // +0x16C: FLT_MAX at first
+    SpatialVec3d m_nearest;                 // +0x170: the nearest placed point so far
+    bool m_bFound;                          // +0x188
+    unsigned char pad_189[0x7];
+    SpatialPodArray<SpatialQueryItem> m_array;  // the name is not the original's
 };
 // A box given by its centre, three unit axes and the half extent along each (0x48 bytes; role name, not the
 // original's: SpatialNodeShape holds one at +0xB10 laid out like its own first 0x48 bytes).

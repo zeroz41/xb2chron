@@ -14,6 +14,9 @@
 // default state (fn_7100AFE870's AddLast) is all zero with m_fValue134 100.0f; fields not read yet.
 struct SpatialPathA {
     // Everything zero but m_fLimit 100.0f; m_hashes is left as it is (TUnk_E604D8::fn_7100AFE870's AddLast).
+    // Keeps in_pEdge's hash of in_key for point in_uIndex (m_hashes; fn_7100AF2BC0 calls it).
+    void fn_7100AF87C0(unsigned int in_uIndex, const TUnk_E604B8* in_pEdge, const AkUInt64& in_key);
+
     SpatialPathA()
         : m_uKind(0), m_from(), m_points(), m_to(), m_uPointCount(0), m_fSpread(0), m_fLength(0), m_fExtra(0),
           m_fFirstValue(0), m_fSecondValue(0), m_uState(0), m_fLimit(100.0f) {}
@@ -237,12 +240,12 @@ struct SpatialVisitedObjects : public SpatialPodArray<SpatialVisitedObject, 9> {
         unsigned int uNumToSearch = m_length;
         while (uNumToSearch > 0) {
             int iPivot = iBase + (uNumToSearch >> 1);
-            SpatialVisitedObject* pPivot = m_items + iPivot;
-            if (pPivot->m_key == in_key) {
+            unsigned long long pivotKey = m_items[iPivot].m_key;
+            if (pivotKey == in_key) {
                 out_bFound = true;
-                return pPivot;
+                return m_items + iPivot;
             }
-            if (pPivot->m_key < in_key) {
+            if (pivotKey < in_key) {
                 iBase = iPivot + 1;
                 uNumToSearch--;
             }
@@ -256,8 +259,26 @@ struct SpatialVisitedObjects : public SpatialPodArray<SpatialVisitedObject, 9> {
         SpatialVisitedObject* pItem = BinarySearch(in_key, bFound);
         return bFound ? pItem : 0;
     }
+    // Inserts a default item at in_uIndex, moving the following ones up; null when the array cannot grow (the SDK's
+    // AkArray::Insert role, as TUnk_B116E0::Insert; out of line at fn_7100B0AB40, called by fn_7100B0A8C0).
+    SpatialVisitedObject* fn_7100B0AB40(unsigned int in_uIndex) {
+        unsigned int cItems = m_length;
+        if (cItems >= m_capacity && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_capacity) {
+            SpatialVisitedObject* pItem = m_items + in_uIndex;
+            if (in_uIndex < m_length) {
+                AKPLATFORM::AkMemMove(pItem + 1, pItem, (AkUInt32)(m_length - in_uIndex) * sizeof(SpatialVisitedObject));
+            }
+            AkPlacementNew(pItem) SpatialVisitedObject;
+            ++m_length;
+            return m_items + in_uIndex;
+        }
+        return 0;
+    }
     // The item of in_key, inserted with that key when missing; null when the array cannot grow (the SDK's
-    // AkSortedKeyArray::Set role; 0x264 bytes, not written yet).
+    // AkSortedKeyArray::Set role, as TUnk_B116E0::Set).
     SpatialVisitedObject* fn_7100B0A8C0(unsigned long long in_key, bool& out_bExists);
 };
 

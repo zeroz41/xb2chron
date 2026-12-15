@@ -391,3 +391,21 @@ TUnk_AFBA60::TUnk_AFBA60(float in_fDistance, unsigned long long in_id) : m_id((u
     m_id = in_id;
     m_uDistance = (unsigned int)(in_fDistance * 100.0f / fUnitsToMeters);
 }
+
+void SpatialPathA::fn_7100AF87C0(unsigned int in_uIndex, const TUnk_E604B8* in_pEdge,
+                                 const AkUInt64& in_key) {
+    m_hashes[in_uIndex] = in_pEdge->fn_7100AF00F0(in_key);
+}
+
+// noinline: fn_7100B01C40 calls it out of line (as TUnk_B116E0::Set).
+__attribute__((noinline)) SpatialVisitedObject* SpatialVisitedObjects::fn_7100B0A8C0(unsigned long long in_key,
+                                                                                     bool& out_bExists) {
+    SpatialVisitedObject* pItem = BinarySearch(in_key, out_bExists);
+    if (!out_bExists) {
+        pItem = pItem ? fn_7100B0AB40((unsigned int)(pItem - m_items)) : AddLast();
+        if (pItem) {
+            pItem->m_key = in_key;
+        }
+    }
+    return pItem;
+}
