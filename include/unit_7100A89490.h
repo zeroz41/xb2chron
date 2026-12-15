@@ -327,23 +327,7 @@ struct TUnk_PinnedIdArray : AkNodeArray<AkUInt32> {
     AkUInt32* fn_7100A8C020(AkUInt32 in_key, bool& out_bFound);
 };
 
-// The switch groups a watcher follows (8-byte items), ordered by group type, then id. Role name.
-struct TUnk_WatchedSwitchArray : AkNodeArray<TUnk_SwitchArg> {
-    // The order key: the group type above the id.
-    static AkUInt64 Key(const TUnk_SwitchArg& in_arg) {
-        return (static_cast<AkUInt64>(in_arg.m_eGroupType) << 32) | in_arg.m_groupID;
-    }
-    // Takes over the items of another array (inferred SDK AkArray::Transfer).
-    void Transfer(TUnk_WatchedSwitchArray& io_source) {
-        term();
-        m_items = io_source.m_items;
-        m_length = io_source.m_length;
-        m_reserved = io_source.m_reserved;
-        io_source.m_items = 0;
-        io_source.m_length = 0;
-        io_source.m_reserved = 0;
-    }
-};
+// TUnk_WatchedSwitchArray (the groups a watcher follows) is in unit_7100A13620.h: TUnk_E5ACA8 holds one too.
 
 class TUnk_E5E3F8;
 

@@ -287,8 +287,8 @@ class TUnk_E5BF98 : public TUnk_E5ACA8 {
 public:
     TUnk_E5BF98(const TUnk_SwitchRtpcKey& in_key);  // fn_7100A47060
     // Slot 1 (fn_7100A473A0, not written): overrides the base's slot 1; the body reads the 2nd argument as a 40-bit
-    // group by value and the 4th/5th as float pointers (TUnk_SwitchAware's slot-1 shape; the base's types unproven).
-    void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+    // group by value and the 4th/5th as float pointers (TUnk_SwitchAware's slot 1, the base's).
+    void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
                        const AkUInt32* in_pValue) override;
     virtual ~TUnk_E5BF98();
     // Slot 4: the node root's slots 82/83 call it for a listed context; forwards to slot 10 (the id becomes 13 when it

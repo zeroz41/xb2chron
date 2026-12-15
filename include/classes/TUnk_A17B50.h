@@ -51,13 +51,29 @@ struct TUnk_A17B50Tree : TUnk_E5B5A0Node<AkUInt16, AkUInt16, TUnk_A17B50ObjectNo
     bool fn_7100A1A640(TUnk_A17B50Values& io_values, SearchKey& in_key);
 };
 
-// A transition user (TUnk_E5C0D8) a switch group's value keeps (pool 16): its destructor fn_7100A17170 (in
-// unit_7100A13620) takes it off its transition (+0x10) through the transition manager and clears +0x8, +0x10 and
-// +0x28. Lead (inferred): the value's fade between switch values. Named after its destructor; the name is not the
-// original's.
-class TUnk_A17170 : public TUnk_E5C0D8 {
+class TUnk_A17B50;
+
+// A transition user (TUnk_E5C0D8) a switch group's value keeps (0x30 bytes from pool 16; table lbl_7100E5ACC8, its
+// constructor fn_7100A17140 is out of line in unit_7100A13620, called by fn_7100A179A0): while its transition runs,
+// each step hands the value to its entry for its key (slot 0, fn_7100A173D0). Its destructor fn_7100A17170 takes it
+// off its transition through the transition manager and clears +0x8, +0x10 and +0x28. Lead (inferred): the value's
+// fade between switch values. Named after its destructor; role names, not the original's. Final: its destructor does
+// not store its table first (clang skips that for a final class).
+class TUnk_A17170 final : public TUnk_E5C0D8 {
 public:
+    // The key levels and the flags start at their defaults; the key's object and playing id are copied in.
+    TUnk_A17170(TUnk_A17B50* in_pEntry, TUnk_SwitchRtpcKey& in_key);  // fn_7100A17140
     ~TUnk_A17170();  // fn_7100A17170
+    // slot 0 (fn_7100A173D0): a transition step: the value goes to the entry for the key; on the last step the
+    // transition is gone and m_bReleaseAtEnd is handed on.
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
+
+    TUnk_A17B50* m_pEntry = 0;       // +0x8: the switch group's entry it sets values of (role unproven)
+    TUnk_A90F80* m_pTransition = 0;  // +0x10: the running transition (role unproven)
+    // +0x18: the object and playing id of the key it fades for (role unproven)
+    TUnk_E5B5A0Key<TUnk_A70410*, TUnk_E5B5A0LeafKey<AkUInt32> > m_key;
+    bool m_bReleaseAtEnd = false;  // +0x28: handed to the entry with the last step (role unproven)
+    bool m_bUpdating = false;      // +0x29: set while a step runs, left set by the last one (role unproven)
 };
 
 // One value of a switch group's entry (0x28 bytes, the pool's item): the subscribers of the keys that map to it and the
@@ -132,6 +148,11 @@ public:
     // Drops the group's value for the key (with in_bNotify, through fn_7100A18360 first: AK_Success when it keeps
     // it); the values are termed once the tree is empty. AK_Fail when the key has no value (fn_7100A185F0).
     AKRESULT fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const void* in_pArg, bool in_bNotify);
+    // Sets the group's value for the key (fn_7100A17480; not written): gets or makes the key's value
+    // (fn_7100A18760 fills *io_bExists), AK_InsufficientMemory when it cannot. A fade's step (fn_7100A173D0) passes
+    // its value, a false flag, null, 0 and m_bReleaseAtEnd; types of the last four unproven.
+    AKRESULT fn_7100A17480(TUnk_SwitchRtpcKey& in_key, const AkReal32* in_pValue, bool* io_bExists, const void* in_pArg,
+                           AkUInt32 in_uFlags, bool in_bRelease);
 
     TUnk_A17B50* m_pNext;  // +0x0: the next entry of the manager's bucket
     TUnk_SwitchArg m_arg;  // +0x8: the group

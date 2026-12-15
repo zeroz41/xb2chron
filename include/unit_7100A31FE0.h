@@ -38,7 +38,8 @@ public:
         m_entries.term();
     }
     // Slot 1: fn_7100A32F00 (not written).
-    void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC, const AkUInt32* in_pValue) override;
+    void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
+                       const AkUInt32* in_pValue) override;
     // Slot 4: sets the parameter in_paramID to in_fValue; whether it is one of the class's (types unproven).
     virtual bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) = 0;
     // Slot 5: in state 3 or below the end, takes the point's values and counts in_uFrames (fn_7100A33E40; inline in

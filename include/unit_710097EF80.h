@@ -19,17 +19,7 @@ class TUnk_E5ACE0;  // classes/TUnk_A17B50.h
 
 // TUnk_SwitchRtpcKey moved to unit_7100A13620.h (TUnk_E5ACA8 holds one; that header cannot include this one).
 
-// An object that follows a switch group (lead: the SDK's CAkSwitchAware). TUnk_E55D20, the switch watcher of
-// unit_7100A89490 (table lbl_7100E5E3F8) and TUnk_E5ACA8 (unit_7100A13620.h, declared apart) implement it; the switch
-// manager registers it per group. Slot 1 takes the group by value, the game-object key and pointers to the old and the
-// new value (fn_7100A8A360 passes them). Pure slots are named after TUnk_E55D20's overriders; the name is not the
-// original's.
-class TUnk_SwitchAware {
-public:
-    virtual TUnk_SwitchRtpcKey* fn_710097F0C0() = 0;
-    virtual void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
-                               const AkUInt32* in_pValue) = 0;
-};
+// TUnk_SwitchAware moved to unit_7100A13620.h too (TUnk_E5ACA8 derives from it).
 
 // The switch manager (lbl_71011CA648; code in unit_7100A02D00). Lead (inferred): the SDK's CAkSwitchMgr. Placeholder
 // members; the name is not the original's.

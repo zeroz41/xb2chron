@@ -315,7 +315,7 @@ void TUnk_E56D68::fn_7100990400() {
     }
 }
 
-void TUnk_E56D68::fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+void TUnk_E56D68::fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
                                  const AkUInt32* in_pValue) {
     m_uPrevSwitch = m_uSwitch;
     m_uSwitch = *in_pValue;

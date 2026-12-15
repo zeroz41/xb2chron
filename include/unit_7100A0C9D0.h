@@ -57,7 +57,7 @@ public:
     virtual AkUInt32 fn_7100A126A0();
     virtual void fn_7100A126C0();
     // slot 4 and TUnk_E5ACA8's slot 1: fn_7100A11440 (thunk fn_7100A116A0); not written.
-    virtual void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+    virtual void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
                                const AkUInt32* in_pValue);
     // fn_7100A12800: an empty copy assignment, out of line (the array grow fn_71009FDCC0 calls it for each item it
     // moves; inferred from that call, a copy loop's assignment).

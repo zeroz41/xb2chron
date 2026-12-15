@@ -120,7 +120,7 @@ public:
         m_pTrack = 0;
     }
     // slot 1: keeps the previous value, takes the new one, rebuilds the indices and tells the context
-    void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+    void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
                        const AkUInt32* in_pValue) override;
 
     static TUnk_E56D68* fn_71009902D0(TUnk_E56738* in_pCtx, TUnk_E55D50* in_pTrack);  // pool 0; null when out
