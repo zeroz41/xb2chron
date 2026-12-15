@@ -52,17 +52,8 @@ public:
             signed char m_lvOffset;
             unsigned char pad_3;
         };
-        RaffleResult() {
-            m_dropIds[0] = -1;
-            m_dropIds[1] = -1;
-            m_dropIds[2] = -1;
-            m_tboxIds[0] = -1;
-            m_tboxIds[1] = -1;
-            m_tboxIds[2] = -1;
-            m_enemyIds[0] = -1;
-            m_enemyIds[1] = -1;
-            m_enemyIds[2] = -1;
-        }
+        // out of line on Switch 2 (0x710068CCA0; GmkSalvage's constructor calls it)
+        RaffleResult();
         bool isPowerfullEnemyExist() const;
 
         // which of the three locators of each kind (m_dropLocators, m_tboxLocators, m_enemyLocators) the raffle
@@ -75,10 +66,9 @@ public:
         int m_enemyIds[3];
         Enemy m_enemies[3];
     };
-    // the stores Vector<GmkSalvage>::resize (construct_n) makes in each element
-    GmkSalvage()
-        : m_seq(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_popDistSq(0.0f), pad_64(0.0f), m_eventLocator(nullptr),
-          pad_d0(false), pad_d1(false), m_isDisp(true), m_isTboxDepopPending(false) {}
+    // the stores Vector<GmkSalvage>::resize (construct_n) makes in each element; out of line on Switch 2
+    // (0x710068CDE0; vector<GmkSalvage>::__append calls it)
+    GmkSalvage();
     virtual ~GmkSalvage() { dispose(); }  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2

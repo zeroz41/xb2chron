@@ -274,6 +274,13 @@ void unrbindGFSoundSource() {
 }
 
 namespace util {
+// Switch 2 projects through the current camera on a 1280x720 screen (Switch 1 multiplied GfInfo::m_viewProj itself);
+// fn_710065FF20 is it: Switch 1's getScreenPos callers (BattleCharacter::NotifyDamage, the menu pos adapters) call it
+bool getScreenPos(mm::Vec3& screen, const mm::Vec3& world) {
+    const ml::ScnObjCam* cam = GfManager::getSetupParam().m_scn->getCam(-1);
+    return ml::ScnCamUtil::fn_7100BB2ED0(screen, cam, true, world, mm::Pnt<int>(1280, 720));
+}
+
 bool getHitCollision(mm::Vec3& hit, const mm::Vec3& from, const mm::Vec3& to) {
     fw::TColiCheckResult<256> result;
     fw::ColiCheckConfig config;
@@ -1621,6 +1628,14 @@ bool isGmkValidViewUnbound(const AGmkBase& gmk) {
     return true;
 }
 
+bool fn_7100666F80(const AGmkBase& gmk) {
+    return isNpcGobValidView(gmk, static_cast<const GmkNpc&>(gmk).m_npcIdInfo);
+}
+
+bool fn_7100667050(const AGmkBase& gmk) {
+    return isNpcGobValidView(gmk, static_cast<const GmkRoutedNpc&>(gmk).m_npcIdInfo);
+}
+
 bool GmkSet::isGmkInstValidView(const AGmkBase& gmk) {
     switch (gmk.getGmkType()) {
     case GmkMapObj::TYPE:
@@ -1638,9 +1653,9 @@ bool GmkSet::isGmkInstValidView(const AGmkBase& gmk) {
     case GmkRoutedEnemy::TYPE:
         return gmk::isGmkValidViewUnbound<GmkRoutedEnemy>(gmk);
     case GmkNpc::TYPE:
-        return isNpcGobValidView(gmk, static_cast<const GmkNpc&>(gmk).m_npcIdInfo);
+        return fn_7100666F80(gmk);
     case GmkRoutedNpc::TYPE:
-        return isNpcGobValidView(gmk, static_cast<const GmkRoutedNpc&>(gmk).m_npcIdInfo);
+        return fn_7100667050(gmk);
     case GmkMob::TYPE:
         // mobs hold the view back only in an event
         if (!gf::GfGameManager::isEvent(false)) {
@@ -1649,6 +1664,8 @@ bool GmkSet::isGmkInstValidView(const AGmkBase& gmk) {
         return gmk::isGmkValidViewUnbound<GmkMob>(gmk);
     case GmkRoutedMob::TYPE:
         return gmk::isGmkValidViewUnbound<GmkRoutedMob>(gmk);
+    case GmkMplusEscortGimmick::TYPE:
+        return isGobValidView(static_cast<const GmkMplusEscortGimmick&>(gmk).m_gobInst);
     default:
         return true;
     }
@@ -4382,6 +4399,22 @@ void GmkJump::reqRecreateIcon() {
         }
     }
 }
+
+GmkSalvage::RaffleResult::RaffleResult() {
+    m_dropIds[0] = -1;
+    m_dropIds[1] = -1;
+    m_dropIds[2] = -1;
+    m_tboxIds[0] = -1;
+    m_tboxIds[1] = -1;
+    m_tboxIds[2] = -1;
+    m_enemyIds[0] = -1;
+    m_enemyIds[1] = -1;
+    m_enemyIds[2] = -1;
+}
+
+GmkSalvage::GmkSalvage()
+    : m_seq(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_popDistSq(0.0f), pad_64(0.0f),
+      m_eventLocator(nullptr), pad_d0(false), pad_d1(false), m_isDisp(true), m_isTboxDepopPending(false) {}
 
 const TGmkFormPc<GmkType(24), TGmkFormPcnpc<GmkType(25)> >* GmkSalvage::getGmkFormPc() const {
     typedef TGmkFormPc<GmkType(24), TGmkFormPcnpc<GmkType(25)> > FormPc;
@@ -12128,10 +12161,9 @@ void GmkEnemyInsts::seqUpdateRepopCounter(const UpdateInfo& info) {
     m_seq = &GmkEnemyInsts::seqUpdatePopDepop;
 }
 
-// the four slots' counts summed here (PopInfo::getGobInstNum's loop adds them in another order)
+// back to popping once every object has faded out (fn_71006766C0: disposeGobInsts installs it)
 void GmkEnemyInsts::seqWaitToFadeOutOfGobInst(const UpdateInfo& info) {
-    const PopInfo::PopEnemyInfo* infos = m_popInfo.m_enemyInfos.data();
-    if (infos[0].getGobInstNum() + infos[1].getGobInstNum() + infos[2].getGobInstNum() + infos[3].getGobInstNum() == 0) {
+    if (m_popInfo.getGobInstNum() == 0) {
         m_seq = &GmkEnemyInsts::seqUpdatePopDepop;
     }
 }
