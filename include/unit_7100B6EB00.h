@@ -13,6 +13,9 @@ struct TUnk_B6F070Vorbis {
     // Frees the work buffers (+0x20 and the one +0x28 points to) to pool 5 and clears both pointers (inferred
     // vorbis_dsp_clear).
     void fn_7100B6F070();
+    // Sets the state up for in_iChannels channels (allocates the work buffers from pool 5): 0, or -1 when an
+    // allocation fails (from its bytes; the file codec's slot 9 answers AK_Fail for -1; inferred vorbis_dsp_init).
+    AkInt32 fn_7100B6EEC0(AkInt32 in_iChannels);
     // Copies each channel's second quarter of the current block (blocksize m_iBlockFlag) from its work buffer to the
     // channel's saved buffer and sets m_bReady (inferred the overlap carried to the next block)
     void fn_7100B6F580();
