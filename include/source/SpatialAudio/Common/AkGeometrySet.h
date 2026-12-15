@@ -1134,7 +1134,7 @@ struct SpatialItemEntry {
 class SpatialItemB8 {
 public:
     SpatialItemB8()
-        : m_firstCount(0), m_secondCount(0), m_flags(0), m_limit(16) {
+        : m_ppBuckets(0), m_uNumBuckets(0), m_uNumItems(0), m_flags(0), m_limit(16) {
         m_boxMin[0] = m_boxMin[1] = m_boxMin[2] = 1.7976931348623157e308;
         m_boxMax[0] = m_boxMax[1] = m_boxMax[2] = -1.7976931348623157e308;
     }
@@ -1153,8 +1153,11 @@ private:
     SpatialBoxTree<TUnk_E605B8_Item*> m_treeA;  // table 0x7100E605B8 (the name is not the original's)
     SpatialBoxTree<TUnk_E605B8_Item*> m_treeB;  // table 0x7100E605B8 (the name is not the original's)
     SpatialBoxTree<TUnk_E605D8_Item*> m_treeC;  // table 0x7100E605D8 (the name is not the original's)
-    unsigned long long m_firstCount;   // cleared by the constructor (role unproven; not the original's name)
-    unsigned long long m_secondCount;  // cleared by the constructor (role unproven; not the original's name)
+    // +0x68: the entries by m_key, hashed as SpatialManager's owners (fn_7100B2C160; fn_7100B2B720 clears all three;
+    // the names are not the original's)
+    SpatialItemEntry** m_ppBuckets;
+    unsigned int m_uNumBuckets;  // +0x70
+    unsigned int m_uNumItems;    // +0x74 (role unproven)
     unsigned int m_flags;              // cleared by the constructor (role unproven; not the original's name)
     unsigned char pad_7C[4];
     unsigned char m_limit;             // 16 from the constructor (role unproven; not the original's name)

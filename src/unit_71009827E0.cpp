@@ -18,7 +18,7 @@ void TUnk_E56158::fn_71009861E0() {
 }
 
 TUnk_E55D50::TUnk_E55D50()
-    : m_uCount(0), m_uPrevious(0), m_eMode(0), m_uIndex(0xFFFF), m_pInfo(0), m_bFlagA(false), m_bFlagB(false), m_pChained(0) {}
+    : m_uCount(0), m_uPrevious(0), m_eMode(0), m_uIndex(0xFFFF), m_pInfo(0), m_bOwnProp49(false), m_bOwnProp48(false), m_pChained(0) {}
 
 TUnk_E55D50::~TUnk_E55D50() {
     m_pChained = 0;
@@ -82,6 +82,19 @@ AkUInt16 TUnk_E55D50::fn_71009841E0() {
         return m_uIndex;
     }
     return 0;
+}
+
+void TUnk_E55D50::fn_7100984340(bool& out_bOwn, AkInt32& out_value, bool& out_bExtra) {
+    out_bOwn = m_bOwnProp49;
+    AkInt32* pValue = m_props.FindProp<AkInt32>(0x49);
+    out_value = pValue ? *pValue : 0;
+    out_bExtra = m_bProp49Extra;
+}
+
+void TUnk_E55D50::fn_71009843E0(bool& out_bOwn, AkInt32& out_value) {
+    out_bOwn = m_bOwnProp48;
+    AkInt32* pValue = m_props.FindProp<AkInt32>(0x48);
+    out_value = pValue ? *pValue : 0;
 }
 
 AkUInt32 TUnk_E55D50::fn_7100984450() {

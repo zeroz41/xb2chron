@@ -13,9 +13,11 @@ SensorUpdateJob::SensorUpdateJob(unsigned int count) : anm::Job(_TYPE_NAME, size
 }
 
 void SensorUpdateJob::exec(anm::Job& job) {
-    SensorUpdateJob& self = static_cast<SensorUpdateJob&>(job);
-    for (int i = 0; i < self.m_count; i++) {
-        self.m_updaters[i]->m_delegate();
+    SensorUpdateJob& updateJob = static_cast<SensorUpdateJob&>(job);
+    // walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    SensorUpdater** updaters = updateJob.m_updaters;
+    for (unsigned int i = 0; i < updateJob.m_count; ++updaters, ++i) {
+        (*updaters)->m_delegate();
     }
 }
 

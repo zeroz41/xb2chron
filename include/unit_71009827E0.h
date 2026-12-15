@@ -63,6 +63,11 @@ public:
     TUnk_A6F9E0* fn_7100984180(AkUInt32 in_uKey);
     // The next index below m_uCount: random (mode 1) or the one after m_uIndex (mode 2); 0 otherwise.
     AkUInt16 fn_71009841E0();
+    // Whether property 0x49 is the node's own, its value (0 without one) and the flag given after it, as
+    // TUnk_E54108::fn_7100975AE0 (twin)
+    void fn_7100984340(bool& out_bOwn, AkInt32& out_value, bool& out_bExtra);
+    // Whether property 0x48 is the node's own and its value (0 without one), as TUnk_E54108::fn_7100975B80 (twin)
+    void fn_71009843E0(bool& out_bOwn, AkInt32& out_value);
     // The id of m_pInfo, 0 without one.
     AkUInt32 fn_7100984450();
     TUnk_E55D50Info* info() const { return m_pInfo; }  // inline accessor (role name)
@@ -76,8 +81,10 @@ private:
     AkUInt32 m_eMode;                          // +0x11C: 1 random, 2 in order (fn_71009841E0)
     AkUInt16 m_uIndex;                         // +0x120: 0xFFFF when none
     TUnk_E55D50Info* m_pInfo;                  // +0x128
-    AkUInt8 m_bFlagA : 1;                      // +0x130
-    AkUInt8 m_bFlagB : 1;
+    // +0x130: flags as TUnk_E54108's at +0x10C (role names, not the original's; the constructor clears bits 0 and 1)
+    AkUInt8 m_bOwnProp49 : 1;    // given with property 0x49 (fn_7100984340)
+    AkUInt8 m_bOwnProp48 : 1;    // given with property 0x48 (fn_71009843E0)
+    AkUInt8 m_bProp49Extra : 1;  // given after property 0x49 (fn_7100984340)
     TUnk_E55D50* m_pChained;                   // +0x138
 };
 
