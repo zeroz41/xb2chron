@@ -180,6 +180,10 @@ const char* getRootFolder() {
     return s_pRootFolder;
 }
 
+void fn_710078E9B0() {
+    s_EnableExpFlag = 1;
+}
+
 void registEnableExpType(unsigned int bit) {
     s_EnableExpFlag |= 1 << bit;
 }

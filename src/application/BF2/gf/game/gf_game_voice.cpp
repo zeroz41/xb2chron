@@ -91,10 +91,16 @@ void GfGameVoice::update(const fw::UpdateInfo& info) {
     }
 }
 
-inline void VoiceInfo::addStop(CV_PRIO prio) {
+void VoiceInfo::addStop(CV_PRIO prio) {
     if (!m_jobs.full() && m_sound.isValid()) {
 #line 921
         m_jobs.push_back(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PJOB_STOP(this, prio));
+    }
+}
+
+void VoiceInfo::addWaitStop() {
+    if (!m_jobs.full() && m_sound.isValid()) {
+        m_jobs.push_back(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PJOB_WAIT_STOP(this));
     }
 }
 
@@ -211,6 +217,23 @@ void GfGameVoice::playStop(GAME_VOICE_HANDLE* voice) {
     }
 }
 
+CV_RESULT GfGameVoice::getResult(GAME_VOICE_HANDLE* voice) {
+    GfGameVoice* gameVoice = sys();
+    mm::mtl::FixedQueue<Result, 256>::iterator result =
+        std::find_if(gameVoice->m_results.begin(), gameVoice->m_results.end(),
+                     [voice](const Result& r) { return r.m_voice == voice; });
+    if (result != gameVoice->m_results.end()) {
+        return (*result).m_result;
+    }
+    mm::mtl::FixedList<VoiceInfo*, 6>::iterator it =
+        std::find_if(gameVoice->m_playList.begin(), gameVoice->m_playList.end(),
+                     [voice](VoiceInfo* info) { return info->isEnableVoiceHandle(voice); });
+    if (it != gameVoice->m_playList.end()) {
+        return CV_RESULT(2);
+    }
+    return CV_RESULT(3);
+}
+
 void GfGameVoice::playStop(GF_SCOM_HANDLE* voice) {
     SCOM_FIELD_VOICE::playStop(voice);
 }
@@ -274,6 +297,11 @@ bool GfGameVoice::isPlayVoice(GF_OBJ_HANDLE* handle) const {
         }
     }
     return false;
+}
+
+VoiceInfo::VoiceInfo()
+    : m_isFree(true), m_prio(CV_PRIO(0)), m_time(0.0f), m_obj(0, 0), m_voice(nullptr), m_waitForOthers(false) {
+    clear();
 }
 
 void VoiceInfo::clear() {

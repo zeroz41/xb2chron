@@ -226,10 +226,7 @@ public:
         virtual bool exec();  // slot 2
     };
 
-    VoiceInfo()
-        : m_isFree(true), m_prio(CV_PRIO(0)), m_time(0.0f), m_obj(0, 0), m_voice(nullptr), m_waitForOthers(false) {
-        clear();
-    }
+    VoiceInfo();  // Switch 2 builds it out of line (GfGameVoice::initialize calls it)
 
     void clear();
     void checkInvalid(const fw::UpdateInfo& info);
@@ -241,9 +238,11 @@ public:
     // a layer pause for this slot's object (2.0.0 names it; it only reads the object's layer: gevLayerPause calls it
     // through a bound member pointer on Switch 2)
     void applyPause(const GfGameVoice::VoiceInfoPause& pause);
-    // queues a stop unless the queue is full or nothing plays (GfGameVoice::destroyVoiceAll; the name is not the
-    // original's)
-    inline void addStop(CV_PRIO prio);
+    // queues a stop unless the queue is full or nothing plays (2.0.0's name; Switch 2 keeps it out of line for
+    // playVoice and inlines it into gevMapjump and playStop)
+    void addStop(CV_PRIO prio);
+    // queues a wait for the playing voice's end unless the queue is full or nothing plays (playVoice calls it)
+    void addWaitStop();
     // the slot plays voice or has a job for it (1.0.0's gf::VoiceInfo::isEnableVoiceHandle(GAME_VOICE_HANDLE*) const,
     // 0x710035ADAC; 3.0.1 inlines it into getResult)
     bool isEnableVoiceHandle(GAME_VOICE_HANDLE* voice) const {

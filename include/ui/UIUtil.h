@@ -108,6 +108,9 @@ void changeRootFolder(const char* dir);
 // 2.0.0's symbols name it. What it does: returns s_pRootFolder (GfMenuMapInfo::setCurrentMap, getMapInfoIndex and
 // GfMenuObjStaffroll::initialize read it).
 const char* getRootFolder();
+// Switch 2 only (no donor name; the name is a placeholder): resets the layer mask s_EnableExpFlag to 1 (its initial
+// value); gf::GfMenuManager's constructor calls it before registEnableExpType.
+void fn_710078E9B0();
 // 2.0.0's symbols name it. What it does: sets bit `bit` of the layer mask s_EnableExpFlag (the bit isEnableExpType
 // tests); gf::GfMenuManager's constructor calls it.
 void registEnableExpType(unsigned int bit);
