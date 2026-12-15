@@ -47,7 +47,7 @@
 namespace gf {
 
 GfMenuObjQuestLog::GfMenuObjQuestLog(unsigned int handle)
-    : GfMenuObject(handle), m_refs(), m_logShown(), m_logOpened(), pad_5A(), m_listVisible(), m_titleSeq(this), m_logSeq(this), m_orderSeq(this), pad_940(false),
+    : GfMenuObject(handle), m_refs(), m_logShown(), m_logOpened(), pad_5A(), m_listVisible(), m_titleSeq(this), m_logSeq(this), m_orderSeq(this), m_seqStarted(false),
       m_orderTitle(false), m_rewardContext(nullptr), m_taskCount(0), pad_95C() {}
 
 GfMenuObjQuestLog::~GfMenuObjQuestLog() {
@@ -404,19 +404,19 @@ void GfMenuObjQuestLog::setupLogItem() {
 
 bool GfMenuObjQuestLog::seqLogOut(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
-    if (!pad_940) {
+    if (!m_seqStarted) {
         GfMenuObjUtil::PresetCtrlParam param;
         param.m_out = 1;
         param.m_startFlag4 = true;
         param.m_slot = GfMenuObjUtil::getCtrlID(log.m_handle);
         GfMenuObjUtil::startPresetCtrl(log.m_handle, param);
-        pad_940 = true;
+        m_seqStarted = true;
         return false;
     }
     if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(log.m_handle))) {
         return false;
     }
-    pad_940 = false;
+    m_seqStarted = false;
     return true;
 }
 
@@ -614,7 +614,7 @@ void GfMenuObjQuestLog::LogListener::reciveEvent(ui::EventData const& event, uns
 
 bool GfMenuObjQuestLog::seqLogOpen(float deltaTime) {
     ui::UIObjectAcc base(m_handle, "IMG_log_base");
-    if (!pad_940) {
+    if (!m_seqStarted) {
         ui::UIObjectAcc log(m_handle, "LAY_log");
         m_logSeq.addAnimJob(base.m_handle, "info_fade_in");
         log.setDispChild(true, "LAY_log_info");
@@ -638,14 +638,14 @@ bool GfMenuObjQuestLog::seqLogOpen(float deltaTime) {
         setupLogClear();
         setupLogItem();
         log.setDispChild(false, "LAY_log_index@01");
-        pad_940 = true;
+        m_seqStarted = true;
         return false;
     }
     if (base.isPlayingAnimation()) {
         return false;
     }
     m_logOpened = true;
-    pad_940 = false;
+    m_seqStarted = false;
     ui::UIObjectAcc log(m_handle, "LAY_log");
     GfMenuObject::enableInput(log.m_handle);
     return true;
@@ -764,28 +764,28 @@ bool GfMenuObjQuestLog::seqTitleFadeOutNormal(float deltaTime) {
 
 bool GfMenuObjQuestLog::seqLogIn(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
-    if (!pad_940) {
+    if (!m_seqStarted) {
         GfMenuObjUtil::PresetCtrlParam param;
         param.m_preset = 0;
         param.m_out = 0;
         param.m_startFlag4 = true;
         param.m_slot = GfMenuObjUtil::getCtrlID(log.m_handle);
         GfMenuObjUtil::startPresetCtrl(log.m_handle, param);
-        pad_940 = true;
+        m_seqStarted = true;
         return false;
     }
     if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(log.m_handle))) {
         return false;
     }
-    pad_940 = false;
+    m_seqStarted = false;
     m_logSeq.addJob(&GfMenuObjQuestLog::seqLogStart);
     return true;
 }
 
 bool GfMenuObjQuestLog::seqOrderActivation(float deltaTime) {
-    if (!pad_940) {
+    if (!m_seqStarted) {
         GfMenuManager::openCommonWindow(1);
-        pad_940 = true;
+        m_seqStarted = true;
     }
     if (GfMenuManager::isOpenCommonWindow()) {
         return false;
@@ -800,7 +800,7 @@ bool GfMenuObjQuestLog::seqOrderActivation(float deltaTime) {
     ui::EventData event;
     event.m_type = 0x103;
     GfMenuObject::sendEvent(order.m_handle, event, 0.0f);
-    pad_940 = false;
+    m_seqStarted = false;
     return true;
 }
 

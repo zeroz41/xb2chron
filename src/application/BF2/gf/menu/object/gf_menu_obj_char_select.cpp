@@ -108,7 +108,7 @@ inline const char* getLayoutName(const char* (&table)[N], unsigned int index) {
 
 GfMenuObjCharSelect::GfMenuObjCharSelect(unsigned int handle)
     : GfMenuObject(handle), m_driverList(nullptr), m_unusedList(nullptr), m_driverNum(0), m_driverNum2(0), pad_428(0),
-      m_seq(this), pad_6C0(false), pad_6D8(0), pad_6E8(-1), pad_740(true), pad_741(false), pad_742(0), pad_744(0),
+      m_seq(this), m_seqStarted(false), pad_6D8(0), pad_6E8(-1), pad_740(true), pad_741(false), pad_742(0), pad_744(0),
       pad_748(0xFF), pad_768(false), m_itemList(nullptr), m_subContext(nullptr), m_voice(nullptr) {
     for (int i = 0; i < 3; i++) {
         m_bladeLists[i] = nullptr;
@@ -292,7 +292,7 @@ bool GfMenuObjCharSelect::seqStreamWaitStatBl() {
 
 bool GfMenuObjCharSelect::seqConfSpecial() {
     ui::UIObjectAcc acc(m_handle, "LAY_char");
-    if (!pad_6C0) {
+    if (!m_seqStarted) {
         if (pad_748 == 3 && GfMenuObjUtil::isBladeLastOneInSlot(0x3F3, nullptr)) {
             GfMenuManager::openCommonWindow(0xDF);
             m_seq.addJob(&GfMenuObjCharSelect::seqConfSpecialWaitError);
@@ -300,7 +300,7 @@ bool GfMenuObjCharSelect::seqConfSpecial() {
         }
         const unsigned int windows[] = {0xB9, 0xBA, 0xBB, 0xBC, 0, 0x13D, 0x13E};
         GfMenuManager::openCommonWindow(windows[pad_748]);
-        pad_6C0 = true;
+        m_seqStarted = true;
         return false;
     }
     if (GfMenuManager::isOpenCommonWindow()) {
@@ -341,13 +341,13 @@ bool GfMenuObjCharSelect::seqConfSpecial() {
 }
 
 bool GfMenuObjCharSelect::seqConfSpecialSelect() {
-    if (!pad_6C0) {
+    if (!m_seqStarted) {
         if (pad_748 != 4) {
             return true;
         }
         m_subContext->reset();
         GfMenuObjCommonText::openSelectItem(m_subContext, m_itemList, 2);
-        pad_6C0 = true;
+        m_seqStarted = true;
     }
     if (!m_subContext->isTerm()) {
         return false;
@@ -362,11 +362,11 @@ bool GfMenuObjCharSelect::seqConfSpecialSelect() {
     if (index != -1) {
         m_itemList->setIndex(index);
         m_seq.addJob(&GfMenuObjCharSelect::seqConfirmItem);
-        pad_6C0 = false;
+        m_seqStarted = false;
         return true;
     }
     m_seq.addJob(&GfMenuObjCharSelect::seqReturn);
-    pad_6C0 = false;
+    m_seqStarted = false;
     return true;
 }
 
@@ -668,7 +668,7 @@ bool GfMenuObjCharSelect::seqConfSpecialWaitError(float deltaTime) {
         return false;
     }
     m_seq.addJob(&GfMenuObjCharSelect::seqReturn);
-    pad_6C0 = false;
+    m_seqStarted = false;
     return true;
 }
 
@@ -758,14 +758,14 @@ bool GfMenuObjCharSelect::seqReturnChange(float deltaTime) {
 }
 
 bool GfMenuObjCharSelect::seqConfirmItem(float deltaTime) {
-    if (!pad_6C0) {
+    if (!m_seqStarted) {
         unsigned int item = m_itemList->getContents(m_itemList->getIndex(false)).m_id;
         if (item - 0x63C1 <= 3) {
             unsigned int text = item - 0x6295;
             m_subContext->reset();
             GfMenuObjCommonText::open(m_subContext, text, 0);
         }
-        pad_6C0 = true;
+        m_seqStarted = true;
     }
     if (!m_subContext->isTerm()) {
         return false;
@@ -795,7 +795,7 @@ bool GfMenuObjCharSelect::seqConfirmItem(float deltaTime) {
         }
     }
     m_seq.addJob(&GfMenuObjCharSelect::seqReturn);
-    pad_6C0 = false;
+    m_seqStarted = false;
     return true;
 }
 

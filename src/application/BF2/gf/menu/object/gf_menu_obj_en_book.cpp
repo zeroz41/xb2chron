@@ -37,7 +37,7 @@ namespace gf {
 GfMenuObjEnBook::GfMenuObjEnBook(unsigned int handle)
     : GfMenuObject(handle), m_listMode(0), m_family(0), m_genus(0), pad_30(nullptr), pad_38(nullptr), m_familyList(nullptr),
       pad_48(nullptr), m_genusList(nullptr), pad_58(nullptr), pad_60(nullptr), m_enBookList(nullptr), pad_70(nullptr),
-      pad_78(nullptr), m_modelView(nullptr), pad_88(0), m_seq(this), pad_320(false) {
+      m_detailList(nullptr), m_modelView(nullptr), pad_88(0), m_seq(this), pad_320(false) {
     m_familyList = GfMenuMsgList::create();
     m_genusList = GfMenuMsgList::create();
     pad_60 = GfMenuIDList::create();
@@ -45,9 +45,9 @@ GfMenuObjEnBook::GfMenuObjEnBook(unsigned int handle)
 }
 
 GfMenuObjEnBook::~GfMenuObjEnBook() {
-    if (pad_78 != nullptr) {
-        pad_78->release();
-        pad_78 = nullptr;
+    if (m_detailList != nullptr) {
+        m_detailList->release();
+        m_detailList = nullptr;
     }
     if (pad_70 != nullptr) {
         pad_70->release();
@@ -230,11 +230,11 @@ void GfMenuObjEnBook::initialize() {
             mm::mtl::IAllocator* allocator = getAllocator(ALLOCATOR(0));
             ui::UISelectObjList::CreateParam create;
             create.m_allocator = allocator;
-            pad_78 = ui::UISelectObjList::create(create);
+            m_detailList = ui::UISelectObjList::create(create);
         }
-        pad_78->addObject(detail.searchChild("LAY_detail_chr"));
-        pad_78->addObject(detail.searchChild("LAY_detail_btl"));
-        pad_78->addObject(detail.searchChild("LAY_detail_drp"));
+        m_detailList->addObject(detail.searchChild("LAY_detail_chr"));
+        m_detailList->addObject(detail.searchChild("LAY_detail_btl"));
+        m_detailList->addObject(detail.searchChild("LAY_detail_drp"));
         GfMenuCharDataAdapter::createFromEnBookList(detail.searchChild("TXT_detail_name"), 2, m_enBookList, -1, false);
         GfMenuCharDataAdapter::createFromEnBookList(detail.searchChild("TXT_detail_name_id"), 0x5B, m_enBookList, -1, false);
         GfMenuCharDataAdapter::createFromEnBookList(detail.searchChild("TXT_detail_chr_prm@01"), 0x5D, m_enBookList, -1, false);
@@ -918,9 +918,9 @@ void GfMenuObjEnBook::DetailListener::reciveEvent(const ui::EventData& event, un
                 defeated = GfDataEnBook::getDefeatNum(static_cast<unsigned short>(enemy)) != 0;
             }
             if (defeated) {
-                GfMenuObject::setupInputSelection(acc.m_handle, 0, m_owner->pad_78->getSize());
+                GfMenuObject::setupInputSelection(acc.m_handle, 0, m_owner->m_detailList->getSize());
             } else {
-                GfMenuObject::setupInputSelection(acc.m_handle, 0, m_owner->pad_78->getSize() - 1);
+                GfMenuObject::setupInputSelection(acc.m_handle, 0, m_owner->m_detailList->getSize() - 1);
             }
         }
         break;
@@ -928,11 +928,11 @@ void GfMenuObjEnBook::DetailListener::reciveEvent(const ui::EventData& event, un
         int index = event.m_param0;
         if (index != -1) {
             if (event.m_param1 != -1) {
-                ui::UIObjectAcc old(m_owner->pad_78->getObject(event.m_param1));
+                ui::UIObjectAcc old(m_owner->m_detailList->getObject(event.m_param1));
                 old.setDisp(false);
             }
-            m_owner->pad_78->setIndex(index);
-            ui::UIObjectAcc select(m_owner->pad_78->getSelectObject());
+            m_owner->m_detailList->setIndex(index);
+            ui::UIObjectAcc select(m_owner->m_detailList->getSelectObject());
             select.setDisp(true);
         }
         break;
@@ -952,8 +952,8 @@ void GfMenuObjEnBook::DetailListener::reciveEvent(const ui::EventData& event, un
         param.m_out = 0;
         param.m_eventId = 1;
         GfMenuObjUtil::startPresetCtrl(acc.m_handle, param);
-        m_owner->pad_78->setIndex(0);
-        ui::UIObjectAcc select(m_owner->pad_78->getSelectObject());
+        m_owner->m_detailList->setIndex(0);
+        ui::UIObjectAcc select(m_owner->m_detailList->getSelectObject());
         select.setDisp(true);
         break;
     }

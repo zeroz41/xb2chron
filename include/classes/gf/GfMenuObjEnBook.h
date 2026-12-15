@@ -51,7 +51,7 @@ public:
     GfMenuIDList* pad_60;
     GfMenuIDList* m_enBookList;      // 0x68 setupEnBookIDList fills it (the name is not the original's)
     ui::UISelectObjList* pad_70;      // initialize creates it
-    ui::UISelectObjList* pad_78;      // initialize creates it
+    ui::UISelectObjList* m_detailList;  // initialize creates it for LAY_detail (the name is not the original's)
     GfMenuModelView* m_modelView;     // 0x80 initialize creates it, finalize deletes it (the name is not the original's)
     unsigned int pad_88;
     GfMenuSequence<GfMenuObjEnBook, 8> m_seq;  // 0x90 (the name is not the original's)

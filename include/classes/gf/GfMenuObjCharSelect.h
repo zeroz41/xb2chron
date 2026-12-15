@@ -98,7 +98,7 @@ public:
     static void adjustBladeList(mm::mtl::FixedArray<DriverData, 5>& drivers,
                                 mm::mtl::FixedVector<unsigned short, 422>& blades,
                                 mm::mtl::FixedArray<GfMenuBladeList*, 3>& lists, unsigned int driver);
-    // a sequence job: with special operation 4 (pad_748), opens the item select once (pad_6C0) and waits for it; a
+    // a sequence job: with special operation 4 (pad_748), opens the item select once (m_seqStarted) and waits for it; a
     // picked item selects it in m_itemList and adds seqConfirmItem, otherwise seqReturn
     bool seqConfSpecialSelect();
     bool seqConfirmItem(float deltaTime);
@@ -129,7 +129,7 @@ public:
     unsigned short pad_428;
     unsigned char pad_42A[6];
     GfMenuSequence<GfMenuObjCharSelect, 8> m_seq;
-    bool pad_6C0;
+    bool m_seqStarted;  // the sequence job opened its window and now waits for it (the name is not the original's)
     unsigned char pad_6C1[0x13];
     // the status window's position: StatusListener saves it when the window opens (event 0x105) and puts the window
     // back there on 0x106 (the name is not the original's)

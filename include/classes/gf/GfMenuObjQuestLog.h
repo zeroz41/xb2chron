@@ -93,7 +93,9 @@ public:
     GfMenuSequence<GfMenuObjQuestLog, 12> m_titleSeq;
     GfMenuSequence<GfMenuObjQuestLog, 8> m_logSeq;
     GfMenuSequence<GfMenuObjQuestLog, 8> m_orderSeq;
-    bool pad_940;  // cleared by the constructor
+    // a sequence job's first pass is done (it started its control or animation and now waits for it); cleared by the
+    // constructor and when the job ends (the name is not the original's)
+    bool m_seqStarted;
     int m_infoCtrl;  // seqLogNextWaitInfo waits for this control to finish (the name is not the original's)
     // the title shows an order: OrderListener sets it on its open event (0x21), CompleteListener clears it on its own;
     // seqTitleStart then queues seqOrderActivation and seqTitleFadeInText skips the jingle (the name is not the original's)
