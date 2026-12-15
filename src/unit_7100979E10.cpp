@@ -337,7 +337,7 @@ AkUInt32 TUnk_E551D8::fn_7100A083D0() {
     return 10;
 }
 
-TUnk_E55600::TUnk_E55600() : m_pArguments(0), m_uArgumentCount(0), m_flag(true) {}
+TUnk_E55600::TUnk_E55600() : m_pArguments(0), m_uArgumentCount(0), m_bContinuePlayback(true) {}
 
 TUnk_E55600::~TUnk_E55600() {
     if (m_pArguments) {
@@ -354,6 +354,29 @@ TUnk_E55600* TUnk_E55600::fn_710097DB10() {
         return 0;
     }
     return new (block) TUnk_E55600;
+}
+
+AKRESULT TUnk_E55600::fn_710097DB50(AkUInt8* in_pData, AkUInt32 in_uDataSize) {
+    if (fn_7100A083D0() != 12) {
+        return (AKRESULT)91;
+    }
+    AKRESULT eResult = fn_71009852A0(in_pData, in_uDataSize, false);
+    if (eResult != AK_Success) {
+        return eResult;
+    }
+    m_bContinuePlayback = AK::ReadBankData<AkUInt8>(in_pData) != 0;
+    AkUInt32 uDepth = AK::ReadBankData<AkUInt32>(in_pData);
+    // The sizes are 32-bit (the original adds them zero-extended).
+    AkUInt32 uGroupsSize = uDepth * sizeof(AkUInt32);
+    eResult = fn_710097DC40(reinterpret_cast<AkUInt32*>(in_pData), in_pData + uGroupsSize, uDepth);
+    if (eResult != AK_Success) {
+        return eResult;
+    }
+    AkUInt32 uArgumentsSize = uDepth * (sizeof(AkUInt32) + sizeof(AkUInt8));
+    in_pData += uArgumentsSize;
+    AkUInt32 uTreeSize = AK::ReadBankData<AkUInt32>(in_pData);
+    m_aux.m_value = AK::ReadBankData<AkUInt8>(in_pData);
+    return m_aux.fn_7100A075B0(in_pData, uTreeSize, uDepth);
 }
 
 // Slot 58: forwards to the base slot unchanged.

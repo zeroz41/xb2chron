@@ -247,6 +247,9 @@ public:
     // the switch context passes its node id, its monitors' values and 0, null, null (types of the last three unproven).
     AkUInt32 fn_7100A07BB0(AkUInt32 in_nodeID, AkUInt32* in_pPath, AkUInt32 in_uDepth, AkUInt32 in_uMode,
                            AkUInt32* out_pA, AkUInt32* out_pB);
+    // Keeps a pool-1 copy of the tree's in_uSize bytes (the old one given back) and in_uDepth as m_uDepth;
+    // AK_InsufficientMemory when the copy fails (unit_7100A06DD0, not written; lead: the SDK's AkDecisionTree::SetTree).
+    AKRESULT fn_7100A075B0(void* in_pData, AkUInt32 in_uSize, AkUInt32 in_uDepth);
 
     // +0: the number of switch values a path holds (the switch context sizes its monitor array by it; the name is not
     // the original's).
@@ -284,6 +287,14 @@ public:
     // Takes in_pCtx off m_contexts and releases it when it was there (fn_7100981760 calls it; lead, inferred: the SDK's
     // CAkMusicSwitchCntr::RemoveSwitchCtx).
     void fn_710097E280(TUnk_E55BC0* in_pCtx);
+    // Reads the switch's bank data: the base values (fn_71009852A0), the continue-playback byte, the tree depth, the
+    // arguments (fn_710097DC40) and the decision tree (m_aux.fn_7100A075B0); 91 when the node is not type 12 (inferred
+    // the SDK's CAkMusicSwitchCntr::SetInitialValues).
+    AKRESULT fn_710097DB50(AkUInt8* in_pData, AkUInt32 in_uDataSize);
+    // Takes the tree's in_uDepth switch groups and their types (1 -> 3, else 2) into m_pArguments unless they are the
+    // same, then has each context rebuild its monitors (0x27C bytes, not written: 9 words in the lane's wip; inferred
+    // the SDK's SetArguments).
+    AKRESULT fn_710097DC40(AkUInt32* in_pGroups, AkUInt8* in_pGroupTypes, AkUInt32 in_uDepth);
     // Slot 92 (fn_710097E060, not written): a TUnk_E55BC0 context, kept in m_contexts.
     TUnk_E54930* fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
                                TUnk_E57C70Source& in_rUserParams) override;
@@ -298,7 +309,9 @@ public:
     AkUInt32 m_uArgumentCount;     // the name is not the original's
 
 private:
-    bool m_flag;            // set to true by the constructor (the name is not the original's)
+    // +0x15C: true from the constructor, then the bank's byte (fn_710097DB50; inferred the SDK's
+    // CAkMusicSwitchCntr::m_bIsContinuePlayback; the name is not the original's).
+    bool m_bContinuePlayback;
 };
 
 // The common head of TUnk_E54EB8 (a leaf, slot 2 answers 1) and TUnk_E56578 (a node with children, slot 2 answers 0):
