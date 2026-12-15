@@ -12,7 +12,7 @@
 // the type names below are roles (the names are not the original's) and the functions stay fn_<addr>.
 
 // Allocator object at lbl_71011CAE80 (0x48 bytes) the pool takes its dependency blocks from.
-struct AkJobAllocator;
+class AkJobAllocator;
 extern AkJobAllocator g_akJobAllocator;  // lbl_71011CAE80 (the name is not the original's)
 
 // One 0x38-byte slot of the pool. m_state counts up as the slot is taken (its low 12 bits nonzero = in use) and

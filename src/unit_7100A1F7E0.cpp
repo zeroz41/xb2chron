@@ -57,7 +57,7 @@ AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* nam
 AkJobBuilder::~AkJobBuilder() {
     if (m_deps) {
         if (m_ownsDeps)
-            fn_7100A6E430(&g_akJobAllocator, m_deps);
+            g_akJobAllocator.fn_7100A6E430(m_deps);
         m_deps = 0;
     }
 }

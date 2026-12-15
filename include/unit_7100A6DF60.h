@@ -4,11 +4,77 @@
 #include "unit_7100A48490.h"
 #include "unit_7100A6FA10.h"  // TUnk_A6F9E0
 
-struct AkJobAllocator;
+#include "AK/Tools/Common/AkLock.h"
+#include "unit_710096A780.h"  // fn_710096C380 / fn_710096C3B0
+#include "unit_7100A90C90.h"  // the thread-local slots
 
-// Wwise (Audiokinetic) code with no symbols; a placeholder of unit_7100A6DF60 used by AkHashTable's job pool:
-// fn_7100A6E430 gives a block back to the allocator object (fn_7100A6E200 is its allocation counterpart).
-void fn_7100A6E430(AkJobAllocator* allocator, void* block);
+// Wwise (Audiokinetic) code with no symbols: the allocator object at lbl_71011CAE80 (g_akJobAllocator, 0x48 bytes)
+// AkHashTable's job pool takes its dependency arrays from. It hands out pieces of fixed-size, size-aligned blocks
+// from pool 18; each thread bump-allocates downwards in its own current block (a thread-local slot holds it) and a
+// block is reused once every piece handed out of it came back. The names are not the original's.
+class AkJobAllocator {
+public:
+    // The trailer at the end of each block (m_uHeaderOffset into it).
+    struct BlockHeader {
+        BlockHeader* pNextItem;
+        AkUInt32 uFree;     // bytes still free below the trailer (pieces are taken from the top down)
+        AkUInt32 uAllocs;   // pieces handed out of the block
+        AkUInt32 uFrees;    // pieces given back; bit 31 set once the owning thread retires the block
+        AkUInt32 uInUse;    // 1 while a thread owns the block
+    };
+
+    // fn_7100A6DF60: the static initializer of lbl_71011CAE80 calls it out of line.
+    AkJobAllocator();
+    // Init: in_uBlockSize must be a power of two (31 otherwise); takes the thread-local slot (9 when none is free)
+    // and preallocates in_uBlocks blocks in one piece (52 when out of memory).
+    AKRESULT fn_7100A6DFC0(AkUInt32 in_uBlocks, AkUInt32 in_uBlockSize);
+    // Term: frees the blocks allocated later one by one, then the preallocated piece, and the thread-local slot.
+    void fn_7100A6E100();
+    // Gives up this thread's current block (it becomes free for any thread).
+    void fn_7100A6E1A0();
+    // A piece of in_uSize bytes aligned to in_uAlign from this thread's block (null when too big or out of memory).
+    void* fn_7100A6E200(AkUInt32 in_uSize, AkUInt32 in_uAlign);
+    // A free block (a reset one when all its pieces came back), or a new one from pool 18.
+    BlockHeader* fn_7100A6E300();
+    // Gives a piece back to its block (null is ignored); the block is free again once its owner retired it and
+    // the last piece came back. AkHashTable's job pool calls it.
+    void fn_7100A6E430(void* in_pPiece);
+
+    BlockHeader* m_pFirst;   // +0x00 every block, last allocated first
+    CAkLock m_lock;          // +0x08 guards m_pFirst
+    AkUInt32 m_uTlsKey;      // +0x28 the thread-local slot holding each thread's current block
+    AkUInt32 m_uBlockSize;   // +0x2C
+    AkUInt32 m_uHeaderOffset;  // +0x30 m_uBlockSize - sizeof(BlockHeader)
+    AkUInt64 m_uBlockMask;   // +0x38 ~(m_uBlockSize - 1): a piece's address masked gives its block
+    AkUInt32 m_uBlocks;      // +0x40 preallocated blocks (one allocation)
+    AkUInt32 m_uExtraBlocks;  // +0x44 blocks allocated one by one since
+
+private:
+    // The start of the block holding in_pAddress (blocks are aligned to their size).
+    char* BlockStart(const void* in_pAddress) const {
+        return reinterpret_cast<char*>(reinterpret_cast<AkUInt64>(in_pAddress) & m_uBlockMask);
+    }
+    // Puts in_pBlock first in the list (the SDK's AkListBareLight::AddFirst form).
+    void AddFirst(BlockHeader* in_pBlock) {
+        if (m_pFirst == 0) {
+            m_pFirst = in_pBlock;
+            in_pBlock->pNextItem = 0;
+        } else {
+            in_pBlock->pNextItem = m_pFirst;
+            m_pFirst = in_pBlock;
+        }
+    }
+    // in_uCount blocks in one piece from pool 18, aligned to their size.
+    char* AllocBlocks(AkUInt32 in_uCount) {
+        return static_cast<char*>(fn_710096C380(18, m_uBlockSize * in_uCount, m_uBlockSize));
+    }
+    // A new trailer at the end of in_pBlock, all of the block free.
+    BlockHeader* NewHeader(char* in_pBlock) {
+        BlockHeader* pHeader = AkPlacementNew(in_pBlock + m_uHeaderOffset) BlockHeader();
+        pHeader->uFree = m_uHeaderOffset;
+        return pHeader;
+    }
+};
 
 // Wwise (Audiokinetic) 2024.1 sound engine node classes of unit_7100A6DF60. No symbols or RTTI: the names are not
 // the original's.
@@ -57,6 +123,12 @@ public:
     static TUnk_E5D688* fn_7100A6E600();
 
     void fn_7100A4CB70(TUnk_A4BE10* in_pChild) override;  // slot 13: fn_7100A6EE30, empty
+    // slot 20: fn_7100A6EE10, true when the source is given by name, else whether its media is ready
+    bool fn_7100976490() override;
+    // slot 21: fn_7100A6E8C0, the action on the pending voices while the child data counts active ones
+    bool fn_7100977330(AkNodeActionParams& io_params) override;
+    // Sets the source's id (fn_7100A6E9D0; TUnk_1CA618::fn_71009DD060 calls it).
+    void fn_7100A6E9D0(AkUInt32 in_uId);
     // The indexable type slots: fn_7100A6EE40 (0) and fn_7100A6EE50 (3); their thunks for the +0x10 base
     // (fn_7100A6EE60, fn_7100A6EE70) have the bodies inlined.
     AkUInt32 fn_7100A083C0() override;

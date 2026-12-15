@@ -1170,15 +1170,18 @@ public:
     bool m_bFixedId;              // +0x60: set, fn_7100AEF610 keeps m_hash (role read from the code)
 };
 
-// The out-of-line constructed 0x38-byte object a side keeps per edge face (fn_7100B28E90, unit_7100B28E90, not
-// written: identity quaternion (0,0,0,1), then the unit axes (0,0,1), (0,1,0), (1,0,0) and -1.0; fn_7100B1F6A0 builds
+// The out-of-line constructed 0x38-byte object a side keeps per edge face (fn_7100B28E90, unit_7100B28E90:
+// identity quaternion (0,0,0,1), then the unit axes (0,0,1), (0,1,0), (1,0,0) and -1.0; fn_7100B1F6A0 builds
 // arrays of the 0x40-byte holder). TUnk_<constructor>; the name is not the original's.
 class TUnk_B28E90 {
 public:
     TUnk_B28E90();
 
 private:
-    AkReal32 m_values[14];  // not laid out (see above)
+    // The names are not the original's (roles read from the constructor's values only).
+    AkReal32 m_orientation[4];  // +0x0: (0, 0, 0, 1), an identity quaternion
+    SpatialVec3f m_axes[3];     // +0x10: (0, 0, 1), (0, 1, 0), (1, 0, 0)
+    AkReal32 m_fValue;          // +0x34: -1.0
 };
 
 // A TUnk_B28E90 tied to the edge it belongs to (0x40; TUnk_AEDA30 holds two per edge, fn_7100AEABD0 sets m_pEdge).

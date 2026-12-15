@@ -866,7 +866,7 @@ public:
     virtual void fn_7100A4B310(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,
                                AkNodeArray<TUnk_SwitchArg>& io_gameSyncs, bool in_bIsActive, TUnk_A70410* in_pGameObj,
                                AkUInt32 in_uUpdateGameSync, AkUInt32 in_uNewGameSyncValue) {}
-    virtual AkUInt32 fn_7100976490();  // 1 (fn_7100976490)
+    virtual bool fn_7100976490();  // true (fn_7100976490; bool: TUnk_E5D688's override tail-calls a bool function)
     virtual bool fn_7100977330(AkNodeActionParams& io_params);  // false here
     // Slot 22: false here (the layer container reads io_params); bool: the music nodes tail-call bool seeks from it.
     virtual bool fn_71009772D0(AkNodeActionParams& io_params);

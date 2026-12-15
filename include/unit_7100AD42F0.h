@@ -485,6 +485,11 @@ class TUnk_B1F1B0;
 // The 0x50-byte per-triangle objects of a TUnk_B1F1B0 (TUnk_<function>: no table; fn_7100B29510 / fn_7100B29530 in
 // unit_7100B28E90 read its geometry; role unknown).
 struct TUnk_B29510 {
+    // The surface of the triangle (g_spatialDefaultSurface without a geometry; fn_7100B29510, unit_7100B28E90).
+    const SpatialSurface* fn_7100B29510() const;
+    // The triangle's surface index (0xFFFF without a geometry; fn_7100B29530, unit_7100B28E90).
+    AkUInt16 fn_7100B29530() const;
+
     AkUInt8 pad_0[0x40];
     TUnk_B1F1B0* m_pGeometry;  // +0x40
     AkUInt8 pad_48[0x8];
