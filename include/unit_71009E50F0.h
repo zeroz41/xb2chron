@@ -78,8 +78,8 @@ public:
     void fn_71009E51B0(AkUInt32 in_uKind, TUnk_9CD6A0* in_pNote, const TUnk_PlayMidiEvent& in_rEvent);
     // Copies in_rData into the +0x120 array (fn_71009E5280).
     void fn_71009E5280(const TUnk_A38D40& in_rData);
-    // True when in_pItem is in the +0x120 array (fn_71009E5290).
-    bool fn_71009E5290(TUnk_A38D40Item* in_pItem);
+    // True when in_pCtx is in the +0x120 array (fn_71009E5290).
+    bool fn_71009E5290(TUnk_E5B720* in_pCtx);
     AkUInt8 fn_71009E52A0();
     void fn_71009E52B0(bool in_bIsFirstPlay);
     // Keeps a fade-back record and its pause count; the delay notice is then not needed (fn_71009E52C0).

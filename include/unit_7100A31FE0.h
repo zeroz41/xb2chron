@@ -14,7 +14,9 @@ struct TUnk_E5B720Entry;  // what the +0x90 array holds (fn_7100A6B5C0 adds to i
 
 // What +0xA8 points to (only its +0x8 and +0xC are read; type not recovered, the names are not the original's).
 struct TUnk_E5B720Point {
-    AkUInt8 pad_0[0x8];
+    // +0x0: tested for null and handed out with the context's m_uFrames by TUnk_A39CA0Shared::fn_7100A39640 and
+    // fn_7100A39760 (inferred: a buffer of per-frame values; role unproven)
+    AkReal32* m_pBuffer;
     AkInt32 m_iValue;    // +0x8: -1 for none
     AkReal32 m_fValue;  // +0xC
 };
@@ -47,14 +49,18 @@ public:
     virtual void fn_7100A33370() = 0;                 // slot 8: sets m_uFrames
     virtual void fn_7100A33610() = 0;                 // slot 9
 
+    // Unless the state at +0xC0 is 3 or 4, and only while m_uReleaseStart is unset (0x7FFFFFFF): sets it to
+    // m_uElapsed + in_iDelta and the state to 2 (0x38 bytes, not written; TUnk_A39CA0Shared::fn_7100A39560 calls it
+    // for each context; role unproven).
+    void fn_7100A32D40(AkInt32 in_iDelta);
+
     // +0x48: the switch-aware subscribers of its key (the modulator's fn_7100A2BF40 adds them; when the context goes
     // fn_7100A2CDE0 moves them up; role unproven)
     TUnk_E5B5A0List<TUnk_SwitchAware> m_subscribers;
 
-private:
-    AkUInt8 pad_60[0x8];
-
-public:
+    // +0x60: the next context of the list fn_7100A35800 adds it to (TUnk_A35840; inferred the SDK's AkListBare next
+    // item; role name)
+    TUnk_E5B720* m_pNextItem;
     TUnk_A1F340* m_pNode;  // +0x68: the node it watches for (reference counted; its class not recovered)
 
 private:
@@ -67,6 +73,10 @@ private:
     AkUInt8 pad_A0[0x8];
 
 public:
+    // The point's buffer while it has a point and frames, else null (TUnk_A39CA0Shared::fn_7100A39640 and
+    // fn_7100A39760 test both before the buffer; inline, role name).
+    AkReal32* GetBuffer() const { return (m_pPoint && m_uFrames) ? m_pPoint->m_pBuffer : 0; }
+
     TUnk_E5B720Point* m_pPoint;  // +0xA8: slot 5 takes its values while set (role unproven)
     AkUInt32 m_uIdle;            // +0xB0: TUnk_E5B7E0's slot 9 clears it at a non-zero level (role unproven)
     // +0xB4: the constructor sets 0x7FFFFFFF; TUnk_E5B7E0's parameter 14 sets attack + decay + its samples there
