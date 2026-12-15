@@ -54,7 +54,13 @@ void fn_7100AA1BC0(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg
                    AkUInt32 in_uArg6);
 void fn_7100AA1E50(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, void* in_pArg5,
                    void* in_pArg6, AkUInt32 in_uArg7, AkUInt32 in_uArg8);
+// A forwarder with no caller in the binary (as fn_7100AA1B80): the parameter kinds are read from how the callee
+// fn_7100AA3AE0 uses its registers (x0..x4 arrays of pointers, w5 converted unsigned, w6/w7 counts).
+void fn_7100AA1960(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
+                   AkUInt32 in_uArg6, AkUInt32 in_uArg7);
 // The implementations the entries above forward to unchanged (same parameters).
+void fn_7100AA3AE0(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
+                   AkUInt32 in_uArg6, AkUInt32 in_uArg7);
 void fn_7100AA4260(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal32 in_fGain, AkReal32 in_fStep);
 void fn_7100AA37A0(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, const AkRamp& in_gain,
                    AkReal32 in_fOneOverNumFrames);

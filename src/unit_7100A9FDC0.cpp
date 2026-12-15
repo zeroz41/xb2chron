@@ -181,6 +181,20 @@ AKRESULT TUnk_E5EC78::fn_7100AA0890(AkChannelConfig& out_channelConfig) {
     return AK_Success;
 }
 
+AKRESULT TUnk_E5EC78::fn_7100AA08E0(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) {
+    out_uValue = 0;
+    TUnk_A29DC0* pInput = m_pOwner->fn_7100AB81A0();
+    if (pInput && pInput->m_pTarget) {
+        TUnk_A3FA40* pDevice = pInput->m_pTarget->m_output.fn_7100A3FA40();
+        if (pDevice) {
+            out_uValue = pDevice->m_uValue;
+            out_rRecord = pDevice->GetRecord();
+            return AK_Success;
+        }
+    }
+    return AK_Fail;
+}
+
 TUnk_E601B8* TUnk_E5EC78::fn_7100AA0960() {
     return m_pOwner;
 }
@@ -342,6 +356,11 @@ void fn_7100AA1930(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal3
 void fn_7100AA1950(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, const AkRamp& in_gain,
                    AkReal32 in_fOneOverNumFrames) {
     fn_7100AA37A0(in_pInput, in_pOutput, in_gain, in_fOneOverNumFrames);
+}
+
+void fn_7100AA1960(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
+                   AkUInt32 in_uArg6, AkUInt32 in_uArg7) {
+    fn_7100AA3AE0(in_pArg0, in_pArg1, in_pArg2, in_pArg3, in_pArg4, in_uArg5, in_uArg6, in_uArg7);
 }
 
 void fn_7100AA1B80(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
