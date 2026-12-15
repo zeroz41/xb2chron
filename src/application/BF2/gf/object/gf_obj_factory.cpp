@@ -212,16 +212,16 @@ void fn_71006051C0(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
     } else {
         DataParamAcc acc(handle);
         if (param.isAllWeapon()) {
-            unsigned int weapon = param.pad_90;
+            unsigned int weapon = param.m_weaponId;
             if (weapon == 0) {
-                unsigned int type = param.pad_1a4;
+                unsigned int type = param.m_weaponType;
                 if (type == 0) {
                     type = GfDataBlade::getBladeWpnType(acc.getBlade(-1, false));
                     if (type == 0) {
-                        if (!param.pad_98.empty()) {
+                        if (!param.m_weapons.empty()) {
                             GfObjSetup* setup = GfObjUtil::getObjSetup(handle);
-                            setup->m_allWeaponBlade = param.pad_98.begin()->m_bladeId;
-                            type = param.pad_98.begin()->m_weaponId;
+                            setup->m_allWeaponBlade = param.m_weapons.begin()->m_bladeId;
+                            type = param.m_weapons.begin()->m_weaponId;
                         } else {
                             type = 0;
                         }
@@ -231,14 +231,14 @@ void fn_71006051C0(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
                 weapon = 0;
                 for (unsigned int i = item->getPcWpnStart(); i < item->getPcWpnEnd(); i++) {
                     if (type == item->getPcWpnWpnType(i)) {
-                        param.pad_90 = i;
+                        param.m_weaponId = i;
                         weapon = i;
                         break;
                     }
                 }
             }
             unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
-            GfAppendUtil::setupActViewer(GFATTACH(0), handle, weapon, driver, param.pad_98.begin()->m_bladeId);
+            GfAppendUtil::setupActViewer(GFATTACH(0), handle, weapon, driver, param.m_weapons.begin()->m_bladeId);
         } else {
             int type = param.m_createType;
             if (type == GF_CREATE_TYPE_CHAIN_ATTACK || isPartyCreateType(type)) {
@@ -275,9 +275,9 @@ void fn_7100605B00(GF_OBJ_HANDLE* handle, unsigned int weapon) {
             }
         }
     }
-    for (unsigned int i = 0; i < setup->m_param.pad_98.size(); i++) {
-        if (setup->m_param.pad_98[i].m_weaponId == type) {
-            blade = setup->m_param.pad_98[i].m_bladeId;
+    for (unsigned int i = 0; i < setup->m_param.m_weapons.size(); i++) {
+        if (setup->m_param.m_weapons[i].m_weaponId == type) {
+            blade = setup->m_param.m_weapons[i].m_bladeId;
         }
     }
     if (GfDataDriver::isIra(setup->m_bdatId)) {
@@ -316,7 +316,7 @@ void fn_7100605D90(GF_OBJ_HANDLE* handle) {
             weapon = acc.getEquipWeapon(-1, false);
         }
         GfInitParamWeapon param;
-        unsigned int value = setup->pad_18;
+        unsigned int value = setup->m_viewCam;
         param.m_createType = GF_CREATE_TYPE_CHAIN_ATTACK;
         param.m_objId = weapon;
         param.m_driverHandle = handle;
@@ -353,7 +353,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
     unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
     param.m_createType = GF_CREATE_TYPE_10;
     param.m_objId = driver;
-    param.pad_90 = weapon;
+    param.m_weaponId = weapon;
     param.m_isAllWeapon = true;
     fn_71006051C0(param, handle);
     if (id != 0) {
@@ -368,7 +368,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
             DataParamAcc driverAcc(handle);
             unsigned int equip = driverAcc.getEquipWeapon(-1, false);
             GfInitParamWeapon weaponParam;
-            unsigned int value = driverSetup->pad_18;
+            unsigned int value = driverSetup->m_viewCam;
             weaponParam.m_createType = GF_CREATE_TYPE_UI;
             weaponParam.m_objId = equip;
             weaponParam.m_parentHandle = handle;
@@ -704,7 +704,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkEnemy(int id, signed char a, unsigned shor
     param.m_bdat = &fp;
     param.pad_ac = static_cast<int>(level) < 1 ? 1 : (level > 999 ? 999 : level);
     param.m_initialPos = pos;
-    param.pad_70 = rot;
+    param.m_initialRot = rot;
     param.m_hasTransform = true;
     if (GfGameManager::isGameTypeIra() && GfGameManager::isScenarioGame() && GfGameManager::isClearGame() &&
         param.m_arrangeId == 0x5A8) {

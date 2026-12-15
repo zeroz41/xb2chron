@@ -22,13 +22,13 @@ public:
     // inline: no copy of it exists. GfObjFactory's createGmk* and createMapLodAnim build their parameters on the
     // stack with these values (kind is pad_c's); m_assetSetup is the derived class's
     // (GfInitParamGimmick's zeroing of it merges with its own members')
-    // Switch 2's also zeroes m_initialPos and pad_70 (GfObjFactory::createMapLodAnim's stack stores)
+    // Switch 2's also zeroes m_initialPos and m_initialRot (GfObjFactory::createMapLodAnim's stack stores)
     GfInitParam(int kind, int layer = 4)
-        : m_createType(GF_CREATE_TYPE_0), pad_c(kind), m_layer(layer), m_objId(0), m_bdat(nullptr), pad_20(-1),
-          m_viewCam(0), pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f),
+        : m_createType(GF_CREATE_TYPE_0), pad_c(kind), m_layer(layer), m_objId(0), m_bdat(nullptr), m_partyId(-1),
+          m_viewCam(0), pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), m_alphaNormal(1.0f),
           m_hasTransform(false), m_fadeIn(true), m_cameraFade(0), m_dbModel(false), pad_84(0), m_priority(0),
           pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_parentHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
-          m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
+          m_initialPos(0.0f, 0.0f, 0.0f), m_initialRot(0.0f, 0.0f, 0.0f) {}
 
     // what the object is made for: GfAssetFactory picks the event (2, 3, 11), salvage (9, 13) and UI (6, 7, 12)
     // setups by it (the name is not the original's)
@@ -48,14 +48,17 @@ public:
     // reads its paramid column; GfGameEvent::createEnemy and GfObjFactory::createGmkMapObj point it at a stack
     // CBdatWrapper on Switch 2, whose unordered_map they destroy after) (the name is not the original's)
     CBdatWrapper* m_bdat;
-    unsigned int pad_20;
+    // the id the setup keeps as its m_partyId (GfObjSetup's constructor copies it; the name is not the original's)
+    unsigned int m_partyId;
     // the view camera the object is drawn for: the setupForUi functions store their VIEWCAM camera, GfObjFactory
     // copies it into the info's m_view (GfObjAcc::getView); 0 by default (the name is not the original's)
     unsigned int m_viewCam;
     int pad_28;
     GimmickType m_gimmickType;  // 0x2c
     float m_scale;  // 0x30
-    float pad_50;
+    // the object's normal alpha: GfObjSetup's constructor copies it into the setup's m_alphaNormal (the name is not
+    // the original's)
+    float m_alphaNormal;
     bool m_hasTransform;  // 0x38
     // the object fades in: true by default, cleared for event, UI and menu objects; GfObjSetup copies it, and the
     // factory then starts the GfAlphaProperty's life alpha and total at 0 (fn_7100612F90 and its siblings);
@@ -80,7 +83,9 @@ public:
     // takes a create-type-2 weapon's GfWeapon from it (the name is not the original's)
     GF_OBJ_HANDLE* m_parentHandle;
     mm::Vec3 m_initialPos;  // 0x50
-    mm::Vec3 pad_70;  // 0x60
+    // the initial rotation as euler angles: GfObjSetup's constructor copies it into its m_initialRot with the
+    // position, GfMenuModelView's add*Object functions turn a quaternion into it (the name is not the original's)
+    mm::Vec3 m_initialRot;  // 0x60
 };
 }  // namespace gf
 

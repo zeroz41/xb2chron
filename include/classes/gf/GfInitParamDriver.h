@@ -19,10 +19,10 @@ public:
     void setupForEventCS(unsigned int driverId, unsigned int bladeId);
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
-    GfInitParamDriver() : GfInitParam(3), pad_98() {
+    GfInitParamDriver() : GfInitParam(3), m_weapons() {
         m_assetSetup = nullptr;
-        pad_90 = 0;
-        pad_1a4 = 0;
+        m_weaponId = 0;
+        m_weaponType = 0;
         pad_1a8 = 1.0f;
         m_bladeId = 0;
         pad_1a0 = 0;
@@ -32,7 +32,7 @@ public:
         m_cameraFade = 1;
     }
 
-    // an element of pad_98: 8 bytes (GfAssetSetupDriverForUi::setup indexes it by 8): a weapon's slot, its id and
+    // an element of m_weapons: 8 bytes (GfAssetSetupDriverForUi::setup indexes it by 8): a weapon's slot, its id and
     // a blade id (the names are not the original's)
     struct Entry {
         signed char m_slot;  // the weapon's file slot, < 0: the element's index
@@ -43,10 +43,16 @@ public:
     };
 
     // Switch 2 orders these otherwise (GfObjSetupDriver's constructor, setupForEventCS, isAllWeapon); the
-    // comments are in the Switch 1 layout below. Which of 0x180 and 0x184 is pad_90 is not known (both zeroed).
-    mm::mtl::FixedVector<Entry, 32> pad_98;  // 0x78
-    unsigned int pad_90;  // 0x180
-    unsigned int pad_1a4;
+    // comments are in the Switch 1 layout below. Which of 0x180 and 0x184 is m_weaponId is not known (both zeroed).
+    // the weapons the driver carries (the factory's weapon setup takes an all-weapon driver's blade and weapon
+    // type from the first; GfAssetSetupDriverForUi::setup loads each one's file; the name is not the original's)
+    mm::mtl::FixedVector<Entry, 32> m_weapons;  // 0x78
+    // an all-weapon driver's weapon: createUiWeapon stores the equipped one, the factory's weapon setup looks one
+    // up by m_weaponType when it is 0 (the name is not the original's)
+    unsigned int m_weaponId;  // 0x180
+    // the weapon type the factory's weapon setup picks the weapon by when m_weaponId is 0 (compared with
+    // getPcWpnWpnType; the name is not the original's)
+    unsigned int m_weaponType;
     float pad_1a8;  // 0x188
     unsigned int m_bladeId;  // 0x18c
     unsigned char pad_1a0;  // 0x190 (GfObjSetup::createSetupParam)

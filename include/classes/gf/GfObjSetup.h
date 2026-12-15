@@ -63,26 +63,29 @@ public:
     // which kind of object the setup makes: 3 a driver, 4 a blade (getFootStep reads the driver's or the blade's
     // data by it; the name is not the original's)
     int m_type;
-    int pad_c;
+    // the parameter's m_layer: the object's render layer (the constructor copies it; the name is not the original's)
+    int m_layer;
     // the object's bdat row: the data objects' constructors read it (DataObjNpc, DataObjMap, DataObjMob,
     // DataObjGmk; the name is not the original's)
     unsigned int m_bdatId;
     // the id GfGameScene::isRideParty takes for the object (GfGameRide::isRideOnPair passes the leader driver's)
     // (the name is not the original's)
     unsigned int m_partyId;
-    unsigned int pad_18;
+    // the parameter's m_viewCam: the view camera the object is drawn for (the constructor copies it; the weapon
+    // create helpers pass it on to the weapon's parameter; the name is not the original's)
+    unsigned int m_viewCam;
     // the parameter's m_createType (the constructor copies it)
     int m_createType;
     // the object's initial position: setInitialTransform's (the name is not the original's)
     mm::Vec3 m_initialPos;
-    // the object's initial rotation as euler angles: the constructor copies the parameter's pad_70 with the
+    // the object's initial rotation as euler angles: the constructor copies the parameter's m_initialRot with the
     // position, setInitialTransform writes them, the create helpers turn them into the transform's quaternion (the
     // name is not the original's)
     mm::Vec3 m_initialRot;
     // the object's scale: 1.0.0's setInitialScale(float) and setInitialScale(const mm::Vec3&) set it (the name is
     // not the original's)
     mm::Vec3 m_initialScale;
-    // the object's normal alpha: the parameter's pad_50, a belonging's createSetupParam sets it to 1.0f or 0.0f, the
+    // the object's normal alpha: the parameter's m_alphaNormal, a belonging's createSetupParam sets it to 1.0f or 0.0f, the
     // weapon create helpers pass it to GfObjAcc::setAlphaNormal (the name is not the original's)
     float m_alphaNormal;
     // the parameter's isAllWeapon() (the constructor stores it; the name is not the original's)
@@ -102,19 +105,19 @@ public:
 protected:
     // every kind's constructor starts so (inline: no copy of its own in the original)
     GfObjSetup(int type, const GfInitParam& param)
-        : m_type(type), pad_c(param.m_layer), m_bdatId(param.m_objId), m_partyId(param.pad_20),
-          pad_18(param.m_viewCam), m_createType(param.m_createType), m_isAllWeapon(param.isAllWeapon()),
+        : m_type(type), m_layer(param.m_layer), m_bdatId(param.m_objId), m_partyId(param.m_partyId),
+          m_viewCam(param.m_viewCam), m_createType(param.m_createType), m_isAllWeapon(param.isAllWeapon()),
           m_allWeaponBlade(0),
           m_gimmickType(param.m_gimmickType), m_fadeIn(param.m_fadeIn), pad_64(-1), pad_68(-1) {
         if (param.m_hasTransform) {
             m_initialPos = param.m_initialPos;
-            m_initialRot = param.pad_70;
+            m_initialRot = param.m_initialRot;
         } else {
             m_initialPos = mm::Vec3::zero;
             m_initialRot = mm::Vec3::zero;
         }
         setInitialScale(param.m_scale);
-        m_alphaNormal = param.pad_50;
+        m_alphaNormal = param.m_alphaNormal;
     }
 };
 

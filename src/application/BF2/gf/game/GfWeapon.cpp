@@ -229,19 +229,19 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                 if (acc.isValid() && !GfDataDriver::isActivateUnuse(id)) {
                     GfInitParamDriver param;
                     param.m_createType = GF_CREATE_TYPE_PARTY;
-                    param.pad_20 = i;
+                    param.m_partyId = i;
                     param.m_objId = id;
                     if (i == 0 && j == 0) {
                         param.pad_1a8 = leader.pad_0;
                         if (leader.pad_4) {
                             param.m_hasTransform = true;
                             param.m_initialPos = leader.pad_10;
-                            param.pad_70 = mm::Vec3(0.0f, leader.pad_20, 0.0f);
+                            param.m_initialRot = mm::Vec3(0.0f, leader.pad_20, 0.0f);
                         }
                     }
                     if (j == 2) {
                         param.m_fadeIn = false;
-                        param.pad_50 = 0.0f;
+                        param.m_alphaNormal = 0.0f;
                     }
                     GfObjFactory::createDriver(param);
                 } else {
@@ -261,7 +261,7 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                 if (acc.isValid() && !GfDataDriver::isActivateUnuse(id)) {
                     GfInitParamDriver param;
                     param.m_createType = GF_CREATE_TYPE_PARTY;
-                    param.pad_20 = i;
+                    param.m_partyId = i;
                     param.m_objId = id;
                     param.pad_1a0 = scene->isRide(i);
                     if (i == 0) {
@@ -269,7 +269,7 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                         if (leader.pad_4) {
                             param.m_hasTransform = true;
                             param.m_initialPos = leader.pad_10;
-                            param.pad_70 = mm::Vec3(0.0f, leader.pad_20, 0.0f);
+                            param.m_initialRot = mm::Vec3(0.0f, leader.pad_20, 0.0f);
                         }
                     }
                     GfObjFactory::createDriver(param);

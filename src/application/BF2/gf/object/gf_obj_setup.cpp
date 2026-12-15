@@ -164,7 +164,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     setup->pad_6c = param.pad_1a0;
     if (param.m_hasTransform) {
         setup->m_initialPos = param.m_initialPos;
-        setup->m_initialRot = param.pad_70;
+        setup->m_initialRot = param.m_initialRot;
     }
     return setup;
 }
@@ -601,7 +601,7 @@ void GfInitParamBlade::setupForParty(unsigned int partyId, int bladeSet, unsigne
                                      bool flag) {
     m_createType = GF_CREATE_TYPE_PARTY;
     pad_90 = true;
-    pad_20 = partyId;
+    m_partyId = partyId;
     m_objId = bladeId;
     m_bladeSet = bladeSet;
     m_parentHandle = handle;
