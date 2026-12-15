@@ -28,7 +28,7 @@ public:
             m_playBgmName.clear();
         }
     }
-    // 3.0.1's symbols name them. checkStopByHandOver: while GfEvtBgm's setup has pad_61 set and the track plays
+    // 3.0.1's symbols name them. checkStopByHandOver: while GfEvtBgm's setup has m_handOver set and the track plays
     // (outside theater mode), hands the entries over to the field or gimmick track when the BGM file's condition is
     // theirs, else to the boss track (stopped at once for a "Silent" BGM, else GfGameScene's forced boss BGM set).
     // beginPlay: rebuilds the volume fades from GfEvtBgm's setup and starts its BGM (or the one taken over from the
@@ -41,13 +41,13 @@ public:
     // negative, sets m_overTimeStop.
     void setBgmClearByStopBgm();
     // 3.0.1's symbol names it. What it does: when GfEvtBgm's BGM changed from the one entry 0 plays, stops the
-    // track (fading over m_setup.pad_4c when m_setup.pad_62 is set, else 0.5, or 1 in theater mode for a set flag
-    // pair); counts m_setup.m_overTime down outside events and then fades the event BGM out
+    // track (fading over m_setup.m_fadeTime when m_setup.m_useFadeTime is set, else 0.5, or 1 in theater mode for a
+    // set flag pair); counts m_setup.m_overTime down outside events and then fades the event BGM out
     void updatePlaying(const fw::UpdateInfo& info);
 
     // a copy of GfEvtBgm's setup (beginPlay assigns GfEvtBgm::m_setup to it: the name's strcpy, then 0x22 bytes
     // copied; the constructor builds it with EventBgmSetup's constructor's stores). updatePlaying stops over its
-    // pad_4c while pad_62 is set, cancelOverTime clears its m_overTime (the name is not the original's)
+    // m_fadeTime while m_useFadeTime is set, cancelOverTime clears its m_overTime (the name is not the original's)
     EventBgmSetup m_setup;
     // the BGM beginPlay last started (it returns when the new name equals it; gevPlayEvent clears it on GEV 13;
     // LEN 128 by the `m_nLen < LEN` check; the name is not the original's)

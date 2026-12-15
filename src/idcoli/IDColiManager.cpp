@@ -52,9 +52,9 @@ namespace idcoli {
 IDColiDef::IDColiDef() {
     m_callback = nullptr;
     m_radiusSq = 0.0f;
-    pad_0 = false;
-    pad_1 = true;
-    pad_2 = true;
+    m_testCharacters = false;
+    m_testGrand = true;
+    m_testGrdChar = true;
 }
 
 void IDColiMove::setShapeParms(float parm0, float parm1) {
@@ -148,17 +148,17 @@ bool IDColiMove::calcWallHitChkVec(const mm::Vec3& normal, const mm::Vec3& pos, 
 IDColiPhantom::IDColiPhantom() {
     m_callback = nullptr;
     m_radiusSq = 0.0f;
-    pad_0 = false;
-    pad_1 = true;
-    pad_2 = true;
+    m_testCharacters = false;
+    m_testGrand = true;
+    m_testGrdChar = true;
 }
 
 IDColiCheckObj::IDColiCheckObj() {
     m_callback = nullptr;
     m_radiusSq = 0.0f;
-    pad_0 = false;
-    pad_1 = true;
-    pad_2 = true;
+    m_testCharacters = false;
+    m_testGrand = true;
+    m_testGrdChar = true;
 }
 
 bool IDColiCheckObj::testLine(const IDColiObj* obj, const mm::Vec3& start, const mm::Vec3& end) {

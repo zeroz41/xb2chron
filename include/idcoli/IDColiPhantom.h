@@ -18,9 +18,11 @@ public:
     bool testCharColiObj(IDColiObj* pObj, float);
     bool testPhantomColiObj(IDColiObj* pObj, float);
 
-    bool pad_0;  // 0x0: the constructor clears it
-    bool pad_1;  // 0x1: the constructor sets it
-    bool pad_2;  // 0x2: the constructor sets it
+    // IDColiDef's three test switches (fw::ColiCheck's setupQuery fills each query alike; whether this query's
+    // tests read them is unchecked; the names are not the original's)
+    bool m_testCharacters;  // 0x0: the constructor clears it
+    bool m_testGrand;       // 0x1: the constructor sets it
+    bool m_testGrdChar;     // 0x2: the constructor sets it
     unsigned char pad_3;
     float m_radiusSq;                   // 0x4: fw::ColiCheck's tests store the config's radius squared
     fw::ColiCheckCallback* m_callback;  // 0x8: fw::ColiCheck's tests point it at their ColiCheckCallback

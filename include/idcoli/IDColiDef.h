@@ -19,9 +19,14 @@ public:
     bool testCapsule(const mm::Vec3& start, const mm::Vec3& end, float radius);
     bool testCharColiObj(IDColiObj* pObj, float);
 
-    bool pad_0;  // 0x0: the constructor clears it; ParticleManager's tests clear it again
-    bool pad_1;  // 0x1: the constructor sets it; ParticleManager's tests set it again
-    bool pad_2;  // 0x2: the constructor sets it
+    // what testLine runs through (the names are not the original's; fw::ColiCheck's setupQuery sets them from
+    // ColiCheckConfig::m_flags bits 1, 0 and 3):
+    // 0x0: the characters' tree (IDColiManager::m_charTree); the constructor and ParticleManager's tests clear it
+    bool m_testCharacters;
+    // 0x1: the grand objects (m_objList[KIND_GRAND]); the constructor and ParticleManager's tests set it
+    bool m_testGrand;
+    // 0x2: the ground characters (m_objList[KIND_GRDCHAR], IDColiObjGrdChar::testLine); the constructor sets it
+    bool m_testGrdChar;
     unsigned char pad_3;
     // 0x4: the constructor clears it; fw::ColiCheck's tests store the config's radius squared (the name is inferred)
     float m_radiusSq;

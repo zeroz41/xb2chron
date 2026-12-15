@@ -409,8 +409,8 @@ bool ParticleManager::testRayGround(mm::Vec3& outNormal, mm::Vec3& outPos, const
     }
     idcoli::IDColiDef def;
     def.m_result.m_type = 1;
-    def.pad_0 = false;
-    def.pad_1 = true;
+    def.m_testCharacters = false;
+    def.m_testGrand = true;
     if (!def.testRay(pos, dir, a, b)) {
         return false;
     }
@@ -435,8 +435,8 @@ bool ParticleManager::testLineGround(mm::Vec3& outNormal, mm::Vec3& outPos, cons
     }
     idcoli::IDColiDef def;
     def.m_result.m_type = 1;
-    def.pad_0 = false;
-    def.pad_1 = true;
+    def.m_testCharacters = false;
+    def.m_testGrand = true;
     if (!def.testLine(start, end)) {
         return false;
     }

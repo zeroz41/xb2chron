@@ -10118,10 +10118,10 @@ void BgmManager::clear() {
         gf::EventBgmSetup setup;
         float fade = mm::mtl::Singleton<FrameManager>::getPtr()->m_pauseBits != 0 ? 0.0f : (1.0f / 3.0f);
         bool flag = m_flags & 1;
-        setup.pad_4c = fade;
-        setup.pad_62 = true;
-        setup.pad_63 = false;
-        setup.pad_61 = flag;
+        setup.m_fadeTime = fade;
+        setup.m_useFadeTime = true;
+        setup.m_useVolumeTime = false;
+        setup.m_handOver = flag;
         gf::GfGameEvent::stopBgm(setup);
         m_flags &= ~0x22;
     }
