@@ -12,6 +12,23 @@
 #include "unit_7100ABA820.h"  // TUnk_A3FA40
 #include "unit_7100ACD620.h"
 
+// The third entry (priority 16) is filled first, then the others in a loop that skips it: the original stores the
+// third's priority before every other field (an unrolled default-then-override puts it last).
+void fn_7100A227E0(TUnk_ThreadProperties* out_pThreads) {
+    out_pThreads[2].m_priority = 16;
+    out_pThreads[2].m_stackSize = 0x20000;
+    out_pThreads[2].m_idealCore = -1;
+    out_pThreads[2].m_affinityMask = 0x3F;
+    for (int i = 0; i < 4; i++) {
+        if (i == 2)
+            continue;
+        out_pThreads[i].m_stackSize = 0x20000;
+        out_pThreads[i].m_idealCore = -1;
+        out_pThreads[i].m_affinityMask = 0x3F;
+        out_pThreads[i].m_priority = 15;
+    }
+}
+
 void fn_7100A22840() {}
 
 void fn_7100A22850() {

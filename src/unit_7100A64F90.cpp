@@ -2,6 +2,7 @@
 // unit_7100A61E00.h; the names are not the original's).
 #include "unit_7100A64F90.h"
 #include "classes/TUnk_E59930.h"
+#include "unit_7100A96F30.h"  // TUnk_E5E978
 
 TUnk_E5D350::TUnk_E5D350() {}
 
@@ -151,4 +152,59 @@ AKRESULT TUnk_E5D3C8::fn_7100A65B00(TUnk_A4BE10* in_pNode) {
     }
     *pKey = key;
     return AK_Success;
+}
+
+TUnk_E5D3C8::TUnk_E5D3C8() {}
+
+TUnk_E5D418::~TUnk_E5D418() {
+    TUnk_SwitchRtpcKey key;
+    key.GameObj() = this;
+    m_modifiedNodes.fn_7100A1EBE0(key);
+    m_modifiedNodes.term();
+}
+
+void TUnk_A70410::fn_7100A65720(AkUInt32 in_uBit) {
+    TUnk_E5D3F0* pPositions = m_pPositions;
+    if (!pPositions) {
+        return;
+    }
+    TUnk_E5E978* pComp = m_pLinkedComp;
+    if (!pComp) {
+        pComp = CreateComponent(m_pLinkedComp);
+        if (!pComp) {
+            return;
+        }
+    }
+    AkUInt16 uBit = 1 << (in_uBit - 1);
+    AkUInt16 uOld = pComp->m_uBitMask;
+    pComp->m_uBitMask = uOld | uBit;
+    if (!(uBit & uOld) || pPositions->m_bFlag) {
+        pComp->fn_7100A97DF0();
+        pPositions->m_bFlag = false;
+    }
+}
+
+void TUnk_E5D3F0::fn_7100A66110() {
+    if (!m_bFlag) {
+        return;
+    }
+    TUnk_A70410* pGameObj = m_pGameObj;
+    TUnk_E5E978* pComp = pGameObj->m_pLinkedComp;
+    if (!pComp) {
+        pComp = pGameObj->CreateComponent(pGameObj->m_pLinkedComp);
+    }
+    if (pComp) {
+        pComp->fn_7100A97DF0();
+    }
+    m_bFlag = false;
+}
+
+void TUnk_E5D3F0::fn_7100A65E20(const TUnk_A70410PositionEntry* in_pPositions, AkUInt32 in_uNumPositions,
+                                AkUInt8 in_eMultiPositionType) {
+    m_set.SetPositions(in_pPositions, in_uNumPositions);
+    m_set.m_eMultiPositionType = in_eMultiPositionType;
+    if (m_ids.m_length) {
+        fn_7100A65F60(m_ids);
+    }
+    m_bFlag = true;
 }

@@ -119,6 +119,27 @@ public:
     // The listeners component of slot 1, else TUnk_E59930's shared one (made on first use; unit_7100A64F90). Read
     // like the SDK's GetComponentOrDefault (inferred, not proven).
     TUnk_E59930* fn_7100A654D0();
+    // Sets bit in_uBit - 1 of the linked component's mask, making the component first when missing; refreshes it
+    // (fn_7100A97DF0) when the bit was new or the positions are dirty, then clears that flag (unit_7100A64F90; caller
+    // the switch manager's fn_7100A14C60; role unproven).
+    void fn_7100A65720(AkUInt32 in_uBit);
+    // A new component of type T (pool 4, value-initialised) put in io_pSlot for this object; its slot 2 runs with m_id
+    // and, when that fails, it is deleted and the slot cleared (null). Inline in fn_7100A65720 and TUnk_E5D3F0's
+    // fn_7100A66110 for m_pLinkedComp. Inferred: the SDK's CAkRegisteredObj::CreateComponent; role name.
+    template <typename T>
+    T* CreateComponent(T*& io_pSlot) {
+        T* pComp = AkNew(4, T());
+        if (pComp) {
+            io_pSlot = pComp;
+            pComp->m_pGameObj = this;
+            if (pComp->fn_71009DA480(m_id) != AK_Success) {
+                AkDelete(4, pComp);
+                io_pSlot = 0;
+                return 0;
+            }
+        }
+        return pComp;
+    }
 
     // Slot 0 of its table: the MIDI context's release calls it before giving the object back to pool 4.
     virtual ~TUnk_A70410();

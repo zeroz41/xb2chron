@@ -11,38 +11,12 @@
 // Wwise (Audiokinetic) 2024.1 per-game-object components of unit_7100A64F90, no symbols or RTTI. The class names are
 // placeholders (TUnk_<table>) and the member names roles: none is the original's.
 
-// table 0x7100E5D460 (D2 fn_7100A66DC0, D0 fn_7100A66E30, 0x20 bytes): a component kept in s_list (lbl_71011CAA40,
-// in unit_71009CF7B0's .bss; fn_71009D4360 and unit_7100A66EA0's fn_7100A685E0 / fn_7100A69B20 walk it). The base
-// of TUnk_E5D3F0; its destructor is inline (the deleting one has it inlined).
-class TUnk_E5D460 : public SpatialComponentBase {
-public:
-    TUnk_E5D460() : m_pPrev(NULL) {
-        m_pGameObj = NULL;
-        s_list.AddFirst(this);
-    }
-    virtual ~TUnk_E5D460() { s_list.Remove(this); }
-
-    TUnk_E5D460* m_pPrev;  // +0x10
-    TUnk_E5D460* m_pNext;  // +0x18
-
-    static SpatialComponentList<TUnk_E5D460> s_list;
-};
-
-// table 0x7100E5D438 (D2 fn_7100A66CE0, D0 fn_7100A66D50, 0x20 bytes): the same shape kept in s_list
-// (lbl_71011CAAD0, in unit_71009CF7B0's .bss; fn_71009E6880..fn_71009E8280 walk it). The base of TUnk_E5D3C8.
-class TUnk_E5D438 : public SpatialComponentBase {
-public:
-    TUnk_E5D438() : m_pPrev(NULL) {
-        m_pGameObj = NULL;
-        s_list.AddFirst(this);
-    }
-    virtual ~TUnk_E5D438() { s_list.Remove(this); }
-
-    TUnk_E5D438* m_pPrev;  // +0x10
-    TUnk_E5D438* m_pNext;  // +0x18
-
-    static SpatialComponentList<TUnk_E5D438> s_list;
-};
+// The two listed bases are SpatialListedComponent instances (unit_7100A70AE0.h): table 0x7100E5D438 (D2 fn_7100A66CE0,
+// D0 fn_7100A66D50, list lbl_71011CAAD0) is SpatialListedComponent<TUnk_E5D3C8>, table 0x7100E5D460 (D2 fn_7100A66DC0,
+// D0 fn_7100A66E30, list lbl_71011CAA40) is SpatialListedComponent<TUnk_E5D3F0>. Evidence: the constructors drop the
+// base table store only when the list is defined in the TU (a class template's static member); the lists sit in
+// unit_71009CF7B0's .bss because the link kept the first unit's comdat copy. fn_71009D4360, unit_7100A66EA0's
+// fn_7100A685E0 / fn_7100A69B20 and fn_71009E6880..fn_71009E8280 walk the lists.
 
 // TUnk_E5D3C8's keyed list at +0x20 (0x28 bytes; role names, not the original's): entries chained from m_pFirst (an
 // entry's key at +8 is looked up with fn_7100978260), spare entries in m_pFree, a pool-0 block of 0x10-byte entries
@@ -114,7 +88,7 @@ struct TUnk_A659C0 {
 // table 0x7100E5D3C8 (constructor fn_7100A65870, D2 fn_7100A658C0, D0 fn_7100A65AD0; 0x48 bytes from the deleting
 // destructor): a component with a keyed list; the destructor calls slot 10 of every entry's object with the game
 // object before terming it. Made by unit_7100A66EA0 / the game object code (fn_7100A6C680 calls the constructor).
-class TUnk_E5D3C8 : public TUnk_E5D438 {
+class TUnk_E5D3C8 : public SpatialListedComponent<TUnk_E5D3C8> {
 public:
     TUnk_E5D3C8();
     virtual ~TUnk_E5D3C8();
@@ -147,6 +121,32 @@ struct TUnk_A66440 {
             (*it).m_values.term();
         }
         m_items.term();
+    }
+    // Copies in_uNumPositions positions in, after a new zeroed pool-5 block when the count changes (stops when that
+    // fails; inline in TUnk_E5D3F0::fn_7100A65E20; role name, not the original's).
+    void SetPositions(const TUnk_A70410PositionEntry* in_pPositions, AkUInt32 in_uNumPositions) {
+        if (m_uNumPositions != in_uNumPositions) {
+            if (m_pEmitters) {
+                m_uNumPositions = 0;
+                fn_710096C3B0(5, m_pEmitters);
+                m_pEmitters = NULL;
+            }
+            if (in_uNumPositions) {
+                size_t uSize = in_uNumPositions * sizeof(TUnk_A70410PositionEntry);
+                TUnk_A70410PositionEntry* pEmitters = static_cast<TUnk_A70410PositionEntry*>(fn_710096C370(5, uSize));
+                if (!pEmitters) {
+                    return;
+                }
+                memset(pEmitters, 0, uSize);
+                m_pEmitters = pEmitters;
+                m_uNumPositions = in_uNumPositions;
+            }
+        }
+        // field by field: the original copies the transform (0x30 bytes), then reloads the block for the channels
+        for (AkUInt32 i = 0; i < m_uNumPositions; i++) {
+            m_pEmitters[i].m_transform = in_pPositions[i].m_transform;
+            m_pEmitters[i].m_uInputChannels = in_pPositions[i].m_uInputChannels;
+        }
     }
     // Rebuilds the set (fn_7100A66440; also reached from fn_7100A66240 with fn_7100A66820 / fn_7100A66AE0).
     void fn_7100A66440();
@@ -307,21 +307,33 @@ struct AkNodePool4HybridArray {
     }
 };
 
+// Adds the ids of in_ids to g_listenerChangedIDs (a sorted union through a new block: fn_71009DA000 sizes it; called
+// by TUnk_E5D3F0::fn_7100A65E20 with its m_ids; role unproven).
+void fn_7100A65F60(const AkNodePool4HybridArray<AkUInt64, 0x10>& in_ids);
+
 // table 0x7100E5D3F0 (constructor fn_7100A65C00, D2 fn_7100A65C80, D0 fn_7100A65DE0; 0x80 bytes): the game object's
 // positions component (TUnk_A70410::m_pPositions: the listener component calls fn_7100A66710 / fn_7100A66760 on it,
 // TUnk_9FA300 and the source plug-in node read m_set and m_fScaling through it): the positions at +0x20, a pool-0 array,
 // a sorted id array (the listeners following it) and the scaling 1.0 (role names, not the original's).
-class TUnk_E5D3F0 : public TUnk_E5D460 {
+class TUnk_E5D3F0 : public SpatialListedComponent<TUnk_E5D3F0> {
 public:
     TUnk_E5D3F0();
     virtual ~TUnk_E5D3F0();
 
+    // Sets the positions and the multi-position kind, adds m_ids to g_listenerChangedIDs when it has any, and marks
+    // the set dirty (fn_7100A65E20; callers the registry's fn_7100A67860 / fn_7100A67E00; inferred: the SDK's
+    // SetPosition role).
+    void fn_7100A65E20(const TUnk_A70410PositionEntry* in_pPositions, AkUInt32 in_uNumPositions,
+                       AkUInt8 in_eMultiPositionType);
     // Marks the set dirty and rebuilds it (fn_7100A666F0, called by unit_7100A66EA0's fn_7100A695A0).
     void fn_7100A666F0();
     // Adds in_id to m_ids (sorted, no duplicates): AK_Success, or AK_Fail when it cannot grow (fn_7100A66710).
     AKRESULT fn_7100A66710(AkUInt64 in_id);
     // Removes in_id from m_ids: AK_Success, or AK_Fail when it is not there (fn_7100A66760).
     AKRESULT fn_7100A66760(AkUInt64 in_id);
+    // When dirty: refreshes the game object's linked component (made first when missing, TUnk_A70410::CreateComponent)
+    // and clears m_bFlag (fn_7100A66110; caller the registry's fn_7100A69DC0; role unproven).
+    void fn_7100A66110();
 
     TUnk_A66440 m_set;                                   // +0x20
     AkNodeArray<AkUInt64> m_aux;                         // +0x40 (role and item type unproven)
@@ -329,6 +341,27 @@ public:
     AkUInt64 m_uState;                                   // +0x70 (role unproven)
     AkReal32 m_fScaling;                                 // +0x78: 1.0 from the constructor
     AkUInt8 m_bFlag : 1;                                 // +0x7C (role unproven)
+};
+
+// The game object's modified-node keys (an AkNodeArray of AkNodeObjectKey; the voice's +0x220 array is handed to the
+// same function). fn_7100A1EBE0 (unit_7100A17480) hands every key to the switch manager's fn_7100A15EA0 with
+// in_key, the kinds 2 and 4 first, then the others, and empties it. Inferred: the SDK's
+// CAkRegisteredObj::m_ModifiedNodes / FreeModifiedNodes roles; the names are not the original's.
+struct TUnk_A1EBE0List : public AkNodeArray<AkNodeObjectKey> {
+    void fn_7100A1EBE0(const TUnk_SwitchRtpcKey& in_key);
+};
+
+// table 0x7100E5D418 (D2 fn_7100A65420, D0 fn_7100A654A0; 0x78 bytes from the registry's pool-4 allocation): the game
+// object the registry makes (unit_7100A66EA0's fn_7100A67860 builds it inline over TUnk_A70410's constructor and
+// clears +0x68). Its destructor hands the keys over under the object's own key, terms them, then runs the base's.
+// final: the destructor stores no table (clang skips it for a final class).
+// Named after its table; the name is not the original's.
+class TUnk_E5D418 final : public TUnk_A70410 {
+public:
+    explicit TUnk_E5D418(AkUInt64 in_id) : TUnk_A70410(in_id) {}
+    virtual ~TUnk_E5D418();
+
+    TUnk_A1EBE0List m_modifiedNodes;  // +0x68
 };
 
 #endif

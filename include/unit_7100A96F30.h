@@ -21,17 +21,24 @@ struct TUnk_E5E978Record {
 
 // table 0x7100E5E978 (no RTTI; D2 fn_7100A97D00, D0 fn_7100A97DC0): a listed component of a game object (its base's
 // table 0x7100E5E9A0, list lbl_71011CAB30), 0x50 bytes from pool 4 (built inline by TUnk_E60678's slot 2,
-// fn_7100B3BFC0), kept at TUnk_A70410::m_pLinkedComp. Two pool-0 arrays at +0x20 / +0x30, the handler at +0x40.
+// fn_7100B3BFC0, and TUnk_A70410::CreateComponent), kept at TUnk_A70410::m_pLinkedComp. Its default constructor is
+// implicit (AkNew(4, TUnk_E5E978()) zero-fills it before the member initialisers run). Two pool-0 arrays at +0x20 / +0x30, the handler at +0x40.
 class TUnk_E5E978 : public SpatialListedComponent<TUnk_E5E978> {
 public:
     virtual ~TUnk_E5E978();  // fn_7100A97D00 (D0 fn_7100A97DC0)
     void fn_7100A96F30();                                  // empties both arrays (their lengths = 0)
     void fn_7100A97E40(TUnk_E5E978Handler in_pHandler);  // a new handler marks the game object's positions dirty
+    // Fills a stack record from this component (fn_7100A96F00), hands it to m_pHandler with the game object when set,
+    // then runs fn_7100A96F40 on it (callers: TUnk_A70410::fn_7100A65720, TUnk_E5D3F0::fn_7100A66110; role unproven).
+    void fn_7100A97DF0();
 
     AkPoolArray<TUnk_E5E978Record, 0> m_records;  // +0x20 (the name is not the original's)
     AkPoolArray<AkUInt8, 0> m_recordFlags;         // +0x30: one byte per record (the name is not the original's)
-    TUnk_E5E978Handler m_pHandler;                 // +0x40
-    AkUInt8 pad_48[0x8];
+    TUnk_E5E978Handler m_pHandler = 0;             // +0x40
+    // +0x48: bit n-1 set by TUnk_A70410::fn_7100A65720 (fn_7100A96F40 reads it; role unproven)
+    AkUInt16 m_uBitMask = 0;
+    bool m_bEnabled = true;  // +0x4A: true from the inline constructor; fn_7100A96F40 tests it (role unproven)
+    AkUInt8 pad_4B[0x5];
 };
 
 // The capture writer TUnk_A03900 writes through (TUnk_A03900Writer), on the stream manager (table 0x7100E5E9C8, no RTTI, no destructor slots; 0x10 bytes,
