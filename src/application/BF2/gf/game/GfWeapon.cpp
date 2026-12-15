@@ -2425,7 +2425,7 @@ GF_OBJ_HANDLE* GfGameUtil::getWeaponOwner(GF_OBJ_HANDLE* handle) {
         return owner;
     }
     GfObjSetupWeapon* weapon = mm::mtl::rttiCast<GfObjSetupWeapon>(setup);
-    if (weapon == nullptr || append->m_appends[1].size() == 0 || weapon->m_param.pad_98.m_secondList) {
+    if (weapon == nullptr || append->m_appends[1].size() == 0 || weapon->m_param.m_append.m_secondList) {
         return owner;
     }
     return GfMountManager::getHandle(owner, static_cast<GFATTACH>(0), static_cast<OPTMNT>(3));

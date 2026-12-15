@@ -846,18 +846,18 @@ GF_OBJ_HANDLE* GfObjFactory::createFieldObj(const GfInitParamFobj& param) {
 void fn_710060ACC0(GfAppendHandles& handles, GfInitParamWeapon& param, GfAppendInfo& info) {
     if (param.m_rightOnly) {
         if (static_cast<unsigned int>(info.m_appends[info.m_list].size()) != 0) {
-            param.pad_98 = *info.m_appends[info.m_list][0];
+            param.m_append = *info.m_appends[info.m_list][0];
             GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
             (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[0] = handle;
         }
     } else if (!param.m_leftOnly) {
         for (unsigned int i = 0; i < static_cast<unsigned int>(info.m_appends[info.m_list].size()); i++) {
-            param.pad_98 = *info.m_appends[info.m_list][i];
+            param.m_append = *info.m_appends[info.m_list][i];
             GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
             (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[i] = handle;
         }
     } else if (static_cast<unsigned int>(info.m_appends[info.m_list].size()) > 1) {
-        param.pad_98 = *info.m_appends[info.m_list][1];
+        param.m_append = *info.m_appends[info.m_list][1];
         GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
         (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[1] = handle;
     }
@@ -902,7 +902,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
     }
     GfAppendHandles* handles = GfMountManager::getAppendHandles(param.m_parentHandle, GFATTACH(param.m_attach));
     if (handles == nullptr) {
-        handles = &param.pad_130;
+        handles = &param.m_handles;
     } else {
         GF_OBJ_HANDLE* const* objs = handles->getObjHandles();
         for (int i = 0; i < 10; i++) {
@@ -925,7 +925,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
 
 GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, unsigned int id, GF_OBJ_HANDLE* owner,
                                                       GF_OBJ_HANDLE* blade) {
-    if (param.pad_1e8) {
+    if (param.m_noDriver) {
         GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH(param.m_attach), param.m_parentHandle, param.m_bladeId, blade);
     } else {
         GfAppendUtil::setupEnemyBlade(GFATTACH(param.m_attach), param.m_parentHandle, id, owner, blade);
@@ -935,7 +935,7 @@ GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, 
     GfAppendInfo* appendInfo = found == nullptr ? &info : found;
     GfAppendHandles* handles = GfMountManager::getAppendHandles(param.m_parentHandle, GFATTACH(param.m_attach));
     if (handles == nullptr) {
-        handles = &param.pad_130;
+        handles = &param.m_handles;
     } else {
         GF_OBJ_HANDLE* const* objs = handles->getObjHandles();
         for (int i = 0; i < 10; i++) {
@@ -945,7 +945,7 @@ GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, 
         }
     }
     for (unsigned int i = 0; i < static_cast<unsigned int>(appendInfo->m_appends[appendInfo->m_list].size()); i++) {
-        param.pad_98 = *appendInfo->m_appends[appendInfo->m_list][i];
+        param.m_append = *appendInfo->m_appends[appendInfo->m_list][i];
         GF_OBJ_HANDLE* handle = fn_710060B460(param, owner, blade);
         if (handles != nullptr) {
             (handles->m_useSecond ? handles->m_secondHandles : handles->m_handles)[i] = handle;

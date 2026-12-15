@@ -2398,7 +2398,7 @@ GfAssetSetupWeapon::GfAssetSetupWeapon() {}
 
 void GfAssetSetupWeapon::setup(GF_ASSET_HANDLE* handle, const GfInitParamWeapon& param) {
     setupParam(handle, param);
-    m_append = param.pad_98;
+    m_append = param.m_append;
     if (getMdlFile(getAssetType()) == nullptr || *getMdlFile(getAssetType()) == '\0') {
         GfAssetManager::destroy(m_handle);
         m_handle = reinterpret_cast<GF_ASSET_HANDLE*>(-1);

@@ -315,8 +315,8 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GfObjSetupWeapon* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupWeapon(param);
     info->m_setup = setup;
     setup->m_bladeSet = param.m_bladeSet;
-    setup->m_mountIndex = param.pad_98.getMountIndex();
-    setup->m_secondList = param.pad_98.m_secondList;
+    setup->m_mountIndex = param.m_append.getMountIndex();
+    setup->m_secondList = param.m_append.m_secondList;
     return setup;
 }
 

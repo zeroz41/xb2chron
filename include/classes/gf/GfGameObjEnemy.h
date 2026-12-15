@@ -18,21 +18,25 @@ public:
     // leaveEnemyObj finds a genus's entry by DataParamAcc::getGenus and erases the handle from its heap list,
     // deleting the list once it is empty
     struct GINFO {
-        unsigned int pad_0;  // the genus (DataParamAcc::getGenus)
-        mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>* pad_8;
+        unsigned int m_genus;  // DataParamAcc::getGenus (the name is not the original's)
+        // the entered enemies of the genus (the names are not the original's)
+        mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>* m_members;
     };
     // two enemies whose genus link calcGenusLink works out (24 bytes; update queues them)
     struct Pair {
         Pair() = default;
         // enterEnemyObj queues a pair so (no link yet, no bones)
         Pair(GF_OBJ_HANDLE* first, GF_OBJ_HANDLE* second)
-            : pad_0(first), pad_8(second), pad_10(false), pad_12(-1), pad_14(-1) {}
+            : m_first(first), m_second(second), m_linked(false), m_firstBone(-1), m_secondBone(-1) {}
 
-        GF_OBJ_HANDLE* pad_0;  // none: -1
-        GF_OBJ_HANDLE* pad_8;  // none: -1
-        bool pad_10;  // calcGenusLink clears and sets it
-        short pad_12;
-        short pad_14;  // a bone index, -1 for none (calcGenusLink's getBoneTransform)
+        // the two enemies, -1 for none (the names are not the original's)
+        GF_OBJ_HANDLE* m_first;
+        GF_OBJ_HANDLE* m_second;
+        bool m_linked;  // calcGenusLink clears and sets it: in range and in sight (the name is not the original's)
+        // each one's search base bone index, -1 until looked up (calcGenusLink's getBoneTransform; the names are not
+        // the original's)
+        short m_firstBone;
+        short m_secondBone;
     };
 
     GfGameObjEnemy() {}  // inline: GfGameObj::initialize builds it in place
@@ -40,14 +44,15 @@ public:
     // works out up to 8 queued pairs' genus links, each queued again, until the first one comes round again
     void update(const fw::UpdateInfo& info);
     void calcGenusLink(Pair& pair);
-    // GfFieldEnemySensor::update calls it: whether the object is in pad_1890; false with no instance or for a
+    // GfFieldEnemySensor::update calls it: whether the object is in m_linkedObjs; false with no instance or for a
     // battle object
     static bool isGenusLink(GF_OBJ_HANDLE* handle);
 
-    mm::mtl::FixedList<GINFO, 64> pad_8;
-    mm::mtl::FixedList<GF_OBJ_HANDLE*, 256> pad_670;
-    mm::mtl::FixedList<GF_OBJ_HANDLE*, 256> pad_1890;
-    mm::mtl::FixedQueue<Pair, 1024> pad_2ab0;  // update's pairs
+    // the names of these four are not the original's
+    mm::mtl::FixedList<GINFO, 64> m_genusInfos;  // one per genus of the entered enemies
+    mm::mtl::FixedList<GF_OBJ_HANDLE*, 256> m_enemies;  // the entered (linkable, not blade) enemies
+    mm::mtl::FixedList<GF_OBJ_HANDLE*, 256> m_linkedObjs;  // the enemies a genus link reached (isGenusLink)
+    mm::mtl::FixedQueue<Pair, 1024> m_pairs;  // update's pairs
     void enterEnemyObj(GF_OBJ_HANDLE* handle);  // GfGameObj::flushEvent: an object entered the game
     void leaveEnemyObj(GF_OBJ_HANDLE* handle);  // GfGameObj::flushEvent: an object left the game
 };
