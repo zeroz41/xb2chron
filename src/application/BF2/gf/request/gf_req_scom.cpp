@@ -327,7 +327,7 @@ GF_SCOM_HANDLE* SCOM_DESTROY_GAME_OBJ::create(GF_OBJ_HANDLE* handle, float time,
 bool SCOM_CREATE_PARTY_OBJ::exec(fw::UpdateInfo const&) {
     GfGameParty::recalcHierarchy();
     PartyLeaderInfo leader;
-    leader.pad_4 = false;
+    leader.m_hasTransform = false;
     leader.pad_0 = m_info.pad_C;
     GfGameUnit::createParty(leader);
     GfGameParty::getHandleByHierarchy(1);

@@ -17,10 +17,10 @@ class GfFieldLocalSteer {
 public:
     // what create takes; the class keeps a copy (create copies it whole). Defaults from dispose
     struct CreateInfo {
-        CreateInfo() : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_8(2.0f), pad_c(1.0f), pad_10(0.5f),
+        CreateInfo() : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_rayLength(2.0f), pad_c(1.0f), pad_10(0.5f),
                        pad_14(true), pad_18(nullptr) {}
         GF_OBJ_HANDLE* m_handle;  // -1 without one
-        float pad_8;
+        float m_rayLength;  // castRay's line length (the name is not the original's)
         float pad_c;
         float pad_10;
         bool pad_14;
@@ -30,8 +30,8 @@ public:
     class UpdateInfo {
     public:
         mm::Vec3 m_goalPos;  // the behavior's m_goalPos (the name is not the original's)
-        // the frame's time: update adds it to pad_24 (seconds; the behaviors pass their delta time; the name is not
-        // the original's)
+        // the frame's time: update adds it to m_avoidTime (seconds; the behaviors pass their delta time; the name is
+        // not the original's)
         float m_deltaTime;
     };
     template <typename T>
@@ -41,26 +41,28 @@ public:
     ~GfFieldLocalSteer() { dispose(); }
     void create(const CreateInfo& info);
     void dispose();
-    // whether it has an object and pad_24 (seconds, as the 5.0 limit reads) passed 5
+    // whether it has an object and m_avoidTime (seconds, as the 5.0 limit reads) passed 5
     bool isTimeOutCollide() const;
     // the steering angle: the tween's value (the name is getCurAngle's)
     float getCurAngle() const;
     // in turned by the steering into out (GfComBehaviorMob::moveToGoal passes its velocity as both; out of line,
     // 0x71002D0C94)
     void apply(mm::Vec3& out, const mm::Vec3& in) const;
-    // a line test (flags 2, all groups) against the characters from the object towards pos, at most pad_8 long
+    // a line test (flags 2, all groups) against the characters from the object towards pos, at most m_rayLength long
     // and raised by pad_c
     void castRay(const mm::Vec3& pos);  // 0x71002D0610
     void update(const UpdateInfo& info);  // 0x71002D0798
 
     CreateInfo m_info;
-    bool pad_20;
-    float pad_24;
+    // the names of these two are not the original's: update sets it when castRay's hits hold a character in the
+    // way (it clears it first)
+    bool m_avoiding;
+    float m_avoidTime;  // update adds the frame's time while m_avoiding holds, else clears it (seconds)
     TGfTween<float> m_angle;  // getCurAngle's value; create resets it to 0
     fw::TColiCheckResult<256> m_result;  // castRay's line test (0x5020 bytes: hits, count, hit flag)
 };
 
-// advances navi to its next point once the steering is on and pos is within the steering's pad_8 of the next
+// advances navi to its next point once the steering is on and pos is within the steering's m_rayLength of the next
 // point (all its callers are behaviour states)
 void validateGmkRouteNaviConsideringGfLocalSteer(gmk::GmkRouteNavi& navi, const GfFieldLocalSteer& steer,
                                                  const mm::Vec3& pos);

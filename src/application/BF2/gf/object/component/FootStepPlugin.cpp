@@ -27,11 +27,11 @@ void FootStepPlugin::setAnkleHeight(gf::GfComBehavior& behavior) {
         param = list->getAdapter(0).get<Param>();
     }
     if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
-        caster->m_waterDepthLimit = param->pad_4 * 0.01f;
+        caster->m_waterDepthLimit = param->m_ankleHeight * 0.01f;
     }
     if (GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)) {
         const char* variable = SND_VAR_WATER_THRESOULD_NAME;
-        int threshold = param->pad_4;
+        int threshold = param->m_ankleHeight;
         sound->m_variables.setVariable(variable, threshold);
     }
 }
@@ -49,7 +49,7 @@ void FootStepPlugin::update(gf::GfComBehavior& behavior, fw::UpdateInfo const&) 
         mm::mtl::IntrusivePtr<fw::ParamList> list = fw::ParamManager::get()->m_paramLists[24];
         param = list->getAdapter(0).get<Param>();
     }
-    float runSpeed = param->pad_0 / 3.6f;
+    float runSpeed = param->m_runSpeed / 3.6f;
     MsgObjectGetVelocity msg;
     GfObj* owner = behavior.getObj();
     owner->sendMessage(owner, msg);  // asks itself

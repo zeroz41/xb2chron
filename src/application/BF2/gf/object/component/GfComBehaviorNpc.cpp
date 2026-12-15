@@ -408,7 +408,7 @@ void GfComBehaviorNpc::setup() {
         GfGameStuckMeter::CreateInfo stuckInfo;
         stuckInfo.m_minSpeedSq = 0.0f;  // the original stores 0 before setColiObj, then the square below
         stuckInfo.setColiObj(coli);
-        stuckInfo.m_minSpeedSq = stuckInfo.pad_0 * stuckInfo.pad_0;
+        stuckInfo.m_minSpeedSq = stuckInfo.m_minSpeed * stuckInfo.m_minSpeed;
         m_stuckMeter.create(stuckInfo);
     }
     GfGameDepopMeter::CreateInfo depopInfo;

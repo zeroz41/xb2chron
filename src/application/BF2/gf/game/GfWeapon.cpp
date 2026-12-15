@@ -233,10 +233,10 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                     param.m_objId = id;
                     if (i == 0 && j == 0) {
                         param.pad_1a8 = leader.pad_0;
-                        if (leader.pad_4) {
+                        if (leader.m_hasTransform) {
                             param.m_hasTransform = true;
-                            param.m_initialPos = leader.pad_10;
-                            param.m_initialRot = mm::Vec3(0.0f, leader.pad_20, 0.0f);
+                            param.m_initialPos = leader.m_initialPos;
+                            param.m_initialRot = mm::Vec3(0.0f, leader.m_initialRotY, 0.0f);
                         }
                     }
                     if (j == 2) {
@@ -266,10 +266,10 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                     param.pad_1a0 = scene->isRide(i);
                     if (i == 0) {
                         param.pad_1a8 = leader.pad_0;
-                        if (leader.pad_4) {
+                        if (leader.m_hasTransform) {
                             param.m_hasTransform = true;
-                            param.m_initialPos = leader.pad_10;
-                            param.m_initialRot = mm::Vec3(0.0f, leader.pad_20, 0.0f);
+                            param.m_initialPos = leader.m_initialPos;
+                            param.m_initialRot = mm::Vec3(0.0f, leader.m_initialRotY, 0.0f);
                         }
                     }
                     GfObjFactory::createDriver(param);

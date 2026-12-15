@@ -52,8 +52,8 @@ namespace gf {
 void validateGmkRouteNaviConsideringGfLocalSteer(gmk::GmkRouteNavi& navi, const GfFieldLocalSteer& steer,
                                                  const mm::Vec3& pos) {
     if (navi.m_info.isValid() && navi.m_acc.isValid() && navi.pad_80 &&
-        steer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && steer.pad_20) {
-        if ((navi.m_targetPos - pos).length() < steer.m_info.pad_8) {
+        steer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && steer.m_avoiding) {
+        if ((navi.m_targetPos - pos).length() < steer.m_info.m_rayLength) {
             navi.updateNextPos();
         }
     }
@@ -86,7 +86,7 @@ bool execEndSchedule(fw::ComponentObject& com) {
     return comAsm->execCmd(cmd.m_str, AnimLayer(0));
 }
 
-GfFieldLocalSteer::GfFieldLocalSteer(const CreateInfo* info) : pad_20(false), pad_24(0.0f) {
+GfFieldLocalSteer::GfFieldLocalSteer(const CreateInfo* info) : m_avoiding(false), m_avoidTime(0.0f) {
     if (info) {
         create(*info);
     }
@@ -110,7 +110,7 @@ bool GfFieldLocalSteer::isTimeOutCollide() const {
     if (m_info.m_handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return false;
     }
-    return pad_24 > 5.0f;
+    return m_avoidTime > 5.0f;
 }
 
 float GfFieldLocalSteer::getCurAngle() const {
@@ -169,7 +169,7 @@ void GfFieldUndulator::update(mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame, 
     }
 }
 
-GfFieldPitchRollController::GfFieldPitchRollController(const CreateInfo* info) : pad_10(nullptr), m_seq(nullptr), pad_28(0.0f), pad_2c(0.0f), pad_30(false), pad_31(false) {
+GfFieldPitchRollController::GfFieldPitchRollController(const CreateInfo* info) : m_solver(nullptr), m_seq(nullptr), pad_28(0.0f), pad_2c(0.0f), pad_30(false), pad_31(false) {
     if (info) {
         create(*info);
     }
@@ -182,7 +182,7 @@ void GfFieldPitchRollController::create(const CreateInfo& info) {
 }
 
 void GfFieldPitchRollController::dispose() {
-    pad_10 = nullptr;
+    m_solver = nullptr;
     m_seq = nullptr;
     m_info = CreateInfo();
 }
@@ -195,9 +195,9 @@ void GfFieldPitchRollController::seqInit(const gmk::GmkRouteNavi&) {
         return;
     }
     if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
-        pad_10 = ik->getSolver<fw::RotateIkSolver>(0);
-        if (pad_10 != nullptr) {
-            pad_10->fadeIn(0.0f);
+        m_solver = ik->getSolver<fw::RotateIkSolver>(0);
+        if (m_solver != nullptr) {
+            m_solver->fadeIn(0.0f);
             m_seq = &GfFieldPitchRollController::seqUpdate;
         }
     }
@@ -377,8 +377,8 @@ void GfEnemyFieldMoveSpeed::update(float deltaTime) {
 }
 
 GfFieldLookIk::GfFieldLookIk(GF_OBJ_HANDLE* handle)
-    : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_solverIndex(3), pad_c(5.0f), pad_10(2.35619450f),
-      pad_14(1.04719758f), m_fadeTime(0.7f), pad_1c(true), pad_20(mm::Vec3::zero), pad_30(false) {
+    : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_solverIndex(3), m_lookAtRange(5.0f), m_maxYaw(2.35619450f),
+      m_maxPitch(1.04719758f), m_fadeTime(0.7f), m_enabled(true), m_target(mm::Vec3::zero), m_looking(false) {
     if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         dispose();
         m_handle = handle;
@@ -386,7 +386,7 @@ GfFieldLookIk::GfFieldLookIk(GF_OBJ_HANDLE* handle)
 }
 
 void GfFieldLookIk::dispose() {
-    pad_30 = false;
+    m_looking = false;
     if (m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         GfObjAcc acc(m_handle);
         if (!acc.isDestroy() && !acc.testFlag(17)) {
@@ -410,20 +410,20 @@ void GfFieldLookIk::create(GF_OBJ_HANDLE* handle, const CBdatWrapper& bdat, int 
     m_handle = handle;
     unsigned char lookAt = Bdat::getValCheckU8(bdat.m_fp, "LookAt", id);
     if (lookAt != 0) {
-        pad_c = Bdat::getValCheckU16(bdat.m_fp, "LookAtRange", id);
+        m_lookAtRange = Bdat::getValCheckU16(bdat.m_fp, "LookAtRange", id);
         if (lookAt >= 3) {
             dispose();
         } else {
             m_solverIndex = s_lookAtSolvers[lookAt];
-            pad_1c = true;
+            m_enabled = true;
         }
     } else {
-        pad_1c = false;
+        m_enabled = false;
     }
 }
 
 void GfFieldLookIk::update(float) {
-    if (m_handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1) || !pad_1c) {
+    if (m_handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1) || !m_enabled) {
         return;
     }
     GfObjAcc acc(m_handle);
@@ -460,16 +460,16 @@ void GfFieldLookIk::updateIkSolver(T& solver) {
     }
     if (solver.getFadeType() == fw::IkFadeSolver::FADE_NONE) {
         bool matched = isCondMatched(target);
-        bool prev = pad_30;
+        bool prev = m_looking;
         if (matched && !prev) {
             solver.fadeIn(m_fadeTime);
         } else if (!matched && prev) {
             solver.fadeOut(m_fadeTime);
         }
-        pad_30 = matched;
+        m_looking = matched;
     }
-    pad_20 = pad_20 + (target - pad_20) * 0.2f;
-    solver.setTarget(pad_20);
+    m_target = m_target + (target - m_target) * 0.2f;
+    solver.setTarget(m_target);
 }
 
 bool GfFieldLookIk::findTargetPos(mm::Vec3& pos) const {
@@ -507,7 +507,7 @@ bool GfFieldLookIk::isCondMatched(const mm::Vec3& target) const {
         return false;
     }
     float dist = dir.length();
-    if (pad_c < dist) {
+    if (m_lookAtRange < dist) {
         return false;
     }
     float scale = 1.0f / dist;
@@ -519,7 +519,7 @@ bool GfFieldLookIk::isCondMatched(const mm::Vec3& target) const {
     mm::Quat inv = mm::Quat::inverse(rotation);
     mm::Vec3 local = inv.rotate(dir);
     float pitch = mm::normalizeRadian(mm::fabs(::atan2f(local.y, ::sqrtf(local.x * local.x + local.z * local.z))));
-    if (pad_14 < pitch) {
+    if (m_maxPitch < pitch) {
         return false;
     }
     mm::Vec3 flat(local.x, 0.0f, local.z);
@@ -528,7 +528,7 @@ bool GfFieldLookIk::isCondMatched(const mm::Vec3& target) const {
     }
     flat.normalize();
     float yaw = mm::normalizeRadian(mm::fabs(::atan2f(flat.x, flat.z)));
-    if (pad_10 < yaw) {
+    if (m_maxYaw < yaw) {
         return false;
     }
     return true;
@@ -657,7 +657,7 @@ GfGameStuckMeter::GfGameStuckMeter(const CreateInfo* info)
 
 void GfGameStuckMeter::create(const CreateInfo& info) {
     dispose();
-    m_info.pad_0 = info.pad_0;
+    m_info.m_minSpeed = info.m_minSpeed;
     m_info.m_stuckDelay = info.m_stuckDelay;
     m_info.m_coli = info.m_coli;
     if (m_info.m_coli != nullptr) {

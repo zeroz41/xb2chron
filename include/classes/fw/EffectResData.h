@@ -78,7 +78,8 @@ struct EffectAnnotationData {
     // the state name without its "_00", "_01" or "_02": type 5 registers leave annotations of "%s_%02d" 0 to 2
     mm::mtl::FixStr<32> m_baseName;
     unsigned int pad_c0;
-    // a scale procMsgFxBuff and procMsgFxWeapon hand effectStart (times the caster's m_effectScale unless m_fixedScale is set)
+    // a scale procMsgFxBuff and procMsgFxWeapon hand effectStart (times the caster's m_effectScale unless
+    // m_fixedScale is set)
     float m_scale;
     unsigned int pad_c8;
     mm::Vec3 m_position;
