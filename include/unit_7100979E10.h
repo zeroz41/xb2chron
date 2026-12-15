@@ -24,9 +24,11 @@ struct AkNodeListEntry {
     AkUInt8 pad_8[0x10];
 };
 
-// TUnk_E54108's list at +0x110 (0x10 bytes; it and its items are given back to pool 2). Role names, not the
-// original's.
+// TUnk_E54108's list at +0x110 (0x10 bytes; it and its items are given back to pool 2); fn_7100975980 fills one
+// with the nodes' lists (inferred: the SDK's CAkStingers::StingerArray). Role names, not the original's.
 struct AkNodeEntryList {
+    AkNodeEntryList() : m_items(0), m_length(0), m_reserved(0) {}
+
     AkNodeListEntry* m_items;
     AkUInt32 m_length;
     AkUInt32 m_reserved;
@@ -38,6 +40,62 @@ struct AkNodeEntryList {
             m_items = 0;
             m_reserved = 0;
         }
+    }
+    // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray role: reallocates a block it has, else
+    // allocates one and moves the items over); pool 2.
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
+        size_t cbNewSize = sizeof(AkNodeListEntry) * uNewReserve;
+        AkNodeListEntry* pNewItems;
+        if (m_items) {
+            pNewItems = static_cast<AkNodeListEntry*>(fn_710096C390(2, m_items, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            AkUInt32 cItems = m_length;
+            pNewItems = static_cast<AkNodeListEntry*>(fn_710096C370(2, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_items && m_items != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) AkNodeListEntry;
+                    pNewItems[i] = m_items[i];
+                }
+                fn_710096C3B0(2, m_items);
+            }
+        }
+        m_items = pNewItems;
+        m_reserved = uNewReserve;
+        return true;
+    }
+    // By half the reserve, at least one item (out of line: fn_7100977F20).
+    bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
+    // Room for in_uReserve items (the SDK's AkArray::Reserve role).
+    AKRESULT Reserve(AkUInt32 in_uReserve) {
+        if (in_uReserve <= m_reserved) {
+            return AK_Success;
+        }
+        if (!GrowArray(in_uReserve - m_reserved)) {
+            return AK_InsufficientMemory;
+        }
+        return AK_Success;
+    }
+    // Appends a copy of in_rItem, null when the list cannot grow (the SDK's AkArray::AddLast role).
+    AkNodeListEntry* AddLast(const AkNodeListEntry& in_rItem) {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_reserved) {
+            AkNodeListEntry* pEnd = m_items + m_length++;
+            if (pEnd) {
+                *pEnd = in_rItem;
+            }
+            return pEnd;
+        }
+        return 0;
     }
 };
 
@@ -72,6 +130,12 @@ public:
     void fn_7100975B80(bool& out_bOwn, AkInt32& out_value);
     // m_bOwnTiming and the own tempo (0 without own timing) (fn_71009C9D60 asks).
     void fn_7100975BF0(bool& out_bOwnTiming, AkReal32& out_fTempo);
+    // Adds the list at +0x110 to io_pList after the parents' (slot 8, from the top down), each item replacing the one
+    // with its key (inferred: the SDK's CAkMusicNode::GetStingers; TUnk_971F40::fn_71009728E0 asks).
+    void fn_7100975980(AkNodeEntryList* io_pList);
+    // Sets the list at +0x110 to the in_uNumEntries items of in_pEntries (made on first use with room for them), or
+    // gives it back for none (fn_7100974800 hands it the bank data's; inferred: the SDK's CAkMusicNode::SetStingers).
+    AKRESULT fn_7100974BC0(const AkNodeListEntry* in_pEntries, AkUInt32 in_uNumEntries);
     // Slot 21 (fn_7100974EE0, not written): the track and the segment hand kinds other than 4 to it.
     bool fn_7100977330(AkNodeActionParams& io_params) override;
     // Slot 22 (fn_7100975080, not written): kinds 0..2 of io_params, holding a reference meanwhile; the segment hands

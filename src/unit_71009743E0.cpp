@@ -27,6 +27,30 @@ TUnk_E54108::~TUnk_E54108() {
     releaseEntries();
 }
 
+void TUnk_E54108::fn_7100975980(AkNodeEntryList* io_pList) {
+    if (fn_7100975EB0()) {
+        static_cast<TUnk_E54108*>(fn_7100975EB0())->fn_7100975980(io_pList);
+    }
+    AkNodeEntryList* pEntries = m_pEntries;
+    if (pEntries) {
+        for (AkNodeListEntry* it = pEntries->m_items; it != pEntries->m_items + pEntries->m_length; ++it) {
+            AkNodeListEntry* pItem = io_pList->m_items;
+            while (pItem != io_pList->m_items + io_pList->m_length) {
+                if (pItem->m_uKey == it->m_uKey) {
+                    AkNodeListEntry* pLast = io_pList->m_items + io_pList->m_length - 1;
+                    if (pItem < pLast) {
+                        *pItem = *pLast;
+                    }
+                    --io_pList->m_length;
+                } else {
+                    ++pItem;
+                }
+            }
+            io_pList->AddLast(*it);
+        }
+    }
+}
+
 void TUnk_E54108::fn_7100A4CC40() {}
 
 void TUnk_E54108::fn_7100A4CC50() {}
@@ -108,6 +132,57 @@ void TUnk_E54528::fn_7100A4CB80(AkNodeObjectKey in_id) {
     if (ppChild) {
         fn_7100A4CB70(*ppChild);
     }
+}
+
+void TUnk_E54528::fn_7100A4CC30(const AkNodeObjectKey* in_pKeys, AkUInt32 in_uCount) {
+    for (AkUInt32 i = 0; i < in_uCount; ++i) {
+        fn_7100A4CB60(in_pKeys[i]);
+    }
+    if (m_children.m_length > in_uCount) {
+        TUnk_A4BE10** it = m_children.m_items;
+        while (it != m_children.m_items + m_children.m_length) {
+            bool bFound = false;
+            for (AkUInt32 i = 0; i < in_uCount; ++i) {
+                if ((*it)->m_key == in_pKeys[i].m_id) {
+                    bFound = true;
+                    break;
+                }
+            }
+            if (bFound) {
+                ++it;
+            } else {
+                fn_7100A4CB70(*it);
+            }
+        }
+    }
+}
+
+void TUnk_E54528::fn_7100A4CC80(AkUInt32& io_uNumItems, TUnk_A4CC80Info* out_pInfos, AkUInt32& io_uIndex,
+                                AkUInt32 in_iDepth) {
+    for (TUnk_A4BE10** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        if (io_uIndex < io_uNumItems) {
+            out_pInfos[io_uIndex].m_id = (*it)->m_key;
+            out_pInfos[io_uIndex].m_parentId = (*it)->fn_7100975EB0()->m_key;
+            out_pInfos[io_uIndex].m_iDepth = in_iDepth;
+        }
+        ++io_uIndex;
+        if (io_uIndex == io_uNumItems) {
+            break;
+        }
+        (*it)->fn_7100A4CC80(io_uNumItems, out_pInfos, io_uIndex, in_iDepth + 1);
+        if (io_uIndex == io_uNumItems) {
+            break;
+        }
+    }
+}
+
+template <typename T, AkUInt32 N>
+T* AkNodeHybridArray<T, N>::fn_71009780C0(AkUInt32 in_key, bool& out_bExists) {
+    T* pItem = BinarySearchAdd(in_key, out_bExists);
+    if (pItem) {
+        return Insert((AkUInt32)(pItem - m_items));
+    }
+    return AddLast();
 }
 
 void TUnk_E54528::fn_7100A4B310(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,

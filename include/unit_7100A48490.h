@@ -432,6 +432,26 @@ struct AkNodeHybridArray {
         T* pItem = BinarySearch(in_key, bFound);
         return bFound ? pItem : 0;
     }
+    // The search as fn_71009780C0 runs it: the item pointer is formed from m_items after out_bFound is written.
+    T* BinarySearchAdd(AkUInt32 in_key, bool& out_bFound) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            AkUInt32 pivotKey = m_items[iPivot]->m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return m_items + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_items + iBase;
+    }
     void Unset(AkUInt32 in_key) {
         bool bFound;
         T* pItem = BinarySearch(in_key, bFound);
@@ -443,9 +463,72 @@ struct AkNodeHybridArray {
             --m_length;
         }
     }
-    // The item of in_key, inserted (null without memory) when missing; out_bExists says which (fn_71009780C0,
-    // unit_71009743E0, not written; the SDK's AkSortedKeyArray::Set role, inferred).
+    // A new item at in_key's place by the search (also when the key is there already; out_bExists says so), null
+    // without memory (fn_71009780C0, unit_71009743E0; inferred: the SDK's AkSortedKeyArray::AddNoSetKey).
     T* fn_71009780C0(AkUInt32 in_key, bool& out_bExists);
+    // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray over its hybrid allocator, inferred: up to
+    // N bytes the items stay in m_buffer; blocks are pool 0, alignment 1). Out of line: fn_7100977480 (unit_71009743E0).
+    bool GrowArray(AkUInt32 in_uGrowBy);
+    // The block for in_uSize bytes: m_buffer up to N bytes, else pool 0 (alignment 1) (the SDK's
+    // AkHybridAllocator::Alloc role, inferred).
+    void* Alloc(size_t in_uSize) {
+        if (in_uSize <= N) {
+            return m_buffer;
+        }
+        return fn_710096C380(0, in_uSize, 1);
+    }
+    // in_pCurrent resized to in_uNewSize bytes: m_buffer up to N bytes, a reallocated block, or a new block with the
+    // buffer's items copied over (the SDK's AkHybridAllocator::ReAlloc role, inferred).
+    void* ReAlloc(void* in_pCurrent, size_t in_uOldSize, size_t in_uNewSize) {
+        if (in_uNewSize <= N) {
+            return m_buffer;
+        }
+        if (in_pCurrent != m_buffer) {
+            return fn_710096C3A0(0, in_pCurrent, in_uNewSize, 1);
+        }
+        void* pAddress = fn_710096C380(0, in_uNewSize, 1);
+        if (!pAddress) {
+            return 0;
+        }
+        AKPLATFORM::AkMemCpy(pAddress, m_buffer, (AkUInt32)in_uOldSize);
+        return pAddress;
+    }
+    // Gives a block back unless it is m_buffer (the SDK's AkHybridAllocator::Free role, inferred).
+    void Free(void* in_pAddress) {
+        if (in_pAddress != m_buffer) {
+            fn_710096C3B0(0, in_pAddress);
+        }
+    }
+    // By half the reserve, at least one item.
+    bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
+    // A new item at the end, null without memory (the SDK's AkArray::AddLast role).
+    T* AddLast() {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_reserved) {
+            T* pEnd = m_items + m_length++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // A new item at in_uIndex, the following ones moved up by one; null without memory (the SDK's AkArray::Insert role).
+    T* Insert(AkUInt32 in_uIndex) {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_reserved) {
+            if (in_uIndex < m_length) {
+                AKPLATFORM::AkMemMove(m_items + in_uIndex + 1, m_items + in_uIndex, (m_length - in_uIndex) * sizeof(T));
+            }
+            ++m_length;
+            return m_items + in_uIndex;
+        }
+        return 0;
+    }
 
     void term() {
         if (m_items) {
@@ -1091,6 +1174,10 @@ public:
     AKRESULT fn_7100A4CB60(AkNodeObjectKey in_id) override;
     void fn_7100A4CB70(TUnk_A4BE10* in_pChild) override;
     void fn_7100A4CB80(AkNodeObjectKey in_id) override;
+    // Slots 16 and 18 (fn_7100976180, fn_71009762C0): the same bodies as TUnk_E59D90's.
+    void fn_7100A4CC30(const AkNodeObjectKey* in_pKeys, AkUInt32 in_uCount) override;
+    void fn_7100A4CC80(AkUInt32& io_uNumItems, TUnk_A4CC80Info* out_pInfos, AkUInt32& io_uIndex,
+                       AkUInt32 in_iDepth) override;
     // Slot 19 (fn_71009763E0): hands its arguments to each child in m_children.
     void fn_7100A4B310(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,
                        AkNodeArray<TUnk_SwitchArg>& io_gameSyncs, bool in_bIsActive, TUnk_A70410* in_pGameObj,
