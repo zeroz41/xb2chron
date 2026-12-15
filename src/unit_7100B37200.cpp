@@ -36,18 +36,19 @@ AkReal32 TUnk_E60678::fn_7100B3CE90() { return m_pGameObj->m_pTracker->fn_7100A7
 
 bool TUnk_E60678::fn_7100B3CED0() { return m_pGameObj->m_pTracker->fn_7100A71D80(); }
 
-void TUnk_E60678::fn_7100B3CEE0() {
-    m_part.fn_7100B2A790();
+void TUnk_E60678::fn_7100B3CEE0(AkUInt32 in_uKey, AkUInt32 in_uId, const SpatialImageSettings& in_settings,
+                                 const char* in_pName) {
+    m_part.fn_7100B2A790(in_uKey, in_uId, in_settings, in_pName);
     m_pGameObj->m_pTracker->fn_7100A737C0();
 }
 
-void TUnk_E60678::fn_7100B3CF20() {
-    m_part.fn_7100B2A8C0();
+void TUnk_E60678::fn_7100B3CF20(AkUInt32 in_uKey, AkUInt32 in_uId) {
+    m_part.fn_7100B2A8C0(in_uKey, in_uId);
     m_pGameObj->m_pTracker->fn_7100A737C0();
 }
 
-void TUnk_E60678::fn_7100B3CF60() {
-    m_part.fn_7100B2A940();
+void TUnk_E60678::fn_7100B3CF60(AkUInt32 in_uKey) {
+    m_part.fn_7100B2A940(in_uKey);
     m_pGameObj->m_pTracker->fn_7100A737C0();
 }
 

@@ -144,15 +144,257 @@ extern AkUInt32 g_spatialProcessorValue;
 // What TUnk_E60678 holds at +0x70 (role name, not the original's; known only by the calls below).
 class TUnk_E60678;
 
+// The items below hold what looks like the SDK's image sources (inferred from the shape only: keyed by an id within
+// a key that is 0 for a default list, a 0x2A-byte parameter block, a 0x14-byte block of a count and four ids, and a
+// pool-9 string; AkImageSourceParams / AkImageSourceTexture / AkString). Role names, not the original's.
+
+// A string that owns its pool-9 copy when m_bOwner (inferred: the SDK's AkString; fn_7100B2A790 assigns one).
+struct SpatialOwnedString {
+    SpatialOwnedString() : m_pStr(0), m_bOwner(false) {}
+    ~SpatialOwnedString() { Term(); }
+    void Term() {
+        if (m_pStr && m_bOwner) {
+            fn_710096C3B0(9, m_pStr);
+            m_bOwner = false;
+        }
+        m_pStr = 0;
+    }
+    // Points at in_pStr, then copies it into a pool-9 block of its own (inferred AkString's assignment and AllocCopy;
+    // an empty string leaves it null, a failed allocation leaves it null and not owned).
+    SpatialOwnedString& operator=(const char* in_pStr) {
+        Term();
+        m_pStr = const_cast<char*>(in_pStr);  // owned only once AllocCopy has copied it
+        AllocCopy();
+        return *this;
+    }
+    void AllocCopy() {
+        if (m_pStr && !m_bOwner) {
+            const char* pRefStr = m_pStr;
+            AkUInt32 uLen = (AkUInt32)strlen(pRefStr);
+            if (uLen > 0) {
+                m_pStr = static_cast<char*>(fn_710096C370(9, uLen + 1));
+                if (m_pStr == 0) {
+                    return;
+                }
+                memcpy(m_pStr, pRefStr, uLen + 1);
+                m_bOwner = true;
+            } else {
+                m_pStr = 0;
+            }
+        }
+    }
+    // Takes in_rFrom's string, leaving it empty (inferred AkString::Transfer).
+    void Transfer(SpatialOwnedString& in_rFrom) {
+        Term();
+        m_pStr = in_rFrom.m_pStr;
+        in_rFrom.m_pStr = 0;
+        m_bOwner = in_rFrom.m_bOwner;
+        in_rFrom.m_bOwner = false;
+    }
+
+    char* m_pStr;
+    bool m_bOwner;
+};
+
+// A pool array of items that move by their Transfer, kept sorted by key (inferred: the SDK's AkSortedKeyArray over
+// an AkArray with the transfer move policy; role name, not the original's). Set, Insert and GrowArray are out of line
+// as the original has them for TUnk_B29D00Item (fn_7100B2AE20, fn_7100B2AFA0, fn_7100B2B160).
+template <typename KEY, typename T, int TPool>
+struct SpatialTransferKeyArray : public AkPoolSortedKeyArray<KEY, T, TPool> {
+    // Grows the reserve by in_uGrowBy items, moving the items into a new block (the GrowArray role). Not identical
+    // (fn_7100B2B160 / fn_7100B2B600: the original schedules the pool argument's mov before the add, 2 instructions);
+    // kept as the one definition Set, Insert and AddLast call.
+    __attribute__((noinline)) bool GrowArray(AkUInt32 in_uGrowBy) {
+        size_t cItems = this->m_uLength;
+        AkUInt32 uNewReserve = this->m_uReserved + in_uGrowBy;
+        T* pNewItems = static_cast<T*>(fn_710096C370(TPool, sizeof(T) * uNewReserve));
+        if (!pNewItems) {
+            return false;
+        }
+        if (this->m_pItems && this->m_pItems != pNewItems) {
+            for (size_t i = 0; i < cItems; ++i) {
+                AkPlacementNew(pNewItems + i) T;
+                pNewItems[i].Transfer(this->m_pItems[i]);
+                this->m_pItems[i].~T();
+            }
+            fn_710096C3B0(TPool, this->m_pItems);
+        }
+        this->m_pItems = pNewItems;
+        this->m_uReserved = uNewReserve;
+        return true;
+    }
+    T* AddLast() {
+        AkUInt32 cItems = this->m_uLength;
+        if (cItems >= this->m_uReserved &&
+            !GrowArray(this->m_uReserved == 0 ? 1 : this->m_uReserved + (this->m_uReserved >> 1))) {
+            return 0;
+        }
+        if (cItems < this->m_uReserved) {
+            T* pEnd = this->m_pItems + this->m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // Inserts a default-built item at in_uIndex, moving the following ones up one by one (the Insert role).
+    __attribute__((noinline)) T* Insert(AkUInt32 in_uIndex) {
+        AkUInt32 cItems = this->m_uLength;
+        if (cItems >= this->m_uReserved &&
+            !GrowArray(this->m_uReserved == 0 ? 1 : this->m_uReserved + (this->m_uReserved >> 1))) {
+            return 0;
+        }
+        if (cItems < this->m_uReserved) {
+            T* pItemLast = this->m_pItems + this->m_uLength++;
+            AkPlacementNew(pItemLast) T;
+            for (T* pItem = pItemLast; pItem > this->m_pItems + in_uIndex; --pItem) {
+                pItem[0].Transfer(pItem[-1]);
+            }
+            this->m_pItems[in_uIndex].~T();
+            AkPlacementNew(this->m_pItems + in_uIndex) T;
+            return this->m_pItems + in_uIndex;
+        }
+        return 0;
+    }
+    // Takes in_rSource's block and items, leaving it empty (inferred AkArray::Transfer).
+    void Transfer(SpatialTransferKeyArray& in_rSource) {
+        this->Term();
+        this->m_pItems = in_rSource.m_pItems;
+        this->m_uLength = in_rSource.m_uLength;
+        this->m_uReserved = in_rSource.m_uReserved;
+        in_rSource.m_pItems = 0;
+        in_rSource.m_uLength = 0;
+        in_rSource.m_uReserved = 0;
+    }
+    T* Set(KEY in_key) {
+        bool bExists;
+        return Set(in_key, bExists);
+    }
+    // The item of in_key, inserted with that key when missing (the Set role).
+    __attribute__((noinline)) T* Set(KEY in_key, bool& out_bExists) {
+        T* pItem = this->BinarySearchSet(in_key, out_bExists);
+        if (!out_bExists) {
+            pItem = pItem ? Insert((AkUInt32)(pItem - this->m_pItems)) : AddLast();
+            if (pItem) {
+                pItem->m_uKey = in_key;
+            }
+        }
+        return pItem;
+    }
+};
+
+// What TUnk_B29D00's items hold besides their id (copied as two parts: 0x2A bytes, then 0x14 at +0x30).
+struct SpatialImageParams {
+    // As every item is built (fn_7100B2AE20's AddLast, fn_7100B2AFA0): position 0, 1.0, 1.0, then zeros.
+    SpatialImageParams() : m_fScaleA(1.0f), m_fScaleB(1.0f), m_fValue(0), m_uValue(0), m_uSideA(0), m_uSideB(0) {
+        m_position[0] = 0;
+        m_position[1] = 0;
+        m_position[2] = 0;
+    }
+
+    double m_position[3];    // +0x0: what sets the 8-byte alignment (inferred: a double-precision position)
+    // The names below are not the original's (roles inferred from the SDK's AkImageSourceParams, unproven).
+    AkReal32 m_fScaleA;  // +0x18: 1.0 when built (inferred fDistanceScalingFactor)
+    AkReal32 m_fScaleB;  // +0x1C: 1.0 when built (inferred fLevel)
+    AkReal32 m_fValue;   // +0x20: 0 when built (inferred fDiffraction)
+    AkUInt32 m_uValue;   // +0x24: 0 when built (role unknown)
+    AkUInt8 m_uSideA;    // +0x28: 0 when built (inferred uDiffractionEmitterSide)
+    AkUInt8 m_uSideB;    // +0x29: 0 when built (inferred uDiffractionListenerSide)
+};
+struct SpatialImageTexture {
+    // One texture of id 0 (fn_7100B2AE20's AddLast leaves the other three ids alone; inferred AkImageSourceTexture).
+    SpatialImageTexture() : m_uNumTexture(1) { m_textureIDs[0] = 0; }
+    AkUInt32 m_uNumTexture;  // +0x0 (inferred)
+    AkUInt32 m_textureIDs[4];  // +0x4 (inferred)
+};
+struct SpatialImageSettings {
+    SpatialImageParams m_params;    // +0x0
+    SpatialImageTexture m_texture;  // +0x30
+};
+
+// An item of TUnk_B29D00 (0x60 bytes, sorted by m_uKey; role name, not the original's).
+struct TUnk_B29D00Item {
+    TUnk_B29D00Item() : m_uKey(0) {}
+    AkUInt32 GetKey() const { return m_uKey; }
+    // Takes in_rFrom's values and string (inferred: the item's Transfer, as the array moves it).
+    void Transfer(TUnk_B29D00Item& in_rFrom) {
+        m_uKey = in_rFrom.m_uKey;
+        m_settings.m_params = in_rFrom.m_settings.m_params;
+        m_settings.m_texture = in_rFrom.m_settings.m_texture;
+        m_name.Transfer(in_rFrom.m_name);
+    }
+
+    AkUInt32 m_uKey;                  // +0x0
+    SpatialImageSettings m_settings;  // +0x8
+    SpatialOwnedString m_name;        // +0x50
+};
+
+// A pool-9 array of TUnk_B29D00Item sorted by key (TUnk_<function>: no table; inferred: the SDK's AkSortedKeyArray,
+// whose Erase moves the following items down one by one). Held by SpatialComponentPart and by lbl_71011CE880.
+struct TUnk_B29D00 : public SpatialTransferKeyArray<AkUInt32, TUnk_B29D00Item, 9> {
+    // Erases the item keyed in_uKey; false without one (unit_7100B28E90, not written yet; the Unset role).
+    bool fn_7100B29D00(AkUInt32 in_uKey);
+};
+
+// An item of SpatialComponentPart::m_byKey (0x30 bytes, sorted by m_uKey; role name, not the original's).
+struct TUnk_B2A600 {
+    TUnk_B2A600() : m_uKey(0), m_uBlockCount(0), m_pBlock(0), m_bActive(false) {}
+    // fn_7100B2A600 (unit_7100B28E90, not written yet): frees m_pBlock and clears m_uBlockCount.
+    ~TUnk_B2A600();
+    AkUInt32 GetKey() const { return m_uKey; }
+    // Takes in_rFrom's values, block and items, leaving it empty (as fn_7100B2B420 moves the items).
+    void Transfer(TUnk_B2A600& in_rFrom) {
+        m_uKey = in_rFrom.m_uKey;
+        m_pBlock = in_rFrom.m_pBlock;
+        m_uBlockCount = in_rFrom.m_uBlockCount;
+        m_bActive = in_rFrom.m_bActive;
+        m_items.Transfer(in_rFrom.m_items);
+        in_rFrom.m_uKey = 0;
+        in_rFrom.m_pBlock = 0;
+        in_rFrom.m_uBlockCount = 0;
+    }
+    // Hands m_uKey to fn_7100A06F20 and the owner's tracker, then terms m_items (unit_7100B28E90, not written yet;
+    // run by SpatialComponentPart::fn_7100B2A640 on every item).
+    void fn_7100B2A520(TUnk_E60678* in_pOwner);
+    // Run by SpatialComponentPart::fn_7100B2AD20 on every item with the owner, its m_default and
+    // g_spatialImageSources (unit_7100B28E90, not written yet; role unproven).
+    void fn_7100B29E80(TUnk_E60678* in_pOwner, TUnk_B29D00* in_pDefault, TUnk_B29D00* in_pShared);
+
+    AkUInt32 m_uKey;      // +0x0
+    TUnk_B29D00 m_items;  // +0x8
+    // The names below are not the original's (roles unproven).
+    AkUInt32 m_uBlockCount;  // +0x18: cleared with m_pBlock
+    void* m_pBlock;          // +0x20: a pool-9 block the destructor frees
+    bool m_bActive;          // +0x28: set by fn_7100B2AD20 for the tracker's active keys
+};
+
 class SpatialComponentPart {
 public:
-    void fn_7100B2A640(TUnk_E60678* in_pOwner);  // what the owner's destructor runs first (role unproven)
-    void fn_7100B2A790();
-    void fn_7100B2A8C0();
-    void fn_7100B2A940();
+    // Hands every item of m_byKey to in_pOwner (fn_7100B2A520), then terms both arrays (the owner's destructor runs it
+    // first; role unproven).
+    void fn_7100B2A640(TUnk_E60678* in_pOwner);
+    // Sets the item in_uId of the list in_uKey (m_default for 0) to in_settings and in_pName, adding the list and the
+    // item when missing (role read from its code).
+    void fn_7100B2A790(AkUInt32 in_uKey, AkUInt32 in_uId, const SpatialImageSettings& in_settings, const char* in_pName);
+    // Erases the item in_uId of the list in_uKey (m_default for 0; role read from its code).
+    void fn_7100B2A8C0(AkUInt32 in_uKey, AkUInt32 in_uId);
+    // Adds a list for every active key of the owner's tracker (m_keyRefs) and marks it active, then hands every
+    // list to fn_7100B29E80 (caller fn_7100B3C0E0; role read from its code).
+    void fn_7100B2AD20(TUnk_E60678* in_pOwner);
+    // Empties the list in_uKey; for 0, m_default and every keyed list (role read from its code).
+    void fn_7100B2A940(AkUInt32 in_uKey);
 
-    AkUInt8 pad_0[0x24];
+    SpatialTransferKeyArray<AkUInt32, TUnk_B2A600, 9> m_byKey;  // +0x0 (the name is not the original's)
+    TUnk_B29D00 m_default;                                  // +0x10: the key-0 list (the name is not the original's)
 };
+
+// lbl_71011CE880 (this unit's .bss; proposed name g_spatialImageSources, role inferred): the list every key shares.
+extern TUnk_B29D00 g_spatialImageSources;
+// Sets in_uId of g_spatialImageSources to in_settings and in_pName (caller fn_7100AD7720; the name is not the original's).
+void fn_7100B2AB60(AkUInt32 in_uId, const SpatialImageSettings& in_settings, const char* in_pName);
+// Erases in_uId from g_spatialImageSources (caller fn_7100AD7880; the name is not the original's).
+void fn_7100B2AC60(AkUInt32 in_uId);
+// Terms g_spatialImageSources (callers fn_7100AD6A60, fn_7100AD7900).
+void fn_7100B2AC80();
 
 // What TUnk_E60678 keeps at +0xE0 (TUnk_<function>: the class has no table; role name, not the original's): a pool-0
 // array of 0x10-byte entries, each owning a pool-11 block at +0x8. fn_7100B0EA20 (AkGeometrySet.cpp's unit, also
@@ -181,7 +423,7 @@ class TUnk_E60678 : public SpatialListedComponent<TUnk_E60678> {
 public:
     // Inline in fn_7100ADAA20 (AkSink.cpp's unit), the one place that builds it.
     TUnk_E60678()
-        : m_uValueA(0), m_uValueB(0), m_uValueC(0), m_iIndex(-1), m_bFlag(false), m_pLinked(0), m_part(), m_fOffset(0),
+        : m_uValueA(0), m_uValueB(0), m_uValueC(0), m_iIndex(-1), m_bFlag(false), m_pLinked(0), m_part(), m_uSpare(0), m_fOffset(0),
           m_iLimit(-1), m_bProcessed(0), m_bSecondFlag(0) {}
     virtual ~TUnk_E60678();
     // slot 2 (fn_7100B3BFC0): builds the game object's TUnk_E5E978 when it has none and hands it fn_7100B3C0E0.
@@ -191,9 +433,10 @@ public:
     bool fn_7100B3CE60();  // the limit is not 0 and the tracker's fn_7100A71D70
     AkReal32 fn_7100B3CE90();  // the tracker's fn_7100A71F20 plus m_fOffset
     bool fn_7100B3CED0();      // the tracker's fn_7100A71D80
-    void fn_7100B3CEE0();
-    void fn_7100B3CF20();
-    void fn_7100B3CF60();
+    // m_part.fn_7100B2A790, then the tracker
+    void fn_7100B3CEE0(AkUInt32 in_uKey, AkUInt32 in_uId, const SpatialImageSettings& in_settings, const char* in_pName);
+    void fn_7100B3CF20(AkUInt32 in_uKey, AkUInt32 in_uId);  // m_part.fn_7100B2A8C0, then the tracker
+    void fn_7100B3CF60(AkUInt32 in_uKey);  // m_part.fn_7100B2A940, then the tracker
     bool fn_7100B3CFA0();  // the settings' m_uTrackerTest and the tracker's fn_7100A71D30
     // Refreshes the paths of m_records[in_uIndex] towards in_pEmitter (the TUnk_E607D0 / TUnk_E60838 tasks' slot 3
     // runs it for every position); true when they were traced (role read from its code, not written yet).
@@ -210,6 +453,7 @@ public:
     AkPoolArray<TUnk_B3D920, 11> m_records;    // +0x58
     TUnk_E606A0* m_pLinked;                    // +0x68: counted in its m_uLinkCount (fn_7100B3C0E0 reads it)
     SpatialComponentPart m_part;               // +0x70
+    AkUInt32 m_uSpare;  // +0x90: only cleared by the constructor in the code read so far (role unproven)
     AkReal32 m_fOffset;                        // +0x94
     AkInt32 m_iLimit;                          // +0x98: -1 for the settings' default
     AkUInt8 pad_9C[0x4];

@@ -453,6 +453,23 @@ public:
         }
     }
 
+    // Starts with an empty leaf root (SpatialItemB8::fn_7100B2B720 runs it per tree; the name is not the original's).
+    AkForceInline AKRESULT Init() {
+        AKRESULT res = AK_Success;
+        m_root = AllocNode(res);
+        if (m_root) {
+            m_root->m_level = 0;
+        }
+        return res;
+    }
+    // Frees every node (the destructor's body; SpatialItemB8::fn_7100B2BAB0 runs it per tree; the name is not the
+    // original's).
+    AkForceInline void Term() {
+        if (m_root) {
+            fn_7100B11540(m_root);
+            m_root = NULL;
+        }
+    }
     // RemoveAll (inferred): frees every node and starts over with an empty leaf root.
     AKRESULT fn_7100B111E0();
     // InsertRect (inferred): inserts a_branch at a_level below *a_root; true when the root split (a new root).
@@ -1392,19 +1409,58 @@ struct SpatialItemEntry {
 
 class SpatialItemB8 {
 public:
+    // Walks the entries so that the current one can be erased (inferred AkHashListBare::IteratorEx; fn_7100B2D180
+    // builds one on its stack for fn_7100B2CFA0).
+    struct IteratorEx {
+        AkPoolArray<SpatialItemEntry*, 10>* pTable;
+        AkUInt32 uiTable;
+        SpatialItemEntry* pItem;
+        SpatialItemEntry* pPrevItem;
+    };
+
     SpatialItemB8()
-        : m_ppBuckets(0), m_uNumBuckets(0), m_uNumItems(0), m_flags(0), m_limit(16) {
+        : m_buckets(), m_uNumEntries(0), m_uFlags(16) {
         m_boxMin[0] = m_boxMin[1] = m_boxMin[2] = 1.7976931348623157e308;
         m_boxMax[0] = m_boxMax[1] = m_boxMax[2] = -1.7976931348623157e308;
     }
     ~SpatialItemB8() { fn_7100B2BAB0(); }
-    int fn_7100B2B720();   // unit_7100B28E90: sets the item up, returns an AKRESULT
-    void fn_7100B2BAB0();  // unit_7100B28E90: releases what the item holds
+    int fn_7100B2B720();   // unit_7100B2A640: sets the trees up (each terms everything on failure), returns an AKRESULT
+    void fn_7100B2BAB0();  // unit_7100B2A640: terms the buckets and the trees
     // unit_7100B2A640: the entry keyed in_id in its hash (+0x68 buckets, +0x70 count; entries keyed at +0x0, linked
     // at +0x130), or null.
     SpatialItemEntry* fn_7100B2C160(unsigned long in_id);
-    // unit_7100B2A640: an AKRESULT for in_id (role unproven; SpatialManager::fn_7100B14780 returns it).
+    // unit_7100B2A640: erases the entry keyed in_id (fn_7100B2CFA0): AK_Success, or AK_IDNotFound without one
+    // (inferred AkHashListBare::RemoveKey; SpatialManager::fn_7100B14780 returns it).
     AKRESULT fn_7100B2D180(unsigned long in_id);
+    // Whether it holds entries (caller fn_7100AFB7E0 on the manager's m_lastItem; the name is not the original's).
+    bool fn_7100B2C140() const;
+    // Takes in_rIter's entry out of the trees and the other entries' pair stores, unlinks, destroys (fn_7100B2DFB0)
+    // and frees it; the iterator of the next entry (inferred: AkHashListBare::Erase around the item's own removal).
+    IteratorEx fn_7100B2CFA0(IteratorEx& in_rIter);
+    // Takes in_pEntry out of the trees (5 callers; role read from fn_7100B2CFA0, not written yet).
+    void fn_7100B2BB30(SpatialItemEntry* in_pEntry);
+
+    AkUInt32 HashSize() const { return m_buckets.m_uLength; }
+    // The iterator of the entry keyed in_key (null pItem without one; inferred AkHashListBare::FindEx).
+    IteratorEx FindEx(AkUInt64 in_key) {
+        AkPoolArray<SpatialItemEntry*, 10>* pTable = &m_buckets;
+        AkUInt32 uiTable = (AkUInt32)in_key % pTable->m_uLength;
+        SpatialItemEntry* pItem = pTable->m_pItems[uiTable];
+        SpatialItemEntry* pPrevItem = 0;
+        while (pItem) {
+            if (pItem->m_key == in_key) {
+                break;
+            }
+            pPrevItem = pItem;
+            pItem = pItem->m_pNextItem;
+        }
+        IteratorEx iter;
+        iter.pTable = pTable;
+        iter.uiTable = uiTable;
+        iter.pItem = pItem;
+        iter.pPrevItem = pPrevItem;
+        return iter;
+    }
 
     SpatialItemB8* m_next;  // the owner's chain (the name is not the original's)
 
@@ -1412,14 +1468,12 @@ private:
     SpatialBoxTree<TUnk_E605B8_Item*> m_treeA;  // table 0x7100E605B8 (the name is not the original's)
     SpatialBoxTree<TUnk_E605B8_Item*> m_treeB;  // table 0x7100E605B8 (the name is not the original's)
     SpatialBoxTree<TUnk_E605D8_Item*> m_treeC;  // table 0x7100E605D8 (the name is not the original's)
-    // +0x68: the entries by m_key, hashed as SpatialManager's owners (fn_7100B2C160; fn_7100B2B720 clears all three;
-    // the names are not the original's)
-    SpatialItemEntry** m_ppBuckets;
-    unsigned int m_uNumBuckets;  // +0x70
-    unsigned int m_uNumItems;    // +0x74 (role unproven)
-    unsigned int m_flags;              // cleared by the constructor (role unproven; not the original's name)
+    // +0x68: the entries by m_key, hashed as SpatialManager's owners (fn_7100B2C160; fn_7100B2BAB0 terms it as an
+    // AkPoolArray; inferred AkHashListBare's m_table and m_uiSize; the names are not the original's)
+    AkPoolArray<SpatialItemEntry*, 10> m_buckets;
+    AkUInt32 m_uNumEntries;  // +0x78: fn_7100B2CFA0 counts it down
     unsigned char pad_7C[4];
-    unsigned char m_limit;             // 16 from the constructor (role unproven; not the original's name)
+    unsigned char m_uFlags;  // +0x80: bits, 0x10 from the constructor, 4 set by fn_7100B2CFA0 (roles unproven; not the original's name)
     double m_boxMin[3];
     double m_boxMax[3];
 };
