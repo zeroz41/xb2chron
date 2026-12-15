@@ -477,26 +477,27 @@ struct TUnk_A70F60 : public AkPoolArray<TUnk_A70AE0, 9> {
     TUnk_A70AE0* fn_7100A70F60(AkUInt64 in_uKey);
 };
 
-// An entry of the tracker's m_pending (0x10 bytes, sorted by m_pKey; role names, not the original's).
+// An entry of the tracker's m_pending (0x10 bytes, sorted by m_uKey; role names, not the original's).
 struct TUnk_TrackerPending {
-    const void* GetKey() const { return m_pKey; }
-    const void* m_pKey;   // +0x0: compared as an address (type unproven)
-    AkReal32 m_fGain;     // +0x8 (role unproven)
+    AkUInt64 GetKey() const { return m_uKey; }
+    AkUInt64 m_uKey;      // +0x0: the shape id message 7 hands fn_7100A744E0 (fn_7100AD7A10)
+    AkReal32 m_fGain;     // +0x8: the message's value (role unproven)
 };
 
 // Seven words the tracker keeps at +0x70 (built as -1, -1, -1, -1, 0, 0, 0; fn_7100A73480 copies one in).
 struct TUnk_TrackerState {
     // The last two words are a value-initialized pair: the original zeroes them with one unaligned 8-byte store.
-    TUnk_TrackerState() : m_uOwnerKey(-1), m_uC(-1), m_uD(-1), m_uE(0), m_pair() {}
+    TUnk_TrackerState() : m_uOwnerKey(-1), m_uSecondKey(-1), m_uE(0), m_pair() {}
     // +0x0: the key of the game object's SpatialNodeOwner (the spatial tasks look it up with
     // SpatialManager::fn_7100B15380; the name is not the original's)
     AkUInt64 m_uOwnerKey;
-    AkUInt32 m_uC;
-    AkUInt32 m_uD;
-    AkUInt32 m_uE;
+    // +0x8: compared with an id as one 64-bit word (TUnk_A71420::fn_7100A72520; role unproven)
+    AkUInt64 m_uSecondKey;
+    AkUInt32 m_uE;  // +0x10: TUnk_A73140 groups its entries by it (fn_7100A73140; role unproven)
+    // +0x14, +0x18: weighted by fn_7100A72840 / fn_7100A72B00 (roles unproven)
     struct Pair {
-        AkUInt32 m_uFirst;
-        AkUInt32 m_uSecond;
+        AkReal32 m_fValueA;
+        AkReal32 m_fValueB;
     } m_pair;
 };
 
@@ -506,19 +507,20 @@ struct TUnk_A73140Item {
     // User-declared (body unseen here): fn_7100A73140 assigns items with 0x4D-byte copies, so the class is not a
     // layout POD (its tail padding is not copied).
     TUnk_A73140Item() {}
-    AkUInt64 m_uId;              // +0x0 (role unproven)
-    AkUInt64 m_uKey;             // +0x8: sort key (role unproven)
-    AkUInt32 m_uPriority;        // +0x10: entries of one priority share (role unproven)
-    AkUInt8 m_payload[0xC];      // +0x14 (layout not mapped)
-    AkUInt64 m_uFullId;          // +0x20: the id fn_7100A72720 matches instead of m_uId when m_bFull (role unproven)
-    AkUInt8 m_payload2[0x18];    // +0x28 (layout not mapped)
+    // +0x0: its m_uOwnerKey is the entry's id, m_uSecondKey the sort key, m_uE the priority (fn_7100A73140)
+    TUnk_TrackerState m_state;
+    // +0x20: the state fn_7100A72720 / fn_7100A72840 read instead of m_state when m_bFull (role unproven)
+    TUnk_TrackerState m_fullState;
     AkReal32 m_fWeight;          // +0x40 (role unproven)
     AkReal32 m_fShare;           // +0x44: written by fn_7100A73140 (role unproven)
     AkReal32 m_fCurve;           // +0x48: written by fn_7100A73140 (role unproven)
     bool m_bFull;                // +0x4C: takes the remainder instead of a share (role unproven)
 
+    // The state the entry answers with (inline in fn_7100A72720, fn_7100A72840 and fn_7100A72B00; the name is not the
+    // original's).
+    const TUnk_TrackerState& GetState() const { return m_bFull ? m_fullState : m_state; }
     // The id the entry answers to (inline in fn_7100A72720; the name is not the original's).
-    const AkUInt64& GetId() const { return m_bFull ? m_uFullId : m_uId; }
+    const AkUInt64& GetId() const { return GetState().m_uOwnerKey; }
 };
 
 // A list of TUnk_A73140Item (TUnk_A71420's m_ids and each item's m_values; named after its member).
@@ -567,12 +569,21 @@ struct TUnk_A71420Item {
     TUnk_A73140 m_values;       // +0x38 (role unproven)
 };
 
-// The tracker's member at +0x70 (0x40 bytes); named after its destructor, the name is not the original's.
+// The tracker's member at +0x70 (0x48 bytes: fn_7100A72520 reads m_fGainA at +0x40); named after its destructor, the
+// name is not the original's.
 struct TUnk_A71420 {
     ~TUnk_A71420();  // fn_7100A71420
     // 1 - the gain kept for in_uId (an item's owner key or an entry of its values or of m_ids) through
     // out_pfValue, else 0 and false (callers fn_7100B04660, fn_7100B05720).
     bool fn_7100A72720(AkUInt64 in_uId, AkReal32* out_pfValue);
+    // m_fGainA when the first item is flagged and in_uId is the state's m_uSecondKey; else 1 - the gains of the items
+    // whose state has in_uId as m_uSecondKey, true when there was one (caller fn_7100B07560).
+    bool fn_7100A72520(AkUInt64 in_uId, AkReal32* out_pfValue);
+    // The states' m_pair.m_fValueA (fn_7100A72840) / m_fValueB (fn_7100A72B00) weighted by the gains: the block's by
+    // m_fGainB * m_fGainA, each item's by its m_fGain, each m_ids entry's by its m_fShare * m_fGainA (callers
+    // fn_7100B04A40; fn_7100AFA760, fn_7100B07560).
+    AkReal32 fn_7100A72840();
+    AkReal32 fn_7100A72B00();
     // The gain kept for in_uId, else null (inline in fn_7100A72720; the name is not the original's).
     AkReal32* FindGain(AkUInt64 in_uId) {
         for (TUnk_A71420Item *pItem = m_items.m_pItems, *pEnd = m_items.m_pItems + m_items.m_uLength;
@@ -596,6 +607,8 @@ struct TUnk_A71420 {
     TUnk_TrackerState m_state;                         // +0x0
     TUnk_A73140 m_ids;                                 // +0x20 (role unproven)
     AkPoolArrayAutoTerm<TUnk_A71420Item, 9> m_items;   // +0x30 (role unproven)
+    AkReal32 m_fGainA;  // +0x40: 1 - the items' gains, at least 0 (TUnk_A72340's destructor; role unproven)
+    AkReal32 m_fGainB;  // +0x44: 1 - m_ids' shares (TUnk_A72340's destructor; role unproven)
 };
 
 // A per-game-object tracker of TUnk_E5DE88 objects (vtable lbl_7100E5E048, 0x110 bytes from pool 4, made on demand
@@ -620,10 +633,10 @@ public:
     bool fn_7100A74440(AkUInt32 in_uKey);
     // Clears the flag of in_uKey's m_keyFlags entry (callers fn_7100B29E80, fn_7100B2A520).
     void fn_7100A743E0(AkUInt32 in_uKey);
-    // The gain m_pending keeps for in_pKey, else 0 (callers fn_7100B02C20, fn_7100B03380).
-    AkReal32 fn_7100A745C0(const void* in_pKey);
-    // Removes in_pKey's m_pending entry (caller fn_7100B18B00).
-    void fn_7100A74620(const void* in_pKey);
+    // The gain m_pending keeps for in_shapeID, else 0 (callers fn_7100B02C20, fn_7100B03380).
+    AkReal32 fn_7100A745C0(AkUInt64 in_shapeID);
+    // Removes in_shapeID's m_pending entry (caller fn_7100B18B00).
+    void fn_7100A74620(AkUInt64 in_shapeID);
     // Read by the spatial-audio component TUnk_E60678 (unit_7100B28E90) through its game object's m_pTracker.
     bool fn_7100A71D30();      // +0x5C > 0 and (+0xD0 > 0 or +0x58 != 0)
     bool fn_7100A71D70();      // +0xD4 > 0
@@ -657,9 +670,7 @@ public:
     AkUInt32 m_uExtraActive;  // +0x58: the key fn_7100A71280 switches to; fn_7100A71D30 tests it (role unproven)
     AkReal32 m_fLevel;        // +0x5C: 1.0 from the constructor (role unproven)
     TUnk_A70F60 m_groups;                        // +0x60 (role unproven)
-    TUnk_A71420 m_stateBlock;                    // +0x70 (role unproven)
-    AkReal32 m_fGainA;                           // +0xB0: 1.0 from the constructor (role unproven)
-    AkReal32 m_fGainB;                           // +0xB4: 1.0 from the constructor (role unproven)
+    TUnk_A71420 m_stateBlock;  // +0x70 (role unproven); its m_fGainA / m_fGainB (+0xB0 / +0xB4) are 1.0 from the constructor
     AkPoolArray<AkUInt64, 9> m_ids;              // +0xB8 (role and item type unproven)
     AkListBareLight<TUnk_E5DFD8> m_objs;         // +0xC8: the tracked objects (fn_7100A71580 adds, fn_7100A71700 removes)
     // +0xD0..+0xDC: how many tracked objects answer true to their slots 6, 7, 8 and 9 (roles unproven)
@@ -667,17 +678,19 @@ public:
     AkInt32 m_iCount7;
     AkInt32 m_iCount8;
     AkInt32 m_iCount9;
-    AkUInt64 m_uAuxA;      // +0xE0: 0 from the constructor (role unproven)
-    AkUInt64 m_uAuxB;      // +0xE8: 0 from the constructor (role unproven)
+    AkReal32 m_fMaxDistance;   // +0xE0: the largest fn_7100A70740 over m_objs (UpdateMaxDistance; role name)
+    AkReal32 m_fPeakDistance;  // +0xE4: the largest m_fMaxDistance seen before it shrank (role unproven)
+    AkUInt32 m_uAuxB;      // +0xE8: 0 from the constructor (role unproven)
+    AkUInt32 m_uShrunk;    // +0xEC: set to 1 when m_fMaxDistance shrinks; fn_7100A71DC0 tests it (role unproven)
     AkUInt32 m_uAuxC;      // +0xF0: 0 from the constructor (role unproven)
     bool m_bLevelChanged;     // +0xF4: 1 from the constructor (role unproven)
     bool m_bDirty;            // +0xF5: 1 from the constructor (role unproven)
     bool m_bFlagA;           // +0xF6..+0xF9: 0 from the constructor (roles unproven)
     bool m_bFlagB;
-    bool m_bFlagC;
+    bool m_bFlagC;            // +0xF8: m_fMaxDistance is stale (fn_7100A71700 and fn_7100A71920 set it)
     bool m_bFlagD;
     // +0x100: entries from pool 9 sorted by object (fn_7100A745C0 reads a gain, fn_7100A74620 removes one)
-    AkPoolSortedKeyArray<const void*, TUnk_TrackerPending, 9> m_pending;
+    AkPoolSortedKeyArray<AkUInt64, TUnk_TrackerPending, 9> m_pending;
 };
 
 // A scope over a tracker's m_stateBlock (three words on fn_7100ADB320's stack): the constructor empties the block and

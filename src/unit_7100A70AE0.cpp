@@ -197,8 +197,8 @@ TUnk_A72340::~TUnk_A72340() {
         item.m_fRemainder = 1.0f - item.m_values.fn_7100A73140();
     }
     AkReal32 fRest = 1.0f - fTotal;
-    pTracker->m_fGainA = fRest > 0 ? fRest : 0;
-    pTracker->m_fGainB = 1.0f - block.m_ids.fn_7100A73140();
+    block.m_fGainA = fRest > 0 ? fRest : 0;
+    block.m_fGainB = 1.0f - block.m_ids.fn_7100A73140();
     AkUInt64 uOwnerKey = m_pTracker->m_stateBlock.m_state.m_uOwnerKey;
     if (m_uOwnerKey != uOwnerKey) {
         m_pTracker->m_bLevelChanged = true;
@@ -217,6 +217,23 @@ bool TUnk_A71420::fn_7100A72720(AkUInt64 in_uId, AkReal32* out_pfValue) {
     }
     *out_pfValue = 0;
     return false;
+}
+
+bool TUnk_A71420::fn_7100A72520(AkUInt64 in_uId, AkReal32* out_pfValue) {
+    if (m_items.m_uLength && m_items.m_pItems[0].m_bFlag && m_state.m_uSecondKey == in_uId) {
+        *out_pfValue = m_fGainA;
+        return true;
+    }
+    bool bFound = false;
+    AkReal32 fValue = 1.0f;
+    for (TUnk_A71420Item *pItem = m_items.m_pItems, *pEnd = m_items.m_pItems + m_items.m_uLength; pItem != pEnd; ++pItem) {
+        if (pItem->m_state.m_uSecondKey == in_uId) {
+            bFound = true;
+            fValue -= pItem->m_fGain;
+        }
+    }
+    *out_pfValue = fValue;
+    return bFound;
 }
 
 void TUnk_A72340::fn_7100A73480(const TUnk_TrackerState& in_state) { m_pTracker->m_stateBlock.m_state = in_state; }
@@ -267,17 +284,36 @@ bool TUnk_E5E048::fn_7100A74440(AkUInt32 in_uKey) {
     return false;
 }
 
-AkReal32 TUnk_E5E048::fn_7100A745C0(const void* in_pKey) {
-    TUnk_TrackerPending* pEntry = m_pending.Exists(in_pKey);
+// Keeps in_fValue for in_shapeID while it is above 0, drops the entry otherwise.
+void TUnk_E5E048::fn_7100A744E0(AkUInt64 in_shapeID, AkReal32 in_fValue) {
+    if (in_fValue > 0) {
+        bool bExists;
+        if (TUnk_TrackerPending* pEntry = m_pending.Set(in_shapeID, bExists)) {
+            pEntry->m_fGain = in_fValue;
+        }
+    } else {
+        m_pending.Unset(in_shapeID);
+    }
+}
+
+AkReal32 TUnk_E5E048::fn_7100A745C0(AkUInt64 in_shapeID) {
+    TUnk_TrackerPending* pEntry = m_pending.Exists(in_shapeID);
     if (pEntry) {
         return pEntry->m_fGain;
     }
     return 0.0f;
 }
 
-void TUnk_E5E048::fn_7100A74620(const void* in_pKey) { m_pending.Unset(in_pKey); }
+void TUnk_E5E048::fn_7100A74620(AkUInt64 in_shapeID) { m_pending.Unset(in_shapeID); }
 
 bool TUnk_E5E048::fn_7100A746C0() { return m_pending.m_uLength != 0; }
+
+bool TUnk_E5E048::fn_7100A746D0() {
+    if (!m_pGameObj->isOnlyInRegistry()) {
+        return true;
+    }
+    return fn_7100A71DC0();
+}
 
 // The tracker's components (0x7100A74700..).
 
