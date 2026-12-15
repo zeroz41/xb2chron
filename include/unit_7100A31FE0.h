@@ -14,6 +14,9 @@
 
 struct TUnk_E5B720Entry;   // what the +0x90 array holds (fn_7100A6B5C0 adds to it; not recovered)
 struct TUnk_E5B780Params;  // unit_7100A35800.h
+class TUnk_E5BE80;         // the voice (unit_7100979E10.h)
+class TUnk_9CD6A0;         // a note's voices (unit_71009CCCF0.h)
+struct TUnk_9FA500Record;  // the trigger (unit_71009F6DB0.h)
 
 // The value part of a TUnk_E5B720Point (8 bytes, value-initialized as one block by the point's constructor; the names
 // are not the original's).
@@ -37,8 +40,18 @@ struct TUnk_E5B720Point {
 };
 
 // What slots 6 and 7 hand out (+0xE0, 0x18 bytes up to the derived classes' fields; not recovered).
+// The modulator's slot 7 (fn_7100A2D160 and its overriders) fills it from the bank properties.
 struct TUnk_E5B720Target {
-    AkUInt8 pad_0[0x18];
+private:
+    AkUInt8 pad_0[0x8];
+
+public:
+    // +0x8: 0x7FFFFFFF from the time modulator's slot 7; fn_7100A32AA0 copies it into the context's m_uReleaseStart
+    // (role name)
+    AkUInt32 m_uReleaseStart;
+
+private:
+    AkUInt8 pad_C[0xC];
 };
 
 // table lbl_7100E5B720 (constructor fn_7100A323E0, D2 fn_7100A33F70, D0 fn_7100A32540 a trap: abstract): a switch
@@ -77,6 +90,38 @@ public:
     void fn_7100A330A0();
     // Called on every listed context at the end of TUnk_A35840::fn_7100A35840 (0x144 bytes, not written).
     void fn_7100A330E0();
+    // Takes its parameters from the modulator (its slot 7 fills slot 7's target), the release start from them, then
+    // runs slots 8 and 9 (fn_7100A2C4C0 calls it; role unproven).
+    void fn_7100A32AA0();
+    // In state 3 and while the modulator applies (fn_7100A2CC60): by m_eState, stops its own voice (0, with
+    // m_bStopVoice), runs fn_7100A32D80 (1) or stops every voice of m_voices (2) (fn_7100A42E70 with kind 4; role
+    // unproven).
+    void fn_7100A32660();
+    // (Re)starts it for in_rec: a context following another note first stops (state 3, fn_7100A32660) and drops its
+    // nodes and note; then state 1, the elapsed count from 0, m_uIdle from the trigger's seek position, and
+    // fn_7100A32830 (fn_7100A2C9B0 calls it; role unproven).
+    AKRESULT fn_7100A32740(const TUnk_9FA500Record& in_rec, TUnk_A4BE10* in_pNode);
+    // Takes what m_eState follows from the trigger: the node (0), the node and the note (1), the voice (2); other
+    // states give m_voices' block back (role unproven).
+    void fn_7100A32830(const TUnk_9FA500Record& in_rec, TUnk_A4BE10* in_pNode);
+    // Adds in_pNode to m_nodes once, with a reference (role unproven).
+    void fn_7100A32B20(TUnk_A4BE10* in_pNode);
+    // State 1 of fn_7100A32660 (0x174 bytes, not written).
+    void fn_7100A32D80();
+    // Drops the reference on each node from the last one (the SDK's CAkIndexable::Release role; inline in
+    // fn_7100A32560 and fn_7100A32740; role name).
+    void ReleaseNodes() {
+        while (m_nodes.m_length != 0) {
+            TUnk_A4BE10* pNode = m_nodes.Last();
+            m_nodes.m_length--;
+            pNode->Release();
+        }
+        m_nodes.m_length = 0;
+    }
+    // Drops the note (inline in fn_7100A32560 and fn_7100A32740; role name).
+    void ReleaseNote();
+    // Its node as the modulator it is (inline; role name).
+    TUnk_E5B5A0* GetModulator() const { return static_cast<TUnk_E5B5A0*>(m_pNode); }
 
     // In state 3 or 4 at +0xC0, or with m_eState at most 1 and m_iEnd 0 (TUnk_A35840 drops such contexts from its
     // list; inline; role name).
@@ -84,7 +129,7 @@ public:
     // In state 3 or below the end (slot 5's test; TUnk_A35840 gives such contexts a job; inline; role name).
     bool IsRunning() const { return m_eState == 3 || m_iCurrent < m_iEnd; }
     // Its modulator's kind (0, 1 or 2: the factory's; inline; role name).
-    AkUInt32 GetKind() const { return static_cast<TUnk_E5B5A0*>(m_pNode)->m_eKind; }
+    AkUInt32 GetKind() const { return GetModulator()->m_eKind; }
 
     // +0x48: the switch-aware subscribers of its key (the modulator's fn_7100A2BF40 adds them; when the context goes
     // fn_7100A2CDE0 moves them up; role unproven)
@@ -95,16 +140,18 @@ public:
     TUnk_E5B720* m_pNextItem;
     TUnk_A1F340* m_pNode;  // +0x68: the node it watches for (reference counted; its class not recovered)
 
-private:
-    AkUInt8 pad_70[0x20];
+    // +0x70: the voices fn_7100A32660 stops in state 2 (fn_7100A32830 adds the trigger's voice; role unproven)
+    AkNodeGrowArray<TUnk_E5BE80*> m_voices;
+
+    // +0x80: nodes it holds a reference on (fn_7100A32B20 adds the trigger's node once; role unproven)
+    AkNodeGrowArray<TUnk_A4BE10*> m_nodes;
 
 public:
     AkNodeArray<TUnk_E5B720Entry*> m_entries;  // +0x90 (role unproven)
 
-private:
-    AkUInt8 pad_A0[0x8];
-
-public:
+    // +0xA0: the note whose voices it follows (counted: fn_71009CD910 / fn_71009CD930; fn_7100A32830 takes the
+    // trigger's; role unproven)
+    TUnk_9CD6A0* m_pNote;
     // The point's buffer while it has a point and frames, else null (TUnk_A39CA0Shared::fn_7100A39640 and
     // fn_7100A39760 test both before the buffer; inline, role name).
     AkReal32* GetBuffer() const { return (m_pPoint && m_uFrames) ? m_pPoint->m_pBuffer : 0; }
@@ -129,9 +176,11 @@ public:
 
 public:
     AkInt16 m_sCount;  // +0xDC: slot 8 tests it for > 0 (role unproven)
+    // +0xDE: with it at 1 fn_7100A32660 stops the key's voice in state 0 (role unproven)
+    AkUInt8 m_bStopVoice;
 
 private:
-    AkUInt8 pad_DE[0x2];
+    AkUInt8 pad_DF[0x1];
 
 public:
     TUnk_E5B720Target m_target;  // +0xE0

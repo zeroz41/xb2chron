@@ -14,6 +14,7 @@
 // modulators; their contexts are unit_7100A31FE0's TUnk_E5B720 family, made from kinds 0, 1 and 2 the same way).
 
 class TUnk_E5B720;
+struct TUnk_E5B720Target;  // unit_7100A31FE0.h
 class TUnk_SwitchAware;  // unit_710097EF80.h
 
 // A value kept per game-object key (the +0x58 tree of TUnk_E5B5A0): five levels keyed by the key's object (64 bits),
@@ -336,7 +337,9 @@ public:
 
     // Slot 6 (fn_7100A2BB30): takes two property blocks from bank data, then the rest (fn_7100A2BC80). Not written.
     virtual AKRESULT fn_7100A2BB30();
-    virtual void fn_7100A2D160() = 0;  // slot 7 (fn_7100A2D160, fn_7100A2DD40, fn_7100A2E740); not written
+    // Slot 7 (fn_7100A2D160, fn_7100A2DD40, fn_7100A2E740; not written): fills the context's target from the bank
+    // properties (fn_7100A32AA0 passes slot 7 of the context and the context).
+    virtual void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) = 0;
     // Slot 8: whether in_uValue is valid for the class (true / below 2 / below 2).
     virtual bool fn_7100A2ED70(AkInt32 in_uValue) = 0;
     // Slot 9: whether in_pTrigger starts the modulation for the class's scope (property 0x10, 1 by default).
@@ -362,7 +365,7 @@ public:
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
     bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;
     AkUInt32 fn_7100A083D0() override { return 20; }  // fn_7100A2ED50
-    void fn_7100A2D160() override;                    // not written
+    void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return true; }  // fn_7100A2ED70
 };
 
@@ -373,7 +376,7 @@ public:
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
     bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2E680
     AkUInt32 fn_7100A083D0() override { return 21; }  // fn_7100A2EDB0
-    void fn_7100A2D160() override;                    // fn_7100A2DD40; not written
+    void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // fn_7100A2DD40; not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EDC0
 };
 
@@ -384,7 +387,7 @@ public:
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
     bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2EC60
     AkUInt32 fn_7100A083D0() override { return 22; }  // fn_7100A2EF10
-    void fn_7100A2D160() override;                    // fn_7100A2E740; not written
+    void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // fn_7100A2E740; not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EF20
 };
 
