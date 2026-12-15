@@ -49,7 +49,7 @@ public:
     // Takes the lock for writing (recursive for the writing thread).
     void fn_710096A5E0();
     void UnlockWrite() {
-        if (__builtin_expect(__atomic_fetch_add(&m_lCount, 1, __ATOMIC_SEQ_CST) == -1, 0)) {
+        if (__atomic_fetch_add(&m_lCount, 1, __ATOMIC_SEQ_CST) == -1) {
             m_pOwner = 0;
         }
         m_mutex.Unlock();

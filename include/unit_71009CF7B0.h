@@ -429,26 +429,99 @@ public:
 
 // The bank manager's bank list at +0xA0 (0x20 bytes; unit_71009F3E60: set-up fn_71009F6480 -> bool, tear-down
 // fn_71009F6650): chains of loaded banks keyed by (bank key, in-memory data), under the lock lbl_71011CAB10.
+// The chains themselves: the slots are the chain (next slot +0x10), the buckets a pool-0 array; a key's bucket is
+// (bank id + bank type + low half of the memory key) modulo the bucket count (inferred the SDK's AkHashListBare). The
+// names are not the original's.
+struct TUnk_9F6480Hash {
+    TUnk_9F6480Hash() : m_uCount(0) {}
+    // Empties it and sizes the buckets to in_uSize, all null (false when they cannot be allocated; the bank list's
+    // fn_71009F6480 passes 11; inferred AkHashListBare::Init).
+    bool fn_71009F64A0(AkUInt32 in_uSize);
+    void Term() { m_buckets.term(); }
+    // Grows the buckets to the first of g_akHashPrimes above in_uCurrentSize and rehashes the slots; AK_Fail when none
+    // is bigger or out of memory (inferred AkHashListBare::Resize).
+    AKRESULT fn_71009F6960(AkUInt32 in_uCurrentSize);
+    // Links in in_pItem under its key; false when there are no buckets (grown past 0.9 items per bucket; inferred
+    // AkHashListBare's insert).
+    bool Insert(TUnk_9EB7D0* in_pItem) {
+        if (!m_buckets.m_length ||
+            static_cast<AkReal32>(m_uCount) / static_cast<AkReal32>(m_buckets.m_length) > 0.9f) {
+            fn_71009F6960(m_buckets.m_length);
+            if (!m_buckets.m_length) {
+                return false;
+            }
+        }
+        AkUInt32 uIdx = Hash(in_pItem->m_key, in_pItem->m_uMemoryKey) % m_buckets.m_length;
+        in_pItem->m_pNextItem = m_buckets.m_items[uIdx];
+        m_buckets.m_items[uIdx] = in_pItem;
+        ++m_uCount;
+        return true;
+    }
+    static AkUInt32 Hash(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey) {
+        return static_cast<AkUInt32>(in_uMemoryKey) + in_key.m_uBankID + in_key.m_eBankType;
+    }
+    // The slot of a key, or 0 (inferred AkHashListBare::Exists).
+    TUnk_9EB7D0* Exists(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey) {
+        if (!m_buckets.m_length) {
+            return 0;
+        }
+        AkUInt32 uIdx = Hash(in_key, in_uMemoryKey) % m_buckets.m_length;
+        TUnk_9EB7D0* pItem = m_buckets.m_items[uIdx];
+        while (pItem) {
+            if (pItem->m_key.m_uBankID == in_key.m_uBankID && pItem->m_key.m_eBankType == in_key.m_eBankType &&
+                pItem->m_uMemoryKey == in_uMemoryKey) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+        return 0;
+    }
+    // Takes the slot of a key out of its chain (inferred AkHashListBare::Unset).
+    void Unset(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey) {
+        if (!m_buckets.m_length) {
+            return;
+        }
+        AkUInt32 uIdx = Hash(in_key, in_uMemoryKey) % m_buckets.m_length;
+        TUnk_9EB7D0** ppBucket = &m_buckets.m_items[uIdx];
+        TUnk_9EB7D0* pPrev = 0;
+        for (TUnk_9EB7D0* pItem = *ppBucket; pItem; pItem = pItem->m_pNextItem) {
+            if (pItem->m_key.m_uBankID == in_key.m_uBankID && pItem->m_key.m_eBankType == in_key.m_eBankType &&
+                pItem->m_uMemoryKey == in_uMemoryKey) {
+                if (pPrev) {
+                    pPrev->m_pNextItem = pItem->m_pNextItem;
+                } else {
+                    *ppBucket = pItem->m_pNextItem;
+                }
+                --m_uCount;
+                return;
+            }
+            pPrev = pItem;
+        }
+    }
+
+    AkNodeArray<TUnk_9EB7D0*> m_buckets;  // +0x0
+    AkUInt32 m_uCount;                    // +0x10
+};
+
 class TUnk_9F6480 {
 public:
-    TUnk_9F6480() : m_pFirst(0), m_pSecond(0), m_uCount(0) {}
     bool fn_71009F6480();
     void fn_71009F6650();
     // The slot of a key (locked), or 0.
     TUnk_9EB7D0* fn_71009F67C0(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey);
     // Takes the slot of a key out of its chain (locked).
     void fn_71009F6880(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey);
+    // Keys in_pSlot and links it in unless the key is already there (locked; inferred CAkBankList::Set).
+    void fn_71009F66A0(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey, TUnk_9EB7D0* in_pSlot);
 
     // The bank list's lock (lbl_71011CAB10, unit_71009F3E60's .bss; recursive: fn_71009F67C0 takes it again inside
     // fn_71009EFBA0's hold). The name is not the original's.
     static CAkLock s_lock;
 
-    TUnk_9EB7D0* m_pFirst;   // +0x0 (role unproven)
-    TUnk_9EB7D0* m_pSecond;  // +0x8 (role unproven)
-    AkUInt32 m_uCount;   // +0x10 (role unproven)
+    TUnk_9F6480Hash m_list;  // +0x0
 
 private:
-    AkUInt8 pad_14[0xC];
+    AkUInt8 pad_18[8];
 };
 
 // A chained hash list keyed by 32-bit ids (the buckets in a pool-0 array; inferred the SDK's AkHashList: each item
@@ -783,6 +856,34 @@ struct AkIndexHashList {
     // Empties it and sizes the buckets to in_uSize, all null (false when they cannot be allocated; the index's
     // fn_71009DB790 passes 11; inferred the SDK's AkHashListBare::Init).
     bool fn_71009DBE60(AkUInt32 in_uSize);
+    // Grows the buckets to the first prime of g_akHashPrimes above in_uSize, the current count (unit_71009743E0; the
+    // adds below call it when the hash is empty or more than 0.9 full, then give up when it is still empty; inferred
+    // AkHashListBare::Resize). Not written.
+    void fn_7100979480(AkUInt32 in_uSize);
+    // Chains in_pItem in under its key, null when the key is already there (out_bExisted set) or the buckets cannot
+    // grow (inferred AkHashListBare::Set with its existence out-parameter).
+    TUnk_A1F340* Set(TUnk_A1F340* in_pItem, bool& out_bExisted) {
+        out_bExisted = false;
+        if (!m_buckets.m_length ||
+            static_cast<AkReal32>(m_uCount) / static_cast<AkReal32>(m_buckets.m_length) > 0.9f) {
+            fn_7100979480(m_buckets.m_length);
+            if (!m_buckets.m_length) {
+                return 0;
+            }
+        }
+        AkUInt32 uIdx = in_pItem->m_key % m_buckets.m_length;
+        TUnk_A1F340* pFirst = m_buckets.m_items[uIdx];
+        for (TUnk_A1F340* pItem = pFirst; pItem; pItem = pItem->m_pNextItem) {
+            if (pItem->m_key == in_pItem->m_key) {
+                out_bExisted = true;
+                return 0;
+            }
+        }
+        in_pItem->m_pNextItem = pFirst;
+        m_buckets.m_items[uIdx] = in_pItem;
+        ++m_uCount;
+        return in_pItem;
+    }
 
     AkNodeArray<TUnk_A1F340*> m_buckets;  // +0x0
     AkUInt32 m_uCount;                    // +0x10
@@ -812,10 +913,54 @@ struct AkIndexItem {
         m_lock.UnlockRead();
         return static_cast<T*>(pItem);
     }
+    // Makes a T for the key and adds it (write-locked); when the key is already there (out_bExisted set) the object
+    // found instead, its count raised, if its type number (slot 3) is T's, else null. The bank readers of
+    // unit_71009EBA20 call one copy per kind (16 in unit_71009F3E60, fn_71009F3FA0 .. fn_71009F5EA0); T's maker and
+    // type number come from TUnk_9F3FA0Traits<T> (unit_71009F3E60.h). Inferred an SDK index helper; named after the
+    // first copy, the name is not the original's.
+    template <class T>
+    T* fn_71009F3FA0(AkUInt32 in_key, bool& out_bExisted);
 
     TUnk_96A5E0 m_lock;      // +0x0
     AkIndexHashList m_list;  // +0x60
 };
+
+// What AkIndexItem::fn_71009F3FA0 needs of a kind: `static T* Create()` (its maker) and `static const AkUInt32 kType`
+// (the type number its slot 3 answers); specialized in unit_71009F3E60.h. The name is not the original's.
+template <class T>
+struct TUnk_9F3FA0Traits;
+
+template <class T>
+T* AkIndexItem::fn_71009F3FA0(AkUInt32 in_key, bool& out_bExisted) {
+    m_lock.fn_710096A5E0();
+    out_bExisted = false;
+    T* pObj = 0;
+    if (in_key) {
+        T* pNew = TUnk_9F3FA0Traits<T>::Create();
+        if (pNew) {
+            pNew->m_key = in_key;
+            if (m_list.Set(pNew, out_bExisted)) {
+                pObj = pNew;
+            } else {
+                pNew->m_key = 0;
+                pNew->Release();
+            }
+        }
+    }
+    if (!pObj && out_bExisted) {
+        TUnk_A1F340* pItem = m_list.Exists(in_key);
+        if (pItem) {
+            pItem->AddRef();
+            if (pItem->fn_7100A083D0() == TUnk_9F3FA0Traits<T>::kType) {
+                pObj = static_cast<T*>(pItem);
+            } else {
+                pItem->Release();
+            }
+        }
+    }
+    m_lock.UnlockWrite();
+    return pObj;
+}
 
 // The engine's index of its objects by kind (0x618 bytes from pool 16, zeroed, then constructed by fn_71009D43F0 and
 // destroyed by fn_71009D47D0, both implicit: the sound engine's init fn_71009D1520 and term fn_71009D1AC0 make and
