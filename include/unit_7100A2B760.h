@@ -305,7 +305,7 @@ struct TUnk_E5B5A0ListItem {
     bool operator==(const TUnk_E5B5A0ListItem& in_rOther) const { return m_pSubscriber == in_rOther.m_pSubscriber; }
 
     T* m_pSubscriber;  // +0x0
-    AkUInt8 m_eState;  // +0x8: the list's m_uFlags >> 2 when it was added (role unproven)
+    AkUInt8 m_eState;  // +0x8: the list's m_uPass when it was added or last told (role unproven)
 };
 
 // What TUnk_E5B5A0's +0x30 list and a switch group's entry's +0x78 list hold: fn_7100A2C380 calls their slot 0 with
@@ -322,7 +322,7 @@ public:
 // modulator's +0x18 and +0x30 lists and each context's +0x48 one. Role names.
 template <typename T>
 struct TUnk_E5B5A0List {
-    TUnk_E5B5A0List() : m_uFlags(0) {}
+    TUnk_E5B5A0List() : m_bAbort(false), m_bNotifying(false), m_uPass(0) {}
     ~TUnk_E5B5A0List() { m_items.term(); }
 
     // Adds in_pSubscriber unless it is listed, with the state from the flags; AK_InsufficientMemory when the array
@@ -331,7 +331,7 @@ struct TUnk_E5B5A0List {
         TUnk_E5B5A0ListItem<T> item;
         item.m_pSubscriber = in_pSubscriber;
         if (m_items.FindEx(item) == m_items.EndIt()) {
-            item.m_eState = m_uFlags >> 2;
+            item.m_eState = m_uPass;
             if (!m_items.AddLast(item)) {
                 return AK_InsufficientMemory;
             }
@@ -351,9 +351,40 @@ struct TUnk_E5B5A0List {
     // ones it does not list yet with its state (fn_7100A194E0, out of line in unit_7100A17480; called by
     // fn_7100A17480 and fn_7100A2C4C0 with a key copy). Role name, not the original's.
     void fn_7100A194E0(TUnk_E5B5A0List& io_dest, TUnk_SwitchRtpcKey in_scope);
+    // Calls in_func on each subscriber not told in this pass yet, last first (an index past the end after a call
+    // goes back to the last one), unless a pass is running; m_bAbort stops it (inlined into fn_7100A181C0,
+    // fn_7100A18360, fn_7100A177E0 and fn_7100A2C380). Role name, not the original's.
+    template <typename TFunc>
+    void Notify(const TFunc& in_func) {
+        if (m_bNotifying) {
+            return;
+        }
+        m_bNotifying = true;
+        ++m_uPass;
+        // The pass works on its own copy of the function object, made once the pass is known to run.
+        TFunc func(in_func);
+        // An unsigned index tested by its sign: the original's decrements set the flags it tests (subs; b.mi), which a
+        // signed int's would not (no-overflow decrements fold into the compare).
+        for (AkUInt32 i = m_items.m_length - 1; (AkInt32)i >= 0; --i) {
+            if (m_bAbort) {
+                break;
+            }
+            if (m_items.m_items[i].m_eState != m_uPass) {
+                m_items.m_items[i].m_eState = m_uPass;
+                func(m_items.m_items[i].m_pSubscriber);
+            }
+            if ((AkInt32)i >= (AkInt32)m_items.m_length) {
+                i = m_items.m_length;
+            }
+        }
+        m_bNotifying = false;
+    }
 
     AkNodeArray<TUnk_E5B5A0ListItem<T> > m_items;  // +0x0
-    AkUInt8 m_uFlags;                             // +0x10 (role unproven)
+    // +0x10 bit 0: stops the running pass (fn_7100A177E0 sets it; role unproven)
+    AkUInt8 m_bAbort : 1;
+    AkUInt8 m_bNotifying : 1;  // bit 1: a pass is running (role unproven)
+    AkUInt8 m_uPass : 6;       // bits 2..7: the pass count; an item keeps the one it was told in (role unproven)
 };
 
 template <typename T>
@@ -361,7 +392,7 @@ void TUnk_E5B5A0List<T>::fn_7100A194E0(TUnk_E5B5A0List& io_dest, TUnk_SwitchRtpc
     for (typename AkNodeArray<TUnk_E5B5A0ListItem<T> >::Iterator it = m_items.BeginIt(); it != m_items.EndIt();) {
         if ((*it).m_pSubscriber->fn_710097F0C0()->MatchValidFields(in_scope)) {
             if (io_dest.m_items.FindEx(*it) == io_dest.m_items.EndIt()) {
-                (*it).m_eState = io_dest.m_uFlags >> 2;
+                (*it).m_eState = io_dest.m_uPass;
                 io_dest.m_items.AddLast(*it);
             }
             m_items.EraseSwap(it);

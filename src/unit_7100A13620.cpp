@@ -151,7 +151,7 @@ AKRESULT TUnk_SwitchMgr::fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_SwitchAware* 
 }
 
 AKRESULT TUnk_SwitchMgr::fn_7100A14A00(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, AkReal32 in_fValue,
-                                       const void* in_pArg, AkUInt32 in_uFlags, bool in_bRelease) {
+                                       const TUnk_A179A0Options* in_pOptions, AkUInt32 in_uFlags, bool in_bRelease) {
     m_lock.fn_710096A5E0();
     AKRESULT eResult;
     TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
@@ -161,8 +161,9 @@ AKRESULT TUnk_SwitchMgr::fn_7100A14A00(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey
     if (pEntry) {
         if (!pEntry->m_pWatcher) {
             bool bExists = false;
-            AkReal32 fValue = in_fValue;
-            eResult = pEntry->fn_7100A17480(in_key, &fValue, &bExists, in_pArg, in_uFlags, in_bRelease);
+            TUnk_A177E0Number value;
+            value.m_fValue = in_fValue;
+            eResult = pEntry->fn_7100A17480(in_key, &value, &bExists, in_pOptions, in_uFlags, in_bRelease);
         } else {
             eResult = AK_Fail;
         }
@@ -173,15 +174,15 @@ AKRESULT TUnk_SwitchMgr::fn_7100A14A00(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey
     return eResult;
 }
 
-AKRESULT TUnk_SwitchMgr::fn_7100A14B60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, const void* in_pArg,
-                                       bool in_bNotify) {
+AKRESULT TUnk_SwitchMgr::fn_7100A14B60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key,
+                                       const TUnk_A179A0Options* in_pOptions, bool in_bNotify) {
     m_lock.fn_710096A5E0();
     AKRESULT eResult;
     if (m_sRemoveDepth <= 0) {
         TUnk_A17B50* pEntry = m_entries[in_arg.m_eGroupType].Exists(in_arg.m_groupID);
         if (pEntry) {
             ++m_sRemoveDepth;
-            eResult = pEntry->fn_7100A185F0(in_key, in_pArg, in_bNotify);
+            eResult = pEntry->fn_7100A185F0(in_key, in_pOptions, in_bNotify);
             --m_sRemoveDepth;
         } else {
             eResult = AK_IDNotFound;
@@ -243,6 +244,11 @@ void TUnk_E5ACA8::fn_7100A16EE0() {
         g_pSwitchMgr->fn_7100A14860(*it, this);
     }
     m_args.m_length = 0;
+}
+
+TUnk_A17170::TUnk_A17170(TUnk_A17B50* in_pEntry, TUnk_SwitchRtpcKey& in_key) : m_pEntry(in_pEntry) {
+    m_key.m_key = in_key.GameObj();
+    m_key.m_next.m_key = in_key.PlayingID();
 }
 
 TUnk_A17170::~TUnk_A17170() {

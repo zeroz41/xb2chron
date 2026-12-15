@@ -57,6 +57,37 @@ struct TUnk_A17B50Tree : TUnk_E5B5A0Node<AkUInt16, AkUInt16, TUnk_A17B50ObjectNo
 
 class TUnk_A17B50;
 
+// A switch group's value: a game parameter's (a float) or a switch's (an id) in one 4-byte slot. fn_7100A177E0 adds
+// offsets as floats and compares the bits; fn_7100A179A0 copies it as a word. Role name, not the original's.
+union TUnk_A177E0Number {
+    AkReal32 m_fValue;
+    AkUInt32 m_uValue;
+};
+
+// A value change's transition: a time in milliseconds and a curve (fn_7100A171C0 reads them; the same pair as the
+// message queue's TUnk_1CA618MsgRtpcTransition; inferred the SDK's TransParams). Role names, not the original's.
+struct TUnk_A171C0Trans {
+    AkInt32 m_iTime;    // +0x0
+    AkUInt32 m_eCurve;  // +0x4: 4 (linear) when there is none
+};
+
+// A switch group's ramping (TUnk_A17B50's +0x10): a kind (1: a rate per second up and down, 2: a time in seconds up
+// and down, 0: none) and the two rates (fn_7100A171C0; inferred the SDK's RTPC ramping: slew rate / filtering over
+// time). Role names, not the original's.
+struct TUnk_A171C0Ramp {
+    AkUInt32 m_eKind;  // +0x0
+    AkReal32 m_fUp;    // +0x4
+    AkReal32 m_fDown;  // +0x8
+};
+
+// What fn_7100A17480's fourth argument points at (fn_7100A179A0 reads it): the transition and two flags that decide
+// whether the group's ramping applies. Role names, not the original's.
+struct TUnk_A179A0Options {
+    const TUnk_A171C0Trans* m_pTrans;  // +0x0
+    bool m_bNoRamp;                    // +0x8: no ramping when this or the change's m_bRelease is set (role unproven)
+    bool m_bRamp;                      // +0x9: else ramping only when this is set (role unproven)
+};
+
 // A transition user (TUnk_E5C0D8) a switch group's value keeps (0x30 bytes from pool 16; table lbl_7100E5ACC8, its
 // constructor fn_7100A17140 is out of line in unit_7100A13620, called by fn_7100A179A0): while its transition runs,
 // each step hands the value to its entry for its key (slot 0, fn_7100A173D0). Its destructor fn_7100A17170 takes it
@@ -71,6 +102,21 @@ public:
     // slot 0 (fn_7100A173D0): a transition step: the value goes to the entry for the key; on the last step the
     // transition is gone and m_bReleaseAtEnd is handed on.
     void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
+    // Starts or retargets the transition from in_fStart to *io_pValue (meaning 2: added to the running target, else
+    // to in_fStart) over the longer of the transition's time and the ramping's: true when one runs (*io_pValue gets
+    // the target, *io_pbRelease moves to m_bReleaseAtEnd), false when there is no time or nothing to move
+    // (fn_7100A171C0; fn_7100A179A0 calls it). Role unproven.
+    bool fn_7100A171C0(AkReal32* io_pValue, AkReal32 in_fStart, const TUnk_A171C0Trans* in_pTrans,
+                       const TUnk_A171C0Ramp* in_pRamp, AkUInt32 in_eMeaning, bool* io_pbRelease);
+    // Takes the transition back from the transition manager; m_bReleaseAtEnd is dropped (inlined into
+    // fn_7100A179A0). Role name, not the original's.
+    void Stop() {
+        if (m_pTransition) {
+            g_pTransitionManager->fn_7100A91EC0(m_pTransition, this);
+            m_pTransition = 0;
+        }
+        m_bReleaseAtEnd = false;
+    }
 
     TUnk_A17B50* m_pEntry = 0;       // +0x8: the switch group's entry it sets values of (role unproven)
     TUnk_A90F80* m_pTransition = 0;  // +0x10: the running transition (role unproven)
@@ -80,11 +126,22 @@ public:
     bool m_bUpdating = false;      // +0x29: set while a step runs, left set by the last one (role unproven)
 };
 
+// What a switch group's entry passes down when a key's value changes (0x20 bytes, built on the stack by fn_7100A17480
+// and fn_7100A18360 for fn_7100A177E0): the entry, the key, fn_7100A17480's argument, a mode (2: the new value adds
+// to the old one, as floats) and a flag. Role names, not the original's.
+struct TUnk_A17B50SetParams {
+    TUnk_A17B50* m_pEntry;      // +0x0
+    TUnk_SwitchRtpcKey* m_pKey;  // +0x8
+    const TUnk_A179A0Options* m_pOptions;  // +0x10: fn_7100A17480's in_pOptions
+    AkUInt32 m_eMode;           // +0x18: fn_7100A17480's in_uFlags; fn_7100A18360 passes 1 (role unproven)
+    bool m_bRelease;            // +0x1C: fn_7100A17480's in_bRelease; fn_7100A18360 passes true (role unproven)
+};
+
 // One value of a switch group's entry (0x28 bytes, the pool's item): the subscribers of the keys that map to it and the
 // switch value. Role names, not the original's.
 struct TUnk_A17B50Value {
     // All zero (the pool's AddLast in fn_7100A18760).
-    TUnk_A17B50Value() : m_pFade(0), m_uValue(0) {}
+    TUnk_A17B50Value() : m_pFade(0), m_value() {}
     // fn_7100A17780 (out of line: the value array's term calls it per item).
     ~TUnk_A17B50Value();
     // Gives the value's transition user back (inlined into fn_7100A17780 and fn_7100A17D20).
@@ -95,10 +152,23 @@ struct TUnk_A17B50Value {
         }
     }
 
+    // Takes the value *io_pValue (mode 2: added to *in_pOldValue) and, when it differs from *in_pOldValue, sets
+    // *out_pbChanged and tells the subscribers (slot 1: the group, the key, old, new); *io_pValue gets the value back
+    // and *io_pbResult is settled against a running pass (fn_7100A177E0, not written; fn_7100A179A0 is asked first
+    // with the same arguments). Called by fn_7100A17480 and fn_7100A18360. Role unproven.
+    void fn_7100A177E0(const TUnk_A177E0Number* in_pOldValue, TUnk_A177E0Number* io_pValue,
+                       const TUnk_A17B50SetParams* in_pParams, bool* io_pbRelease, bool* out_pbChanged);
+    // Hands the change to the value's transition (made on first use: TUnk_A17170, from pool 16) when the options or
+    // the group's ramping ask for one: true when it runs (the value stays at *in_pOldValue until its steps; nothing
+    // changed); with neither, a transition that is not stepping is stopped. False when the value is to be set at once
+    // (fn_7100A179A0; fn_7100A177E0 asks it first). Role unproven.
+    bool fn_7100A179A0(const TUnk_A177E0Number* in_pOldValue, TUnk_A177E0Number* io_pValue,
+                       const TUnk_A17B50SetParams* in_pParams, bool* io_pbRelease, bool* out_pbChanged);
+
     TUnk_A17170* m_pFade;  // +0x0: from pool 16 (role unproven)
     TUnk_E5B5A0List<TUnk_SwitchAware> m_subscribers;  // +0x8
     union {
-        AkUInt32 m_uValue;     // +0x20
+        TUnk_A177E0Number m_value;  // +0x20
         // +0x20 while the value is free: the next free pool index, 0xFFFF for none (fn_7100A18760 takes the head,
         // fn_7100A1A820 puts a dropped value back; role name, not the original's)
         AkUInt16 m_uNextFree;
@@ -162,19 +232,20 @@ public:
     // (TUnk_SwitchMgr::fn_7100A14C60 calls it).
     bool fn_7100A182F0(TUnk_SwitchRtpcKey& io_key, AkUInt32& out_uValue);
     // Moves the subscribers of in_pValue's key (parent value in_pParent, or none) as the value goes (fn_7100A18360;
-    // fn_7100A17480 and fn_7100A185F0 call it; in_pArg is fn_7100A17480's fourth argument, type unproven); false when
-    // the value is to stay. Not written.
+    // fn_7100A17480 and fn_7100A185F0 call it; in_pOptions is fn_7100A17480's fourth argument): when the
+    // value differs from the parent's, the value takes the parent's (fn_7100A177E0) and m_listeners are told (slot 0:
+    // the group, the key, old, new); false when the value is to stay.
     bool fn_7100A18360(TUnk_SwitchRtpcKey& in_key, TUnk_A17B50Value* in_pValue, TUnk_A17B50Value* in_pParent,
-                       const void* in_pArg);
+                       const TUnk_A179A0Options* in_pOptions);
     // Drops the group's value for the key (with in_bNotify, through fn_7100A18360 first: AK_Success when it keeps
     // it); the values are termed once the tree is empty. AK_Fail when the key has no value (fn_7100A185F0).
-    AKRESULT fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const void* in_pArg, bool in_bNotify);
+    AKRESULT fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const TUnk_A179A0Options* in_pOptions, bool in_bNotify);
     // Drops the group's values for every key in_key matches; the values are termed once the tree is empty
     // (fn_7100A186E0; the switch manager's fn_7100A15EA0 calls it).
     void fn_7100A186E0(TUnk_SwitchRtpcKey& in_key);
     // Sets the group's default value; when it changed, m_listA's subscribers are told (slot 1: m_arg, the wildcard
     // key, &old, &new) unless they are being told already (fn_7100A181C0, not written).
-    void fn_7100A181C0(const AkUInt32* in_pValue);
+    void fn_7100A181C0(const TUnk_A177E0Number* in_pValue);
     // Hands the values over between the old game-parameter watcher and the new one (fn_7100A18A60; null when there is
     // no old one; not written).
     void fn_7100A18A60(TUnk_E5ACE0* in_pOldWatcher);
@@ -184,23 +255,23 @@ public:
     void fn_7100A18950(TUnk_E5ACE0* in_pWatcher);
     // Sets the group's value for the key (fn_7100A17480; not written): gets or makes the key's value
     // (fn_7100A18760 fills *io_bExists), AK_InsufficientMemory when it cannot. A fade's step (fn_7100A173D0) passes
-    // its value, a false flag, null, 0 and m_bReleaseAtEnd; types of the last four unproven.
-    AKRESULT fn_7100A17480(TUnk_SwitchRtpcKey& in_key, const AkReal32* in_pValue, bool* io_bExists, const void* in_pArg,
-                           AkUInt32 in_uFlags, bool in_bRelease);
+    // its value, a false flag, no options, 0 and m_bReleaseAtEnd.
+    AKRESULT fn_7100A17480(TUnk_SwitchRtpcKey& in_key, TUnk_A177E0Number* io_pValue, bool* io_bExists,
+                           const TUnk_A179A0Options* in_pOptions, AkUInt32 in_uFlags, bool in_bRelease);
 
     // The hash key of the manager's lists (TUnk_SwitchEntryHashList): the group id.
     AkUInt32 Key() const { return m_arg.m_groupID; }
 
     TUnk_A17B50* m_pNext;  // +0x0: the next entry of the manager's bucket
     TUnk_SwitchArg m_arg;  // +0x8: the group
-    // +0x10: two words only the constructor clears; nothing of this unit reads them (role unproven).
-    AkUInt64 m_uSpare[2];
+    TUnk_A171C0Ramp m_ramp;  // +0x10: the group's ramping (fn_7100A179A0 hands it to the value's transition)
+    AkUInt32 m_uSpare;       // +0x1C: only the constructor clears it (role unproven)
     // +0x20: the game-parameter watcher that sets this group's values (taken off the switch manager and freed by the
     // destructor; role unproven)
     TUnk_E5ACE0* m_pWatcher;
     TUnk_A17B50Values m_values;                     // +0x28
     TUnk_E5B5A0List<TUnk_SwitchAware> m_listA;      // +0x58: subscribers with no value for their key (role unproven)
-    AkUInt32 m_uDefault;                            // +0x70: the group's default value (role unproven)
+    TUnk_A177E0Number m_default;                    // +0x70: the group's default value (role unproven)
     AkUInt8 pad_74[0x4];
     // +0x78: told of value changes: their slot 0 gets (m_arg, the key, &old, &new) (fn_7100A17480; same role as
     // TUnk_E5B5A0's m_listB; role unproven)

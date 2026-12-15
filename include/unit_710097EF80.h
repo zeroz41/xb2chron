@@ -19,6 +19,7 @@ class TUnk_A70410;
 class TUnk_E55BC0;
 class TUnk_E5ACE0;  // classes/TUnk_A17B50.h
 class TUnk_A17B50;  // classes/TUnk_A17B50.h
+struct TUnk_A179A0Options;  // classes/TUnk_A17B50.h
 class TUnk_E5B5A0;  // unit_7100A2B760.h
 
 // TUnk_SwitchRtpcKey moved to unit_7100A13620.h (TUnk_E5ACA8 holds one; that header cannot include this one).
@@ -86,11 +87,13 @@ public:
     // Sets the group's value for the key through its entry (made when missing; TUnk_A17B50::fn_7100A17480):
     // AK_InsufficientMemory without the entry, AK_Fail when a game-parameter watcher drives the group
     // (fn_7100A14A00; the float's place among the parameters follows the order the prologue saves them in).
-    AKRESULT fn_7100A14A00(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, AkReal32 in_fValue, const void* in_pArg,
+    AKRESULT fn_7100A14A00(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, AkReal32 in_fValue,
+                           const TUnk_A179A0Options* in_pOptions,
                            AkUInt32 in_uFlags, bool in_bRelease);
     // Drops the group's value for the key through its entry (TUnk_A17B50::fn_7100A185F0); AK_IDNotFound without the
     // entry, AK_Fail during another removal (fn_7100A14B60).
-    AKRESULT fn_7100A14B60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, const void* in_pArg, bool in_bNotify);
+    AKRESULT fn_7100A14B60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey& in_key, const TUnk_A179A0Options* in_pOptions,
+                           bool in_bNotify);
     // The entry of a group, made and added when missing (fn_7100A15550; 0 without memory).
     TUnk_A17B50* fn_7100A15550(TUnk_SwitchArg in_arg);
 

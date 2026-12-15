@@ -44,10 +44,55 @@ AKRESULT TUnk_A17B50::fn_7100A18060(TUnk_SwitchAware* in_pSubscriber) {
 bool TUnk_A17B50::fn_7100A182F0(TUnk_SwitchRtpcKey& io_key, AkUInt32& out_uValue) {
     AkUInt16* pIndex = m_values.m_tree.Get(io_key);
     if (pIndex && m_values.m_values.m_items) {
-        out_uValue = m_values.m_values.m_items[*pIndex].m_uValue;
+        out_uValue = m_values.m_values.m_items[*pIndex].m_value.m_uValue;
         return true;
     }
-    out_uValue = m_uDefault;
+    out_uValue = m_default.m_uValue;
+    return false;
+}
+
+bool TUnk_A17B50Value::fn_7100A179A0(const TUnk_A177E0Number* in_pOldValue, TUnk_A177E0Number* io_pValue,
+                                     const TUnk_A17B50SetParams* in_pParams, bool* io_pbRelease,
+                                     bool* out_pbChanged) {
+    TUnk_A17B50* pEntry = in_pParams->m_pEntry;
+    const TUnk_A179A0Options* pOptions = in_pParams->m_pOptions;
+    const TUnk_A171C0Ramp* pRamp = &pEntry->m_ramp;
+    bool bRelease = in_pParams->m_bRelease;
+    bool bRamp = true;
+    if (pOptions) {
+        // Both flags read and or-ed before one test (the original's orr; tbz).
+        if (pOptions->m_bNoRamp | bRelease) {
+            bRamp = !pOptions->m_bNoRamp;
+        } else {
+            bRamp = pOptions->m_bRamp;
+        }
+    }
+    if (pOptions || pRamp->m_eKind != 0) {
+        if (!m_pFade) {
+            m_pFade = AkNew(16, TUnk_A17170(pEntry, *in_pParams->m_pKey));
+            if (!m_pFade) {
+                return false;
+            }
+        }
+        if (m_pFade->m_bUpdating) {
+            return false;
+        }
+        TUnk_A177E0Number value;
+        value.m_fValue = io_pValue->m_fValue;
+        bool bStarted = m_pFade->fn_7100A171C0(&value.m_fValue, in_pOldValue->m_fValue,
+                                               pOptions ? pOptions->m_pTrans : 0, bRamp ? pRamp : 0,
+                                               in_pParams->m_eMode, io_pbRelease);
+        *io_pValue = value;
+        if (bStarted) {
+            *out_pbChanged = false;
+            *io_pValue = *in_pOldValue;
+            m_value = *io_pValue;
+            return true;
+        }
+    } else if (!m_pFade || m_pFade->m_bUpdating) {
+        return false;
+    }
+    m_pFade->Stop();
     return false;
 }
 
@@ -60,7 +105,8 @@ void TUnk_A17B50Values::fn_7100A17D20() {
     Clear();
 }
 
-AKRESULT TUnk_A17B50::fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const void* in_pArg, bool in_bNotify) {
+AKRESULT TUnk_A17B50::fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const TUnk_A179A0Options* in_pOptions,
+                                     bool in_bNotify) {
     if (in_bNotify) {
         AkUInt16* pParentIndex = 0;
         AkUInt16* pIndex = m_values.m_tree.GetExact(in_key, &pParentIndex, 0);
@@ -69,7 +115,7 @@ AKRESULT TUnk_A17B50::fn_7100A185F0(TUnk_SwitchRtpcKey& in_key, const void* in_p
         if (!pValue) {
             return AK_Fail;
         }
-        if (!fn_7100A18360(in_key, pValue, pParent, in_pArg)) {
+        if (!fn_7100A18360(in_key, pValue, pParent, in_pOptions)) {
             return AK_Success;
         }
     }
@@ -94,7 +140,7 @@ TUnk_A17B50::~TUnk_A17B50() {
 }
 
 TUnk_A17B50::TUnk_A17B50(TUnk_SwitchArg in_arg)
-    : m_pNext(0), m_arg(in_arg), m_uSpare(), m_pWatcher(0), m_uDefault(0) {}
+    : m_pNext(0), m_arg(in_arg), m_ramp(), m_uSpare(0), m_pWatcher(0), m_default() {}
 
 void TUnk_A17B50::fn_7100A186E0(TUnk_SwitchRtpcKey& in_key) {
     TUnk_SwitchRtpcKey key;
@@ -149,5 +195,4 @@ template TUnk_A17B50TargetNode* AkNodeSortedKeyArray<TUnk_A17B50TargetNode, AkUI
 template TUnk_A17B50MidiChannelNode* AkNodeSortedKeyArray<TUnk_A17B50MidiChannelNode, AkUInt8>::Set(AkUInt8, bool*);
 template TUnk_A17B50NoteNode* AkNodeSortedKeyArray<TUnk_A17B50NoteNode, AkUInt8>::Set(AkUInt8, bool*);
 
-// fn_7100A194E0: the subscriber move fn_7100A17480 and fn_7100A2C4C0 (unit_7100A2B760) call, out of line here.
 template void TUnk_E5B5A0List<TUnk_SwitchAware>::fn_7100A194E0(TUnk_E5B5A0List&, TUnk_SwitchRtpcKey);
