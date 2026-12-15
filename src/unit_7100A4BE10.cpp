@@ -43,7 +43,7 @@ void TUnk_A4BE10::fn_7100A4CB70(TUnk_A4BE10* in_pChild) {}
 
 void TUnk_A4BE10::fn_7100A4CB80(AkNodeObjectKey in_id) {}
 
-void TUnk_A4BE10::fn_7100A4CC30() {}
+void TUnk_A4BE10::fn_7100A4CC30(const AkNodeObjectKey* in_pKeys, AkUInt32 in_uCount) {}
 
 void TUnk_A4BE10::fn_7100A4CC40() {}
 
@@ -55,7 +55,8 @@ void TUnk_A4BE10::fn_7100A4CC60() {
     }
 }
 
-void TUnk_A4BE10::fn_7100A4CC80() {}
+void TUnk_A4BE10::fn_7100A4CC80(AkUInt32& io_uNumItems, TUnk_A4CC80Info* out_pInfos, AkUInt32& io_uIndex,
+                                AkUInt32 in_iDepth) {}
 
 bool TUnk_A4BE10::fn_7100A4CC90(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                                 AkUInt32 in_eFadeCurve) {

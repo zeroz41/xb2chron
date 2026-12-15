@@ -13,7 +13,7 @@
 // table 0x7100E59D90 (D2 fn_7100A02710, D0 fn_7100A029B0 traps: abstract; 0xE8 bytes): a node level directly under the
 // node root, beside TUnk_E5C258, with a child array at +0xD0. Adds slots 87 (the child count) and 88 (pure). Its
 // destructor is inline (TUnk_E59980's has it inlined; its own copy comes out with the table at the end of the unit).
-// It overrides the root's slots 11..14, 16, 18, 19 and 42 (bodies not written, not declared); 70 and 71 are the root's.
+// It overrides the root's slots 11..14, 16, 18, 19 and 42 (42 not written: a visitor argument); 70 and 71 are the root's.
 class TUnk_E59D90 : public TUnk_A4BE10 {
 public:
     TUnk_E59D90() {}
@@ -64,6 +64,57 @@ public:
             fn_7100A4CB70(*ppChild);
         }
     }
+    // Slot 16 (fn_71009F8380): adds the nodes of in_pKeys, then removes every child whose id is not among them.
+    void fn_7100A4CC30(const AkNodeObjectKey* in_pKeys, AkUInt32 in_uCount) override {
+        for (AkUInt32 i = 0; i < in_uCount; ++i) {
+            fn_7100A4CB60(in_pKeys[i]);
+        }
+        if (m_children.m_length > in_uCount) {
+            TUnk_A4BE10** it = m_children.m_items;
+            while (it != m_children.m_items + m_children.m_length) {
+                bool bFound = false;
+                for (AkUInt32 i = 0; i < in_uCount; ++i) {
+                    if ((*it)->m_key == in_pKeys[i].m_id) {
+                        bFound = true;
+                        break;
+                    }
+                }
+                if (bFound) {
+                    ++it;
+                } else {
+                    fn_7100A4CB70(*it);
+                }
+            }
+        }
+    }
+    // Slot 18 (fn_71009F84C0): each child's ids at io_uIndex while there is room, then its own children one level down.
+    void fn_7100A4CC80(AkUInt32& io_uNumItems, TUnk_A4CC80Info* out_pInfos, AkUInt32& io_uIndex,
+                       AkUInt32 in_iDepth) override {
+        for (TUnk_A4BE10** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+            if (io_uIndex < io_uNumItems) {
+                out_pInfos[io_uIndex].m_id = (*it)->m_key;
+                out_pInfos[io_uIndex].m_parentId = (*it)->fn_7100975EB0()->m_key;
+                out_pInfos[io_uIndex].m_iDepth = in_iDepth;
+            }
+            ++io_uIndex;
+            if (io_uIndex == io_uNumItems) {
+                break;
+            }
+            (*it)->fn_7100A4CC80(io_uNumItems, out_pInfos, io_uIndex, in_iDepth + 1);
+            if (io_uIndex == io_uNumItems) {
+                break;
+            }
+        }
+    }
+    // Slot 19 (fn_71009F85E0): hands its arguments to each child in m_children (as TUnk_E54528's).
+    void fn_7100A4B310(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,
+                       AkNodeArray<TUnk_SwitchArg>& io_gameSyncs, bool in_bIsActive, TUnk_A70410* in_pGameObj,
+                       AkUInt32 in_uUpdateGameSync, AkUInt32 in_uNewGameSyncValue) override {
+        for (TUnk_A4BE10** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+            (*it)->fn_7100A4B310(io_active, io_inactive, io_gameSyncs, in_bIsActive, in_pGameObj, in_uUpdateGameSync,
+                                 in_uNewGameSyncValue);
+        }
+    }
     virtual AkUInt32 fn_7100A029A0() { return m_children.m_length; }  // slot 87
     // Slot 88: whether in_pChild may be added (AK_Success; slot 11 adds it only then; named after TUnk_E59980's
     // overrider; the SDK's CanAddChild role, inferred).
@@ -105,6 +156,9 @@ public:
     void fn_7100A4CB80(AkNodeObjectKey in_id) override;
     // Slot 23 (fn_71009FE680, not written: the two-array walk near-miss is in lane s1's wip): hands it to every child,
     // m_busChildren first, then m_children.
+    // Slot 21 (fn_71009FE560): while the bus is in use, every child of both arrays from the last one, as from a bus;
+    // whether any answered true (inferred: the SDK's CAkBus::ExecuteAction).
+    bool fn_7100977330(AkNodeActionParams& io_params) override;
     void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;
     void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24
     void fn_7100976540(AkReal32 in_fMuteRatio, const TUnk_A43A80Arg* in_pItem, bool in_bIsFromBus) override;  // slot 26
@@ -143,7 +197,7 @@ public:
     void fn_7100A4A3E0() override;  // slot 73
     // slot 74 (fn_7100A01BF0): the child list, then the mask bits 48/49
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
-    void fn_7100A4A720() override;  // slot 75
+    AKRESULT fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) override;  // slot 75 (fn_7100A01C40)
     AkUInt32 fn_7100A029A0() override;  // slot 87 (fn_71009F8AB0): both child arrays' counts
     AKRESULT fn_71009FFFE0(TUnk_A4BE10* in_pChild) override;  // slot 88 (not written)
     // Slots 83..85 (fn_71009FF330 / F370 / F3B0): property 0x1D sets m_bBit4, 0x1B/0x1C m_bBit5 (85 takes a mask of
@@ -183,6 +237,9 @@ public:
     void fn_7100A01190();
     // Property 0x3E of m_props, 0 when unset (fn_7100A9D180 calls it; role unproven).
     AkUInt32 fn_7100A02220();
+    // Clamps io_fValue to property 0x3F (0 when unset) .. property 0x40 (100 when unset) (fn_7100A9D180 calls it;
+    // role from the body).
+    void fn_7100A02280(AkReal32& io_fValue);
     // Whether in_pBus is this bus or one of the output buses up from it (TUnk_A4BE10's fn_7100A4B000 asks the node's
     // output bus; role from the body).
     bool fn_7100A01160(TUnk_A4BE10* in_pBus);

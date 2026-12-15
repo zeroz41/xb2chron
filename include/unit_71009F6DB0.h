@@ -54,6 +54,26 @@ class TUnk_E5D3F0;
 // node's +0x30 slot 7 copies them out). The names are not the original's.
 class TUnk_A65590 {
 public:
+    // The listener id in_id when the set holds it, else null (a search of the sorted ids, as AkNodeHybridArray's
+    // BinarySearch; fn_71009FAE20 runs it; inferred: the SDK's AkSortedKeyArray::Exists). Role name.
+    AkUInt64* Exists(AkUInt64 in_id) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = m_listeners.m_length;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            AkUInt64* pPivot = m_listeners.m_items + iPivot;
+            if (*pPivot == in_id) {
+                return pPivot;
+            }
+            if (*pPivot < in_id) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        return 0;
+    }
+
     AkUInt8 pad_0[0x10];
     AkNodeArray<AkUInt64> m_listeners;  // +0x10
 };
@@ -214,7 +234,11 @@ public:
 // Out records of TUnk_9FA300's lookups (types not read here).
 struct TUnk_9FAEF0Out;
 struct TUnk_9FAD60Out;
-struct TUnk_9FAE20Out;
+// fn_71009FAE20's out record: the first position's transform of the game object a listener follows (the 0x30 bytes
+// it copies; inferred: the SDK's AkWorldTransform, the type of TUnk_9FAD10Out). The name is not the original's.
+struct TUnk_9FAE20Out {
+    TUnk_9FAD10Out m_transform;  // +0x0
+};
 
 class TUnk_9CD6A0;
 class TUnk_E5BE80;
@@ -514,11 +538,18 @@ public:
     // fn_71009F95A0 (out of line: TUnk_E5BE80's and TUnk_E5EE00's destructors call it): drops the owned entries'
     // groups, lists the context again, unregisters its groups, then ends the arrays and members.
     ~TUnk_9FA300() override;
+    // The voice level this context is: only TUnk_A44420 runs slot 11's base body (TUnk_E5EE00 overrides it).
+    // Defined after TUnk_A44420. Role name, not the original's.
+    inline TUnk_A44420* AsVoice();
     // The key of the context's entry (reads +0x20 of the object at +0x1C0).
     AkUInt32 fn_71009FAC30();
     // The attenuation when m_bScaleDistance is set (cached at +0x188, else looked up by the id at +0x16C under the
     // engine's lock; unit_71009CF7B0), else NULL.
     TUnk_9DA4A0* fn_71009DA4A0();
+    // The attenuation's curve 5 / curve 6 (by m_aCurveToUse) at in_fDistance, 0 without an attenuation or that curve
+    // (the callers fn_71009D9BF0 / fn_71009D9D20 are not written; inferred: the SDK's spread and focus curves).
+    AkReal32 fn_71009FB080(AkReal32 in_fDistance);
+    AkReal32 fn_71009FB100(AkReal32 in_fDistance);
     // Clears m_bCacheValid and sets m_bHeld to in_bFlag (in_bUnused is passed, never read).
     void fn_71009FAA50(bool in_bFlag, bool in_bUnused);
     // Hands the object at +0x130 and m_pNode's fn_7100A537C0 value to g_pTickedArray's fn_7100A56190 when there is one
@@ -677,6 +708,8 @@ public:
     void fn_7100A46000(TUnk_A55350* io_pTarget) override;                       // slot 17
     void fn_7100A45200(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation) override;  // slot 18
 };
+
+inline TUnk_A44420* TUnk_9FA300::AsVoice() { return static_cast<TUnk_A44420*>(this); }
 
 // table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot
 // fn_7100A083D0), 0 from fn_7100A083C0. A node with active children (TUnk_975C60, whose bodies fill its slots 2, 3,

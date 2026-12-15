@@ -8,6 +8,8 @@
 #include "unit_7100A987D0.h"
 #include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_E614D0
 #include "unit_7100A0C9D0.h"  // TUnk_E5AA88 (TUnk_9FA300::m_fxContexts)
+#include "AK/SoundEngine/Common/AkBankReadHelpers.h"
+#include "unit_71009D4A80.h"  // TUnk_E58100 (fn_71009FAE20)
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -244,6 +246,26 @@ void TUnk_9FA300::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
     io_pRecord->m_eKind = in_bFlag ? 1 : 2;
 }
 
+// Slot 11: lists the voice first among its node's voices, lists the context with the node again (fn_7100A47620 with
+// slot 7's mask and slot 8's answer), then answers the second half (fn_71009FA140).
+AKRESULT TUnk_9FA300::fn_7100A422C0() {
+    AkNodeChildData* pData = m_pNode->m_pChildData;
+    if (pData) {
+        TUnk_A44420* pVoice = AsVoice();
+        if (pData->m_pPendingList) {
+            m_pNextVoice = pData->m_pPendingList;
+            pData->m_pPendingList = pVoice;
+        } else {
+            pData->m_pPendingList = pVoice;
+            m_pNextVoice = 0;
+        }
+    }
+    TUnk_A4BE10* pNode = m_pNode;
+    AkUInt64 uMask = fn_71009FD660();
+    fn_7100A47620(pNode, &uMask, fn_71009CAE10());
+    return fn_71009FA140();
+}
+
 void TUnk_9FA300::fn_71009FAA30() {
     if (m_pVoiceTracker) {
         m_pVoiceTracker->fn_7100A702C0();
@@ -304,6 +326,47 @@ AKRESULT TUnk_9FA300::fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRec
         return AK_Success;
     }
     return AK_Fail;
+}
+
+// The transform of the first position of the game object that listener in_id follows, when in_id is one of this
+// voice's listeners (role from the body).
+AKRESULT TUnk_9FA300::fn_71009FAE20(AkUInt64 in_id, TUnk_9FAE20Out& out_rRecord) {
+    if (m_rtpcKey.GameObj()->fn_7100A65590()->Exists(in_id)) {
+        TUnk_E58100* pListener = TUnk_E58100::fn_71009D4E50(in_id);
+        if (pListener) {
+            TUnk_A70410* pFollowed = pListener->fn_71009D5120();
+            if (pFollowed) {
+                TUnk_A66440& positions = pFollowed->m_pPositions->m_set;
+                if (positions.m_uNumPositions) {
+                    out_rRecord.m_transform = positions.m_pEmitters[0].m_transform;
+                    return AK_Success;
+                }
+            }
+        }
+    }
+    return AK_Fail;
+}
+
+AkReal32 TUnk_9FA300::fn_71009FB080(AkReal32 in_fDistance) {
+    TUnk_9DA4A0* pAttenuation = fn_71009DA4A0();
+    if (pAttenuation) {
+        AkUInt8 uCurve = pAttenuation->m_aCurveToUse[5];
+        if (uCurve != 0xFF) {
+            return pAttenuation->m_aCurves[uCurve].Convert(in_fDistance);
+        }
+    }
+    return 0.0f;
+}
+
+AkReal32 TUnk_9FA300::fn_71009FB100(AkReal32 in_fDistance) {
+    TUnk_9DA4A0* pAttenuation = fn_71009DA4A0();
+    if (pAttenuation) {
+        AkUInt8 uCurve = pAttenuation->m_aCurveToUse[6];
+        if (uCurve != 0xFF) {
+            return pAttenuation->m_aCurves[uCurve].Convert(in_fDistance);
+        }
+    }
+    return 0.0f;
 }
 
 void TUnk_9FA300::fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) {
@@ -469,6 +532,55 @@ AKRESULT TUnk_E59980::fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize,
     return eResult;
 }
 
+// Slot 75: the effect entries (index, id, flag) after their count; entries without an id are skipped. Marks mask bit
+// 54 whatever the result.
+AKRESULT TUnk_E59980::fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) {
+    AKRESULT eResult = AK_Success;
+    AkUInt8 uNumFx = AK::ReadBankData<AkUInt8>(io_pData);
+    if (uNumFx) {
+        eResult = fn_7100A4D780(uNumFx, 0);
+        if (eResult == AK_Success) {
+            for (AkUInt32 i = 0; i < uNumFx; ++i) {
+                AkUInt8 uIndex = AK::ReadBankData<AkUInt8>(io_pData);
+                AkUInt32 id = AK::ReadBankData<AkUInt32>(io_pData);
+                AkUInt8 uFlag = AK::ReadBankData<AkUInt8>(io_pData);
+                if (id) {
+                    eResult = fn_7100A4D850(uIndex, id, uFlag != 0, 0);
+                    if (eResult != AK_Success) {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    m_props.m_uMask |= 0x0040000000000000ull;
+    return eResult;
+}
+
+bool TUnk_E59980::fn_7100977330(AkNodeActionParams& io_params) {
+    bool bPlayingFound = false;
+    // Tested here, not through AkNodeChildData::IsInUse: that member's form loads both counts up front.
+    if (m_pChildData && (m_pChildData->m_iActiveCount > 0 || m_pChildData->m_iUserCount > 0)) {
+        io_params.m_bIsFromBus = true;
+        // From the last child: a child may leave the array while it runs.
+        AkUInt32 uIndex = m_children.m_length;
+        while (uIndex > 0) {
+            if (m_children[--uIndex]->fn_7100977330(io_params)) {
+                bPlayingFound = true;
+            }
+            uIndex = AkMin(uIndex, m_children.m_length);
+        }
+        uIndex = m_busChildren.m_length;
+        while (uIndex > 0) {
+            if (m_busChildren[--uIndex]->fn_7100977330(io_params)) {
+                bPlayingFound = true;
+            }
+            uIndex = AkMin(uIndex, m_busChildren.m_length);
+        }
+    }
+    return bPlayingFound;
+}
+
 AkReal32 TUnk_E59980::fn_71009FE9E0(AkUInt32 in_uList) {
     AkStatePoolList<TUnk_E59980KeyedFade>& fades = in_uList == 0 ? m_fadesA : m_fadesB;
     AkReal32 fSum = 0.0f;
@@ -572,9 +684,32 @@ void TUnk_E59980::fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve
     }
 }
 
+// Slot 66: the id at in_uDataIndex of the media ids of the plug-in parameters that entry in_uIndex names for
+// in_pGameObj, -1 when there is none (as the root's slot 64 finds the entry; role from the body).
+void TUnk_E59980::fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
+                                const void* in_pGameObj) {
+    out_uDataID = (AkUInt32)-1;
+    TUnk_A0B8D0Entry* pEntry = m_childIndex.fn_7100A6D080(in_uIndex, in_pGameObj);
+    if (pEntry) {
+        AkIndexablePtr<TUnk_E5A620> pParams = pEntry->fn_7100A0B060();
+        if (pParams) {
+            out_uDataID =
+                in_uDataIndex < pParams->m_mediaIDs.m_length ? pParams->m_mediaIDs.m_items[in_uDataIndex] : (AkUInt32)-1;
+        }
+    }
+}
+
 AkUInt32 TUnk_E59980::fn_7100A02220() {
     AkUInt32* pValue = m_props.FindProp<AkUInt32>(0x3E);
     return pValue ? *pValue : 0;
+}
+
+void TUnk_E59980::fn_7100A02280(AkReal32& io_fValue) {
+    AkReal32* pMin = m_props.FindProp<AkReal32>(0x3F);
+    AkReal32 fMin = pMin ? *pMin : 0.0f;
+    AkReal32* pMax = m_props.FindProp<AkReal32>(0x40);
+    AkReal32 fMax = pMax ? *pMax : 100.0f;
+    io_fValue = io_fValue < fMin ? fMin : (io_fValue > fMax ? fMax : io_fValue);
 }
 
 AkUInt32 TUnk_E59408::fn_7100A083C0() {

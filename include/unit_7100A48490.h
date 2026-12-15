@@ -402,6 +402,8 @@ struct AkNodeHybridArray {
 
     AkNodeHybridArray() : m_items(0), m_length(0), m_reserved(0) {}
     ~AkNodeHybridArray() { term(); }
+    // The SDK's AkArray::operator[] (the index is worked out before the items are loaded: TUnk_E59980's slot 21).
+    T& operator[](AkUInt32 in_uiIndex) const { return m_items[in_uiIndex]; }
 
     // For node pointers kept sorted by their objects' keys (TUnk_E59D90's children; the SDK's AkSortedKeyArray search,
     // inferred): halves an index range; the item of in_key, or where it would go.
@@ -578,6 +580,14 @@ struct AkNodeChildData {
 // +0x28). Slots are named after TUnk_E5C258's table entries; a pure slot is named after the first overrider seen
 // (TUnk_E5C258's, else TUnk_E54528's, else TUnk_E58FB0's). It reads like the SDK's CAkParameterNodeBase (inferred).
 struct AkNodeObjectKey;  // unit_71009743E0.h
+
+// What the node root's slot 18 writes per child (12 bytes; role names, not the original's; lead, inferred: the SDK's
+// AkObjectInfo {objID, parentID, iDepth}).
+struct TUnk_A4CC80Info {
+    AkUInt32 m_id;        // +0x0: the child's id (+0x20)
+    AkUInt32 m_parentId;  // +0x4: its parent's id (slot 8)
+    AkUInt32 m_iDepth;    // +0x8
+};
 struct TUnk_9FA500Record;  // unit_71009F6DB0.h
 class TUnk_A39CA0;         // unit_7100A39CA0.h
 struct TUnk_A43A80Arg;     // unit_7100979E10.h
@@ -703,9 +713,16 @@ public:
     virtual void fn_7100A4CB80(AkNodeObjectKey in_id);
     // Slot 15: takes in_pChild out of the child data's entries (TUnk_E59D90's slot 13 runs it on the child it removes).
     virtual void fn_7100A4CBA0(TUnk_A4BE10* in_pChild);
-    virtual void fn_7100A4CC30();
+    // Slot 16: makes the children exactly the in_uCount nodes of in_pKeys: slot 12 on each key, then slot 13 on every
+    // child whose id is not among them (TUnk_E59D90's fn_71009F8380); empty here. Lead, inferred: the SDK's
+    // CAkParentNode SetChildren role.
+    virtual void fn_7100A4CC30(const AkNodeObjectKey* in_pKeys, AkUInt32 in_uCount);
     virtual void fn_7100A4CC60();  // tells the output bus (slot 13) the node leaves it
-    virtual void fn_7100A4CC80();
+    // Slot 18: fills out_pInfos (up to io_uNumItems) with each child's id, its parent's id and in_iDepth, counting in
+    // io_uIndex, then goes down into the child with in_iDepth + 1 (TUnk_E59D90's fn_71009F84C0); empty here. Lead,
+    // inferred: the SDK's GetChildren(io_ruNumItems, AkObjectInfo*, index_out, iDepth).
+    virtual void fn_7100A4CC80(AkUInt32& io_uNumItems, TUnk_A4CC80Info* out_pInfos, AkUInt32& io_uIndex,
+                               AkUInt32 in_iDepth);
     // Slot 19: adds the node's sources to io_active / io_inactive (by in_bIsActive) and the switch arguments it depends on
     // to io_gameSyncs; parents hand it to their children (the switch container passes 1 for its current path, after
     // resolving it for in_pGameObj, in_uUpdateGameSync replaced by in_uNewGameSyncValue). Empty here (inline: its one
@@ -833,7 +850,10 @@ public:
     virtual void fn_7100A4A3E0() = 0;
     // Slot 74: reads the child list from the bank data (fn_7100A0B320 for the bus; in_bFlag is the node's).
     virtual AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) = 0;
-    virtual void fn_7100A4A720() = 0;
+    // Slot 75: reads the node's effect entries from its bank data (a count, then index, id, flag per entry; the bus's
+    // fn_7100A01C40; TUnk_E59980's slot 91 passes the cursor and the size left). Lead, inferred: the SDK's
+    // SetInitialFxParams.
+    virtual AKRESULT fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) = 0;
     virtual void fn_7100A50760();
     // Slot 77: reads node settings from the bank data (TUnk_E5C258's override answers AK_Success); the root answers
     // AK_NotImplemented (fn_7100A50B40).
@@ -881,6 +901,9 @@ public:
     // Adds the node to the renderer's node list (TUnk_1CBA30::fn_7100A92740) once, then sets bit 1 of m_pChildData's
     // +0xC8 byte; AK_Success without child data or when the bit is already set (not written).
     AKRESULT fn_7100A4D340();
+    // Makes m_pAuxList (pool 2) when the node has none and, unless its priority is above in_iPriority, gives it a
+    // block of in_uCount items and takes in_iPriority (AK_Success; 0x34 without memory) (unit_7100A4D340, not written).
+    AKRESULT fn_7100A4D780(AkUInt32 in_uCount, AkInt32 in_iPriority);
     // Sets item in_uIndex of m_pAuxList (id and flag) when in_iPriority is at least the list's priority, which it takes.
     AKRESULT fn_7100A4D850(AkUInt32 in_uIndex, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iPriority);
     AkInt32 fn_7100A4D8A0();  // the sum fn_7100A4D8E0 gathers, from 0
@@ -1013,7 +1036,7 @@ public:
     bool fn_7100977080(AkUInt32 in_id) override;
     void fn_7100A4A3E0() override;  // slot 73
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
-    void fn_7100A4A720() override;
+    AKRESULT fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) override;
     AKRESULT fn_7100A4A890(AkUInt8*& io_pData) override;  // slot 77
     // Slot 87: plays the node with in_rParams (lead, inferred: the SDK's PlayInternal(AkPBIParams&); the music nodes
     // answer 1 or 2).
