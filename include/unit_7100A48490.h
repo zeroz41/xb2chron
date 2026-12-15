@@ -470,6 +470,7 @@ struct AkNodeAndBus {
 // The game object an action targets: the same type as the voice context's game object (unit_71009F6DB0.h; the switch
 // / RTPC actions store the action's game object into TUnk_SwitchRtpcKey::m_pGameObj).
 class TUnk_A70410;
+struct TUnk_97A5F0Params;  // slot 87's parameters (unit_71009743E0.h)
 
 // What slot 21 (fn_7100977330) runs: built on the stack by fn_7100A4CC90 / fn_7100A4CCE0 / fn_7100A4CD30, which differ
 // only in the kind (0, 1, 2). It reads like the SDK's ActionParams (stop / pause / resume); inferred, role names.
@@ -681,7 +682,8 @@ public:
                                AkUInt32 in_uUpdateGameSync, AkUInt32 in_uNewGameSyncValue) {}
     virtual AkUInt32 fn_7100976490();  // 1 (fn_7100976490)
     virtual bool fn_7100977330(AkNodeActionParams& io_params);  // false here
-    virtual AkUInt32 fn_71009772D0(AkNodeActionParams& io_params);  // 0 (the layer container reads io_params)
+    // Slot 22: false here (the layer container reads io_params); bool: the music nodes tail-call bool seeks from it.
+    virtual bool fn_71009772D0(AkNodeActionParams& io_params);
     // Slot 23: in_pNode's play-to-end for the voices of in_pGameObj / in_playingID (null / 0: all); the voice-level node
     // (TUnk_E5DA90's fn_7100A6EFC0) filters its voices on them and runs their slot 8, the parents hand it to their
     // children (lead, inferred: the SDK's PlayToEnd(game object, node, playing id)).
@@ -972,7 +974,9 @@ public:
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
     void fn_7100A4A720() override;
     AKRESULT fn_7100A4A890(AkUInt8*& io_pData) override;  // slot 77
-    virtual AkUInt32 fn_71009F7400() = 0;  // slot 87
+    // Slot 87: plays the node with in_rParams (lead, inferred: the SDK's PlayInternal(AkPBIParams&); the music nodes
+    // answer 1 or 2).
+    virtual AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) = 0;
     // Slot 88: slot 52 for the game object of every child-index entry whose property 7 is set and not 1.0 (slot 53
     // runs it after slot 52 for all; lead, inferred: the SDK's UnmuteAllObj).
     virtual void fn_7100A49360(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);

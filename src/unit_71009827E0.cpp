@@ -62,8 +62,8 @@ void TUnk_E55D50::fn_7100A4CC40() {}
 
 void TUnk_E55D50::fn_7100A4CC50() {}
 
-AkUInt32 TUnk_E55D50::fn_71009F7400() {
-    return 0;
+AKRESULT TUnk_E55D50::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
+    return AK_NotImplemented;
 }
 
 AkUInt16 TUnk_E55D50::fn_71009841E0() {

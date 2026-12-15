@@ -339,8 +339,8 @@ bool TUnk_A4BE10::fn_7100977330(AkNodeActionParams& io_params) {
     return false;
 }
 
-AkUInt32 TUnk_A4BE10::fn_71009772D0(AkNodeActionParams& io_params) {
-    return 0;
+bool TUnk_A4BE10::fn_71009772D0(AkNodeActionParams& io_params) {
+    return false;
 }
 
 TUnk_A4BE10* TUnk_A4BE10::fn_7100975EB0() {

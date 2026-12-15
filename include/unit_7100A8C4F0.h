@@ -38,7 +38,7 @@ public:
     bool fn_7100A3A190() override;  // slot 92: m_bFlag
     AkUInt32 fn_7100A083C0() override { return 1; }
     AkUInt32 fn_7100A083D0() override { return 6; }
-    AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A8D820 (not written)
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;  // slot 87: fn_7100A8D820 (not written)
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A8F0C0
 
     // Role names below are inferred from use and the SDK's switch container; none is the original's.

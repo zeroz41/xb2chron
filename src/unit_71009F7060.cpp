@@ -35,8 +35,8 @@ AKRESULT TUnk_E58FB0::fn_71009F7340(TUnk_A4BE10* child) {
     return AK_Success;
 }
 
-AkUInt32 TUnk_E58FB0::fn_71009F7400() {
-    return 0;
+AKRESULT TUnk_E58FB0::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
+    return AK_NotImplemented;
 }
 
 TUnk_9DA4A0* TUnk_9DA4A0::fn_71009F7630() {

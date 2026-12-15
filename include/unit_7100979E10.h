@@ -74,6 +74,9 @@ public:
     void fn_7100975BF0(bool& out_bOwnTiming, AkReal32& out_fTempo);
     // Slot 21 (fn_7100974EE0, not written): the track and the segment hand kinds other than 4 to it.
     bool fn_7100977330(AkNodeActionParams& io_params) override;
+    // Slot 22 (fn_7100975080, not written): kinds 0..2 of io_params, holding a reference meanwhile; the segment hands
+    // kinds other than 4 to it.
+    bool fn_71009772D0(AkNodeActionParams& io_params) override;
     void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
     void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
     void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
@@ -96,7 +99,12 @@ public:
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: fn_7100975860
     // Slots 87 and 91 stay pure here (the node classes below implement them; the deleting destructors fn_71009745B0..
     // fn_71009745D0 trap), and so does the +0x10 base's type-id slot (the classes below add it as slot 95).
-    virtual void fn_710097A540();             // slot 92 (named after lbl_7100E54A90's entry)
+    // Slot 92 (pure here; named after lbl_7100E54A90's entry): a new context of the node under in_pParent for
+    // in_pGameObj with in_rUserParams, null when out of memory or its start fails (lead, inferred: the SDK's
+    // CreateContext). The play-list track's (fn_710097A540), the segment's (fn_710097C9A0) and the switch's
+    // (fn_710097E060) make their own context class.
+    virtual TUnk_E54930* fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
+                                       TUnk_E57C70Source& in_rUserParams) = 0;
     AkUInt32 fn_7100A083C0() override;  // slot 93 (the +0x10 base's slot): 3 (fn_71009771B0, thunk fn_71009771C0)
     virtual void fn_71009758A0();             // slot 94
 
@@ -164,18 +172,23 @@ private:
     AkNodeOwnedArray<AkNodeTransitionRule> m_rules;  // +0x118 (the name is not the original's)
 };
 
-// An item of TUnk_E551D8's array: a 16-byte record owning a pool-2 block at +8 (role name, not the original's).
+// An item of TUnk_E551D8's array: a 16-byte record owning a pool-2 name at +8: the segment's entry, its user cues and
+// its exit (fn_710097D3E0 hands the names of the items between the first and the last to the user cue callback;
+// inferred: the SDK's AkMusicMarkerWwise). Role names, not the original's.
 struct AkNodeOwnedBlockItem {
     AkUInt32 m_id;         // the name is not the original's
     AkUInt32 m_uPosition;  // fn_710097D390/D3A0/D3C0 measure between items with it (the name is not the original's)
-    void* m_block;         // the name is not the original's
+    char* m_pszName;       // the name is not the original's
 
     ~AkNodeOwnedBlockItem() {
-        if (m_block) {
-            fn_710096C3B0(2, m_block);
+        if (m_pszName) {
+            fn_710096C3B0(2, m_pszName);
         }
     }
 };
+
+class TUnk_E56738;
+class TUnk_E55D50;  // unit_71009827E0.h
 
 // table 0x7100E551D8 (constructor fn_710097C1C0, created by fn_710097C3A0); 0x130 bytes; type id 10.
 class TUnk_E551D8 : public TUnk_E54108 {
@@ -187,12 +200,34 @@ public:
     AkUInt32 fn_710097D390();  // the first item's position
     AkUInt32 fn_710097D3A0();  // m_count less the last item's position
     AkUInt32 fn_710097D3C0();  // the last item's position less the first's
+    // The user cues (the items but the first and the last) at in_iRangeStart (from the first item's position) for
+    // in_uRangeSize, handed to the user cue callback for in_playingID (fn_7100971D80 calls it; inferred: the SDK's
+    // NotifyUserCuesInRange).
+    void fn_710097D3E0(AkUInt32 in_playingID, TUnk_A56450::SegmentInfo& in_rInfo, AkInt32 in_iRangeStart,
+                       AkUInt32 in_uRangeSize);
+    // The position (from the first item's) of the item but the last closest to in_iPosition, in_iPosition when there
+    // is none (fn_710098D8F0 and fn_710098DAE0 call it; role unproven).
+    AkInt32 fn_710097D600(AkInt32 in_iPosition);
+    // The bars, beats and grid lines of the node's timing that start in the range (clipped to 0 and to the item
+    // span; fn_7100971D80 calls it; inferred: the SDK's GetNumMusicGridInRange).
+    void fn_710097D4C0(AkInt32 in_iStartTime, AkUInt32 in_uRangeSize, AkUInt32& out_uNumBars, AkUInt32& out_uNumBeats,
+                       AkUInt32& out_uNumGrids);
 
     bool fn_7100977330(AkNodeActionParams& io_params) override;      // slot 21: a seek here, else the base's
+    // Slot 22: a seek (kind 4) runs here, by time or by fraction (clamped to 0..1); other kinds go to the base.
+    bool fn_71009772D0(AkNodeActionParams& io_params) override;
+    // Slot 92: a TUnk_E568C8 context (null without items).
+    TUnk_E54930* fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
+                               TUnk_E57C70Source& in_rUserParams) override;
+    // A TUnk_E56738 context holding one reference for the caller (null without items, memory, or when its start
+    // fails; lead, inferred: the SDK's CreateLowLevelSegmentCtxAndAddRef).
+    TUnk_E56738* fn_710097CA50(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
+    // Child in_uIndex as a track (null past the children; lead, inferred: the SDK's CAkMusicSegment::Track).
+    TUnk_E55D50* fn_710097CD10(AkUInt16 in_uIndex);
 
     virtual AkUInt32 fn_7100A083C0();
     virtual AkUInt32 fn_7100A083D0();
-    AkUInt32 fn_71009F7400() override;
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
 
 private:
@@ -243,8 +278,15 @@ public:
 
     virtual AkUInt32 fn_7100A083C0();
     virtual AkUInt32 fn_7100A083D0();
-    AkUInt32 fn_71009F7400() override;
+    // Slot 87: slot 92's context (no parent) started with a fade in from in_rParams' transition; 2 when it fails.
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
+    // Takes in_pCtx off m_contexts and releases it when it was there (fn_7100981760 calls it; lead, inferred: the SDK's
+    // CAkMusicSwitchCntr::RemoveSwitchCtx).
+    void fn_710097E280(TUnk_E55BC0* in_pCtx);
+    // Slot 92 (fn_710097E060, not written): a TUnk_E55BC0 context, kept in m_contexts.
+    TUnk_E54930* fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
+                               TUnk_E57C70Source& in_rUserParams) override;
 
 private:
     // Its running contexts: slot 92 (fn_710097E060) appends the one it creates (the name is not the original's).
@@ -384,7 +426,11 @@ public:
     bool fn_710097AC40(AkUInt32 in_key, TUnk_PlaylistInfo* in_pInfo, AkUInt16 in_uCount);
 
     bool fn_7100977330(AkNodeActionParams& io_params) override;  // slot 21: not for kind 4, else the base's
-    AkUInt32 fn_71009F7400() override;                            // slot 87: fn_710097A5F0 (not written)
+    // Slot 87: a TUnk_E56A60 context (no parent) started with a fade in from in_rParams' transition; 2 when it fails.
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;
+    // Slot 92: a TUnk_E56A60 context.
+    TUnk_E54930* fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
+                               TUnk_E57C70Source& in_rUserParams) override;
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;          // slot 91: category 10 children only
     AkUInt32 fn_7100A083C0() override;                            // slot 93: 3
     AkUInt32 fn_7100A083D0() override;                            // slot 95: 11
@@ -634,7 +680,10 @@ AkUInt32 fn_7100A41EA0();
 struct AkNodeVoiceSource {
     AkUInt32 m_uSourceID;  // +0x0: TUnk_E5FD28's start hands it to the playing-id registry
     AkUInt8 pad_4[0x8];
-    AkUInt16 pad_C_0 : 2;
+    AkUInt16 pad_C_0 : 1;
+    // +0xC bit 1: the music voice keeps its start position as it is (TUnk_E54EE0's fn_710097B8E0 does not snap it to
+    // a frame then; role unproven, the name is not the original's).
+    AkUInt16 m_bNoStartSnap : 1;
     // +0xC bits 2..6: 1 streamed (the start tells the registry), 3 in memory through the bank manager (fn_7100ACD560
     // asks for it first) (roles unproven).
     AkUInt16 m_eMediaKind : 5;
@@ -1072,6 +1121,11 @@ public:
     // Applies a track curve's value of kind in_eKind (0..4; unit_7100979E10, 0x214 bytes, not written; TUnk_E56BF8's
     // fn_710098F600/F700 call it).
     void fn_710097B370(AkUInt32 in_eKind, AkReal32 in_fValue);
+    // Unless the offsets are already set or the source keeps its start: moves the seek position and the frame offset
+    // to the nearest multiple of the voice's frame length (g_uNumSamplesPerFrame at m_fRate, rounded), up when the
+    // frame offset is shorter than the remainder, and marks the offsets set; then sets m_bPlayFading (TUnk_E56BF8's
+    // fn_710098F700 calls it; inferred, the SDK's CAkMusicPBI::FixStartPosition).
+    void fn_710097B8E0();
 
 private:
     AkUInt8 pad_3A0[0x20];
@@ -1134,6 +1188,9 @@ class TUnk_E56D68;
 class TUnk_E56738 : public TUnk_E53FC0 {
 public:
     TUnk_E56738(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent);  // fn_710098B970
+    // Starts the context for in_pGameObj with in_rUserParams (unit_710098AC20, not written; the segment's
+    // fn_710097CA50 calls it right after the constructor).
+    AKRESULT fn_710098BB60(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
     ~TUnk_E56738() override;                                      // fn_710098BA20
     void fn_710097B6B0() override;                                // slot 3: the base's, then the item's
     void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's

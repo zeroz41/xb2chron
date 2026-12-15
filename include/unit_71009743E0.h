@@ -76,6 +76,16 @@ struct TUnk_CtxTransition {
     AkUInt32 m_eCurve;
 };
 
+// What a node's slot 87 (fn_71009F7400) plays with, laid out as far as read: the play-list track's fn_710097A5F0
+// starts its context for m_pGameObj with m_userParams, fading in over *m_pTransition; TUnk_E5ACF8's slot 87 reads the
+// playing id in m_userParams (+0x34). Lead, inferred: the SDK's AkPBIParams. Role names, not the original's.
+struct TUnk_97A5F0Params {
+    unsigned char pad_0[0x10];          // +0x0: kind and instigator (not read here)
+    TUnk_A70410* m_pGameObj;            // +0x10
+    TUnk_CtxTransition* m_pTransition;  // +0x18
+    TUnk_E57C70Source m_userParams;     // +0x20
+};
+
 // The fade a context starts with (12 bytes: time, curve kind, offset; fn_7100973D70 reads all three). Role names, not
 // the original's.
 struct TUnk_CtxFade {

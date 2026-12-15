@@ -60,7 +60,7 @@ public:
     AkUInt32 fn_7100A083D0() override;
     // slot 87: fn_7100A6E640 (not written: it takes an argument the base's declaration lacks, hands it to
     // fn_7100A6E690 and, when that answers 1, to fn_7100A935A0 with m_source)
-    AkUInt32 fn_71009F7400() override;
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;
 
     TUnk_A6F9E0 m_source;  // +0xE0
 };

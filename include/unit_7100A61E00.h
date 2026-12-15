@@ -259,7 +259,7 @@ public:
     void fn_7100A4CA80(TUnk_A70410* in_pGameObj) override;
     AkUInt32 fn_7100A083C0() override;  // 1
     AkUInt32 fn_7100A083D0() override;  // 5
-    AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A638F0 (not written)
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;  // slot 87: fn_7100A638F0 (not written)
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A63740
     // The +0x10 base's slot 6: a TUnk_E5A360 for kind-1 parameters, else the base's voice (fn_7100A64450; +0x10
     // thunk fn_7100A644D0).

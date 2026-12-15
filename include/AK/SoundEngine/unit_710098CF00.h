@@ -65,6 +65,9 @@ public:
 class TUnk_E568C8 : public TUnk_E565A0 {
 public:
     TUnk_E568C8(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent);
+    // Starts the context for in_pGameObj with in_rUserParams (not written; the segment's slot 87 and 92 call it right
+    // after the constructor).
+    AKRESULT fn_710098D740(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
     ~TUnk_E568C8() override;
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
     void* fn_710097EED0() override;                       // slot 27: the node
@@ -80,6 +83,9 @@ private:
 class TUnk_E56A60 : public TUnk_E565A0 {
 public:
     TUnk_E56A60(TUnk_E54108* in_pNode, TUnk_E565A0* in_pParent);
+    // Starts the context for in_pGameObj with in_rUserParams: TUnk_E54930's fn_7100978530, then the walker and the
+    // first item (not written; the play-list track's slots 87 and 92 call it right after the constructor).
+    AKRESULT fn_710098DF50(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
     ~TUnk_E56A60() override;
     void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer

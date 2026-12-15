@@ -675,7 +675,7 @@ public:
     virtual ~TUnk_E58FB0();
     static TUnk_E58FB0* fn_71009F7300();
 
-    AkUInt32 fn_71009F7400() override;  // slot 87: 0
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;  // slot 87: 0
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
     AkUInt32 fn_7100A083C0() override;
     AkUInt32 fn_7100A083D0() override;

@@ -91,7 +91,7 @@ void TUnk_E5ACF8::fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A
     TUnk_A4BE10::fn_7100A4CE90(in_params, in_scope, io_pData);
 }
 
-AkUInt32 TUnk_E5ACF8::fn_71009772D0(AkNodeActionParams& io_params) {
+bool TUnk_E5ACF8::fn_71009772D0(AkNodeActionParams& io_params) {
     return fn_7100A25AE0(io_params);
 }
 

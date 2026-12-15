@@ -86,6 +86,36 @@ AKRESULT TUnk_E54A90::fn_71009F7340(TUnk_A4BE10* child) {
     return AK_Success;
 }
 
+TUnk_E54930* TUnk_E54A90::fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
+                                         TUnk_E57C70Source& in_rUserParams) {
+    TUnk_E56A60* pCtx = AkNew(0, TUnk_E56A60(this, in_pParent));
+    if (pCtx) {
+        pCtx->AddRef();
+        if (pCtx->fn_710098DF50(in_pGameObj, in_rUserParams) != AK_Success) {
+            pCtx->fn_7100974030();
+            pCtx->fn_7100973740();
+            pCtx = 0;
+        } else {
+            pCtx->fn_7100973740();
+        }
+    }
+    return pCtx;
+}
+
+AKRESULT TUnk_E54A90::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
+    TUnk_E54930* pCtx = TUnk_E54A90::fn_710097A540(0, in_rParams.m_pGameObj, in_rParams.m_userParams);
+    if (!pCtx) {
+        return AK_Fail;
+    }
+    pCtx->fn_71009785B0();
+    TUnk_CtxFade fade;
+    fade.m_iTime = in_rParams.m_pTransition->m_iTime;
+    fade.m_eCurve = in_rParams.m_pTransition->m_eCurve;
+    fade.m_iOffset = pCtx->fn_71009785C0();
+    pCtx->fn_7100973D70(&fade);
+    return AK_Success;
+}
+
 TUnk_PlaylistInfo* TUnk_E54A90::fn_710097ABE0(AkUInt32 in_key) {
     TUnk_PlaylistInfo** ppInfo = m_infos.Exists(in_key);
     return ppInfo ? *ppInfo : nullptr;
@@ -171,6 +201,77 @@ bool TUnk_E551D8::fn_7100977330(AkNodeActionParams& io_params) {
     return TUnk_E54108::fn_7100977330(io_params);
 }
 
+// Slot 22: as slot 21.
+bool TUnk_E551D8::fn_71009772D0(AkNodeActionParams& io_params) {
+    if (io_params.m_eType == 4) {
+        AkNodeSeekActionParams& seek = static_cast<AkNodeSeekActionParams&>(io_params);
+        if (!seek.m_bIsSeekRelativeToDuration) {
+            return fn_7100970380(this, seek.m_pGameObj, seek.m_playingID, seek.m_iSeekTime,
+                                 seek.m_bSnapToNearestMarker);
+        }
+        AkReal32 fPercent =
+            seek.m_fSeekPercent < 0.0f ? 0.0f : (seek.m_fSeekPercent > 1.0f ? 1.0f : seek.m_fSeekPercent);
+        return fn_71009705E0(this, fPercent, seek.m_pGameObj, seek.m_playingID, seek.m_bSnapToNearestMarker);
+    }
+    return TUnk_E54108::fn_71009772D0(io_params);
+}
+
+TUnk_E54930* TUnk_E551D8::fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
+                                         TUnk_E57C70Source& in_rUserParams) {
+    if (!m_items.m_length) {
+        return 0;
+    }
+    TUnk_E568C8* pCtx = AkNew(0, TUnk_E568C8(this, in_pParent));
+    if (pCtx) {
+        pCtx->AddRef();
+        if (pCtx->fn_710098D740(in_pGameObj, in_rUserParams) != AK_Success) {
+            pCtx->fn_7100974030();
+            pCtx->fn_7100973740();
+            pCtx = 0;
+        } else {
+            pCtx->fn_7100973740();
+        }
+    }
+    return pCtx;
+}
+
+TUnk_E56738* TUnk_E551D8::fn_710097CA50(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
+                                         TUnk_E57C70Source& in_rUserParams) {
+    if (!m_items.m_length) {
+        return 0;
+    }
+    TUnk_E56738* pCtx = AkNew(0, TUnk_E56738(this, in_pParent));
+    if (pCtx) {
+        pCtx->AddRef();
+        if (pCtx->fn_710098BB60(in_pGameObj, in_rUserParams) != AK_Success) {
+            pCtx->fn_7100974030();
+            pCtx->fn_7100973740();
+            pCtx = 0;
+        }
+    }
+    return pCtx;
+}
+
+AKRESULT TUnk_E551D8::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
+    TUnk_E54930* pCtx = TUnk_E551D8::fn_710097A540(0, in_rParams.m_pGameObj, in_rParams.m_userParams);
+    if (!pCtx) {
+        return AK_Fail;
+    }
+    TUnk_CtxFade fade;
+    fade.m_iTime = in_rParams.m_pTransition->m_iTime;
+    fade.m_eCurve = in_rParams.m_pTransition->m_eCurve;
+    fade.m_iOffset = pCtx->fn_71009785C0();
+    pCtx->fn_7100973D70(&fade);
+    return AK_Success;
+}
+
+TUnk_E55D50* TUnk_E551D8::fn_710097CD10(AkUInt16 in_uIndex) {
+    if (in_uIndex < m_children.m_length) {
+        return static_cast<TUnk_E55D50*>(m_children.m_items[in_uIndex]);
+    }
+    return 0;
+}
+
 AkUInt32 TUnk_E551D8::fn_710097D390() {
     return m_items.m_items[0].m_uPosition;
 }
@@ -181,6 +282,51 @@ AkUInt32 TUnk_E551D8::fn_710097D3A0() {
 
 AkUInt32 TUnk_E551D8::fn_710097D3C0() {
     return m_items.Last().m_uPosition - m_items.m_items[0].m_uPosition;
+}
+
+void TUnk_E551D8::fn_710097D3E0(AkUInt32 in_playingID, TUnk_A56450::SegmentInfo& in_rInfo, AkInt32 in_iRangeStart,
+                                 AkUInt32 in_uRangeSize) {
+    AkInt32 iRangeStart = in_iRangeStart + fn_710097D390();
+    AkInt32 iRangeEnd = iRangeStart + in_uRangeSize;
+    if (iRangeStart < 0) {
+        if (iRangeEnd <= 0) {
+            return;
+        }
+        iRangeStart = 0;
+    }
+    // The first and the last item are the entry and the exit, not cues.
+    AkUInt32 uNumCues = m_items.m_length - 2;
+    for (AkUInt32 i = 1; i <= uNumCues; ++i) {
+        AkNodeOwnedBlockItem& cue = m_items.m_items[i];
+        if (cue.m_uPosition >= (AkUInt32)iRangeStart) {
+            if (cue.m_uPosition >= (AkUInt32)iRangeEnd) {
+                break;
+            }
+            g_pPlayingIdRegistry->fn_7100A57600(in_playingID, in_rInfo, cue.m_pszName);
+        }
+    }
+}
+
+AkInt32 TUnk_E551D8::fn_710097D600(AkInt32 in_iPosition) {
+    AkInt32 iMinDistance = 0;
+    AkNodeOwnedBlockItem* pClosest = 0;
+    AkInt32 iPosition = in_iPosition + fn_710097D390();
+    AkUInt32 uNumItems = m_items.m_length - 1;
+    for (AkUInt32 i = 0; i < uNumItems; ++i) {
+        AkNodeOwnedBlockItem* pItem = &m_items.m_items[i];
+        AkInt32 iDistance = pItem->m_uPosition - iPosition;
+        if (iDistance < 0) {
+            iDistance = -iDistance;
+        }
+        if (!pClosest || iDistance < iMinDistance) {
+            pClosest = pItem;
+            iMinDistance = iDistance;
+        }
+    }
+    if (pClosest) {
+        return pClosest->m_uPosition - fn_710097D390();
+    }
+    return in_iPosition;
 }
 
 AkUInt32 TUnk_E551D8::fn_7100A083C0() {
@@ -221,6 +367,53 @@ void TUnk_E55600::fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) {
         return;
     }
     TUnk_E56158::fn_7100A48740(in_id, in_value);
+}
+
+AKRESULT TUnk_E55600::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
+    TUnk_E54930* pCtx = fn_710097A540(0, in_rParams.m_pGameObj, in_rParams.m_userParams);
+    if (!pCtx) {
+        return AK_Fail;
+    }
+    pCtx->fn_71009785B0();
+    TUnk_CtxFade fade;
+    fade.m_iTime = in_rParams.m_pTransition->m_iTime;
+    fade.m_eCurve = in_rParams.m_pTransition->m_eCurve;
+    fade.m_iOffset = pCtx->fn_71009785C0();
+    pCtx->fn_7100973D70(&fade);
+    return AK_Success;
+}
+
+// Slot 91: whether child may be added: as TUnk_E551D8's, for segment, play-list and switch children (categories
+// 10..12).
+AKRESULT TUnk_E55600::fn_71009F7340(TUnk_A4BE10* child) {
+    AkUInt32 category = child->fn_7100A083D0();
+    if (fn_71009771A0() >= 0xFFFF) {
+        return AK_MaxReached;
+    }
+    if (category != 10 && category != 11 && category != 12) {
+        return AK_NotCompatible;
+    }
+    if (child->fn_7100975EB0()) {
+        return AK_ChildAlreadyHasAParent;
+    }
+    AkUInt32 key = child->m_key;
+    bool bFound;
+    BinarySearchChild(key, bFound);
+    if (bFound) {
+        return AK_AlreadyConnected;
+    }
+    if (m_key == key) {
+        return AK_CannotAddItseflAsAChild;
+    }
+    return AK_Success;
+}
+
+void TUnk_E55600::fn_710097E280(TUnk_E55BC0* in_pCtx) {
+    AkNodeArray<TUnk_E55BC0*>::Iterator it = m_contexts.FindEx(in_pCtx);
+    if (it != m_contexts.EndIt()) {
+        m_contexts.EraseSwap(it);
+        in_pCtx->fn_7100973740();
+    }
 }
 
 AkUInt32 TUnk_E55600::fn_7100A083C0() {

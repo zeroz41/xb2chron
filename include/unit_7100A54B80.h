@@ -200,8 +200,10 @@ public:
     // Fills the event fields of the caller's info and calls the client back with type 0x10 when it asked for it
     // (inferred NotifySpeakerVolumeMatrix).
     void fn_7100A57340(AkUInt32 in_playingID, EventInfo* io_pInfo);
-    // fn_7100A574A0 (a music sync type) and fn_7100A57600 (user cue, 0x2000) are near misses kept out of the
-    // tree, not declared here.
+    // fn_7100A574A0 (a music sync type) is a near miss kept out of the tree, not declared here.
+    // The user cue callback (type 0x2000) for in_pszCue (not written; the music segment's fn_710097D3E0 calls it for
+    // each cue in a range; inferred NotifyMusicUserCues).
+    void fn_7100A57600(AkUInt32 in_playingID, SegmentInfo& in_rInfo, char* in_pszCue);
     // Calls the client back with type 4 for a marker when it asked for it and has a callback (inferred NotifyMarker).
     void fn_7100A57240(AkUInt32 in_playingID, const Marker* in_pMarker);
     // fn_7100A57240 for each marker of a batch.
