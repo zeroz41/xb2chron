@@ -1,4 +1,5 @@
 #include "unit_7100A48490.h"
+#include "unit_71009F7060.h"  // TUnk_E59980
 
 #include "unit_7100A02D00.h"  // TUnk_A0B320
 #include "unit_71009F6DB0.h"  // TUnk_E5C650
@@ -39,6 +40,22 @@ bool TUnk_A4BE10::fn_7100A530C0() {
     while ((pParent = pNode->fn_7100975EB0()) != 0 && !pNode->m_bOverrideInherited)
         pNode = pParent;
     return pNode->m_bInherited;
+}
+
+bool TUnk_A4BE10::fn_7100A51F40(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids, bool in_bBusChecked) {
+    if (fn_7100A88260(in_id, io_ids)) {
+        return true;
+    }
+    if (!in_bBusChecked && m_pOutputBus) {
+        if (static_cast<TUnk_E59980*>(m_pOutputBus)->fn_7100A01D20(in_id, io_ids)) {
+            return true;
+        }
+        in_bBusChecked = true;
+    }
+    if (fn_7100975EB0()) {
+        return fn_7100975EB0()->fn_7100A51F40(in_id, io_ids, in_bBusChecked);
+    }
+    return false;
 }
 
 bool TUnk_A4BE10::fn_7100A53120(TUnk_E54428* in_pNode) {

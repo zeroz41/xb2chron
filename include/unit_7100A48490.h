@@ -337,13 +337,15 @@ struct AkNodeIndexUpdate {
 // A member of TUnk_E5A830 at +0xA0 and of the node root TUnk_A4BE10 at +0xA0 (0x10 bytes: the object that holds it, a
 // pool-2 block with a sorted entry list, read from a bank by fn_7100A0B320). Named after its destructor; the name is
 // not the original's. Moved here from unit_7100A02D00.h: the node root holds one.
+class TUnk_E5CD48;  // unit_7100A5D500.h: the walker slots 41 and 42 take
+
 class TUnk_A0B2C0 {
 public:
     TUnk_A0B2C0(TUnk_E5CA98* in_pOwner) : m_pOwner(in_pOwner), m_pBlock(0) {}
     ~TUnk_A0B2C0();  // fn_7100A0B2C0
     // Reads the entries from a bank stream (0x164 bytes; 52 when pool 2 runs out); not written.
     AKRESULT fn_7100A0B320(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
-    void fn_7100A0C220();  // the node root's slot 41 forwards to it
+    AKRESULT fn_7100A0C220(TUnk_E5CD48* in_pWalker);  // the node root's slot 41 forwards to it (x1 kept, w0 returned)
     // m_pBlock's list flag, false without a block (fn_7100A0B7D0, unit_7100A099B0; not written).
     bool fn_7100A0B7D0() const;
     // Whether the entry for in_index has an id (TUnk_A6C5A0::fn_7100A6CE60 asks).
@@ -975,8 +977,10 @@ public:
     // bus (flags 1) and the parent (bit 0 taken off when the bus had it); true when every fn_7100A4D000 succeeded.
     virtual bool fn_7100A52050(AkUInt16 in_uForwardFlags);
     virtual void fn_7100A52140(bool in_bBoth);  // slot 40: slot 39's reverse (fn_7100A52220, then the output bus)
-    virtual void fn_7100A4CE60();  // forwards to the +0xA0 member
-    virtual AkUInt32 fn_7100A4CE70();  // 1
+    // Slots 41 and 42 take the walker TUnk_E5CD48 (its fn_7100A5DD10 calls them on a node with itself, before and after
+    // the parents, and goes on while they answer AK_Success): 41 forwards to the +0xA0 member, 42 answers AK_Success.
+    virtual AKRESULT fn_7100A4CE60(TUnk_E5CD48* in_pWalker);
+    virtual AKRESULT fn_7100A4CE70(TUnk_E5CD48* in_pWalker);
     virtual AkUInt32 fn_7100A4CE80();  // 2
     // Slots 44/45: slot 7 (fn_7100A4C490) runs them before and after it changes the parent; empty in every known
     // table.
@@ -1180,6 +1184,11 @@ public:
     void fn_7100A4C710();
     // m_bInherited of the first node up the parents that has m_bOverrideInherited set (or of the top node).
     bool fn_7100A530C0();
+    // TUnk_E5E320::fn_7100A88260 on this node, then (unless in_bBusChecked) on the output bus and its output buses
+    // (TUnk_E59980::fn_7100A01D20), then the same on the parent (slot 8) with the bus marked checked once it was:
+    // true when one answers true (inferred the SDK's CAkParameterNodeBase::GetStateSyncTypes; fn_710097D760 calls it
+    // with false).
+    bool fn_7100A51F40(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids, bool in_bBusChecked);
     // Property 0x41 (60 when unset) of the first node up the parents that has m_bOverrideProp41 set (or of the top
     // node) into out_value; that node's m_bProp41Flag.
     bool fn_7100A53000(AkInt32& out_value);

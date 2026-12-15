@@ -39,6 +39,60 @@ AKRESULT TUnk_E5CD48::fn_7100A5ECE0(AkUInt32 in_uArg) {
     return AK_Success;
 }
 
+AKRESULT TUnk_E5CD48::fn_7100A5DD10(TUnk_A4BE10* in_pNode) {
+    AkUInt32 uFlags = m_uFlags;
+    AkUInt32 uKey = m_uKey;
+    m_uKey = in_pNode->m_key;
+    AKRESULT eResult = in_pNode->fn_7100A4CE60(this);
+    if (eResult == AK_Success) {
+        if (in_pNode->fn_7100975EB0() && (uFlags & 1)) {
+            m_uFlags = uFlags & ~2;
+            eResult = fn_7100A5DD10(in_pNode->fn_7100975EB0());
+        }
+        if (eResult == AK_Success && (uFlags & 2)) {
+            m_uFlags = uFlags & ~1;
+            eResult = in_pNode->fn_7100A4CE70(this);
+        }
+    }
+    m_uKey = uKey;
+    m_uFlags = uFlags;
+    return eResult;
+}
+
+AKRESULT TUnk_E5CD48::fn_7100A5E250(TUnk_A4BE10* in_pNode) {
+    AkUInt32 uFlags = m_uFlags;
+    m_uFlags = uFlags & ~1;
+    AKRESULT eResult = fn_7100A5DD10(in_pNode);
+    m_uFlags = uFlags;
+    return eResult;
+}
+
+AKRESULT TUnk_E5CD48::fn_7100A5E290(TUnk_A4BE10* in_pNode) {
+    AkUInt32 uFlags = m_uFlags;
+    if (!(uFlags & 4)) {
+        return AK_Success;
+    }
+    m_uFlags = 3;
+    AKRESULT eResult = fn_7100A5DD10(in_pNode);
+    m_uFlags = uFlags;
+    return eResult;
+}
+
+AKRESULT TUnk_E5CD48::fn_7100A5E2E0(AkUInt32 in_id) {
+    // The indexable is tested and released, the node only made from it for the visit (a node-typed lookup folds the
+    // null test into the unlock).
+    TUnk_A1F340* pItem = g_pIndex->m_items[0].fn_71009E04C0<TUnk_A1F340>(in_id);
+    if (!pItem) {
+        return AK_IDNotFound;
+    }
+    AkUInt32 uFlags = m_uFlags;
+    m_uFlags = uFlags & ~1;
+    AKRESULT eResult = fn_7100A5DD10(static_cast<TUnk_A4BE10*>(pItem));
+    m_uFlags = uFlags;
+    pItem->Release();
+    return eResult;
+}
+
 bool TUnk_E5CD48::fn_7100A5F1E0() {
     return m_pOwner->m_bFlag;
 }
@@ -134,3 +188,8 @@ AKRESULT TUnk_E5CE68::fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCoun
     }
     return in_pBytes->Read<AkInt16>(m_iLastIndex) ? AK_Success : AK_Fail;
 }
+
+// The two sorted tables' Insert, out of line here (fn_7100A5FB20 for the TUnk_E5CDE0 entries fn_7100A5EDC0 adds,
+// fn_7100A5FDC0 for the TUnk_E5CE00 entries fn_7100A5F000 adds; those callers are not written yet).
+template TUnk_E5CDE0** AkNodeArray<TUnk_E5CDE0*>::Insert(AkUInt32 in_uIndex);
+template TUnk_E5CE00** AkNodeArray<TUnk_E5CE00*>::Insert(AkUInt32 in_uIndex);

@@ -236,6 +236,12 @@ AKRESULT TUnk_E5BE80::fn_7100A45810() {
     return AK_NotImplemented;
 }
 
+void TUnk_E5BE80::fn_7100A45820(AkUInt32 in_uID) {
+    if (m_pSourceNode) {
+        m_pSourceNode->fn_7100AC88A0(in_uID);
+    }
+}
+
 void TUnk_E5BE80::fn_7100A45830() {
     if (m_pSourceNode) {
         m_pSourceNode->fn_7100AC9B20();

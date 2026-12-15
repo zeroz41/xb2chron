@@ -260,12 +260,12 @@ AkNodeAndBus TUnk_A4BE10::fn_7100A4CE20() {
     return none;
 }
 
-void TUnk_A4BE10::fn_7100A4CE60() {
-    m_childList.fn_7100A0C220();
+AKRESULT TUnk_A4BE10::fn_7100A4CE60(TUnk_E5CD48* in_pWalker) {
+    return m_childList.fn_7100A0C220(in_pWalker);
 }
 
-AkUInt32 TUnk_A4BE10::fn_7100A4CE70() {
-    return 1;
+AKRESULT TUnk_A4BE10::fn_7100A4CE70(TUnk_E5CD48* in_pWalker) {
+    return AK_Success;
 }
 
 AkUInt32 TUnk_A4BE10::fn_7100A4CE80() {

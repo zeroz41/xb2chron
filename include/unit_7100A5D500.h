@@ -95,12 +95,21 @@ public:
     // Slot 1: pushes {in_uArg, m_uKey, m_pEntry, m_pChild} on m_path (AK_Fail without an entry and a child,
     // AK_InsufficientMemory when it cannot grow: its GrowArray is out of line, fn_7100A5F960).
     virtual AKRESULT fn_7100A5ECE0(AkUInt32 in_uArg);
-    virtual void fn_7100A5E250();
-    virtual void fn_7100A5E290();
-    virtual void fn_7100A5E2E0();
+    // Slot 2: fn_7100A5DD10 on in_pNode without bit 0 of m_uFlags (the parents are not walked).
+    virtual AKRESULT fn_7100A5E250(TUnk_A4BE10* in_pNode);
+    // Slot 3: AK_Success unless bit 2 of m_uFlags is set; then fn_7100A5DD10 on in_pNode with m_uFlags 3 (parents
+    // and slot 42).
+    virtual AKRESULT fn_7100A5E290(TUnk_A4BE10* in_pNode);
+    // Slot 4: slot 2 on the node of id in_id (the engine index's node entry; AK_IDNotFound without one).
+    virtual AKRESULT fn_7100A5E2E0(AkUInt32 in_id);
     virtual void fn_7100A5E460();
     virtual bool fn_7100A5F1E0();  // the owner's flag at +0x8
     virtual ~TUnk_E5CD48();
+
+    // Visits in_pNode: its slot 41 with the walker and m_uKey set to the node's key; on AK_Success, with bit 0 of
+    // m_uFlags, the parent (slot 8) the same way without bit 1, then, with bit 1, the node's slot 42 without bit 0.
+    // m_uKey and m_uFlags are put back before it returns the last answer (role from the body).
+    AKRESULT fn_7100A5DD10(TUnk_A4BE10* in_pNode);
 
     TUnk_A5B9A0* m_pOwner;           // +0x8
     TUnk_A5B9A0Root* m_pRoot;        // +0x10

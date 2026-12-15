@@ -163,7 +163,7 @@ public:
     // 0 (8 bytes, unit_71009743E0, between this class's members); TUnk_E55600's bank reader fn_710097DC40 calls it on
     // itself last and drops the answer (owner placed by address; role unproven).
     AkUInt32 fn_7100975C40();
-    void fn_7100A4CE60() override;  // slot 41: fn_7100974600
+    AKRESULT fn_7100A4CE60(TUnk_E5CD48* in_pWalker) override;  // slot 41: fn_7100974600
     void fn_7100A485C0() override;  // slot 58: fn_7100975680
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: fn_7100975860
     // Slots 87 and 91 stay pure here (the node classes below implement them; the deleting destructors fn_71009745B0..
@@ -228,7 +228,7 @@ class TUnk_E56158 : public TUnk_E54108 {
 public:
     TUnk_E56158();
     virtual ~TUnk_E56158();
-    void fn_7100A4CE60() override;  // slot 41: fn_7100986260
+    AKRESULT fn_7100A4CE60(TUnk_E5CD48* in_pWalker) override;  // slot 41: fn_7100986260
 
     // Reads the base values from the bank data (unit_71009827E0, not written; the track's and the switch's readers call
     // it first with false and go on with the data after it).
@@ -1110,7 +1110,7 @@ public:
     void fn_7100A45F40();
     // Slots 2, 32 and 33 of those nodes pass their arguments on: fn_7100A45820 and fn_7100A43E50 forward them to
     // m_pSourceNode's fn_7100AC88A0 / fn_7100AC9320 when it is set; fn_7100A43E40 keeps the flag in m_uSourceFlag.
-    void fn_7100A45820(AkUInt8 in_index);
+    void fn_7100A45820(AkUInt32 in_uID);
     void fn_7100A43E40(bool in_bFlag);
     void fn_7100A43E50(AkUInt32 in_uValue, bool in_bFlag);
 
