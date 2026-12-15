@@ -39,13 +39,15 @@ struct ContactPoint {
         if (this != &other) {
             m_position = other.m_position;
             m_normal = other.m_normal;
-            pad_20 = other.pad_20;
+            m_vector = other.m_vector;
         }
         return *this;
     }
     mm::Vec3 m_position;  // where the test hit (the field names are not the original's)
     mm::Vec3 m_normal;    // the surface's normal there
-    mm::Vec3 pad_20;
+    // ColiCheckCallback::coli_param_callback copies the hit's IDColiCallArg::m_vector into it when the callback's
+    // m_param is set (zero otherwise; the name is not the original's)
+    mm::Vec3 m_vector;
 };
 struct ContactInfo : ContactPoint {
     // the surface a hit found (GfComEnvSensor::flushGroundSingle copies it into its GfEnvProperty::Ground; the
@@ -58,7 +60,11 @@ struct ContactInfo : ContactPoint {
         unsigned char m_params[4];  // the ground takes them as floats
     };
     const Material* m_material;  // none: getMaterial gives a zeroed one
-    unsigned char pad_38[0x14];
+    // ColiCheckCallback's: the collision's user data, its ColiObject (ColiManager::getObject by the user data's
+    // handle) and what the hit holds (bit 2: user data, bit 3: the object; the names are not the original's)
+    void* m_userData;
+    ColiObject* m_object;
+    unsigned int m_validFlags;
 };
 
 // a collision test's hits: room for N in place, their count, how many were found and whether any was

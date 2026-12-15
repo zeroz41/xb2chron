@@ -17,6 +17,8 @@ public:
     // where the callbacks add their hits; the field names are not the original's
     TColiCheckResult<256>* m_result;
     bool m_param;  // ColiCheckConfig::m_callbackParam
+    // the frame of the last full-result warning (the callbacks set it once a frame; Switch 2 prints nothing)
+    static unsigned int m_prevWarningFrame;
 };
 }  // namespace fw
 
