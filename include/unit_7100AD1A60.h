@@ -280,8 +280,6 @@ public:
     AkUInt8* m_pDataCursor;  // +0x98: cleared with m_pData
     bool m_bOwnsData;        // +0xA0
     TUnk_A86360 m_block;     // +0xA8: the frame sizes
-    AkUInt16 m_uState;       // +0xB8: cleared by the constructor (role unproven)
-    AkUInt8 pad_BA[0x6];
     AkChannelConfig m_channelConfig;  // +0xC0
     AkUInt32 m_uNumStreams;  // +0xC4: the decoders taken (fn_7100AD1CE0's answer)
     AkUInt32 m_uNumCoupled;  // +0xC8: channels - streams

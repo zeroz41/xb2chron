@@ -72,7 +72,7 @@ public:
     AkUInt8* m_pBlock;          // +0x10: from pool 5 (the name is not the original's)
     TUnk_A04380 m_buffer;       // +0x18 (the name is not the original's)
     TUnk_A86360 m_block;        // +0x48 (the name is not the original's)
-    AkUInt8 pad_58[0x40];
+    AkUInt8 pad_60[0x38];
     AkUInt8* m_pData;           // +0x98: from pool 5 when m_bOwnsData (the name is not the original's)
     AkUInt8* m_pDataCursor;     // +0xA0: cleared with m_pData (the name is not the original's)
     bool m_bOwnsData;           // +0xA8 (the name is not the original's)

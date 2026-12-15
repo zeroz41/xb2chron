@@ -112,6 +112,9 @@ struct AkHashTableBase;  // below
 void fn_7100A2B310(AkHashTableBase<AkUInt64>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
 // Empties a 64-bit-key table: clears every occupied flag and the count (nothing for a table without a block).
 void fn_7100A2B360(AkHashTableBase<AkUInt64>* io_pTable);
+// fn_7100A2AD40 / fn_7100A2AEA0 for the 64-bit-key tables (fn_7100A2B5A0 not written).
+AkInt32 fn_7100A2B440(AkHashTableBase<AkUInt64>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+AkInt32 fn_7100A2B5A0(AkHashTableBase<AkUInt64>* io_pTable, AkUInt64 in_key);
 void fn_7100A2B3B0(void* io_pTable, void* in_pArg1, void* in_pArg2);
 void fn_7100A2B760(void* io_pTable, unsigned int in_uArg1);
 void fn_7100A2B920(void* io_pTable, void* in_pArg1);
@@ -269,7 +272,9 @@ struct AkHashTableBase {
     AkUInt32 m_uNumUsed;     // +0x1C
     AkUInt16 m_uValueSize;   // +0x20
     AkUInt16 m_uValueAlign;  // +0x22
-    AkUInt32 m_uMemTag;      // +0x24: 28 on construction and set-up (role unproven)
+    // +0x24: 28 on construction and set-up; fn_7100A2ACB0 grows the table once m_uNumUsed + 1 reaches
+    // m_uNumSlots * this / 32, so it reads as the maximum load in 32ths (the name predates that reading).
+    AkUInt32 m_uMemTag;
 };
 
 // Sets a table up (no block for a reserve of 0): AK_Success, AK_InsufficientMemory without a block.
@@ -277,6 +282,10 @@ AKRESULT fn_7100A2AB50(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAll
                        AkUInt32 in_uValueSize, AkUInt32 in_uValueAlign);
 // Gives the block back to the allocator (nothing for a table without one).
 void fn_7100A2AC60(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+// Moves the entries into a block twice the size (2 slots for an empty table): the new slot count, -1 without a block.
+AkInt32 fn_7100A2AD40(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+// Inserts in_key (robin-hood order, shifting the following run) and answers its slot (not written).
+AkInt32 fn_7100A2AEA0(AkHashTableBase<AkUInt32>* io_pTable, AkUInt32 in_key);
 // Empties slot in_uIndex and moves the following entries of its run back (backward-shift deletion).
 bool fn_7100A2B060(AkHashTableBase<AkUInt32>* io_pTable, AkUInt32 in_uIndex);
 

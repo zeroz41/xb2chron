@@ -8,16 +8,23 @@
 
 // Wwise (Audiokinetic) code of unit_7100A85790 with no symbols, no RTTI. The names are not the original's.
 
-// A sized block from pool 5 (0x10 bytes); fn_7100A86360 gives it back.
+// A table of 16-bit entries from pool 5 (0x18 bytes): the Opus decoders keep their frame sizes in it (TUnk_E56D98's
+// +0x48, TUnk_AD1A60's +0xA8). Role name after its release function, not the original's.
 class TUnk_A86360 {
 public:
+    // Copies in_uCount entries from in_pEntries into a block from pool 5 (AK_InsufficientMemory without one).
+    AKRESULT fn_7100A862D0(AkUInt32 in_uCount, const AkUInt16* in_pEntries, AkUInt16 in_uFramesPerEntry);
     void fn_7100A86360();
-    // The sum of the first in_uCount 16-bit entries at m_pData, 0 for none (from its bytes; the Opus decoders' slot 10
-    // turns a frame number into a byte offset with it, role inferred).
+    AkUInt16 fn_7100A863A0(AkUInt32 in_uIndex);  // the entry at in_uIndex
+    // The sum of the first in_uCount entries, 0 for none (the Opus decoders' slot 10 turns a frame number into a byte
+    // offset with it, role inferred).
     AkUInt32 fn_7100A863C0(AkUInt32 in_uCount);
 
-    AkUInt32 m_uSize;  // cleared with the block (the name is not the original's)
-    AkUInt8* m_pData;  // +0x8 (the name is not the original's)
+    AkUInt32 m_uSize;    // the entries (the name is not the original's)
+    AkUInt16* m_pData;   // +0x8 (the name is not the original's)
+    // +0x10: the hardware Opus decoder passes 960 (an Opus frame's samples at 48 kHz; role inferred, the name is not
+    // the original's).
+    AkUInt16 m_uFramesPerEntry;
 };
 
 // The decode position of a TUnk_E5E160 source (its +0x24, 0x1C bytes; role name after its first function, not the

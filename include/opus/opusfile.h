@@ -214,6 +214,17 @@ int fn_71009B8A20(const OpusTags* _tags, int* _gain_q8);  // inferred opus_tags_
 int fn_71009B8B80(const char* _a, const char* _b, int _n);  // inferred op_strncasecmp
 // inferred op_mem_stream_create
 void* fn_71009B8BD0(OpusFileCallbacks* _cb, const unsigned char* _data, size_t _size);
+// stream.c's memory stream (0x18 bytes from the library's allocator; inferred OpusMemStream, opusfile's names)
+typedef struct OpusMemStream {
+    const unsigned char* data;
+    ptrdiff_t size;  // +0x8
+    ptrdiff_t pos;   // +0x10
+} OpusMemStream;
+// the memory stream's callbacks (static in stream.c; their symbols are global fn_ placeholders here)
+int fn_71009B8C40(void* _stream, unsigned char* _ptr, int _buf_size);  // inferred op_mem_read
+int fn_71009B8CD0(void* _stream, opus_int64 _offset, int _whence);    // inferred op_mem_seek
+opus_int64 fn_71009B8D50(void* _stream);                               // inferred op_mem_tell
+int fn_71009B8D60(void* _stream);                                      // inferred op_mem_close
 
 #ifdef __cplusplus
 }
