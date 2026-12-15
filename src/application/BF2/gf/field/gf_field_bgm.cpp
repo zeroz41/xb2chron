@@ -567,7 +567,7 @@ BgmEvent::BgmEvent(GfFieldBgm* fieldBgm)
 
 void BgmEvent::updatePlaying(const fw::UpdateInfo& info) {
     GfEvtBgm* evtBgm = GfEvtBgm::sys();
-    if (evtBgm->m_setup.pad_64) {
+    if (evtBgm->m_setup.m_useVolume) {
         m_fadeScale = evtBgm->m_setup.m_volume;
     }
     const char* name = evtBgm->m_setup.m_name.m_str;
@@ -620,10 +620,10 @@ void BgmEvent::beginPlay() {
     if (name.length() == 0) {
         name = evtBgm->m_setup.m_name;
     }
-    if (evtBgm->m_setup.pad_64) {
+    if (evtBgm->m_setup.m_useVolume) {
         m_fadeScale = evtBgm->m_setup.m_volume;
     }
-    m_playTime = evtBgm->m_setup.pad_50;
+    m_playTime = evtBgm->m_setup.m_playTime;
     if (name.length() != 0) {
         if (strcmp(m_playBgmName.m_str, name.m_str) == 0) {
             return;

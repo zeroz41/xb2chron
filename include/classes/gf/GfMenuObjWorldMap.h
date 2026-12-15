@@ -187,7 +187,7 @@ public:
     bool pad_2F60;
     bool pad_2F61;
     GfMenuCallContext* m_context;               // 0x2F68
-    bool pad_2F70;
+    bool m_groupMode;  // setupZoneList's answer, copied to the zone list's m_groupMode (the name is not the original's)
     unsigned char* m_gmkBdat;                   // 0x2F78: initialize's Bdat::getFP of the gimmick sheet
     unsigned short m_floor;                     // 0x2F80: the floor loadTex last loaded (the name is not the original's)
     unsigned int m_iconFilter;                  // 0x2F84: one bit per icon filter row (GfMenuFlag 1)

@@ -73,7 +73,7 @@ GfMenuObjWorldMap::GfMenuObjWorldMap(unsigned int handle)
       m_zoneSelectList(nullptr), m_seq(this), m_frame(nullptr), m_mapScale(1.0f), m_pointList(nullptr),
       m_pointSelectList(nullptr), m_jumpInfos(getAllocator(ALLOCATOR(0))), pad_318(0), m_zoneMapList1(nullptr), m_zoneMapList2(nullptr), m_zoneMapList3(nullptr), m_fieldSkillList(nullptr), m_floorLoaded(false),
       m_floorImage(), m_iconSelectList(nullptr), m_iconTables(), pad_2F18(0), pad_2F60(false),
-      pad_2F61(false), m_context(nullptr), pad_2F70(false), m_gmkBdat(nullptr), m_floor(0), m_iconFilter(0),
+      pad_2F61(false), m_context(nullptr), m_groupMode(false), m_gmkBdat(nullptr), m_floor(0), m_iconFilter(0),
       m_iconFilterList(nullptr), m_iconFilterCursor(nullptr), pad_2FD0(0), pad_2FD4(false), m_pendingHandle(0) {}
 
 GfMenuObjWorldMap::~GfMenuObjWorldMap() {
@@ -438,9 +438,9 @@ void GfMenuObjWorldMap::MapSelectListener::reciveEvent(ui::EventData const& even
                     break;
                 }
                 m_owner->m_gmkBdat = Bdat::getFP(sheet);
-                m_owner->pad_2F70 = m_owner->setupZoneList(m_owner->m_zoneList);
+                m_owner->m_groupMode = m_owner->setupZoneList(m_owner->m_zoneList);
                 GfMenuZoneMapList* zoneList = m_owner->m_zoneList;
-                zoneList->m_groupMode = m_owner->pad_2F70;
+                zoneList->m_groupMode = m_owner->m_groupMode;
                 if (m_owner->m_zoneList->getSize() != 0) {
                     GfMenuObjOperationInfo::remove(ownerAcc.searchChild("LAY_map_sellect"),
                                                    ownerAcc.searchChild("LAY_worldmap"), 0, 0);

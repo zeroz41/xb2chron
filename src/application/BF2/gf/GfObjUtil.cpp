@@ -767,7 +767,7 @@ void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
             }
         }
         if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
-            driver->pad_70 = property->m_setupKind;
+            driver->m_setupKind = property->m_setupKind;
         }
     } else if (acc.getType() == 4) {
         GfObjSetupBlade* blade = nullptr;
@@ -780,7 +780,7 @@ void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
             }
         }
         if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
-            blade->pad_74 = property->m_setupKind;
+            blade->m_setupKind = property->m_setupKind;
         }
     }
 }

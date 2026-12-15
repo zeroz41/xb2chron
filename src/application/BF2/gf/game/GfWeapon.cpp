@@ -2182,9 +2182,9 @@ int GfGameUtil::getFormationPlayerID(GF_OBJ_HANDLE* handle) {
     if (acc.isRebuild()) {
         const int* id;
         if (acc.getType() == 3) {
-            id = &mm::mtl::rttiCast<GfObjSetupDriver>(GfObjManager::getObjInfo(handle)->m_setup)->pad_70;
+            id = &mm::mtl::rttiCast<GfObjSetupDriver>(GfObjManager::getObjInfo(handle)->m_setup)->m_setupKind;
         } else if (acc.getType() == 4) {
-            id = &mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup)->pad_74;
+            id = &mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup)->m_setupKind;
         } else {
             return hierarchy - 1;
         }

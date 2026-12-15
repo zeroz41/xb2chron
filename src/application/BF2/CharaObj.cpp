@@ -612,39 +612,39 @@ bool CamFree::OnKeyDown(ml::EventView* view) {
     if (view->pad_2c & 1) {
         switch (view->pad_33) {
         case 0x25: {
-            float fov = pad_30 - 0.5f;
+            float fov = m_focalLength - 0.5f;
             if (fov < 5.0f) {
                 fov = 5.0f;
             } else if (fov > 120.0f) {
                 fov = 120.0f;
             }
-            pad_30 = fov;
+            m_focalLength = fov;
             break;
         }
         case 0x26:
             ctrlDolly(mm::Pnt<int>(0, 8));
             break;
         case 0x27: {
-            float fov = pad_30 + 0.5f;
+            float fov = m_focalLength + 0.5f;
             if (fov < 5.0f) {
                 fov = 5.0f;
             } else if (fov > 120.0f) {
                 fov = 120.0f;
             }
-            pad_30 = fov;
+            m_focalLength = fov;
             break;
         }
         case 0x28:
             ctrlDolly(mm::Pnt<int>(0, -8));
             break;
         case 0x81:
-            pad_34 += -0.017453292f;
+            m_roll += -0.017453292f;
             break;
         case 0x82:
             ctrlTrack(mm::Pnt<int>(0, -8));
             break;
         case 0x83:
-            pad_34 += 0.017453292f;
+            m_roll += 0.017453292f;
             break;
         case 0x84:
             ctrlTrack(mm::Pnt<int>(8, 0));
@@ -3501,11 +3501,11 @@ void CamHands::update(const FrameInfo& info) {
     }
     if (m_anmFov.m_flags & 2) {
         m_anmFov.update(step);
-        pad_30 = m_anmFov.m_value;
+        m_focalLength = m_anmFov.m_value;
     }
     if (m_anmRotZ.m_flags & 2) {
         m_anmRotZ.update(step);
-        pad_34 = m_anmRotZ.m_value;
+        m_roll = m_anmRotZ.m_value;
     }
 }
 
@@ -3632,7 +3632,7 @@ void CamHands::setFov(float fov, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    pad_30 = fov;
+    m_focalLength = fov;
     m_anmFov.clear();
     m_anmFov.append(0.0f, fov, static_cast<CV_TYPE>(0));
     m_anmFov.pad_58 = type;
@@ -3652,7 +3652,7 @@ void CamHands::setRotZ(float rotZ, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    pad_34 = rotZ;
+    m_roll = rotZ;
     m_anmRotZ.clear();
     m_anmRotZ.append(0.0f, rotZ, static_cast<CV_TYPE>(0));
     m_anmRotZ.pad_58 = type;
@@ -3799,8 +3799,8 @@ void CamObj::update(const FrameInfo& info) {
         float tx = cam->m_tar.x;
         float ty = cam->m_tar.y;
         float tz = cam->m_tar.z;
-        float fov = cam->pad_30;
-        float roll = cam->pad_34;
+        float fov = cam->m_focalLength;
+        float roll = cam->m_roll;
         float nearClip = cam->m_near;
         float farClip = cam->m_far;
         m_pos.x = px;
@@ -6987,8 +6987,8 @@ void CamManager::update() {
         tar.x = m_free.m_tar.x;
         tar.y = m_free.m_tar.y;
         tar.z = m_free.m_tar.z;
-        float fov = m_free.pad_30;
-        float roll = m_free.pad_34;
+        float fov = m_free.m_focalLength;
+        float roll = m_free.m_roll;
         if (m_free.m_focal == 1) {
             fov = atanf(25.39f / (fov + fov));
             fov = (fov + fov) * 180.0f / 3.1415f;

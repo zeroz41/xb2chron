@@ -20,8 +20,8 @@ public:
         m_tar.x = 0.0f;
         m_tar.y = 1.0f;
         m_tar.z = 1.0f;
-        pad_30 = 40.0f;
-        pad_34 = 0.0f;
+        m_focalLength = 40.0f;
+        m_roll = 0.0f;
         m_near = 0.5f;
         m_far = 40000.0f;
     }
@@ -32,7 +32,7 @@ public:
     virtual void render(mm::Col4 const&) {}  // slot 3
     virtual void tail() {}  // slot 4
     // 0x8: CamFree's constructor stores its bool (CamManager's passes false): while it is set CamManager::update
-    // reads pad_30 as a focal length and converts it to a fov (2 atan(25.39 / 2f)); the name is not the original's
+    // reads m_focalLength as a focal length and converts it to a fov (2 atan(25.39 / 2f)); the name is not the original's
     unsigned char m_focal;
     unsigned char pad_9[0x7];
     // 0x10 and 0x20: two vectors, (0, 1, 2) and (0, 1, 1) from CamFree's constructor. mm::Vec3, so the class is
@@ -40,8 +40,12 @@ public:
     // CamHands::setTar passes this+0x10 to DataManager::axis2tar as a const mm::Vec3&
     mm::Vec3 m_pos;  // 0x10: the eye; CamHands' m_anmPos animates it. The name is not the original's
     mm::Vec3 m_tar;  // 0x20: the target; CamHands' m_anmTar animates it. The name is not the original's
-    float pad_30;  // 0x30: 40 from CamFree's constructor
-    float pad_34;  // 0x34: 0 from CamFree's constructor
+    // 0x30: 40 from CamFree's constructor; CamHands' m_anmFov animates it, CamManager reads it as a focal length
+    // while m_focal is set (the name is not the original's)
+    float m_focalLength;
+    // 0x34: 0 from CamFree's constructor; CamHands' m_anmRotZ animates it, the camera's roll (the name is not the
+    // original's)
+    float m_roll;
     // the near and far clip distances ScriptCamNearfar sets from EVT_nearfar; the name is not the original's
     float m_near;  // 0x38
     float m_far;   // 0x3c

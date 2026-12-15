@@ -103,7 +103,7 @@ public:
     static mm::mtl::RTTI m_rtti;
 
     // setup copies its setup info's asset handle here, cleanup sets it back to -1
-    GF_ASSET_HANDLE* pad_10;
+    GF_ASSET_HANDLE* m_assetHandle;  // (the name is not the original's)
     // the model's object: GFOBJ_INFO::createVolumeFade fades its interface (the name is not the original's)
     fw::ModelObject* m_model;
     // the model's frame (GfComDynamics binds its dynamics to it) (the name is not the original's)

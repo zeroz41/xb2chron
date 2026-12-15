@@ -2216,11 +2216,11 @@ const char* GfAssetSetupEventMob::getEvtPath() const {
     return "/event/";
 }
 
-GfAssetSetupGimmick::GfAssetSetupGimmick() : pad_1fc(0) {}
+GfAssetSetupGimmick::GfAssetSetupGimmick() : m_gimmickType(0) {}
 
 void GfAssetSetupGimmick::setup(GF_ASSET_HANDLE* handle, const GfInitParamGimmick& param) {
     setupParam(handle, param);
-    pad_1fc = param.m_gimmickType;
+    m_gimmickType = param.m_gimmickType;
     if (getMdlFile(getAssetType()) == nullptr || *getMdlFile(getAssetType()) == '\0') {
         GfAssetManager::destroy(m_handle);
         m_handle = reinterpret_cast<GF_ASSET_HANDLE*>(-1);

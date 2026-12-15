@@ -4575,7 +4575,7 @@ bool FileResTh::loadBlock(mtl::ALLOC_HANDLE handle, const char* path, unsigned i
 bool FileResTh::loadBlock(mm::mtl::IAllocator* allocator, const char* path, unsigned int align) {
     release();
     DevFileParamTh param;
-    param.pad_10 = allocator;
+    param.m_allocator = allocator;
     param.m_path = path;
     param.m_align = align;
     param.m_offset = m_readOffset;
@@ -4614,7 +4614,7 @@ bool FileResTh::load(mtl::ALLOC_HANDLE handle, const char* path, unsigned int al
 bool FileResTh::load(mm::mtl::IAllocator* allocator, const char* path, unsigned int align, FILE_PRIO prio) {
     release();
     DevFileParamTh param;
-    param.pad_10 = allocator;
+    param.m_allocator = allocator;
     param.m_path = path;
     param.m_listener = this;
     param.m_align = align;
