@@ -24,7 +24,9 @@ public:
     unsigned int m_childFlags;  // bit n: createChild set child n, destroyChild clears it
     // BroadPhazeOctree::flushWindObject sets a new child's to the tree level it is made at
     unsigned int m_level;
-    AABB m_aabb;  // BroadPhazeOctree::flushWindObject sets a new child's to its eighth of the parent's box
+    // BroadPhazeOctree::flushWindObject sets a new child's to its eighth of the parent's box (as Octree's m_box, the
+    // name is not the original's)
+    AABB m_box;
     // the destructor asserts `m_winds.empty()`
     mm::mtl::IntrusiveList<AreaWind> m_winds;
 };

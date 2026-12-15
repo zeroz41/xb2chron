@@ -10,7 +10,7 @@
 namespace wnd {
 
 AreaBlock::AreaBlock()
-    : m_pParent(nullptr), m_childFlags(0), m_level(0), m_aabb{mm::Vec3::zero, mm::Vec3::zero} {
+    : m_pParent(nullptr), m_childFlags(0), m_level(0), m_box{mm::Vec3::zero, mm::Vec3::zero} {
     for (int i = 0; i < 8; i++) {
         m_pChildren[i] = nullptr;
     }

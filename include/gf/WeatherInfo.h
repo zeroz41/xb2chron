@@ -38,7 +38,7 @@ struct WeatherInfo {
     float m_alpha;  // the fade: 0 to 1
     float m_fadeTime;  // the fade's time so far
     float m_fadeTimeMax;  // the fade's length
-    WeatherEff* m_eff;
+    WeatherEff* m_effect;
     WeatherSnd* m_snd;
 };
 }  // namespace gf

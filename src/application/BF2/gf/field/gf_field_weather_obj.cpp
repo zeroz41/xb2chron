@@ -275,15 +275,15 @@ WeatherInfo::WeatherInfo(WEATYPE type, unsigned int mapId, WEATHERID id, float t
     m_time = time;
     strcpy(m_resource, GfBdatMaplist::get()->getMaplistresource(mapId));
 #line 466
-    m_eff = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) WeatherEff();
+    m_effect = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) WeatherEff();
     m_snd = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) WeatherSnd();
 }
 
 WeatherInfo::~WeatherInfo() {
     destroyEnv();
-    if (m_eff != nullptr) {
-        delete m_eff;
-        m_eff = nullptr;
+    if (m_effect != nullptr) {
+        delete m_effect;
+        m_effect = nullptr;
     }
     if (m_snd != nullptr) {
         delete m_snd;
@@ -293,7 +293,7 @@ WeatherInfo::~WeatherInfo() {
 
 // 1.0.0's; 3.0.1 keeps no copy (every use inlines it)
 inline void WeatherInfo::destroyEnv() {
-    m_eff->destroy();
+    m_effect->destroy();
     m_snd->destroy();
 }
 
@@ -312,14 +312,14 @@ bool WeatherInfo::isTimeup() const {
 }
 
 void WeatherInfo::fadeoutEnv(float time) {
-    m_eff->fadeout(time);
+    m_effect->fadeout(time);
     m_snd->fadeout(time);
     m_fadeTime = time;
     m_fadeTimeMax = time;
 }
 
 void WeatherInfo::update(const WeatherUpdate& info) {
-    m_eff->update(info, m_alpha);
+    m_effect->update(info, m_alpha);
     m_snd->update(info, m_alpha);
     if (!GfPause::isPause(0x10) && m_time < m_timeMax) {
         if (!info.m_isTimeStop) {
@@ -352,7 +352,7 @@ bool WeatherInfo::updateFadein(const fw::UpdateInfo& info) {
 
 // 1.0.0's; 3.0.1 keeps no copy (every use inlines it)
 inline void WeatherInfo::createEnv() {
-    m_eff->create(m_type);
+    m_effect->create(m_type);
     m_snd->create(m_type);
 }
 
@@ -383,7 +383,7 @@ inline bool WeatherInfo::isPlaySE() const {
 }
 
 void WeatherInfo::setForceEffect(const char* name) {
-    m_eff->setForceName(name);
+    m_effect->setForceName(name);
     m_snd->setForceName(name);
 }
 
@@ -396,7 +396,7 @@ void WeatherInfo::resetParam(float time, float timeMax, float fadeTime) {
 }
 
 void WeatherInfo::setPause(bool pause) {
-    m_eff->setPause(pause);
+    m_effect->setPause(pause);
     m_snd->setPause(pause);
 }
 

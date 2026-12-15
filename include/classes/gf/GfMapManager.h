@@ -64,7 +64,7 @@ public:
     unsigned int m_mapID;            // gevMapjump's (getMapID)
     GF_ASSET_HANDLE* m_assetHandle;  // the map object's asset, the parts are made from
     mm::mtl::IntrusivePtr<fw::DynamicWindResource> m_wind;  // createWind's, spanning the ground's bounds
-    MapEff m_eff;
+    MapEff m_effect;
     MapNavi m_navi;
     MapColi m_coli;
     MapGIBL m_gibl;

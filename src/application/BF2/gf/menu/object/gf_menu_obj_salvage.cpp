@@ -47,7 +47,7 @@ GfMenuObjSalvage::~GfMenuObjSalvage() {
 void GfMenuObjSalvage::openResult(GfMenuCallContext* context, const ResultParam& param) {
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x53));
     if (GfMenuObjUtil::checkCCStart(context)) {
-        if (param.m_unk2 == 1 && !GfMenuObjUtil::isValidExpansion(1)) {
+        if (param.m_indexKind == 1 && !GfMenuObjUtil::isValidExpansion(1)) {
             if (context != nullptr) {
                 context->abort();
             }
@@ -56,7 +56,7 @@ void GfMenuObjSalvage::openResult(GfMenuCallContext* context, const ResultParam&
             ui::EventData event;
             event.m_type = 0x21;
             event.m_paramShort[0] = param.m_rank;
-            event.m_paramShort[1] = param.m_unk2;
+            event.m_paramShort[1] = param.m_indexKind;
             if (event.m_paramShort[1] == 1) {
                 event.m_paramShort[0] = 1;
             }
@@ -161,7 +161,7 @@ void GfMenuObjSalvage::ResultListener::reciveEvent(const ui::EventData& event, u
         m_ctrlSlot = -1;
     } else if (event.m_type == 0x21) {
         m_owner->m_param.m_rank = event.m_paramShort[0];
-        m_owner->m_param.m_unk2 = event.m_paramShort[1];
+        m_owner->m_param.m_indexKind = event.m_paramShort[1];
         m_owner->m_seq.clear();
         m_owner->m_seq.addJob(&GfMenuObjSalvage::seqResultAppear);
         m_owner->m_appeared = false;
@@ -175,8 +175,8 @@ bool GfMenuObjSalvage::seqResultAppear(float deltaTime) {
     if (!m_appeared) {
         ui::UIObjectAcc result(m_handle, "LAY_result");
         result.setDisp(true);
-        result.setDispChild(m_param.m_unk2 == 0, "LAY_result_index_normal");
-        result.setDispChild(m_param.m_unk2 == 1, "LAY_result_index_bch");
+        result.setDispChild(m_param.m_indexKind == 0, "LAY_result_index_normal");
+        result.setDispChild(m_param.m_indexKind == 1, "LAY_result_index_bch");
         GfMenuObjUtil::CtrlParam param;
         param.m_methods = 0x10000000;
         param.m_motionLib = "cmn_fade_motion_lr";

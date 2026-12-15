@@ -22,10 +22,10 @@ public:
     // what openResult shows (the name of the field is not the original's: StateSalvageResultUi gives 1 to 3 by the
     // raffle's rank)
     struct ResultParam {
-        ResultParam() : m_rank(0), m_unk2(0) {}
+        ResultParam() : m_rank(0), m_indexKind(0) {}
         unsigned short m_rank;  // the rating animation: s_rankAnims[m_rank] ("rank_1".."rank_4")
         // 0 shows LAY_result_index_normal, 1 LAY_result_index_bch (battle challenge; then rank 1)
-        unsigned short m_unk2;
+        unsigned short m_indexKind;
     };
     static void openResult(GfMenuCallContext* context, const ResultParam& param);
 

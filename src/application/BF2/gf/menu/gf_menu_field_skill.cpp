@@ -181,9 +181,9 @@ inline void GfMenuFieldSkill::StateDispTotal::onStep(void* owner, const void* ar
 void GfMenuFieldSkill::StateDispTotal::enter(GfMenuFieldSkill* menu, ai::State* prev) {
     menu->m_totalContext = GfMenuCallContext::create();
     GfMenuObjFieldSkill::OpenTotalParam param;
-    if (menu->m_param.m_unk100 != 0 && menu->m_param.m_unk108 != 0) {
-        param.m_unk0 = menu->m_param.m_unk100;
-        param.m_unk8 = menu->m_param.m_unk108;
+    if (menu->m_param.m_msgFile != 0 && menu->m_param.m_msgId != 0) {
+        param.m_msgFile = menu->m_param.m_msgFile;
+        param.m_msgId = menu->m_param.m_msgId;
     }
     param.m_noSkills = menu->m_param.m_skills.size() == 0;
     for (const SkillLevel* level = menu->m_param.m_levels.begin(); level != menu->m_param.m_levels.end(); ++level) {
@@ -219,17 +219,17 @@ inline void GfMenuFieldSkill::StateDispResult::onEnter(void* owner, ai::State* p
     GfMenuFieldSkill* menu = static_cast<GfMenuFieldSkill*>(owner);
     menu->m_resultContext = GfMenuCallContext::create();
     GfMenuObjFieldSkill::OpenResultParam param;
-    switch (menu->m_param.m_unk130) {
+    switch (menu->m_param.m_resultKind) {
     case 0:
-        param.m_unk0 = false;
-        param.m_unk8 = menu->m_param.m_unk100;
-        param.m_unk10 = menu->m_param.m_unk108;
+        param.m_isTotal = false;
+        param.m_msgFile = menu->m_param.m_msgFile;
+        param.m_msgId = menu->m_param.m_msgId;
         break;
     case 1:
-        param.m_unk0 = true;
+        param.m_isTotal = true;
         break;
     }
-    param.m_unk14 = menu->m_param.m_unk11C;
+    param.m_fsId = menu->m_param.m_fsId;
     GfMenuObjFieldSkill::openResult(menu->m_resultContext, param);
     m_closed = false;
     m_time = 0.0f;
@@ -250,7 +250,7 @@ void GfMenuFieldSkill::StateDispResult::update(GfMenuFieldSkill* menu, const fw:
             if (menu->m_totalContext != nullptr) {
                 GfMenuObjFieldSkill::closeTotalInfo(menu->m_totalContext);
             }
-            if (menu->m_param.m_unk130 == 1) {
+            if (menu->m_param.m_resultKind == 1) {
                 GfMenuObjFieldSkill::undoTotalSkillLevel(1);
                 GfMenuObjFieldSkill::undoTotalSkillLevel(2);
             }
