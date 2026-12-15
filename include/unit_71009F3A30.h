@@ -22,6 +22,8 @@ struct TUnk_9F3A70Source {
     AkUInt32 m_uParamsSize; // +0x20
 };
 
+class TUnk_9EB7D0;
+
 // An item of a media entry's data list (from pool 16; TUnk_9EB340::fn_71009EB340 unlinks and frees it when its count
 // drops to 0). The names are not the original's.
 class TUnk_9F3CF0 {
@@ -31,11 +33,16 @@ public:
 
     TUnk_9F3CF0* m_pNextItem;  // +0x0
     AkUInt8* m_pData;          // +0x8: compared with a media handle's data
-    AkUInt8 pad_10[4];
+    AkUInt32 m_uSize;          // +0x10: m_pData's size (a media handle takes it with the data)
     AkUInt16 m_uRefCount;      // +0x14
     AkUInt8 m_eType;           // +0x16
-    AkUInt8 m_bFlag17;         // +0x17: the release frees a type 1 item only when it is set (role unproven)
-    AkInt32 m_iPool;           // +0x18: the pool of m_pData
+    bool m_bFlag17;            // +0x17: the release frees a type 1 item only when it is set (role unproven)
+    union {
+        AkInt32 m_iPool;       // +0x18: the pool of m_pData (types 1 and 4)
+        // +0x18: type 2: the loaded bank holding the data (a media handle takes a load count on it,
+        // TUnk_9F33E0::fn_71009EFD60 / fn_71009F33E0)
+        TUnk_9EB7D0* m_pSlot;
+    };
 };
 
 #endif

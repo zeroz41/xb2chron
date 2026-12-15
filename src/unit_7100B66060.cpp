@@ -333,6 +333,19 @@ AKRESULT TUnk_E613F8::fn_7100B67220(void* buffer, AkUInt32 size, bool wait, AkIn
     return fn_7100B66EC0(true, buffer, size, wait, priority, deadline, outSize);
 }
 
+AkUInt32 TUnk_E61378::fn_7100B672D0(AkUInt64 position, AkUInt32 size, bool& endOfFile) {
+    AkUInt64 fileSize = m_fileDesc ? m_fileDesc->m_fileSize : 0;
+    AkUInt64 end = position + size;
+    size = (AkUInt32)((end < fileSize ? end : fileSize) - position);
+    endOfFile = fileSize <= end;
+    if (m_streamType == 2) {
+        AkUInt32 nominal = fn_7100B649A0();
+        if (position + size > nominal)
+            size = nominal - (AkUInt32)position;
+    }
+    return size;
+}
+
 void* TUnk_E613F8::fn_7100B67350(AkUInt32& size) {
     size = m_bufferSize;
     return m_buffer;

@@ -11,8 +11,8 @@ AkUInt32 TUnk_E57AD0::fn_71009CB3D0() {
     return 0;
 }
 
-bool TUnk_E57AD0::fn_71009C9E80(TUnk_9F33E0* in_pEntry) {
-    return m_handle.m_pEntry == in_pEntry;
+bool TUnk_E57AD0::fn_71009C9E80(TUnk_9EB7D0* in_pSlot) {
+    return m_handle.m_pSlot == in_pSlot;
 }
 
 bool TUnk_E57AD0::fn_71009C9E90(const AkUInt8* in_pData) {

@@ -52,6 +52,7 @@ enum AKRESULT {
     AK_NoDataReady = 46,  // a position advanced by no frames (TUnk_A86010::fn_7100A86090)
     AK_InsufficientMemory = 52,
     AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
+    AK_UnknownBankID = 54,  // the bank manager's unload of a bank that is not in its list (fn_71009EC750)
     AK_BankReadError = 56,  // a source description with an unknown plugin or stream type (TUnk_9F3320::fn_71009F3A70)
     AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
     AK_PlayingIDNotFound = 94,  // no source of the playing id reports a position (TUnk_1CA660::fn_7100A5A980; the SDK's name, inferred)

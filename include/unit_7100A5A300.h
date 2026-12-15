@@ -94,14 +94,21 @@ public:
     void fn_7100A5B540();
     void fn_7100A5B640();
     // Runs fn_7100A5BBC0 / fn_7100A5C4C0 on each id of a list (the bank manager's fn_71009ECA40 / fn_71009ECC40 call
-    // them on +0xE8 with a bank item's id list; the third argument is not read).
-    void fn_7100A5BFC0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused);
-    void fn_7100A5C9A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused);
+    // them on +0xE8 with a bank item's id list and its callback as cookie, like the prepare side; the cookie is not
+    // read).
+    void fn_7100A5BFC0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie);
+    void fn_7100A5C9A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie);
     // Runs fn_7100A5B9A0 / fn_7100A5C360 on each id of a list (callers fn_71009EC940 / fn_71009ECB40); on the first
     // failure the ids before it are undone (fn_7100A5BFC0 / fn_7100A5C9A0) and the failure returned; AK_InvalidParameter
     // for an empty list. in_pCookie goes on to TUnk_E5CD48's constructor.
     AKRESULT fn_7100A5B8E0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie);
     AKRESULT fn_7100A5C2A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie);
+    // The game-sync commands of the bank manager (fn_71009ECD40 / fn_71009ECE40): a group type and id, then an id
+    // list, and the command's callback as cookie (unit_7100A5A300, not written; roles inferred from the callers).
+    AKRESULT fn_7100A5CA00(AkUInt32 in_eGroupType, AkUInt32 in_uGroupID, AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs,
+                           void* in_pCookie);
+    void fn_7100A5D240(AkUInt32 in_eGroupType, AkUInt32 in_uGroupID, AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs,
+                       void* in_pCookie);
     AKRESULT fn_7100A5B9A0(AkUInt32 in_uID, void* in_pCookie);
     AKRESULT fn_7100A5C360(AkUInt32 in_uID, void* in_pCookie);
     void fn_7100A5BBC0(AkUInt32 in_uID);

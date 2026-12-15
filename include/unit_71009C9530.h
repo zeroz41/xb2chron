@@ -66,8 +66,9 @@ public:
     void fn_710097B7A0() override { fn_71009CB370(); }
 
     bool fn_71009C9E90(const AkUInt8* in_pData);  // whether the media handle holds in_pData
-    // Whether the media handle holds in_pEntry (the manager's fn_71009CD520 stops the contexts that use it).
-    bool fn_71009C9E80(TUnk_9F33E0* in_pEntry);
+    // Whether the media handle's data comes from the loaded bank in_pSlot (it compares the handle's +0x8, where
+    // TUnk_9EB340::Take keeps a type 2 item's bank; the manager's fn_71009CD520 stops the contexts that use it).
+    bool fn_71009C9E80(TUnk_9EB7D0* in_pSlot);
     // Slot 7: drops the node held at m_pNode, then asks m_pMidiNode and its parents (up to the first that has its
     // own) for property 0x49 (m_uArg) and the flag given after it (m_uState: the bus index entry); looks that node
     // up (m_pNode, a reference held) and whether it is there (inferred: the clip's MIDI target node). Not written:
