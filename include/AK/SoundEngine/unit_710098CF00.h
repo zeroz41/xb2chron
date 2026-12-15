@@ -71,6 +71,8 @@ public:
     ~TUnk_E568C8() override;
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
     TUnk_E54108* fn_710097EED0() override;                // slot 27: the node
+    // Slot 33 (fn_710098DB80): the base's timing of the current item, over a window made with true.
+    AKRESULT fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo) override;
     bool fn_710098DCB0() override;                         // slot 34: true
 
 private:

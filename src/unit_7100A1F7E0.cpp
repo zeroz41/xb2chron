@@ -5,6 +5,8 @@
 
 AkJobSlot* g_akJobSlots;
 unsigned long long g_akJobCursor;
+bool g_bJobMgrInitialized;  // lbl_71011CAE78
+bool g_bVoiceCmdQueueFull;  // lbl_71011CB118
 
 // Takes the next free slot of the pool, sets it up and returns its handle.
 static inline unsigned long long allocJobSlot(const char* name, unsigned int type) {
@@ -28,6 +30,18 @@ static inline unsigned long long allocJobSlot(const char* name, unsigned int typ
     __atomic_store_n(&slot->m_dependents, 0ULL, __ATOMIC_SEQ_CST);
     __atomic_store_n(&slot->m_waits, 0x80000000u, __ATOMIC_SEQ_CST);
     return (state & ~0xFFFULL) | index;
+}
+
+bool fn_7100A214E0() {
+    return g_bJobMgrInitialized;
+}
+
+// One worker when no platform callback is set.
+AkUInt32 fn_7100A214F0(AkUInt32 in_uType) {
+    if (g_jobMgrSettings.m_fnRequestWorkers) {
+        return g_uJobMgrMaxWorkers[in_uType];
+    }
+    return 1;
 }
 
 // Takes a pool slot for a new job, makes it wait for each of deps and kicks it.
@@ -93,4 +107,11 @@ AkJobResult& AkJobResult::operator=(AkJobResult&& other) {
     other.m_result = 0;
     other.m_handle = -1;
     return *this;
+}
+
+void fn_7100A21FD0() {
+    if (g_bVoiceCmdQueueFull) {
+        fn_7100A22000();
+    }
+    fn_7100A221E0();
 }

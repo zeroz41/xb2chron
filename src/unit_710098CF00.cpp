@@ -1,6 +1,7 @@
 // The end of the Opus decoder unit: the two Opus codecs' descriptors and registrations (ids 19 and 20).
 #include "AK/SoundEngine/unit_710098CF00.h"
 #include "ogg/ogg.h"
+#include "unit_7100971C80.h"  // TUnk_971F40 (m_pShared's time and speed)
 #include "unit_71009F6DB0.h"  // TUnk_9FA500Record (slot 46's parameters)
 
 // lbl_7100E8FFA8 / lbl_7100E8FFC8; lbl_71011CA338 / lbl_71011CA3A8 (the names are not the original's).
@@ -96,6 +97,24 @@ AkUInt32 TUnk_E568C8::fn_710097EEE0(AkUInt32 in_uValue) {
 
 TUnk_E54108* TUnk_E568C8::fn_710097EED0() {
     return m_pNode;
+}
+
+AKRESULT TUnk_E568C8::fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo) {
+    TUnk_989F50 window(this, true);
+    AKRESULT eResult;
+    TUnk_ChainItem* pItem = window.m_iter.m_pItem;
+    if (pItem) {
+        AkInt64 iNow = m_pShared->m_iTime;
+        AkInt64 iOffset = globalOffset();
+        AkInt32 iPosition = 0;
+        if (pItem->m_pCtx) {
+            iPosition = window.m_iter.fn_710098AD40(iNow - window.fn_710098AC20(0) - iOffset);
+        }
+        eResult = pItem->fn_7100971620(iPosition, m_pShared->m_fSpeed, out_pInfo);
+    } else {
+        eResult = AK_Fail;
+    }
+    return eResult;
 }
 
 bool TUnk_E568C8::fn_710098DCB0() {

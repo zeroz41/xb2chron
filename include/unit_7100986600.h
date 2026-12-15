@@ -30,23 +30,38 @@ TUnk_PlaylistInfo* fn_7100986E80(AkUInt32 in_eMode, AkUInt16 in_uCount, AkUInt16
 // play-list info it holds is destroyed through slot 2 unless the kind is 1 or 3), a kept play-list info (0x18 bytes)
 // and a counted block (0x10 bytes, released and cleared when the item goes).
 struct TUnk_WalkerLevel {
+    // Writes the level: its node's id, its node's mode (a byte), for modes 0 and 2 the child count and the info's
+    // history, then m_uLoop and the two low bits of m_uFlags.
+    AKRESULT fn_7100986AD0(AK::IWriteBytes* in_pWriter);
+
     AkUInt32 m_eKind;  // +0x0 (role unproven)
 
 private:
-    AkUInt8 pad_4[0x14];
+    AkUInt8 pad_4[0x4];
+
+public:
+    TUnk_E56578* m_pNode;   // +0x8: the play-list node the level walks (role name)
+    AkUInt16 m_uLoop;       // +0x10: written as a u16 (role unproven)
+    AkUInt8 m_uFlags;       // +0x12: two flag bits kept (role unproven)
+
+private:
+    AkUInt8 pad_13[0x5];
 
 public:
     TUnk_PlaylistInfo* m_pInfo;  // +0x18
 };
 struct TUnk_WalkerInfo {
+    AkUInt32 m_uKey;  // +0x0: the play-list node's id (written first by fn_7100989620; role unproven)
+
 private:
-    AkUInt8 pad_0[0x8];
+    AkUInt8 pad_4[0x4];
 
 public:
     TUnk_PlaylistInfo* m_pInfo;  // +0x8
+    AkUInt16 m_uCount;           // +0x10: the item count the info is written / read for (role name)
 
 private:
-    AkUInt8 pad_10[0x8];
+    AkUInt8 pad_12[0x6];
 };
 struct TUnk_WalkerBlock {
     ~TUnk_WalkerBlock() {
@@ -72,14 +87,27 @@ public:
     // The current item's block, counted up ({0, 0, -1} when the walker is empty; 0x138 bytes, not written; TUnk_E56A60's
     // slot 39 hands it to its parent's slot 20).
     TUnk_988FC0Ref fn_7100988FC0();
+    // The walk written into a new block (fn_7100989100 twice: counted, then into a pool-0 buffer reserved to that
+    // size); {0, 0, -1} when a write fails. The block's first word is fn_7100989100's leading 1 (the count the
+    // block's holders count down; inferred).
+    TUnk_988FC0Ref fn_7100988EF0();
     // Restores the walk from a kept block (the third argument of TUnk_E56A60's slot 38 is a TUnk_CtxValue: it reads the
     // block's size at +0x10 and passes its block at +8 here): true when fn_71009892F0 succeeds.
     bool fn_7100989290(const TUnk_CtxBlock& in_block);
+    // Restores only the walk's head and its kept play-list infos from a block fn_7100988EF0 wrote (the levels are left
+    // alone): false when a read fails.
+    bool fn_71009872D0(const TUnk_CtxBlock& in_block);
     // Reads the walk back: a word that is not kept, m_uSegmentID, m_uPlaylistItemID, m_bValid (a byte), m_iLoopCount,
     // then the kept play-list infos (fn_7100989420) and the levels (fn_7100989780).
     AKRESULT fn_71009892F0(AK::IReadBytes* in_pReader);
     AKRESULT fn_7100989420(AK::IReadBytes* in_pReader);  // reads the kept play-list infos into m_infos (not written)
     AKRESULT fn_7100989780(AK::IReadBytes* in_pReader);  // reads the levels into m_levels (not written)
+    // Writes the kept play-list infos: their count (u16), then per info its key, its kind as a byte (1 for a sequence,
+    // 3 for a random info: fn_7100986E80's modes), its item count and the info's own history (slot 5).
+    // Writes the walk (version 1, m_uSegmentID, m_uPlaylistItemID, m_bValid as a byte, m_iLoopCount, the kept infos,
+    // the level count as a u16 and each level): what fn_71009892F0 reads back.
+    AKRESULT fn_7100989100(AK::IWriteBytes* in_pWriter);
+    AKRESULT fn_7100989620(AK::IWriteBytes* in_pWriter);
 
     // +0x0..+0x10: the track, a value and a time fn_7100986FC0 takes (the time is -1 from the constructor); roles unproven.
     TUnk_E54A90* m_pTrack;  // +0x0

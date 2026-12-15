@@ -123,6 +123,30 @@ AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* nam
 // How many jobs of type in_uType may run at once (the lower engine splits its voice graph into at most that many jobs
 // and calls more than one parallel; role unproven).
 AkUInt32 fn_7100A214F0(AkUInt32 in_uType);
+
+// The job pool's settings (0x28 bytes; the pool keeps a copy at lbl_71011CAD68, unit_7100A1EDE0's .bss). Role names
+// (inferred from the SDK's AkJobMgrSettings: worker request callback, three per-type worker limits, memory slab count
+// and size, client data); the names are not the original's.
+struct TUnk_1CAD68 {
+    // Asks the platform for in_uWorkers workers of a job type (null: every job runs on the caller's thread).
+    typedef void (*RequestWorkers)(void* in_pfnWorker, AkUInt32 in_eJobType, AkUInt32 in_uWorkers, void* in_pClientData);
+    RequestWorkers m_fnRequestWorkers;  // +0x0
+    AkUInt32 m_uMaxActiveWorkers[3];    // +0x8
+    AkUInt32 m_uNumMemorySlabs;         // +0x14
+    AkUInt32 m_uMemorySlabSize;         // +0x18
+    void* m_pClientData;                // +0x20
+};
+// lbl_71011CAD68: the settings the pool was set up with (proposed name g_jobMgrSettings, not the original's).
+extern TUnk_1CAD68 g_jobMgrSettings;
+// lbl_71011CAE40: the worker limit per job type the pool uses (proposed name, not the original's).
+extern AkUInt32 g_uJobMgrMaxWorkers[3];
+// lbl_71011CAE78: set by the pool's init (fn_7100A211B0), cleared by its term (fn_7100A21380); proposed name.
+extern bool g_bJobMgrInitialized;
+// The default settings: no worker callback, no worker limits, one memory slab of 0x1000 bytes (callers
+// fn_71009D1200, fn_71009D1490).
+void fn_7100A21190(TUnk_1CAD68& out_settings);
+// Whether the job pool is set up (g_bJobMgrInitialized; callers fn_71009D1520, fn_71009D1AC0).
+bool fn_7100A214E0();
 // The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A21C00 takes 0x3000 bytes of
 // pool 5 for the job pool (AK_Success or the init stops), fn_7100A21C80 clears lbl_71011CB0D8 and frees it
 // (fn_7100A21CA0). Not written; roles unproven.
@@ -283,6 +307,8 @@ extern bool g_bVoiceCmdQueueFull;
 // fn_7100A221E0 (role unproven).
 void fn_7100A22000();
 void fn_7100A21FD0();
+// Runs the voice commands queued at lbl_71011CB0F0 (0x344 bytes, not written; role unproven).
+void fn_7100A221E0();
 
 // Takes a pool slot for a job whose work object takes in_uSize bytes aligned to in_uAlign: the slot keeps the block
 // (out_ppMem) and in_pszName, out_pJob gets its handle (callers name the jobs "CAkAudioMgr::BeginPerform" etc.).

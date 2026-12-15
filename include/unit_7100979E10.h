@@ -493,6 +493,8 @@ public:
         }
         m_children.m_length = 0;
     }
+    // The number of children (the walker's levels write it with their play-list info; role name).
+    AkUInt32 childCount() const { return m_children.m_length; }
 
 private:
     AkNodeArray<TUnk_PlaylistNode*> m_children;  // +0x20

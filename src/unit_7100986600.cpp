@@ -55,9 +55,88 @@ TUnk_986F70::~TUnk_986F70() {}
 
 void TUnk_986F70::fn_71009878C0() {}
 
+bool TUnk_986F70::fn_71009872D0(const TUnk_CtxBlock& in_block) {
+    TUnk_E5A1F0 reader(in_block.m_pBlock, in_block.m_uSize);
+    AkUInt32 uCount;  // the block's leading count (see fn_7100988EF0), not kept
+    AkUInt8 uValid;
+    if (!reader.Read(uCount) || !reader.Read(m_uSegmentID) || !reader.Read(m_uPlaylistItemID) || !reader.Read(uValid) ||
+        !reader.Read(m_iLoopCount)) {
+        return false;
+    }
+    m_bValid = uValid != 0;
+    // The block is read on as bytes after the head.
+    const AkUInt8* pBytes = reinterpret_cast<const AkUInt8*>(in_block.m_pBlock);
+    TUnk_E5A270 infoReader(pBytes + reader.fn_7100A03230(), in_block.m_uSize - reader.fn_7100A03230());
+    return fn_7100989420(&infoReader) == AK_Success;
+}
+
+TUnk_988FC0Ref TUnk_986F70::fn_7100988EF0() {
+    TUnk_988FC0Ref ref;
+    ref.m_block.m_pBlock = 0;
+    ref.m_block.m_uSize = 0;
+    ref.m_block.m_pool = -1;
+    TUnk_E5A218 counter;
+    if (fn_7100989100(&counter) == AK_Success) {
+        TUnk_E5A298 writer;
+        writer.fn_7100A03610(0);
+        if (writer.Reserve(counter.Count()) && fn_7100989100(&writer) == AK_Success) {
+            AkInt32 cBytes = writer.Count();
+            // The block starts with the walk's leading 1 (its count; see the declaration).
+            ref.m_block.m_pBlock = reinterpret_cast<AkInt32*>(writer.Detach());
+            ref.m_block.m_uSize = cBytes;
+            ref.m_block.m_pool = 0;
+        }
+    }
+    return ref;
+}
+
+AKRESULT TUnk_986F70::fn_7100989100(AK::IWriteBytes* in_pWriter) {
+    if (!in_pWriter->Write<AkUInt32>(1) || !in_pWriter->Write<AkUInt32>(m_uSegmentID) ||
+        !in_pWriter->Write<AkUInt32>(m_uPlaylistItemID) || !in_pWriter->Write<AkUInt8>(m_bValid) ||
+        !in_pWriter->Write<AkInt16>(m_iLoopCount)) {
+        return AK_Fail;
+    }
+    if (fn_7100989620(in_pWriter) != AK_Success) {
+        return AK_Fail;
+    }
+    if (!in_pWriter->Write<AkUInt16>(m_levels.m_length)) {
+        return AK_Fail;
+    }
+    for (TUnk_WalkerLevel* it = m_levels.Begin(); it != m_levels.End(); ++it) {
+        if (it->fn_7100986AD0(in_pWriter) != AK_Success) {
+            return AK_Fail;
+        }
+    }
+    return AK_Success;
+}
+
 bool TUnk_986F70::fn_7100989290(const TUnk_CtxBlock& in_block) {
     TUnk_E5A270 reader(in_block.m_pBlock, in_block.m_uSize);
     return fn_71009892F0(&reader) == AK_Success;
+}
+
+AKRESULT TUnk_986F70::fn_7100989620(AK::IWriteBytes* in_pWriter) {
+    AKRESULT eResult = AK_Fail;
+    if (in_pWriter->Write<AkUInt16>(m_infos.m_length)) {
+        for (TUnk_WalkerInfo* it = m_infos.Begin(); it != m_infos.End(); ++it) {
+            AkUInt32 uKey = (*it).m_uKey;
+            AkUInt32 eMode = (*it).m_pInfo->fn_7100A60A50();
+            if (!in_pWriter->Write<AkUInt32>(uKey)) {
+                return AK_Fail;
+            }
+            if (!in_pWriter->Write<AkUInt8>(eMode != 0 ? 1 : 3)) {
+                return AK_Fail;
+            }
+            if (!in_pWriter->Write<AkUInt16>((*it).m_uCount)) {
+                return AK_Fail;
+            }
+            if ((*it).m_pInfo->fn_7100A61100(in_pWriter, (*it).m_uCount) != AK_Success) {
+                return AK_Fail;
+            }
+        }
+        eResult = AK_Success;
+    }
+    return eResult;
 }
 
 TUnk_989F50::TUnk_989F50(bool in_bFlag)
