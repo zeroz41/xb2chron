@@ -2255,7 +2255,7 @@ GmkDmgGimmick::GmkDmgGimmick() {
 }
 
 GmkEffect::GmkEffect()
-    : pad_48(0), m_seq(nullptr), pad_a0(nullptr), pad_a8(0), m_effectHandle(0), pad_b0(1), pad_b1(0), pad_b2(0), pad_c0(0), pad_c1(0) {}
+    : pad_48(0), m_seq(nullptr), m_resHandle(nullptr), m_hasCamAxis(0), m_effectHandle(0), pad_b0(1), pad_b1(0), pad_b2(0), pad_c0(0), pad_c1(0) {}
 
 GmkSalvageLocator::GmkSalvageLocator()
     : m_seq(nullptr), pad_58(0), m_dropitemEmitter(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_isAccessed(false),
@@ -4269,9 +4269,9 @@ void GmkRoutedFootPrint::create(const CreateInfo& info) {
         fw::EffectPack* pack = gf::GfFieldManager::getEffectPack();
         if (pack != nullptr) {
             mm::mtl::FixStr<32> name(bdat->m_footEffect);
-            pad_50 = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name.m_str, pack);
+            m_footEffectRes = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name.m_str, pack);
             name.m_str[name.length() - 1]++;
-            pad_58 = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name.m_str, pack);
+            m_footEffectRes2 = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name.m_str, pack);
         }
     }
 }
@@ -4319,8 +4319,8 @@ void GmkRoutedFootPrintPoint::updateConcrete(void* effect, float) {
 
 void GmkRoutedFootPrint::dispose() {
     AGmkBase::dispose();
-    pad_50 = nullptr;
-    pad_58 = nullptr;
+    m_footEffectRes = nullptr;
+    m_footEffectRes2 = nullptr;
 }
 
 void GmkRoutedFootPrint::debugDraw() const {
@@ -8775,11 +8775,11 @@ void GmkEffect::seqValidateResHandle(float) {
         return;
     }
     const char* name = getData()->m_effectName;
-    pad_a0 = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name, pack);
-    if (pad_a0 == nullptr) {
+    m_resHandle = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name, pack);
+    if (m_resHandle == nullptr) {
         return;
     }
-    pad_a8 = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->containsCamAxis(pad_a0);
+    m_hasCamAxis = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->containsCamAxis(m_resHandle);
     m_seq = &GmkEffect::seqUpdate;
 }
 
@@ -8790,7 +8790,7 @@ void GmkEffect::seqUpdate(float) {
         if (set != nullptr && set->m_createInfo.m_flag) {
             return;
         }
-        m_effectHandle = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->create(pad_a0, true);
+        m_effectHandle = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->create(m_resHandle, true);
         mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setCategory(m_effectHandle, fw::EF_CATEGORY(1));
         applyEffectParam(false);
         return;
@@ -8818,7 +8818,7 @@ void GmkEffect::dispose() {
     }
     AGmkBase::dispose();
     m_seq = nullptr;
-    pad_a0 = nullptr;
+    m_resHandle = nullptr;
 }
 
 void GmkEffect::update(float dt) {
