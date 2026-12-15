@@ -1,6 +1,8 @@
 #ifndef UNIT_7100A31FE0_H
 #define UNIT_7100A31FE0_H
 
+#include <math.h>  // fmodf
+
 #include "AK/SoundEngine/Common/AkIndexable.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A13620.h"
@@ -17,7 +19,9 @@ struct TUnk_E5B780Params;  // unit_7100A35800.h
 // are not the original's).
 struct TUnk_E5B720Value {
     AkReal32 m_fValue;  // +0x0
-    AkUInt32 m_uState;  // +0x4: 0 when built (role unproven)
+    // +0x4: 0 when built; the runners set it (kind 2: the larger of it and the value; kind 0: the depth ramp's end)
+    // and TUnk_A39CA0Shared::fn_7100A39A80 reads it in place of the context's m_fOutput (role name)
+    AkReal32 m_fOutput;
 };
 
 // What +0xA8 points to: an output item of TUnk_A35840's job nodes (0x18 bytes; built in place by their output arrays,
@@ -101,6 +105,8 @@ public:
     // The point's buffer while it has a point and frames, else null (TUnk_A39CA0Shared::fn_7100A39640 and
     // fn_7100A39760 test both before the buffer; inline, role name).
     AkReal32* GetBuffer() const { return (m_pPoint && m_uFrames) ? m_pPoint->m_pBuffer : 0; }
+    // Its point's output while it has a point, else its own (inline in TUnk_A39CA0Shared::fn_7100A39A80; role name).
+    AkReal32 GetOutput() const { return m_pPoint ? m_pPoint->m_value.m_fOutput : m_fOutput; }
 
     TUnk_E5B720Point* m_pPoint;  // +0xA8: slot 5 takes its values while set (role unproven)
     AkUInt32 m_uIdle;            // +0xB0: TUnk_E5B7E0's slot 9 clears it at a non-zero level (role unproven)
@@ -128,15 +134,46 @@ public:
     TUnk_E5B720Target m_target;  // +0xE0
 };
 
-// The oscillator state TUnk_E5B780 keeps at +0x118 (0x20 bytes, zeroed by the factory; its fields are not recovered;
-// inferred: the SDK's LFO; the name is not the original's).
+// The oscillator's one-pole smoothing (12 bytes, moved as one block: 8 + 4 bytes in fn_7100A37350 and fn_7100A36500;
+// inferred: the SDK LFO's output filter; the names are not the original's).
+struct TUnk_E5B780Smoother {
+    AkReal32 m_fSmoothed;  // +0x0 (role unproven)
+    AkReal32 m_fCoefA;     // +0x4: 1, or 1 plus the smoothing coefficient (fn_7100A37350; role unproven)
+    AkReal32 m_fCoefB;     // +0x8: 0, or the smoothing coefficient (fn_7100A37350; role unproven)
+};
+
+// The oscillator state TUnk_E5B780 keeps at +0x118 (0x20 bytes, zeroed by the factory; inferred: the SDK's LFO; the
+// names are not the original's).
 struct TUnk_E5B780Osc {
     // Produces in_uFrames values into out_pBuffer, the amplitude going from in_fFrom to in_fTo (pulse width
     // in_fPWM); out_pFlag's role is unproven.
     void fn_7100A33660(AkReal32* out_pBuffer, AkUInt32 in_uFrames, bool* out_pFlag, AkReal32 in_fFrom, AkReal32 in_fTo,
                        AkReal32 in_fPWM);
 
-    AkUInt8 pad_0[0x18];
+    // Brings the phase back into one cycle: 2 pi for waveform 0, 1 for the others but 5 (inline in
+    // TUnk_E5B780::fn_7100A37350 and TUnk_A35840::fn_7100A36500; role name).
+    void WrapPhase() {
+        if (m_eWaveform == 0) {
+            m_fPhase = fmodf(m_fPhase, 6.2831855f);
+        } else if (m_eWaveform != 5) {
+            m_fPhase = fmodf(m_fPhase, 1.0f);
+        }
+    }
+
+    // Takes in_rOther's state member by member (the 8 + 4, 4, 4, 4, 8 byte moves of fn_7100A37350 and fn_7100A36500,
+    // where a whole copy is one 0x20 block; inline; role name).
+    void SetState(TUnk_E5B780Osc in_rOther) {
+        m_smoother = in_rOther.m_smoother;
+        m_fPhase = in_rOther.m_fPhase;
+        m_fFrequency = in_rOther.m_fFrequency;
+        m_eWaveform = in_rOther.m_eWaveform;
+        m_uState = in_rOther.m_uState;
+    }
+
+    TUnk_E5B780Smoother m_smoother;  // +0x0
+    AkReal32 m_fPhase;      // +0xC (role unproven)
+    AkReal32 m_fFrequency;  // +0x10: per sample (times 2 pi for waveform 0; fn_7100A37350; role unproven)
+    AkUInt32 m_eWaveform;   // +0x14 (role unproven)
     // +0x18: moved as 8 bytes by TUnk_E5B780::fn_7100A37350 and TUnk_A35840::fn_7100A36500 (it makes the state 8-byte
     // aligned: TUnk_E5B780Point places it at +0x18; role unproven)
     AkUInt64 m_uState;
@@ -158,10 +195,9 @@ public:
     AkReal32 m_fDepth;    // +0xF8: parameter 2 (a percentage; role unproven)
     AkUInt32 m_uAttack;   // +0xFC: parameter 3 in samples (role unproven)
 
-private:
-    AkUInt8 pad_100[0x4];
-
-public:
+    // +0x100: no parameter of slot 4 sets it; fn_7100A37350 copies it into the job item (inferred: the SDK LFO's initial
+    // phase; role unproven)
+    AkReal32 m_fPhaseOffset;
     AkUInt32 m_eWaveform;   // +0x104: parameter 5 (role unproven)
     AkReal32 m_fFrequency;  // +0x108: parameter 4 (role unproven)
     AkReal32 m_fSmoothing;  // +0x10C: parameter 6 (a percentage; role unproven)

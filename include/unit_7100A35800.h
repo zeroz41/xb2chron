@@ -211,8 +211,18 @@ struct TUnk_E5B780Params : TUnk_E5B720Params {
 
     void Set(TUnk_E5B780* in_pCtx) { in_pCtx->fn_7100A37350(this); }
 
+    // +0x18..+0x34: the context's fields of the same names (role names as there)
+    AkReal32 m_fDepth;      // +0x18
+    AkUInt32 m_uAttack;     // +0x1C
+
+    AkReal32 m_fPhaseOffset;  // +0x20
+    AkUInt32 m_eWaveform;   // +0x24
+    AkReal32 m_fFrequency;  // +0x28
+    AkReal32 m_fSmoothing;  // +0x2C
+    AkReal32 m_fPWM;        // +0x30
+
 private:
-    AkUInt8 pad_18[0x20];
+    AkUInt8 pad_34[0x4];
 
 public:
     TUnk_E5B780Osc m_osc;  // +0x38: zeroed when built
@@ -290,6 +300,23 @@ struct TUnk_A35840Job : TUnk_A35840Node {
         m_params.term();
         m_outputs.term();
     }
+    // Makes m_pBuffer hold m_uFrames values (freeing the smaller one first): AK_Fail when it cannot (inline in the
+    // runners fn_7100A36500, fn_7100A36780 and fn_7100A368C0; role name).
+    AKRESULT ReserveBuffer() {
+        if (m_uFrames > m_uAllocated) {
+            if (m_pBuffer) {
+                fn_710096C3B0(0, m_pBuffer);
+            }
+            m_uAllocated = 0;
+            m_pBuffer = 0;
+            m_pBuffer = static_cast<AkReal32*>(fn_710096C380(0, m_uFrames * sizeof(AkReal32), 16));
+            if (!m_pBuffer) {
+                return AK_Fail;
+            }
+            m_uAllocated = m_uFrames;
+        }
+        return AK_Success;
+    }
     // Reserves room for in_uCount items and outputs (one instance per kind: fn_7100A36C20, fn_7100A375A0,
     // fn_7100A37B40).
     AKRESULT fn_7100A36C20(AkUInt32 in_uCount) {
@@ -329,10 +356,17 @@ public:
     // fn_7100A361A0, fn_7100A362C0, fn_7100A363E0, identical).
     template <class TJob>
     void fn_7100A361A0(TUnk_A35840NodeList& io_rList, TUnk_A35840NodeList::IteratorEx& io_rIt);
-    // Run the jobs from in_pFirst on (kinds 0, 1 and 2; not written).
+    // Run the jobs from in_pFirst on (kinds 0, 1 and 2): each job sizes its buffer (ReserveBuffer), then fills each
+    // item's output and hands it its part of the buffer (not identical yet).
     static AKRESULT fn_7100A36500(TUnk_A35840Job0* in_pFirst, AkUInt32 in_uFrames);
     static AKRESULT fn_7100A36780(TUnk_A35840Job1* in_pFirst, AkUInt32 in_uFrames);
     static AKRESULT fn_7100A368C0(TUnk_A35840Job2* in_pFirst, AkUInt32 in_uFrames);
+    // Kind 1's item over in_uFrames frames: fn_7100A380D0 when the context has no frames of its own (the output's
+    // values), fn_7100A384C0 when it has (also out_pBuffer's values). Not written (envelope stages).
+    static void fn_7100A380D0(const TUnk_E5B7E0Params* in_pParams, AkUInt32 in_uFrames, TUnk_E5B7E0Point* out_pOutput,
+                              AkReal32* out_pBuffer);
+    static void fn_7100A384C0(const TUnk_E5B7E0Params* in_pParams, AkUInt32 in_uFrames, TUnk_E5B7E0Point* out_pOutput,
+                              AkReal32* out_pBuffer);
     // Takes the finished contexts (TUnk_E5B720::IsFinished) out of the list, then has each run fn_7100A32560 and
     // drops its reference (deleting it at the last one).
     void fn_7100A36B00();

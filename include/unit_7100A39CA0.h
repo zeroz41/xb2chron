@@ -69,6 +69,12 @@ struct TUnk_A39CA0Shared {
     // *io_puScalar); both counts come back in the same places (TUnk_E60248::fn_7100ACEDD0; role names).
     void fn_7100A39760(const AkUInt64* in_pMask, TUnk_A39CA0Scale* out_pScales, TUnk_A39CA0Ramp* out_pRamps,
                        AkReal32** out_ppBuffers, AkUInt32* io_puBuffered, AkUInt32* io_puScalar);
+    // The product, over the points whose bit is set in in_uMask, of m_fBase + the context's m_fOutput * m_fScale
+    // (1 when none; TUnk_E60248::fn_7100ACEDD0 calls it; role unproven).
+    AkReal32 fn_7100A398A0(const AkUInt64& in_uMask);
+    // The same product over the context's current output (its point's when it has one, fn_7100AB81C0 calls it; role
+    // unproven).
+    AkReal32 fn_7100A39A80(const AkUInt64& in_uMask);
     // Empties each entry's points, taking back its count in the context's m_sCount (fn_7100A44490, fn_7100A445A0).
     void fn_7100A39700();
     // Adds each entry's context of state in_eState to io_pCtxs (fn_7100A38FC0).

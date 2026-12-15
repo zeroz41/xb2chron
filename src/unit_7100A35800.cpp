@@ -90,7 +90,12 @@ AKRESULT TUnk_A38D40::fn_7100A38E00(const TUnk_A38D40& in_rOther) {
 }
 
 bool TUnk_A38D40::fn_7100A391A0(TUnk_E5B720* in_pCtx) {
-    return m_ctxs.Exists(in_pCtx) != 0;
+    for (AkNodeArray<TUnk_E5B720*>::Iterator it = m_ctxs.BeginIt(); it != m_ctxs.EndIt(); ++it) {
+        if (*it == in_pCtx) {
+            return true;
+        }
+    }
+    return false;
 }
 
 TUnk_A39CA0Shared::TUnk_A39CA0Shared() : m_iRefCount(1) {}
@@ -194,4 +199,30 @@ void TUnk_A35840::fn_7100A36B00() {
             AkDelete(0, pTerm);
         }
     }
+}
+
+AkReal32 TUnk_A39CA0Shared::fn_7100A398A0(const AkUInt64& in_uMask) {
+    AkReal32 fProduct = 1.0f;
+    for (TUnk_A39CA0List::ListItem* pItem = m_entries.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        TUnk_A39CA0Item& entry = pItem->Item;
+        for (TUnk_A39CA0Point* pPoint = entry.m_points.Begin(); pPoint != entry.m_points.End(); ++pPoint) {
+            if ((in_uMask >> pPoint->m_uBit) & 1) {
+                fProduct *= entry.m_pCtx->m_fOutput * pPoint->m_scale.m_fScale + pPoint->m_scale.m_fBase;
+            }
+        }
+    }
+    return fProduct;
+}
+
+AkReal32 TUnk_A39CA0Shared::fn_7100A39A80(const AkUInt64& in_uMask) {
+    AkReal32 fProduct = 1.0f;
+    for (TUnk_A39CA0List::ListItem* pItem = m_entries.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        TUnk_A39CA0Item& entry = pItem->Item;
+        for (TUnk_A39CA0Point* pPoint = entry.m_points.Begin(); pPoint != entry.m_points.End(); ++pPoint) {
+            if ((in_uMask >> pPoint->m_uBit) & 1) {
+                fProduct *= entry.m_pCtx->GetOutput() * pPoint->m_scale.m_fScale + pPoint->m_scale.m_fBase;
+            }
+        }
+    }
+    return fProduct;
 }
