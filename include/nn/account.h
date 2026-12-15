@@ -10,7 +10,20 @@ void Initialize();
 // a user's identity (0x10 bytes; zero is no user)
 struct Uid {
     unsigned long _data[2];
+    // the SDK's: a valid user (not InvalidUid); Switch 2's ml::DevFileNxTh::initializeSave tests the user it gets
+    explicit operator bool() const;
 };
+// the SDK's comparisons and the no-user value
+inline bool operator==(const Uid& lhs, const Uid& rhs) {
+    return lhs._data[0] == rhs._data[0] && lhs._data[1] == rhs._data[1];
+}
+inline bool operator!=(const Uid& lhs, const Uid& rhs) {
+    return !(lhs == rhs);
+}
+const Uid InvalidUid = {{0, 0}};
+inline Uid::operator bool() const {
+    return *this != InvalidUid;
+}
 // an opened user (0x18 bytes; ml::DevFileNxTh::m_appuser)
 struct UserHandle {
     unsigned long _data[3];

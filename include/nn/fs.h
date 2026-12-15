@@ -60,6 +60,16 @@ Result Commit(const char* name);
 bool IsSaveDataExisting(const account::Uid& uid);
 Result EnsureSaveData(const account::Uid& uid);
 Result MountSaveData(const char* name, const account::Uid& uid);
+// the largest save data size and journal size the application may have, and the growth of a user's save data to
+// them (Switch 2's ml::DevFileNxTh::initializeSave extends an existing save of the first user; the SDK's names)
+void GetSaveDataSizeMax(long* outSaveDataSize, long* outSaveDataJournalSize);
+Result ExtendSaveData(const account::Uid& uid, long saveDataSize, long saveDataJournalSize);
+// the cache the ROM and an add-on content need to mount, and their mounts under `name` (Switch 2's
+// ml::DevFileNxTh::initializeSDK mounts "rom" and each add-on content as "aoc%d"; the SDK's names)
+Result QueryMountRomCacheSize(unsigned long* outSize);
+Result MountRom(const char* name, void* cache, unsigned long cacheSize);
+Result QueryMountAddOnContentCacheSize(unsigned long* outSize, int index);
+Result MountAddOnContent(const char* name, int index, void* cache, unsigned long cacheSize);
 // releases the mount `name` (ml::DevFileNxTh::finalizeSDK: "save", "rom", "aoc%d")
 void Unmount(const char* name);
 // another application's save data of a user: whether it exists, its mount under `name` for reading

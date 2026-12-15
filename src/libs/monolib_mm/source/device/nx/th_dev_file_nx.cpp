@@ -49,6 +49,7 @@
 #include "nn/time.h"
 #include "nn/account.h"
 #include "nn/diag.h"
+#include "nn/aoc.h"
 
 #include "classes/ml/CacheDraw/DRLINE.h"
 #include "classes/ml/CacheDraw/DRLINE_PNT.h"
@@ -85,6 +86,7 @@
 #include "classes/ml/DebDrawCmd.h"
 #include "grlib/CGLibVtxVertex.h"
 #include "grlib/CGLibVtlMemPool.h"
+#include "mm/VAL64.h"
 #include "mm/Col4.h"
 #include "classes/ml/CacheDraw/DFONT32.h"
 #include "classes/ml/CacheDraw/DFONT64.h"
@@ -2769,6 +2771,20 @@ void DevPadNx::Impl::fn_7100B91B80(PadData& pad) {
     pad.m_vibMixer.SetMixMode(mode);
 }
 
+// Not identical (about 220 words: the original schedules the ten pad clears differently and clears the unnamed int at
+// 0xD4EB8 twice); kept as the only function that emits PadData's constructor and RatePlayer's table (3 identical)
+DevPadNx::Impl::Impl()
+    : m_stateId(0), m_padCount(0), m_userSelect(-1), m_userSelectController(-1), m_selectPadId(-1),
+      m_connectPadCount(0), m_handheldGain(1.0f) {
+    for (PadData& pad : m_pads) {
+        clearPad(pad);
+    }
+    for (PadData& pad : pad_59998) {
+        clearPad(pad);
+    }
+    m_state.set(this, &Impl::stateInitialize);
+}
+
 DevPadNx::~DevPadNx() {}
 
 int DevPadNx::fn_7100B92430() const {
@@ -2889,19 +2905,56 @@ nn::account::UserHandle DevFileNxTh::m_appuser;
 int DevFileNxTh::m_AocListupBuffer[16];
 void* DevFileNxTh::m_mountAoc[16];
 
-void DevFileNxTh::initializeSave() {
-    nn::account::Uid uid = {};
-    if (nn::account::OpenPreselectedUser(&m_appuser).IsSuccess()) {
-        m_validuser = true;
-        NN_ASSERT(nn::account::GetUserId(&uid, m_appuser).IsSuccess());
+// Proposed name, not the original's: the symbols leave it unnamed (lbl_71011D8ED8; 2.0.0 keeps it unnamed too). The
+// ROM mount's cache initializeSDK allocates (reached without the GOT, so file-static)
+static void* s_romCache;
+
+void DevFileNxTh::initializeSDK() {
+    m_mountSave = false;
+    {
+        unsigned long cacheSize = 0;
+        nn::fs::QueryMountRomCacheSize(&cacheSize);
+        s_romCache = malloc(cacheSize);
+        nn::fs::MountRom("rom", s_romCache, cacheSize);
+        m_mountRom = true;
     }
-    if (uid._data[0] == 0 && uid._data[1] == 0) {
+    memset(m_mountAoc, 0, sizeof(m_mountAoc));
+    int count = nn::aoc::ListAddOnContent(m_AocListupBuffer, 0, 16);
+    m_AocListupBuffer[count] = 0;
+    mm::mtl::FixStr<16> name;
+    void** cache = m_mountAoc;
+    for (int* index = m_AocListupBuffer; *index > 0; ++index, ++cache) {
+        unsigned long cacheSize;
+        if (nn::fs::QueryMountAddOnContentCacheSize(&cacheSize, *index).IsSuccess()) {
+            *cache = malloc(cacheSize);
+            name.format("aoc%d", *index);
+            if (nn::fs::MountAddOnContent(name.m_str, *index, *cache, cacheSize).IsSuccess()) {
+                continue;
+            }
+        }
+        if (*cache != nullptr) {
+            free(*cache);
+            *cache = nullptr;
+        }
+    }
+}
+
+void DevFileNxTh::initializeSave() {
+    // Switch 2 takes the user from fn_7100BC2350 (no preselected-user open, no log) and grows an existing save of the
+    // first listed user to the largest size. Not identical: 2 words (the original stores the user to the stack
+    // before testing it; replaces the Switch 1 body)
+    nn::account::Uid uid = fn_7100BC2350();
+    if (!uid) {
         uid = nn::account::Uid();
         int count = 0;
         if (nn::account::ListAllUsers(&count, &uid, 1).IsFailure() || count == 0) {
-#line 465 "D:/Monolithsoft/BF2/prog/libs/monolib_mm/proj/windows/../../source\\device/nx/th_dev_file_nx.cpp"
-            NN_LOG("error: user account not exist!!\n");
             return;
+        }
+        if (nn::fs::IsSaveDataExisting(uid)) {
+            long size;
+            long journalSize;
+            nn::fs::GetSaveDataSizeMax(&size, &journalSize);
+            nn::fs::ExtendSaveData(uid, size, journalSize);
         }
     }
     if (!nn::fs::IsSaveDataExisting(uid)) {
@@ -2911,7 +2964,7 @@ void DevFileNxTh::initializeSave() {
     }
     nn::Result result = nn::fs::MountSaveData("save", uid);
     if (result.IsFailure()) {
-        nn::diag::detail::AbortImpl("", "", "", 0, &result, "");
+        nn::diag::detail::AbortImpl(&result);
     }
     m_mountSave = true;
 }
@@ -2923,9 +2976,7 @@ void DevFileNxTh::finalizeSDK() {
     if (m_mountRom) {
         nn::fs::Unmount("rom");
     }
-    if (m_validuser) {
-        nn::account::CloseUser(m_appuser);
-    }
+    fn_7100BC23B0();
     for (int i = 0; i < 16; i++) {
         mm::mtl::FixStr<16> name;
         if (m_mountAoc[i] != nullptr) {

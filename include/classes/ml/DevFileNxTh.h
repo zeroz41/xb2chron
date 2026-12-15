@@ -98,6 +98,9 @@ public:
 // MicroThread's code; DevFileNxTh::initializeSave and LoadIraSaveData::loadData call it (Switch 1 read
 // DevFileNxTh::m_appuser in their place).
 nn::account::Uid fn_7100BC2350();
+// closes that user handle (0x71011DA010: nn::account::CloseUser, tail call); 0x7100BC23B0, right after
+// fn_7100BC2350. Switch 2's DevFileNxTh::finalizeSDK calls it unconditionally where Switch 1 closed m_appuser
+void fn_7100BC23B0();
 }  // namespace ml
 
 #endif
