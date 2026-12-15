@@ -14,7 +14,6 @@
 // Wwise (Audiokinetic) voice pipeline nodes that unit_7100ABA820 builds (their bodies are in unit_7100ACAA40). No
 // symbols, no RTTI; the names are not the original's.
 
-class TUnk_9FA300;  // the voice context (unit_71009F6DB0.h); inferred: the same object the sources keep at +0x18
 class TUnk_E5F870;  // below
 struct TUnk_A4AA70Result;  // unit_7100A48490.h: the effect description slot 12 reads
 
@@ -45,20 +44,34 @@ public:
     virtual void fn_7100993B70(AkUInt32 in_uFrames) override;  // fn_7100ACB880
 
     // Init: keeps the voice context, then sets the resampler up for the format.
-    AKRESULT fn_7100ACB8C0(const AkAudioFormat& in_format, TUnk_9FA300* in_pCtx, AkUInt32 in_uSampleRate);
+    // (fn_7100AC7780 passes its source node's voice, TUnk_E5FD28::m_pCtx.)
+    AKRESULT fn_7100ACB8C0(const AkAudioFormat& in_format, TUnk_E5BE80* in_pCtx, AkUInt32 in_uSampleRate);
+    // Hands out the resampled buffer: keeps io_state's frames wanted, sets the pitch from the input's rate, then
+    // resamples (fn_7100ACAFE0) when input frames are pending, else answers AK_NoMoreData once the input ended
+    // (fn_7100AC7AC0 calls it; role inferred the SDK's GetBuffer).
+    void fn_7100ACAF40(TUnk_ACD4B0State& io_state);
+    // Resamples m_inputBuffer into the output (not written; 0x4F0).
+    void fn_7100ACAFE0(TUnk_ACD4B0State& io_state);
+    // Gives both buffers and the resampler's tables back and forgets the voice (fn_7100AC91A0 calls it; inferred
+    // Term).
+    void fn_7100ACB8E0();
     // Moves the input buffer's data pointer by the distance its memory moved (body: wip near miss).
     void fn_7100ACB930(AkUInt8* in_pNewBase, AkUInt8* in_pOldBase);
     // Takes the input's channel index function for the resampler's table.
     void fn_7100ACB9B0(const AkAudioFormat& in_format);
+    // Connects to the source node in_pInput and takes its voice; sets the resampler up from the voice's media format
+    // at the input's rate (fn_7100AC86E0 calls it with its +0xD8 source node; role inferred).
+    void fn_7100ACB950(TUnk_E5FD28* in_pInput);
 
     TUnk_AA8F70 m_resampler;     // +0x10 (the name is not the original's)
     TUnk_A04380 m_inputBuffer;   // +0x80: the input's buffer (the name is not the original's)
     TUnk_A04380 m_outputBuffer;  // +0xB0: handed out, released by slot 3 (the name is not the original's)
     AkUInt8 pad_E0[8];
-    TUnk_9FA300* m_pCtx;  // +0xE8: set by the init (the name is not the original's)
+    TUnk_E5BE80* m_pCtx;  // +0xE8: the voice, set by the init (the name is not the original's)
     // +0xF0: set when the input answered AK_NoMoreData; stops forwarding VirtualOff (the name is not the original's)
     bool m_bInputEnded;
-    AkUInt8 pad_F1;
+    // +0xF1: cleared by fn_7100ACAF40 each time it hands a buffer out (role unproven; the name is not the original's)
+    bool m_bBufferStarted;
     bool m_bFirstRun;  // +0xF2: set by the init (role inferred; the name is not the original's)
 };
 
@@ -428,6 +441,9 @@ public:
     };
     // An entry of m_outputs (16 bytes): sorted by the 8-bit key (the names are not the original's).
     struct OutputEntry {
+        // Key 0xFF, no output (fn_7100ACAC20 / fn_7100ACAA40 build new entries so).
+        OutputEntry() : m_key(0xFF), m_pOutput(0) {}
+
         AkUInt8 m_key;
         Output* m_pOutput;  // +0x8
     };

@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"  // fn_710096C3B0
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew (LEngineArray::AddLast / Insert)
 
 // Wwise (Audiokinetic) code of unit_7100A987D0 with no symbols or RTTI; the names are not the original's.
 
@@ -74,8 +75,54 @@ struct LEngineArray {
         return in_rIter;
     }
 
+    // Grows the reserve by in_uGrowBy items from pool T_POOL (the SDK's AkArray::GrowArray role, as AkNodeArray's in
+    // unit_7100A48490.h: reallocates a block it has, else allocates one and moves the items over by assignment).
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
+        size_t cbNewSize = sizeof(T) * uNewReserve;
+        T* pNewItems;
+        if (m_pItems) {
+            pNewItems = static_cast<T*>(fn_710096C390(T_POOL, m_pItems, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            AkUInt32 cItems = m_uLength;
+            pNewItems = static_cast<T*>(fn_710096C370(T_POOL, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_pItems && m_pItems != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) T;
+                    pNewItems[i] = m_pItems[i];
+                    m_pItems[i].~T();
+                }
+                fn_710096C3B0(T_POOL, m_pItems);
+            }
+        }
+        m_pItems = pNewItems;
+        m_uReserved = uNewReserve;
+        return true;
+    }
+    // By half the reserve, at least one item (proportional policy; out of line for m_outputs: fn_7100ACAC20).
+    bool GrowArray() { return GrowArray(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1)); }
+    // A default-built item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role).
+    T* AddLast() {
+        AkUInt32 cItems = m_uLength;
+        if (cItems >= m_uReserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_uReserved) {
+            T* pEnd = m_pItems + m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
     // A free item at in_uIndex, the later ones moved up (grown from pool T_POOL when full); null when it cannot grow
-    // (the SDK's AkArray::Insert role; out of line: fn_7100A9AC20 for g_lengineVoices, not written).
+    // (the SDK's AkArray::Insert role; out of line: fn_7100A9AC20 for g_lengineVoices, not written; inline in
+    // LEngineKeyArray::Set, fn_7100ACAA40).
     T* Insert(AkUInt32 in_uIndex);
 
     // Gives the items back (pool T_POOL) and empties the array (the SDK's AkArray::Term role).
@@ -123,7 +170,63 @@ struct LEngineKeyArray : LEngineArray<T> {
         T* pItem = BinarySearch(in_key, bFound);
         return bFound ? pItem : 0;
     }
+    // BinarySearch with the pivot kept as an index (as AkNodeSortedKeyArray::BinarySearchSet, unit_7100A61E00.h).
+    T* BinarySearchSet(T_KEY in_key, bool& out_bFound) {
+        AkUInt32 uNumToSearch = this->m_uLength;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            T_KEY pivotKey = this->m_pItems[iPivot].m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return this->m_pItems + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_pItems + iBase;
+    }
+    // The item with the key, else a default-built one inserted in its place (at the end while there is no block)
+    // with the key set; null when the array cannot grow. *out_pbExists: whether it was there (inferred the SDK's
+    // AkSortedKeyArray::Set; out of line for the voice's m_outputs: fn_7100ACAA40).
+    T* Set(T_KEY in_key, bool* out_pbExists) {
+        T* pItem = BinarySearchSet(in_key, *out_pbExists);
+        if (!*out_pbExists) {
+            if (pItem) {
+                pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+            } else {
+                pItem = this->AddLast();
+            }
+            if (pItem) {
+                pItem->m_key = in_key;
+            }
+        }
+        return pItem;
+    }
 };
+
+template <typename T, int T_POOL>
+T* LEngineArray<T, T_POOL>::Insert(AkUInt32 in_uIndex) {
+    AkUInt32 cItems = m_uLength;
+    if (cItems >= m_uReserved && !GrowArray()) {
+        return 0;
+    }
+    if (cItems < m_uReserved) {
+        T* pItem = m_pItems + in_uIndex;
+        if (in_uIndex < m_uLength) {
+            AKPLATFORM::AkMemMove(pItem + 1, pItem, (m_uLength - in_uIndex) * sizeof(T));
+        }
+        AkPlacementNew(pItem) T;
+        ++m_uLength;
+        return m_pItems + in_uIndex;
+    }
+    return 0;
+}
 
 // The voice-graph jobs' shared indexes (lbl_71011CBB40): set to the voice count, each job takes the next voice by
 // counting one down. fn_7100A9E450 passes the first (slot argument 10), the ProcessHwVoices job the second (11). The

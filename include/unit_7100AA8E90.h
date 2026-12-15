@@ -257,6 +257,13 @@ public:
     void fn_7100AA9970();
     // Sets the pitch in cents: frame skip 2^(cents/1200) * conversion ratio in 16.16, no ramp (inferred SetPitch).
     void fn_7100AA99C0(AkReal32 in_fPitch);
+    // Sets the pitch in cents for the format, interpolating from the last one when in_bInterpolate (the resampling
+    // node's slot-16 role fn_7100ACAF40 passes its input's rate and the voice's !(+0x306 & 0x70); inferred the SDK's
+    // SetPitch(AkReal32, bool)).
+    void fn_7100AA9380(AkReal32 in_fPitch, bool in_bInterpolate);
+    // Sets the pitch up from a format and rate (x2 is not read; fn_7100ACB950 passes its output buffer). Role unproven.
+    void fn_7100AA8FA0(AkReal32 in_fPitch, const AkAudioFormat* in_pFormat, AkAudioBuffer* in_pBuffer,
+                       AkUInt32 in_uSampleRate);
 
     // +0x0: the last input values of up to 8 channels (floats or 16-bit, by the format), used in place; above 8
     // channels m_pfLastValues points at a pool block instead (the names are not the original's).

@@ -1200,7 +1200,9 @@ public:
     // +0x306 bit 3: set by fn_7100A43230 when it starts a play transition (target 0x1000000; role unproven; the name is
     // not the original's).
     AkUInt8 m_bPlayFading : 1;
-    AkUInt8 pad_306_4 : 3;
+    // +0x306 bits 4..6: the resampling node (TUnk_E5F9F8::fn_7100ACAF40) sets its pitch without interpolation while
+    // any is set (role unproven; the name is not the original's).
+    AkUInt8 m_uPitchNoRamp : 3;
     // +0x306 bit 7: from bit 1 of the parameters' +0x2F0 byte; fn_7100A44420's record kind is 0 without it (role
     // unproven; the name is not the original's).
     AkUInt8 m_bKeepsKind : 1;
