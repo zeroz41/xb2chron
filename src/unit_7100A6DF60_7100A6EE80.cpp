@@ -27,7 +27,7 @@ void TUnk_E5DA90::fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode,
         for (TUnk_A44420* pVoice = m_pChildData->m_pPendingList; pVoice; pVoice = pVoice->m_pNextVoice) {
             TUnk_E5BE80* pPBI = pVoice->GetVoice();
             if ((!in_pGameObj || pVoice->m_rtpcKey.GameObj() == in_pGameObj) &&
-                (!in_playingID || pPBI->m_playingID == in_playingID)) {
+                (!in_playingID || pPBI->GetPlayingID() == in_playingID)) {
                 pPBI->fn_7100A43650(in_pNode);
             }
         }

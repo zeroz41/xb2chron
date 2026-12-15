@@ -231,7 +231,7 @@ TUnk_E601B8* TUnk_E5F870::fn_7100ABA7F0() {
 // The voice context of these nodes is the third base of a voice (TUnk_E5BE80).
 AkUInt32 TUnk_E5F870::fn_7100ACE9F0() {
     TUnk_E5BE80* pVoice = static_cast<TUnk_E5BE80*>(m_pCtx);
-    return pVoice->m_playingID;
+    return pVoice->GetPlayingID();
 }
 
 AkInt32 TUnk_E5F870::fn_7100ACEA00() {

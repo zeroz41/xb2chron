@@ -754,6 +754,10 @@ struct TUnk_A43A80Arg {
 extern AkUInt32 g_uNextVoiceSerial;
 // Advances g_uNextVoiceSerial (0 wraps to 1) and returns it (unit_7100A40B70; placeholder).
 AkUInt32 fn_7100A41EA0();
+// lbl_71011CB0E8 (unit_7100A1F7E0's .bss; proposed name g_uLEngineSyncCount, not the original's): cleared by the lower
+// engine's init (fn_7100A21C00), counted up by fn_7100A21EE0 and by the voice's fn_7100A430F0 when it is asked to
+// (inferred the SDK's CAkLEngineCmds sync count).
+extern AkUInt32 g_uLEngineSyncCount;
 
 // The voice's source description (TUnk_E5BE80::m_pSource, the constructor's in_pSource): its id and how its media
 // comes (inferred the SDK's source type information; the names are not the original's).
@@ -786,6 +790,15 @@ public:
 
 private:
     AkUInt8 pad_0[0x28];
+};
+
+// What TUnk_E5BE80::m_modulators holds (only the voice's constructor and destructor touch the array; the item is
+// unproven, the name is not the original's).
+class TUnk_E5BE80Modulator;
+// An AkNodeArray of them that terms itself when it goes (the voice's destructor inlines term(); role name, not the
+// original's).
+struct TUnk_E5BE80Modulators : public AkNodeArray<TUnk_E5BE80Modulator*> {
+    ~TUnk_E5BE80Modulators() { term(); }
 };
 
 // table 0x7100E5BE80: a voice (constructor fn_7100A41ED0, destructor fn_7100A423F0; unit AkHashTable by address);
@@ -852,6 +865,12 @@ public:
 
     // Calls TUnk_9FA300::fn_71009FAA50 through +0x2FC checks (unit AkHashTable).
     void fn_7100A42E70(const TUnk_A42E70Arg* in_pArg, bool in_bFlag);
+    // Starts the voice: a play fade from silence over in_trans when it has a duration (unless another play/stop
+    // transition runs), then queues action 0, or action 1 paused (in_bPaused or m_eInitialState 1: m_bPaused, the
+    // pause count at least 1, the transition, path and parameter points paused); once queued, a voice already stopped
+    // (m_eInitialState 2) runs slot 0, and in_bSync counts g_uLEngineSyncCount up (callers fn_710096FA70, fn_7100A935A0;
+    // inferred the SDK's CAkPBI::_Play).
+    AKRESULT fn_7100A430F0(const TUnk_CtxTransition& in_trans, bool in_bPaused, bool in_bSync);
     void fn_7100A43A80(const TUnk_A43A80Arg* in_pArg, AkReal32 in_fValue);
     // Updates in_pKey's gain in m_gains (fn_71009CA220); when that reports a change, the context level's
     // fn_71009FAC30 runs; then slot 15 (role unproven).
@@ -916,8 +935,11 @@ public:
     // fn_7100A84500; role unproven).
     void fn_7100A43760(const TUnk_A462A0Record* in_pData);
 
-private:
-    AkUInt8 pad_220[0x10];
+public:
+    // +0x220: an array the voice gives back to pool 0 when it goes (its destructor's last step before the base's);
+    // only the constructor and destructor touch it in this unit, the item type is unproven. Inferred the SDK's
+    // CAkPBI::m_ModulatorData; the name is not the original's.
+    TUnk_E5BE80Modulators m_modulators;
 
 public:
     // +0x230: the next voice in the renderer's voice list (TUnk_1CBA30::s_voices, unit_7100A924E0; the SDK's
@@ -939,13 +961,15 @@ public:
     AkReal32 m_fPitchOffset;
     AkReal32 m_fLPFOffset;
 
-private:
-    AkUInt8 pad_25C[0x14];
-
 public:
-    // +0x270: the id the playing-id registry (TUnk_A56450::fn_7100A57E20) files the voice under (the name is not the
-    // original's).
-    AkUInt32 m_playingID;
+    // +0x25C: the block the voice was started with (4-packed, 0x18 bytes; the destructor drops its m_pData reference
+    // after m_media's release, fn_7100A423F0). Its m_uC (+0x270) is the id the playing-id registry
+    // (TUnk_A56450::fn_7100A57E20) files the voice under. Inferred the SDK's CAkPBI::m_UserParams; the name is not the
+    // original's.
+    TUnk_E57C70Source m_userParams;
+
+    // The voice's playing id (m_userParams.m_uC; inferred the SDK's CAkPBI::GetPlayingID; the name is not the original's).
+    AkUInt32 GetPlayingID() const { return m_userParams.m_uC; }
 
 private:
     AkUInt8 pad_274[0x4];

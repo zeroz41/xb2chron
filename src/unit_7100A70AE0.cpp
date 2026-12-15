@@ -472,7 +472,7 @@ AKRESULT TUnk_E5E160::fn_7100ACD470() {
         AkUInt32 uCurSample = m_position.m_uCurSample;
         TUnk_BufferPosInfo info = m_position.fn_7100A86070(0.0f);
         info.m_uStartPos = uCurSample;
-        g_pFrameTicked->fn_7100A5A800(m_pCtx->m_playingID, info, this);
+        g_pFrameTicked->fn_7100A5A800(m_pCtx->GetPlayingID(), info, this);
     }
     return eResult;
 }
@@ -485,7 +485,7 @@ AKRESULT TUnk_E5E160::fn_7100ACD4B0(AkUInt32& io_uFrames) {
     if (m_pCtx->m_uRegisteredNotif & 0x100000) {
         TUnk_BufferPosInfo info = m_position.fn_7100A86070(1.0f);
         info.m_uStartPos = uCurSample;
-        g_pFrameTicked->fn_7100A5A800(m_pCtx->m_playingID, info, this);
+        g_pFrameTicked->fn_7100A5A800(m_pCtx->GetPlayingID(), info, this);
     }
     return result.m_eResult;
 }

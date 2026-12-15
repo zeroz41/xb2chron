@@ -78,7 +78,7 @@ void TUnk_E5FE50::fn_7100AAE550(TUnk_BufferPosInfo& out_info) {}
 
 void* TUnk_E5FE50::fn_7100ACE610() {
     if (g_pPlayingIdRegistry && m_pCtx) {
-        return g_pPlayingIdRegistry->fn_7100A57E20(m_pCtx->m_playingID);
+        return g_pPlayingIdRegistry->fn_7100A57E20(m_pCtx->GetPlayingID());
     }
     return 0;
 }
@@ -170,7 +170,7 @@ TUnk_E60148* TUnk_E5FE50::fn_7100ACE9E0() {
 }
 
 AkUInt32 TUnk_E5FE50::fn_7100ACE9F0() {
-    return m_pCtx->m_playingID;
+    return m_pCtx->GetPlayingID();
 }
 
 AkInt32 TUnk_E5FE50::fn_7100ACEA00() {

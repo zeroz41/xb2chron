@@ -642,6 +642,19 @@ struct TUnk_1CBAC8List {
         return 0;
     }
 
+    // Empties the list and gives a pool-0 block back (not the inline slot; the voice's destructor inlines it; the
+    // SDK's AkArray::Term role, inferred).
+    void Term() {
+        if (m_pItems) {
+            m_uLength = 0;
+            if (m_pItems != m_aInline) {
+                fn_710096C3B0(0, m_pItems);
+            }
+            m_pItems = 0;
+            m_uReserved = 0;
+        }
+    }
+
     TUnk_1CBAC8* m_aInline[1];
     TUnk_1CBAC8** m_pItems;
     AkUInt32 m_uLength;

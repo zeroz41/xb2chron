@@ -148,7 +148,7 @@ void TUnk_E5FD28::fn_7100ACD170(AkUInt32 in_eReason) {
     fn_7100AADEB0();
     if (m_pCtx) {
         if (m_pCtx->m_uRegisteredNotif & 0x100000) {
-            g_pFrameTicked->fn_7100A5A720(m_pCtx->m_playingID, this);
+            g_pFrameTicked->fn_7100A5A720(m_pCtx->GetPlayingID(), this);
         }
         if (in_eReason != 2) {
             m_pCtx->fn_7100A44270(in_eReason);
@@ -166,10 +166,10 @@ void TUnk_E5FD28::fn_7100ACD1F0() {
     // m_fValues[1]: the pitch in cents (role unproven).
     AkReal32 fTime = exp2f(m_pCtx->m_params.m_fValues[1] * (-1.0f / 1200.0f)) * fDuration;
     m_pCtx->fn_7100A44290(fTime);
-    g_pPlayingIdRegistry->fn_7100A56EC0(m_pCtx->m_playingID, fDuration, fTime, m_pCtx->fn_71009FAC30(),
+    g_pPlayingIdRegistry->fn_7100A56EC0(m_pCtx->GetPlayingID(), fDuration, fTime, m_pCtx->fn_71009FAC30(),
                                         m_pCtx->m_pSource->m_uSourceID, m_pCtx->m_pSource->m_eMediaKind == 1);
     if (m_pCtx->m_uRegisteredNotif & 0x100000) {
-        g_pFrameTicked->fn_7100A5A620(m_pCtx->m_playingID, this);
+        g_pFrameTicked->fn_7100A5A620(m_pCtx->GetPlayingID(), this);
     }
 }
 
@@ -177,7 +177,7 @@ void TUnk_E5FD28::fn_7100ACD340() {
     if (m_pCtx) {
         m_pCtx->fn_7100A442B0();
         if (m_pCtx->m_uRegisteredNotif & 0x100000) {
-            g_pFrameTicked->fn_7100A5A720(m_pCtx->m_playingID, this);
+            g_pFrameTicked->fn_7100A5A720(m_pCtx->GetPlayingID(), this);
         }
     }
 }
@@ -186,7 +186,7 @@ void TUnk_E5FD28::fn_7100ACD3A0() {
     if (m_pCtx) {
         m_pCtx->fn_7100A442D0();
         if (m_pCtx->m_uRegisteredNotif & 0x100000) {
-            g_pFrameTicked->fn_7100A5A560(m_pCtx->m_playingID, this, 0.0f);
+            g_pFrameTicked->fn_7100A5A560(m_pCtx->GetPlayingID(), this, 0.0f);
         }
     }
 }
@@ -195,7 +195,7 @@ void TUnk_E5FD28::fn_7100ACD400(AkReal32 in_fRate) {
     if (m_pCtx) {
         m_pCtx->fn_7100A442F0();
         if (m_pCtx->m_uRegisteredNotif & 0x100000) {
-            g_pFrameTicked->fn_7100A5A560(m_pCtx->m_playingID, this, in_fRate);
+            g_pFrameTicked->fn_7100A5A560(m_pCtx->GetPlayingID(), this, in_fRate);
         }
     }
 }

@@ -199,7 +199,7 @@ void TUnk_A44420::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
     io_pRecord->m_uTargetKey = m_rtpcKey.Target();
     io_pRecord->m_pGameObj = m_rtpcKey.GameObj();
     io_pRecord->m_uSeekPosition = pVoice->m_uSeekPosition;
-    io_pRecord->m_playingID = pVoice->m_playingID;
+    io_pRecord->m_playingID = pVoice->GetPlayingID();
     io_pRecord->m_pVoice = pVoice;
     io_pRecord->m_eKind = pVoice->m_bKeepsKind ? (in_bFlag ? 1 : 2) : 0;
 }
@@ -227,12 +227,12 @@ void TUnk_E5BE80::fn_7100A45F40() {
 
 void TUnk_E5BE80::fn_7100A45FC0(TUnk_A55350* io_pTarget) {
     io_pTarget->fn_7100A55350(m_pNode->m_key);
-    io_pTarget->fn_7100A55360(m_playingID);
+    io_pTarget->fn_7100A55360(GetPlayingID());
 }
 
 void TUnk_A44420::fn_7100A46000(TUnk_A55350* io_pTarget) {
     io_pTarget->fn_7100A55350(m_pNode->m_key);
-    io_pTarget->fn_7100A55360(GetVoice()->m_playingID);
+    io_pTarget->fn_7100A55360(GetVoice()->GetPlayingID());
 }
 
 TUnk_E5C0B0::~TUnk_E5C0B0() {}
@@ -243,7 +243,7 @@ void TUnk_E5BE80::fn_7100A443C0(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
     io_pRecord->m_uTargetKey = m_rtpcKey.Target();
     io_pRecord->m_pGameObj = m_rtpcKey.GameObj();
     io_pRecord->m_uSeekPosition = m_uSeekPosition;
-    io_pRecord->m_playingID = m_playingID;
+    io_pRecord->m_playingID = GetPlayingID();
     io_pRecord->m_pVoice = this;
     io_pRecord->m_eKind = m_bKeepsKind ? (in_bFlag ? 1 : 2) : 0;
 }
@@ -543,4 +543,47 @@ void TUnk_E5BE80::fn_7100A43760(const TUnk_A462A0Record* in_pData) {
         }
     }
     m_pCopiedData = nullptr;
+}
+
+// The limiters' block and the copied data go first; then the members (the media handle, the start block's reference,
+// the modulator array) and the base.
+TUnk_E5BE80::~TUnk_E5BE80() {
+    m_limiters.Term();
+    if (m_pCopiedData) {
+        AkDelete(6, m_pCopiedData);
+        m_pCopiedData = nullptr;
+    }
+}
+
+AKRESULT TUnk_E5BE80::fn_7100A430F0(const TUnk_CtxTransition& in_trans, bool in_bPaused, bool in_bSync) {
+    // The target is compared as a 32-bit value (the original loads a word; the SDK's GetTarget() returns the enum).
+    if (in_trans.m_iTime != 0 &&
+        (!m_pPlayStopTransition || static_cast<AkUInt32>(m_pPlayStopTransition->m_eTarget) == 0x1000000)) {
+        m_fPlayStopFade = 0.0f;
+        fn_7100A43230(true, 0x1000000, in_trans);
+    }
+    AKRESULT eResult;
+    if (in_bPaused || m_eInitialState == 1) {
+        m_bPaused = true;
+        m_uPauseCount = AkMax(m_uPauseCount, 1u);
+        eResult = fn_7100A21EE0(1, this);
+        if (m_pPlayStopTransition) {
+            g_pTransitionManager->fn_7100A91F40(m_pPlayStopTransition);
+        }
+        fn_71009FD4A0(true);
+        if (m_paramSet.m_pShared) {
+            m_paramSet.m_pShared->fn_7100A395A0();
+        }
+    } else {
+        eResult = fn_7100A21EE0(0, this);
+    }
+    if (eResult == AK_Success) {
+        if (m_eInitialState == 2) {
+            fn_7100A433C0(0, false);
+        }
+        if (in_bSync) {
+            ++g_uLEngineSyncCount;
+        }
+    }
+    return eResult;
 }
