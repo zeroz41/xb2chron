@@ -96,7 +96,11 @@ struct TUnk_1CB120 {
     // +0x40: the settings of the bank thread "AK::BankManager" (TUnk_E5E8A0::fn_7100A90440 creates it with them;
     // inferred threadBankManager, the name is not the original's)
     TUnk_ThreadProperties threadBankManager;
-    AkUInt8 pad_60[0x84];
+    AkUInt8 pad_60[0x60];
+    // +0xC0: the settings of the platform sink's "AK Audio Sink Wakeup Thread" (AkSink.cpp's Init fn_7100AD0A20
+    // creates it with them; the name is not the original's)
+    TUnk_ThreadProperties threadSinkWakeup;
+    AkUInt8 pad_E0[0x4];
     // +0xE4: the output's sample rate (48000 by default; fn_7100AD0310 hands it to the buffer settings fn_7100A6D590;
     // inferred uSampleRate)
     AkUInt32 uSampleRate;

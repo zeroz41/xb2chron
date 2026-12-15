@@ -69,6 +69,26 @@ class IntrusiveListBaseNodeTraits;
 template <class T, class NodeTraits>
 class IntrusiveList;
 
+// The SDK's bounded string compare (inlined: Wwise's platform sink compares the active output device's name with
+// "AudioExternalOutput" over an AudioDeviceName's 0x100 characters, fn_7100AD0A20).
+template <typename T>
+int Strncmp(const T* s1, const T* s2, int length) {
+    T c1;
+    T c2;
+    int i = 0;
+    for (;;) {
+        c1 = s1[i];
+        c2 = s2[i];
+        if (c1 == 0 || c1 != c2) {
+            break;
+        }
+        if (++i == length) {
+            break;
+        }
+    }
+    return c1 - c2;
+}
+
 }}  // namespace nn::util
 
 #endif

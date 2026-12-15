@@ -243,7 +243,7 @@ public:
     // the device notification when the main output has no usable speaker setup.
     TUnk_E602B8();
     virtual ~TUnk_E602B8() {}  // fn_7100AD0680 (D0 fn_7100AD0690)
-    virtual AkUInt32 fn_7100AD06A0();  // the output's channel count
+    virtual AkInt32 fn_7100AD06A0();  // the output's channel count (signed: the platform sink's Init tests it with > 5 as int)
     // fn_7100AD04E0 calls it when the device or its channel count changed: with platform setting +0xF4 set, tells
     // fn_71009D2B00 whether a 2-channel device is the TV or external output (body not written).
     virtual void fn_7100AD06C0(AkUInt32 in_uChannelCount);

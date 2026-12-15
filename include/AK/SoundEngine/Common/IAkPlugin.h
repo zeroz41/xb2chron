@@ -2,6 +2,7 @@
 #define AK_SOUNDENGINE_COMMON_IAKPLUGIN_H
 
 #include <stddef.h>
+#include <string.h>  // memset (AkAudioBuffer::ZeroPadToMaxFrames)
 
 // Wwise (Audiokinetic) plug-in interfaces. The game carries no symbols or RTTI for Wwise; these are the public SDK
 // declarations, checked against the binary: the plug-in parameter vtables of AkSinkPluginParams.cpp
@@ -165,6 +166,51 @@ class AkAudioBuffer {
 public:
     void* GetInterleavedData() { return pData; }
     AkUInt16 MaxFrames() const { return uMaxFrames; }
+    AkUInt32 NumChannels() const { return channelConfig.uNumChannels; }
+    // Channel in_uIndex of deinterleaved data (in_uIndex * MaxFrames samples in).
+    AkReal32* GetChannel(AkUInt32 in_uIndex) {
+        return reinterpret_cast<AkReal32*>(static_cast<AkUInt8*>(pData) + in_uIndex * sizeof(AkReal32) * MaxFrames());
+    }
+    // No data, no frames, AK_DataNeeded (the platform sink's constructor and Term: fn_7100AD08E0, fn_7100AD12C0;
+    // inferred the SDK's Clear).
+    void Clear() {
+        pData = NULL;
+        uValidFrames = 0;
+        uMaxFrames = 0;
+        eState = AK_DataNeeded;
+    }
+    // Hands the data to the buffer (the platform sink's stream opening fn_7100AD1040; inferred the SDK's
+    // AttachInterleavedData).
+    void AttachInterleavedData(void* in_pData, AkUInt16 in_uMaxFrames, AkUInt16 in_uValidFrames,
+                               AkChannelConfig in_channelConfig) {
+        pData = in_pData;
+        uMaxFrames = in_uMaxFrames;
+        uValidFrames = in_uValidFrames;
+        channelConfig = in_channelConfig;
+    }
+    // Takes the data back: no frames, no channels, no data (the platform sink's Term; inferred the SDK's
+    // DetachInterleavedData).
+    void* DetachInterleavedData() {
+        uMaxFrames = 0;
+        uValidFrames = 0;
+        channelConfig = AkChannelConfig();
+        void* pDataOld = pData;
+        pData = NULL;
+        return pDataOld;
+    }
+    // Silence from the valid frames to the maximum in every channel, then all frames valid (the platform sink, before
+    // it writes a buffer out; inferred the SDK's ZeroPadToMaxFrames).
+    void ZeroPadToMaxFrames() {
+        const AkUInt32 uNumChannels = NumChannels();
+        const AkUInt32 uValid = uValidFrames;
+        if (uValid < MaxFrames()) {
+            const AkUInt32 uNumZeroFrames = MaxFrames() - uValid;
+            for (AkUInt32 i = 0; i < uNumChannels; ++i) {
+                memset(GetChannel(i) + uValid, 0, uNumZeroFrames * sizeof(AkReal32));
+            }
+            uValidFrames = MaxFrames();
+        }
+    }
 
     void* pData;
     AkChannelConfig channelConfig;
@@ -578,7 +624,17 @@ public:
 
 namespace AK {
 
-class IAkSinkPluginContext;
+// Context of a sink plug-in instance (the second argument of the sink's Init: the output device's context TUnk_E5BCB0,
+// unit_7100A3BD60.h, with the same slots 2..4). Slots named after that context's overriders.
+class IAkSinkPluginContext : public IAkPluginContextBase {
+protected:
+    virtual ~IAkSinkPluginContext() {}
+
+public:
+    virtual TUnk_E60148* fn_7100A40550() = 0;  // 3: null for the device (lead: GetGameObjectInfo)
+    // 4: the output id and the device plug-in's class id (the plug-in id in its high 16 bits; lead: GetOutputID)
+    virtual AKRESULT fn_7100A40560(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) = 0;
+};
 
 // Sink plug-in (inferred the SDK's IAkSinkPlugin; slots read from the default sink's table lbl_7100E5D528,
 // AkSinkBase.h): 7 Init (allocator, context, parameters, format), 8 IsDataNeeded (the default sink answers one frame),

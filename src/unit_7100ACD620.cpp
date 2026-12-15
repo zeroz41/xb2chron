@@ -371,7 +371,7 @@ AKRESULT fn_7100AD0670(AkUInt32 in_pluginID, AkUInt32& io_maxNumDevices, AkDevic
     return in_pluginID == 0xAE ? AK_NotImplemented : AK_NotCompatible;
 }
 
-AkUInt32 TUnk_E602B8::fn_7100AD06A0() {
+AkInt32 TUnk_E602B8::fn_7100AD06A0() {
     if (m_bNotified == true) {
         return m_uChannelCount;
     }

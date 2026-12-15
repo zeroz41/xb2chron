@@ -2,7 +2,9 @@
 #define NN_AUDIO_H
 
 #include "nn/os.h"
+#include "nn/diag.h"
 #include "nn/result.h"
+#include "nn/util.h"
 
 // NintendoSDK 3.5.0's nn::audio, as far as the module imports it. Sizes are the ones ssd::SystemCorePlatform's
 // layout shows.
@@ -212,6 +214,72 @@ Result InitializeResampler(ResamplerType* resampler, void* buffer, unsigned long
 int GetResamplerOutputSampleCount(const ResamplerType* resampler, int inputSampleCount);
 Result ProcessResamplerBuffer(ResamplerType* resampler, int* outputSampleCount, short* output, unsigned long outputSize,
                               const short* input, int inputSampleCount);
+
+// Output streams (the Switch 2 SDK's; Wwise's platform sink, AkSink.cpp, keeps two). 0x350 bytes: the sink's
+// constructor clears each with one memset.
+struct alignas(8) OutputStreamType {
+    unsigned char _storage[0x350];
+};
+// What OpenOutputStream takes by reference: the sample format, the channel count and the sample rate (the sink builds
+// it on the stack as three words).
+struct StreamFormat {
+    SampleFormat sampleFormat;
+    int channelCount;
+    int sampleRate;
+};
+// The flag set's tag (the imports' mangled names: BitFlagSet<32, OutputStreamFlag> by value).
+struct OutputStreamFlag {};
+typedef util::BitFlagSet<32, OutputStreamFlag> OutputStreamFlagSet;
+// The states the sink tests (1: open, not started; 2: started; the enumerator names are not the SDK's).
+enum OutputStreamState : int {
+    OutputStreamState_Stopped = 1,
+    OutputStreamState_Started = 2,
+};
+// 0x18 bytes, returned in memory: the sink only reads the count at 0x10 (it counts as starvation when positive; the
+// field names are not the SDK's).
+struct OutputStreamStatistics {
+    long pad_0[2];
+    long underrunCount;
+};
+
+// The sample format's bytes, then a buffer of the format and frame count plus 0x1180 bytes, in whole 4 KiB pages:
+// inlined into the sink's stream opening (its switch table lbl_7100C48118, sizes 1, 2, 4, 4, 4, sits in AkSink.cpp's
+// .rodata; a format outside 1..5 is NN_UNEXPECTED_DEFAULT). The names are not the SDK's.
+inline unsigned long GetOutputStreamSampleByteSize(SampleFormat format) {
+    switch (format) {
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+    case 4:
+    case 5:
+        return 4;
+    default:
+        detail::UnexpectedDefaultImpl();
+    }
+}
+// The format by value: the sink reloads it from its stack copy as one 8-byte word.
+inline unsigned long GetRequiredBufferSizeForOutputStream(StreamFormat format, int frameCount) {
+    return (GetOutputStreamSampleByteSize(format.sampleFormat) * format.channelCount * frameCount + 0x1180 + 0xFFF) &
+           ~0xFFFul;
+}
+
+void GetDefaultVirtualOutputDevice(AudioDeviceName* name);
+Result OpenOutputStream(OutputStreamType* stream, os::SystemEvent* event, void* buffer, unsigned long bufferSize,
+                        const AudioDeviceName& device, const StreamFormat& format, int frameCount, int writeFrameCount,
+                        OutputStreamFlagSet flags);
+Result OpenOutputStream(OutputStreamType* stream, void* buffer, unsigned long bufferSize, const AudioDeviceName& device,
+                        const StreamFormat& format, int frameCount, OutputStreamFlagSet flags);
+void CloseOutputStream(OutputStreamType* stream);
+void StartOutputStream(OutputStreamType* stream);
+void StopOutputStream(OutputStreamType* stream);
+void PurgeOutputStream(OutputStreamType* stream);
+OutputStreamState GetOutputStreamState(const OutputStreamType* stream);
+int GetOutputStreamFreeFrameCount(const OutputStreamType* stream);
+int WriteOutputStream(OutputStreamType* stream, const void* data, int frameCount);
+void SetOutputStreamGain(OutputStreamType* stream, float gain, TimeSpan duration);
+OutputStreamStatistics GetOutputStreamStatistics(OutputStreamType* stream, bool reset);
 
 }}  // namespace nn::audio
 
