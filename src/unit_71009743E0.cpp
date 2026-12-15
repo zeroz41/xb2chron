@@ -51,9 +51,9 @@ void TUnk_E54108::fn_7100975980(AkNodeEntryList* io_pList) {
     }
 }
 
-void TUnk_E54108::fn_7100A4CC40() {}
+void TUnk_E54108::fn_7100A4CC40(TUnk_A4C490Change* io_pChange) {}
 
-void TUnk_E54108::fn_7100A4CC50() {}
+void TUnk_E54108::fn_7100A4CC50(TUnk_A4C490Change* io_pChange) {}
 
 const TUnk_NodeTiming* TUnk_E54108::fn_7100974E80() {
     if (m_bOwnTiming || !fn_7100975EB0()) {

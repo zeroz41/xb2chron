@@ -170,6 +170,17 @@ struct AkNodeArray {
         return AK_Fail;
     }
 
+    // Removes the first item equal to in_item, the last one moving into its place: AK_Fail when there is none (the
+    // SDK's AkArray::RemoveSwap role, inferred).
+    AKRESULT RemoveSwap(const T& in_item) {
+        Iterator it = FindEx(in_item);
+        if (it != EndIt()) {
+            EraseSwap(it);
+            return AK_Success;
+        }
+        return AK_Fail;
+    }
+
     // Grows the reserve to in_uReserve when it is smaller (the SDK's AkArray::Reserve role, inferred:
     // TUnk_E5CE20::fn_7100A602E0 returns it).
     AKRESULT Reserve(AkUInt32 in_uReserve) {
@@ -693,6 +704,17 @@ struct AkNodeChildData {
     AkUInt8 m_bWalkingChildren : 1;
 
     bool IsInUse() const { return m_iActiveCount > 0 || m_iUserCount > 0; }
+    // Whether in_pNode has an item in m_activeChildren: a search of its own that answers from the loop (slot 15 tests
+    // with it, then the removal searches again; FindEx's form re-tests the end). Role name, not the original's.
+    bool HasActiveChild(TUnk_A4BE10* in_pNode) const {
+        for (AkNodeActiveChild* it = m_activeChildren.m_items; it != m_activeChildren.m_items + m_activeChildren.m_length;
+             ++it) {
+            if (it->m_pNode == in_pNode) {
+                return true;
+            }
+        }
+        return false;
+    }
     bool IsIdle() const { return m_uPendingA == 0 && m_uPendingB == 0 && !m_pPendingList; }
 };
 
@@ -822,6 +844,15 @@ struct AkNodeSeekActionParams : AkNodeActionParamsExcept {
     AkUInt8 m_bSnapToNearestMarker : 1;
 };
 
+// What slot 7 (fn_7100A4C490) hands to slots 44 and 45 around a parent change (on its stack, after a list it owns and
+// terms). The list's item type is unproven: no known override of slots 44/45 reads it. Role names, not the original's.
+struct TUnk_A4C490Change {
+    TUnk_A4BE10* m_pNode;                // +0x0: the node
+    TUnk_A4BE10* m_pNewParent;           // +0x8
+    AkNodeArray<TUnk_A4BE10*>* m_pList;  // +0x10
+    AkUInt64 m_uValue;                   // +0x18: 0 (role unproven)
+};
+
 class TUnk_A4BE10 : public TUnk_E5CA98, public TUnk_E54410, public TUnk_E54428, public TUnk_E54470 {
 public:
     TUnk_A4BE10();  // fn_7100A4BE10
@@ -921,8 +952,10 @@ public:
     virtual void fn_7100A4CE60();  // forwards to the +0xA0 member
     virtual AkUInt32 fn_7100A4CE70();  // 1
     virtual AkUInt32 fn_7100A4CE80();  // 2
-    virtual void fn_7100A4CC40();
-    virtual void fn_7100A4CC50();
+    // Slots 44/45: slot 7 (fn_7100A4C490) runs them before and after it changes the parent; empty in every known
+    // table.
+    virtual void fn_7100A4CC40(TUnk_A4C490Change* io_pChange);
+    virtual void fn_7100A4CC50(TUnk_A4C490Change* io_pChange);
     // Slot 46: hands in_params to the modulator manager (g_pRenderHook's fn_7100A34460) for this node, then runs on
     // the parent (slot 8) with the node's id in its copy of in_scope, and on the output bus when in_scope.m_bBusCheck
     // is set (both then without it). Callers: TUnk_E56BF8's slots 7/14 (their m_trackArg), TUnk_E5ACF8's override.
@@ -1098,6 +1131,16 @@ public:
             fn_7100A4C1C0();
     }
     void fn_7100A4C1C0();  // releases m_pChildData (unit_7100A4BE10)
+    // With child data: the parent's and the output bus's child data go back (fn_7100A4C1C0) once nothing uses them
+    // any more (slot 5's second call; unit_7100A4BE10).
+    void fn_7100A4C0D0();
+    // Slot 9's first call with its argument by reference: moves the child data's counts from the old output bus (or
+    // the parents) to in_pBus; may clear io_pBus (not written). noescape: the original unit defines it, so clang sees it
+    // keeps no reference and slot 9 tail-calls slot 54 after it; remove it once the body is written here.
+    void fn_7100A4C5F0(TUnk_A4BE10*& io_pBus __attribute__((noescape)));
+    // Unlists the node's contexts from g_akNodeContexts (looked up by the node's address; static in unit_7100A46060,
+    // not written; slot 5 calls it with the node).
+    void fn_7100A47BE0();
     // fn_7100A4C710: with child data, slot 30 and g_bVoiceRecountPending set (callers fn_7100A012F0, fn_7100A4A890;
     // role unproven).
     void fn_7100A4C710();

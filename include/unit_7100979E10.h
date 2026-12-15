@@ -146,8 +146,8 @@ public:
     // Slot 22 (fn_7100975080, not written): kinds 0..2 of io_params, holding a reference meanwhile; the segment hands
     // kinds other than 4 to it.
     bool fn_71009772D0(AkNodeActionParams& io_params) override;
-    void fn_7100A4CC40() override;  // slot 44: fn_71009745E0 (empty)
-    void fn_7100A4CC50() override;  // slot 45: fn_71009745F0 (empty)
+    void fn_7100A4CC40(TUnk_A4C490Change* io_pChange) override;  // slot 44: fn_71009745E0 (empty)
+    void fn_7100A4CC50(TUnk_A4C490Change* io_pChange) override;  // slot 45: fn_71009745F0 (empty)
     void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
     void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
                        AkReal32 in_fDelta) override;  // slot 83: fn_7100975650

@@ -58,9 +58,9 @@ TUnk_E55D50* TUnk_E55D50::fn_7100982BC0() {
     return new (block) TUnk_E55D50;
 }
 
-void TUnk_E55D50::fn_7100A4CC40() {}
+void TUnk_E55D50::fn_7100A4CC40(TUnk_A4C490Change* io_pChange) {}
 
-void TUnk_E55D50::fn_7100A4CC50() {}
+void TUnk_E55D50::fn_7100A4CC50(TUnk_A4C490Change* io_pChange) {}
 
 AKRESULT TUnk_E55D50::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
     return AK_NotImplemented;
