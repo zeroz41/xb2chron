@@ -39,7 +39,7 @@ void TUnk_E5E928::fn_7100A969C0() {
 
 AKRESULT TUnk_E5E928::fn_7100A969E0(AkUInt32 in_id, const TUnk_E5E928Params* in_pParams) {
     AKRESULT eResult = AK_Success;
-    TUnk_A1F340* pFound = g_pIndex->m_items[12].GetPtrAndAddRef(in_id);
+    TUnk_E5E928* pFound = g_pIndex->m_items[12].fn_71009E04C0<TUnk_E5E928>(in_id);
     if (!pFound) {
         TUnk_A1F540 lock;
         bool bExisted = false;

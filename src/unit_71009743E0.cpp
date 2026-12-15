@@ -253,9 +253,9 @@ void TUnk_E54930::fn_7100973B40() {
 TUnk_A4BE10* fn_7100978260(const AkNodeObjectKey& in_key) {
     TUnk_A1F340* pItem;
     if (!in_key.m_bIsBus) {
-        pItem = g_pIndex->m_items[0].GetPtrAndAddRef(in_key.m_id);
+        pItem = g_pIndex->m_items[0].fn_71009E04C0<TUnk_A1F340>(in_key.m_id);
     } else {
-        pItem = g_pIndex->m_items[1].GetPtrAndAddRef(in_key.m_id);
+        pItem = g_pIndex->m_items[1].fn_71009E04C0<TUnk_A1F340>(in_key.m_id);
     }
     return static_cast<TUnk_A4BE10*>(pItem);
 }

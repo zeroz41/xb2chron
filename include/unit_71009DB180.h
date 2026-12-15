@@ -51,7 +51,8 @@ public:
     AkUInt32 fn_71009CACB0(AkUInt32 in_uValue) override;  // slot 4: in_uValue
     bool fn_71009CACE0() override;                        // slot 6: whether events are queued
     // Slot 7: looks the node m_uArg up in the engine's node index (m_pNode, a reference held); whether it is there.
-    // Not written (the index's inlined reader lock).
+    // Not written: g_pIndex->m_items[0].fn_71009E04C0<TUnk_A4BE10>(m_uArg) gives 40 words, the original tests the
+    // item for null after the unlock where ours carries a flag (as the copy 0x71009E0600).
     bool fn_71009CA980() override;
     TUnk_E57CC8* fn_71009C9E50() override;                // slot 8: m_pMgr
     // Slot 9: stops once (unregisters the playing id, forgets the manager).
@@ -431,7 +432,7 @@ public:
     void fn_71009E1280(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     void fn_71009E1560(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
     void fn_71009E18C0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
-    void fn_71009E1BE0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
+    AKRESULT fn_71009E1BE0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     // On all pending actions but the excepted objects' (fn_71009E2760 pause, fn_71009E2BA0 stop, fn_71009E3240
     // resume).
     void fn_71009E2760(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,

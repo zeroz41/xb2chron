@@ -88,6 +88,10 @@ public:
     // Forgets the fade-back record if it is in_pFadeBack (fn_71009E52E0; the audio manager runs it on its 0x503
     // actions).
     void fn_71009E52E0(TUnk_ContinueItem* in_pFadeBack);
+    // Whether the pending action in_pPending of this play-and-continue action is to break on in_pNode for
+    // in_pGameObj (walks the +0x60 context stack; the audio manager's fn_71009E1BE0 and fn_71009E24C0 filter their
+    // 0x503 actions by it; role inferred, not written).
+    bool fn_71009E5380(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkActionPending* in_pPending);
     void fn_71009E5300();  // the playback state becomes 1
     // Gives the running transition back to the transition manager once it has reached its target (fn_71009E5310).
     void fn_71009E5310();

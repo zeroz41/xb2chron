@@ -790,16 +790,21 @@ struct AkIndexHashList {
 // One entry of the engine's index (0x78 bytes): the objects of one kind by key, under a reader/writer lock (inferred
 // the SDK's CAkIndexItem). Role names, not the original's.
 struct AkIndexItem {
-    // The object with the key, its reference count raised, or null (read-locked). Forced inline: the node lookup
-    // fn_7100978260 inlines both entries' copies.
-    AkForceInline TUnk_A1F340* GetPtrAndAddRef(AkUInt32 in_key) {
+    // The object with the key as its kind T, its reference count raised, or null (read-locked; inferred the SDK's
+    // CAkIndexItem::GetPtrAndAddRef). A member template: the entries are one array (fn_7100A1F340 indexes them by
+    // number), yet two out-of-line copies return different kinds: fn_71009E04C0 (T = TUnk_E5A980, entry 9; the
+    // indexable at +0) and 0x71009E0600 (T = TUnk_A4BE10, the node entries 0 / 1; the indexable at +0x10). Named after
+    // the first copy. Forced inline: the node lookup fn_7100978260 (and its callers) and fn_7100A969E0 inline it,
+    // only the long queue processing fn_71009DD060 calls the copies.
+    template <class T>
+    AkForceInline T* fn_71009E04C0(AkUInt32 in_key) {
         m_lock.LockRead();
         TUnk_A1F340* pItem = m_list.Exists(in_key);
         if (pItem) {
             pItem->AddRef();
         }
         m_lock.UnlockRead();
-        return pItem;
+        return static_cast<T*>(pItem);
     }
 
     TUnk_96A5E0 m_lock;      // +0x0

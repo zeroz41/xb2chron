@@ -489,6 +489,11 @@ AKRESULT TUnk_E58418::fn_71009E4E70(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in
     return eResult;
 }
 
+// An out-of-line copy of the index lookup that the queue processing fn_71009DD060 (not written yet) calls on entry 9
+// as TUnk_E5A980: the explicit instantiation stands in for that caller's calls until it is written. (Its TUnk_A4BE10
+// copy 0x71009E0600 is not identical yet: the original tests the item for null after the unlock, ours a flag.)
+template TUnk_E5A980* AkIndexItem::fn_71009E04C0<TUnk_E5A980>(AkUInt32 in_key);
+
 void TUnk_1CA618::fn_71009E0D20(AkUInt32 in_playingID) {
     TUnk_1CA618PendingItem* pPrev = 0;
     TUnk_1CA618PendingItem* pItem = m_pausedPending.m_pFirst;
