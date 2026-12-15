@@ -338,7 +338,9 @@ public:
     TUnk_A66440 m_set;                                   // +0x20
     AkNodeArray<AkUInt64> m_aux;                         // +0x40 (role and item type unproven)
     AkNodePool4HybridArray<AkUInt64, 0x10> m_ids;        // +0x50: the ids of the listeners following the object
-    AkUInt64 m_uState;                                   // +0x70 (role unproven)
+    // +0x70: the next one in g_objectSet's bucket (the registry's fn_7100A67C20 links it there; the name is not the
+    // original's).
+    TUnk_E5D3F0* m_pNextItem;
     AkReal32 m_fScaling;                                 // +0x78: 1.0 from the constructor
     AkUInt8 m_bFlag : 1;                                 // +0x7C (role unproven)
 };

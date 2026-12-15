@@ -74,7 +74,10 @@ struct TUnk_1CA690 {
     // fn_7100A02420; inferred BGMCallback and BGMCallbackCookie)
     void (*BGMCallback)(bool in_bBackgroundMusicMuted, void* in_pCookie);
     void* BGMCallbackCookie;
-    AkUInt8 pad_78[0xC];
+    // +0x78: the plug-in folder (the lower engine's init fn_7100A0CA80 replaces it with a pool-0 copy ending in '/',
+    // which its term fn_7100A0D1F0 gives back; inferred szPluginDLLPath)
+    char* szPluginDLLPath;
+    AkUInt8 pad_80[0x4];
     // +0x84: the game units in one meter (the spatial-audio code divides distances by it: fn_7100AFBA60 turns a
     // distance into centimetres with it, fn_7100AFB940 scales a log10 term; inferred fGameUnitsToMeters)
     AkReal32 fGameUnitsToMeters;

@@ -14,6 +14,8 @@
 
 void fn_7100A0C9D0() {}
 
+bool g_bPluginDLLPathOwned;
+
 void fn_7100A0C9E0() {}
 
 SourceCodec* fn_7100A0C9F0() {
@@ -54,6 +56,20 @@ AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 
 
 // The original calls this from TUnk_E5A620's bank read and fn_7100A0F400 (another SDK source file there): kept out
 // of line here, where one translation unit holds them.
+AKRESULT fn_7100A0D560(AkUInt32 in_pluginKey, AK::IAkPlugin*& out_pPlugin, AkPluginInfo& out_info) {
+    out_pPlugin = 0;
+    PluginFactoryRecord* pRecord = g_registeredPlugins.Exists(in_pluginKey);
+    if (!pRecord) {
+        return static_cast<AKRESULT>(88);  // as fn_7100A0D640 (inferred AK_PluginNotRegistered)
+    }
+    out_pPlugin = pRecord->pCreateFunc(&g_pool6PluginAlloc);
+    if (!out_pPlugin) {
+        return AK_Fail;
+    }
+    out_pPlugin->GetPluginInfo(out_info);
+    return AK_Success;
+}
+
 __attribute__((noinline)) AKRESULT fn_7100A0D640(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_pluginKey, AK::IAkPluginParam*& out_pParam) {
     out_pParam = 0;
     PluginFactoryRecord* pRecord = g_registeredPlugins.Exists(in_pluginKey);
@@ -560,4 +576,15 @@ void TUnk_E5A620::fn_7100A0FB40() {
             }
         }
     }
+}
+
+AKRESULT fn_7100A0D1F0() {
+    g_registeredPlugins.Term();
+    g_registeredCodecs.Term();
+    if (g_bPluginDLLPathOwned) {
+        fn_710096C3B0(0, g_initSettings.szPluginDLLPath);
+        g_initSettings.szPluginDLLPath = 0;
+    }
+    g_bPluginDLLPathOwned = false;
+    return AK_Success;
 }

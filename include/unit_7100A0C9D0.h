@@ -114,10 +114,14 @@ public:
 };
 
 // The lower engine's init (fn_7100A98850) calls fn_7100A0CA80 (AK_Success or the init stops; it clears
-// lbl_71011CAD08 and reads g_initSettings) and its term (fn_7100A988F0) fn_7100A0D1F0 (frees g_registeredPlugins'
-// block, pool 0). Not written; roles unproven.
+// g_bPluginDLLPathOwned and replaces g_initSettings.szPluginDLLPath with its own copy ending in '/') and its term
+// (fn_7100A988F0) fn_7100A0D1F0 (gives back both registries' blocks and the owned copy of the path; AK_Success).
+// Roles unproven (inferred the SDK's CAkEffectsMgr::Init / Term).
 AKRESULT fn_7100A0CA80();
-void fn_7100A0D1F0();
+AKRESULT fn_7100A0D1F0();
+// Whether g_initSettings.szPluginDLLPath is fn_7100A0CA80's pool-0 copy (lbl_71011CAD08; proposed name, not the
+// original's).
+extern bool g_bPluginDLLPathOwned;
 
 // The PCM codec's file source factory: a TUnk_E5E2A0 from pool 5 (fn_7100A0CA30 hands it to the source constructor
 // fn_7100A840E0 as its SourceCodecFactory).
@@ -125,6 +129,11 @@ void fn_7100A0D1F0();
 // has none: AK_Success); 88 for an unknown key, AK_Fail when the factory gives null (inferred the SDK's
 // CAkEffectsMgr::AllocParams). TUnk_E5A620's bank read and fn_7100A0F400 call it with g_pool2PluginAlloc.
 AKRESULT fn_7100A0D640(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_pluginKey, AK::IAkPluginParam*& out_pParam);
+// Makes the plug-in of a registered key with its factory and g_pool6PluginAlloc, then asks it for its info (its result
+// is not looked at): AK_Success, 88 for an unknown key, AK_Fail when the factory gives null (out_pPlugin null).
+// Callers: the effect and source contexts' init (fn_7100ABBB40, fn_7100ACD8C0, ...). Inferred the SDK's
+// CAkEffectsMgr::Alloc.
+AKRESULT fn_7100A0D560(AkUInt32 in_pluginKey, AK::IAkPlugin*& out_pPlugin, AkPluginInfo& out_info);
 
 // Two empty functions at the start of the unit (a bare return each; no caller or table reaches them in the binary).
 void fn_7100A0C9D0();

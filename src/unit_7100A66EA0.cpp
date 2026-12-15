@@ -6,6 +6,8 @@
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
 #include "unit_71009F6DB0.h"  // TUnk_A70410
 #include "classes/TUnk_E5D488.h"
+#include "unit_71009D4A80.h"  // TUnk_E58100
+#include "AK/Tools/NX/AkPlatformFuncs.h"
 
 // No caller and no data pointer reaches it (declared in unit_7100A66EA0.h).
 void fn_7100A66EA0() {}
@@ -25,9 +27,23 @@ AKRESULT TUnk_1CA628::fn_7100A66F80() {
 
 TUnk_A70410* TUnk_1CA628::fn_7100A67720(AkUInt64 in_id) {
     m_lock.LockRead();
-    TUnk_A70410* pObj = m_objects.Exists(in_id);
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    TUnk_A70410* pObj = ppObj ? *ppObj : 0;
     m_lock.UnlockRead();
     return pObj;
+}
+
+void TUnk_1CA628::fn_7100A69DC0() {
+    for (SpatialListedComponent<TUnk_E58100>* pItem = SpatialListedComponent<TUnk_E58100>::s_list.m_pLast; pItem;
+         pItem = pItem->m_pPrev) {
+        TUnk_A70410* pGameObj = pItem->m_pGameObj;
+        if (pGameObj && pGameObj->m_pPositions) {
+            pGameObj->m_pPositions->fn_7100A66110();
+        }
+    }
+    for (TUnk_1CB540::Iterator it = g_objectSet.Begin(); it != g_objectSet.End(); ++it) {
+        (*it)->fn_7100A66110();
+    }
 }
 
 TUnk_A6AAE0::~TUnk_A6AAE0() {
@@ -55,6 +71,25 @@ void TUnk_A6AAE0::fn_7100A6ABC0() {
     }
 }
 
+bool TUnk_A6AAE0::fn_7100A6B120(AkUInt32 in_id, TUnk_A6AAE0Item*& out_pItem) {
+    TUnk_A6AAE0Item** it = m_items;
+    for (TUnk_A6AAE0Item** itEnd = m_items + m_length; it != itEnd; ++it) {
+        if ((*it)->m_id == in_id) {
+            break;
+        }
+    }
+    if (it == m_items + m_length) {
+        return false;
+    }
+    out_pItem = *it;
+    // Erase: the later entries move down.
+    TUnk_A6AAE0Item** pLastItem = m_items + (m_length - 1);
+    if (it < pLastItem) {
+        AKPLATFORM::AkMemMove(it, it + 1, (AkUInt32)(pLastItem - it) * sizeof(TUnk_A6AAE0Item*));
+    }
+    --m_length;
+    return true;
+}
 
 TUnk_A70410* TUnk_1CA628::fn_7100A69EB0(AkUInt64 in_id) {
     return g_pObjectRegistry->fn_7100A67720(in_id);

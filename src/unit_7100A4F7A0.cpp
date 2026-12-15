@@ -91,6 +91,27 @@ void TUnk_A4BE10::fn_7100A51820(AkUInt32 in_id) {
     }
 }
 
+void TUnk_A4BE10::fn_7100A51C60(TUnk_E5BF98* in_pContext, const AkUInt64* in_pMask) {
+    if (!m_pAuxData)
+        return;
+    AkUInt64 uBlockMask = m_pBlock ? m_pBlock->m_uMask : 0;
+    AkUInt64 uNodeMask = m_pAuxData->m_uFlags | uBlockMask | m_pAuxData->m_uIdMask;
+    AkUInt64 uMask = *in_pMask & uNodeMask;
+    if (!uMask) {
+        fn_7100A46F40(&m_pAuxData->m_entries, in_pContext);
+        return;
+    }
+    AkNodeAuxEntry entry;
+    entry.m_uIdMask = uMask;
+    entry.m_pContext = in_pContext;
+    m_pAuxData->m_entries.fn_7100A46E80(entry);
+    for (TUnk_A6AAE0Item** it = m_ownedEntries.m_items; it != m_ownedEntries.m_items + m_ownedEntries.m_length; ++it) {
+        // The value is the item's bit index here: the original reads only its low byte.
+        if ((uMask >> static_cast<AkUInt8>((*it)->m_uValue)) & 1)
+            in_pContext->fn_7100A47A00(*it);
+    }
+}
+
 void TUnk_A4BE10::fn_7100A51EC0(TUnk_E5BF98* in_pTarget) {
     if (!m_pAuxData)
         return;

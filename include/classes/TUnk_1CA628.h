@@ -28,8 +28,9 @@ struct TUnk_1CA628Hash {
     // Gives the buckets back (the registry's destructor runs it after the lock's).
     ~TUnk_1CA628Hash() { m_buckets.term(); }
 
-    // The object registered with the id, or null (inlined into fn_7100A67720).
-    TUnk_A70410* Exists(AkUInt64 in_key) {
+    // Where the object registered with the id is kept, or null (inlined into fn_7100A67720 and fn_7100A69C80; inferred
+    // the SDK's AkHashList::Exists).
+    TUnk_A70410** Exists(AkUInt64 in_key) {
         if (!m_buckets.m_length) {
             return 0;
         }
@@ -37,7 +38,7 @@ struct TUnk_1CA628Hash {
         TUnk_1CA628Item* pItem = m_buckets.m_items[uBucket];
         while (pItem) {
             if (pItem->m_key == in_key) {
-                return pItem->m_pObj;
+                return &pItem->m_pObj;
             }
             pItem = pItem->m_pNextItem;
         }
@@ -48,15 +49,53 @@ struct TUnk_1CA628Hash {
     AkUInt32 m_uCount;                       // +0x10
 };
 
-// The game objects the registry is handed by fn_7100A67C20 / fn_7100A67D20 (g_objectSet, lbl_71011CB540; 0x18 bytes in
-// unit_7100A66EA0's .bss): pool-0 buckets of objects chained through the object's +0x70, keyed by a hash of a pointer
-// the object holds, then the count; rehashed past 0.9 full (fn_7100A6A2C0). Role names, not the original's.
+// The positions components the registry is handed by fn_7100A67C20 / fn_7100A67D20 (a game object's m_pPositions;
+// g_objectSet, lbl_71011CB540; 0x18 bytes in unit_7100A66EA0's .bss): pool-0 buckets of components chained through
+// their m_pNextItem (+0x70), keyed by a hash of the component's address, then the count; rehashed past 0.9 full
+// (fn_7100A6A2C0); fn_7100A69DC0 refreshes every one. Role names, not the original's.
 struct TUnk_1CB540 {
     // Empties it and sizes the buckets to in_uNumBuckets, all null; false when they cannot be allocated (the
     // registry's fn_7100A66F80 passes 0x80; inferred the SDK's AkHashListBare::Init).
     bool fn_7100A67060(AkUInt32 in_uNumBuckets);
 
-    AkNodeArray<TUnk_A70410*> m_buckets;  // +0x0
+    // Walks the components bucket by bucket (inferred the SDK's AkHashListBare::Iterator; fn_7100A69DC0).
+    struct Iterator {
+        AkNodeArray<TUnk_E5D3F0*>* pTable;
+        AkUInt32 uiTable;
+        TUnk_E5D3F0* pItem;
+
+        // The next component, the first of the following buckets after the last of one.
+        Iterator& operator++() {
+            pItem = pItem->m_pNextItem;
+            while (pItem == nullptr && ++uiTable < pTable->m_length)
+                pItem = pTable->m_items[uiTable];
+            return *this;
+        }
+        TUnk_E5D3F0* operator*() { return pItem; }
+        bool operator!=(const Iterator& in_rOp) const { return pItem != in_rOp.pItem; }
+    };
+    Iterator Begin() {
+        Iterator returnedIt;
+        if (m_buckets.m_length > 0) {
+            returnedIt.pTable = &m_buckets;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = m_buckets.m_items[0];
+            while (returnedIt.pItem == nullptr && ++returnedIt.uiTable < m_buckets.m_length)
+                returnedIt.pItem = m_buckets.m_items[returnedIt.uiTable];
+        } else {
+            returnedIt.pTable = nullptr;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = nullptr;
+        }
+        return returnedIt;
+    }
+    Iterator End() {
+        Iterator returnedIt;
+        returnedIt.pItem = nullptr;
+        return returnedIt;
+    }
+
+    AkNodeArray<TUnk_E5D3F0*> m_buckets;  // +0x0
     AkUInt32 m_uCount;                    // +0x10
 };
 // lbl_71011CB540 (the name is not the original's).
@@ -74,7 +113,9 @@ public:
     // (inferred the SDK's CAkRegistryMgr::Init).
     AKRESULT fn_7100A66F80();
 
-    // Once a perform rendered buffers, the ProcessPlayCmds job calls it after fn_71009D4E80 (role unproven).
+    // Once a perform rendered buffers, the ProcessPlayCmds job calls it after fn_71009D4E80: refreshes the positions
+    // component of every listener's game object, then every one in g_objectSet (TUnk_E5D3F0::fn_7100A66110; role
+    // unproven).
     void fn_7100A69DC0();
     // Takes the ids of the game objects whose listener changed (fn_71009D4E80 hands it lbl_71011CAA90, then empties
     // it; body in unit_7100A66EA0, not written).
@@ -82,6 +123,9 @@ public:
     // The registered game object of in_id, or null (fn_7100A67720: looked up under the read lock at +0x48; the
     // spatial-audio handlers of unit_7100ADA550 call it; inferred: the SDK's GetObjectPtr).
     TUnk_A70410* fn_7100A67720(AkUInt64 in_id);
+    // Whether a game object is registered with in_id (fn_7100A69C80, under the read lock; caller fn_7100AFFB40;
+    // inferred: the SDK's IsGameObjectRegistered role).
+    bool fn_7100A69C80(AkUInt64 in_id);
     // fn_7100A67720 on g_pObjectRegistry (the callers pass the registry as this; the body reads the global again).
     TUnk_A70410* fn_7100A69EB0(AkUInt64 in_id);
     // What a game object's first reference past the registry's / its last one hands the registry (TUnk_A70410's
