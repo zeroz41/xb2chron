@@ -34,6 +34,20 @@ void fn_7100A1F530() {
     g_engineLock.m_lock.Unlock();
 }
 
+TUnk_A1EFB0::~TUnk_A1EFB0() {
+    if (m_pItems) {
+        fn_710096C3B0(2, m_pItems);
+        m_pItems = NULL;
+    }
+    if (m_pLists) {
+        fn_710096C3B0(2, m_pLists);
+        m_pLists = NULL;
+    }
+    m_uNumItems = 0;
+    m_uNumLists = 0;
+    fn_7100A1F070();
+}
+
 void TUnk_A1EFB0::fn_7100A1F070() {
     if (m_ref.m_pShared) {
         m_ref.m_pShared->Release();

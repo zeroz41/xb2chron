@@ -550,6 +550,10 @@ struct TUnk_9FA300Params {
 
 class TUnk_A54640;  // unit_7100A54B80.h (a path)
 
+template <typename T, AkUInt32 N>
+struct AkNodePool4HybridArray;  // unit_7100A64F90.h
+struct TUnk_D9B00Out;           // unit_71009D4A80.h
+
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
     // fn_71009F93A0 (not written: the near-miss is in lane w40's wip): the context of in_pNode played on in_pGameObj.
@@ -605,6 +609,13 @@ public:
     bool fn_71009FACB0();  // m_pVoiceTracker's slot 7 (fn_7100A702F0), false without one
     bool fn_71009FACD0();  // m_pVoiceTracker's slot 11 (fn_7100A70A30), false without one
     bool fn_71009FACF0();  // m_pVoiceTracker's slot 10 (fn_7100A70A20), false without one
+    // The number of emitter-listener pairs for the listeners in in_listeners (in_eMode 0 from the mixer-input
+    // context's slot 10, fn_71009D9A60; unit_71009F7060, not written; inferred: the SDK's pair count by listener set).
+    AkUInt32 fn_71009FC300(const AkNodePool4HybridArray<AkUInt64, 0x10>& in_listeners, AkUInt32 in_eMode);
+    // The in_uIndex-th pair record for those listeners (0x88 bytes; the first 0x78 are the TUnk_D9B00Out the mixer-input
+    // context's slot 11 copies out), null when there is none (unit_71009F7060, not written).
+    TUnk_D9B00Out* fn_71009FC560(const AkNodePool4HybridArray<AkUInt64, 0x10>& in_listeners, AkUInt32 in_eMode,
+                                 AkUInt32 in_uIndex);
 
     // Slots 5/6 (fn_71009FD640, fn_71009FD650): clear m_bCacheValid.
     void fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) override;

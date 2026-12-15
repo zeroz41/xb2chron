@@ -92,6 +92,35 @@ bool TUnk_E58128::fn_71009D9A40() { return m_pCtx->m_bTrackable; }
 
 AkUInt8 TUnk_E58128::fn_71009D9A50() { return m_pCtx->m_positioning.m_eKind; }
 
+AkUInt32 TUnk_E58128::fn_71009D9A60() {
+    bool bExists;
+    AkNodePool4HybridArray<AkUInt64, 0x10> listeners;
+    AkUInt64 uListenerID = m_pConnection->m_gameObjID;
+    AkUInt64* pKey = listeners.fn_71009D9E80(uListenerID, bExists);
+    if (!pKey) {
+        return AK_Fail;
+    }
+    *pKey = uListenerID;
+    return m_pCtx->fn_71009FC300(listeners, 0);
+}
+
+AKRESULT TUnk_E58128::fn_71009D9B00(AkUInt32 in_uIndex, TUnk_D9B00Out& out_rPair) {
+    bool bExists;
+    AkNodePool4HybridArray<AkUInt64, 0x10> listeners;
+    AkUInt64 uListenerID = m_pConnection->m_gameObjID;
+    AkUInt64* pKey = listeners.fn_71009D9E80(uListenerID, bExists);
+    if (!pKey) {
+        return AK_Fail;
+    }
+    *pKey = uListenerID;
+    TUnk_D9B00Out* pPair = m_pCtx->fn_71009FC560(listeners, 0, in_uIndex);
+    if (!pPair) {
+        return AK_Fail;
+    }
+    out_rPair = *pPair;
+    return AK_Success;
+}
+
 bool TUnk_E58128::fn_71009D9E50(AkReal32& out_fMaxDistance) {
     return m_pCtx->m_pNode->fn_7100A53C40(out_fMaxDistance);
 }
@@ -141,4 +170,45 @@ void TUnk_E58100::fn_71009D9730(TUnk_E5D3F0* in_pEmitter, TUnk_D9B00Out& io_pair
     }
     io_pair.m_fScaling = fScaling;
     io_pair.m_fDistance = in_fDistance / fScaling;
+}
+
+template <typename T, AkUInt32 N>
+T* AkNodePool4HybridArray<T, N>::fn_71009D9E80(T in_key, bool& out_bExists) {
+    T* pItem = BinarySearchAdd(in_key, out_bExists);
+    if (pItem) {
+        return Insert((AkUInt32)(pItem - m_items));
+    }
+    return AddLast();
+}
+
+// Not identical (fn_71009DA000, 2 words): the original schedules `mov x19, x0` before the add of the new reserve
+// (the same scheduling as SpatialTransferKeyArray::GrowArray, unit_7100B28E90.h); kept as the one definition
+// fn_71009D9E80 calls.
+template <typename T, AkUInt32 N>
+bool AkNodePool4HybridArray<T, N>::GrowArray(AkUInt32 in_uGrowBy) {
+    AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
+    T* pNewItems;
+    size_t cItems = m_length;
+    if (m_items) {
+        pNewItems = static_cast<T*>(ReAlloc(m_items, sizeof(T) * cItems, sizeof(T) * uNewReserve));
+        if (!pNewItems) {
+            return false;
+        }
+    } else {
+        pNewItems = static_cast<T*>(Alloc(sizeof(T) * uNewReserve));
+        if (!pNewItems) {
+            return false;
+        }
+        if (m_items && m_items != pNewItems) {
+            for (size_t i = 0; i < cItems; ++i) {
+                AkPlacementNew(pNewItems + i) T;
+                pNewItems[i] = m_items[i];
+                m_items[i].~T();
+            }
+            Free(m_items);
+        }
+    }
+    m_items = pNewItems;
+    m_reserved = uNewReserve;
+    return true;
 }

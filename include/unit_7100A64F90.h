@@ -160,7 +160,8 @@ struct TUnk_A66440 {
 // An array with room for N bytes of items inside it; a bigger block comes from pool 4 (role name, not the original's).
 template <typename T, AkUInt32 N>
 struct AkNodePool4HybridArray {
-    AkUInt8 m_buffer[N];
+    // Aligned to 16: a local array sits at the bottom of the frame (fn_71009D9A60) and the items follow at +0x10.
+    AkUInt8 m_buffer[N] __attribute__((aligned(16)));
     T* m_items;
     AkUInt32 m_length;
     AkUInt32 m_reserved;
@@ -171,6 +172,94 @@ struct AkNodePool4HybridArray {
     // null when it cannot grow). Instance for AkUInt64: fn_71009DA1E0 (unit_71009D4A80; inferred: the SDK's
     // AkSortedKeyArray::Set).
     T* fn_71009DA1E0(T in_key, bool& out_bExists);
+    // A new item at in_key's place by the search (also when the key is there already; out_bExists says so), null
+    // without memory; the caller stores the key (fn_71009D9E80, unit_71009D4A80; inferred: the SDK's
+    // AkSortedKeyArray::AddNoSetKey).
+    T* fn_71009D9E80(T in_key, bool& out_bExists);
+    // The search as fn_71009D9E80 runs it: the item pointer is formed from m_items after out_bFound is written.
+    T* BinarySearchAdd(T in_key, bool& out_bFound) const {
+        AkInt32 iBase = 0;
+        AkUInt32 uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            T pivotKey = m_items[iPivot];
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return m_items + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_items + iBase;
+    }
+    // The block for in_uSize bytes: m_buffer while the request is below N bytes, else pool 4 (alignment 16). A request
+    // of N bytes already goes to the pool (the original compares the item count with N / sizeof(T)); it reads like the
+    // SDK's AkHybridAllocator with a smaller buffer aligned to 16 (inferred).
+    void* Alloc(size_t in_uSize) {
+        if (in_uSize < N) {
+            return m_buffer;
+        }
+        return fn_710096C380(4, in_uSize, 16);
+    }
+    // in_pCurrent resized to in_uNewSize bytes: m_buffer, a reallocated block, or a new block with the buffer's items
+    // copied over (the SDK's AkHybridAllocator::ReAlloc role, inferred).
+    void* ReAlloc(void* in_pCurrent, size_t in_uOldSize, size_t in_uNewSize) {
+        if (in_uNewSize < N) {
+            return m_buffer;
+        }
+        if (in_pCurrent != m_buffer) {
+            return fn_710096C3A0(4, in_pCurrent, in_uNewSize, 16);
+        }
+        void* pAddress = fn_710096C380(4, in_uNewSize, 16);
+        if (!pAddress) {
+            return 0;
+        }
+        AKPLATFORM::AkMemCpy(pAddress, m_buffer, (AkUInt32)in_uOldSize);
+        return pAddress;
+    }
+    // Gives a block back unless it is m_buffer (the SDK's AkHybridAllocator::Free role, inferred).
+    void Free(void* in_pAddress) {
+        if (in_pAddress != m_buffer) {
+            fn_710096C3B0(4, in_pAddress);
+        }
+    }
+    // Grows the reserve by in_uGrowBy items (out of line: fn_71009DA000, unit_71009D4A80; the SDK's AkArray::GrowArray
+    // over the hybrid allocator, inferred).
+    bool GrowArray(AkUInt32 in_uGrowBy);
+    // By half the reserve, at least one item.
+    bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
+    // A new item at the end, null without memory (the SDK's AkArray::AddLast role).
+    T* AddLast() {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_reserved) {
+            T* pEnd = m_items + m_length++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // A new item at in_uIndex, the following ones moved up by one; null without memory (the SDK's AkArray::Insert role).
+    T* Insert(AkUInt32 in_uIndex) {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_reserved) {
+            if (in_uIndex < m_length) {
+                AKPLATFORM::AkMemMove(m_items + in_uIndex + 1, m_items + in_uIndex, (m_length - in_uIndex) * sizeof(T));
+            }
+            ++m_length;
+            return m_items + in_uIndex;
+        }
+        return 0;
+    }
     // The item equal to in_key (out_bFound true), else where it would go (as AkPoolSortedKeyArray::BinarySearch).
     T* BinarySearch(T in_key, bool& out_bFound) const {
         AkInt32 iBase = 0;

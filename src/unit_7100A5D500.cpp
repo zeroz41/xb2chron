@@ -21,7 +21,22 @@ TUnk_E5CD48::TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_E5CDE0* in_pEntry, void* i
 TUnk_E5CD48::~TUnk_E5CD48() {
     m_list48.term();
     m_list38.term();
-    m_list60.term();
+    m_path.term();
+}
+
+AKRESULT TUnk_E5CD48::fn_7100A5ECE0(AkUInt32 in_uArg) {
+    if (!m_pEntry || !m_pChild) {
+        return AK_Fail;
+    }
+    TUnk_A5ECE0Item* pItem = m_path.AddLast();
+    if (!pItem) {
+        return AK_InsufficientMemory;
+    }
+    pItem->m_uArg = in_uArg;
+    pItem->m_uKey = m_uKey;
+    pItem->m_pEntry = m_pEntry;
+    pItem->m_pChild = m_pChild;
+    return AK_Success;
 }
 
 bool TUnk_E5CD48::fn_7100A5F1E0() {

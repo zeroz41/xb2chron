@@ -11,6 +11,7 @@
 #include "unit_7100A66EA0.h"
 #include "unit_7100A6C1C0.h"
 #include "unit_7100A867D0.h"  // TUnk_E5E320
+#include "unit_7100A17480.h"  // TUnk_A1EDB0 (TUnk_A1EFB0's base)
 
 // Wwise (Audiokinetic) 2024.1 sound-engine node classes, no symbols or RTTI: known by their tables only, the names are
 // not the original's.
@@ -625,10 +626,22 @@ struct AkNodeActiveChild {
     AkUInt32 m_uCount;  // +0x8: 0 for a released place (role unproven)
 };
 
+// What AkNodeChildData::m_objLimits points at per game object (laid out only as far as read here). Its +0x68 reads
+// like a TUnk_1CBAC8 limiter (+0x78 is that limiter's m_uMaxInstances at +0x10); role names, not the original's.
+struct AkNodeObjLimitRecord {
+    AkUInt8 pad_0[0x78];
+    AkUInt16 m_uMaxInstances;  // +0x78: slot 57's value (fn_7100A4AF80)
+};
+// An item of AkNodeChildData::m_objLimits (0x10 bytes): a game object and its record. Role names, not the original's.
+struct AkNodeObjLimit {
+    const void* m_pGameObj;
+    AkNodeObjLimitRecord* m_pRecord;  // +0x8: may be null (slot 57 skips it)
+};
+
 struct AkNodeChildData {
-    AkUInt8 pad_0[8];
-    AkUInt32 m_uPending;         // +0x8: fn_7100A52470 keeps the block while non-zero (role unproven)
-    AkUInt8 pad_C[4];
+    // +0x0: the per-game-object limits slots 37/38 count in when m_bGlobalLimit is clear (fn_7100A524C0 /
+    // fn_7100A52BC0); slot 57 (fn_7100A4AF80) walks it. fn_7100A52470 keeps the block while it is not empty. Role name.
+    AkNodeArray<AkNodeObjLimit> m_objLimits;
     // +0x10: same; the node's voices, linked through TUnk_9FA300::m_pNextVoice (unit_7100A6F280's node slots 2, 3,
     // 30, 32, 33 and 34 walk it; role unproven)
     TUnk_A44420* m_pPendingList;
@@ -1055,7 +1068,7 @@ public:
     void fn_7100A52EC0(bool in_bBoth, TUnk_A4BE10* in_pFromNode);
     // Inline (no copy): fn_7100A52470's test without its null check; fn_7100A52220 runs it after uncounting. Role name.
     void ReleaseChildDataIfUnused() {
-        if (!m_pChildData->IsInUse() && m_pChildData->IsIdle() && m_pChildData->m_uPending == 0)
+        if (!m_pChildData->IsInUse() && m_pChildData->IsIdle() && m_pChildData->m_objLimits.m_length == 0)
             fn_7100A4C1C0();
     }
     void fn_7100A4C1C0();  // releases m_pChildData (unit_7100A4BE10)
@@ -1149,6 +1162,10 @@ public:
     // The modes of the first node up the parents (slot 8) that has m_bOverrideParent set, or of the top node:
     // m_uBelowThresholdMode into out_uMode, m_uVirtualQueueMode as the answer.
     AkUInt32 fn_7100A4A820(AkUInt32& out_uMode);
+    // Whether in_pNode is this node, one of its parents (slot 8) or, for the first node with an output bus, that
+    // bus or one of its parents (the bus's fn_7100A01160; callers fn_71009E5380, fn_7100A0AD20; inferred: the SDK's
+    // IsOrIsChildOf).
+    bool fn_7100A4B000(TUnk_A4BE10* in_pNode);
     void fn_7100A537B0();  // the destructor's first call (unit_7100A4F7A0): hands the object at +0x60 to fn_7100A1F070
 
 protected:
@@ -1329,11 +1346,13 @@ struct TUnk_A1EFB0Ref {
 
 // The object at the node root's +0x60 (m_pSubscriber; destructor fn_7100A1EFB0, which gives its pool-2 arrays at
 // +0x18 and +0x28 back; unit_7100A1EDE0). Named after its destructor; laid out only as far as read here.
-struct TUnk_A1EFB0 {
+// Its first 0x38 bytes are TUnk_A1EDB0 (unit_7100A17480.h: the destructor tail-calls that one's).
+struct TUnk_A1EFB0 : public TUnk_A1EDB0 {
+    // fn_7100A1EFB0: gives the two pool-2 arrays back, clears their counts and releases m_ref.m_pShared.
+    ~TUnk_A1EFB0();
     // Releases m_ref.m_pShared and clears it (unit_7100A1EDE0; the destructor inlines it).
     void fn_7100A1F070();
 
-    AkUInt8 pad_0[0x38];
     TUnk_A1EFB0Ref m_ref;  // +0x38
 };
 
@@ -1343,10 +1362,20 @@ bool fn_7100A46F40(AkNodeArray<AkNodeAuxEntry>* io_pEntries, TUnk_E5BF98* in_pTa
 
 class TUnk_E5BE80;
 
+// Counts g_uLEngineSyncCount (unit_7100979E10.h) up by one; called by fn_71009CE650 (unit_71009CCCF0). Reads like an
+// out-of-line copy of the SDK's CAkLEngineCmds sync-count increment (inferred); placeholder name.
+void fn_7100A4B2F0();
+// An empty function no code or data refers to (placeholder name).
+void fn_7100A4B4A0();
+
 // A voice limiter (see unit_7100A924E0.h: one global instance at lbl_71011CBAC8; inferred the SDK's CAkLimiter).
 // Its members here are placeholders (unit_7100A48490); the name is not the original's.
 class TUnk_1CBAC8 {
 public:
+    // fn_7100A4B4B0 (out of line: the static constructor of unit_7100A924E0 tail-calls it for the global limiter with
+    // 256, true, true). Inferred the SDK's CAkLimiter(max instances, kill newest, allow virtual); parameter names are
+    // roles.
+    TUnk_1CBAC8(AkUInt16 in_uMaxVoices, bool in_bKillNewest, bool in_bAllowVirtual);
     // Adds a voice (the voice's fn_7100A422C0 adds each of its limiters).
     void fn_7100A4B680(TUnk_E5BE80* in_pVoice);
     // A voice's priority changed (the voice's fn_7100A45200 calls it for each of its limiters before storing it).
@@ -1354,18 +1383,22 @@ public:
     // Removes a voice (the voice's fn_7100A45F40 calls it for each of its limiters).
     void fn_7100A4B700(TUnk_E5BE80* in_pVoice);
 
-private:
-    AkUInt8 pad_0[0x10];
-
-public:
+    // +0x0: its voices, sorted by their priority key (+0x308..+0x313 of the voice; fn_7100A4B700's binary search);
+    // the constructor empties it. Role name, not the original's.
+    AkNodeArray<TUnk_E5BE80*> m_voices;
     // +0x10: the most voices it holds (fn_71009D2AC0 sets the global limiter's; the static constructor of
     // unit_7100A924E0 sets 256; role inferred, the name is not the original's).
     AkUInt16 m_uMaxVoices;
+    // +0x12: picks the order of fn_7100A4B700's search (role inferred: the SDK's kill-newest flag).
+    bool m_bKillNewest;
+    bool m_bAllowVirtual;  // +0x13 (role inferred from the constructor's third argument)
 
 private:
-    AkUInt8 pad_12[0x18];
+    AkUInt8 pad_14[0x14];
 
 public:
+    // +0x28: fn_7100A4B680 counts each added voice, fn_7100A4B700 each removed one (role unproven).
+    AkUInt16 m_uVoiceCount;
     // +0x2A: the voice's fn_7100A45F40 counts it down for each limiter it leaves while its m_bCountedInLimiters is set
     // (role unproven; the name is not the original's).
     AkUInt16 m_uCountedVoices;

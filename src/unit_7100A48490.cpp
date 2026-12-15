@@ -1,5 +1,6 @@
 #include "unit_7100A48490.h"
 #include "unit_71009F6DB0.h"  // TUnk_E5BF98 (base of TUnk_E5C650)
+#include "unit_7100979E10.h"  // g_uLEngineSyncCount
 
 // Wwise (Audiokinetic) 2024.1 sound engine: the node level TUnk_E5C258 (and, later in the unit, the node root
 // TUnk_A4BE10). No symbols, RTTI or donor: names are placeholders.
@@ -112,6 +113,30 @@ AkUInt32 TUnk_E5C258::fn_7100A4A820(AkUInt32& out_uMode) {
     return pNode->m_uVirtualQueueMode;
 }
 
+TUnk_A6D000Item* TUnk_E5C258::fn_7100A4A9F0(const void* in_pGameObj) {
+    // Bits 48..49 of the property mask: the node has its own entry (role unproven); otherwise the parent's answers.
+    if (!(m_props.m_uMask & 0x0003000000000000ull) && fn_7100975EB0()) {
+        return fn_7100975EB0()->fn_7100A4A9F0(in_pGameObj);
+    }
+    return m_childIndex.fn_7100A6D000(in_pGameObj);
+}
+
+void TUnk_E5C258::fn_7100A4AF80(AkUInt16 in_uMax) {
+    if (m_pChildData) {
+        if (m_pChildData->m_bGlobalLimit) {
+            m_pChildData->m_uMaxInstances = in_uMax;
+        } else {
+            for (AkNodeArray<AkNodeObjLimit>::Iterator it = m_pChildData->m_objLimits.BeginIt();
+                 it != m_pChildData->m_objLimits.EndIt(); ++it) {
+                if ((*it).m_pRecord) {
+                    (*it).m_pRecord->m_uMaxInstances = in_uMax;
+                }
+            }
+        }
+    }
+    m_uMaxInstances = in_uMax;
+}
+
 TUnk_E5C650::~TUnk_E5C650() {
     AkUInt64 uMask = 1ULL << 0x35;
     fn_7100A47790(&uMask, true);
@@ -120,3 +145,13 @@ TUnk_E5C650::~TUnk_E5C650() {
 AkNodeAuxList::AkNodeAuxList() : m_iPriority(0), m_iOffset(0) {}
 
 AkNodeAuxList::~AkNodeAuxList() {}
+
+TUnk_1CBAC8::TUnk_1CBAC8(AkUInt16 in_uMaxVoices, bool in_bKillNewest, bool in_bAllowVirtual)
+    : m_uMaxVoices(in_uMaxVoices), m_bKillNewest(in_bKillNewest), m_bAllowVirtual(in_bAllowVirtual),
+      m_uVoiceCount(0), m_uCountedVoices(0) {}
+
+void fn_7100A4B2F0() {
+    ++g_uLEngineSyncCount;
+}
+
+void fn_7100A4B4A0() {}

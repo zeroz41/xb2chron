@@ -72,6 +72,17 @@ public:
 class TUnk_A5B9A0Root;
 class TUnk_A5C360Root;
 
+// An item of TUnk_E5CD48::m_path (0x18 bytes): slot 1 (fn_7100A5ECE0) pushes the walker's position with its argument.
+// Named after that slot; role names, not the original's.
+struct TUnk_A5ECE0Item {
+    TUnk_A5ECE0Item() : m_uArg(0), m_uKey(0), m_pEntry(0), m_pChild(0) {}
+
+    AkUInt32 m_uArg;        // +0x0: slot 1's argument (role unproven)
+    AkUInt32 m_uKey;        // +0x4: the walker's m_uKey
+    TUnk_E5CDE0* m_pEntry;  // +0x8: the walker's m_pEntry
+    TUnk_E5CE00* m_pChild;  // +0x10: the walker's m_pChild
+};
+
 // table 0x7100E5CD48 (0x70 bytes): a walker over the TUnk_E5CDE0 / TUnk_E5CE00 tree (made on the stack by its
 // three users: one constructor per starting level). Slots 0..6, then the destructor (slot 7 fn_7100A5D950, D0
 // fn_7100A5D9D0). Field names are roles.
@@ -81,7 +92,9 @@ public:
     TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_A5C360Root* in_pRoot, void* in_pCookie);  // fn_7100A5D8F0
     TUnk_E5CD48(TUnk_A5B9A0* in_pOwner, TUnk_E5CDE0* in_pEntry, void* in_pCookie);     // fn_7100A5D920
     virtual void fn_7100A5E8C0();
-    virtual void fn_7100A5ECE0();
+    // Slot 1: pushes {in_uArg, m_uKey, m_pEntry, m_pChild} on m_path (AK_Fail without an entry and a child,
+    // AK_InsufficientMemory when it cannot grow: its GrowArray is out of line, fn_7100A5F960).
+    virtual AKRESULT fn_7100A5ECE0(AkUInt32 in_uArg);
     virtual void fn_7100A5E250();
     virtual void fn_7100A5E290();
     virtual void fn_7100A5E2E0();
@@ -99,7 +112,7 @@ public:
     AkNodeArray<void*> m_list48;     // +0x48 (item type unknown)
     AkUInt32 m_uKey;                 // +0x58
     AkUInt32 m_uFlags;               // +0x5C
-    AkNodeArray<void*> m_list60;     // +0x60 (item type unknown)
+    AkNodeArray<TUnk_A5ECE0Item> m_path;  // +0x60: slot 1 pushes on it (role name)
 };
 
 // The container play-list state the two classes below share (role name, not the original's; inferred SDK
