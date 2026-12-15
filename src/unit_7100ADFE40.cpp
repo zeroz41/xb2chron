@@ -88,6 +88,16 @@ void SpatialPairStore::fn_7100AE0840(AkUInt64 in_key) {
     }
 }
 
+void* TUnk_AE22E0::fn_7100AE22E0(const AkUInt32& in_key, AkUInt32& out_count) {
+    TUnk_AE22E0Item* pItem = m_items.FindOne(in_key);
+    if (pItem) {
+        out_count = pItem->m_count;
+        return pItem->m_pData;
+    }
+    out_count = 0;
+    return NULL;
+}
+
 AkUInt64 TUnk_AE2330::fn_7100AE2330() {
     SpatialNodeOwner* pOwner = fn_7100ADABB0()->fn_7100B16860(m_ownerKey);
     if (pOwner) {

@@ -51,11 +51,13 @@ struct TUnk_MallocBlockInfo {
 // One size class (0x38 bytes); g_mallocSizeClasses holds 70 (fn_7100B7A780 builds them)
 struct TUnk_MallocSizeClass {
     unsigned int m_count;       // 0x00: fn_7100B792D0 takes the small arena when it is above 1 (role unproven)
-    unsigned char pad_4[0xC];
+    unsigned int m_pageCount;   // 0x04: pages a small page of this class spans (fn_7100B7B6A0 files it under it)
+    unsigned long m_pageBytes;  // 0x08: bytes fn_7100B7B6A0 returns for one of its pages (role unproven)
     unsigned long m_alignment;  // 0x10: the largest power of two dividing m_slotSize (fn_7100B7A780; fn_7100B7ADA0)
     unsigned char pad_18[0x8];
     unsigned long m_slotSize;   // 0x20
-    unsigned char pad_28[0x8];
+    unsigned char m_bucketIndex;  // 0x28: the large arena's bucket for blocks of this class (fn_7100B7B7E0)
+    unsigned char pad_29[0x7];
     unsigned long m_pageSize;   // 0x30 (role unproven)
 };
 struct TUnk_MallocSizeClassTable {
@@ -104,9 +106,11 @@ public:
 // One small-arena page (0x18 bytes)
 struct TUnk_MallocPage {
     unsigned char m_classIndex;  // 0x00: index into g_mallocSizeClasses
-    unsigned char pad_1[0x7];
+    unsigned char pad_1[0x5];
+    unsigned char m_state;       // 0x06: fn_7100B7B6A0 sets 2 when it files the page as free (role unproven)
+    unsigned char m_flag;        // 0x07: cleared with m_state (role unproven)
     unsigned long m_start;       // 0x08: its first slot
-    unsigned char pad_10[0x8];
+    TUnk_MallocPage* m_pNext;    // 0x10: the next page in the pending or a free-page list (fn_7100B7B6A0)
 };
 
 // fn_7100B79EC0's argument: the block, its page map entry and its page
@@ -141,6 +145,8 @@ public:
     void fn_7100B79E50(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo) override;
     bool fn_7100B79EB0(unsigned long in_address) override;
     void fn_7100B79EC0(TUnk_MallocPageRef in_ref);  // frees the block on its page
+    unsigned char* fn_7100B7AEC0(unsigned char in_index);  // a block of a small size class (0x4E0 bytes, not written)
+    unsigned long fn_7100B7B6A0();  // files the pending pages as free once their memory is returned; the bytes returned
 
     bool contains(unsigned long in_address) const {
         return m_head.m_base <= in_address && in_address < m_head.m_base + m_head.m_size;
@@ -172,8 +178,9 @@ public:
     nn::os::Mutex m_pageMutex{true};   // 0xA10: held while taking a free page (fn_7100B7AEC0)
     TUnk_MallocPage* m_pFreePages[4];  // 0xA30: free pages by the class's page count (role unproven)
     nn::os::Mutex m_spanMutex{true};   // 0xA50 (role unproven)
-    unsigned long m_spanHead = 0;      // 0xA70 (role unproven)
-    unsigned long m_spanTail = 0;      // 0xA78 (role unproven)
+    // 0xA70: pages whose memory is still to be returned, first and last (linked through m_pNext; fn_7100B7B6A0)
+    TUnk_MallocPage* m_pPendingHead = nullptr;
+    TUnk_MallocPage* m_pPendingTail = nullptr;
     unsigned long m_committedBytes;    // 0xA80: fn_7100B79430/fn_7100B7AC60 set the heap's m_inUse to it plus the large arena's
 };
 
@@ -181,7 +188,12 @@ public:
 struct TUnk_MallocLargeBlock {
     unsigned long m_address;    // 0x00
     unsigned long m_committed;  // 0x08: bytes of pages backing it (fn_7100B7C4D0 returns them)
-    unsigned char pad_10[0x10];
+    unsigned long m_classSize;  // 0x10: what a size query reports as the class size (fn_7100B7B940)
+    unsigned long m_sizeAndClass;  // 0x18: the requested size (low 56 bits) and the size class (top byte)
+    unsigned char classIndex() const {
+        unsigned char index = m_sizeAndClass >> 56;
+        return index >= 70 ? 0xFF : index;
+    }
     TUnk_MallocLargeBlock* m_pNext;  // 0x20: the next block in a bucket's or the pending list (fn_7100B7A380)
 };
 
@@ -190,7 +202,8 @@ struct TUnk_MallocLargeBlock {
 class TUnk_MallocLargeBlockList {
 public:
     TUnk_MallocLargeBlock* begin() const { return m_pBlocks; }
-    TUnk_MallocLargeBlock* end() const { return m_pBlocks + m_count; }
+    // the count is read with acquire (fn_7100B7B940, fn_7100B7A200)
+    TUnk_MallocLargeBlock* end() const { return m_pBlocks + __atomic_load_n(&m_count, __ATOMIC_ACQUIRE); }
     unsigned int size() const { return m_count; }
     void clear() {
         m_pBlocks = nullptr;
@@ -226,7 +239,10 @@ public:
     void fn_7100B79E50(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo) override;
     bool fn_7100B79EB0(unsigned long in_address) override;
     void fn_7100B7A380(TUnk_MallocLargeRef* in_pRef, TUnk_MallocBlockInfo* out_pInfo);  // frees the found block
-    void fn_7100B7B940(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo, bool in_alignToSlot);
+    bool fn_7100B7B940(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo, bool in_alignToSlot);
+    // a block of a large size class, in_size bytes of pages for in_needed (0x2EC bytes, not written)
+    unsigned char* fn_7100B7B3A0(unsigned char in_index, unsigned long in_size, unsigned long in_needed, void* in_tag);
+    unsigned long fn_7100B7B7E0();  // returns the pending blocks' pages and files them in their buckets; the bytes
 
     // the block holding an address (a binary search of the sorted blocks), null past the last
     TUnk_MallocLargeBlock* findBlock(unsigned long in_address);
@@ -269,6 +285,9 @@ public:
     bool fn_7100B792D0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
                        void* in_tag, TUnk_MallocBlockInfo* out_pInfo);
     void fn_7100B79720(TUnk_MallocStats* out_pStats);
+    // fn_7100B792D0 for heaps whose blocks carry a tag: 8 more bytes, the tag stored in the last 8
+    bool fn_7100B7AC60(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
+                       void* in_tag, TUnk_MallocBlockInfo* out_pInfo);
     void fn_7100B7BAA0(const void* in_p, bool in_flag, TUnk_MallocLookup* io_pLookup);
 
     bool m_tagged = false;          // 0x000: blocks carry an 8-byte tag at their end

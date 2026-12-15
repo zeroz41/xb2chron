@@ -23,4 +23,25 @@ private:
     AkUInt64 m_ownerKey;  // +0xA0: a SpatialNodeOwner's m_key (role unproven)
 };
 
+// An item of TUnk_AE22E0's id table (0x20 bytes): a pointer and a count stored for an id, the next item before the id
+// (fn_7100AE22E0 reads them). The names are not the original's.
+struct TUnk_AE22E0Item {
+    void* m_pData;                 // +0x0: what fn_7100AE22E0 returns (type unknown)
+    AkUInt32 m_count;              // +0x8: stored to its out-param
+    TUnk_AE22E0Item* pNextItem;    // +0x10
+    AkUInt32 m_key;                // +0x18
+};
+// An object holding, at +0x78, a hash list of TUnk_AE22E0Item by 32-bit id (fn_7100AF4300 passes its +0x1C0, the
+// callers in unit_7100B49580 / unit_7100B599E0 other ones; class unknown). Named after the function; the names are not
+// the original's.
+class TUnk_AE22E0 {
+public:
+    // The data and count stored for in_key, null and 0 when there are none.
+    void* fn_7100AE22E0(const AkUInt32& in_key, AkUInt32& out_count);
+
+private:
+    AkUInt8 pad_0[0x78];
+    TUnk_AE3D00<TUnk_AE22E0Item> m_items;  // +0x78
+};
+
 #endif
