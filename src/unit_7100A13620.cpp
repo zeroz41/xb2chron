@@ -68,3 +68,19 @@ TUnk_A17170::~TUnk_A17170() {
     m_bReleaseAtEnd = false;
     m_pEntry = 0;
 }
+
+AkUInt32 TUnk_SwitchMgr::fn_7100A16260(TUnk_SwitchRtpcKey* in_pKey, TUnk_SwitchArg in_arg) {
+    if (in_arg.m_eGroupType == 3) {
+        return g_pStateMgr->fn_7100A8A520(in_arg.m_groupID);
+    }
+    TUnk_SwitchArg arg;
+    arg.m_groupID = in_arg.m_groupID;
+    arg.m_eGroupType = 2;
+    // The switch value is kept in the float's bits (read back unconverted).
+    union {
+        AkReal32 fValue;
+        AkUInt32 uValue;
+    } value;
+    AKRESULT eResult = fn_7100A14C60(arg, in_pKey, value.fValue, 0);
+    return eResult == AK_Success ? value.uValue : 0;
+}

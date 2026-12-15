@@ -37,8 +37,9 @@ public:
     // The group's current value for a key (fn_7100A16260; lead: GetSwitch).
     AkUInt32 fn_7100A16260(TUnk_SwitchRtpcKey* in_pKey, TUnk_SwitchArg in_arg);
     // The group's value for a key as a float (fn_7100A14C60; fn_7100A16260 and TUnk_E5B138::fn_7100A28220 call it
-    // with a null last argument, whose type is not recovered; lead: the SDK's GetRTPCValue role).
-    bool fn_7100A14C60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue, const void* in_pUnused);
+    // with a null last argument, whose type is not recovered; lead: the SDK's GetRTPCValue role). AK_Success when
+    // found (fn_7100A16260 compares the answer with 1 and then reads the value's bits as a switch id).
+    AKRESULT fn_7100A14C60(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue, const void* in_pUnused);
 };
 extern TUnk_SwitchMgr* g_pSwitchMgr;  // lbl_71011CA648 (the name is not the original's)
 

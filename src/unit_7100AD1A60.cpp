@@ -1,4 +1,5 @@
 #include "unit_7100AD1A60.h"
+#include "unit_71009CF7B0.h"  // g_bOfflineRendering
 
 #include <math.h>
 #include <string.h>
@@ -72,9 +73,9 @@ void TUnk_E60378::fn_7100AD2D00() {
         fn_710096C3B0(5, m_pPcm);
         m_pPcm = 0;
     }
-    if (m_pBuffer) {
-        fn_710096C3B0(5, m_pBuffer);
-        m_pBuffer = 0;
+    if (m_pNextPcm) {
+        fn_710096C3B0(5, m_pNextPcm);
+        m_pNextPcm = 0;
     }
     if (m_pSamples) {
         fn_710096C3B0(5, m_pSamples);
@@ -106,9 +107,9 @@ AKRESULT TUnk_E60378::fn_7100991F00() {
     if (iNumStreams < 1) {
         return AK_Fail;
     }
-    m_uDecodeState[0] = 0;
-    m_uDecodeState[1] = 0;
-    m_uDecodeState[2] = 0;
+    m_uDecodeState = 0;
+    m_iWriteFrame = 0;
+    m_iBufferedFrames = 0;
     m_uNumStreams = iNumStreams;
     m_uNumCoupled = m_channelConfig.uNumChannels - iNumStreams;
     return AK_Success;
@@ -139,3 +140,84 @@ void fn_7100AD3FE0() {
     }
 }
 
+
+// Empty (no caller, no reference: the slot the file's first function leaves; the name is not the original's).
+void fn_7100AD1A60() {}
+
+// Whether the decoder has no request left once its decoded data is dequeued (fn_7100AD1A80 resets it then).
+static inline bool fn_drainIdle(nn::codec::HardwareOpusDecoderType* in_pDecoder) {
+    if (nn::codec::GetHardwareOpusDecoderWaitingDecodeRequestCount(in_pDecoder) > 0 ||
+        nn::codec::GetHardwareOpusDecoderExecutingDecodeRequestCount(in_pDecoder) > 0) {
+        return false;
+    }
+    while (nn::codec::GetHardwareOpusDecoderCompletedDecodeRequestCount(in_pDecoder) != 0) {
+        AkInt16 aPcm[960 * 2];
+        int iSamples;
+        if (nn::codec::DequeuePcmInterleavedDataFromHardwareOpusDecoder(in_pDecoder, &iSamples, aPcm, sizeof(aPcm))
+                .IsFailure() ||
+            iSamples != 960) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void fn_7100AD1A80() {
+    AkUInt32 uIndex;
+    for (HwOpusDecoderBits::Iterator it(g_hwOpusPool.m_resetMono); it.Next(uIndex);) {
+        nn::codec::HardwareOpusDecoderType* pDecoder = &g_hwOpusPool.m_decoders[(AkInt16)uIndex];
+        if (fn_drainIdle(pDecoder)) {
+            nn::codec::ResetHardwareOpusDecoder(pDecoder);
+            g_hwOpusPool.m_freeMono.Set(uIndex);
+            g_hwOpusPool.m_resetMono.Unset(uIndex);
+        }
+    }
+    for (HwOpusDecoderBits::Iterator it(g_hwOpusPool.m_resetStereo); it.Next(uIndex);) {
+        nn::codec::HardwareOpusDecoderType* pDecoder = &g_hwOpusPool.m_decoders[(AkInt16)(uIndex + 128)];
+        if (fn_drainIdle(pDecoder)) {
+            nn::codec::ResetHardwareOpusDecoder(pDecoder);
+            g_hwOpusPool.m_freeStereo.Set(uIndex);
+            g_hwOpusPool.m_resetStereo.Unset(uIndex);
+        }
+    }
+}
+
+
+
+
+// Waits until the decoder has no decode request executing.
+static void fn_waitDecoder(AkInt16 in_iId) {
+    if (in_iId >= 0) {
+        nn::codec::HardwareOpusDecoderType* pDecoder = &g_hwOpusPool.m_decoders[in_iId];
+        if (nn::codec::GetHardwareOpusDecoderExecutingDecodeRequestCount(pDecoder) > 0) {
+            while (nn::codec::GetHardwareOpusDecoderExecutingDecodeRequestCount(pDecoder) > 0) {
+                nn::os::SleepThread(nn::TimeSpan::FromMicroSeconds(100));
+            }
+        }
+    }
+}
+
+SourceCodecResult TUnk_E60378::fn_7100AD3360() {
+    if (m_decoderIds[0] >= 0) {
+        if ((g_hwOpusPool.m_bPostProcess || g_bOfflineRendering == true) && m_uNumStreams) {
+            for (AkUInt32 i = 0; i < m_uNumStreams; ++i) {
+                fn_waitDecoder(m_decoderIds[i]);
+                fn_waitDecoder(m_nextDecoderIds[i]);
+            }
+        }
+        SourceCodecResult result = fn_7100AD3140(m_decoderIds, m_pPcm, &m_iWriteFrame, &m_iBufferedFrames,
+                                                 &m_uDecodeFrame, m_uNumFrames, &m_uSkip);
+        if (result.m_eResult != AK_Success) {
+            return result;
+        }
+        if (m_nextDecoderIds[0] >= 0) {
+            result = fn_7100AD3140(m_nextDecoderIds, m_pNextPcm, &m_iNextWriteFrame, &m_iNextBufferedFrames,
+                                   &m_uNextDecodeFrame, m_uNextNumFrames, &m_uNextSkip);
+            if (result.m_eResult == AK_Success) {
+                return AK_Success;
+            }
+            return result;
+        }
+    }
+    return AK_Success;
+}

@@ -19,6 +19,17 @@
 
 class TUnk_E60378;
 
+// What the codec's decode steps answer: 8 bytes returned in x0 (fn_7100AD3140 answers {AK_Fail, 0x42} when a dequeue
+// fails, fn_7100AD3360 passes it on; inferred: SourceCodec's slot 11 answers the same pair, the codec building it with a
+// 64-bit cinc). Role names, not the original's.
+struct SourceCodecResult {
+    SourceCodecResult(AKRESULT in_eResult) : m_eResult(in_eResult), m_uDetail(0) {}
+    SourceCodecResult(AKRESULT in_eResult, AkUInt32 in_uDetail) : m_eResult(in_eResult), m_uDetail(in_uDetail) {}
+
+    AKRESULT m_eResult;
+    AkUInt32 m_uDetail;  // (role unproven)
+};
+
 // 128 decoder slots as two 64-bit words (role name, not the original's; inferred an SDK bit array): bit i of word
 // i / 64.
 struct HwOpusDecoderBits {
@@ -26,6 +37,40 @@ struct HwOpusDecoderBits {
         AkUInt64 uBit = (AkUInt64)1 << (in_uIndex & 63);
         m_words[in_uIndex >> 6] |= uBit;
     }
+    void Unset(AkUInt32 in_uIndex) { m_words[in_uIndex >> 6] &= ~((AkUInt64)1 << (in_uIndex & 63)); }
+    // The bits set (fn_7100AD1CE0 checks there are enough free decoders).
+    AkUInt32 Count() const { return __builtin_popcountll(m_words[0]) + __builtin_popcountll(m_words[1]); }
+    // The lowest bit set, ~0 when there is none.
+    AkUInt32 First() const {
+        for (AkUInt32 uWord = 0; uWord < 2; ++uWord) {
+            if (m_words[uWord]) {
+                return (uWord << 6) | __builtin_ctzll(m_words[uWord]);
+            }
+        }
+        return ~0u;
+    }
+
+    // Walks the bits set at its start, lowest first (a copy of the words: the set may change meanwhile).
+    struct Iterator {
+        explicit Iterator(const HwOpusDecoderBits& in_rBits) : m_pBits(&in_rBits), m_uWord(0), m_uBits(in_rBits.m_words[0]) {}
+        // The next index, false at the end.
+        bool Next(AkUInt32& out_uIndex) {
+            while (m_uBits == 0) {
+                if (++m_uWord >= 2) {
+                    return false;
+                }
+                m_uBits = m_pBits->m_words[m_uWord];
+            }
+            AkUInt32 uBit = __builtin_ctzll(m_uBits);
+            m_uBits ^= (AkUInt64)1 << uBit;
+            out_uIndex = (m_uWord << 6) | uBit;
+            return true;
+        }
+
+        const HwOpusDecoderBits* m_pBits;
+        AkUInt32 m_uWord;
+        AkUInt64 m_uBits;
+    };
 
     AkUInt64 m_words[2];
 };
@@ -33,6 +78,8 @@ struct HwOpusDecoderBits {
 // The codecs alive (pool 5; inferred the SDK's AkArray over the lower engine's pool; plain data: the pool has no
 // static initializer). Role name, not the original's.
 struct HwOpusCodecList {
+    typedef TUnk_E60378* Item;
+
     TUnk_E60378** m_pItems;
     AkUInt32 m_uLength;
     AkUInt32 m_uReserved;
@@ -74,6 +121,38 @@ struct HwOpusCodecList {
         }
         return AK_Fail;
     }
+    // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray role, as AkNodeArray's in unit_7100A48490.h,
+    // on pool 5: reallocates a block it has, else allocates one and copies the items over).
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
+        size_t cbNewSize = sizeof(Item) * uNewReserve;
+        TUnk_E60378** pNewItems;
+        if (m_pItems) {
+            pNewItems = static_cast<TUnk_E60378**>(fn_710096C390(5, m_pItems, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            AkUInt32 cItems = m_uLength;
+            pNewItems = static_cast<TUnk_E60378**>(fn_710096C370(5, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_pItems && m_pItems != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) Item;
+                    pNewItems[i] = m_pItems[i];
+                }
+                fn_710096C3B0(5, m_pItems);
+            }
+        }
+        m_pItems = pNewItems;
+        m_uReserved = uNewReserve;
+        return true;
+    }
+    // Reserves room for in_uReserve items once (AK_InvalidParameter when a reserve was made before; the SDK's
+    // AkArray::Reserve role; fn_7100AD2160 reserves the pool's codec list with it).
+    AKRESULT fn_7100AD2500(AkUInt32 in_uReserve);
     // Empties the list and gives its block back (the SDK's AkArray::Term role).
     void Term() {
         if (m_pItems) {
@@ -151,26 +230,50 @@ public:
     AKRESULT fn_7100991F00() override;  // slot 9: the buffers and the decoders for the channel configuration
     // Slot 10: the frame to start decoding from (up to 4 frames of pre-roll before the sample) and its file offset.
     AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;
-    AKRESULT fn_7100991170() override;
+    AKRESULT fn_7100991170() override;  // slot 11 (wip: its real arguments and 8-byte answer, see the lane notes)
     void fn_71009912D0(TUnk_A86010* io_pPosition) override { m_uLoopCount = io_pPosition->m_uBlockCount; }  // slot 12
     AKRESULT fn_7100991F10(SourceCodec* in_pOther) override { return AK_Success; }  // slot 13
 
     // Gives the decoders back (to be reset), forgets them and frees the buffers (slot 8's body).
     void fn_7100AD2D00();
-    void fn_7100AD3360();  // (fn_7100AD3FE0 runs it on every codec)
+    // Waits for the decoders (when the pool's m_bPostProcess or offline rendering asks for it) and dequeues what they
+    // decoded into m_pPcm, then the second decode into m_pNextPcm (fn_7100AD3FE0 runs it on every codec).
+    SourceCodecResult fn_7100AD3360();
+    // Dequeues up to in_uNumFrames - *io_puFrame frames (what every decoder of in_pIds completed) into io_pPcm, the
+    // stereo decoders first (two channels each), until the pool's m_iBufferedFrames are buffered; the frames inside the
+    // skip are dropped. {AK_Fail, 0x42} when a dequeue fails (role inferred).
+    SourceCodecResult fn_7100AD3140(const AkInt16* in_pIds, AkInt16* io_pPcm, AkInt32* io_piWriteFrame,
+                                    AkInt32* io_piBufferedFrames, AkUInt32* io_puFrame, AkUInt32 in_uNumFrames,
+                                    AkUInt32* io_puSkip);
 
     AkInt16 m_decoderIds[5];  // +0x8: -1 for none
     AkUInt8 pad_12[0x2];
     AkUInt32 m_uFrame;  // +0x14: the frame slot 10 starts from (role inferred)
-    AkUInt8 pad_18[0xC];
+    AkUInt32 m_uNumFrames;  // +0x18: the frames to decode from m_uFrame (slot 11; role inferred)
+    AkUInt32 m_uDecodeFrame;  // +0x1C: m_uFrame when slot 11 restarts (role unproven)
+    AkUInt32 m_uSkip;  // +0x20: the seek position's samples to drop (slot 11)
     AkInt16 m_nextDecoderIds[5];  // +0x24: -1 for none (role unproven)
-    AkUInt8 pad_2E[0x16];
-    AkUInt32 m_uDecodeState[3];  // +0x44: cleared by slot 9 (role unproven)
-    AkUInt8 pad_50[0x8];
+    AkUInt8 pad_2E[0x2];
+    // +0x30..+0x3C: the second decode's frame, count, decode frame and skip (fn_7100AD3360 passes +0x34 / +0x38 /
+    // +0x3C as it passes +0x18 / +0x1C / +0x20 for the first; roles unproven)
+    AkUInt32 m_uNextFrame;        // +0x30
+    AkUInt32 m_uNextNumFrames;    // +0x34
+    AkUInt32 m_uNextDecodeFrame;  // +0x38
+    AkUInt32 m_uNextSkip;         // +0x3C
+    AkUInt32 m_uPcmSample;  // +0x40: the start sample plus the skip and the pool's buffered samples (slot 11)
+    AkUInt32 m_uDecodeState;  // +0x44: cleared by slots 9 and 11 (role unproven)
+    // +0x48 / +0x4C: the frame of m_pPcm the next decoded frame goes to (it wraps at the pool's m_iBufferedFrames) and
+    // the frames buffered there (fn_7100AD3140 advances both; roles inferred).
+    AkInt32 m_iWriteFrame;
+    AkInt32 m_iBufferedFrames;
+    AkInt32 m_iNextWriteFrame;      // +0x50: the same for the second decode (m_pNextPcm); -1 when it is idle
+    AkInt32 m_iNextBufferedFrames;  // +0x54
     AkInt16* m_pPcm;        // +0x58: channels * m_iBufferedFrames frames of 960 16-bit samples (pool 5)
-    void* m_pBuffer;        // +0x60: pool 5 (role unproven)
+    AkInt16* m_pNextPcm;    // +0x60: the second decode's frames (pool 5; fn_7100AD3360 decodes m_nextDecoderIds into it)
     AkReal32* m_pSamples;   // +0x68: channels * 960 floats (pool 5)
-    AkUInt8 pad_70[0x14];
+    AkUInt8 pad_70[0x4];
+    AkUInt32 m_uStartSample;  // +0x74: the seek position's sample (slot 11)
+    AkUInt8 pad_78[0xC];
     AkUInt16 m_uLoopCount;  // +0x84: the position's loop count (slot 12)
     AkUInt8 pad_86[0xA];
     AkUInt8* m_pData;        // +0x90: from pool 5 when m_bOwnsData
