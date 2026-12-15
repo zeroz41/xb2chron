@@ -6,6 +6,15 @@
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
 #include "unit_7100A66EA0.h"  // TUnk_1CA628
 
+AKRESULT TUnk_E58100::fn_71009DA480(AkUInt64 in_id) {
+    TUnk_E5D3F0* pPositions = m_pGameObj->m_pPositions;
+    if (pPositions && pPositions->m_set.m_uNumPositions) {
+        fn_71009D4C00(pPositions->m_set.m_pEmitters[0].m_transform);
+        fn_71009D4CA0(pPositions->m_fScaling);
+    }
+    return AK_Success;
+}
+
 TUnk_E58100::~TUnk_E58100() {
     fn_71009D4FD0(0);
     if (m_pBlock) {
@@ -110,6 +119,13 @@ void fn_71009D4A80() {}
 TUnk_E58100* TUnk_E58100::fn_71009D4E50(AkUInt64 in_id) {
     TUnk_A70410* pObj = g_pObjectRegistry->fn_7100A67720(in_id);
     return pObj ? static_cast<TUnk_E58100*>(pObj->m_pMidComponents[0]) : 0;
+}
+
+void fn_71009D4E80() {
+    if (g_listenerChangedIDs.m_length) {
+        g_pObjectRegistry->fn_7100A69B20(g_listenerChangedIDs);
+        g_listenerChangedIDs.m_length = 0;
+    }
 }
 
 AkReal32* TUnk_E58100::fn_71009D4F70(AkUInt64 in_id) {

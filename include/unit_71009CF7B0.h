@@ -780,6 +780,7 @@ struct TUnk_E57C70Source {
 // action was posted with. Table lbl_7100E58260 (slot 0 fn_71009E3980, destructor fn_71009E3870, D0 fn_71009E3930
 // deletes 0x48 bytes); constructor fn_71009E3820 (unit_71009DB180). Role names, not the original's.
 class TUnk_E58508;
+struct AkNodeObjectKey;  // unit_71009743E0.h
 class AkActionPending {
 public:
     // Takes a reference on in_pGameObj (when set); the playing id and the source block start at 0.
@@ -816,6 +817,9 @@ public:
 class TUnk_E58508 : public TUnk_A1F340 {
 public:
     TUnk_E58508(AkUInt16 in_uArg);  // fn_71009E59C0 (stored at +0x34)
+    // A new action of the kind in in_eActionType's high byte (fn_71009E5A10: one factory per kind, null for an unknown
+    // kind; lead: the SDK's CAkAction::Create).
+    static TUnk_E58508* fn_71009E5A10(AkUInt32 in_eActionType);
     // fn_71009E6790, D0 fn_71009E67F0.
     virtual ~TUnk_E58508() {
         if (m_rangeProps) {
@@ -831,7 +835,8 @@ public:
     virtual AkUInt32 fn_7100A083D0();  // fn_71009E55B0: 16
     virtual void fn_7100A083E0();      // fn_71009E55C0: destructor, then pool 1
     virtual void fn_7100A08420();      // fn_71009E5600: index 3
-    virtual void fn_71009E5AB0();
+    // Slot 6: stores the target's key (id at +0x30, bus flag at +0x36 bit 6; lead: SetElementID).
+    virtual void fn_71009E5AB0(AkNodeObjectKey in_key);
     virtual void fn_71009E5AE0();
     virtual void fn_71009E5D80();
     // Slot 9: runs the action (lead: Execute), named after TUnk_E5A180's.
@@ -858,7 +863,8 @@ public:
     AkUInt8 m_eFadeCurve : 5;  // +0x36 bits 0..4 (the name is not the original's)
     // +0x36 bit 5: set once the play action's own parameters are read (fn_71009E5970); role unproven.
     AkUInt8 m_bPlayParamsRead : 1;
-    AkUInt8 pad_36_6 : 2;
+    AkUInt8 m_bIsBus : 1;  // +0x36 bit 6: the target is a bus (fn_71009E5AB0; the name is not the original's)
+    AkUInt8 pad_36_7 : 1;
     unsigned char pad_37[1];
 };
 

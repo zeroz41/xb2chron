@@ -65,21 +65,8 @@ public:
     AkPoolArray<AkUInt64, 9> m_second;              // +0x10: item type unknown
 };
 
-// The items of TUnk_E606A0::m_children (TUnk_<destructor>: no table; role unknown, the name is not the original's).
-// fn_7100ADCB20 (AkSink.cpp's unit) is its destructor: it terms both arrays, empties the paths, terms the slot, then
-// the members' destructors run. At least 0x110 bytes.
-class TUnk_ADCB20 {
-public:
-    ~TUnk_ADCB20();
-
-    AkUInt8 pad_0[0x38];
-    AkPoolArray<AkUInt64, 9> m_first;   // +0x38: item type unknown
-    AkPoolArray<AkUInt64, 9> m_second;  // +0x48: item type unknown
-    SpatialPathPoolRef m_poolRef;       // +0x58
-    SpatialPathSet m_paths;             // +0x60
-    SpatialTaskSlot m_slot;             // +0x100
-};
-
+// The items of TUnk_E606A0::m_children: defined in TUnk_E60558.h (it holds a TUnk_E604D8).
+class TUnk_ADCB20;
 // table 0x7100E606A0 (no RTTI): the component built by fn_7100ADA8B0 (AkSink.cpp's unit), 0x1A8 bytes (its deleting
 // destructor fn_7100B3D620); its destructor is fn_7100B3D1E0. fn_7100AD43A0 walks its s_list and hands each
 // one to the TUnk_E60970 / TUnk_E60908 tasks' constructors (fn_7100ADB1E0 / fn_7100ADC670) as their +0x20 and
@@ -600,7 +587,9 @@ public:
     AkUInt32 fn_7100B42510() { return 6; }
 
     // The names below are not the original's (roles unproven).
-    AkUInt8 pad_20[0x8];
+    // +0x20: the emitter's m_children item it refreshes (fn_7100AD43A0 builds the task from one and schedules it
+    // through the item's m_slot)
+    TUnk_ADCB20* m_pChild;
     // +0x28: the emitter component its paths start from (fn_7100B3F920 reads its m_position)
     TUnk_E606A0* m_pEmitter;
     // +0x30: when 1, slot 5 also marks the emitter's game object in g_listenerChangedIDs
@@ -619,8 +608,19 @@ public:
     AkUInt32 fn_7100B42500() { return 24; }
     AkUInt32 fn_7100B42510() { return 7; }
 
-    AkUInt8 pad_20[0x18];
+    // The names below are not the original's (roles unproven).
+    TUnk_ADCB20* m_pChild;    // +0x20: as TUnk_E609D8's
+    TUnk_E606A0* m_pEmitter;  // +0x28: as TUnk_E609D8's (slot 3 marks its game object's positions)
+    AkUInt32 m_uIndex;        // +0x30: handed to fn_7100B3FB20 (role unproven)
+    AkUInt8 pad_34[0x4];
 };
+
+// The traces slot 3 of TUnk_E609D8 / TUnk_E60A40 runs from the emitter to the shape into io_pPaths (0x200 / 0x274
+// bytes, not written yet: whether they are members of a class is not known; roles unproven).
+bool fn_7100B3F920(TUnk_E606A0* in_pEmitter, SpatialNodeOwner* in_pOwner, TUnk_ADCB20* io_pChild,
+                   SpatialNodeShape* in_pShape, SpatialManager* in_pManager);
+bool fn_7100B3FB20(TUnk_E606A0* in_pEmitter, AkUInt32 in_uIndex, SpatialNodeOwner* in_pOwner,
+                   TUnk_ADCB20* io_pChild, SpatialNodeShape* in_pShape, SpatialManager* in_pManager);
 
 // Traces the paths between two shapes into io_pPaths (TUnk_E60AA8's slots 2 and 3 run it; 0x190 bytes, not written
 // yet: whether it is a member of a class is not known; roles unproven).
@@ -655,6 +655,9 @@ public:
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 2; }
     AkUInt32 fn_7100B42500() { return 26; }
     AkUInt32 fn_7100B42510() { return 9; }
+    // Raises m_uFirst / m_uSecond to at least the given values (fn_7100AEE2F0 calls it on the task it already has for
+    // the shape and side, after fn_7100AEE3C0, which builds a task of this table from the same four values, found one).
+    void fn_7100B40E40(AkUInt32 in_uFirst, AkUInt32 in_uSecond);
 
     // The names below are not the original's (roles unproven).
     AkUInt64 m_shapeID;   // +0x20: looked up with SpatialManager::fn_7100B16820

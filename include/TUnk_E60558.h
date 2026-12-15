@@ -92,6 +92,23 @@ public:
     SpatialPodArray<SpatialPathA, 9> m_paths;
 };
 
+// The items of TUnk_E606A0::m_children (TUnk_<destructor>: no table; role unknown, the name is not the original's).
+// fn_7100ADCB20 (AkSink.cpp's unit) is its destructor: it terms both arrays, empties the paths, terms the slot, then
+// the members' destructors run. At least 0x110 bytes. Defined here, after TUnk_E604D8, which it holds.
+class TUnk_ADCB20 {
+public:
+    ~TUnk_ADCB20();
+
+    // +0x0: the shape the paths lead to (the tasks' slot 3 look it up with SpatialManager::fn_7100B16820)
+    AkUInt64 m_key;
+    // +0x8: the paths to that shape (as SpatialShapePaths::m_paths; its array at +0x38 is the destructor's first term)
+    TUnk_E604D8 m_shapePaths;
+    AkPoolArray<AkUInt64, 9> m_second;  // +0x48: item type unknown
+    SpatialPathPoolRef m_poolRef;       // +0x58
+    SpatialPathSet m_paths;             // +0x60
+    SpatialTaskSlot m_slot;             // +0x100
+};
+
 // A pool-11 object a SpatialNodeOwner's m_entries lists, kept sorted by its two shape ids (role name, not the
 // original's): the paths between the two shapes. fn_7100B00140 releases its paths' array (pool 9) and its task slot
 // before giving it back.

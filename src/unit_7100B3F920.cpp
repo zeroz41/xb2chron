@@ -131,3 +131,27 @@ void TUnk_E60970::fn_7100B403A0(SpatialManager* in_pManager) {
     TUnk_E60B78 sampler(2.0f, 6.2831855f, &m_pEmitter->m_paths.m_masksA);
     processor.fn_7100B4DBA0(m_pEmitter, &sampler);
 }
+
+void TUnk_E60B10::fn_7100B40E40(AkUInt32 in_uFirst, AkUInt32 in_uSecond) {
+    m_uFirst = m_uFirst > in_uFirst ? m_uFirst : in_uFirst;
+    m_uSecond = m_uSecond > in_uSecond ? m_uSecond : in_uSecond;
+}
+
+void TUnk_E609D8::fn_7100B3F7F0(SpatialManager* in_pManager) {
+    SpatialNodeOwner* pOwner =
+        in_pManager->fn_7100B15380(m_pEmitter->m_pGameObj->m_pTracker->m_stateBlock.m_state.m_uOwnerKey);
+    if (pOwner) {
+        SpatialNodeShape* pShape = in_pManager->fn_7100B16820(m_pChild->m_key);
+        fn_7100B3F920(m_pEmitter, pOwner, m_pChild, pShape, in_pManager);
+        m_pChild->m_shapePaths.fn_7100AFAFC0(pShape, 0);
+    }
+}
+
+void TUnk_E60A40::fn_7100B3F7F0(SpatialManager* in_pManager) {
+    SpatialNodeOwner* pOwner =
+        in_pManager->fn_7100B15380(m_pEmitter->m_pGameObj->m_pTracker->m_stateBlock.m_state.m_uOwnerKey);
+    SpatialNodeShape* pShape = in_pManager->fn_7100B16820(m_pChild->m_key);
+    fn_7100B3FB20(m_pEmitter, m_uIndex, pOwner, m_pChild, pShape, in_pManager);
+    m_pChild->m_shapePaths.fn_7100AFAFC0(0, pShape);
+    m_pEmitter->m_pGameObj->m_pPositions->m_bFlag = 1;
+}

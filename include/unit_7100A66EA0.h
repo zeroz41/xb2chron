@@ -100,10 +100,15 @@ struct TUnk_E5D488Value;  // classes/TUnk_E5D488.h
 // The object registry behind lbl_71011CA628 (g_pObjectRegistry; named after its global, no vtable seen). Only what
 // the audio manager calls. The name is not the original's.
 class TUnk_A70410;
+template <typename T, AkUInt32 N>
+struct AkNodePool4HybridArray;  // unit_7100A64F90.h
 class TUnk_1CA628 {
 public:
     // Once a perform rendered buffers, the ProcessPlayCmds job calls it after fn_71009D4E80 (role unproven).
     void fn_7100A69DC0();
+    // Takes the ids of the game objects whose listener changed (fn_71009D4E80 hands it lbl_71011CAA90, then empties
+    // it; body in unit_7100A66EA0, not written).
+    void fn_7100A69B20(AkNodePool4HybridArray<AkUInt64, 0x10>& in_ids);
     // The registered game object of in_id, or null (fn_7100A67720: looked up under the read lock at +0x48; the
     // spatial-audio handlers of unit_7100ADA550 call it; inferred: the SDK's GetObjectPtr).
     TUnk_A70410* fn_7100A67720(AkUInt64 in_id);

@@ -1,4 +1,5 @@
 #include "AK/SoundEngine/unit_7100B28E90.h"
+#include "TUnk_E60558.h"  // TUnk_ADCB20 (the m_children items the destructor deletes)
 
 TUnk_E60678::~TUnk_E60678() {
     if (m_pLinked) {
