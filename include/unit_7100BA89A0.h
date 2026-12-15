@@ -28,6 +28,34 @@ typedef struct TUnk_ZstdBitDStream {
     const char* m_pLimitPtr;  // 0x20
 } TUnk_ZstdBitDStream;
 
+// A single-symbol table cell (zstd's HUF_DEltX1, inferred; 2 bytes)
+typedef struct TUnk_ZstdHufDEltX1 {
+    unsigned char m_byte;    // 0x0: the decoded symbol
+    unsigned char m_nbBits;  // 0x1: the bits it takes
+} TUnk_ZstdHufDEltX1;
+
+// A double-symbol table cell (zstd's HUF_DEltX2, inferred; 4 bytes)
+typedef struct TUnk_ZstdHufDEltX2 {
+    unsigned short m_sequence;  // 0x0: one or two decoded symbols, little-endian
+    unsigned char m_nbBits;     // 0x2: the bits they take
+    unsigned char m_length;     // 0x3: 1 or 2 symbols
+} TUnk_ZstdHufDEltX2;
+
+// A symbol and its weight, sorted by weight while a double-symbol table is built (zstd's sortedSymbol_t, inferred)
+typedef struct TUnk_ZstdHufSortedSymbol {
+    unsigned char m_symbol;
+    unsigned char m_weight;
+} TUnk_ZstdHufSortedSymbol;
+
+// The first table index of each weight for one bit count (zstd's rankValCol_t, inferred; HUF_TABLELOG_MAX 12 + 1)
+typedef unsigned int TUnk_ZstdHufRankValCol[13];
+
+// zstd's HUF_readStats (inferred; entropy_common.c, at 0x7100BACBE0 in the unit after this one): reads the weights of
+// a Huffman tree description; the description's size
+size_t fn_7100BACBE0(unsigned char* out_pHuffWeight, size_t in_hwSize, unsigned int* out_pRankStats,
+                     unsigned int* out_pNbSymbols, unsigned int* out_pTableLog, const void* in_pSrc,
+                     size_t in_srcSize);
+
 // zstd's HUF_readDTableX1_wksp (inferred): reads a single-symbol table's header into in_pDTable; the header's size
 size_t fn_7100BA8DC0(TUnk_ZstdHufDTable* io_pDTable, const void* in_pSrc, size_t in_srcSize, void* io_pWorkSpace,
                      size_t in_wkspSize);

@@ -1,6 +1,8 @@
 // Based on MT19937 (mt19937ar-cok.c), Copyright (C) 1997 - 2002, Makoto Matsumoto and Takuji Nishimura,
 // All rights reserved. BSD 3-clause license: see third_party/LICENSES/mt19937.txt.
 
+#include <cmath>
+
 #include "nn/os.h"
 #include "mm/mtl/MTRand.h"
 #include "ml/MTRand.h"
@@ -63,11 +65,16 @@ float mtRandf2() {
 }
 
 float mtRandf2(float min, float max) {
-    float range = max - min;
-    if (range > 0.0f) {
-        min += range * mtRandf2();
+    // Switch 2 takes the range in double precision and keeps the result below max
+    double range = static_cast<double>(max) - min;
+    if (range <= 0.0) {
+        return min;
     }
-    return min;
+    float value = min + mtRandf2() * range;
+    if (value < max) {
+        return value;
+    }
+    return std::nextafter(max, min);
 }
 
 }  // namespace ml
