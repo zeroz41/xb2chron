@@ -69,7 +69,12 @@ struct TUnk_1CA690 {
     // +0x65: the engine performs on its own audio thread (fn_71009DCA00 wakes it, else performs in the caller;
     // fn_71009E3800 stops it; inferred bUseLEngineThread)
     bool bUseAudioThread;
-    AkUInt8 pad_66[0x1E];
+    AkUInt8 pad_66[0x2];
+    // +0x68: called with the new state when the background music is muted or unmuted, with +0x70 (fn_7100A02340 /
+    // fn_7100A02420; inferred BGMCallback and BGMCallbackCookie)
+    void (*BGMCallback)(bool in_bBackgroundMusicMuted, void* in_pCookie);
+    void* BGMCallbackCookie;
+    AkUInt8 pad_78[0xC];
     // +0x84: the game units in one meter (the spatial-audio code divides distances by it: fn_7100AFBA60 turns a
     // distance into centimetres with it, fn_7100AFB940 scales a log10 term; inferred fGameUnitsToMeters)
     AkReal32 fGameUnitsToMeters;

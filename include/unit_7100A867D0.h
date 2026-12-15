@@ -77,6 +77,10 @@ public:
     virtual void fn_7100A87BA0();
     virtual void fn_7100A13480() = 0;
     virtual void fn_7100A87D00();
+    // Whether io_ids takes in_id's entry value (from the list slot 20 answers): false when in_id has no entry or its
+    // value is already there; an entry value of 0 makes io_ids just {0} (unit_7100A867D0, not written; role from the
+    // decompiled body).
+    bool fn_7100A88260(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids);
     virtual bool fn_7100A13410() = 0;
     virtual bool fn_7100A12E60() = 0;
     virtual TUnk_TargetBlock* fn_7100A12E70() = 0;

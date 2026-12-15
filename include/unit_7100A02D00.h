@@ -463,6 +463,19 @@ struct TUnk_A6C680Values {
     AkUInt8* m_pProps;
 
     TUnk_A6C680Value* Values() const { return (TUnk_A6C680Value*)(m_pProps + ((m_pProps[0] & ~7) + 8)); }
+    // The value of in_id, or null (as AkNodePropBlock::FindProp: the first id is compared even when the count is 0,
+    // a do-while; fn_7100A02420 inlines it).
+    TUnk_A6C680Value* FindProp(AkUInt8 in_id) const {
+        if (m_pProps) {
+            AkUInt8 cProps = m_pProps[0];
+            AkUInt32 i = 0;
+            do {
+                if (m_pProps[i + 1] == in_id)
+                    return Values() + i;
+            } while (++i < cProps);
+        }
+        return 0;
+    }
     ~TUnk_A6C680Values() {
         if (m_pProps) {
             fn_710096C3B0(0, m_pProps);

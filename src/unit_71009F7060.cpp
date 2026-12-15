@@ -10,6 +10,7 @@
 #include "unit_7100A0C9D0.h"  // TUnk_E5AA88 (TUnk_9FA300::m_fxContexts)
 #include "AK/SoundEngine/Common/AkBankReadHelpers.h"
 #include "unit_71009D4A80.h"  // TUnk_E58100 (fn_71009FAE20)
+#include "classes/TUnk_E59930.h"
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -328,6 +329,18 @@ AKRESULT TUnk_9FA300::fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRec
     return AK_Fail;
 }
 
+// Listener in_id's transform, scaling and flag, when in_id is one of this voice's listeners (role from the body).
+AKRESULT TUnk_9FA300::fn_71009FAD60(AkUInt64 in_id, TUnk_9FAD60Out& out_rRecord) {
+    if (m_rtpcKey.GameObj()->fn_7100A65590()->Exists(in_id)) {
+        TUnk_E58100* pListener = TUnk_E58100::fn_71009D4E50(in_id);
+        if (pListener) {
+            out_rRecord = pListener->m_listener;
+            return AK_Success;
+        }
+    }
+    return AK_Fail;
+}
+
 // The transform of the first position of the game object that listener in_id follows, when in_id is one of this
 // voice's listeners (role from the body).
 AKRESULT TUnk_9FA300::fn_71009FAE20(AkUInt64 in_id, TUnk_9FAE20Out& out_rRecord) {
@@ -376,6 +389,19 @@ void TUnk_9FA300::fn_710097BCA0(bool in_bFlag, AkUInt32 in_uValue) {
 void TUnk_9FA300::fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) {
     m_bCacheValid = false;
 }
+
+// Not identical: 2 words differ (the epilogue restores x25 before x24/x23; the original the other way round, a post-RA
+// schedule). Kept because it is the only function here that builds a TUnk_E59930 inline, so it emits the table and
+// the four inline destructors (fn_71009FD6C0, fn_71009FD760, fn_71009FD800, fn_71009FD870), all identical.
+void TUnk_E59930::fn_71009FCD60(TUnk_A047E0List& io_list, AkReal32 in_fVolume, AkReal32 in_fA, AkReal32 in_fB) {
+    TUnk_E59930* pCurrent = ForCurrent();
+    TUnk_E59930* pActive = ForActive();
+    pCurrent->m_listsB.fn_7100A047E0(io_list, pActive->m_listsA.m_listB, in_fVolume, in_fA, in_fB);
+}
+
+void fn_71009FD6B0() {}
+
+void fn_71009FDE00() {}
 
 void TUnk_9FA300::fn_71009FD4A0(bool in_bPause) {
     if (m_pPath) {
@@ -657,6 +683,15 @@ bool TUnk_E59980::fn_7100A01160(TUnk_A4BE10* in_pBus) {
     return false;
 }
 
+bool TUnk_E59980::fn_7100A01D20(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids) {
+    for (TUnk_A4BE10* pBus = this; pBus; pBus = pBus->m_pOutputBus) {
+        if (pBus->fn_7100A88260(in_id, io_ids)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void TUnk_E59980::fn_7100A011B0(AkChannelConfig in_channelConfig) {
     AkChannelConfig oldConfig = m_channelConfig;
     if (in_channelConfig.eConfigType == 1) {
@@ -712,6 +747,48 @@ void TUnk_E59980::fn_7100A02280(AkReal32& io_fValue) {
     io_fValue = io_fValue < fMin ? fMin : (io_fValue > fMax ? fMax : io_fValue);
 }
 
+void TUnk_E59980::fn_7100A02340() {
+    if (!s_bBGMMuted) {
+        s_bBGMMuted = true;
+        AkAutoLock<CAkLock> lock(s_lock);
+        for (AkUInt32 i = 0; i < s_pendingBuses.m_length; ++i) {
+            TUnk_E59980* pBus = s_pendingBuses.m_items[i];
+            TUnk_A43A80Arg item;
+            item.m_pBus = pBus;
+            item.m_eKind = 0x71;
+            pBus->fn_7100976540(0.0f, &item, true);
+        }
+        if (g_initSettings.BGMCallback) {
+            g_initSettings.BGMCallback(s_bBGMMuted, g_initSettings.BGMCallbackCookie);
+        }
+    }
+}
+
+void TUnk_E59980::fn_7100A02420() {
+    if (s_bBGMMuted) {
+        s_bBGMMuted = false;
+        AkAutoLock<CAkLock> lock(s_lock);
+        for (AkUInt32 i = 0; i < s_pendingBuses.m_length; ++i) {
+            TUnk_E59980* pBus = s_pendingBuses.m_items[i];
+            TUnk_A43A80Arg item;
+            item.m_pBus = pBus;
+            item.m_eKind = 0x71;
+            AkReal32 fMuteRatio = 1.0f;
+            TUnk_A6C680* pGlobal = pBus->m_childIndex.m_pTarget;
+            if (pGlobal) {
+                TUnk_A6C680Value* pValue = pGlobal->m_values.FindProp(7);
+                if (pValue) {
+                    fMuteRatio = pValue->m_fValue;
+                }
+            }
+            pBus->fn_7100976540(fMuteRatio, &item, true);
+        }
+        if (g_initSettings.BGMCallback) {
+            g_initSettings.BGMCallback(s_bBGMMuted, g_initSettings.BGMCallbackCookie);
+        }
+    }
+}
+
 AkUInt32 TUnk_E59408::fn_7100A083C0() {
     return 4;
 }
@@ -722,6 +799,7 @@ AkUInt32 TUnk_E59408::fn_7100A083D0() {
 
 AkNodeArray<TUnk_E59980*> TUnk_E59980::s_pendingBuses;
 AkNodeArray<TUnk_E59980*> TUnk_E59980::s_buses;
+bool TUnk_E59980::s_bBGMMuted;
 bool TUnk_E59980::s_bBusesListed;
 CAkLock TUnk_E59980::s_lock;
 

@@ -24,7 +24,7 @@ TUnk_E58100::~TUnk_E58100() {
 }
 
 AKRESULT TUnk_E58100::fn_71009D4CA0(AkReal32 in_fScaling) {
-    m_fScaling = in_fScaling;
+    m_listener.m_fScaling = in_fScaling;
     bool bExists;
     g_listenerChangedIDs.fn_71009DA1E0(m_pGameObj->m_id, bExists);
     return AK_Success;
@@ -52,7 +52,7 @@ void TUnk_E58100::fn_71009D4FD0(TUnk_A70410* in_pObj) {
 }
 
 TUnk_9FAD10Pos TUnk_E58100::fn_71009D50F0() {
-    TUnk_9FAD10Pos pos = m_transform.m_position;
+    TUnk_9FAD10Pos pos = m_listener.m_transform.m_position;
     if (m_pFollowed) {
         TUnk_A66440& positions = m_pFollowed->m_pPositions->m_set;
         if (positions.m_uNumPositions) {
@@ -98,7 +98,7 @@ bool TUnk_E58128::fn_71009D9E50(AkReal32& out_fMaxDistance) {
 AkUInt8 TUnk_E58128::fn_71009D9E70() { return m_pCtx->m_positioning.m_eSpatialMode; }
 
 AKRESULT TUnk_E58100::fn_71009D4C00(const TUnk_9FAD10Out& in_transform) {
-    m_transform = in_transform;
+    m_listener.m_transform = in_transform;
     UpdateMatrix(in_transform);
     bool bExists;
     g_listenerChangedIDs.fn_71009DA1E0(m_pGameObj->m_id, bExists);
@@ -108,7 +108,7 @@ AKRESULT TUnk_E58100::fn_71009D4C00(const TUnk_9FAD10Out& in_transform) {
 void TUnk_E58100::fn_71009D4EE0() {
     for (SpatialListedComponent<TUnk_E58100>* pItem = s_list.m_pLast; pItem; pItem = pItem->m_pPrev) {
         TUnk_E58100* pListener = static_cast<TUnk_E58100*>(pItem);
-        pListener->UpdateMatrix(pListener->m_transform);
+        pListener->UpdateMatrix(pListener->m_listener.m_transform);
         bool bExists;
         g_listenerChangedIDs.fn_71009DA1E0(pListener->m_pGameObj->m_id, bExists);
     }
@@ -134,7 +134,7 @@ AkReal32* TUnk_E58100::fn_71009D4F70(AkUInt64 in_id) {
 }
 
 void TUnk_E58100::fn_71009D9730(TUnk_E5D3F0* in_pEmitter, TUnk_D9B00Out& io_pair, AkReal32 in_fDistance) {
-    AkReal32 fScaling = m_fScaling;
+    AkReal32 fScaling = m_listener.m_fScaling;
     if (in_pEmitter->m_pGameObj->m_id != m_pGameObj->m_id) {
         fScaling = in_pEmitter->m_fScaling * fScaling;
     }

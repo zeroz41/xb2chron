@@ -243,6 +243,9 @@ public:
     // Whether in_pBus is this bus or one of the output buses up from it (TUnk_A4BE10's fn_7100A4B000 asks the node's
     // output bus; role from the body).
     bool fn_7100A01160(TUnk_A4BE10* in_pBus);
+    // TUnk_E5E320::fn_7100A88260 on this bus, then on the output buses up from it, until one answers true (callers
+    // fn_7100984100, fn_7100A51F40; role from the body).
+    bool fn_7100A01D20(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids);
     // Sets m_channelConfig (a standard configuration keeps the supported speakers of its mask and counts them), then
     // tells the lower engine (fn_7100A9A6D0 with m_key) when it changed (role from the body).
     void fn_7100A011B0(AkChannelConfig in_channelConfig);
@@ -266,6 +269,12 @@ public:
     }
     // Every bus in s_buses whose (resolved) id is in_iOldId takes in_iNewId (fn_7100A02540) (role from the body).
     static void fn_7100A025E0(AkInt32 in_iOldId, AkInt32 in_iNewId);
+    // Mutes every bus of s_pendingBuses (slot 26 with ratio 0 and the bus as a 0x71 item) once, then tells
+    // g_initSettings' background-music callback (inferred: the SDK's CAkBus::MuteBackgroundMusic).
+    static void fn_7100A02340();
+    // Undoes it: slot 26 with each bus's property 7 of its global values (1 when unset) (inferred: the SDK's
+    // CAkBus::UnmuteBackgroundMusic).
+    static void fn_7100A02420();
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_busChildren;  // +0xE8: walked with m_children (fn_71009FE680) (role name)
     // +0x100: the constructor zeroes it; slot 38 (fn_7100A00FF0) runs fn_7100A00DC0 only when it is set, and that
@@ -293,6 +302,8 @@ public:
     static AkNodeArray<TUnk_E59980*> s_pendingBuses;
     // lbl_71011CAB60: every bus (under the global lock TUnk_A1F540; fn_7100A025E0 walks it by m_iBusId) (proposed name).
     static AkNodeArray<TUnk_E59980*> s_buses;
+    // lbl_71011CAB70: set while the background music is muted (fn_7100A02340 / fn_7100A02420; proposed name).
+    static bool s_bBGMMuted;
     // lbl_71011CAB71: cleared when the last bus goes (proposed name; role unproven).
     static bool s_bBusesListed;
     // lbl_71011CAB78: the lock of s_pendingBuses (proposed name).
@@ -312,5 +323,9 @@ public:
 
     static TUnk_E59408* fn_71009F8180();  // a new one from pool 2
 };
+
+// Empty functions with no callers and no references (placeholders; role unknown).
+void fn_71009FD6B0();
+void fn_71009FDE00();
 
 #endif

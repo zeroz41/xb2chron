@@ -735,10 +735,16 @@ struct TUnk_A42E70Arg {
     AkUInt32 m_eKind;
 };
 
-// Argument of fn_7100A43A80 (the names are not the original's).
+class TUnk_E59980;  // unit_71009F7060.h: the bus
+
+// Argument of fn_7100A43A80 and of the mute notifications (inferred: the SDK's AkMutedMapItem, an identifier and its
+// reason bits; the names are not the original's).
 struct TUnk_A43A80Arg {
-    AkUInt64 m_uKey;
-    AkUInt8 m_eKind;  // 0x76 at every call in this unit
+    union {
+        AkUInt64 m_uKey;
+        TUnk_E59980* m_pBus;  // the bus itself for the background-music mute (fn_7100A02340 / fn_7100A02420)
+    };
+    AkUInt8 m_eKind;  // 0x76 at every call in this unit; 0x71 for the background-music mute
 };
 
 // TUnk_E5BE80Event (the voice's +0x34C record) is declared in unit_71009F6DB0.h.
