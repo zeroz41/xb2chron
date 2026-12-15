@@ -88,6 +88,12 @@ public:
             pOld->Release();
         }
     }
+    // Hands the pointer over and clears it (no count change; the device's fn_7100A3B5A0 takes its argument's this way).
+    T* Detach() {
+        T* pT = m_pT;
+        m_pT = 0;
+        return pT;
+    }
     void Release() {
         if (m_pT) {
             m_pT->Release();

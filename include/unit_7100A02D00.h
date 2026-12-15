@@ -295,6 +295,7 @@ struct TUnk_E5A620Entry {
 // A plug-in context that uses a TUnk_E5A620's parameters (fn_7100A10860 clones them and links it into the list at
 // +0x90 through its +0x80); unit_7100A0C9D0.h.
 class TUnk_E5AA88;
+class TUnk_A6FF20;  // unit_7100A6FA10.h: a source visitor
 
 struct TUnk_E5EBB8Media;  // unit_7100A9FDC0.h
 
@@ -322,6 +323,10 @@ public:
     // warning, other failures answer AK_Fail). The effect context (fn_7100AA0650) and the source plug-in node
     // (fn_7100ACD8C0) pass their arrays; the last argument's role is unproven (both pass 0).
     AKRESULT fn_7100A0FC80(AkNodeArray<TUnk_E5EBB8Media>& io_media, AkUInt32 in_uArg);
+    // Hands in_pVisitor a source description (stack copy) for each of m_mediaIDs (0xAC bytes; not written).
+    // TUnk_A0B2C0::fn_7100A0C220 and TUnk_A6F9E0::fn_7100A6FF80 (on the index-9 object of the description's id) call
+    // it and pass its result on.
+    AKRESULT fn_7100A0FBC0(TUnk_A6FF20* in_pVisitor);
 
     AkUInt32 m_paramPluginID;                   // +0x30: the plug-in id m_pParam was made for (-1: none)
     AK::IAkPluginParam* m_pParam;               // +0x38

@@ -318,6 +318,15 @@ struct AkPoolSortedKeyArray : public AkPoolArray<T, TPool> {
         }
         --this->m_uLength;
     }
+    // By index (the SDK's AkArray::Erase(unsigned int) form: the device's fn_7100A3B5A0 drops unused slots so).
+    void Erase(AkUInt32 in_uIndex) {
+        T* pItem = this->m_pItems + in_uIndex;
+        pItem->~T();
+        if (in_uIndex + 1 < this->m_uLength) {
+            AKPLATFORM::AkMemMove(pItem, pItem + 1, (this->m_uLength - in_uIndex - 1) * sizeof(T));
+        }
+        --this->m_uLength;
+    }
     void Unset(KEY in_key) {
         bool bFound;
         T* pItem = BinarySearch(in_key, bFound);

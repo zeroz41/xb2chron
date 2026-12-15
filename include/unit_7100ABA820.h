@@ -302,6 +302,22 @@ __attribute__((noinline)) T* AkPoolSortedKeyArrayAppend<KEY, T, TPool>::Set(KEY 
     return pItem;
 }
 
+class TUnk_E5F5A8;  // below
+
+// +0x270 of an output device (TUnk_A3FA40, 0x78 bytes): two pipeline buffers and two pool-5 blocks. The device's
+// constructor (fn_7100A3AE90) clears both buffers inline; fn_7100A3B740 gives everything back (the device's
+// destructor, fn_7100A3B7E0 and fn_7100A3CCA0 call it). Roles unproven; the names are not the original's.
+struct TUnk_A3B740 {
+    // Gives both buffers' data back and clears them, then frees both blocks to pool 5.
+    void fn_7100A3B740();
+
+    TUnk_A04380 m_firstBuffer;   // +0x0 (role unproven)
+    TUnk_A04380 m_secondBuffer;  // +0x30 (role unproven)
+    AkUInt8 pad_60[8];
+    void* m_pFirstBlock;   // +0x68: pool 5 (role unproven)
+    void* m_pSecondBlock;  // +0x70: pool 5 (role unproven)
+};
+
 // Polymorphic (table lbl_7100E5BDF0 holds only its destructors; 0x300 bytes, constructor fn_7100A3AE90 in
 // unit_7100A3AE50, which also has its destructors).
 struct TUnk_A3FA40 {
@@ -330,6 +346,11 @@ struct TUnk_A3FA40 {
     // fn_7100A3B7E0 (unit_7100A3AE50, 0x56C bytes, not written): fn_7100A40360 calls it on every device with false
     // and keeps the first result other than AK_Success (argument type and role unproven).
     AKRESULT fn_7100A3B7E0(bool in_bArg);
+    // fn_7100A3B5A0 (unit_7100A3AE50): takes io_pEffectSet's reference into m_pEffectSet, copies its current list's
+    // flag into m_bFlag, sets every listed effect slot (m_uKey from the entry's m_index, m_bEnabled from its m_value)
+    // and rebuilds it through fn_7100A3D840, then drops the unused slots (fn_7100A3B7E0 and fn_7100A3CCA0 call it;
+    // role inferred).
+    void fn_7100A3B5A0(AkIndexablePtr<TUnk_E5A830>& io_pEffectSet);
     void fn_7100A3DDE0(AkUInt8 in_index, bool in_bValue);
     // fn_7100A3D840 (unit_7100A3BD60, 0x444 bytes, not written): (re)builds the effect of an m_effects slot
     // (AK_InsufficientMemory, 0xF, ...; role unproven).
@@ -344,6 +365,13 @@ struct TUnk_A3FA40 {
     // fn_7100A3B590 (unit_7100A3AE50): drops m_pCaptureNode and clears m_bCaptureDone (fn_7100A99BA0, fn_7100A9B8A0,
     // fn_7100A9C300, fn_7100A9DA40 call it; roles unproven).
     void fn_7100A3B590();
+    // fn_7100A3B4F0 (unit_7100A3AE50): destroys m_pCaptureNode (pool 5, through fn_7100A3B450's steps) and sets
+    // m_bCaptureDone (fn_7100A9B8A0 calls it; role unproven).
+    void fn_7100A3B4F0();
+    // fn_7100A3B450 (unit_7100A3AE50): destroys a mixing node into pool in_poolId; a node without inputs on a
+    // top-level output first clears the capture node of its device when that is the node or none (the steps
+    // fn_7100A99BA0 has inline; fn_7100A3B300 calls it when its node fails to start; role inferred).
+    static void fn_7100A3B450(int in_poolId, TUnk_E5F5A8* in_pNode);
     // The device of plug-in in_pluginID with key in_id (inlined in fn_7100A9A720, fn_7100A9A7A0, fn_7100A9A820: both
     // fields are loaded before the compares, as from a member; the name is not the original's).
     // The device's 64-bit output id: m_uOutputID above m_uDeviceKey (fn_7100A3FC40 compares it with one 64-bit load;
@@ -388,9 +416,14 @@ struct TUnk_A3FA40 {
     // +0x198: the device's effect slots, sorted by index (fn_7100A407C0 is its Set, fn_7100A40980 its GrowArray; the
     // name is not the original's)
     AkPoolSortedKeyArrayAppend<AkUInt8, TUnk_A3D560Item, 0> m_effects;
-    AkUInt8 pad_1A8[0xB8];
+    AkUInt8 pad_1A8[0x18];
+    // +0x1C0: the effect set fn_7100A3B5A0 takes over (released twice by the destructor; the name is not the
+    // original's)
+    AkIndexablePtr<TUnk_E5A830> m_pEffectSet;
+    AkUInt8 pad_1C8[0x98];
     AK::IAkSinkPlugin* m_pSink;  // +0x260: the device's sink plug-in (null when none; the name is not the original's)
-    AkUInt8 pad_268[0x80];
+    AkUInt8 pad_268[8];
+    TUnk_A3B740 m_buffers;  // +0x270 (role unproven; the name is not the original's)
     // +0x2E8: a mixing node of the device (unit_7100A3AE50's fn_7100A3B4F0 destroys it from pool 5; fn_7100A3B450
     // clears it when it destroys that node; role unproven, the name is not the original's).
     TUnk_E5F2D0* m_pCaptureNode;

@@ -6,6 +6,7 @@
 #include "unit_710096A780.h"
 #include "unit_7100A70AE0.h"
 #include "unit_71009CF7B0.h"
+#include "unit_7100A02D00.h"  // TUnk_E5A980
 #include "AK/Tools/Common/AkMath.h"
 
 void TUnk_A6F9E0::fn_7100A6FA10() {
@@ -87,6 +88,16 @@ AKRESULT TUnk_A6F9E0::fn_7100A6FF20(TUnk_A6FF20* in_pVisitor) {
     if (m_media.m_eType == 2)
         return fn_7100A6FF80(in_pVisitor);
     return AK_Success;
+}
+
+AKRESULT TUnk_A6F9E0::fn_7100A6FF80(TUnk_A6FF20* in_pVisitor) {
+    TUnk_E5A980* pFx = g_pIndex->m_items[9].fn_71009E04C0<TUnk_E5A980>(m_media.m_uId);
+    if (!pFx) {
+        return AK_Success;
+    }
+    AKRESULT eResult = pFx->fn_7100A0FBC0(in_pVisitor);
+    pFx->Release();
+    return eResult;
 }
 
 TUnk_A6F9E0* TUnk_A6F9E0::fn_7100A70110() {
