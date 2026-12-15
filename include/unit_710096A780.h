@@ -21,6 +21,9 @@ void fn_710096C3B0(int pool, void* block);
 // ends (inferred AK::MemoryMgr::InitForThread / TermForThread).
 void fn_7100969920();
 void fn_7100969940();
+// Calls the hook table's +0x10 entry when set, then fn_710096A090 (unit_7100969920; the bank thread runs it after each
+// pass over its queue, the audio manager's job fn_7100A219C0 too; role unproven).
+void fn_7100969970();
 // Resizes a block through the hook table's +0x28 entry (pool id, block, new size; inferred AkRealloc: unit_7100A02D00's
 // growing write buffer keeps the old size when it returns null).
 void* fn_710096C390(int pool, void* block, unsigned long size);

@@ -9,6 +9,8 @@
 #include "unit_7100A54B80.h"
 #include "unit_7100AD1A60.h"
 #include "unit_7100A6C1C0.h"  // fn_7100A6D590
+#include "unit_7100ABA820.h"  // TUnk_E5F870 (fn_7100ACDF20)
+#include "unit_7100A276B0.h"  // TUnk_A29DC0 (fn_7100ACDF20)
 
 TUnk_E5FE50::TUnk_E5FE50(TUnk_E5BE80* in_pCtx) : TUnk_E5FD28(in_pCtx), m_pOutput(0) {}
 
@@ -94,6 +96,22 @@ AKRESULT TUnk_E5FE50::fn_7100ACE5D0(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rR
 }
 
 // 0x40001: the codec key whose grain codec the node hands out (codec of the plug-in's media; role unproven).
+// The source node's input that is in state 0, when one is (counted first; the effect context's slots 11 and 14 read
+// the same input through fn_7100AB81A0), as its target; else null (role inferred).
+void* TUnk_E5FE50::fn_7100ACDF20() {
+    TUnk_E5F870* pNode = m_pCtx->m_pSourceNode;
+    AkUInt32 uCount = 0;
+    for (TUnk_A29DC0* pInput = pNode->m_pInputs; pInput; pInput = pInput->m_pNext) {
+        if (pInput->m_uState == 0) {
+            ++uCount;
+        }
+    }
+    if (uCount == 0) {
+        return 0;
+    }
+    return pNode->fn_7100AB81A0()->fn_7100A2A390();
+}
+
 IAkGrainCodec* TUnk_E5FE50::fn_7100ACDFE0() {
     return fn_7100A0D840(0x40001);
 }

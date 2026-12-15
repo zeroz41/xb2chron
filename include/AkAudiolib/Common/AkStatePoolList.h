@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"  // fn_710096C370 / fn_710096C3B0
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
 
 // Wwise (Audiokinetic) 2024.1 list template, in a header of its own so headers that unit_7100A89490.h depends on
 // (unit_7100A39CA0.h) can use it too.
@@ -35,6 +36,7 @@ struct AkStatePoolList {
         m_ulMinNumListItems = in_ulMinNumListItems;
         ListItem* pItem = m_pFree;
         for (AkUInt32 i = 0; i < m_ulMinNumListItems; ++i) {
+            AkPlacementNew(&pItem->Item) T;  // no code for a plain item
             pItem->pNextItem = pItem + 1;
             ++pItem;
         }
@@ -93,6 +95,7 @@ struct AkStatePoolList {
             if (!pItem) {
                 return 0;
             }
+            AkPlacementNew(&pItem->Item) T;  // no code for a plain item
             pItem->pNextItem = m_pFree;
             m_pFree = pItem;
         }

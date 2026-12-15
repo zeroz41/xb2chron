@@ -92,7 +92,11 @@ struct TUnk_1CB120 {
     // +0x0: the settings of the audio thread "AK::EventManager" (fn_7100AD0070 creates it with them; inferred
     // threadLEngine, the name is not the original's)
     TUnk_ThreadProperties threadLEngine;
-    AkUInt8 pad_20[0xC4];
+    AkUInt8 pad_20[0x20];
+    // +0x40: the settings of the bank thread "AK::BankManager" (TUnk_E5E8A0::fn_7100A90440 creates it with them;
+    // inferred threadBankManager, the name is not the original's)
+    TUnk_ThreadProperties threadBankManager;
+    AkUInt8 pad_60[0x84];
     // +0xE4: the output's sample rate (48000 by default; fn_7100AD0310 hands it to the buffer settings fn_7100A6D590;
     // inferred uSampleRate)
     AkUInt32 uSampleRate;
@@ -641,10 +645,22 @@ public:
 
 // A bank command (0x50 bytes: slot 0's frame; built on the stack by fn_71009F0040; fn_71009EFBA0 keys the bank list with its id and
 // type). The names are not the original's.
+// A command's file name and whether the command owns it (pool 0). The names are not the original's.
+struct TUnk_9EB0A0Name {
+    TUnk_9EB0A0Name() : m_pszName(0), m_bOwnsName(false) {}
+    // unit_71009E9980 (not written): frees an owned name, then clears both fields (TUnk_E5E8A0's queue calls it on
+    // the copies of the commands it drops or has run; role inferred)
+    void fn_71009EB0A0();
+
+    const char* m_pszName;  // +0x0: the file name (or 0)
+    bool m_bOwnsName;       // +0x8: m_pszName was allocated (pool 0)
+};
+
 struct TUnk_9EFBA0Item {
+    // an empty command: the bank thread's queue (TUnk_E5E8A0) builds its pooled items with it
+    TUnk_9EFBA0Item() : m_eType(~0u), m_eBankType(0), m_uBankID(0), m_callback() {}
     TUnk_9EFBA0Item(AkUInt32 in_uBankID, AkUInt32 in_eBankType, const TUnk_9F0040Notify& in_callback)
-        : m_eType(~0u), m_eBankType(in_eBankType), m_uBankID(in_uBankID), m_pszName(0), m_bOwnsName(false),
-          m_callback(in_callback) {}
+        : m_eType(~0u), m_eBankType(in_eBankType), m_uBankID(in_uBankID), m_callback(in_callback) {}
 
     // The bank list's key of the command's bank (by value: built where it is read; the name is not the original's).
     TUnk_9F67C0Key BankKey() const {
@@ -657,8 +673,7 @@ struct TUnk_9EFBA0Item {
     AkUInt32 m_eType;
     AkUInt32 m_eBankType;             // +0x4
     AkUInt32 m_uBankID;               // +0x8
-    const char* m_pszName;            // +0x10: the file name (or 0)
-    bool m_bOwnsName;                 // +0x18: m_pszName was allocated (pool 0)
+    TUnk_9EB0A0Name m_name;           // +0x10
     TUnk_9F0040Notify m_callback;   // +0x20
     AkUInt32 m_eLoadKind;             // +0x30: fn_71009ED660 tests it against 2 (role unproven; not set by slot 0)
     union {
@@ -694,6 +709,7 @@ struct TUnk_9EFBA0Item {
 // inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table (+0x88) keyed by source id. Slots 8..14 are
 // defined in unit_71009F3A30; TUnk_E5E8A0 (fn_7100A902A0) derives from it. The name is not the original's.
 struct TUnk_9F3A70Source;  // unit_71009F3A30.h
+struct TUnk_9D33D0SyncCaller;  // below
 
 class TUnk_9F3320 {
 public:
@@ -714,13 +730,14 @@ public:
     // Runs a bank command: registers its callback's cookie (when it has a callback), loads (fn_71009EC270), then
     // frees an owned name.
     virtual AKRESULT fn_71009F3D20(TUnk_9EFBA0Item* in_pItem);
-    virtual AKRESULT fn_71009F3DA0();  // AK_Success (parameters unproven)
-    // The last result kept at +0xD8 when in_eResult is AK_Success, else in_eResult (the first parameter's type is
-    // unproven).
-    virtual AKRESULT fn_71009F3DB0(TUnk_9EB7D0* in_pSlot, AKRESULT in_eResult);
-    virtual bool fn_71009F3DC0();  // false (types unproven)
-    virtual void fn_71009F3DD0();  // empty
-    virtual void fn_71009F3DE0();  // empty
+    // AK_Success; the bank thread (TUnk_E5E8A0) sets up the caller's event (inferred InitSyncLoad)
+    virtual AKRESULT fn_71009F3DA0(TUnk_9D33D0SyncCaller& in_rCaller);
+    // The last result kept at +0xD8 when in_eResult is AK_Success, else in_eResult; the bank thread waits on the
+    // caller's event (inferred WaitForSyncOp)
+    virtual AKRESULT fn_71009F3DB0(TUnk_9D33D0SyncCaller& in_rCaller, AKRESULT in_eResult);
+    virtual bool fn_71009F3DC0();  // false; the bank thread runs its queued commands (types unproven)
+    virtual void fn_71009F3DD0();  // empty; the bank thread stops itself
+    virtual void fn_71009F3DE0(void* in_pCookie);  // empty; the bank thread drops the cookie's callbacks
     // Unloads a slot (fn_71009EFAE0); with a callback, keeps the result at +0xD8 and reports it with the slot's
     // bank id and in-memory data.
     virtual AKRESULT fn_71009F3DF0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie);
