@@ -885,6 +885,10 @@ struct TUnk_AC3DC0Owner {
 class TUnk_E5F358 : public TUnk_E5F2D0, public TUnk_AA0A00 {
 public:
     virtual ~TUnk_E5F358();
+    // Empty (a bare return each, not written): an input's constructor (fn_7100A29890) tail-calls fn_7100AC0010 with
+    // itself when it starts feeding this node, its destructor (fn_7100A29C20) calls fn_7100AC0020 (roles inferred).
+    void fn_7100AC0010(TUnk_A29DC0* in_pInput);
+    void fn_7100AC0020(TUnk_A29DC0* in_pInput);
     // Slot 14: the channel config of the last entry past the first whose effect is not skipped (an object config
     // when that effect has m_bObjectConfig or not exactly one item); m_channelConfig when there is none or
     // m_uAllEntriesSwitch is set (role unproven).

@@ -1,4 +1,5 @@
 #include "unit_71009D4A80.h"
+#include "unit_7100A276B0.h"  // TUnk_A29DC0 (m_pConnection)
 
 #include <math.h>
 
