@@ -263,6 +263,19 @@ set:
     pItem->m_bFlag = in_bFlag;
 }
 
+// Not identical: 4 words of argument setup are scheduled in another order (zkit sweep: no variant). Kept as the only
+// emitter of m_keyFlags' Set(T) and GrowArray() instances (fn_7100A75400, fn_7100A755E0), both identical.
+void TUnk_E5E048::fn_7100A74380(AkUInt32 in_uKey) {
+    TUnk_TrackerKeyFlag entry;
+    entry.m_uKey = in_uKey;
+    bool bExists;
+    TUnk_TrackerKeyFlag* pEntry = m_keyFlags.Set(entry, bExists);
+    if (pEntry) {
+        pEntry->m_bSet = true;
+        pEntry->m_uValue = 100;
+    }
+}
+
 void TUnk_E5E048::fn_7100A743E0(AkUInt32 in_uKey) {
     TUnk_TrackerKeyFlag* pEntry = m_keyFlags.Exists(in_uKey);
     if (pEntry) {
@@ -410,6 +423,18 @@ void TUnk_A82990::fn_7100A82C10(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumA
         io_uNumAngles = 3;
     }
     out_fHeightAngle = m_fHeightAngle * kRadToDeg;
+}
+
+TUnk_A95170** TUnk_A836A0::fn_7100A836A0(TUnk_A82990PluginKey in_key) {
+    TUnk_A95170** ppSlot = Exists(in_key);
+    if (!ppSlot) {
+        TUnk_A82990PluginEntry* pEntry = AddLast();
+        if (pEntry) {
+            pEntry->key = in_key;
+            ppSlot = &pEntry->pPlugin;
+        }
+    }
+    return ppSlot;
 }
 
 // The codec-driven source node (0x7100A840E0..).

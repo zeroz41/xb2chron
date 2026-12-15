@@ -137,41 +137,17 @@ struct AkPoolArray {
         }
     }
 
-    // Grows the reserve by half (at least one item): reallocates a block it has, else allocates one and moves the
-    // items over (the SDK's AkArray::GrowArray with the proportional policy; fn_7100A74EE0, fn_7100A755E0).
-    bool GrowArray() {
-        AkUInt32 uNewReserve = m_uReserved + (m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1));
-        T* pNewItems;
-        size_t cItems = m_uLength;
-        if (m_pItems && AkPoolArrayReallocMove<T>::value) {
-            pNewItems = static_cast<T*>(fn_710096C390(TPool, m_pItems, sizeof(T) * uNewReserve));
-            if (!pNewItems) {
-                return false;
-            }
-        } else {
-            pNewItems = static_cast<T*>(fn_710096C370(TPool, sizeof(T) * uNewReserve));
-            if (!pNewItems) {
-                return false;
-            }
-            if (m_pItems && m_pItems != pNewItems) {
-                for (size_t i = 0; i < cItems; ++i) {
-                    new (pNewItems + i) T;
-                    pNewItems[i] = m_pItems[i];
-                    m_pItems[i].~T();
-                }
-                fn_710096C3B0(TPool, m_pItems);
-            }
-        }
-        m_pItems = pNewItems;
-        m_uReserved = uNewReserve;
-        return true;
-    }
+    // Grows the reserve by half (at least one item), through GrowArray(AkUInt32) (the SDK's AkArray::GrowArray with
+    // the proportional policy; out of line with that body inlined: fn_7100A74EE0, fn_7100A755E0; inlined into the
+    // AddLast of TUnk_TrackerPending's Set, fn_7100A757C0, and its out-of-line Insert, fn_7100A75AA0).
+    bool GrowArray() { return GrowArray(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1)); }
 
-    // Appends a default-built item (the SDK's AkArray::AddLast role); the growth by half is passed to
-    // GrowArray(AkUInt32) (fn_7100A70F60 calls fn_7100A74A60 that way).
-    T* AddLast() {
+    // Appends a default-built item (the SDK's AkArray::AddLast role; fn_7100A70F60 calls fn_7100A74A60 =
+    // GrowArray(AkUInt32) through the inlined GrowArray()). Says inline: the hint (a larger inline budget) puts it
+    // inline in TUnk_A836A0::fn_7100A836A0 and in the sorted Sets with its growth (fn_7100A757C0).
+    inline T* AddLast() {
         AkUInt32 cItems = m_uLength;
-        if (cItems >= m_uReserved && !GrowArray(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1))) {
+        if (cItems >= m_uReserved && !GrowArray()) {
             return 0;
         }
         if (cItems < m_uReserved) {
@@ -341,12 +317,17 @@ struct AkPoolSortedKeyArray : public AkPoolArray<T, TPool> {
 };
 
 // The original calls both out of line (fn_7100A74D00 from four tracker members, fn_7100A75400 from fn_7100A74380);
-// clang -O3 inlines them into every caller here: kept out of line.
+// clang -O3 inlines them into every caller here: kept out of line. A missing item goes in at its place, or by AddLast
+// when the array has no block (the SDK's AkSortedKeyArray::Set form: fn_7100A74D00 and fn_7100A757C0 test m_pItems).
 template <typename KEY, typename T, int TPool>
 __attribute__((noinline)) T* AkPoolSortedKeyArray<KEY, T, TPool>::Set(KEY in_key, bool& out_bExists) {
     T* pItem = BinarySearchSet(in_key, out_bExists);
     if (!out_bExists) {
-        pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        if (pItem) {
+            pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        } else {
+            pItem = this->AddLast();
+        }
         if (pItem) {
             pItem->m_uKey = in_key;
         }
@@ -357,7 +338,11 @@ template <typename KEY, typename T, int TPool>
 __attribute__((noinline)) T* AkPoolSortedKeyArray<KEY, T, TPool>::Set(T in_item, bool& out_bExists) {
     T* pItem = BinarySearchSet(in_item.GetKey(), out_bExists);
     if (!out_bExists) {
-        pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        if (pItem) {
+            pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        } else {
+            pItem = this->AddLast();
+        }
         if (pItem) {
             *pItem = in_item;
         }
@@ -479,6 +464,8 @@ struct TUnk_A70F60 : public AkPoolArray<TUnk_A70AE0, 9> {
 
 // An entry of the tracker's m_pending (0x10 bytes, sorted by m_uKey; role names, not the original's).
 struct TUnk_TrackerPending {
+    // Built with no key (-1): m_pending's out-of-line Insert (fn_7100A75AA0) and Set (fn_7100A757C0) build items so.
+    TUnk_TrackerPending() : m_uKey((AkUInt64)-1) {}
     AkUInt64 GetKey() const { return m_uKey; }
     AkUInt64 m_uKey;      // +0x0: the shape id message 7 hands fn_7100A744E0 (fn_7100AD7A10)
     AkReal32 m_fGain;     // +0x8: the message's value (role unproven)
@@ -810,7 +797,59 @@ public:
 // The output device's block at +0x108 (TUnk_A3FA40, unit_7100ABA820.h; 0x90 bytes): constructor fn_7100A82990 (the
 // device's constructor calls it); the device's destructor calls fn_7100A82A10, then finalizes m_lockB and m_lockA
 // inline (the block's destructor is implicit). Named after its constructor; the names are not the original's.
-struct TUnk_A82990PluginEntry;  // 0x10: a key and a plug-in fn_7100A82A60 destroys through g_pool2PluginAlloc
+class TUnk_A95170;  // AkAudiolib/Common/AkVBAP.h: the VBAP map a TUnk_A82990PluginEntry holds
+// The key of TUnk_A82990::m_plugins (8 bytes, passed by value): a channel configuration and a panner key
+// (fn_7100A833C0 builds it from its in_uKey and in_uPannerKey; role names, not the original's).
+struct TUnk_A82990PluginKey {
+    bool operator==(const TUnk_A82990PluginKey& in_other) const {
+        return config == in_other.config && uPannerKey == in_other.uPannerKey;
+    }
+
+    // A standard configuration with no speaker outside FL/FR/FC/LFE/BL/BR/SL/SR (mask bits 0xFF9C0 clear): its plug-in
+    // came from pool 0 (fn_7100A83920 / fn_7100A833C0 free it so; role name, not the original's).
+    bool IsPlanar() const { return config.eConfigType == 1 && (config.uChannelMask & 0xFF9C0) == 0; }
+
+    AkChannelConfig config;  // +0x0
+    AkUInt32 uPannerKey;     // +0x4
+};
+// An item of TUnk_A82990::m_plugins (0x10 bytes): a key and a plug-in fn_7100A82A60 destroys through
+// g_pool2PluginAlloc (the SDK's AkKeyArray MapStruct role; role names, not the original's).
+struct TUnk_A82990PluginEntry {
+    TUnk_A82990PluginKey key;  // +0x0
+    TUnk_A95170* pPlugin;      // +0x8
+};
+// TUnk_A82990::m_plugins (named after its first function; the name is not the original's).
+struct TUnk_A836A0 : public AkPoolArray<TUnk_A82990PluginEntry, 0> {
+    // The plug-in slot keyed in_key, else a new entry's from AddLast with that key; null when the array cannot grow
+    // (the SDK's AkKeyArray::Set role; callers fn_7100A83140 and TUnk_A82990::fn_7100A833C0).
+    TUnk_A95170** fn_7100A836A0(TUnk_A82990PluginKey in_key);
+
+    // The entry keyed in_key, else End() (the SDK's AkKeyArray::FindEx role).
+    TUnk_A82990PluginEntry* FindEx(TUnk_A82990PluginKey in_key) const {
+        TUnk_A82990PluginEntry* it = m_pItems;
+        for (TUnk_A82990PluginEntry* itEnd = m_pItems + m_uLength; it != itEnd; ++it) {
+            if (it->key == in_key) {
+                break;
+            }
+        }
+        return it;
+    }
+    // Removes in_pItem, moving the following ones down (the SDK's AkArray::Erase role). By reference like the SDK's
+    // iterator: by value the bounds compare the other way round (cmp last, item).
+    void Erase(TUnk_A82990PluginEntry* const& in_pItem) {
+        TUnk_A82990PluginEntry* pItemLast = m_pItems + (m_uLength - 1);
+        if (in_pItem < pItemLast) {
+            AKPLATFORM::AkMemMove(in_pItem, in_pItem + 1,
+                                  (AkUInt32)(pItemLast - in_pItem) * sizeof(TUnk_A82990PluginEntry));
+        }
+        --m_uLength;
+    }
+    // The plug-in slot keyed in_key, else null (the SDK's AkKeyArray::Exists role).
+    TUnk_A95170** Exists(TUnk_A82990PluginKey in_key) const {
+        TUnk_A82990PluginEntry* it = FindEx(in_key);
+        return it != m_pItems + m_uLength ? &it->pPlugin : 0;
+    }
+};
 struct TUnk_A82990ListEntry;    // 0x18: a pool-0 array at +0x8 that fn_7100A82A60 gives back
 // An item of TUnk_A82990::m_blocks (0x18 bytes): fn_7100A805C0 stores its first three arguments and a pool-0 block of
 // speaker volumes it copies out again (fn_7100A82A60 gives the block back); built with the keys zeroed
@@ -848,7 +887,7 @@ public:
     // AK_Success (lead: the SDK's pan cache update; not written).
     AKRESULT fn_7100A81A00(AkChannelConfig in_outputConfig);
 
-    AkPoolArray<TUnk_A82990PluginEntry, 0> m_plugins;  // +0x0 (role unproven)
+    TUnk_A836A0 m_plugins;                             // +0x0 (role unproven)
     AkPoolArray<TUnk_A82990ListEntry, 0> m_lists;      // +0x10 (role unproven)
     AkPoolArray<TUnk_A82990MemEntry, 0> m_blocks;      // +0x20 (role unproven)
     // +0x30: a byte fn_7100A22920 stores unmasked (then it refreshes every listener); the sink context TUnk_E5BCB0's
