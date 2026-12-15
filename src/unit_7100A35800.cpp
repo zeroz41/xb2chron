@@ -89,6 +89,15 @@ AKRESULT TUnk_A38D40::fn_7100A38E00(const TUnk_A38D40& in_rOther) {
     return AK_Success;
 }
 
+void TUnk_A38D40::fn_7100A38FC0(TUnk_E5B720* in_pCtx) {
+    TUnk_E5B720** ppCtx = m_ctxs.AddLast();
+    if (ppCtx) {
+        *ppCtx = in_pCtx;
+        ++in_pCtx->m_iRefCount;
+        ++(*ppCtx)->m_iEnd;
+    }
+}
+
 bool TUnk_A38D40::fn_7100A391A0(TUnk_E5B720* in_pCtx) {
     for (AkNodeArray<TUnk_E5B720*>::Iterator it = m_ctxs.BeginIt(); it != m_ctxs.EndIt(); ++it) {
         if (*it == in_pCtx) {

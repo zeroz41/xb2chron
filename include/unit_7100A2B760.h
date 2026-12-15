@@ -143,12 +143,14 @@ struct TUnk_E5B5A0Node : TUnk_E5B5A0NodeKey<TKey> {
     // level, fn_7100A1D1E0 target level; inferred AkRTPCNestedSearchTree::Set).
     TValue* Set(SearchKey& in_key, bool* out_pbExists, TValue** io_ppParent) {
         if (in_key.IsAny()) {
+            // A named local (-g), as in Get: the value's address is formed before the flag test (fn_7100A18760).
+            TValue* pValue = &m_value;
             if (!m_bValueSet) {
-                m_value = TValue();
+                *pValue = TValue();
             }
             *out_pbExists = m_bValueSet;
             m_bValueSet = true;
-            return &m_value;
+            return pValue;
         }
         if (io_ppParent && m_bValueSet) {
             *io_ppParent = &m_value;

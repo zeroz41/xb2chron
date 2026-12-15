@@ -104,6 +104,35 @@ void TUnk_A17B50::fn_7100A186E0(TUnk_SwitchRtpcKey& in_key) {
     }
 }
 
+TUnk_A17B50Value* TUnk_A17B50Values::fn_7100A18760(TUnk_SwitchRtpcKey& in_key, bool* out_pbExists,
+                                                   TUnk_A17B50Value** out_ppParent) {
+    AkUInt16* pParentIndex = 0;
+    TUnk_A17B50Value* pValue = 0;
+    AkUInt16* pIndex = m_tree.Set(in_key, out_pbExists, &pParentIndex);
+    if (*out_pbExists) {
+        pValue = &At(*pIndex);
+    } else if (pIndex) {
+        AkUInt16 uIndex = m_uFreeHead;
+        if (uIndex != 0xFFFF) {
+            TUnk_A17B50Value& rFree = At(uIndex);
+            m_uFreeHead = rFree.m_uNextFree;
+            rFree.m_uNextFree = 0xFFFF;
+        } else if (m_values.AddLast()) {
+            uIndex = (AkUInt16)(m_values.m_length - 1);
+        }
+        if (uIndex != 0xFFFF) {
+            *pIndex = uIndex;
+            pValue = &At(uIndex);
+        } else {
+            m_tree.Unset(in_key);
+        }
+    }
+    if (pParentIndex) {
+        *out_ppParent = &At(*pParentIndex);
+    }
+    return pValue;
+}
+
 // Out of line here for the tree's unsets that are not written yet: the target level's term (fn_7100A19A80, called by
 // fn_7100A1AA20, fn_7100A1B480, fn_7100A1B900 and fn_7100A1E580) and the MIDI channel level's unset (fn_7100A1E880,
 // called by fn_7100A1E700).
@@ -112,8 +141,8 @@ template bool TUnk_A17B50MidiChannelNode::Unset(TUnk_A17B50MidiChannelNode::Sear
 
 // The value tree's sorted Sets (the children arrays of the object, playing id, target id, channel and note levels:
 // fn_7100A1C6E0, fn_7100A1CC00, fn_7100A1CFE0, fn_7100A1D540, fn_7100A1D920), each with its array's GrowArray
-// (fn_7100A1CA20, fn_7100A1CE00, fn_7100A1D360, fn_7100A1D740, fn_7100A1DB20). Their caller, the tree's Set chain
-// from fn_7100A18760, is not identical yet.
+// (fn_7100A1CA20, fn_7100A1CE00, fn_7100A1D360, fn_7100A1D740, fn_7100A1DB20), called by the tree's Set chain from
+// fn_7100A18760.
 template TUnk_A17B50ObjectNode* AkNodeSortedKeyArray<TUnk_A17B50ObjectNode, TUnk_A70410*>::Set(TUnk_A70410*, bool*);
 template TUnk_A17B50PlayingNode* AkNodeSortedKeyArray<TUnk_A17B50PlayingNode, AkUInt32>::Set(AkUInt32, bool*);
 template TUnk_A17B50TargetNode* AkNodeSortedKeyArray<TUnk_A17B50TargetNode, AkUInt32>::Set(AkUInt32, bool*);
