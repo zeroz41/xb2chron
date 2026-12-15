@@ -36,6 +36,13 @@ const TUnk_NodeTiming* TUnk_E54108::fn_7100974E80() {
     return static_cast<TUnk_E54108*>(fn_7100975EB0())->fn_7100974E80();
 }
 
+void TUnk_E54108::fn_7100975180(TUnk_975C60Params& in_rParams) {
+    if (in_rParams.m_eType == 1) {
+        return;
+    }
+    TUnk_975C60::fn_7100975180(in_rParams);
+}
+
 void TUnk_E54108::fn_7100975AE0(bool& out_bOwn, AkInt32& out_value, bool& out_bExtra) {
     out_bOwn = m_bOwnProp49;
     AkInt32* pValue = m_props.FindProp<AkInt32>(0x49);
@@ -98,6 +105,12 @@ void TUnk_E54528::fn_7100A4CB80(AkNodeObjectKey in_id) {
     TUnk_A4BE10** ppChild = m_children.Exists(in_id.m_id);
     if (ppChild) {
         fn_7100A4CB70(*ppChild);
+    }
+}
+
+void TUnk_975C60::fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) {
+    for (TUnk_A4BE10** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        (*it)->fn_71009764A0(in_pGameObj, in_pNode, in_playingID);
     }
 }
 

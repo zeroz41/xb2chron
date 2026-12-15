@@ -57,8 +57,8 @@ struct TUnk_NodeTiming {
 // fn_71009744B0, which restores lbl_7100E54528 and empties its m_children inline); 0x118 bytes. It implements the pure
 // slots of TUnk_E5C258/TUnk_E54528 and adds slots 92..95; slots 93 and 95 are the +0x10 base's type slots. Slots it
 // overrides are named after TUnk_E5C258's entries (its own entries: slot 41 fn_7100974600, 58 fn_7100975680,
-// 59 fn_7100975860).
-class TUnk_E54108 : public TUnk_E54528 {
+// 59 fn_7100975860). TUnk_975C60 implements most of the pure slots; slot 24 is its own (fn_7100975160).
+class TUnk_E54108 : public TUnk_975C60 {
 public:
     TUnk_E54108();
     virtual ~TUnk_E54108();
@@ -79,8 +79,8 @@ public:
     void fn_7100A4F2E0(bool in_bFlag, AkUInt32 in_uValue) override;  // slot 84: fn_7100977140 (forwards to slot 55)
     // slot 85: fn_7100977150 (forwards to slot 56)
     void fn_7100A4F380(bool in_bFlag, const AkUInt64& in_uMask) override;
-    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
-    void fn_71009764A0() override;
+    // Slot 24 (fn_7100975160): nothing for property id 1, else TUnk_975C60's.
+    void fn_7100975180(TUnk_975C60Params& in_rParams) override;
     // Empty (4 bytes, unit_71009743E0): a context calls the first on its node when it takes it and the second before
     // it lets it go (owner class unproven: this class or a base).
     void fn_7100975C20();
@@ -88,15 +88,6 @@ public:
     // 0 (8 bytes, unit_71009743E0, between this class's members); TUnk_E55600's bank reader fn_710097DC40 calls it on
     // itself last and drops the answer (owner placed by address; role unproven).
     AkUInt32 fn_7100975C40();
-    void fn_7100975180() override;
-    void fn_7100976540() override;
-    void fn_7100976700() override;
-    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
-    void fn_7100976980() override;
-    void fn_7100976A80() override;
-    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;
-    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;
-    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;
     void fn_7100A4CE60() override;  // slot 41: fn_7100974600
     void fn_7100A485C0() override;  // slot 58: fn_7100975680
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: fn_7100975860

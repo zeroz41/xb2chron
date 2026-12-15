@@ -26,14 +26,15 @@ public:
     AkInt32 fn_7100A6F8C0();
     void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_7100A6F500
     void fn_7100977320() override;  // slot 3: fn_7100A6F5A0
-    void fn_71009764A0() override;  // slot 23: fn_7100A6EFC0
-    void fn_7100975180() override;  // slot 24: fn_7100A6F100
-    void fn_7100976540() override;  // slot 26: fn_7100A6F160
-    void fn_7100976700() override;  // slot 27: fn_7100A6F1C0
+    void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23: fn_7100A6EFC0
+    void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24: fn_7100A6F100
+    void fn_7100976540(AkReal32 in_fMuteRatio, const TUnk_A43A80Arg* in_pItem, bool in_bIsFromBus) override;  // slot 26: fn_7100A6F160
+    void fn_7100976700(AkReal32 in_fMuteRatio, TUnk_A70410* in_pGameObj, const TUnk_A43A80Arg* in_pItem,
+                       bool in_bFlag) override;  // slot 27: fn_7100A6F1C0
     // slot 28: fn_7100A6F3A0
     void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
     void fn_7100976980() override;  // slot 30: fn_7100A6F4C0
-    void fn_7100976A80() override;  // slot 31: fn_7100A6F280
+    void fn_7100976A80(TUnk_976A80Func in_pFunc, const TUnk_SwitchRtpcKey& in_key, void* in_pCookie) override;  // slot 31: fn_7100A6F280
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32: fn_7100A6F5E0
     void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 33: fn_7100A6F680
     void fn_7100976E20(TUnk_A70410* in_pGameObj) override;  // slot 34: fn_7100A6F720

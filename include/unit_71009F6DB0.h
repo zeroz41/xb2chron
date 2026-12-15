@@ -660,26 +660,14 @@ public:
 };
 
 // table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot
-// fn_7100A083D0), 0 from fn_7100A083C0. A node with children (TUnk_E54528) adding no fields. Its slots 2, 23, 24,
-// 26..28, 30..34 are the same functions TUnk_E54108's table holds (a shared intermediate class is a lead, not
-// applied); slots 21 (fn_71009F7520), 87 and 91 are its own.
-class TUnk_E58FB0 : public TUnk_E54528 {
+// fn_7100A083D0), 0 from fn_7100A083C0. A node with active children (TUnk_975C60, whose bodies fill its slots 2, 3,
+// 23, 24, 26..28 and 30..34) adding no fields; slots 21 (fn_71009F7520), 87 and 91 are its own.
+class TUnk_E58FB0 : public TUnk_975C60 {
 public:
     TUnk_E58FB0();
     virtual ~TUnk_E58FB0();
     static TUnk_E58FB0* fn_71009F7300();
 
-    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
-    void fn_71009764A0() override;
-    void fn_7100975180() override;
-    void fn_7100976540() override;
-    void fn_7100976700() override;
-    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
-    void fn_7100976980() override;
-    void fn_7100976A80() override;
-    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;
-    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;
-    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;
     AkUInt32 fn_71009F7400() override;  // slot 87: 0
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
     AkUInt32 fn_7100A083C0() override;

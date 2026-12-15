@@ -498,6 +498,12 @@ struct AkNodeAuxList;
 // The node's block at +0x68 (made by fn_7100A4D000 from lbl_71011CB4C0's pool; laid out only as far as read here).
 // Role names, not the original's.
 class TUnk_A44420;  // unit_71009F6DB0.h
+// An item of AkNodeChildData::m_activeChildren (0x10 bytes). Role names, not the original's.
+struct AkNodeActiveChild {
+    TUnk_A4BE10* m_pNode;
+    AkUInt32 m_uCount;  // +0x8: 0 for a released place (role unproven)
+};
+
 struct AkNodeChildData {
     AkUInt8 pad_0[8];
     AkUInt32 m_uPending;         // +0x8: fn_7100A52470 keeps the block while non-zero (role unproven)
@@ -510,11 +516,19 @@ struct AkNodeChildData {
     AkUInt8 pad_92[0x16];
     AkUInt16 m_uPendingA;        // +0xA8: same (role unproven)
     AkUInt16 m_uPendingB;        // +0xAA: same (role unproven)
-    AkUInt8 pad_AC[0x14];
+    AkUInt8 pad_AC[0x4];
+    // +0xB0: the children that are active under the node, with a use count each (0: a released place the walks skip);
+    // the parents' slots 2, 3, 24, 26..28 and 30..34 walk it from the last item (TUnk_975C60). Role name.
+    AkNodeArray<AkNodeActiveChild> m_activeChildren;
     AkInt16 m_iActiveCount;      // +0xC0: same while above 0 (role unproven)
     AkUInt8 pad_C2[2];
     AkInt16 m_iUserCount;        // +0xC4: fn_7100A520F0 counts every user (role unproven)
     AkInt16 m_iUserCount2;       // +0xC6: and the in_bBoth ones (role unproven)
+    // +0xC8: flags. Bit 1: fn_7100A4D340 sets it once the node is in the renderer's list; bit 2: set while a parent
+    // walks m_activeChildren (role names, not the original's).
+    AkUInt8 : 1;
+    AkUInt8 m_bInRendererList : 1;
+    AkUInt8 m_bWalkingChildren : 1;
 
     bool IsInUse() const { return m_iActiveCount > 0 || m_iUserCount > 0; }
     bool IsIdle() const { return m_uPendingA == 0 && m_uPendingB == 0 && !m_pPendingList; }
@@ -528,6 +542,23 @@ struct AkNodeChildData {
 struct AkNodeObjectKey;  // unit_71009743E0.h
 struct TUnk_9FA500Record;  // unit_71009F6DB0.h
 class TUnk_A39CA0;         // unit_7100A39CA0.h
+struct TUnk_A43A80Arg;     // unit_7100979E10.h
+struct TUnk_SwitchRtpcKey;  // unit_7100A13620.h
+
+// What the node root's slot 24 hands down by reference (fn_71009FA540 reads all of it: the id and the value word into
+// the target it builds, the flag, then the two floats; lead, inferred: the SDK's NotifParams). Named after the first
+// node body that takes it; role names, not the original's.
+struct TUnk_975C60Params {
+    AkUInt32 m_eType;    // +0x0: the property id (slot 70 tests it; TUnk_E54108 stops at 1)
+    AkUInt32 m_uValue;   // +0x4 (role unproven)
+    bool m_bIsFromBus;   // +0x8: the parents skip children that have an output bus when it is set
+    AkReal32 m_fValue;   // +0xC (role unproven)
+    AkReal32 m_fDelta;   // +0x10 (role unproven)
+};
+
+// What the node root's slot 31 runs for each matching voice (lead, inferred: the SDK's AkForAllPBIFunc). The name is
+// not the original's.
+typedef void (*TUnk_976A80Func)(TUnk_E5BE80* in_pVoice, const TUnk_SwitchRtpcKey& in_key, void* in_pCookie);
 
 // The second argument of the node root's slot 46 (8 bytes, by reference): each node hands its own copy on with its
 // id and whether that id is the record's m_uTargetNodeID. Role names, not the original's.
@@ -590,18 +621,29 @@ public:
     virtual AkUInt32 fn_7100976490();  // 1 (fn_7100976490)
     virtual bool fn_7100977330(AkNodeActionParams& io_params);  // false here
     virtual AkUInt32 fn_71009772D0(AkNodeActionParams& io_params);  // 0 (the layer container reads io_params)
-    virtual void fn_71009764A0() = 0;  // slot 23
-    virtual void fn_7100975180() = 0;  // slot 24
+    // Slot 23: in_pNode's play-to-end for the voices of in_pGameObj / in_playingID (null / 0: all); the voice-level node
+    // (TUnk_E5DA90's fn_7100A6EFC0) filters its voices on them and runs their slot 8, the parents hand it to their
+    // children (lead, inferred: the SDK's PlayToEnd(game object, node, playing id)).
+    virtual void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) = 0;
+    // Slot 24: a property change notification (the voice-level node hands it to each voice's fn_71009FA540; lead,
+    // inferred: the SDK's ParamNotification(NotifParams&)).
+    virtual void fn_7100975180(TUnk_975C60Params& in_rParams) = 0;
     virtual void fn_7100A4CD80();
-    virtual void fn_7100976540() = 0;  // slot 26
-    virtual void fn_7100976700() = 0;  // slot 27
+    // Slots 26/27: a mute ratio for in_pItem's entry (slot 27: only for in_pGameObj's voices; null: all), handed to
+    // the voices' fn_7100A43A30 (lead, inferred: the SDK's two MuteNotification overloads; in_bIsFromBus: slot 26's
+    // parents skip children with an output bus when it is set).
+    virtual void fn_7100976540(AkReal32 in_fMuteRatio, const TUnk_A43A80Arg* in_pItem, bool in_bIsFromBus) = 0;
+    virtual void fn_7100976700(AkReal32 in_fMuteRatio, TUnk_A70410* in_pGameObj, const TUnk_A43A80Arg* in_pItem,
+                               bool in_bFlag) = 0;
     // Slot 28: a value change of property in_id for in_pGameObj (null: all): the node version hands it to its child
     // data's entries (fn_7100976840), the bus version (TUnk_E59980) to fn_7100A9A340, the contexts' (fn_7100A6F3A0) to
     // fn_71009FA770 (roles unproven).
     virtual void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) = 0;
     virtual void fn_71009772E0(AkUInt32 in_id);  // empty; TUnk_E54108 reacts to id 0x21
     virtual void fn_7100976980() = 0;  // slot 30
-    virtual void fn_7100976A80() = 0;  // slot 31
+    // Slot 31: in_pFunc for each voice whose keys match in_key's set levels (the voice-level node's fn_7100A6F280;
+    // in_pCookie goes along). Lead, inferred: the SDK's ForAllPBI(AkForAllPBIFunc, const AkRTPCKey&, void*).
+    virtual void fn_7100976A80(TUnk_976A80Func in_pFunc, const TUnk_SwitchRtpcKey& in_key, void* in_pCookie) = 0;
     // Slots 32..34: the node versions (fn_7100976BA0 / CE0 / E20) pass their arguments on to the entries of their +0x68
     // block's +0xB0 list (the flag masked to bit 0); the bus versions (TUnk_E59980) hand them to fn_7100A9A040 / A140 / A240, which
     // take a game object or null for all (they compare its +0x58, TUnk_A70410::m_id). Roles unproven.
@@ -915,6 +957,28 @@ public:
     }
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_children;  // +0xE0 (role name)
+};
+
+// No table of its own: the level between TUnk_E54528 and the node classes TUnk_E54108, TUnk_E58FB0 and TUnk_E5B198,
+// whose tables all hold its twelve bodies (unit_71009743E0, 0x7100975180..0x7100976F40, first by address
+// fn_7100975180) where TUnk_E54528's table has pure slots (and the bus level, TUnk_E59980, its own). Each hands its
+// slot on to the active children (m_pChildData's m_activeChildren) except slot 23, which walks m_children. Lead,
+// inferred: the SDK's CAkActiveParent<CAkParameterNode>. The name is not the original's.
+class TUnk_975C60 : public TUnk_E54528 {
+public:
+    void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_7100975C60
+    void fn_7100977320() override;  // slot 3: fn_7100975D80
+    void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23
+    void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24
+    void fn_7100976540(AkReal32 in_fMuteRatio, const TUnk_A43A80Arg* in_pItem, bool in_bIsFromBus) override;
+    void fn_7100976700(AkReal32 in_fMuteRatio, TUnk_A70410* in_pGameObj, const TUnk_A43A80Arg* in_pItem,
+                       bool in_bFlag) override;  // slot 27
+    void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;  // slot 28
+    void fn_7100976980() override;  // slot 30
+    void fn_7100976A80(TUnk_976A80Func in_pFunc, const TUnk_SwitchRtpcKey& in_key, void* in_pCookie) override;
+    void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;                         // slot 32
+    void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 33
+    void fn_7100976E20(TUnk_A70410* in_pGameObj) override;                                      // slot 34
 };
 
 // What the node root's slots 82/83 fill and hand to the listed contexts' slot 4 (fn_7100A47350 compares m_nodeKey

@@ -102,14 +102,15 @@ public:
     AKRESULT fn_7100A4CB50(TUnk_A4BE10* in_pChild) override;
     // Slot 14 (fn_7100A003C0): as TUnk_E59D90's, in m_busChildren for a bus key.
     void fn_7100A4CB80(AkNodeObjectKey in_id) override;
-    void fn_71009764A0() override;  // slot 23
-    void fn_7100975180() override;  // slot 24
-    void fn_7100976540() override;  // slot 26
-    void fn_7100976700() override;  // slot 27
+    void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23
+    void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24
+    void fn_7100976540(AkReal32 in_fMuteRatio, const TUnk_A43A80Arg* in_pItem, bool in_bIsFromBus) override;  // slot 26
+    void fn_7100976700(AkReal32 in_fMuteRatio, TUnk_A70410* in_pGameObj, const TUnk_A43A80Arg* in_pItem,
+                       bool in_bFlag) override;  // slot 27
     // slot 28 (fn_71009FE750): fn_7100A9A340 while the bus has an output bus
     void fn_7100976840(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue) override;
     void fn_7100976980() override;  // slot 30
-    void fn_7100976A80() override;  // slot 31
+    void fn_7100976A80(TUnk_976A80Func in_pFunc, const TUnk_SwitchRtpcKey& in_key, void* in_pCookie) override;  // slot 31
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32 (fn_71009FFFB0)
     void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 33 (fn_71009FFFC0)
     void fn_7100976E20(TUnk_A70410* in_pGameObj) override;  // slot 34 (fn_71009FFFD0)
