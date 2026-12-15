@@ -35455,7 +35455,7 @@ _ZN2ml19DrEnvironmentObjLgt19callback_Calc_PointPNS_20DrEnvironmentLgtListEPNS_1
 _ZN2ml19DrEnvironmentObjLgt18callback_Calc_SpotPNS_20DrEnvironmentLgtListEPNS_14DrCalcViewWorkE = .text:0x007F0250; // type:function size:0x4F4 scope:global
 _ZN2ml19DrEnvironmentObjLgt17callback_Calc_NonEPNS_20DrEnvironmentLgtListEPNS_14DrCalcViewWorkE = .text:0x007F0750; // type:function size:0x8 scope:global
 _ZN2ml19DrEnvironmentObjLgt22callback_Calc_LocalIBLEPNS_20DrEnvironmentLgtListEPNS_14DrCalcViewWorkE = .text:0x007F0760; // type:function size:0x8 scope:global
-fn_71007F0780 = .text:0x007F0780; // type:function size:0x1F0 scope:global
+_ZN2ml17DrEnvironmentTime12calcTimeInfoERN2mm4Col3ERffi = .text:0x007F0780; // type:function size:0x1F0 scope:global
 _ZN2ml10DrLightMan12stockDirListEPNS_13DrLightObjDirE = .text:0x007F0970; // type:function size:0x1DC scope:global
 _ZN2ml19DrEnvironmentObjLgt16callback_Ren_NonEPNS_10DrLightObjEPNS_11DrShdLgtManE = .text:0x007F0B50; // type:function size:0x4 scope:global
 _ZN2ml19DrEnvironmentObjLgt18callback_Ren_PointEPNS_10DrLightObjEPNS_11DrShdLgtManE = .text:0x007F0B60; // type:function size:0x4C scope:global
