@@ -68,26 +68,6 @@ public:
     AkUInt32 m_bankID;  // +0x3C (lead, inferred: the bank id; the name is not the original's)
 };
 
-// A counted pointer to a continuation list: a copy takes a reference, the destructor gives it back (lead, inferred: the
-// SDK's CAkSmartPtr<CAkContinuationList>; TUnk_E58418's constructor copies one, its destructor releases it after
-// m_modData). The name is not the original's.
-class TUnk_A06E20Ptr {
-public:
-    TUnk_A06E20Ptr(const TUnk_A06E20Ptr& in_rOther) : m_pList(in_rOther.m_pList) {
-        if (m_pList) {
-            m_pList->fn_7100A06E10();
-        }
-    }
-    ~TUnk_A06E20Ptr() {
-        if (m_pList) {
-            m_pList->fn_7100A06E20();
-            m_pList = 0;
-        }
-    }
-
-    TUnk_A06E20* m_pList;
-};
-
 // table lbl_7100E58418 (0x130 bytes; lead, inferred: CAkActionPlayAndContinue, type 0x503): the play a continuous
 // container posts for its next item. Constructor fn_71009E4790, destructor fn_71009E4840 (D0 fn_71009E4A40), its
 // factory fn_71009E4A70 and slots 9 / 12 (fn_71009E4AC0, fn_71009E50B0) sit in unit_71009DB180; the setters below in

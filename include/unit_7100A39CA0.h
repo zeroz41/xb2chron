@@ -32,6 +32,9 @@ struct TUnk_A39CA0Point {
 // caller's object fill in for it, and whether it counted itself in the context's m_sCount. Role names, not the
 // original's.
 struct TUnk_A39CA0Item {
+    // The list's Init builds its pool items empty (fn_7100A39E40).
+    TUnk_A39CA0Item() : m_pCtx(0), m_bCounted(false) {}
+
     TUnk_E5B720* m_pCtx;                     // +0x0
     AkNodeArray<TUnk_A39CA0Point> m_points;  // +0x8
     bool m_bCounted;                         // +0x18
@@ -93,11 +96,22 @@ public:
     TUnk_A39CA0();   // fn_7100A39CA0
     ~TUnk_A39CA0();  // fn_7100A39CC0
 
+    // Makes the shared object (pool 0) with a list of 4 entries; AK_Fail when it cannot be allocated (callers
+    // fn_7100A2C4C0; role unproven).
+    AKRESULT fn_7100A39E40();
+    // Drops this owner: empties each entry's context's voices (and its m_bStopVoice), deletes the shared object
+    // with its last owner and forgets it (the destructor's body; fn_7100A22F00 calls it; role unproven).
+    void fn_7100A39D80();
+
     TUnk_A39CA0Shared* m_pShared;  // +0x0 (role unproven)
     AkInt32 m_iId;                 // +0x8: -1 when built (role unproven)
 
 private:
     AkUInt8 pad_C[0x4];
 };
+
+// Empty, with no references in code or data (4 bytes between fn_7100A3AC80 and TUnk_E5BCB0's constructor; role
+// unknown).
+void fn_7100A3AD80();
 
 #endif

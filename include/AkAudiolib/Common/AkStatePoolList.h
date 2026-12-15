@@ -152,6 +152,25 @@ template <typename T>
 struct AkKeepPoolList : public AkStatePoolList<T> {
     typedef typename AkStatePoolList<T>::ListItem ListItem;
 
+    // As AkStatePoolList::Init, but each pool item is built (TUnk_A39CA0Shared's list zeroes its items here,
+    // fn_7100A39E40; the plain list's Init leaves them alone: TUnk_E5E8A0::fn_71009F3D20).
+    AKRESULT Init(AkUInt32 in_ulMinNumListItems) {
+        this->m_pvMemStart = static_cast<ListItem*>(fn_710096C370(0, sizeof(ListItem) * in_ulMinNumListItems));
+        if (!this->m_pvMemStart) {
+            return AK_InsufficientMemory;
+        }
+        this->m_pFree = this->m_pvMemStart;
+        this->m_ulMinNumListItems = in_ulMinNumListItems;
+        ListItem* pItem = this->m_pFree;
+        for (AkUInt32 i = 0; i < this->m_ulMinNumListItems; ++i) {
+            AkPlacementNew(&pItem->Item) T;
+            pItem->pNextItem = pItem + 1;
+            ++pItem;
+        }
+        (pItem - 1)->pNextItem = 0;
+        return AK_Success;
+    }
+
     void RemoveAll() {
         while (this->m_pFirst) {
             ListItem* pItem = this->m_pFirst;

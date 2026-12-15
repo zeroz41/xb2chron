@@ -6,6 +6,7 @@
 #include "unit_7100A90F00.h"
 #include "unit_7100A48490.h"  // AkNodeArray
 #include "AK/SoundEngine/Common/AkIndexable.h"  // AkIndexablePtr
+#include "unit_7100A35800.h"  // TUnk_A38D40 (TUnk_A3A390Params::m_ctxs)
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A06DD0, no symbols or RTTI: the names are not the original's.
 
@@ -75,6 +76,84 @@ public:
 
     AkNodeArray<TUnk_A06E20Item> m_items;  // +0x0 (the name is not the original's)
     AkInt32 m_iRefCount;  // +0x10 (the name is not the original's)
+};
+
+// A counted pointer to a continuation list: a copy takes a reference, the destructor gives it back (lead, inferred: the
+// SDK's CAkSmartPtr<CAkContinuationList>; TUnk_E58418's constructor copies one, its destructor releases it after
+// m_modData; play parameters hold one in TUnk_A3A390Params). Attach takes over a reference already raised and releases
+// the one it held; an assignment raises the new one's count first. The name is not the original's.
+class TUnk_A06E20Ptr {
+public:
+    TUnk_A06E20Ptr() : m_pList(0) {}
+    TUnk_A06E20Ptr(const TUnk_A06E20Ptr& in_rOther) : m_pList(in_rOther.m_pList) {
+        if (m_pList) {
+            m_pList->fn_7100A06E10();
+        }
+    }
+    ~TUnk_A06E20Ptr() {
+        if (m_pList) {
+            m_pList->fn_7100A06E20();
+            m_pList = 0;
+        }
+    }
+    TUnk_A06E20Ptr& operator=(TUnk_A06E20* in_pList) {
+        if (in_pList) {
+            in_pList->fn_7100A06E10();
+        }
+        Attach(in_pList);
+        return *this;
+    }
+    void Attach(TUnk_A06E20* in_pList) {
+        TUnk_A06E20* pOld = m_pList;
+        m_pList = in_pList;
+        if (pOld) {
+            pOld->fn_7100A06E20();
+        }
+    }
+
+    TUnk_A06E20* m_pList;
+};
+
+// The continuation parameters of a play (fn_7100A260E0 builds one on its stack; the play parameters point at another,
+// TUnk_97A5F0Params::m_pContParams). Lead, inferred: the SDK's ContParams; role names, not the original's.
+class TUnk_A54640;  // the path (unit_7100A54B80.h)
+// What TUnk_A3A390Params::m_pPathInfo points at: the path a play follows (lead, inferred: the SDK's AkPathInfo; role
+// names, not the original's).
+struct TUnk_A39FA0PathInfo {
+    TUnk_A54640* m_pPath;  // +0x0
+};
+
+// The continuation parameters of a play (0x40 bytes; fn_7100A260E0 builds one on its stack from the play's, the play
+// parameters point at another, TUnk_97A5F0Params::m_pContParams). Lead, inferred: the SDK's ContParams; role names, not
+// the original's.
+struct TUnk_A3A390Params {
+    // Takes in_pFrom's transitions, path and flags (not its list or contexts) and registers this as a user of the
+    // path with the path manager (g_pTickedArray), keeping the path to give back (fn_7100A39FA0).
+    explicit TUnk_A3A390Params(TUnk_A3A390Params* in_pFrom);
+    // Gives the path back to the path manager, releases the contexts and the list (fn_7100A3A030).
+    ~TUnk_A3A390Params();
+
+    TUnk_A90F80* m_pPlayStopTransition;     // +0x0 (role unproven)
+    TUnk_A90F80* m_pPauseResumeTransition;  // +0x8 (role unproven)
+    TUnk_A39FA0PathInfo* m_pPathInfo;       // +0x10
+    TUnk_A06E20Ptr m_spContList;            // +0x18: the continuation list
+    AkUInt32 m_uFadeFlags;                  // +0x20: copied as one word (role unproven)
+    TUnk_A38D40 m_ctxs;                     // +0x28: modulator contexts (role unproven)
+    TUnk_A54640* m_pPath;                   // +0x38: the path this registered with (role name)
+};
+
+struct TUnk_97A5F0Params;  // unit_71009743E0.h
+
+// A continuation list a multi-play node keeps a count on while a play is being set up (fn_7100A260E0 and the switch
+// container's slot 87 make one on the stack). Lead, inferred: the SDK's SafeContinuationList; named after its
+// constructor, the name is not the original's.
+class TUnk_A39F00 {
+public:
+    // Takes the play's continuation list (with a reference) and counts it in in_pNode's list, unless the play is a
+    // plain one (kind 0) or has none (fn_7100A39F00).
+    TUnk_A39F00(TUnk_97A5F0Params& in_rParams, TUnk_E5B8A0* in_pNode);
+
+    TUnk_A06E20Ptr m_spList;  // +0x0
 };
 
 // Empty, with no references in code or data (4 bytes between the list's release and fn_7100A06F20; role unknown).
