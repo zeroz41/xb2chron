@@ -803,6 +803,7 @@ struct SpatialSortedPtrArray : public SpatialPodArray<T*, TPool> {
 };
 
 class SpatialNodeOwner;
+class SpatialManager;  // unit_7100AD42F0.h
 class TUnk_A70410;
 
 // The axis-aligned box around an oriented box (centre in_center, axes in_axisX..Z scaled by in_halfExtents): every
@@ -1231,6 +1232,9 @@ class SpatialNodeOwner {
 public:
     // The key of its node's root owner (TUnk_E60558.cpp's unit; 8 bytes: a tail call to m_node.fn_7100B106A0()).
     unsigned long long fn_7100B01120();
+    // in_fDefault adjusted for this owner (TUnk_E60558.cpp's unit, 0xB8 bytes, not written yet; the tasks' slot 2
+    // (fn_7100B405B0, fn_7100B40D60) hand its result to the SpatialItemProcessor constructor; role unproven).
+    float fn_7100B08DE0(SpatialManager* in_pManager, float in_fDefault);
     // The functions below are in TUnk_E60558.cpp's unit (roles read from their code; the names stay fn_<addr>).
     bool fn_7100B01110();  // m_bActive
     // The shape with m_id in_id among the shapes its root reads (fn_7100B107F0), or null.

@@ -40,7 +40,7 @@ AkReal32 SpatialPathSet::fn_7100B498A0() {
 }
 
 SpatialItemProcessor::SpatialItemProcessor(AkUInt32 in_uValue, AkUInt32 in_uFirst, AkUInt32 in_uSecond,
-                                           SpatialContextData* in_pData, AkReal32 in_fFirst, AkReal32 in_fSecond,
+                                           SpatialItemB8* in_pData, AkReal32 in_fFirst, AkReal32 in_fSecond,
                                            AkReal32 in_fThird)
     : m_pData(in_pData),
       m_uOrderA(in_uFirst < 4 ? in_uFirst : 4),

@@ -487,9 +487,10 @@ struct TUnk_TrackerPending {
 // Seven words the tracker keeps at +0x70 (built as -1, -1, -1, -1, 0, 0, 0; fn_7100A73480 copies one in).
 struct TUnk_TrackerState {
     // The last two words are a value-initialized pair: the original zeroes them with one unaligned 8-byte store.
-    TUnk_TrackerState() : m_uA(-1), m_uB(-1), m_uC(-1), m_uD(-1), m_uE(0), m_pair() {}
-    AkUInt32 m_uA;
-    AkUInt32 m_uB;
+    TUnk_TrackerState() : m_uOwnerKey(-1), m_uC(-1), m_uD(-1), m_uE(0), m_pair() {}
+    // +0x0: the key of the game object's SpatialNodeOwner (the spatial tasks look it up with
+    // SpatialManager::fn_7100B15380; the name is not the original's)
+    AkUInt64 m_uOwnerKey;
     AkUInt32 m_uC;
     AkUInt32 m_uD;
     AkUInt32 m_uE;

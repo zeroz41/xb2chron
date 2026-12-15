@@ -77,6 +77,10 @@ public:
     bool fn_7100AF84E0(const SpatialVec3d& in_to, const SpatialVec3d& in_from, float in_fFirst, float in_fSecond);
     // Removes the direct path (the first one) if there is one.
     void fn_7100AF8590();
+    // Re-aims every path at the shapes that moved: with in_pFrom, each path's start is that shape's fn_7100AEBC30 of
+    // its first point; with in_pTo, its end; then fn_7100AF85E0 on it (null: unchanged side). Read from its code; the
+    // tasks' slot 3 (fn_7100B406C0, fn_7100B408F0, fn_7100B40B40) call it (not written yet; roles unproven).
+    void fn_7100AFAFC0(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo);
 
     unsigned char pad_8[0x21];
     // +0x29: the first path is the direct one (fn_7100AF84E0); SpatialNodeOwner::fn_7100B01E20 then measures
