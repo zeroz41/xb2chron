@@ -21,7 +21,7 @@ AKRESULT TUnk_9F3320::fn_71009EBE60() {
 void TUnk_9F3320::fn_71009EBEC0() {
     fn_71009EBF40();
     m_bankList.fn_71009F6650();
-    m_mediaRelease.fn_71009F3E60();
+    m_media.fn_71009F3E60();
     m_media.Term();
     fn_71009EC140();
     m_reader.fn_71009F8B30();
@@ -157,7 +157,7 @@ AKRESULT TUnk_9F3320::fn_71009ED3C0(TUnk_9EFBA0Item& in_rItem) {
         if (--pEntry->m_uRefCount == 0) {
             TUnk_9F3320* pBankMgr = g_pBankManager;
             AkAutoLock<CAkLock> bankLock(pBankMgr->m_lock);
-            pBankMgr->m_mediaRelease.fn_71009F3900(pEntry->m_uMediaID);
+            pBankMgr->m_media.fn_71009F3900(pEntry->m_uMediaID);
         } else {
             eResult = AK_Fail;
         }
@@ -215,6 +215,36 @@ AKRESULT TUnk_9F3320::fn_71009EE4B0(AkUInt32 in_uSize, TUnk_9EB7D0* in_pSlot) {
     return eResult;
 }
 
+AKRESULT TUnk_9F3320::fn_71009EE800(TUnk_9EB7D0* in_pSlot, AkUInt32 in_uSize, bool in_bInPlace) {
+    if (in_pSlot->m_uNumMedia) {
+        AkUInt32 uSkipped;
+        m_reader.fn_71009F9240(in_uSize, uSkipped);
+        return AK_Success;
+    }
+    AkUInt32 uNumMedia = in_uSize / sizeof(TUnk_9F6480Media);
+    AkUInt32 uSize = uNumMedia * sizeof(TUnk_9F6480Media);
+    AKRESULT eResult = AK_Success;
+    if (in_bInPlace) {
+        const TUnk_9F6480Media* pMedia = static_cast<const TUnk_9F6480Media*>(m_reader.fn_71009F8DC0(uSize));
+        if (!in_pSlot->m_pMedia) {
+            in_pSlot->m_pMedia = const_cast<TUnk_9F6480Media*>(pMedia);
+        }
+        m_reader.fn_71009F91B0();
+    } else {
+        in_pSlot->m_pMedia = static_cast<TUnk_9F6480Media*>(fn_710096C370(0, uSize));
+        if (in_pSlot->m_pMedia) {
+            in_pSlot->m_bOwnsMedia = true;
+            m_reader.fn_71009F91F0(in_pSlot->m_pMedia, uSize);
+        } else {
+            eResult = AK_InsufficientMemory;
+        }
+    }
+    if (in_pSlot->m_pMedia) {
+        in_pSlot->m_uIndexSize = uNumMedia;
+    }
+    return eResult;
+}
+
 AKRESULT TUnk_9F3320::fn_71009EFA20(AkUInt32 in_uSize) {
     if (!in_uSize) {
         return AK_Success;
@@ -232,6 +262,38 @@ AKRESULT TUnk_9F3320::fn_71009EFA20(AkUInt32 in_uSize) {
         eResult = fn_71009D42C0(pszCopy);
     }
     m_reader.fn_71009F91B0();
+    return eResult;
+}
+
+AKRESULT TUnk_9F3320::fn_71009EFBA0(TUnk_9EFBA0Item* in_pItem, AkUInt32 in_eArg, bool in_bArg4, bool in_bArg5) {
+    TUnk_9F67C0Key key = in_pItem->BankKey();
+    TUnk_9F6480::s_lock.Lock();
+    TUnk_9EB7D0* pSlot = m_bankList.fn_71009F67C0(key, 0);
+    if (pSlot) {
+        __atomic_fetch_add(&pSlot->m_iRefCount, 1, __ATOMIC_SEQ_CST);
+        if (in_bArg4) {
+            ++pSlot->m_uPrepareCount;
+        }
+        if (in_eArg == 2) {
+            TUnk_9F6480::s_lock.Unlock();
+            return AK_Success;
+        }
+        bool bPrepared = pSlot->m_bMediaPrepared;
+        TUnk_9F6480::s_lock.Unlock();
+        if (bPrepared) {
+            return AK_Success;
+        }
+        in_eArg = 3;
+    } else {
+        TUnk_9F6480::s_lock.Unlock();
+    }
+    TUnk_9EB7D0* pNewSlot = 0;
+    AKRESULT eResult = fn_71009ED660(in_pItem, &pNewSlot, in_eArg, in_bArg4, in_bArg5);
+    if (eResult == AK_Success) {
+        m_bankList.fn_71009F66A0(key, 0, pNewSlot);
+    } else if (eResult != AK_BankAlreadyLoaded && pNewSlot) {
+        pNewSlot->fn_71009EBA20(false);
+    }
     return eResult;
 }
 
@@ -325,4 +387,67 @@ template AKRESULT TUnk_9F3320::fn_71009F0760<TUnk_E5A308>(const TUnk_9EE920Secti
 template AKRESULT TUnk_9F3320::fn_71009F0760<TUnk_E59408>(const TUnk_9EE920Section&, TUnk_9EB7D0*, TUnk_A1F340*&);
 
 void TUnk_9F3320::fn_71009F3080(AkUInt32 in_uID, AkUInt32 in_uArg, AkUInt32 in_eKind) {
+}
+
+inline void TUnk_9F33E0::ReleaseOwnedItems() {
+    TUnk_9F3CF0* pPrev = 0;
+    TUnk_9F3CF0* pItem = m_pItems;
+    while (pItem) {
+        if (pItem->m_eType == 4 || pItem->m_eType == 1) {
+            if (m_pItems == pItem) {
+                m_pItems = pItem->m_pNextItem;
+            } else {
+                pPrev->m_pNextItem = pItem->m_pNextItem;
+            }
+            // read between the two checks: the original reuses the unlinked next (read before them, it is hoisted out
+            // of both arms; after the last-item store, reloaded)
+            TUnk_9F3CF0* pNext = pItem->m_pNextItem;
+            if (m_pLastItem == pItem) {
+                m_pLastItem = pPrev;
+            }
+            pItem->fn_71009F3CF0();
+            fn_710096C3B0(16, pItem);
+            pItem = pNext;
+        } else {
+            pPrev = pItem;
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    m_pLastItem = 0;
+    m_pItems = 0;
+}
+
+void TUnk_9F3320::fn_71009F35A0(AkUInt32* in_pArg) {
+    fn_71009F35C0(in_pArg);
+}
+
+void TUnk_9F3320::fn_71009F38E0(AkUInt32 in_uID) {
+    fn_71009F3240(in_uID);
+}
+
+void TUnk_9F3E60::fn_71009F3900(AkUInt32 in_uID) {
+    if (!m_list.m_buckets.m_length) {
+        return;
+    }
+    AkUInt32 uIdx = in_uID % m_list.m_buckets.m_length;
+    AkIdHashList<TUnk_9F33E0>::Item* pItem = m_list.m_buckets.m_items[uIdx];
+    AkIdHashList<TUnk_9F33E0>::Item* pPrev = 0;
+    while (pItem) {
+        if (pItem->key == in_uID) {
+            break;
+        }
+        pPrev = pItem;
+        pItem = pItem->pNextItem;
+    }
+    if (!pItem) {
+        return;
+    }
+    if (pPrev) {
+        pPrev->pNextItem = pItem->pNextItem;
+    } else {
+        m_list.m_buckets.m_items[uIdx] = pItem->pNextItem;
+    }
+    pItem->item.ReleaseOwnedItems();
+    fn_710096C3B0(0, pItem);
+    --m_list.m_uCount;
 }

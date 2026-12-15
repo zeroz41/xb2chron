@@ -58,6 +58,7 @@ enum AKRESULT {
     AK_PlayingIDNotFound = 94,  // no source of the playing id reports a position (TUnk_1CA660::fn_7100A5A980; the SDK's name, inferred)
     AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
     AK_FileNotFound = 66,
+    AK_BankAlreadyLoaded = 69,  // a bank load finding its slot taken (fn_71009EFBA0 keeps the slot then; the SDK's name, inferred)
     AK_RenderedFX = 71,  // an FX slot marked rendered (TUnk_A0B2C0::fn_7100A0BF40; the SDK's name for 71, inferred)
     // The node slot 37 answer the voice count passes up (TUnk_E59980::fn_7100A4ACF0 keeps an earlier failure over it);
     // the SDK's name for 80 (inferred).
