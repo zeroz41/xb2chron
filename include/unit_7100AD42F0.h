@@ -8,6 +8,7 @@
 #include "unit_7100A66EA0.h"
 #include "AkAudiolib/Common/AkHashTable.h"  // AkJobResult
 #include "source/SpatialAudio/Common/AkGeometrySet.h"  // SpatialVec3f, SpatialVec3d
+#include "AkAudiolib/Common/AkPoolKeyArray.h"
 
 // Wwise (Audiokinetic) spatial-audio file after the hardware Opus file unit_7100AD1A60 (settings helpers, the manager
 // job fn_7100AD43A0, the handlers fn_7100AD6D00 registers, component builders, out-of-line template instances), with
@@ -106,20 +107,18 @@ public:
     AkPoolArray<TUnk_B35C00, 9> m_entries;  // +0x10 (the name is not the original's)
     bool m_bSet;                             // +0x20 (role unproven; not the original's name)
 };
-// The 0x10-byte items of TUnk_B383E0's inner arrays: a key first (fn_7100B39380 removes the items of a key from every
-// inner array; role unknown, the names are not the original's).
-struct TUnk_B383E0Item {
-    AkUInt64 m_key;    // +0x0 (role unproven)
-    AkUInt64 m_value;  // +0x8 (role unproven)
-};
 // A 0x10-byte value with an out-of-line destructor (TUnk_<destructor>, unit_7100B37200; role unknown): a pool-9 array
-// of pool-9 arrays; the destructor terms each inner array, then the outer one.
+// of pool-9 key arrays (key, value: fn_7100B38960 stores an object under its first field as the key; the value's type
+// is not recovered); the destructor terms each inner array, then the outer one.
 class TUnk_B383E0 {
 public:
     TUnk_B383E0();   // fn_7100B383D0: empty (out of line; SpatialManager's +0x78 GrowArray calls it)
     ~TUnk_B383E0();  // fn_7100B383E0
+    // Removes the item of in_key from every inner array; whether one was removed (caller fn_7100B16560, which runs it
+    // over SpatialManager's +0x78 values; role unproven).
+    bool fn_7100B39380(AkUInt64 in_key);
 
-    AkPoolArray<AkPoolArray<TUnk_B383E0Item, 9>, 9> m_lists;  // +0x0 (the name is not the original's)
+    AkPoolArray<AkPoolKeyArray<AkUInt64, AkUInt64, 9>, 9> m_lists;  // +0x0 (the name is not the original's)
 };
 // The items of SpatialManager's arrays at +0x78 / +0x88 (fn_7100B163A0 terms both; role names, not the original's).
 struct TUnk_B163A0Item {

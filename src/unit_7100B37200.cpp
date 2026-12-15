@@ -5,11 +5,24 @@
 TUnk_B383E0::TUnk_B383E0() {}
 
 TUnk_B383E0::~TUnk_B383E0() {
-    for (AkPoolArray<TUnk_B383E0Item, 9>* it = m_lists.m_pItems; it != m_lists.m_pItems + m_lists.m_uLength; ++it) {
+    for (AkPoolKeyArray<AkUInt64, AkUInt64, 9>* it = m_lists.m_pItems; it != m_lists.m_pItems + m_lists.m_uLength;
+         ++it) {
         it->Term();
     }
     m_lists.Term();
 }
+
+bool TUnk_B383E0::fn_7100B39380(AkUInt64 in_key) {
+    bool bRemoved = false;
+    for (AkPoolKeyArray<AkUInt64, AkUInt64, 9>* it = m_lists.m_pItems; it != m_lists.m_pItems + m_lists.m_uLength;
+         ++it) {
+        bRemoved |= it->Unset(in_key);
+    }
+    return bRemoved;
+}
+
+// fn_7100B394A0: the key array's Set, out of line (its caller fn_7100B38960 is not written yet).
+template AkUInt64* AkPoolKeyArray<AkUInt64, AkUInt64, 9>::Set(AkUInt64 in_key);
 
 void TUnk_B36EE0::fn_7100B37320() {
     m_bSet = false;
