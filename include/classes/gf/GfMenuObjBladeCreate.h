@@ -61,8 +61,8 @@ public:
         GfMenuDriverList* m_driverList;
         // 0x70: the core crystal list (initialize creates it with GfMenuItemList::create and hands it to the crystal
         // page's GfMenuItemAdapters; DriverSelectListener sets it up with the box's type 0xB items); finalize
-        // releases it
-        GfMenuItemList* pad_48;
+        // releases it (the name is not the original's)
+        GfMenuItemList* m_crystalList;
         // 0x78: the booster list: BoosterNumListener's open caps the number at its selected item's count
         GfMenuItemList* m_boosterList;
         GfBladeCreate m_bladeCreate;  // 0x80
