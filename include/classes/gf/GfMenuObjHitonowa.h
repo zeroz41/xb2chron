@@ -60,7 +60,7 @@ public:
     // new object, 0 for another kind
     unsigned int createNpcObj(unsigned int id, unsigned int kind);
     // Placeholder (0x710049A1D0, this class's unit): the child of LAY_main that holds icons of the given kind
-    // (complete, group a/b/c), 0 for any other kind; fn_710049CAE0 calls it, createNpcObj inlines it
+    // (complete, group a/b/c), 0 for any other kind; MainListener::reciveEvent calls it, createNpcObj inlines it
     unsigned int fn_710049A1D0(unsigned int kind);
     // the order addNpc's std::sort gives a list: ascending GfDataHitonowa::getEntryOn (the name is the original's, from
     // the sort's template arguments; stateless)

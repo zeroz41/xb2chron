@@ -198,7 +198,7 @@ void GfMenuObjHitonowa::setupGame() {
 
 namespace {
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E392F8). The layout each icon kind is
-// duplicated under; initialize, fn_710049A1D0 and fn_710049CAE0 index it by kind.
+// duplicated under; initialize, fn_710049A1D0 and MainListener::reciveEvent index it by kind.
 const char* const sIconGroupLayouts[4] = {"LAY_icon_complete", "LAY_icon_group_a", "LAY_icon_group_b", "LAY_icon_group_c"};
 }  // namespace
 
