@@ -20,12 +20,18 @@
 // What fn_7100B13DA0 takes (message 9, fn_7100AD7B70): three arrays with 16-bit counts; fn_7100B13DA0 takes them
 // over and clears the fields (it frees each +0x20 entry's +0x8 pointer). The layout reads like Wwise's
 // AkGeometryParams (triangles, vertices, surfaces; inferred). The names are not the original's.
+// One of TUnk_B13DA0's 0x10-byte surfaces: a name block at +0x8 (pool 10) that message 9's cleanup fn_7100AD7BC0 frees
+// (inferred: the SDK's AkAcousticSurface and its strName). The names are not the original's.
+struct SpatialSurfaceEntry {
+    AkUInt8 pad_0[0x8];
+    char* m_pName;  // +0x8
+};
 struct TUnk_B13DA0 {
     void* m_pTriangles;        // +0x0
     AkUInt16 m_uNumTriangles;  // +0x8
     void* m_pVertices;         // +0x10
     AkUInt16 m_uNumVertices;   // +0x18
-    void* m_pSurfaces;         // +0x20: 0x10-byte entries
+    SpatialSurfaceEntry* m_pSurfaces;  // +0x20
     AkUInt16 m_uNumSurfaces;   // +0x28
 };
 // What fn_7100B142C0 takes (message 11, fn_7100AD7CD0): the set id it looks up at +0x40 (-1: none). The layout reads
@@ -34,6 +40,10 @@ struct TUnk_B13DA0 {
 struct TUnk_B142C0 {
     AkUInt8 pad_0[0x40];
     AkUInt64 m_geometrySetID;  // +0x40
+};
+// What fn_7100B153C0 takes (message 17, fn_7100AD81C0) by address; content not read yet.
+struct TUnk_B153C0 {
+    AkUInt8 pad_0[0x50];
 };
 // Messages 9 and 11 (fn_7100AD6D00): an id, then the parameters handed on by address.
 struct TUnk_AD7B70 {
@@ -83,6 +93,15 @@ public:
     AKRESULT fn_7100B15DB0();
     // Releases item, unchains it and gives it back to pool 9.
     void fn_7100B16480(SpatialItemB8* item);
+    // Queues in_pTask (from the queue at +0x1E8) with in_iPriority and marks it scheduled; false when there is no room
+    // (fn_7100B3F550, unit_7100B3E0C0's file; that it is this class's is inferred from fn_7100AD43A0 passing the
+    // manager).
+    bool fn_7100B3F550(AkInt32 in_iPriority, TUnk_E60718* in_pTask);
+    // AkGeometrySet.cpp's unit, called by the message handlers (roles unproven):
+    void fn_7100B18E40(AkUInt64 in_id);  // message 14 (fn_7100AD7F40) for an id other than -1
+    void fn_7100B19090();                // message 14 for the id -1
+    // message 17 (fn_7100AD81C0): the id, the message's parameters and its buffer's block
+    void fn_7100B153C0(AkUInt64 in_id, TUnk_B153C0* in_pParams, void* in_pData);
 
     // +0x0: the owners by m_key (fn_7100B16860, the same lookup, hands one to SpatialNodeOwner::fn_7100B01120)
     SpatialNodeOwner** m_ppBuckets;
@@ -98,7 +117,11 @@ public:
     SpatialItemB8* m_items;
     AkUInt8 pad_C8[0x4];
     bool m_bDirty;  // +0xCC: set by the message handlers fn_7100B14780 / fn_7100B15950 (role unproven)
-    AkUInt8 pad_CD[0x207];
+    AkUInt8 pad_CD[0x117];
+    // +0x1E4: ten times it is added to the priority of a task started for a slot with a value (the task starters
+    // fn_7100ADC2B0 etc.; role unproven, the name is not the original's)
+    AkInt32 m_iTaskBias;
+    AkUInt8 pad_1E8[0xEC];
     AkUInt8 m_uDirtyFlags;  // +0x2D4: or-ed in by fn_7100ADAB70; any bit makes fn_7100ADACD0 true (role unproven)
     AkUInt8 pad_2D5[0x1B];
 };
@@ -142,6 +165,72 @@ void fn_7100AD7B70(TUnk_AD7B70* in_pMsg);
 void fn_7100AD7C80(const AkUInt64* in_pID);
 void fn_7100AD7CD0(TUnk_AD7CD0* in_pMsg);
 void fn_7100AD7D20(const AkUInt64* in_pID);
+// The cleanup of the messages that own nothing (fn_7100AD6D00 registers it for all but 3, 9, 13 and 17): does nothing.
+void fn_7100AD6A50(void* in_pMsg);
+// Message 9's cleanup (fn_7100AD6D00 registers it with fn_7100AD7B70): frees the parameters' blocks (pool 10: the
+// triangles, the vertices, each surface's name, the surfaces) and clears them.
+void fn_7100AD7BC0(TUnk_AD7B70* in_pMsg);
+
+// A block a message may carry (pool 9; freed by the message's cleanup when m_bOwned). Role names, not the original's.
+struct SpatialMsgBuffer {
+    void Term() {
+        if (m_pData && m_bOwned) {
+            fn_710096C3B0(9, m_pData);
+            m_bOwned = false;
+        }
+        m_pData = NULL;
+    }
+
+    void* m_pData;
+    bool m_bOwned;
+};
+// Message 3 (fn_7100AD7720, cleanup fn_7100AD7830): its buffer at +0x60 (the rest not typed yet).
+struct TUnk_AD7720 {
+    AkUInt8 pad_0[0x60];
+    SpatialMsgBuffer m_buffer;  // +0x60
+};
+void fn_7100AD7830(TUnk_AD7720* in_pMsg);
+// Message 13 (fn_7100AD7D70, cleanup fn_7100AD7EF0): its buffer at +0x48 (the rest not typed yet).
+struct TUnk_AD7D70 {
+    AkUInt8 pad_0[0x48];
+    SpatialMsgBuffer m_buffer;  // +0x48
+};
+void fn_7100AD7EF0(TUnk_AD7D70* in_pMsg);
+// Message 17 (fn_7100AD81C0, cleanup fn_7100AD8240): an id, parameters by address and a buffer; dirty flag 4.
+struct TUnk_AD81C0 {
+    AkUInt64 m_id;
+    TUnk_B153C0 m_params;       // +0x8
+    SpatialMsgBuffer m_buffer;  // +0x58
+};
+void fn_7100AD81C0(TUnk_AD81C0* in_pMsg);
+void fn_7100AD8240(TUnk_AD81C0* in_pMsg);
+// Message 7 (fn_7100AD7A10): a game object, a shape and a value for the object's tracker (role unproven).
+struct TUnk_AD7A10 {
+    AkUInt64 m_gameObjID;
+    AkUInt64 m_shapeID;  // +0x8
+    AkReal32 m_fValue;   // +0x10
+};
+void fn_7100AD7A10(const TUnk_AD7A10* in_pMsg);
+// Message 14 (fn_7100AD7F40): an id (-1: all, fn_7100B19090; role unproven); dirty flag 2.
+void fn_7100AD7F40(const AkUInt64* in_pID);
+// Messages 15, 24, 19 and 20: a game object, then what its tracker (TUnk_E5E048, built when missing) takes.
+struct TUnk_AD7FA0 {
+    AkUInt64 m_gameObjID;
+    AkUInt64 m_uValue;  // +0x8: the tracker's m_uLastId
+};
+void fn_7100AD7FA0(const TUnk_AD7FA0* in_pMsg);  // also sets the tracker's m_bFlagD
+void fn_7100AD8070(const AkUInt64* in_pGameObjID);  // clears the tracker's m_bFlagD
+struct TUnk_AD82E0 {
+    AkUInt64 m_gameObjID;
+    AkUInt32 m_uKey;  // +0x8: handed to fn_7100A71280
+};
+void fn_7100AD82E0(const TUnk_AD82E0* in_pMsg);
+struct TUnk_AD83C0 {
+    AkUInt64 m_gameObjID;
+    AkReal32 m_fLevel;  // +0x8: handed to fn_7100A71400
+};
+void fn_7100AD83C0(const TUnk_AD83C0* in_pMsg);
+
 // Handlers of messages 25, 16 and 18 (fn_7100AD6D00), the same form: dirty flag 2, post, hand over.
 void fn_7100AD8120(const TUnk_AD7B20* in_pMsg);
 void fn_7100AD8170(const AkUInt64* in_pID);
@@ -179,6 +268,8 @@ struct SpatialPairRecord {
     ~SpatialPairRecord() { fn_7100ADF110(); }
     // Empties both groups under g_spatialPairLock's write lock (callers in unit_7100ADFE40).
     void fn_7100ADF110();
+    // Runs TUnk_ADE120::fn_7100ADE220 with in_pSide on both groups (no callers seen).
+    void fn_7100ADF2D0(const TUnk_AEDA30* in_pSide);
     // Removes in_key's entries (fn_7100ADF180, unit_7100AD42F0; SpatialPairStore::fn_7100AE0840 runs it on every
     // record, then frees the records left empty).
     void fn_7100ADF180(AkUInt64 in_key);

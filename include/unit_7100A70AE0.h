@@ -554,6 +554,8 @@ public:
     // m_iCount9 > 0, else fn_7100A71DC0's answer (caller fn_7100B01140).
     bool fn_7100A71D90();
     bool fn_7100A71DC0();
+    // Takes a shape id and a value (caller fn_7100AD7A10, message 7; role unproven).
+    void fn_7100A744E0(AkUInt64 in_shapeID, AkReal32 in_fValue);
     // Sets m_fLevel and m_bLevelChanged when the level changes (caller fn_7100AD83C0).
     void fn_7100A71400(AkReal32 in_fLevel);
     // Whether the pool-9 block at +0x100 holds items (callers fn_7100B02C20, fn_7100B03380).

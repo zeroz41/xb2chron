@@ -30,12 +30,73 @@ AkJobResult fn_7100AD4390() {
     return fn_7100AD43A0(g_pSpatialManager);
 }
 
+void fn_7100AD6A50(void* in_pMsg) {}
+
+// The game object's tracker, built (pool 4) when it has none; null when it cannot be built. Inline in the message
+// handlers (the steps fn_7100ADAA20 takes for its component).
+static inline TUnk_E5E048* GetTracker(TUnk_A70410* in_pGameObj) {
+    TUnk_E5E048* pTracker = in_pGameObj->m_pTracker;
+    if (!pTracker) {
+        pTracker = AkNew(4, TUnk_E5E048);
+        if (!pTracker)
+            return NULL;
+        in_pGameObj->m_pTracker = pTracker;
+        pTracker->m_pGameObj = in_pGameObj;
+        if (pTracker->fn_71009DA480(in_pGameObj->m_id) != AK_Success) {
+            AkDelete(4, pTracker);
+            in_pGameObj->m_pTracker = NULL;
+            return NULL;
+        }
+    }
+    return pTracker;
+}
+
+void fn_7100AD7830(TUnk_AD7720* in_pMsg) {
+    in_pMsg->m_buffer.Term();
+}
+
+void fn_7100AD7A10(const TUnk_AD7A10* in_pMsg) {
+    TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+    if (!pGameObj)
+        return;
+    g_pSpatialManager->m_uDirtyFlags |= 8;
+    fn_7100ADABC0();
+    SpatialNodeShape* pShape = g_pSpatialManager->fn_7100B16820(in_pMsg->m_shapeID);
+    if (!pShape)
+        return;
+    pShape->fn_7100AEE600(in_pMsg->m_gameObjID);
+    TUnk_E5E048* pTracker = GetTracker(pGameObj);
+    if (pTracker)
+        pTracker->fn_7100A744E0(in_pMsg->m_shapeID, in_pMsg->m_fValue);
+}
+
 void fn_7100AD7B20(const TUnk_AD7B20* in_pMsg) {
     fn_7100ADAB70(8)->fn_7100B198E0(in_pMsg->m_idA, in_pMsg->m_idB, in_pMsg->m_fValue);
 }
 
 void fn_7100AD7B70(TUnk_AD7B70* in_pMsg) {
     fn_7100ADAB70(2)->fn_7100B13DA0(in_pMsg->m_id, &in_pMsg->m_params);
+}
+
+void fn_7100AD7BC0(TUnk_AD7B70* in_pMsg) {
+    TUnk_B13DA0& params = in_pMsg->m_params;
+    if (params.m_pTriangles)
+        fn_710096C3B0(10, params.m_pTriangles);
+    if (params.m_pVertices)
+        fn_710096C3B0(10, params.m_pVertices);
+    if (params.m_pSurfaces) {
+        for (AkUInt32 i = 0; i < params.m_uNumSurfaces; ++i) {
+            if (params.m_pSurfaces[i].m_pName)
+                fn_710096C3B0(10, params.m_pSurfaces[i].m_pName);
+        }
+        fn_710096C3B0(10, params.m_pSurfaces);
+    }
+    params.m_uNumTriangles = 0;
+    params.m_pTriangles = NULL;
+    params.m_uNumVertices = 0;
+    params.m_pVertices = NULL;
+    params.m_uNumSurfaces = 0;
+    params.m_pSurfaces = NULL;
 }
 
 void fn_7100AD7C80(const AkUInt64* in_pID) {
@@ -52,6 +113,40 @@ void fn_7100AD7D20(const AkUInt64* in_pID) {
     fn_7100ADAB70(2)->fn_7100B14780(id);
 }
 
+void fn_7100AD7EF0(TUnk_AD7D70* in_pMsg) {
+    in_pMsg->m_buffer.Term();
+}
+
+void fn_7100AD7F40(const AkUInt64* in_pID) {
+    AkUInt64 id = *in_pID;
+    g_pSpatialManager->m_uDirtyFlags |= 2;
+    fn_7100ADABC0();
+    if (id != (AkUInt64)-1)
+        g_pSpatialManager->fn_7100B18E40(id);
+    else
+        g_pSpatialManager->fn_7100B19090();
+}
+
+void fn_7100AD7FA0(const TUnk_AD7FA0* in_pMsg) {
+    TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+    if (!pGameObj)
+        return;
+    TUnk_E5E048* pTracker = GetTracker(pGameObj);
+    if (pTracker) {
+        pTracker->m_uLastId = in_pMsg->m_uValue;
+        pTracker->m_bFlagD = true;
+    }
+}
+
+void fn_7100AD8070(const AkUInt64* in_pGameObjID) {
+    TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(*in_pGameObjID);
+    if (!pGameObj)
+        return;
+    TUnk_E5E048* pTracker = GetTracker(pGameObj);
+    if (pTracker)
+        pTracker->m_bFlagD = false;
+}
+
 void fn_7100AD8120(const TUnk_AD7B20* in_pMsg) {
     fn_7100ADAB70(2)->fn_7100B15950(in_pMsg->m_idA, in_pMsg->m_idB, in_pMsg->m_fValue);
 }
@@ -61,9 +156,38 @@ void fn_7100AD8170(const AkUInt64* in_pID) {
     fn_7100ADAB70(2)->fn_7100B15A20(id);
 }
 
+void fn_7100AD81C0(TUnk_AD81C0* in_pMsg) {
+    g_pSpatialManager->m_uDirtyFlags |= 4;
+    fn_7100ADABC0();
+    g_pSpatialManager->fn_7100B153C0(in_pMsg->m_id, &in_pMsg->m_params, in_pMsg->m_buffer.m_pData);
+    in_pMsg->m_buffer.Term();
+}
+
+void fn_7100AD8240(TUnk_AD81C0* in_pMsg) {
+    in_pMsg->m_buffer.Term();
+}
+
 void fn_7100AD8290(const AkUInt64* in_pID) {
     AkUInt64 id = *in_pID;  // read before the manager is posted
     fn_7100ADAB70(2)->fn_7100B18B00(id);
+}
+
+void fn_7100AD82E0(const TUnk_AD82E0* in_pMsg) {
+    TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+    if (!pGameObj)
+        return;
+    TUnk_E5E048* pTracker = GetTracker(pGameObj);
+    if (pTracker)
+        pTracker->fn_7100A71280(in_pMsg->m_uKey);
+}
+
+void fn_7100AD83C0(const TUnk_AD83C0* in_pMsg) {
+    TUnk_A70410* pGameObj = g_pObjectRegistry->fn_7100A67720(in_pMsg->m_gameObjID);
+    if (!pGameObj)
+        return;
+    TUnk_E5E048* pTracker = GetTracker(pGameObj);
+    if (pTracker)
+        pTracker->fn_7100A71400(in_pMsg->m_fLevel);
 }
 
 void fn_7100ADA550(const SpatialLimitMsg* in_pMsg) {
@@ -238,6 +362,11 @@ void SpatialPairRecord::fn_7100ADF110() {
     m_first.fn_7100ADE120();
     m_second.fn_7100ADE120();
     g_spatialPairLock.UnlockWrite();
+}
+
+void SpatialPairRecord::fn_7100ADF2D0(const TUnk_AEDA30* in_pSide) {
+    m_first.fn_7100ADE220(in_pSide);
+    m_second.fn_7100ADE220(in_pSide);
 }
 
 SpatialVec3f TUnk_ADF580::fn_7100ADF760(const SpatialVec3f& in_v) const {

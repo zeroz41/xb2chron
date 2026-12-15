@@ -931,8 +931,9 @@ struct SpatialPairEntry {
     AkUInt64 m_key;                      // +0x10
     AkUInt8 pad_18[0x8];
 };
-// The entries, sorted by key (pool 10; fn_7100ADF2D0 searches them by halves). Role name, not the original's.
+// The entries, sorted by key (pool 10; fn_7100ADE220 searches them by halves). Role name, not the original's.
 typedef AkPoolArray<SpatialPairEntry, 10> SpatialPairArray;
+struct TUnk_AEDA30;
 // A pair array and the number of values in all its entries (role names, not the original's).
 struct TUnk_ADE120 {
     TUnk_ADE120() : m_uCount(0) {}
@@ -940,6 +941,10 @@ struct TUnk_ADE120 {
     ~TUnk_ADE120() { fn_7100ADE120(); }
     // Empties every entry, then the array, and clears the count (23 callers).
     void fn_7100ADE120();
+    // Removes in_pSide's value from the entry keyed by what its +0x3A0 pointer holds, one less in m_uCount (no
+    // callers seen; SpatialPairRecord::fn_7100ADF2D0 runs it on both groups; the argument's type is inferred from its
+    // +0x3A0 / +0x8 reads, unproven).
+    void fn_7100ADE220(const TUnk_AEDA30* in_pSide);
 
     SpatialPairArray m_array;  // +0x0
     AkUInt32 m_uCount;         // +0x10: one less per value fn_7100ADF2D0 removes
