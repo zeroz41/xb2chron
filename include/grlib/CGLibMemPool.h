@@ -18,6 +18,11 @@ public:
     // a buffer of size bytes (rounded up to 0x1000) allocated from the handle, the pool over it
     void setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags);
     void setupBuffer(void* buffer, unsigned int size, unsigned int flags);
+    // the offset of memory in the pool's storage (CGLibTexture::createDepthStencilTextureBuff reads it per view; the name is not the
+    // original's)
+    unsigned int getOffset(const void* data) const {
+        return static_cast<const unsigned char*>(data) - static_cast<const unsigned char*>(m_pBuffer);
+    }
     NVNmemoryPool* m_pPool;  // 0x00: a slot of the context's m_memPoolTbl
     unsigned int m_size;     // 0x08: 0 while there is no pool
     void* m_pAlloc;          // 0x10: the buffer setupHandle allocated

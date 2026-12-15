@@ -54,7 +54,7 @@ public:
                                              unsigned int arrayNum, unsigned int mip, GrlSurfaceFormat format,
                                              CGLibMemPool& pool, unsigned int offset);
     // Switch 2: setupTextureBuff for a multisampled 2D texture (texture target 5) of samples samples, one level
-    // (placeholder name; fn_71008E0320 and fn_71008E0420 call it)
+    // (placeholder name; createDepthTextureBuff and fn_71008E0420 call it)
     static void fn_71008E2470(CGLibTextureBuffer& buffer, unsigned int width, unsigned int height,
                               unsigned int samples, GrlSurfaceFormat format, CGLibMemPool& pool, unsigned int offset);
     // a depth texture at offset of pool (1.0.0 names it; 3.0.1's callers inline it)
@@ -126,36 +126,39 @@ public:
     static void createDepthBuff(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height,
                                 GrlDepthFormat format, unsigned int offset);
     // Switch 2: createDepthBuff for a multisampled depth buffer of samples samples (texture target 5; placeholder
-    // name, fn_71008E0320 calls it)
+    // name, createDepthTextureBuff calls it)
     static void fn_71008E2C40(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height, unsigned int samples,
                               GrlDepthFormat format);
     // Switch 2: createDepthBuff on memory the caller owns (data, in the pixel pool; the buffer does not free it, no
     // flag 2). Placeholder name; fn_71008E0420 calls it
     static void fn_71008E3870(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height, GrlDepthFormat format,
                               void* data);
-    // Switch 2: makes depth (multisampled when samples is not 0) in pixel memory of its own and texture a view of
-    // the same memory in the pixel pool, flagged depth (0x8) (placeholder name; CGLibDepthTarget::fn_71008DF5E0
-    // calls it)
-    static void fn_71008E0320(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, unsigned int width,
-                              unsigned int height, unsigned int samples, GrlDepthFormat format);
-    // Switch 2: the same in the pixel pool's resident area at offset (fn_71008E2F50 is createDepthBuff's resident
-    // overload for a multisampled buffer; placeholder names, CGLibDepthTarget::fn_71008DF5E0 calls fn_71008E0090)
+    // Switch 2: createDepthBuff's resident overload for a multisampled buffer (placeholder name;
+    // createDepthTextureBuff and createDepthStencilTextureBuff call it)
     static void fn_71008E2F50(CGLibDepthBuffer& buffer, unsigned int width, unsigned int height, unsigned int samples,
                               GrlDepthFormat format, unsigned int offset);
-    static void fn_71008E0090(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, unsigned int width,
-                              unsigned int height, unsigned int samples, GrlDepthFormat format, unsigned int offset);
-    // Switch 2: fn_71008E0090 with a second view of the depth memory in stencil, flagged stencil (0x10)
-    // (placeholder name; CGLibDepthTarget::fn_71008DF5E0 calls it)
-    static void fn_71008DFF10(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, CGLibTextureBuffer& stencil,
-                              unsigned int width, unsigned int height, unsigned int samples, GrlDepthFormat format,
-                              unsigned int offset);
+    // depth (multisampled when samples is not 0; Switch 2 added samples) and texture views of its memory: texture
+    // flagged depth (0x8), stencil flagged stencil (0x10). The pixel pool's resident area at offset, or depth's own
+    // pixel memory in the pixel pool. Names and order from 2.0.0 (0x71008B0B34..0x71008B0DE4);
+    // CGLibDepthTarget::fn_71008DF5E0 calls them
+    static void createDepthStencilTextureBuff(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture,
+                                              CGLibTextureBuffer& stencil, unsigned int width, unsigned int height,
+                                              unsigned int samples, GrlDepthFormat format, unsigned int offset);
+    static void createDepthTextureBuff(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, unsigned int width,
+                                       unsigned int height, unsigned int samples, GrlDepthFormat format,
+                                       unsigned int offset);
+    static void createDepthStencilTextureBuff(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture,
+                                              CGLibTextureBuffer& stencil, unsigned int width, unsigned int height,
+                                              unsigned int samples, GrlDepthFormat format);
+    static void createDepthTextureBuff(CGLibDepthBuffer& depth, CGLibTextureBuffer& texture, unsigned int width,
+                                       unsigned int height, unsigned int samples, GrlDepthFormat format);
     // a colour buffer over the texture's first level, a 2D view of width by height texels (the render targets'
     // setTextureInfo inline it; the name is not the original's, it follows createArrayCubemapColorTextureBuff)
     static void createColorTextureBuff(CGLibColorBuffer* buffer, CGLibTextureBuffer& texture, unsigned int width,
                                        unsigned int height, GrlSurfaceFormat format);
     // a 3D texture's bytes and alignment, the texture made from own pixel memory / the pixel pool's resident area
-    // at offset, and one colour buffer per slice (CGLibRenderVolume::setTextureInfo inlines them; the names follow
-    // getDepthPixelSize, createDepthBuff and createArrayCubemapColorTextureBuff and are not the original's)
+    // at offset, and one colour buffer per slice (CGLibRenderVolume::setTextureInfo inlines the first three; Switch 2
+    // builds createVolumeColorTextureBuff out of line, 0x71008DEF40; names from 2.0.0, 0x71008AF454..0x71008AF740)
     static void getVolumePixelSize(unsigned int& size, unsigned int& align, unsigned int width, unsigned int height,
                                    unsigned int depth, GrlSurfaceFormat format);
     static void createVolumeTextureBuff(CGLibTextureBuffer& buffer, unsigned int width, unsigned int height,

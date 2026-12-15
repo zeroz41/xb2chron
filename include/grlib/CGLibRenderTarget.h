@@ -63,6 +63,8 @@ public:
     NVNtexture* m_pNvnTexture;  // 0x10: from CGLibSystemContext::m_textureAlloc
     void* m_pStorage;           // 0x18: the texture's memory (pool memory + offset)
     void* m_pData;              // 0x20
+    // the memory as bytes, for the texture views of it (CGLibTexture::createDepthStencilTextureBuff; the name is not the original's)
+    unsigned char* getData() const { return static_cast<unsigned char*>(m_pData); }
     unsigned int m_dataSize;    // 0x28
 
     // CGLibDepthTarget's constructor and destructor inline these (the name delayRelease is not the original's;
