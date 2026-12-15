@@ -411,6 +411,27 @@ AKRESULT TUnk_E61558::fn_7100B67A60(const TUnk_FileOpenData& openData, bool sync
     return fn_7100B66230(openData, sync, true);
 }
 
+void TUnk_E61558::fn_7100B67BE0() {
+    m_lockStatus.Lock();
+    m_isWaitingForIO = false;
+    m_isToBeScheduled = true;
+    if (m_device) {
+        TUnk_StmMemView* view = m_buffers.m_first;
+        while (m_grantedCount > 0) {
+            m_virtualBufferingSize += bufferingSizeOf(view);
+            m_grantedCount--;
+            view = view->m_next;
+        }
+        fn_7100B67D80();
+        m_buffers.term();
+        m_lockStatus.Unlock();
+    } else {
+        m_lockStatus.Unlock();
+        this->~TUnk_E61558();
+        fn_710096C3B0(7, this);
+    }
+}
+
 void TUnk_E61558::fn_7100B67F40(TUnk_StreamInfo& info) {
     info.m_deviceId = m_device ? m_device->m_deviceId : AK_INVALID_DEVICE_ID;
     info.m_name = m_name;
@@ -507,6 +528,121 @@ AkUInt64 TUnk_E61558::fn_7100B68790(bool* endOfStream) {
     return m_position;
 }
 
+void TUnk_E61558::fn_7100B67D80() {
+    if (!m_fileDesc)
+        return;
+    fn_7100B63D40();
+    if (m_buffers.m_count > m_grantedCount) {
+        TUnk_StmMemView* previous = nullptr;
+        TUnk_StmMemView* view = m_buffers.m_first;
+        for (AkUInt32 i = 0; i < m_grantedCount; i++) {
+            previous = view;
+            view = view->m_next;
+        }
+        AkAutoLock<CAkLock> lock(m_device->m_lockScheduling);
+        while (view) {
+            TUnk_StmMemView* next = view->m_next;
+            m_buffers.removeItem(view, previous);
+            m_virtualBufferingSize -= bufferingSizeOf(view);
+            m_device->destroyView(view);
+            view = next;
+        }
+    }
+    fn_7100B68340();
+}
+
+AKRESULT TUnk_E61558::fn_7100B68860(AkInt64 offset, TUnk_MoveMethod method) {
+    AkInt64 position;
+    if (method == TUnk_MoveBegin)
+        position = offset;
+    else if (method == TUnk_MoveCurrent)
+        position = fn_7100B68790(nullptr) + offset;
+    else if (method == TUnk_MoveEnd)
+        position = m_fileDesc->m_fileSize + offset;
+    else
+        return AK_InvalidParameter;
+    if (position < 0)
+        return AK_InvalidParameter;
+
+    AkAutoLock<CAkLock> lock(m_lockStatus);
+    m_position = position;
+    m_nextReadPosition = position;
+    if (!m_fileDesc)
+        return m_isIOError ? AK_Fail : AK_Success;
+    AkUInt32 blockOffset = position % m_blockSize;
+    if (blockOffset != 0) {
+        position -= blockOffset;
+        m_nextReadPosition = position;
+    }
+    if (m_grantedCount < m_buffers.m_count) {
+        TUnk_StmMemView* view = m_buffers.m_first;
+        for (AkUInt32 i = 0; i < m_grantedCount; i++)
+            view = view->m_next;
+        if (view->startPosition() != (AkUInt64)position) {
+            fn_7100B67D80();
+            return AK_Success;
+        }
+    } else {
+        fn_7100B63F20(position);
+    }
+    fn_7100B68340();
+    return AK_Success;
+}
+
+void* TUnk_E61558::fn_7100B689E0(AkUInt32& size) {
+    if (m_grantedCount >= m_buffers.m_count) {
+        size = 0;
+        return nullptr;
+    }
+    TUnk_StmMemView* view = m_buffers.m_first;
+    for (AkUInt32 i = 0; i < m_grantedCount; i++)
+        view = view->m_next;
+    if (view->startPosition() != m_nextReadPosition) {
+        fn_7100B645A0(0);
+        fn_7100B67D80();
+        size = 0;
+        return nullptr;
+    }
+    m_grantedCount++;
+    size = view->m_block->m_availableSize - view->m_offset;
+    m_virtualBufferingSize -= bufferingSizeOf(view);
+    fn_7100B68340();
+    AkUInt64 skipped = m_position - m_nextReadPosition;
+    void* buffer = static_cast<char*>(view->m_block->m_data) + view->m_offset + skipped;
+    size -= skipped;
+    m_position = m_nextReadPosition = view->endPosition();
+    return buffer;
+}
+
+AKRESULT TUnk_E61558::fn_7100B690C0(AkUInt32& available) {
+    if (m_isIOError)
+        return AK_Fail;
+    AkAutoLock<CAkLock> lock(m_lockStatus);
+    if (!m_fileDesc)
+        return m_isIOError ? AK_Fail : AK_NoDataReady;
+    AKRESULT result;
+    bool needsBuffering;
+    do {
+        available = 0;
+        TUnk_StmMemView* view = m_buffers.m_first;
+        for (AkUInt32 i = 0; i < m_grantedCount; i++)
+            view = view->m_next;
+        if (!view) {
+            result = AK_NoDataReady;
+        } else {
+            do {
+                available += view->m_block->m_availableSize - view->m_offset;
+                view = view->m_next;
+            } while (view);
+            result = AK_DataReady;
+        }
+        needsBuffering = m_isCounted || m_virtualBufferingSize > available;
+    } while (needsBuffering && m_device->fn_7100B65FE0(this));
+    if (!needsBuffering || m_device->m_bWaitForMemory)
+        result = AK_NoMoreData;
+    return result;
+}
+
 AkUInt32 TUnk_E61558::fn_7100B649B0() {
     return m_virtualBufferingSize;
 }
@@ -562,7 +698,7 @@ void TUnk_E61718::fn_7100B67F40(TUnk_StreamInfo& info) {
     info.m_isLanguageSpecific = false;
 }
 
-void* TUnk_E61718::fn_7100B64CF0() {
+TUnk_FileDesc* TUnk_E61718::fn_7100B64CF0() {
     return nullptr;
 }
 

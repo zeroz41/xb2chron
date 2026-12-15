@@ -254,7 +254,7 @@ public:
     AKRESULT fn_7100B61CA0(AkUInt32 in_fileID, const TUnk_FileFlags* in_pFlags, AkInt8 in_priority) override;
     AKRESULT fn_7100B62100(AkUInt32 in_fileID, AkInt8 in_priority) override;
     AKRESULT fn_7100B62320(AkUInt32 in_fileID, AkInt8 in_priority, AkInt8 in_oldPriority) override;
-    void fn_7100B624C0() override;
+    AKRESULT fn_7100B624C0(AkUInt32 in_fileID, AkReal32& out_percentBuffered, bool& out_cacheFull) override;
     AKRESULT fn_7100B62670(TUnk_E61678* stream, AkUInt8* newStart) override;
 
     // destroys a device and the cached files it holds; AK_InvalidParameter for no such device (inferred

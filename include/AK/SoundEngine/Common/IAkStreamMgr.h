@@ -43,7 +43,9 @@ public:
     virtual AKRESULT fn_7100B62100(AkUInt32 in_fileID, AkInt8 in_priority) = 0;
     // Changes the priority of a pinned file (lead: UpdateCachingPriority).
     virtual AKRESULT fn_7100B62320(AkUInt32 in_fileID, AkInt8 in_priority, AkInt8 in_oldPriority) = 0;
-    virtual void fn_7100B624C0() = 0;
+    // How much of a pinned file is buffered, in percent of its nominal buffering, and whether the cache is too full
+    // to buffer the rest (lead: GetBufferStatusForPinnedFile); AK_Fail for a file not pinned.
+    virtual AKRESULT fn_7100B624C0(AkUInt32 in_fileID, AkReal32& out_percentBuffered, bool& out_cacheFull) = 0;
     // Points a stream over memory at another buffer (lead: RelocateMemoryStream).
     virtual AKRESULT fn_7100B62670(TUnk_E61678* stream, AkUInt8* newStart) = 0;
 };

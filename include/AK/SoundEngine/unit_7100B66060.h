@@ -632,6 +632,12 @@ struct TUnk_StmMemViewList {
         m_last = view;
         m_count++;
     }
+    // empties the list without freeing its views (inferred Term)
+    void term() {
+        m_count = 0;
+        m_last = nullptr;
+        m_first = nullptr;
+    }
     void removeFirst() {
         if (TUnk_StmMemView* first = m_first) {
             TUnk_StmMemView* next = first->m_next;
@@ -641,6 +647,16 @@ struct TUnk_StmMemViewList {
             first->m_next = nullptr;
             m_count--;
         }
+    }
+    // unlinks a view whose predecessor is known (null for the first one)
+    void removeItem(TUnk_StmMemView* item, TUnk_StmMemView* previous) {
+        if (item == m_first)
+            m_first = item->m_next;
+        else
+            previous->m_next = item->m_next;
+        if (item == m_last)
+            m_last = previous;
+        m_count--;
     }
     void remove(TUnk_StmMemView* view) {
         TUnk_StmMemView* previous = nullptr;
@@ -672,7 +688,7 @@ protected:
 public:
     virtual void fn_7100B67BE0() = 0;                                // Destroy
     virtual void fn_7100B67F40(TUnk_StreamInfo& info) = 0;           // GetInfo
-    virtual void* fn_7100B64CF0() = 0;                               // GetFileDescriptor (kept in unit_7100B62F00)
+    virtual TUnk_FileDesc* fn_7100B64CF0() = 0;                      // GetFileDescriptor (kept in unit_7100B62F00)
     virtual void fn_7100B67FE0(TUnk_AutoStmHeuristics& heuristics) = 0;  // GetHeuristics
     virtual AKRESULT fn_7100B68040(const TUnk_AutoStmHeuristics& heuristics) = 0;  // SetHeuristics
     virtual AKRESULT fn_7100B68470(AkUInt32 minBufferSize) = 0;      // SetMinimalBufferSize
@@ -707,7 +723,7 @@ public:
 
     void fn_7100B67BE0() override;
     void fn_7100B67F40(TUnk_StreamInfo& info) override;
-    void* fn_7100B64CF0() override { return m_fileDesc; }
+    TUnk_FileDesc* fn_7100B64CF0() override { return m_fileDesc; }
     void fn_7100B67FE0(TUnk_AutoStmHeuristics& heuristics) override;
     AKRESULT fn_7100B68040(const TUnk_AutoStmHeuristics& heuristics) override;
     AKRESULT fn_7100B68470(AkUInt32 minBufferSize) override;
@@ -743,6 +759,10 @@ public:
     AKRESULT fn_7100B67A80();
     // drops the views past the ones granted, or re-evaluates whether the stream needs data (inferred Flush)
     void fn_7100B67D80();
+    // the next buffer to grant and its size: null (size 0) when none is ready, or when the next view does not start
+    // at the expected position (then the pending transfers are dropped and the stream flushed); counts it granted
+    // (inferred GetReadBuffer)
+    void* fn_7100B689E0(AkUInt32& size);
     // whether the stream needs to be scheduled, counted in the device accordingly (inferred UpdateSchedulingStatus)
     void fn_7100B68340();
     // a transfer's end without data: schedules again, or fails the stream
@@ -791,7 +811,7 @@ public:
 
     void fn_7100B67BE0() override;                       // fn_7100B69850
     void fn_7100B67F40(TUnk_StreamInfo& info) override;  // fn_7100B69890
-    void* fn_7100B64CF0() override;                      // fn_7100B698C0
+    TUnk_FileDesc* fn_7100B64CF0() override;             // fn_7100B698C0
     void fn_7100B67FE0(TUnk_AutoStmHeuristics& heuristics) override;        // fn_7100B698D0
     AKRESULT fn_7100B68040(const TUnk_AutoStmHeuristics& heuristics) override;  // fn_7100B698F0
     AKRESULT fn_7100B68470(AkUInt32 minBufferSize) override;  // fn_7100B69910
