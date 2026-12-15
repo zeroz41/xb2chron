@@ -130,6 +130,9 @@ public:
     void fn_71007DEFE0(DrCalcStmShareTex* tex, unsigned int idx);
     // bit 0 of every entry's flags set (fn_71007DECF0's call)
     void fn_71007DF200();
+    // whether every entry's texture is in (its flags 0xC0), each entry then marked 0x400 when mark is set
+    // (DrCalcStmListObj::fn_71007DEC50's call with m_flags bit 19)
+    bool fn_71007DF0C0(bool mark);
 
     // (field names are not the original's)
     int m_num;                   // 0x8: the entries
@@ -244,8 +247,10 @@ public:
     // state 14, texstm_defReadWait's next with flag 0x400 (Switch 2): once used, each m_shareInfo entry's shared
     // texture found or made and set in the work, then the work marked ready
     bool fn_71007DC820();
-    // the state after fn_71007DC820 (Switch 2; not written yet)
+    // state 15, the state after fn_71007DC820 (Switch 2): once the work's textures are all in, fn_71007DECF0 next
     bool fn_71007DEC50();
+    // the state after fn_71007DEC50 (Switch 2; not written yet)
+    bool fn_71007DECF0();
     // whether bit 0 or bit 28 of m_flags is set (DrCalcTexStreamMan::checkTexStmListObj inlines it)
     bool fn_71007DCCD0() const;
 

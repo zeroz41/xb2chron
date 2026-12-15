@@ -35,6 +35,9 @@ public:
         // stack slot, not copied from a constant)
         explicit Member(unsigned int id)
             : m_id(id), m_set(-1), m_created(false), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {}
+        // user-provided: Group::fn_710062D1A0 and the constructor move members one by one when the list grows, not
+        // with memcpy (a trivially copyable member would be relocated with memcpy)
+        ~Member() {}
         const unsigned int m_id;  // 0x0: what fn_710062DF00 / fn_710062E580 look up
         int m_set;  // 0x4: what fn_710062E360 / fn_710062EA20 look up
         bool m_created;  // 0x8: the destructor destroys m_handle's object (GfObjFactory::destroyObj) when set
