@@ -363,12 +363,13 @@ public:
 
     // every attack accessor's lookup (inline: no copy of its own in either version)
     AttackDamageData* findAttackData(unsigned int id) const {
-        if (id != 0) {
-            for (AttackDamageData* it = m_attackData.begin(); it != m_attackData.end(); ++it) {
-                if (it->id == id) {
-                    it->updated = true;
-                    return it;
-                }
+        if (id == 0) {
+            return nullptr;
+        }
+        for (AttackDamageData* it = m_attackData.begin(); it != m_attackData.end(); ++it) {
+            if (it->id == id) {
+                it->updated = true;
+                return it;
             }
         }
         return nullptr;

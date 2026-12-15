@@ -743,7 +743,7 @@ void BattleGlobal::FutureViewButtonChllengeResultProc(unsigned int id, FUTURE_VI
             data->m_futureViewCalc = true;
             break;
         }
-        if (pad_5d6e) {
+        if (pad_5d6e == 1) {  // the original compares against 1 (cmp #1), as in the other reader
             gf::GfMenuObjVision::close(data->m_futureViewSuccess ? 1 : 2, nullptr);
             pad_5d6e = 0;
         }
@@ -1126,7 +1126,8 @@ void BattleGlobal::SwitchPlayerAutoOperate() {
 }
 
 bool BattleGlobal::IsButtonChallengeAutoSuccess() const {
-    return (m_validAutoMode && m_playerAutoOperate) || m_buttonChallengeAutoSuccess;
+    bool success = m_buttonChallengeAutoSuccess;
+    return (m_validAutoMode && m_playerAutoOperate) || success;
 }
 
 void BattleGlobal::NotifyShiftNone() {
