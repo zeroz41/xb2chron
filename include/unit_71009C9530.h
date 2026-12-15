@@ -56,7 +56,7 @@ public:
     void fn_710097BC70() override {}
     // Stops the clip at in_uTime (-1: now; the earliest time wins otherwise).
     void fn_710097B590(AkUInt32 in_uTime) override;
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override {}
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override {}
     void fn_710097B7C0(AkUInt32 in_uTime) override;
     void fn_710097B6B0() override;  // pauses (tells the manager once)
     void fn_710097B6E0() override;  // resumes (tells the manager once)

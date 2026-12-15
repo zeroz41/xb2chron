@@ -15,6 +15,8 @@
 // A context the shared object keeps running beside the tree (0x38 bytes from pool 0, reference counted; lead,
 // inferred: a stinger record of the SDK's sequencer). Role names, not the original's.
 struct TUnk_SeqItem {
+    // fn_7100972DB0 makes one with no context and one count (the other fields are set by it).
+    TUnk_SeqItem() : m_pCtx(0), m_uRefCount(1) {}
     // Drops the context first, then the destructor's check (the original tests the field again after the release).
     ~TUnk_SeqItem() {
         if (m_pCtx) {
@@ -39,12 +41,29 @@ struct TUnk_SeqItem {
     TUnk_SeqItem* m_pNext;   // +0x0
     TUnk_E54930* m_pCtx;     // +0x8: the context it plays
     AkUInt32 m_triggerID;    // +0x10: the trigger it answers (cleared once played; role unproven)
+    AkUInt32 m_uNodeId;      // +0x14: the stinger entry's node id (fn_7100972DB0; role unproven)
     AkInt64 m_iTime;         // +0x18: its sync time in the shared time line (role unproven)
     AkUInt32 m_uDuration;    // +0x20 (role unproven)
     AkInt32 m_iStartOffset;  // +0x24: subtracted from m_iTime for the start (role unproven)
     AkInt32 m_iStopOffset;   // +0x28: added to m_iTime for the stop (role unproven)
-    AkUInt32 pad_2C;
+    bool m_bLookAhead;       // +0x2C: the entry's look-ahead count was not 0 (fn_7100972DB0; role unproven)
     AkUInt32 m_uRefCount;    // +0x30
+};
+
+// table 0x7100E53F80: a kind-0 chain command holding a counted TUnk_SeqItem (0x28 bytes; destructors fn_7100973430 /
+// fn_71009734A0); TUnk_971F40::fn_7100972DB0 queues one. final: its destructor stores no table. The name is not the
+// original's.
+class TUnk_E53F80 final : public TUnk_ChainCmd {
+public:
+    TUnk_E53F80() : TUnk_ChainCmd(0), m_pItem(0) {}
+    ~TUnk_E53F80() override {
+        if (m_pItem) {
+            m_pItem->release();
+            m_pItem = 0;
+        }
+    }
+
+    TUnk_SeqItem* m_pItem;  // +0x20: counted (m_uRefCount)
 };
 
 // table 0x7100E53F68 (constructor fn_7100971F40, destructor fn_7100972020; 0x80 bytes): the root context creates it
@@ -65,6 +84,14 @@ public:
     void fn_71009728E0(AkUInt32 in_triggerID, bool in_bFlag);    // a trigger (not written)
     // The owner's registered music callbacks, masked with the SDK's AK_MusicSyncAll (fn_7100981180 asks).
     AkUInt32 fn_7100972B70();
+    // Keeps a record for in_pCtx started from the stinger entry in_pEntry at in_iTime and queues a kind-0 command for it
+    // on the playing window's current chain item; AK_Fail without memory (unit_7100972DB0; caller fn_71009728E0).
+    AKRESULT fn_7100972DB0(TUnk_989F50* in_pWindow, TUnk_E54930* in_pCtx, const AkNodeListEntry* in_pEntry,
+                           AkInt64 in_iTime, AkInt32 in_iStartOffset, bool in_bLookAhead);
+    // Queues a kind-1 command with in_pKey (a pending state change) on the chain item in_uSkip items after the playing
+    // window's current one, at in_iTime (a shared time line time); AK_Fail without an item or memory (unit_7100972DB0;
+    // callers fn_710096F6A0 / fn_7100970E00).
+    AKRESULT fn_7100973320(TUnk_970C80Key* in_pKey, AkUInt32 in_uSkip, AkInt64 in_iTime);
 
     AkInt64 m_iTime;                  // +0x8: the shared time line (counted up by each frame's length)
     TUnk_E54930* m_pOwner;            // +0x10: the root context

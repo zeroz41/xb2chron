@@ -21,7 +21,12 @@
 struct AkNodeListEntry {
     AkUInt32 m_uKey;
     AkUInt32 m_uNodeId;
-    AkUInt8 pad_8[0x10];
+    AkUInt8 pad_8[0x8];
+    // +0x10/+0x14: what TUnk_971F40::fn_7100972DB0 copies into its kept record: a time in milliseconds (made samples)
+    // and a count tested against 0 (inferred: the SDK's AkMusicStinger DontRepeatTime / numSegmentLookAhead; role
+    // names, not the original's).
+    AkInt32 m_iDontRepeatTime;
+    AkUInt32 m_uNumSegmentLookAhead;
 };
 
 // TUnk_E54108's list at +0x110 (0x10 bytes; it and its items are given back to pool 2); fn_7100975980 fills one
@@ -596,21 +601,26 @@ struct TUnk_970C80Key;
 void fn_7100970C80(TUnk_970C80Key* in_pKey);
 
 // A command queued on a chain item (m_pFirstCmd, linked through m_pNext; pool 0, destroyed through slot 0, the
-// complete destructor): its time in the item and a kind; kind 1 holds a key for fn_7100970C80 at +0x20 (TUnk_ChainCmd1).
-// No table or constructor seen yet; role names, not the original's.
+// complete destructor): its time in the item and a kind; kind 1 holds a key for fn_7100970C80 at +0x20 (TUnk_E53FA0).
+// No table of its own seen (its derived commands' destructors call nothing). Role names, not the original's.
 class TUnk_ChainCmd {
 public:
-    virtual ~TUnk_ChainCmd();
+    explicit TUnk_ChainCmd(AkUInt32 in_eKind) : m_eKind(in_eKind) {}
+    virtual ~TUnk_ChainCmd() {}
 
     AkInt64 m_iTime;         // +0x8
     TUnk_ChainCmd* m_pNext;  // +0x10
     AkUInt32 m_eKind;        // +0x18
 };
 
-// A kind-1 chain command (the name is not the original's).
-class TUnk_ChainCmd1 : public TUnk_ChainCmd {
+// table 0x7100E53FA0: a kind-1 chain command (0x28 bytes; destructors fn_7100973530 / fn_7100973540): TUnk_971F40's
+// fn_7100973320 queues one with the key of a pending state change (TUnk_970C80Key, handed to fn_7100970C80 before
+// the command goes). The name is not the original's.
+class TUnk_E53FA0 : public TUnk_ChainCmd {
 public:
-    TUnk_970C80Key* m_pKey;  // +0x20: handed to fn_7100970C80 before the command goes
+    TUnk_E53FA0() : TUnk_ChainCmd(1) {}
+
+    TUnk_970C80Key* m_pKey;  // +0x20
 };
 
 template <typename T>
@@ -775,6 +785,10 @@ bool fn_71009705E0(TUnk_E54108* in_pNode, AkReal32 in_fSeekPercent, TUnk_A70410*
 // A free function of the same unit (0x7100970960): makes the TUnk_971F40 a root context shares (fn_7100971F40) for
 // in_rParams and in_pGameObj (lead, inferred: the SDK's CAkMusicRenderer::AddChild; its owner class is unproven).
 AKRESULT fn_7100970960(TUnk_E54930* in_pCtx, TUnk_E57C70Source& in_rParams, TUnk_A70410* in_pGameObj);
+// A free function of the same unit (0x7100970B40): unlinks a root context from the engine's list (lbl_71011CA268, link
+// +0x70) and drops its playing id's segment timing (reads m_pShared, +0x60); the last release of a context without a
+// parent calls it (fn_7100973740). Lead, inferred: the SDK's CAkMusicRenderer::RemoveChild.
+void fn_7100970B40(TUnk_E54930* in_pCtx);
 
 // The voice's base at +0 (table lbl_7100E5C0B0, set by fn_7100A41ED0): one slot before the destructors. Abstract: slot
 // 0 is __cxa_pure_virtual in its table, the destructor fn_7100A46040 is empty and the deleting one fn_7100A46050 traps;
@@ -803,6 +817,9 @@ class TUnk_E59980;  // unit_71009F7060.h: the bus
 struct TUnk_A43A80Arg {
     union {
         AkUInt64 m_uKey;
+        // the fade's owner for a music context's slot 5 (TUnk_E54EE0::fn_710097B7E0: the address of the context's
+        // fade value; inferred: the SDK's m_Identifier, a void *)
+        void* m_pOwner;
         TUnk_E59980* m_pBus;  // the bus itself for the background-music mute (fn_7100A02340 / fn_7100A02420)
     };
     AkUInt8 m_eKind;  // 0x76 at every call in this unit; 0x71 for the background-music mute
@@ -1322,7 +1339,7 @@ public:
     void fn_710097B590(AkUInt32 in_uTime) override;
     void fn_710097B6B0() override;
     void fn_710097B6E0() override;
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;
     void fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) override;
     void fn_710097BC80() override;
     void fn_710097B780() override;
@@ -1402,7 +1419,7 @@ public:
     AKRESULT fn_710098BB60(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
     ~TUnk_E56738() override;                                      // fn_710098BA20
     void fn_710097B6B0() override;                                // slot 3: the base's, then the item's
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;  // slot 5: the base's
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
     void fn_71009739F0() override;                        // slot 14: the base's, then fn_710098C000
     // Slot 15 (fn_710098C1C0): counted up, empties the rules, detaches its chain item, then the base's.

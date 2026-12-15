@@ -33,7 +33,10 @@ public:
     virtual void fn_710097B590(AkUInt32 in_uTime) = 0;
     virtual void fn_710097B6B0() = 0;
     virtual void fn_710097B6E0() = 0;
-    virtual void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) = 0;
+    // Slot 5: a fade value for the context; the owner is the address of the fade's value in the music context that
+    // sets it (fn_71009737F0 / fn_7100974130 pass &m_fStopValue / &m_fPauseValue; TUnk_E54EE0 keys its mute item with
+    // it). Inferred: the SDK's SetPBIFade(void * in_pOwner, AkReal32 in_fFadeRatio).
+    virtual void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) = 0;
     virtual void fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) = 0;
     virtual void fn_710097BC80() = 0;
     virtual void fn_710097B780() = 0;
@@ -112,12 +115,12 @@ public:
     void fn_710097B590(AkUInt32 in_uTime) override;
     void fn_710097B6B0() override;
     void fn_710097B6E0() override;
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;
     void fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) override;
     void fn_710097BC80() override;
     void fn_710097B780() override;
     void fn_710097B7A0() override;
-    // Slot 12: fn_71009737F0 (not written; its +0x28 sub-table holds fn_71009738F0, a thunk with the body inlined).
+    // Slot 12: fn_71009737F0 (its +0x28 sub-table holds fn_71009738F0, a thunk with the body inlined).
     void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
     virtual AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) = 0;  // slot 13 (named after TUnk_E55A28's entry)
     virtual void fn_71009739F0();                             // slot 14
@@ -136,6 +139,9 @@ public:
     // The first pause (m_uPauseCount 0 -> 1) fades the context out over in_pTrans (target 0x4000000; unit_7100972DB0,
     // no callers in the binary).
     void fn_7100974040(TUnk_CtxTransition* in_pTrans);
+    // The last resume (or a master one) fades the pause back in over in_pTrans (target 0x8000000), then slot 4; other
+    // resumes count m_uPauseCount down (caller fn_71009701C0; inferred: the SDK's CAkMusicCtx::_Resume).
+    void fn_7100974130(TUnk_CtxTransition* in_pTrans, bool in_bMaster);
     // Slot 1's body (the same code; no callers in the binary).
     void fn_7100973CE0();
     // Whether the stop/play transition (+0x38) runs a pause or resume target (fn_7100A90F80); false without one (no

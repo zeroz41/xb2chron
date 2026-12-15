@@ -89,7 +89,7 @@ public:
     // first item (not written; the play-list track's slots 87 and 92 call it right after the constructor).
     AKRESULT fn_710098DF50(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
     ~TUnk_E56A60() override;
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;  // slot 5: the base's
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
     void fn_71009785B0() override;                         // slot 17: forwarded to the walker
     TUnk_E54108* fn_710097EED0() override;                // slot 27: the node
@@ -260,7 +260,7 @@ public:
     ~TUnk_E56BF8() override;                                                         // fn_710098ECF0
     void fn_710097B6B0() override;                                // slot 3: the base's (fn_710098F5F0)
     void fn_710097BC80() override;  // slot 7 (fn_71009900C0): the track's slot 46 with kind 2
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's (fn_7100990150)
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;  // slot 5: the base's (fn_7100990150)
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the parent's answer (fn_7100990160)
     // Slot 14 (fn_710098EE20): the base's, the track's slot 46 with kind 1, then fn_710098EEE0 once (m_bStarted).
     void fn_71009739F0() override;

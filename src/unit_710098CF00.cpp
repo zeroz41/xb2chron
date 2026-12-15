@@ -137,8 +137,8 @@ TUnk_E56A60::~TUnk_E56A60() {
     }
 }
 
-void TUnk_E56A60::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
-    TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+void TUnk_E56A60::fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) {
+    TUnk_E53FC0::fn_710097B7E0(in_pOwner, in_fValue);
 }
 
 AkUInt32 TUnk_E56A60::fn_710097EEE0(AkUInt32 in_uValue) {
@@ -265,8 +265,8 @@ void TUnk_E56BF8::fn_710098FE80(TUnk_E54098* in_pChild) {
     }
 }
 
-void TUnk_E56BF8::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
-    TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+void TUnk_E56BF8::fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) {
+    TUnk_E53FC0::fn_710097B7E0(in_pOwner, in_fValue);
 }
 
 void TUnk_E56BF8::fn_710097BC80() {

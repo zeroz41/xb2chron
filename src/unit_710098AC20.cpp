@@ -271,8 +271,8 @@ AkUInt32 TUnk_E56738::fn_710098CB70() {
     return parentCtx()->m_pShared->m_uSharedValue;
 }
 
-void TUnk_E56738::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
-    TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+void TUnk_E56738::fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) {
+    TUnk_E53FC0::fn_710097B7E0(in_pOwner, in_fValue);
 }
 
 AkUInt32 TUnk_E56738::fn_710097EEE0(AkUInt32 in_uValue) {

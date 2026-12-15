@@ -514,11 +514,11 @@ void TUnk_E54EE0::fn_710097B7C0(AkUInt32 in_uTime) {
     fn_710097B590(in_uTime);
 }
 
-void TUnk_E54EE0::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
+void TUnk_E54EE0::fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) {
     // The key's value is read and not used (kept: the call stays in the original).
     fn_71009FAC30();
     TUnk_A43A80Arg arg;
-    arg.m_uKey = in_uKey;
+    arg.m_pOwner = in_pOwner;
     arg.m_eKind = 0x76;
     fn_7100A43A80(&arg, in_fValue);
 }

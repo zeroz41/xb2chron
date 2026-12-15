@@ -66,7 +66,7 @@ void TUnk_ChainItem::fn_7100971400(AkInt64 in_iTime, AkUInt32 in_uFrames, bool i
     while (pCmd) {
         if (iEnd > pCmd->m_iTime) {
             if (pCmd->m_eKind == 1) {
-                fn_7100970C80(static_cast<TUnk_ChainCmd1*>(pCmd)->m_pKey);
+                fn_7100970C80(static_cast<TUnk_E53FA0*>(pCmd)->m_pKey);
             }
             TUnk_ChainCmd* pNext = pCmd->m_pNext;
             if (m_pFirstCmd == pCmd) {
@@ -120,7 +120,7 @@ void TUnk_ChainItem::fn_7100971820() {
     TUnk_ChainCmd* pCmd = m_pFirstCmd;
     while (pCmd) {
         if (pCmd->m_eKind == 1) {
-            fn_7100970C80(static_cast<TUnk_ChainCmd1*>(pCmd)->m_pKey);
+            fn_7100970C80(static_cast<TUnk_E53FA0*>(pCmd)->m_pKey);
         }
         TUnk_ChainCmd* pNext = pCmd->m_pNext;
         if (m_pFirstCmd == pCmd) {
@@ -146,7 +146,7 @@ void TUnk_ChainItem::fn_7100971900() {
     TUnk_ChainCmd* pCmd = m_pFirstCmd;
     while (pCmd) {
         if (pCmd->m_eKind == 1) {
-            fn_7100970C80(static_cast<TUnk_ChainCmd1*>(pCmd)->m_pKey);
+            fn_7100970C80(static_cast<TUnk_E53FA0*>(pCmd)->m_pKey);
             TUnk_ChainCmd* pNext = pCmd->m_pNext;
             if (m_pFirstCmd == pCmd) {
                 m_pFirstCmd = pNext;
