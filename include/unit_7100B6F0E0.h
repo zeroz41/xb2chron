@@ -2,6 +2,7 @@
 #define UNIT_7100B6F0E0_H
 
 #include "nn/os.h"
+#include "unit_7100B7BDA0.h"
 
 // This unit holds two kinds of code (a split lead: the second starts at 0x7100B78ED0):
 //  1. 0x7100B6F0E0-0x7100B78ED0: the rest of Wwise's Vorbis decoder (unit_7100B6A800 registers it as codec id 4); its
@@ -35,7 +36,6 @@ void fn_7100B707D0();
 
 // ---- Switch 2 allocator ----
 
-bool fn_7100B7C4D0(unsigned long in_address, unsigned long in_size);  // returns pages (next unit)
 
 // What a free or a size query reports about a block (0x30 bytes, filled by fn_7100B79430 and fn_7100B79580).
 // The struct's and members' names are not the original's
@@ -281,10 +281,6 @@ public:
     unsigned long m_inUse;          // 0x1018: read atomically
 };
 
-void fn_7100B7BE80(unsigned long in_base);
-void fn_7100B7BEA0(unsigned long in_a, bool in_b);  // next unit; empty in Switch 2 (fn_7100B791E0 passes 0, true)
-void fn_7100B7C760();  // next unit; releases the reservation kept in lbl_71011D0A40 under the lock lbl_71011D0A20
-void fn_7100B7C620(void (*in_pCallback)());  // next unit
 
 void fn_7100B78ED0(unsigned long in_size, bool in_tagged, bool in_option);
 void fn_7100B79170(int in_kind, void (*in_pCallback)());

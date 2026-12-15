@@ -528,6 +528,9 @@ public:
     // context): slot 4 (fn_7100A47350) with a target built from in_rParams (its m_uValue as the node key, its
     // m_bIsFromBus as the bus flag). Lead, inferred: the SDK's CAkPBI::ParamNotification.
     void fn_71009FA540(TUnk_975C60Params& in_rParams);
+    // Adds in_fValue to the context's property in_id (a switch over the ids 0x23.. into its offsets; unit_71009F7060,
+    // placeholder; the voice-level node's slot 28, fn_7100A6F3A0, hands it to each pending context).
+    void fn_71009FA770(AkUInt32 in_id, AkReal32 in_fValue);
     // Lookups the source plug-in node's +0x30 slots 2, 4, 8 and 9 forward to (out records of unknown types).
     AKRESULT fn_71009FAEF0(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord);
     AKRESULT fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord);

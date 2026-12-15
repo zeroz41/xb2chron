@@ -248,7 +248,7 @@ void TUnk_A4BE10::fn_71009772F0(bool in_bFlag, AkUInt32 in_uValue) {}
 
 void TUnk_A4BE10::fn_7100977300(bool in_bFlag, const AkUInt64& in_uMask) {}
 
-void TUnk_A4BE10::fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) {}
+void TUnk_A4BE10::fn_7100977340(bool in_bA, bool in_bB) {}
 
 TUnk_E54930::TUnk_E54930(TUnk_E565A0* in_pParent) : TUnk_E53FC0(in_pParent), m_pShared(0), m_uOffset(0) {}
 
@@ -329,7 +329,7 @@ TUnk_CtxValue* TUnk_E54930::fn_7100978860(AkUInt32 in_key) {
 }
 
 void TUnk_A4BE10::fn_7100A12F10() {
-    fn_7100977340(0, 0);
+    fn_7100977340(false, false);
 }
 
 AkUInt32 TUnk_A4BE10::fn_7100976490() {

@@ -803,8 +803,9 @@ public:
     void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
     // Slot 7: empty here; fn_7100A44330 passes command 3's float on (role unproven).
     virtual void fn_7100A44240(AkReal32 in_fArg);
-    // Slot 8: the loop count drops to 1 and action 4 is queued (fn_7100A21EE0).
-    virtual void fn_7100A43650();
+    // Slot 8: the loop count drops to 1 and action 4 is queued (fn_7100A21EE0). The node is not read; the voice-level
+    // node's slot 23 (fn_7100A6EFC0) passes its own in_pNode on.
+    virtual void fn_7100A43650(TUnk_A4BE10* in_pNode);
     // Slots 9..11: a seek request (m_eOffsetState 1, or 3 for a ratio of the duration) to a frame, a time in ms
     // (converted at g_uSampleRate) or a ratio; in_bFlag goes to m_bOffsetsStale; action 5 is queued.
     virtual void fn_7100A43670(AkUInt32 in_uFrame);
@@ -846,6 +847,10 @@ public:
     // Updates in_pKey's gain in m_gains (fn_71009CA220); when that reports a change, the context level's
     // fn_71009FAC30 runs; then slot 15 (role unproven).
     void fn_7100A43A30(const TUnk_A43A80Arg* in_pKey, AkReal32 in_fGain, bool in_bFlag);
+    // Runs an action on the voice (stop / pause / resume ...: in_params.m_eType 3 calls slot 8, 5 the context level's
+    // fn_71009FA520) when its game object and playing id fit; the answer is ORed over a node's voices by
+    // TUnk_E5DA90::fn_7100A6EF40 (unit_7100A40B70, placeholder; inferred the SDK's CAkPBI::ExecuteAction role).
+    bool fn_7100A42B20(AkNodeActionParams& in_params);
     // Runs a command TUnk_1CBA30::fn_7100A94700 queued (TUnk_1CBA30::fn_7100A947E0 hands each entry over): 3 sets
     // m_bCommand3Seen and calls slots 17 and 7 (with in_fArg); 4 with in_uArg 1 clears it and sets m_bCommand4Seen.
     void fn_7100A44330(AkUInt32 in_eCommand, AkUInt32 in_uArg, AkReal32 in_fArg);

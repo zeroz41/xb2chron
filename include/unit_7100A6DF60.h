@@ -24,6 +24,9 @@ public:
     // +0xD0 modifiers give for it (g_akRandomSeed); the voice's fn_7100A42AC0 keeps it in m_uLoopCount (unit
     // 0x7100A6EE80; placeholder, inferred the SDK's CAkSoundBase::Loop role).
     AkInt32 fn_7100A6F8C0();
+    // Runs an action on each of the node's pending voices (TUnk_E5BE80::fn_7100A42B20) and ORs the answers; the
+    // concrete node's slot 21 (fn_7100A6E8C0) calls it when the node has voices. m_pChildData is not tested here.
+    bool fn_7100A6EF40(AkNodeActionParams& io_params);
     void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;  // slot 2: fn_7100A6F500
     void fn_7100977320() override;  // slot 3: fn_7100A6F5A0
     void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23: fn_7100A6EFC0
@@ -38,7 +41,7 @@ public:
     void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 32: fn_7100A6F5E0
     void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) override;  // slot 33: fn_7100A6F680
     void fn_7100976E20(TUnk_A70410* in_pGameObj) override;  // slot 34: fn_7100A6F720
-    void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 54: fn_7100A6F460
+    void fn_7100977340(bool in_bA, bool in_bB) override;  // slot 54: fn_7100A6F460
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;                              // slot 86: fn_7100A6F7A0
 };
 

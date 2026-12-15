@@ -241,10 +241,16 @@ const int HighestThreadPriority = 0;
 const int DefaultThreadPriority = 16;
 const int LowestThreadPriority = 31;
 
+// Address regions and the pages backing them (the Switch 2 allocator, unit_7100B7BDA0)
+Result AllocateAddressRegion(unsigned long* pOutAddress, unsigned long size);
+Result FreeAddressRegion(unsigned long address);
+Result AllocateMemoryPages(unsigned long address, unsigned long size);
+Result FreeMemoryPages(unsigned long address, unsigned long size);
 void InitializeMutex(MutexType* mutex, bool recursive, int lockLevel);
 void FinalizeMutex(MutexType* mutex);
 void LockMutex(MutexType* mutex);
 void UnlockMutex(MutexType* mutex);
+bool TryLockMutex(MutexType* mutex);
 
 // 0x18 bytes (unit_7100B6F0E0's small-arena bins keep one at 0x50 and a pointer at 0x68, the next bin at 0x70);
 // InitializeBusyMutex is called on it without clearing it first. Fields not recovered
@@ -267,6 +273,7 @@ public:
     ~Mutex() { FinalizeMutex(&m_Mutex); }
     void Lock() { LockMutex(&m_Mutex); }
     void Unlock() { UnlockMutex(&m_Mutex); }
+    bool TryLock() { return TryLockMutex(&m_Mutex); }
     void lock() { Lock(); }
     void unlock() { Unlock(); }
     MutexType* GetBase() { return &m_Mutex; }

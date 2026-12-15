@@ -29,7 +29,7 @@ AkUInt32 fn_7100A41EA0() {
     return g_uNextVoiceSerial;
 }
 
-void TUnk_E5BE80::fn_7100A43650() {
+void TUnk_E5BE80::fn_7100A43650(TUnk_A4BE10* in_pNode) {
     m_uLoopCount = 1;
     fn_7100A21EE0(4, this);
 }

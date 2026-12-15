@@ -45,6 +45,12 @@ struct TUnk_E5B5A0Key {
         m_key = TUnk_E5B5A0WildcardKey<T>();
         m_next.SetAny();
     }
+    // Whether this key fits in_filter: each of its levels is at its wildcard or equal to this one's (the voice-level
+    // node's slot 31, fn_7100A6F280, tests each voice's key so; inferred: the SDK's MatchValidFields).
+    bool MatchValidFields(const TUnk_E5B5A0Key& in_filter) const {
+        return (in_filter.m_key == TUnk_E5B5A0WildcardKey<T>() || m_key == in_filter.m_key) &&
+               m_next.MatchValidFields(in_filter.m_next);
+    }
 
     T m_key = TUnk_E5B5A0WildcardKey<T>();
     TNext m_next;
@@ -55,6 +61,9 @@ template <typename T>
 struct TUnk_E5B5A0LeafKey {
     bool IsAny() const { return m_key == TUnk_E5B5A0WildcardKey<T>(); }
     void SetAny() { m_key = TUnk_E5B5A0WildcardKey<T>(); }
+    bool MatchValidFields(const TUnk_E5B5A0LeafKey& in_filter) const {
+        return in_filter.m_key == TUnk_E5B5A0WildcardKey<T>() || m_key == in_filter.m_key;
+    }
 
     T m_key = TUnk_E5B5A0WildcardKey<T>();
 };
@@ -79,6 +88,7 @@ struct TUnk_SwitchRtpcKey
     AkUInt8& Channel() { return m_next.m_next.m_next.m_key; }
     AkUInt8& Note() { return m_next.m_next.m_next.m_next.m_key; }
     void*& Voice() { return m_next.m_next.m_next.m_next.m_next.m_key; }
+    void* Voice() const { return m_next.m_next.m_next.m_next.m_next.m_key; }
 };
 
 // An object that follows a switch group (lead: the SDK's CAkSwitchAware). TUnk_E55D20, the switch watcher of

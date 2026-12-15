@@ -785,7 +785,9 @@ public:
     virtual void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
     virtual void fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);
     virtual void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
-    virtual void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB);  // slot 54 (slot 4 passes 0, 0)
+    // slot 54 (slot 4 passes false, false): bools, the voice-level node's override (fn_7100A6F460) hands both to
+    // TUnk_9FA300::fn_71009FAA50 (and #1 on each)
+    virtual void fn_7100977340(bool in_bA, bool in_bB);
     // Slots 55/56: TUnk_E54108's slots 84/85 forward their arguments to them (types as those slots').
     virtual void fn_71009772F0(bool in_bFlag, AkUInt32 in_uValue);
     virtual void fn_7100977300(bool in_bFlag, const AkUInt64& in_uMask);
