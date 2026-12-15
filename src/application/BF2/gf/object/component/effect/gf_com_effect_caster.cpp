@@ -56,7 +56,7 @@ void GfComEffectCaster::procMsgFxForceCancel(fw::MessageObject*, MsgFxForceCance
     if (m_resData) {
         for (fw::EffectAnnotationData* it = m_resData->m_annotations.begin(); it != m_resData->m_annotations.end();
              ++it) {
-            if (it->pad_f8 && it->m_effectHandle) {
+            if (it->m_cancelable && it->m_effectHandle) {
                 effectEnd(it->m_effectHandle);
                 it->m_effectHandle = 0;
             }
@@ -73,20 +73,20 @@ void GfComEffectCaster::procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg) {
             if (it->m_type == 9 && strstr(it->m_stateName.m_str, com->getStateName(AnimLayer(0))) != nullptr) {
                 EffectSetUp setup;
                 setup.m_name = it->m_effectName.m_str;
-                setup.pad_44 = it->pad_108;
+                setup.m_attachKind = it->m_attachKind;
                 setup.m_scale = m_effectScale * it->m_scale;
-                setup.pad_48 = it->pad_f5;
-                setup.pad_49 = it->pad_f4;
-                setup.pad_20 = msg.pad_10;
+                setup.m_managerSpeed = it->m_managerSpeed;
+                setup.m_weaponAlpha = it->m_weaponAlpha;
+                setup.m_casterObj = msg.m_casterObj;
                 setup.m_pos = it->m_position;
                 setup.m_rot = it->m_rotation;
-                setup.pad_4b = it->pad_f9;
-                setup.pad_4c = it->pad_fa;
-                setup.pad_4d = it->pad_fb;
-                if (it->pad_fb == 1) {
+                setup.m_worldOffset = it->m_worldOffset;
+                setup.m_worldRotation = it->m_worldRotation;
+                setup.m_fixedScale = it->m_fixedScale;
+                if (it->m_fixedScale == 1) {
                     setup.m_scale = it->m_scale;
                 }
-                it->m_effectHandle = effectStart(setup, it->pad_78.m_str);
+                it->m_effectHandle = effectStart(setup, it->m_pointName.m_str);
             }
         }
     }
@@ -101,20 +101,20 @@ void GfComEffectCaster::procMsgFxWeapon(fw::MessageObject*, MsgFxWeapon& msg) {
                 case 0: {
                     EffectSetUp setup;
                     setup.m_name = it->m_effectName.m_str;
-                    setup.pad_44 = it->pad_108;
+                    setup.m_attachKind = it->m_attachKind;
                     setup.m_scale = m_effectScale * it->m_scale;
-                    setup.pad_48 = it->pad_f5;
-                    setup.pad_49 = it->pad_f4;
-                    setup.pad_4a = 1;
+                    setup.m_managerSpeed = it->m_managerSpeed;
+                    setup.m_weaponAlpha = it->m_weaponAlpha;
+                    setup.m_weaponEffect = 1;
                     setup.m_pos = it->m_position;
                     setup.m_rot = it->m_rotation;
-                    setup.pad_4b = it->pad_f9;
-                    setup.pad_4c = it->pad_fa;
-                    setup.pad_4d = it->pad_fb;
-                    if (it->pad_fb == 1) {
+                    setup.m_worldOffset = it->m_worldOffset;
+                    setup.m_worldRotation = it->m_worldRotation;
+                    setup.m_fixedScale = it->m_fixedScale;
+                    if (it->m_fixedScale == 1) {
                         setup.m_scale = it->m_scale;
                     }
-                    it->m_effectHandle = effectStart(setup, it->pad_78.m_str);
+                    it->m_effectHandle = effectStart(setup, it->m_pointName.m_str);
                     break;
                 }
                 case 1:
@@ -160,8 +160,8 @@ void GfComEffectCaster::cleanup() {
         if (it->m_id) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->remove(it->m_id);
         }
-        if (it->pad_6e && m_pPoint) {
-            m_pPoint->m_releaseFrame(it->pad_34.m_str);
+        if (it->m_onBoneFrame && m_pPoint) {
+            m_pPoint->m_releaseFrame(it->m_pointName.m_str);
         }
     }
     m_params.clear();
@@ -241,23 +241,23 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
                 if (it->m_type == 0) {
                     EffectSetUp setup;
                     setup.m_name = it->m_effectName.m_str;
-                    if (it->pad_108 == 1) {
+                    if (it->m_attachKind == 1) {
                         setup.m_caster = m_caster;
                     } else {
                         setup.m_caster = nullptr;
                     }
                     setup.m_scale = m_effectScale * it->m_scale;
-                    setup.pad_48 = it->pad_f5;
-                    setup.pad_49 = it->pad_f4;
+                    setup.m_managerSpeed = it->m_managerSpeed;
+                    setup.m_weaponAlpha = it->m_weaponAlpha;
                     setup.m_pos = it->m_position;
                     setup.m_rot = it->m_rotation;
-                    setup.pad_4b = it->pad_f9;
-                    setup.pad_4c = it->pad_fa;
-                    setup.pad_4d = it->pad_fb;
-                    if (it->pad_fb == 1) {
+                    setup.m_worldOffset = it->m_worldOffset;
+                    setup.m_worldRotation = it->m_worldRotation;
+                    setup.m_fixedScale = it->m_fixedScale;
+                    if (it->m_fixedScale == 1) {
                         setup.m_scale = it->m_scale;
                     }
-                    effectStart(setup, it->pad_78.m_str);
+                    effectStart(setup, it->m_pointName.m_str);
                 }
             }
         }

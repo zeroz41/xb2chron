@@ -299,7 +299,7 @@ void GfGameObj::setupForLoopEffect(GfObjAcc& acc) {
                 setup.m_name = effect;
                 setup.m_scale = acc.getModelScale();
                 setup.m_caster = caster->m_caster;
-                setup.pad_44 = 1;
+                setup.m_attachKind = 1;
                 caster->effectStart(setup, nullptr);
             }
         }

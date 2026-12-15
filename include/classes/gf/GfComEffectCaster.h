@@ -53,14 +53,17 @@ public:
         unsigned int pad_2c;
         float m_speed;  // setSpeed's (the name is not the original's)
         float m_scale;  // 0x34: effectStart's EffectSetUp::m_scale (the name is not the original's)
-        mm::mtl::FixStr<32> pad_34;
+        // effectStart's point name: the effect point calcMtxAndScale looks up for the effect's matrix (the name is not
+        // the original's)
+        mm::mtl::FixStr<32> m_pointName;
         unsigned int m_id;  // findEffectCasterParam's key (the name is not the original's)
         // released by the destructor (reference_object.h's `m_RefCount > 0`); what it holds is unknown
         mm::mtl::IntrusivePtr<mm::mtl::ReferenceObject> pad_60;
         unsigned short pad_68;
         unsigned char pad_6a[0x4];
-        // set when the effect took a bone frame from the effect point (cleanup hands pad_34's frame back)
-        bool pad_6e;
+        // set when the effect took a bone frame from the effect point (cleanup hands m_pointName's frame back; the name
+        // is not the original's)
+        bool m_onBoneFrame;
         unsigned char pad_6f;
         mm::Vec3 pad_80;
         mm::Vec3 pad_90;
@@ -101,8 +104,9 @@ public:
     // GfGameObj::setupForLoopEffect fills, the field names are not the original's)
     struct EffectSetUp {
         EffectSetUp()
-            : pad_20(nullptr), m_name(nullptr), m_caster(nullptr), m_scale(1.0f), pad_3c(-1.0f), pad_40(1.0f), pad_44(0), pad_46(0), pad_48(0),
-              pad_49(0), pad_4a(0), pad_4b(0), pad_4c(0), pad_4d(0), pad_4e(1), pad_4f(0), m_reserved50(false) {
+            : m_casterObj(nullptr), m_name(nullptr), m_caster(nullptr), m_scale(1.0f), pad_3c(-1.0f), pad_40(1.0f),
+              m_attachKind(0), pad_46(0), m_managerSpeed(0), m_weaponAlpha(0), m_weaponEffect(0), m_worldOffset(0),
+              m_worldRotation(0), m_fixedScale(0), pad_4e(1), pad_4f(0), m_reserved50(false) {
             m_pos = mm::Vec3::zero;
             m_rot = mm::Vec3::zero;
         }
@@ -110,22 +114,32 @@ public:
         mm::Vec3 m_pos;
         mm::Vec3 m_rot;
         // the object whose effect caster effectStart uses (the target's when null); procMsgFxBuff hands the message's
-        GfObj* pad_20;
+        // (the name is not the original's)
+        GfObj* m_casterObj;
         const char* m_name;  // the effect's name
         EffectCaster* m_caster;
         float m_scale;
         float pad_3c;
         float pad_40;
-        unsigned short pad_44;
+        // what effectStart attaches the effect to: 1 and 10 m_caster, 3/4 the driver's right weapon, 5/6 the left one,
+        // 7..9 and 11 m_casterObj (the target when null), 0x100 nothing; 10, 11 and 0x100 clear the Param's follow
+        // flag (setup passes 1 to take m_caster; the name is not the original's)
+        unsigned short m_attachKind;
         unsigned short pad_46;
-        // procMsgFxBuff and procMsgFxWeapon copy the annotation's bytes into 0x48..0x4d (pad_f5, pad_f4, -, pad_f9,
-        // pad_fa, pad_fb); procMsgFxWeapon sets 0x4a
-        unsigned char pad_48;
-        unsigned char pad_49;
-        unsigned char pad_4a;
-        unsigned char pad_4b;
-        unsigned char pad_4c;
-        unsigned char pad_4d;
+        // the names of 0x48..0x4d are not the original's; effectStart copies them into the Param:
+        // apply takes the effect's speed from the effect manager instead of the frame's
+        unsigned char m_managerSpeed;
+        // apply multiplies the attached weapon's alpha and visibility in (attach kinds 3..6)
+        unsigned char m_weaponAlpha;
+        // a weapon effect (procMsgFxWeapon sets it): apply hides it while the blade's asm weapon type is 1
+        unsigned char m_weaponEffect;
+        // calcMtxAndScale adds the offset m_pos unturned (else turned by the attachment's matrix)
+        unsigned char m_worldOffset;
+        // calcMtxAndScale uses m_rot alone as the rotation (else it turns the attachment's matrix)
+        unsigned char m_worldRotation;
+        // calcMtxAndScale applies neither the point's nor the caster's scale (the callers then also hand the
+        // annotation's scale without m_effectScale)
+        unsigned char m_fixedScale;
         unsigned char pad_4e;
         unsigned char pad_4f;
         // Switch 2 only (the struct grew to 0x60): cleared by the constructor, copied by effectStart into its send
