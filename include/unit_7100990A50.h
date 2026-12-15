@@ -9,6 +9,7 @@
 // between that unit's, so the two are likely one file). No symbols, no RTTI. The names are not the original's.
 
 #include "opus/opusfile.h"  // OggOpusFile
+#include "opus/opus.h"      // OpusMSDecoder
 
 // The Opus streamed source (vtable lbl_7100E56E60, 0xC8 bytes from pool 5, built by fn_7100990860 over the voice
 // context). It keeps a stream handle (+0xA0) whose read/tell/close callbacks (table lbl_7100E56E40: read, no seek,
@@ -40,43 +41,78 @@ public:
     // +0xA8: a position for fn_71009B5820 on the handle, -1 for none; set to the base's +0x40 when looping (the
     // name is not the original's).
     AkUInt32 m_uPendingSeek;
-    AkUInt32 m_uDataOffset;  // +0xAC: the base's +0x38, added to positions by fn_71009934D0 (the name is not the original's)
+    AkUInt32 m_uDataStart;  // +0xAC: the base's +0x38, added to positions by fn_71009934D0 (the name is not the original's)
     bool m_bNotReady;        // +0xB0: set when the base's slot 6 answers other than AK_Success (the name is not the original's)
     AkUInt8* m_pBuffer;      // +0xB8: from pool 5 (the name is not the original's)
     AkUInt32 m_uBufferSize;  // +0xC0 (the name is not the original's)
 };
 
 // The Opus WEM decoder (vtable lbl_7100E56D98, 0xB8 bytes; constructor fn_7100990A50, also called by fn_7100AD4050
-// and by the second codec's file codec slot fn_71009916A0). Slot 4 releases everything slot 8 does and the block at
-// +0x48; the destructor runs slot 4.
-class TUnk_E56D98 {
+// and by the second codec's file codec slot fn_71009916A0). A SourceCodec: its slots are the ones TUnk_E60378 (the
+// hardware Opus decoder) overrides. Slot 4 releases everything slot 8 does and the block at +0x48; the destructor
+// runs slot 4.
+class TUnk_E56D98 : public SourceCodec {
 public:
     TUnk_E56D98();
-    virtual ~TUnk_E56D98();
-    virtual void fn_7100990AC0();
-    virtual bool fn_7100991E50() { return true; }
-    virtual void fn_7100990E60();
-    virtual bool fn_7100991E60() { return true; }
-    virtual void fn_7100990EE0();
-    virtual void fn_7100991E70() {}
-    virtual void fn_7100991E80();
-    virtual void fn_7100991F00() { fn_7100990D20(); }
-    virtual void fn_71009910C0();
-    virtual void fn_7100991170();
-    virtual void fn_71009912D0();
-    virtual bool fn_7100991F10() { return true; }
+    // The destructor runs slot 4 (inline: its D2 and D0 come with the table, after slot 4, the key function).
+    virtual ~TUnk_E56D98() { fn_7100990E60(); }
+    // Declared first so that slot 4 is the key function (an override keeps its base slot whatever its place here).
+    void fn_7100990E60() override;
+    // Slots 2, 6 and 11 (fn_7100990AC0, fn_7100990EE0, fn_7100991170) take arguments the base's signatures lack:
+    // not written.
+    void fn_7100990AC0() override;
+    bool fn_7100991E50() override { return true; }
+    bool fn_7100991E60() override { return true; }
+    void fn_7100990EE0() override;
+    void fn_7100991E70(TUnk_A867D0* io_pStream) override {}
+    void fn_7100991E80() override;
+    AKRESULT fn_7100991F00() override { return fn_7100990D20(); }
+    AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;
+    AKRESULT fn_7100991170() override;
+    void fn_71009912D0(TUnk_A86010* io_pPosition) override { m_uLoopCount = io_pPosition->m_uBlockCount; }  // slot 12
+    AKRESULT fn_7100991F10(SourceCodec* in_pOther) override { return AK_Success; }
 
-    void fn_7100990D20();
+    // The multistream layout of a channel configuration (fn_7100993D60 fills the mapping family and the coupled
+    // streams; one stack object in fn_7100990D20 and fn_71009911F0). The names are not the original's.
+    struct StreamLayout {
+        AkInt32 iStreams;
+        AkUInt32 uCoupled;
+        AkUInt32 uMappingFamily;
+    };
 
-    AkUInt8 pad_8[8];
-    AkUInt8* m_pBlock;          // +0x10: from pool 5 (the name is not the original's)
-    TUnk_A04380 m_buffer;       // +0x18 (the name is not the original's)
-    TUnk_A86360 m_block;        // +0x48 (the name is not the original's)
-    AkUInt8 pad_60[0x38];
-    AkUInt8* m_pData;           // +0x98: from pool 5 when m_bOwnsData (the name is not the original's)
-    AkUInt8* m_pDataCursor;     // +0xA0: cleared with m_pData (the name is not the original's)
-    bool m_bOwnsData;           // +0xA8 (the name is not the original's)
-    AkUInt8* pad_B0;
+    // Sizes m_buffer for one frame of m_channelConfig and makes the multistream decoder; slot 4 on failure
+    // (AK_InsufficientMemory without the decoder's memory; inferred the decoder's init).
+    AKRESULT fn_7100990D20();
+    // Makes the multistream decoder again over its memory (slot 11's end, after a seek; role inferred).
+    AKRESULT fn_71009911F0();
+
+    // The names below are not the original's (roles from the constructor, slots 2, 4, 9, 11 and 12).
+    AkUInt16 m_uSamplesPerFrame;  // +0x8: the format's +0x12, the frame length slot 2 divides by (role inferred)
+    OpusMSDecoder* m_pDecoder;    // +0x10: from pool 5 (fn_7100990D20)
+    TUnk_A04380 m_buffer;         // +0x18: one frame of m_channelConfig
+    TUnk_A86360 m_block;          // +0x48: the frame sizes (slot 2 fills it)
+    AkUInt32 m_uSampleRate;       // +0x60: the format's +0x4, the decoder's rate
+    AkUInt16 m_uPreSkip;          // +0x64: the format's +0x20 (role inferred)
+    AkChannelConfig m_channelConfig;  // +0x68: the format's +0x14
+    AkUInt8 m_uMappingFamily;     // +0x6C: the format's +0x23; 1 picks s_vorbisMappings (role inferred)
+    AkUInt32 m_uFrame;            // +0x70: the frame slot 2 starts from (role inferred)
+    AkUInt32 m_uFrameSkip;        // +0x74: the samples into it (role inferred)
+    // +0x78..+0x8F: what fn_7100A85FE0 fills from the format (roles unproven but +0x7C, set by slot 11 from the seek
+    // position, and +0x88, the format's last sample when it reads 0).
+    AkUInt32 m_uPosSampleRate;    // +0x78 (role unproven)
+    AkUInt32 m_uCurSample;        // +0x7C
+    AkUInt32 m_uTotalSamples;     // +0x80 (role unproven)
+    AkUInt32 m_uLoopStart;        // +0x84 (role unproven)
+    AkUInt32 m_uLoopEnd;          // +0x88
+    AkUInt16 m_uLoopCount;        // +0x8C: the loops left (slots 11 and 12)
+    AkUInt16 m_uLoopFlags;        // +0x8E: cleared by the constructor (role unproven)
+    AkUInt8 pad_90[0x8];
+    AkUInt8* m_pData;             // +0x98: from pool 5 when m_bOwnsData
+    AkUInt8* m_pDataCursor;       // +0xA0: cleared with m_pData
+    bool m_bOwnsData;             // +0xA8
+    AkUInt8 pad_A9[0x7];
+    AkUInt32 m_uSkip;             // +0xB0: the samples to drop (slot 2: the pre-skip; slot 11: the seek position's)
+    AkUInt32 m_uSkipDone;         // +0xB4: cleared by the constructor (role unproven)
 };
 
 #endif

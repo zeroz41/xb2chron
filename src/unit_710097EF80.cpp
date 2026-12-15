@@ -1,4 +1,5 @@
 #include "unit_710097EF80.h"
+#include "unit_7100986600.h"
 
 void TUnk_E55BC0::fn_71009785B0() {
     for (TUnk_97EF00* pItem = m_pFirstItem; pItem; pItem = pItem->m_pNext) {
@@ -117,4 +118,17 @@ TUnk_CtxValue& TUnk_CtxValue::operator=(const TUnk_CtxValue& in_other) {
     m_uB = in_other.m_uB;
     setBlock(in_other.m_block);
     return *this;
+}
+
+void TUnk_E55BC0::fn_710098B430(TUnk_989F50* in_pWindow) {
+    ++in_pWindow->m_uLevel;
+    TUnk_97EF00* pItem = in_pWindow->fn_710098AAA0();
+    pItem->m_pCtx->fn_710098B430(in_pWindow);
+    if (pItem->m_pNext) {
+        AkUInt64 uTimeLeft = pItem->m_pNext->m_pCtx->m_uOffset - in_pWindow->fn_710098AAE0();
+        if (in_pWindow->m_bUnbounded || in_pWindow->m_iTimeLeft > uTimeLeft) {
+            in_pWindow->fn_710098AAD0(uTimeLeft, false);
+        }
+    }
+    --in_pWindow->m_uLevel;
 }
