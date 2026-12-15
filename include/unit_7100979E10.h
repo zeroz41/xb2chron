@@ -376,6 +376,10 @@ public:
     // Keeps a pool-1 copy of the tree's in_uSize bytes (the old one given back) and in_uDepth as m_uDepth;
     // AK_InsufficientMemory when the copy fails (unit_7100A06DD0, not written; lead: the SDK's AkDecisionTree::SetTree).
     AKRESULT fn_7100A075B0(void* in_pData, AkUInt32 in_uSize, AkUInt32 in_uDepth);
+    // For a one-level tree, sets each child of the root in io_map: its key -> its audio node id
+    // (AkStateMap<AkUInt32, AkUInt32>::Set, out of line: fn_7100A07EA0); whether the tree has one level (lead,
+    // inferred: the SDK's AkDecisionTree::GetSwitchNodeAssoc; callers fn_710097E3A0 / fn_710097E580).
+    bool fn_7100A07E20(AkStateMap<AkUInt32, AkUInt32>& io_map);
 
     // +0: the number of switch values a path holds (the switch context sizes its monitor array by it; the name is not
     // the original's).

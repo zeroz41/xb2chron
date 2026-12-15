@@ -130,6 +130,20 @@ AKRESULT TUnk_A07570::fn_7100A075B0(void* in_pData, AkUInt32 in_uSize, AkUInt32 
     return AK_Success;
 }
 
+bool TUnk_A07570::fn_7100A07E20(AkStateMap<AkUInt32, AkUInt32>& io_map) {
+    AkUInt32 uDepth = m_uDepth;
+    if (uDepth == 1) {
+        TUnk_A07570Node* pRoot = m_pNodes;
+        AkUInt16 uIndex = pRoot->m_children.m_uIndex;
+        AkUInt16 uCount = pRoot->m_children.m_uCount;
+        for (AkUInt32 i = 0; i < uCount; ++i) {
+            TUnk_A07570Node& node = m_pNodes[uIndex + i];
+            io_map.Set(node.m_key, node.m_audioNodeID);
+        }
+    }
+    return uDepth == 1;
+}
+
 
 TUnk_E5A308* TUnk_E5A308::fn_7100A080F0() {
     return AkNew(1, TUnk_E5A308());
