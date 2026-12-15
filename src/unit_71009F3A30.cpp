@@ -57,11 +57,11 @@ void TUnk_9F3320::fn_71009F3DE0() {}
 
 AKRESULT TUnk_9F3320::fn_71009F3DF0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie) {
     AkUInt32 uBankID = in_pSlot->m_key.m_uBankID;
-    AkUInt64 uInMemoryBank = in_pSlot->m_uMemoryKey;
+    const void* pInMemoryBank = in_pSlot->InMemoryBank();
     AKRESULT eResult = fn_71009EFAE0(in_pSlot);
     if (in_pFunc) {
         m_uState = eResult;
-        m_aux.fn_71009F6DF0(in_pFunc, uBankID, uInMemoryBank, eResult, in_pCookie);
+        m_aux.fn_71009F6DF0(in_pFunc, uBankID, pInMemoryBank, eResult, in_pCookie);
     }
     return eResult;
 }

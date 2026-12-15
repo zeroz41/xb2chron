@@ -351,7 +351,18 @@ struct TUnk_9F0040Notify {
     void* m_pCookie;                // +0x8
 };
 
-// The bank manager's member at +0xE0 (8 bytes; unit_71009F6DB0: constructor fn_71009F6DB0, destructor fn_71009F6DC0).
+// A node of TUnk_9F6DB0's lock-free cookie list (16 bytes from the list's memory pool). The link word holds the next
+// node's address with two flag bits: bit 0 marks a free node (removed, kept for reuse), bit 1 a node being claimed.
+// The names are not the original's.
+struct TUnk_9F6DB0Node {
+    AkUInt64 m_uNext;  // +0x0: the next node's address | flags (the SDK's AkUIntPtr)
+    void* m_pCookie;   // +0x8
+};
+
+// The bank manager's member at +0xE0 (8 bytes; unit_71009F6DB0: constructor fn_71009F6DB0, destructor fn_71009F6DC0): a
+// lock-free list of the callback cookies of pending bank commands (unit_71009F6DD0; the constructor keeps two free
+// nodes from pool 16, the destructor frees them all). Role inferred from the bank manager's use; the names are not the
+// original's.
 class TUnk_9F6DB0 {
 public:
     TUnk_9F6DB0();
@@ -359,13 +370,27 @@ public:
     // unit_71009F6DD0: registers a callback cookie (fn_71009F6FA0 with 16; role inferred from the bank manager's
     // slot 8, which stops on a result other than AK_Success).
     AKRESULT fn_71009F6DD0(void* in_pCookie);
+    // Drops every node of a cookie (fn_71009F70C0; the bank manager's fn_7100A90C70 calls it).
+    void fn_71009F6DE0(void* in_pCookie);
     // unit_71009F6DD0: calls a bank callback with its arguments when the cookie is still registered (fn_71009F7120),
     // then drops the cookie (fn_71009F7060).
-    void fn_71009F6DF0(TUnk_9F0040NotifyFunc in_pFunc, AkUInt32 in_uBankID, AkUInt64 in_uInMemoryBank,
+    void fn_71009F6DF0(TUnk_9F0040NotifyFunc in_pFunc, AkUInt32 in_uBankID, const void* in_pInMemoryBank,
                        AKRESULT in_eResult, void* in_pCookie);
+    // Empties the list and keeps in_iCount free nodes from pool in_iPool (AK_InsufficientMemory when one fails).
+    AKRESULT fn_71009F6E80(AkInt32 in_iCount, int in_iPool);
+    // Frees every node to pool in_iPool and empties the list.
+    void fn_71009F6F40(int in_iPool);
+    // Adds a cookie: reuses a free node, else allocates one from pool in_iPool.
+    AKRESULT fn_71009F6FA0(void* in_pCookie, int in_iPool);
+    // Marks the first live node of a cookie free.
+    void fn_71009F7060(void* in_pCookie);
+    // Marks every live node of a cookie free.
+    void fn_71009F70C0(void* in_pCookie);
+    // The first live node of a cookie, or NULL.
+    TUnk_9F6DB0Node* fn_71009F7120(void* in_pCookie);
 
 private:
-    AkUInt64 pad_0;  // 8-byte aligned: the bank manager keeps it at +0xE0 after a 32-bit field at +0xD8
+    AkUInt64 m_uHead;  // +0x0: the first node's address (the bank manager keeps the list 8-aligned at +0xE0)
 };
 
 // The bank manager's member at +0x80 (8 bytes, no constructor; fn_71009F3E60 in unit_71009F3E60 tears it down).
@@ -403,6 +428,9 @@ public:
     // Frees the media array when the slot owns it (flag bit 1) and clears it (unit_71009EB7D0; possibly the
     // destructor: fn_71009EBA20 calls it right before freeing the slot).
     void fn_71009EB820();
+    // The in-memory bank's data that m_uMemoryKey holds as a key part (null for other loads), as the bank callbacks
+    // take it.
+    const void* InMemoryBank() const { return reinterpret_cast<const void*>(m_uMemoryKey); }
 
     TUnk_9F67C0Key m_key;              // +0x0
     AkUInt64 m_uMemoryKey;             // +0x8: the in-memory bank's data for in-memory loads, else 0 (third key part)
