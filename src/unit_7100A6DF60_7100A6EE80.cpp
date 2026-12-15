@@ -143,7 +143,7 @@ void TUnk_E5DA90::fn_7100976E20(TUnk_A70410* in_pGameObj) {
 }
 
 // Slot 2: fn_7100A45820 with the index on the voices of in_pGameObj (all of them for null).
-void TUnk_E5DA90::fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) {
+void TUnk_E5DA90::fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj) {
     if (m_pChildData) {
         for (TUnk_A44420* pVoice = m_pChildData->m_pPendingList; pVoice; pVoice = pVoice->m_pNextVoice) {
             if (!in_pGameObj || pVoice->m_rtpcKey.GameObj() == in_pGameObj) {

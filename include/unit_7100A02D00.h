@@ -366,14 +366,16 @@ public:
 // 32-bit id, a flag byte).
 struct TUnk_A0B8D0Entry {
     // No id, index 0xFF (fn_7100A0C600 and the array's GrowArray fn_7100A0C800 build entries this way).
-    TUnk_A0B8D0Entry() : m_id(0), m_extraA(0), m_bFlag(false), m_index(0xFF), m_extraB(0), m_value(0) {}
+    TUnk_A0B8D0Entry() : m_id(0), m_bRendered(false), m_bFlag(false), m_index(0xFF), m_extraB(0), m_value(false) {}
 
     AkUInt32 m_id;      // +0x0: 0 for an entry without an id (the name is not the original's)
-    AkUInt8 m_extraA;   // +0x4 (role unproven; the name is not the original's)
+    bool m_bRendered;   // +0x4: set by fn_7100A0BDC0, 0x47 (AK_RenderedFX) from fn_7100A0BFE0 (inferred the SDK's
+                        // FX bRendered; the name is not the original's)
     bool m_bFlag;       // +0x5: bit 1 of the bank's flag byte (the name is not the original's)
     AkUInt8 m_index;    // +0x6: the sort key
     AkUInt8 m_extraB;   // +0x7 (role unproven; the name is not the original's)
-    AkUInt8 m_value;    // +0x8 (the name is not the original's)
+    bool m_value;       // +0x8: fn_7100A0BFE0 sets it (an entry without id, not rendered and with it clear is dropped
+                        // by fn_7100A0B4A0; the name is not the original's)
 
     // The plug-in parameters the entry names, a reference raised: index entry 10 (TUnk_E5A728) when m_bFlag is set,
     // else entry 9 (TUnk_E5A980); empty without an id (inferred the SDK's FX lookup by share-set flag).
@@ -383,6 +385,9 @@ struct TUnk_A0B8D0Entry {
 // A sorted list of TUnk_A0B8D0Entry with a flag (0x18 bytes): in TUnk_A0B320 at +8 and in TUnk_A6C680 at +0x20.
 // Named after its bounded getter; the name is not the original's.
 struct TUnk_A0B8D0 {
+    // The flag starts false (the pool-2 blocks of fn_7100A0C160 and TUnk_A6C680's maker store it so).
+    TUnk_A0B8D0() : m_bFlag(false) {}
+
     // The entry at in_uIndex, or null past the end.
     TUnk_A0B8D0Entry* fn_7100A0B8D0(AkUInt32 in_uIndex);
     // The same body again (another member or overload; the name is not the original's): fn_7100A6C940 of
@@ -422,6 +427,9 @@ struct TUnk_A0B8D0 {
     TUnk_A0B8D0Entry* fn_7100A0B900(AkUInt8 in_index, bool in_bCreate);
     // Takes over in_pOther's flag and entries; true when something changed (0x1CC bytes; not written).
     bool fn_7100A0C300(const TUnk_A0B8D0* in_pOther);
+    // Copies in_pOther's entries and flag (TUnk_A6C5A0::fn_7100A6C680 fills a new TUnk_A6C680's list so); true when all
+    // the entries were copied.
+    bool fn_7100A0C4E0(const TUnk_A0B8D0* in_pOther);
 
     AkNodeArray<TUnk_A0B8D0Entry> m_entries;  // +0x0
     bool m_bFlag;  // +0x10: the bank's second byte is not 0 (the name is not the original's)
@@ -482,7 +490,8 @@ struct TUnk_A0B320 {
     TUnk_A0B320() : m_header(0) {}
     ~TUnk_A0B320() { m_list.m_entries.term(); }
 
-    AkUInt32 m_header;   // +0x0: 0 from the constructor (role unproven; the name is not the original's)
+    AkInt32 m_header;    // +0x0: 0 from the constructor; the level of the last fn_7100A0B4A0 (signed: a call with a
+                         // lower level does nothing; the name is not the original's)
     TUnk_A0B8D0 m_list;  // +0x8
 };
 
@@ -501,7 +510,7 @@ public:
     virtual void fn_7100A08420();      // fn_7100A12EF0: index 11
     virtual AkUInt32 fn_7100A12EC0();  // fn_7100A12F00
     virtual AKRESULT fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);  // fn_7100A10310
-    virtual void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj);  // thunk fn_7100A103A0
+    virtual void fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj);  // thunk fn_7100A103A0
     // Passes the flag and every entry of the current list to fn_7100A9A7A0 / fn_7100A9A820.
     virtual void fn_7100A103C0();
     // The current list: the +0xB0 member's object's, else the +0xA0 member's block's, else null.
@@ -509,10 +518,10 @@ public:
     // The id of the +0xB0 member's entry in_index, else 0.
     AkUInt32 fn_7100A104E0(AkUInt8 in_index);
     // Copies entry in_index of the +0xA0 block (or an empty one) into the +0xB0 member's object.
-    void fn_7100A10510(AkUInt8 in_index);
+    void fn_7100A10510(AkUInt32 in_index);
     // Sets entry in_index of the +0xB0 member's object; on a change, notifies through fn_7100A12F10 and
     // fn_7100A10380.
-    void fn_7100A10620(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag);
+    void fn_7100A10620(AkUInt32 in_index, AkUInt32 in_id, bool in_bFlag);
 
     TUnk_A0B2C0 m_entryLists;  // +0xA0 (the name is not the original's)
     TUnk_A6C5A0 m_targets;     // +0xB0 (the name is not the original's)

@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "AK/SoundEngine/Common/AkBankReadHelpers.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
 #include "unit_71009CF7B0.h"
@@ -102,6 +103,41 @@ TUnk_A0B8D0Entry* TUnk_A0B8D0::fn_7100A0B760(AkUInt8 in_index) {
     return bFound ? pEntry : 0;
 }
 
+// The block's entries from a bank: a count, the block's flag, then per entry its index, id and flag bits (bit 1 a share
+// set, bit 0 the entry's m_value); the size is not counted down in this build.
+AKRESULT TUnk_A0B2C0::fn_7100A0B320(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) {
+    AkUInt8 uNumEntries = AK::ReadBankData<AkUInt8>(io_pData);
+    if (!uNumEntries) {
+        return AK_Success;
+    }
+    if (!m_pBlock) {
+        m_pBlock = AkNew(2, TUnk_A0B320);
+        if (!m_pBlock) {
+            return AK_InsufficientMemory;
+        }
+    }
+    AkUInt8 bFlag = AK::ReadBankData<AkUInt8>(io_pData);
+    AKRESULT eResult = AK_Success;
+    for (AkUInt32 i = 0; i < uNumEntries; ++i) {
+        AkUInt8 uIndex = AK::ReadBankData<AkUInt8>(io_pData);
+        AkUInt32 id = AK::ReadBankData<AkUInt32>(io_pData);
+        AkUInt8 bitsFlags = AK::ReadBankData<AkUInt8>(io_pData);
+        if (id) {
+            eResult = fn_7100A0B4A0(uIndex, id, (bitsFlags >> 1) & 1, 0);
+            if (eResult != AK_Success) {
+                break;
+            }
+        }
+        bool bChanged;
+        fn_7100A0BFE0(uIndex, bitsFlags & 1, &bChanged);
+    }
+    bool bChanged;
+    fn_7100A0C160(bFlag != 0, &bChanged);
+    return eResult;
+}
+
+// fn_7100A0B4A0 (set an entry at a level) is in lane v84's wip: the early returns share one epilogue here.
+
 bool TUnk_A0B2C0::fn_7100A0B7D0() const {
     return m_pBlock ? m_pBlock->m_list.m_bFlag : false;
 }
@@ -167,4 +203,72 @@ TUnk_A0B8D0Entry* TUnk_A0B8D0::fn_7100A0BD90(AkUInt32 in_uIndex) {
 
 TUnk_A0B8D0Entry* TUnk_A0B8D0::fn_7100A0C2F0(AkUInt32 in_uIndex) {
     return m_entries.m_items + in_uIndex;
+}
+
+AKRESULT TUnk_A0B2C0::fn_7100A0BDC0(AkUInt8 in_index, bool in_bRendered) {
+    if (!m_pBlock) {
+        if (!in_bRendered) {
+            return AK_Success;
+        }
+        m_pBlock = AkNew(2, TUnk_A0B320);
+        if (!m_pBlock) {
+            return AK_InsufficientMemory;
+        }
+    }
+    TUnk_A0B8D0Entry* pEntry = m_pBlock->m_list.fn_7100A0B900(in_index, in_bRendered);
+    if (!pEntry) {
+        return in_bRendered ? AK_InsufficientMemory : AK_Success;
+    }
+    pEntry->m_bRendered = in_bRendered;
+    if (in_bRendered && pEntry->m_id) {
+        pEntry->m_bFlag = false;
+        pEntry->m_id = 0;
+        m_pOwner->fn_7100A12F10();
+        m_pOwner->fn_7100A10380(in_index, 0);
+    }
+    return AK_Success;
+}
+
+AKRESULT TUnk_A0B2C0::fn_7100A0BFE0(AkUInt8 in_index, bool in_bValue, bool* out_pbChanged) {
+    if (!m_pBlock) {
+        if (!in_bValue) {
+            return AK_Success;
+        }
+        m_pBlock = AkNew(2, TUnk_A0B320);
+        if (!m_pBlock) {
+            return AK_InsufficientMemory;
+        }
+    }
+    *out_pbChanged = false;
+    TUnk_A0B8D0Entry* pEntry = m_pBlock->m_list.fn_7100A0B900(in_index, in_bValue);
+    if (!pEntry) {
+        return in_bValue ? AK_InsufficientMemory : AK_Success;
+    }
+    if (pEntry->m_bRendered) {
+        return AK_RenderedFX;
+    }
+    *out_pbChanged = pEntry->m_value != in_bValue;
+    pEntry->m_value = in_bValue;
+    return AK_Success;
+}
+
+AKRESULT TUnk_A0B2C0::fn_7100A0C160(bool in_bFlag, bool* out_pbChanged) {
+    if (!m_pBlock) {
+        if (!in_bFlag) {
+            return AK_Success;
+        }
+        m_pBlock = AkNew(2, TUnk_A0B320);
+        if (!m_pBlock) {
+            return AK_InsufficientMemory;
+        }
+    }
+    *out_pbChanged = m_pBlock->m_list.m_bFlag != in_bFlag;
+    m_pBlock->m_list.m_bFlag = in_bFlag;
+    return AK_Success;
+}
+
+bool TUnk_A0B8D0::fn_7100A0C4E0(const TUnk_A0B8D0* in_pOther) {
+    m_entries.Copy(in_pOther->m_entries);
+    m_bFlag = in_pOther->m_bFlag;
+    return m_entries.m_length == in_pOther->m_entries.m_length;
 }

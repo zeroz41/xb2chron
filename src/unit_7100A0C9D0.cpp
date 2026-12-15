@@ -185,7 +185,7 @@ AKRESULT TUnk_E5A830::fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize)
     return eResult;
 }
 
-void TUnk_E5A830::fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) {
+void TUnk_E5A830::fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj) {
     fn_7100A9A720(m_paramPluginID, m_key, in_index);
 }
 
@@ -198,7 +198,7 @@ AkUInt32 TUnk_E5A830::fn_7100A104E0(AkUInt8 in_index) {
     return pEntry ? pEntry->m_id : 0;
 }
 
-void TUnk_E5A830::fn_7100A10510(AkUInt8 in_index) {
+void TUnk_E5A830::fn_7100A10510(AkUInt32 in_index) {
     if (!m_targets.m_pTarget) {
         return;
     }
@@ -208,7 +208,7 @@ void TUnk_E5A830::fn_7100A10510(AkUInt8 in_index) {
     fn_7100A10620(in_index, id, bFlag);
 }
 
-void TUnk_E5A830::fn_7100A10620(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag) {
+void TUnk_E5A830::fn_7100A10620(AkUInt32 in_index, AkUInt32 in_id, bool in_bFlag) {
     TUnk_A6C680* pTarget = m_targets.fn_7100A6C680(0, 0, true);
     if (!pTarget) {
         return;

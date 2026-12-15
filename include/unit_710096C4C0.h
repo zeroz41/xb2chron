@@ -12,6 +12,7 @@
 // is the interface's destructor (fn_710096A5A0, unit_71009699A0). The name is not the original's.
 class TUnk_E53E80 : public AK::IAkPluginMemAlloc {
 public:
+    TUnk_E53E80(int in_poolId, int in_iArg) : m_poolId(in_poolId), m_iArg(in_iArg) {}  // inlined in fn_710096C400
     virtual void* Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine);  // fn_710096D100
     virtual void Free(void* in_pMemAddress) {}                                          // fn_710096D210
     virtual void* Malign(size_t in_uSize, size_t in_uAlignment, const char* in_pszFile,
@@ -58,6 +59,8 @@ void fn_710096C6E0(TUnk_96C6E0& out_settings);
 // A block pool (0x88 bytes): its blocks (an array grown by half in pool 16; inferred SDK AkArray with the
 // proportional growth policy), a reader/writer lock, the settings. The name is not the original's.
 struct TUnk_1CA108 {
+    TUnk_1CA108() : m_pItems(0), m_uLength(0), m_uReserved(0) {}  // inlined in fn_710096C400 (the array's ctor)
+
     TUnk_96C4C0Item** m_pItems;  // +0x0
     AkUInt32 m_uLength;          // +0x8
     AkUInt32 m_uReserved;        // +0xC

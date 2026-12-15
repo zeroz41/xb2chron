@@ -195,7 +195,7 @@ struct AkNodeArray {
         return AK_Success;
     }
     // Sets the length to in_uSize, growing the reserve to it when needed; the new items are left as they are (the
-    // SDK's AkArray::Resize role without initialization): false when it cannot grow.
+    // SDK's AkArray::Resize role: the new items are default-constructed): false when it cannot grow.
     bool Resize(AkUInt32 in_uSize) {
         AkUInt32 cItems = m_length;
         if (in_uSize < cItems) {
@@ -207,8 +207,22 @@ struct AkNodeArray {
                 return false;
             }
         }
+        for (size_t i = cItems; i < in_uSize; i++) {
+            AkPlacementNew(m_items + i) T;
+        }
         m_length = in_uSize;
         return true;
+    }
+    // Makes this a copy of in_rSource (the SDK's AkArray::Copy role: empties, resizes, assigns each item).
+    AKRESULT Copy(const AkNodeArray& in_rSource) {
+        removeAll();
+        if (Resize(in_rSource.m_length)) {
+            for (AkUInt32 i = 0; i < in_rSource.m_length; ++i) {
+                m_items[i] = in_rSource.m_items[i];
+            }
+            return AK_Success;
+        }
+        return AK_Fail;
     }
     // The first item equal to in_item, or null (the SDK's AkArray::Exists role).
     T* Exists(const T& in_item) const {
@@ -259,7 +273,8 @@ public:
     virtual ~TUnk_E5CA98() {}
     // The second argument is a game object, null for all of them: the bus's overrider hands it to the lower engine's
     // fn_7100A9A5E0, which compares its m_id with the nodes' (TUnk_E5DA90's compares its voices' game objects).
-    virtual void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) = 0;
+    // The index is 32-bit: fn_7100A0BDC0 widens its byte index for this call and fn_71009E8280 passes a 32-bit field.
+    virtual void fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj) = 0;
     virtual void fn_7100977320() {}
     virtual void fn_7100A12F10() {}
 };
@@ -299,13 +314,22 @@ public:
     bool fn_7100A0B800(AkUInt8 in_index);
     // Whether any entry has an id (role unproven).
     bool fn_7100A0B880();
-    // AK_Success, or 0x47 when the entry for in_index has bit 0 of its m_extraA set (unit_7100A099B0).
+    // AK_Success, or 0x47 when the entry for in_index is rendered (m_bRendered) (unit_7100A099B0).
     AKRESULT fn_7100A0BF40(AkUInt8 in_index);
     // Sets one entry (fn_7100A50270 forwards its arguments; unit_7100A099B0, not written).
     AKRESULT fn_7100A0B4A0(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iLevel);
     // Sets in_count entries (slot 63 forwards them with whether the child index changed; unit_7100A099B0, not written).
     AKRESULT fn_7100A0B9A0(AkUInt32 in_count, const AkNodeIndexUpdate* in_pEntries, AkInt32 in_iLevel,
                            bool in_bIndexChanged);
+    // Marks the entry for in_index rendered or not (m_bRendered; made when rendered); a rendered entry loses
+    // its id, and the owner hears of it (slots 4 and 2). AK_Success, or 52 when pool 2 runs out (fn_7100A4A540 passes
+    // bit 2 of the bank's flag byte).
+    AKRESULT fn_7100A0BDC0(AkUInt8 in_index, bool in_bRendered);
+    // Sets the entry for in_index's m_value (made when in_bValue is set): 0x47 when the entry is rendered, 52 when pool
+    // 2 runs out; *out_pbChanged tells whether it changed (fn_7100A4DF00).
+    AKRESULT fn_7100A0BFE0(AkUInt8 in_index, bool in_bValue, bool* out_pbChanged);
+    // Sets the block's list flag (made when in_bFlag is set); *out_pbChanged tells whether it changed (fn_7100A4DE60).
+    AKRESULT fn_7100A0C160(bool in_bFlag, bool* out_pbChanged);
 
     TUnk_E5CA98* m_pOwner;  // +0x0
     TUnk_A0B320* m_pBlock;  // +0x8
@@ -1241,7 +1265,7 @@ public:
 // inferred: the SDK's CAkActiveParent<CAkParameterNode>. The name is not the original's.
 class TUnk_975C60 : public TUnk_E54528 {
 public:
-    void fn_7100A10380(AkUInt8 in_index, const TUnk_A70410* in_pGameObj) override;  // slot 2: fn_7100975C60
+    void fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj) override;  // slot 2: fn_7100975C60
     void fn_7100977320() override;  // slot 3: fn_7100975D80
     void fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) override;  // slot 23
     void fn_7100975180(TUnk_975C60Params& in_rParams) override;  // slot 24

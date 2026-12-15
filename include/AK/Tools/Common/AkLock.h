@@ -88,7 +88,7 @@ public:
         m_mutex.Unlock();
     }
 
-    AkInt32 m_lCount;               // +0x0
+    volatile AkInt32 m_lCount;      // +0x0 (volatile, as the SDK's AkAtomic32: its store stays first in the ctor)
     nn::os::ThreadType* m_pOwner;   // +0x8
     CAkLock m_mutex;                // +0x10
     AkInt32 m_lWaiters;             // +0x30
