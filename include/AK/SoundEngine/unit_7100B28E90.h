@@ -106,6 +106,9 @@ public:
     // (fn_7100ADAEE0, AkSink.cpp's unit; caller fn_7100AD43A0; role read from the code).
     void fn_7100ADAEE0(bool in_bPairs);
 
+    // The followed object's (or its own) tracker owner key (role read from its code; fn_7100B06840 / fn_7100B06A00 call it).
+    AkUInt64 fn_7100B07D70();
+
     // The names below are not the original's (roles unproven unless said).
     TUnk_B3D500 m_objects;         // +0x20
     AkUInt32 m_uLinkCount;  // +0x40: how many TUnk_E60678::m_pLinked point here (fn_7100B3D1E0, fn_7100B3C200; role unproven)

@@ -6,6 +6,7 @@
 #include "AK/Tools/NX/AkPlatformFuncs.h"  // AKPLATFORM::AkMemCpy (SpatialHybridArray::Transfer)
 #include "source/SpatialAudio/Common/AkGeometrySet.h"  // SpatialVec3f / SpatialVec3d
 #include "unit_7100A70AE0.h"  // AkPoolArray (SpatialPathSet, SpatialItemQueue)
+#include <math.h>
 
 // Wwise (Audiokinetic) spatial-audio code after unit_7100B28E90, with no symbols, RTTI or donor. The one string it
 // references is the assert path "D:/wwise/SDK/source/SpatialAudio/Common\AkStochasticPath.h" (lbl_7100C2C0D4): the
@@ -50,6 +51,22 @@ public:
 // into m_axisW with two axes across it (role names, not the original's).
 class TUnk_E60BD0 : public TUnk_E60B78 {
 public:
+    TUnk_E60BD0(AkReal32 in_fHeightRange, AkReal32 in_fAngleRange, SpatialPathMasks* in_pRandom,
+                const SpatialVec3f& in_normal)
+        : TUnk_E60B78(in_fHeightRange, in_fAngleRange, in_pRandom), m_axisW(in_normal) {
+        if (fabsf(in_normal.X) > fabsf(in_normal.Z)) {
+            m_axisV.X = -in_normal.Y;
+            m_axisV.Y = in_normal.X;
+            m_axisV.Z = 0.0f;
+        } else {
+            m_axisV.X = 0.0f;
+            m_axisV.Y = -in_normal.Z;
+            m_axisV.Z = in_normal.Y;
+        }
+        m_axisV.Normalize();
+        m_axisU = m_axisV.Cross(in_normal);
+    }
+
     SpatialVec3f fn_7100B49480();  // fn_7100B55340: the base's direction in the frame, the height along -m_axisW
 
     SpatialVec3f m_axisU;  // +0x18 (role unproven)
@@ -227,12 +244,14 @@ struct SpatialPathSurface {
 // One point of a path, 0x28 bytes: fn_7100B49580 hashes the id of its edge (or else of its surface) and the 64-bit
 // key it points at (role names, not the original's).
 struct SpatialPathNode {
+    SpatialPathNode() : m_point(), m_pSurface(0), m_pEdge(0) {}
+
     // The image of in_point: mirrored across the surface's plane (true), or the edge's bend point between in_to and
     // in_from (role inferred from the code).
     bool fn_7100B49800(const SpatialVec3f& in_from, const SpatialVec3f& in_to, const SpatialVec3f& in_point,
                        SpatialVec3f& out_point) const;
 
-    AkUInt8 pad_0[0xC];
+    SpatialVec3f m_point;            // +0x0 (role unproven; the name is not the original's)
     AkInt32 m_eKind;               // +0xC: the last node's kind 1 enters the hash (role unproven)
     SpatialPathSurface* m_pSurface;  // +0x10 (role unproven)
     TUnk_E604B8* m_pEdge;            // +0x18: null for a reflection point (role unproven)
@@ -244,11 +263,27 @@ struct SpatialPathNode {
 // far from it).
 class TUnk_E60BB0 {
 public:
+    TUnk_E60BB0()
+        : m_origin(),
+          m_uOriginKey(0),
+          m_uOriginIndex(0),
+          m_fLengthA(0.0),
+          m_fLengthB(0.0),
+          m_uFlags(0),
+          m_uHash(0),
+          m_uRefCount(0),
+          m_pPool(0) {
+        m_nodes.m_items = 0;
+        m_nodes.m_length = 0;
+        m_nodes.m_reserved = 0;
+    }
+
     virtual ~TUnk_E60BB0() {
         m_nodes.Term();
-        if (m_pPool) {
-            if (--m_pPool->m_uRefCount == 0) {
-                fn_710096C3B0(11, m_pPool);
+        SpatialPathPool* pPool = m_pPool;
+        if (pPool) {
+            if (--pPool->m_uRefCount == 0) {
+                fn_710096C3B0(11, pPool);
             }
             m_pPool = 0;
         }
@@ -257,12 +292,106 @@ public:
     AkUInt32 fn_7100B49580();  // the FNV-1 hash of the path (cached in m_uHash)
     void fn_7100B496C0();      // drops a count; the last one destroys the path and gives it back to its pool
 
-    AkUInt8 pad_8[0x28];
+    SpatialVec3d m_origin;      // +0x8 (role unproven; the name is not the original's)
+    AkUInt64 m_uOriginKey;      // +0x20 (role unproven; the name is not the original's)
+    AkUInt32 m_uOriginIndex;    // +0x28 (role unproven; the name is not the original's)
     SpatialHybridArray<SpatialPathNode, 8, 11> m_nodes;  // +0x30 (the name is not the original's)
-    AkUInt8 pad_180[0x14];
+    double m_fLengthA;          // +0x180 (role unproven; the name is not the original's)
+    double m_fLengthB;          // +0x188 (role unproven; the name is not the original's)
+    AkUInt32 m_uFlags;          // +0x190 (role unproven; the name is not the original's)
     AkUInt32 m_uHash;           // +0x194: 0 until fn_7100B49580 computes it (the name is not the original's)
     AkUInt32 m_uRefCount;       // +0x198 (the name is not the original's)
     SpatialPathPool* m_pPool;   // +0x1A0 (the name is not the original's)
+};
+
+// Subobjects of TUnk_B4CEF0Item matching its layout and memberwise copy behavior (role unknown; the names are not the original's).
+struct SpatialCandidateHeader {
+    SpatialCandidateHeader() : m_uKind(0) {}
+    AkUInt32 m_uKind;            // +0x0
+};
+
+struct SpatialCandidateBody {
+    SpatialCandidateBody() : m_points() {}
+    SpatialVec3d m_points[8];    // +0x0..+0xC0 (+0x8..+0xC8 in TUnk_B4CEF0Item)
+    AkUInt32 m_hashes[8];        // +0xC0..+0xE0 (+0xC8..+0xE8)
+    AkUInt16 m_u16Value;         // +0xE0 (+0xE8)
+};
+
+struct SpatialCandidateTail {
+    SpatialCandidateTail() : m_uState(0), m_fLimit(1.0f), m_uTail(0) {}
+    AkUInt64 m_uArray[8];        // +0x0..+0x40 (+0xF0..+0x130)
+    AkUInt32 m_uState;           // +0x40 (+0x130)
+    AkReal32 m_fLimit;           // +0x44 (+0x134: 1.0f)
+    AkUInt64 m_uTail;            // +0x48 (+0x138)
+};
+
+// A 0x140-byte path summary record (role unknown; the names are not the original's).
+struct TUnk_B4CEF0Item : public SpatialCandidateHeader, public SpatialCandidateBody {
+    TUnk_B4CEF0Item() : m_u32Value(0) {
+        m_u16Value = 0;
+        for (int i = 0; i < 8; ++i) {
+            m_tail.m_uArray[i] = 0;
+        }
+    }
+    TUnk_B4CEF0Item& operator=(const TUnk_B4CEF0Item& in_rOther) {
+        SpatialCandidateHeader::operator=(in_rOther);
+        SpatialCandidateBody::operator=(in_rOther);
+        m_u32Value = in_rOther.m_u32Value;
+        m_tail = in_rOther.m_tail;
+        return *this;
+    }
+
+    AkUInt32 m_u32Value;         // +0xEC
+    SpatialCandidateTail m_tail; // +0xF0..+0x140
+};
+
+// 16-byte aligned pool array (role unknown; the names are not the original's).
+template <typename T, int TPool>
+struct AkPoolArrayAligned {
+    T* m_pItems;
+    AkUInt32 m_uLength;
+    AkUInt32 m_uReserved;
+
+    bool fn_7100B543C0(AkUInt32 in_uGrowBy);
+    inline T* AddLast() {
+        AkUInt32 cItems = m_uLength;
+        if (cItems >= m_uReserved && !fn_7100B543C0(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1))) {
+            return 0;
+        }
+        if (cItems < m_uReserved) {
+            T* pEnd = m_pItems + m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    void fn_7100B4CEF0(const T& in_rItem);
+};
+
+// A 0x300-byte candidate record kept in an IAkPluginMemAlloc array (role unknown; the names are not the original's).
+struct TUnk_B4D8B0Item {
+    TUnk_B4D8B0Item() {}
+
+    double m_fKey;               // +0x0
+    TUnk_E60BB0 m_path;          // +0x8..+0x1B0
+    TUnk_B4CEF0Item m_info;      // +0x1B0..+0x2F0
+    void* m_pOwner;              // +0x2F0
+    AkUInt32 m_uOwnerVal;        // +0x2F8
+};
+
+// Array of 0x300-byte candidate records (role name, not the original's).
+struct SpatialCandidateArray {
+    bool fn_7100B571E0(AkUInt32 in_uGrowBy);
+    TUnk_B4D8B0Item* fn_7100B4D8B0(double in_fKey);
+    // Heapsort over m_pItems[0..m_uLength-1] by m_fKey (role inferred, the name is not the original's).
+    void fn_7100B50880();
+    void fn_7100B58E90(TUnk_B4D8B0Item& io_rA, TUnk_B4D8B0Item& io_rB);
+
+    AK::IAkPluginMemAlloc* m_pAlloc;  // +0x0
+    TUnk_B4D8B0Item* m_pItems;    // +0x8
+    AkUInt32 m_uLength;           // +0x10
+    AkUInt32 m_uReserved;         // +0x14
+    AkUInt32 m_uSortedCount;      // +0x18
 };
 
 inline void SpatialPathSet::Reset(bool in_bPairs) {
@@ -301,11 +430,11 @@ public:
     void fn_7100B4F640(SpatialItemQueue* io_pQueue, SpatialManager* in_pManager, AkUInt32 in_uLimit);
     // Traces from in_pShape's in_pOwner side (0x154 bytes, not written yet; builds a TUnk_E60BD0 on its stack around
     // a surface normal and runs fn_7100B4DC40; TUnk_E60B10's slot 2 calls it; roles unproven).
-    void fn_7100B4E150(SpatialNodeShape* in_pShape, SpatialNodeOwner* in_pOwner);
+    AkReal32 fn_7100B4E150(SpatialNodeShape* in_pShape, SpatialNodeOwner* in_pOwner);
     // Traces the paths from in_pFrom to in_pTo for in_pOwner into io_pPaths (0x1DC bytes, not written; TUnk_E60AA8's
     // slot 2 calls it with the shapes in either order; roles unproven).
-    void fn_7100B4F450(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo, SpatialNodeOwner* in_pOwner,
-                       TUnk_E604D8* io_pPaths);
+    AkReal32 fn_7100B4F450(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo, SpatialNodeOwner* in_pOwner,
+                           TUnk_E604D8* io_pPaths);
     // Traces the paths of in_pComp from its position with in_pSampler's rays; holds them 3 rounds when it found any.
     AkReal32 fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78* in_pSampler);
     void fn_7100B4DC40(const SpatialVec3d& in_from, SpatialPathSet* io_pPaths, TUnk_B3D790* in_pFilter,

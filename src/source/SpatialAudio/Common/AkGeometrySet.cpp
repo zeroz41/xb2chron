@@ -240,6 +240,38 @@ SpatialItemEntry* SpatialManager::fn_7100B144E0(AkUInt64 in_id) {
     return 0;
 }
 
+AKRESULT SpatialManager::fn_7100B14680(AkUInt64 in_id) {
+    AKRESULT eResult = AK_IDNotFound;
+    if (m_geoBuckets.m_uLength > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_id % m_geoBuckets.m_uLength;
+        TUnk_B1F1B0* pPrev = NULL;
+        TUnk_B1F1B0* pItem = m_geoBuckets.m_pItems[uiTable];
+        while (pItem) {
+            if (pItem->m_key == in_id) {
+                break;
+            }
+            pPrev = pItem;
+            pItem = pItem->m_pNextItem;
+        }
+        if (pItem) {
+            for (SpatialItemB8* pSpatialItem = m_items; pSpatialItem; pSpatialItem = pSpatialItem->m_next) {
+                pSpatialItem->fn_7100B2D220(pItem);
+            }
+            fn_7100B24600(pItem, &m_pPoolB0);
+            if (pPrev) {
+                pPrev->m_pNextItem = pItem->m_pNextItem;
+            } else {
+                m_geoBuckets.m_pItems[uiTable] = pItem->m_pNextItem;
+            }
+            --m_uNumGeos;
+            m_geoPool.fn_7100B14160(pItem);
+            eResult = AK_Success;
+        }
+    }
+    m_bDirty = true;
+    return eResult;
+}
+
 AKRESULT SpatialManager::fn_7100B14780(AkUInt64 in_id) {
     if (!fn_7100B186C0(in_id)) {
         return AK_Fail;
@@ -250,9 +282,9 @@ AKRESULT SpatialManager::fn_7100B14780(AkUInt64 in_id) {
 }
 
 SpatialNodeOwner* SpatialManager::fn_7100B15380(AkUInt64 in_key) {
-    if (m_uNumBuckets > 0) {
-        AkUInt32 uiTable = (AkUInt32)in_key % m_uNumBuckets;
-        SpatialNodeOwner* pItem = m_ppBuckets[uiTable];
+    if (m_ownerBuckets.m_uLength > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_key % m_ownerBuckets.m_uLength;
+        SpatialNodeOwner* pItem = m_ownerBuckets.m_pItems[uiTable];
         while (pItem) {
             if (pItem->m_key == in_key) {
                 return pItem;
@@ -282,6 +314,15 @@ AKRESULT SpatialManager::fn_7100B15950(AkUInt64 in_idA, AkUInt64 in_idB, AkReal3
     }
     m_bDirty = true;
     return eResult;
+}
+
+TUnk_B15AA0::TUnk_B15AA0()
+    : m_ownerBuckets(), m_uNumOwners(0), m_shapeBuckets(), m_uNumShapes(0), m_geoBuckets(), m_uNumGeos(0),
+      m_pairValues(), m_recordBuckets(), m_uNumRecords(0), m_values(), m_objects(), m_ownerPool(), m_pPoolA0(NULL),
+      m_geoPool(), m_pPoolB0(NULL), m_lastItem(NULL), m_items(NULL), m_uSpare(0), m_bDirty(false) {}
+
+TUnk_B15AA0::~TUnk_B15AA0() {
+    fn_7100B15B20();
 }
 
 AKRESULT SpatialManager::fn_7100B15DB0() {
@@ -333,9 +374,9 @@ void SpatialManager::fn_7100B16480(SpatialItemB8* item) {
 }
 
 SpatialNodeShape* SpatialManager::fn_7100B16820(AkUInt64 in_id) {
-    if (m_uNumShapeBuckets > 0) {
-        AkUInt32 uiTable = (AkUInt32)in_id % m_uNumShapeBuckets;
-        SpatialNodeShape* pItem = m_ppShapeBuckets[uiTable];
+    if (m_shapeBuckets.m_uLength > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_id % m_shapeBuckets.m_uLength;
+        SpatialNodeShape* pItem = m_shapeBuckets.m_pItems[uiTable];
         while (pItem) {
             if (pItem->m_id == in_id) {
                 return pItem;
@@ -347,9 +388,9 @@ SpatialNodeShape* SpatialManager::fn_7100B16820(AkUInt64 in_id) {
 }
 
 SpatialNodeOwner* SpatialManager::fn_7100B16860(AkUInt64 in_key) {
-    if (m_uNumBuckets > 0) {
-        AkUInt32 uiTable = (AkUInt32)in_key % m_uNumBuckets;
-        SpatialNodeOwner* pItem = m_ppBuckets[uiTable];
+    if (m_ownerBuckets.m_uLength > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_key % m_ownerBuckets.m_uLength;
+        SpatialNodeOwner* pItem = m_ownerBuckets.m_pItems[uiTable];
         while (pItem) {
             if (pItem->m_key == in_key) {
                 return pItem;
@@ -361,9 +402,9 @@ SpatialNodeOwner* SpatialManager::fn_7100B16860(AkUInt64 in_key) {
 }
 
 SpatialNodeShape* SpatialManager::fn_7100B168A0(AkUInt64 in_id) {
-    if (m_uNumShapeBuckets > 0) {
-        AkUInt32 uiTable = (AkUInt32)in_id % m_uNumShapeBuckets;
-        SpatialNodeShape* pItem = m_ppShapeBuckets[uiTable];
+    if (m_shapeBuckets.m_uLength > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_id % m_shapeBuckets.m_uLength;
+        SpatialNodeShape* pItem = m_shapeBuckets.m_pItems[uiTable];
         while (pItem) {
             if (pItem->m_id == in_id) {
                 return pItem;
@@ -475,7 +516,7 @@ void SpatialManager::fn_7100B163A0() {
 }
 
 template <typename DATATYPE>
-bool SpatialBoxTree<DATATYPE>::fn_7100B11DC0(Node* a_node, const SpatialBox* a_rect, TUnk_B10080* a_query) {
+bool SpatialBoxTree<DATATYPE>::fn_7100B11DC0(Node* a_node, const Box* a_rect, TUnk_B10080* a_query) {
     if (a_node->IsInternalNode()) {
         for (int index = 0; index < a_node->m_count; ++index) {
             if (Overlap(a_rect, &a_node->m_rect[index])) {
@@ -513,3 +554,30 @@ template bool AkPoolArray<TUnk_B163A0Item, 0>::GrowArray(AkUInt32 in_uGrowBy);
 // compiles the same), kept as the only emitter of the identical inline destructors of
 // SpatialBoxTree<TUnk_E605F8_Item*> and SpatialBoxTree<TUnk_E60618_Item*> (its callers are not written yet).
 template void SpatialBlockPool<TUnk_B1F1B0, 64, 10>::fn_7100B14160(TUnk_B1F1B0* in_pItem);
+
+static inline AkUInt64* FindKey(const AkPoolArray<AkUInt64, 9>& in_array, AkUInt64 in_key) {
+    AkUInt64* it = in_array.m_pItems;
+    for (AkUInt64* end = it + in_array.m_uLength; it != end; ++it) {
+        if (*it == in_key) {
+            break;
+        }
+    }
+    return it;
+}
+
+AKRESULT fn_7100B23300(AkPoolArray<AkUInt64, 9>& io_array, AkUInt64 in_key) {
+    AkUInt64* it = FindKey(io_array, in_key);
+    if (it == io_array.m_pItems + io_array.m_uLength) {
+        return AK_Fail;
+    }
+    AkUInt64* pLast = io_array.m_pItems + (io_array.m_uLength - 1);
+    if (it < pLast) {
+        AKPLATFORM::AkMemMove(it, it + 1, (AkUInt32)(pLast - it) * sizeof(AkUInt64));
+    }
+    --io_array.m_uLength;
+    return AK_Success;
+}
+
+template void AkPluginArray<TUnk_B23FC0Item>::Term();
+template bool AkPluginArray<TUnk_B27320Item>::GrowArray(AkUInt32 in_uGrowBy);
+template bool AkPluginArray<TUnk_B23FC0Item>::GrowArray();

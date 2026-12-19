@@ -66,6 +66,7 @@ struct TUnk_AD7CD0 {
 // A key made of two shape ids, the smaller first (SpatialManager::fn_7100B19B40 orders them so; role name, not the
 // original's): ordered by the first id, then the second.
 struct SpatialShapePairKey {
+    SpatialShapePairKey() : m_first((AkUInt64)-1), m_second((AkUInt64)-1) {}
     SpatialShapePairKey(AkUInt64 in_idA, AkUInt64 in_idB)
         : m_first(in_idA < in_idB ? in_idA : in_idB), m_second(in_idA > in_idB ? in_idA : in_idB) {}
     bool operator==(const SpatialShapePairKey& in_rOther) const {
@@ -80,10 +81,14 @@ struct SpatialShapePairKey {
 };
 // The 0x18-byte items of SpatialManager::m_pairValues (role name, not the original's).
 struct SpatialShapePairValue {
-    const SpatialShapePairKey& GetKey() const { return m_key; }
+    const SpatialShapePairKey& GetKey() const { return m_uKey; }
 
-    SpatialShapePairKey m_key;
+    SpatialShapePairKey m_uKey;
     AkReal32 m_fValue;  // +0x10: what fn_7100B19B40 answers for the pair (role unproven)
+};
+template <>
+struct AkPoolArrayReallocMove<SpatialShapePairValue> {
+    enum { value = 0 };
 };
 
 // The 0x70-byte items of TUnk_B36EE0::m_entries (TUnk_<destructor>: no table, role unknown; its destructor
@@ -359,9 +364,65 @@ struct TUnk_B3E7C0 {
     AkPoolArray<AkJob*, 9> m_jobs;         // +0x20: pool-9 job handles (fn_7100B3E9A0; role unproven)
 };
 
+// First 0xD0 bytes of SpatialManager (TUnk_<ctor>; role unknown, the names are not the original's).
+class TUnk_B15AA0 {
+public:
+    template <typename T_ITEM>
+    struct Iterator {
+        AkPoolArray<T_ITEM*, 10>* pTable;
+        AkUInt32 uiTable;
+        T_ITEM* pItem;
+
+        Iterator& operator++() {
+            pItem = pItem->m_pNextItem;
+            while (pItem == NULL && ++uiTable < pTable->m_uLength) {
+                pItem = pTable->m_pItems[uiTable];
+            }
+            return *this;
+        }
+    };
+
+    TUnk_B15AA0();   // fn_7100B15AA0
+    ~TUnk_B15AA0();  // fn_7100B15AE0
+    void fn_7100B15B20();
+
+    // +0x0: the owners by m_key (fn_7100B16860, the same lookup, hands one to SpatialNodeOwner::fn_7100B01120)
+    AkPoolArray<SpatialNodeOwner*, 10> m_ownerBuckets;
+    AkUInt32 m_uNumOwners;           // +0x10
+    AkUInt8 pad_14[0x4];
+    // +0x18: the shapes by m_id (fn_7100B16820 / fn_7100B168A0; the names are not the original's)
+    AkPoolArray<SpatialNodeShape*, 10> m_shapeBuckets;
+    AkUInt32 m_uNumShapes;           // +0x28
+    AkUInt8 pad_2C[0x4];
+    // +0x30: the geometry sets by m_key (fn_7100B13DA0 / fn_7100B14680; the names are not the original's)
+    AkPoolArray<TUnk_B1F1B0*, 10> m_geoBuckets;
+    AkUInt32 m_uNumGeos;             // +0x40
+    AkUInt8 pad_44[0x4];
+    // +0x48: values per shape pair (fn_7100B19B40; fn_7100B15B20 terms it to pool 9; the name is not the original's)
+    AkPoolSortedKeyArray<SpatialShapePairKey, SpatialShapePairValue, 9> m_pairValues;
+    AkUInt8 pad_58[0x8];
+    // +0x60: a hash list's buckets and item count (fn_7100B14EE0; the names are not the original's)
+    AkPoolArrayAutoTerm<TUnk_B14EE0Item*, 9> m_recordBuckets;
+    AkUInt32 m_uNumRecords;  // +0x70
+    AkUInt8 pad_74[0x4];
+    AkPoolArray<TUnk_B163A0Item, 0> m_values;  // +0x78 (the name is not the original's)
+    TUnk_B38480Map m_objects;  // +0x88 (the name is not the original's)
+    SpatialBlockPool<SpatialNodeOwner, 64, 10> m_ownerPool;  // +0x98 (the name is not the original's)
+    void* m_pPoolA0;                                         // +0xA0 (role unproven; cleared by ctor)
+    SpatialBlockPool<TUnk_B1F1B0, 64, 10> m_geoPool;         // +0xA8 (the name is not the original's)
+    void* m_pPoolB0;                                         // +0xB0: handed to fn_7100B24600 (role unproven)
+    // +0xB8..+0xC8: the SpatialItemB8 chain (fn_7100B15DB0 / fn_7100B15DF0 / fn_7100B16480; fn_7100B186C0 walks it
+    // from fn_7100ADABB0's manager). The names are not the original's.
+    SpatialItemB8* m_lastItem;  // the item fn_7100B15DB0 made last
+    SpatialItemB8* m_items;
+    AkUInt32 m_uSpare;          // +0xC8 (role unproven; not the original's name)
+    bool m_bDirty;              // +0xCC: set by the message handlers fn_7100B14780 / fn_7100B15950 (role unproven)
+    AkUInt8 pad_CD[0x3];
+};
+
 // The spatial-audio manager behind lbl_71011CE678 (AkSink.cpp's unit .bss): 0x2F0 bytes from pool 9, built by
 // fn_7100AD6D00 (its first 0xD0 bytes by fn_7100B15AA0). Role name, not the original's.
-class SpatialManager {
+class SpatialManager : public TUnk_B15AA0 {
 public:
     // The owner keyed in_key in the hash at +0x0 (SpatialNodeOwner::m_key / m_pNextItem), or null (fn_7100B15380, AkGeometrySet.cpp's unit; its class there
     // is not known: declared here).
@@ -374,7 +435,7 @@ public:
     SpatialNodeShape* fn_7100B168A0(AkUInt64 in_id);
     // AkGeometrySet.cpp's unit, called by the message handlers fn_7100AD6D00 registers (roles unproven):
     void fn_7100B198E0(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue);  // message 8: finds both ids
-    void fn_7100B14680(AkUInt64 in_id);  // message 10: looks in_id up in the hash at +0x30
+    AKRESULT fn_7100B14680(AkUInt64 in_id);  // message 10: looks in_id up in the hash at +0x30
     AKRESULT fn_7100B14780(AkUInt64 in_id);  // message 12: in_id's item entry (fn_7100B186C0) handed to m_lastItem
     AKRESULT fn_7100B13DA0(AkUInt64 in_id, TUnk_B13DA0* in_pParams);  // message 9 (fn_7100AD7B70)
     AKRESULT fn_7100B142C0(AkUInt64 in_id, TUnk_B142C0* in_pParams);  // message 11 (fn_7100AD7CD0)
@@ -403,7 +464,9 @@ public:
     bool fn_7100B3F550(AkInt32 in_iPriority, TUnk_E60718* in_pTask);
     // AkGeometrySet.cpp's unit, called by the message handlers (roles unproven):
     void fn_7100B18E40(AkUInt64 in_id);  // message 14 (fn_7100AD7F40) for an id other than -1
-    void fn_7100B19090();                // message 14 for the id -1
+    AKRESULT fn_7100B19090();            // message 14 for the id -1
+    void fn_7100B19120();                // resets shape paths (called by fn_7100AD43A0)
+    void fn_7100B16B10(SpatialNodeShape* in_pShape, void* in_pArg);
     // message 17 (fn_7100AD81C0): the id, the message's parameters and its buffer's block
     void fn_7100B153C0(AkUInt64 in_id, TUnk_B153C0* in_pParams, void* in_pData);
     // The value kept for the shapes in_idA and in_idB (in either order), 0 when there is none (caller fn_7100B091C0,
@@ -414,31 +477,7 @@ public:
     // Terms the arrays at +0x88 (deleting each object) and +0x78 (fn_7100B15B20 runs it first).
     void fn_7100B163A0();
 
-    // +0x0: the owners by m_key (fn_7100B16860, the same lookup, hands one to SpatialNodeOwner::fn_7100B01120)
-    SpatialNodeOwner** m_ppBuckets;
-    AkUInt32 m_uNumBuckets;          // +0x8
-    AkUInt8 pad_C[0xC];
-    // +0x18: the shapes by m_id (fn_7100B16820 / fn_7100B168A0; the names are not the original's)
-    SpatialNodeShape** m_ppShapeBuckets;
-    AkUInt32 m_uNumShapeBuckets;     // +0x20
-    AkUInt8 pad_24[0x24];
-    // +0x48: values per shape pair (fn_7100B19B40; fn_7100B15B20 terms it to pool 9; the name is not the original's)
-    AkPoolSortedKeyArray<SpatialShapePairKey, SpatialShapePairValue, 9> m_pairValues;
-    AkUInt8 pad_58[0x8];
-    // +0x60: a hash list's buckets and item count (fn_7100B14EE0; the names are not the original's)
-    AkPoolArray<TUnk_B14EE0Item*, 9> m_recordBuckets;
-    AkUInt32 m_uNumRecords;  // +0x70
-    AkUInt8 pad_74[0x4];
-    AkPoolArray<TUnk_B163A0Item, 0> m_values;  // +0x78 (the name is not the original's)
-    TUnk_B38480Map m_objects;  // +0x88 (the name is not the original's)
-    AkUInt8 pad_98[0x20];
-    // +0xB8..+0xC8: the SpatialItemB8 chain (fn_7100B15DB0 / fn_7100B15DF0 / fn_7100B16480; fn_7100B186C0 walks it
-    // from fn_7100ADABB0's manager). The names are not the original's.
-    SpatialItemB8* m_lastItem;  // the item fn_7100B15DB0 made last
-    SpatialItemB8* m_items;
-    AkUInt8 pad_C8[0x4];
-    bool m_bDirty;  // +0xCC: set by the message handlers fn_7100B14780 / fn_7100B15950 (role unproven)
-    AkUInt8 pad_CD[0x117];
+    AkUInt8 pad_D0[0x114];
     // +0x1E4: ten times it is added to the priority of a task started for a slot with a value (the task starters
     // fn_7100ADC2B0 etc.; role unproven, the name is not the original's)
     AkInt32 m_iTaskBias;
@@ -677,7 +716,7 @@ struct SpatialNameRef {
         fn_7100B24800(in_pName);
         return *this;
     }
-    ~SpatialNameRef() {
+    AkForceInline ~SpatialNameRef() {
         if (m_uKey) {
             TUnk_1CE6C0* pTable = g_pSpatialRefTable;
             if (pTable) {
@@ -740,6 +779,7 @@ struct TUnk_B29510 {
     // role unproven, the name is not the original's)
     const void* m_pSource;
 };
+
 // A geometry set as the manager keeps it (TUnk_<function>: no table; inferred: what fn_7100B13DA0 builds from message
 // 9's AkGeometryParams-like TUnk_B13DA0; role names, not the original's).
 class TUnk_B1F1B0 {
@@ -753,12 +793,13 @@ public:
     // Takes in_pParams' triangles and vertices over (clearing them there) and copies its surfaces into a pool-10 block
     // of its own (caller SpatialManager::fn_7100B13DA0); AK_Success.
     AKRESULT fn_7100B1F060(TUnk_B13DA0* in_pParams);
+    AKRESULT fn_7100B1F260();
     // Lets the parameters go again when m_bSet (fn_7100B13DA0 runs it before taking new ones; role unproven).
     void fn_7100B1F460();
     // The destructor runs fn_7100B1F460, then the trees' (inline in SpatialBlockPool::fn_7100B14160).
     ~TUnk_B1F1B0() { fn_7100B1F460(); }
 
-    AkUInt8 pad_0[0x8];
+    AkUInt64 m_key;                 // +0x0: hash key (role unproven; the name is not the original's)
     SpatialTriangle* m_pTriangles;  // +0x8
     void* m_pVertices;              // +0x10 (taken from TUnk_B13DA0::m_pVertices)
     SpatialSurface* m_pSurfaces;    // +0x18
@@ -769,12 +810,136 @@ public:
     AkUInt16 m_uNumTriangles;       // +0x70
     AkUInt16 m_uNumVertices;        // +0x72
     AkUInt16 m_uNumSurfaces;        // +0x74
-    AkUInt8 pad_76[0x4A];
+    AkUInt8 pad_76[0x2];
+    TUnk_B1F1B0* m_pNextItem;       // +0x78: hash list link (the name is not the original's)
+    AkUInt8 pad_80[0x40];
     bool m_bSet;                    // +0xC0: true once fn_7100B1F060 took the parameters (role unproven)
     bool m_bEnableDiffraction;      // +0xC1 (from TUnk_B13DA0)
     bool m_bEnableDiffractionOnBoundaryEdges;  // +0xC2 (from TUnk_B13DA0)
     AkUInt8 pad_C3[0x1];
     bool m_bBuilt;                  // +0xC4: cleared by fn_7100B1F060 (role unproven)
+};
+
+// Releases a geometry set's built data and frees it to in_pPool (unit_7100AD42F0 / AkGeometrySet).
+void fn_7100B24600(TUnk_B1F1B0* in_pGeo, void* in_pPool);
+
+// Growable array backed by AK::IAkPluginMemAlloc* (SDK AkArray over plugin allocator role; names not original's).
+template <typename T>
+struct AkPluginArrayReallocMove {
+    enum { value = 1 };
+};
+
+template <typename T>
+struct AkPluginArray {
+    AK::IAkPluginMemAlloc* m_pAlloc;
+    T* m_pItems;
+    AkUInt32 m_uLength;
+    AkUInt32 m_uReserved;
+
+    void Term() {
+        if (m_pItems) {
+            for (T *it = m_pItems, *end = m_pItems + m_uLength; it != end; ++it) {
+                it->~T();
+            }
+            m_uLength = 0;
+            m_pAlloc->Free(m_pItems);
+            m_pItems = NULL;
+            m_uReserved = 0;
+        }
+    }
+    bool GrowArray() { return GrowArray(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1)); }
+    AkForceInline bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
+        T* pNewItems;
+        size_t cItems = m_uLength;
+        if (m_pItems && AkPluginArrayReallocMove<T>::value) {
+            pNewItems = static_cast<T*>(m_pAlloc->Realloc(
+                m_pItems, sizeof(T) * uNewReserve, "../../../include\\AK/SoundEngine/Common/IAkPluginMemAlloc.h",
+                204));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            pNewItems = static_cast<T*>(m_pAlloc->Malloc(
+                sizeof(T) * uNewReserve, "../../../include\\AK/SoundEngine/Common/IAkPluginMemAlloc.h", 203));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_pItems && m_pItems != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) T;
+                    pNewItems[i] = m_pItems[i];
+                    m_pItems[i].~T();
+                }
+                m_pAlloc->Free(m_pItems);
+            }
+        }
+        m_pItems = pNewItems;
+        m_uReserved = uNewReserve;
+        return true;
+    }
+};
+
+template <typename T>
+struct AkPluginArrayAutoTerm : public AkPluginArray<T> {
+    ~AkPluginArrayAutoTerm() { this->Term(); }
+};
+
+struct TUnk_B23FC0Link {
+    AkUInt64 m_key;
+    void* m_pFirst;
+    void* m_pSecond;
+};
+
+struct TUnk_B23FC0Item {
+    TUnk_B23FC0Item() : m_pAlloc(NULL), m_uIndex(0xFFFF), m_pInner(NULL) {}
+    ~TUnk_B23FC0Item() {
+        AkPluginArrayAutoTerm<TUnk_B23FC0Link*>* pInner = m_pInner;
+        if (pInner) {
+            for (TUnk_B23FC0Link** it = pInner->m_pItems; it != pInner->m_pItems + pInner->m_uLength; ++it) {
+                if ((*it)->m_pFirst == pInner) {
+                    (*it)->m_pFirst = NULL;
+                } else {
+                    (*it)->m_pSecond = NULL;
+                }
+            }
+            pInner->Term();
+            AkPluginDelete(m_pAlloc, m_pInner);
+            m_pInner = NULL;
+        }
+    }
+    TUnk_B23FC0Item& operator=(TUnk_B23FC0Item& in_rOther) {
+        m_uIndex = in_rOther.m_uIndex;
+        m_pInner = in_rOther.m_pInner;
+        m_pAlloc = in_rOther.m_pAlloc;
+        in_rOther.m_pInner = NULL;
+        return *this;
+    }
+
+    AK::IAkPluginMemAlloc* m_pAlloc;
+    AkUInt16 m_uIndex;
+    AkPluginArrayAutoTerm<TUnk_B23FC0Link*>* m_pInner;
+};
+template <>
+struct AkPluginArrayReallocMove<TUnk_B23FC0Item> {
+    enum { value = 0 };
+};
+
+struct TUnk_B27320Item {
+    TUnk_B27320Item()
+        : m_key((AkUInt64)-1), m_uFirst(0), m_uSecond(0), m_bFlagA(false), m_uValue((AkUInt32)-1), m_bFlagB(false),
+          m_uIndexA(0xFFFF), m_uIndexB(0xFFFF), m_bFlagC(false) {}
+
+    AkUInt64 m_key;
+    AkUInt64 m_uFirst;
+    AkUInt64 m_uSecond;
+    AkUInt16 m_pad;
+    bool m_bFlagA;
+    AkUInt32 m_uValue;
+    bool m_bFlagB;
+    AkUInt16 m_uIndexA;
+    AkUInt16 m_uIndexB;
+    bool m_bFlagC;
 };
 
 // The reader/writer lock lbl_71011CE6C8 (this file's static; proposed name): fn_7100ADDA00 reads under it,
@@ -811,107 +976,6 @@ struct TUnk_AE05C0Item {
     AkUInt32 m_key;                // +0x0: the TUnk_AE0560's id
     SpatialPairRecord m_record;    // +0x8
     TUnk_AE05C0Item* pNextItem;    // +0x38
-};
-// TUnk_AE3D00 (role: SpatialHashList), a chained hash list keyed by 32-bit ids, the next item inside the item (inferred the SDK's AkHashListBare: buckets
-// from pool 0, the bucket the key modulo the bucket count). The names are not the original's.
-template <typename T_ITEM>
-struct TUnk_AE3D00 {
-    AkUInt32 HashSize() const { return m_table.m_length; }
-    // The item of in_key, or null (inferred AkHashListBare::FindOne).
-    T_ITEM* FindOne(AkUInt32 in_key) {
-        if (HashSize() > 0) {
-            AkUInt32 uiTable = in_key % HashSize();
-            T_ITEM* pItem = m_table.m_items[uiTable];
-            while (pItem) {
-                if (pItem->m_key == in_key) {
-                    break;
-                }
-                pItem = pItem->pNextItem;
-            }
-            return pItem;
-        }
-        return NULL;
-    }
-
-    // Walks the items so that the current one can be erased (inferred AkHashListBare::IteratorEx).
-    struct IteratorEx {
-        AkNodeArray<T_ITEM*>* pTable;
-        AkUInt32 uiTable;
-        T_ITEM* pItem;
-        T_ITEM* pPrevItem;
-
-        // The next item, the first of the following buckets after the last of one (inferred
-        // AkHashListBare::IteratorEx::operator++).
-        IteratorEx& operator++() {
-            pPrevItem = pItem;
-            pItem = pItem->pNextItem;
-            while (pItem == NULL && ++uiTable < pTable->m_length) {
-                pPrevItem = NULL;
-                pItem = pTable->m_items[uiTable];
-            }
-            return *this;
-        }
-    };
-    IteratorEx BeginEx() {
-        IteratorEx returnedIt;
-        if (HashSize() > 0) {
-            returnedIt.pTable = &m_table;
-            returnedIt.uiTable = 0;
-            returnedIt.pItem = m_table.m_items[0];
-            returnedIt.pPrevItem = NULL;
-            while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
-                returnedIt.pItem = m_table.m_items[returnedIt.uiTable];
-            }
-        } else {
-            returnedIt.pTable = NULL;
-            returnedIt.uiTable = 0;
-            returnedIt.pItem = NULL;
-            returnedIt.pPrevItem = NULL;
-        }
-        return returnedIt;
-    }
-    // Unlinks the iterator's item and returns the iterator of the next one (inferred AkHashListBare::Erase).
-    IteratorEx Erase(const IteratorEx& in_rIter) {
-        IteratorEx returnedIt;
-        returnedIt.pTable = in_rIter.pTable;
-        returnedIt.uiTable = in_rIter.uiTable;
-        returnedIt.pItem = in_rIter.pItem->pNextItem;
-        returnedIt.pPrevItem = in_rIter.pPrevItem;
-        while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
-            returnedIt.pPrevItem = NULL;
-            returnedIt.pItem = returnedIt.pTable->m_items[returnedIt.uiTable];
-        }
-        if (in_rIter.pPrevItem) {
-            in_rIter.pPrevItem->pNextItem = in_rIter.pItem->pNextItem;
-        } else {
-            m_table.m_items[in_rIter.uiTable] = in_rIter.pItem->pNextItem;
-        }
-        --m_uiSize;
-        return returnedIt;
-    }
-    // Grows the buckets to the first of g_akHashPrimes above in_uCurrentSize and rehashes the items (the
-    // TUnk_AE05C0Item instance is fn_7100AE3D00; fn_7100AE4100 / fn_7100AE47E0 are the same code over 0x18-byte
-    // items; inferred AkHashListBare::Resize); AK_Fail when none is bigger or out of memory.
-    AKRESULT fn_7100AE3D00(AkUInt32 in_uCurrentSize);
-    // Links in in_pItem; false when there are no buckets (inferred AkHashListBare's insert with its size check:
-    // grown past 0.9 items per bucket).
-    bool Insert(T_ITEM* in_pItem) {
-        AkUInt32 uiSize = HashSize();
-        if (uiSize == 0 || (float)m_uiSize / (float)uiSize > 0.9f) {
-            fn_7100AE3D00(uiSize);
-            if (HashSize() == 0) {
-                return false;
-            }
-        }
-        AkUInt32 uiTable = in_pItem->m_key % HashSize();
-        in_pItem->pNextItem = m_table.m_items[uiTable];
-        m_table.m_items[uiTable] = in_pItem;
-        ++m_uiSize;
-        return true;
-    }
-
-    AkNodeArray<T_ITEM*> m_table;  // +0x0: the buckets
-    AkUInt32 m_uiSize;             // +0x10: the number of items
 };
 class SpatialPairStore {
 public:
@@ -965,13 +1029,17 @@ struct SpatialQuat {
     AkReal32 Z;
 };
 // A placement: rotation, 64-bit position and per-axis scale (role names, not the original's; read by the helpers of
-// TUnk_ADF580 only so far).
-struct SpatialScaledTransform {
-    AkUInt8 pad_0[0x10];
-    SpatialQuat m_rotation;  // +0x10
-    SpatialVec3d m_position;  // +0x20
-    SpatialVec3f m_scale;     // +0x38
+// TUnk_ADF580 and fn_7100B00860; the transform subobject at +0x10 is passed to fn_7100B00860).
+struct SpatialTransformHeader {
+    AkUInt8 pad_0[0x8];
+    TUnk_B1F1B0* m_pGeometry;  // +0x8: checked by fn_7100B00830 (not the original's name)
 };
+struct SpatialTransform {
+    SpatialQuat m_rotation;
+    SpatialVec3d m_position;
+    SpatialVec3f m_scale;
+};
+struct SpatialScaledTransform : public SpatialTransformHeader, public SpatialTransform {};
 // A 16-byte value passed by value to fn_7100B4BDF0 / fn_7100B51460 (copied whole), whose second word is a placement;
 // its helpers map points and directions between the placement's local space and the world (callers in
 // unit_7100B49580). Role names, not the original's.

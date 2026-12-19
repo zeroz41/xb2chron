@@ -2,6 +2,7 @@
 
 #include "unit_710096A780.h"
 #include "unit_7100AD42F0.h"
+#include "unit_71009D4A80.h"
 
 #include <math.h>
 
@@ -414,4 +415,64 @@ __attribute__((noinline)) SpatialVisitedObject* SpatialVisitedObjects::fn_7100B0
         }
     }
     return pItem;
+}
+
+void TUnk_E60518::fn_7100AFA6E0(TUnk_E5E048* in_pListenerTracker, TUnk_E5E048* in_pEmitterTracker) {
+    for (SpatialPathB* it = m_paths.m_items; it != m_paths.m_items + m_paths.m_length; ++it) {
+        it->fn_7100AF96F0(in_pListenerTracker, in_pEmitterTracker);
+    }
+}
+
+void SpatialNodeOwner::fn_7100B00830(SpatialScaledTransform* in_pTransform) {
+    if (in_pTransform && in_pTransform->m_pGeometry && in_pTransform->m_pGeometry->m_uNumVertices) {
+        fn_7100B00860(in_pTransform->m_pGeometry, static_cast<const SpatialTransform*>(in_pTransform));
+    } else {
+        fn_7100B00B60();
+    }
+}
+
+bool SpatialNodeOwner::fn_7100B01C40(SpatialVisitContext* io_pCtx) {
+    if (io_pCtx->m_visited.Exists(GetGameObjectID())) {
+        return false;
+    }
+    SpatialGameObjRef pObj(fn_7100AFFB40(GetGameObjectID(), m_uQueryArg, io_pCtx->m_pSource->m_listenerID));
+    if (!pObj.m_pObj) {
+        return false;
+    }
+    bool bExists;
+    SpatialVisitedObject* pItem = io_pCtx->m_visited.fn_7100B0A8C0(pObj.m_pObj->m_id, bExists);
+    if (pItem) {
+        pItem->m_pObj = pObj.m_pObj;
+        pObj.m_pObj->addRef();
+    }
+    return true;
+}
+
+AkUInt64 TUnk_E606A0::fn_7100B07D70() {
+    TUnk_A70410* pFollowed = static_cast<TUnk_E58100*>(m_pGameObj->m_pMidComponents[0])->fn_71009D5120();
+    if (pFollowed) {
+        TUnk_E5E048* pTracker = pFollowed->m_pTracker;
+        if (pTracker) {
+            return pTracker->m_stateBlock.m_state.m_uOwnerKey;
+        }
+        pTracker = AkNew(4, TUnk_E5E048);
+        if (pTracker) {
+            pFollowed->m_pTracker = pTracker;
+            pTracker->m_pGameObj = pFollowed;
+            if (pTracker->fn_71009DA480(pFollowed->m_id) == AK_Success) {
+                return pTracker->m_stateBlock.m_state.m_uOwnerKey;
+            }
+            AkDelete(4, pTracker);
+            pFollowed->m_pTracker = 0;
+        }
+    }
+    return m_pGameObj->m_pTracker->m_stateBlock.m_state.m_uOwnerKey;
+}
+
+TUnk_E60558::~TUnk_E60558() {
+    m_array.term();
+}
+
+TUnk_E60578::~TUnk_E60578() {
+    m_array.term();
 }

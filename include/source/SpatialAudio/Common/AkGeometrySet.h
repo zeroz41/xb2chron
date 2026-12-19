@@ -4,7 +4,8 @@
 #include "unit_710096A780.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
-#include "unit_7100A70AE0.h"  // AkPoolArray (SpatialPathSet)
+#include "unit_7100A70AE0.h"
+#include "unit_7100A48490.h"  // AkPoolArray (SpatialPathSet)
 
 #include <math.h>
 
@@ -165,7 +166,7 @@ struct SpatialQueryItem;
 // same shape as TUnk_E60558.
 class TUnk_E60578 {
 public:
-    virtual ~TUnk_E60578() { m_array.term(); }
+    virtual ~TUnk_E60578();
 
 private:
     unsigned char pad_8[0x188];
@@ -287,10 +288,12 @@ struct SpatialVec3d {
 // table 0x7100E60558 (no RTTI; slots fn_7100B0B050, fn_7100B0B0A0). Built by fn_7100B0AD40 and fn_7100B16BE0;
 // 0x1A0 bytes (the deleting destructor's sized delete). An array of 0x190 bytes of unknown use, then m_array.
 struct SpatialScaledTransform;  // unit_7100AD42F0.h
+struct SpatialTransform;        // unit_7100AD42F0.h
+class TUnk_B1F1B0;              // unit_7100AD42F0.h
 struct TUnk_B29510;            // unit_7100AD42F0.h
 class TUnk_E60558 {
 public:
-    virtual ~TUnk_E60558() { m_array.term(); }
+    virtual ~TUnk_E60558();
 
     // Keeps in_point (a point of in_pTriangle, inferred) placed by m_pTransform's rotation and position when it is
     // nearer m_position than the nearest so far; sets m_bFound. Answers false (fn_7100B0B2E0 calls it per point; the
@@ -322,6 +325,8 @@ struct SpatialOrientedBox {
 // a rectangle given by its centre, two axes (doubles) and a half extent along each, used while m_bActive is 1.
 // Roles read from fn_7100AE00C0 and fn_7100B18460; the names are not the original's.
 struct TUnk_AE00C0 {
+    TUnk_AE00C0() : m_pOwner(NULL), m_center(), m_axisY(), m_axisX(), m_bActive(false) {}
+
     // The point of the rectangle closest to in_point (clamped along m_axisX, then m_axisY; unit_7100ADFE40).
     SpatialVec3d fn_7100AE00C0(SpatialVec3d in_point) const;
 
@@ -332,7 +337,6 @@ struct TUnk_AE00C0 {
     float m_fHalfX;          // +0x50: the half extent along m_axisX (role unproven)
     float m_fHalfY;          // +0x54: the half extent along m_axisY (role unproven)
     bool m_bActive;          // +0x58: fn_7100B18460 skips the item unless it is 1 (role unproven)
-    unsigned char pad_59[0x7];
 };
 
 // An axis-aligned box of doubles: m_min / m_max per axis; the constructor zeroes it (role name, not the original's;
@@ -346,6 +350,17 @@ struct SpatialBox {
     }
     double m_min[3];
     double m_max[3];
+};
+
+struct SpatialFloatBox {
+    SpatialFloatBox() {
+        for (int index = 0; index < 3; ++index) {
+            m_min[index] = 0.0f;
+            m_max[index] = 0.0f;
+        }
+    }
+    float m_min[3];
+    float m_max[3];
 };
 
 // Hands out T-sized items from blocks of TCount kept in a list; a block comes from pool TPool (fn_710096C380, 16-byte
@@ -377,7 +392,7 @@ struct SpatialBlockPool {
         FreeItem* m_pFree;
     };
 
-    SpatialBlockPool() : m_pBlocks(NULL), m_uSpare(0) {}
+    SpatialBlockPool() : m_pBlocks(NULL) {}
 
     AkForceInline void AddFirst(Block* in_pBlock) {
         if (m_pBlocks == NULL) {
@@ -444,7 +459,6 @@ struct SpatialBlockPool {
     }
 
     Block* m_pBlocks;
-    unsigned long long m_uSpare;  // only cleared by the constructor in the code read so far (role unproven)
 };
 
 // A bounding-box tree over DATATYPE items in 3-D double boxes, 16 branches per node, nodes from a SpatialBlockPool
@@ -457,16 +471,36 @@ struct SpatialBlockPool {
 // fn_7100B2CDE0 / fn_7100B2DFB0; their items not read yet). The member functions keep the fn_<addr> name of the
 // 0x7100E60598 instance; the inferred RTree name is in each comment.
 class TUnk_B10080;
+struct TUnk_E605F8_Item;
+struct TUnk_E60618_Item;
+
+template <typename DATATYPE>
+struct SpatialBoxTreeTraits {
+    typedef SpatialBox Box;
+    enum { BLOCK_COUNT = 4 };
+};
+template <>
+struct SpatialBoxTreeTraits<TUnk_E605F8_Item*> {
+    typedef SpatialFloatBox Box;
+    enum { BLOCK_COUNT = 7 };
+};
+template <>
+struct SpatialBoxTreeTraits<TUnk_E60618_Item*> {
+    typedef SpatialFloatBox Box;
+    enum { BLOCK_COUNT = 7 };
+};
+
 template <typename DATATYPE>
 class SpatialBoxTree {
 public:
-    enum { MAXNODES = 16, MINNODES = 4 };
+    typedef typename SpatialBoxTreeTraits<DATATYPE>::Box Box;
+    enum { MAXNODES = 16, MINNODES = 4, BLOCK_COUNT = SpatialBoxTreeTraits<DATATYPE>::BLOCK_COUNT };
 
     struct Node {
         Node() : m_count(0), m_level(-1) {}
         bool IsInternalNode() const { return m_level > 0; }
 
-        SpatialBox m_rect[MAXNODES];
+        Box m_rect[MAXNODES];
         union {
             Node* m_child;
             DATATYPE m_data;
@@ -476,7 +510,7 @@ public:
     };
     // A box with its child node (inner nodes) or item (leaves).
     struct Branch {
-        SpatialBox m_rect;
+        Box m_rect;
         Node* m_child;
         DATATYPE m_data;
     };
@@ -487,7 +521,7 @@ public:
         int m_total;
         int m_minFill;
         int m_count[2];
-        SpatialBox m_cover[2];
+        Box m_cover[2];
         double m_area[2];
         Branch m_branchBuf[MAXNODES + 1];
         int m_branchCount;
@@ -495,7 +529,7 @@ public:
         double m_coverSplitArea;
     };
 
-    SpatialBoxTree() : m_root(NULL) {}
+    SpatialBoxTree() : m_root(NULL), m_uSpare(0) {}
     virtual ~SpatialBoxTree() {
         if (m_root) {
             fn_7100B11540(m_root);
@@ -523,7 +557,7 @@ public:
     // RemoveAll (inferred): frees every node and starts over with an empty leaf root.
     AKRESULT fn_7100B111E0();
     // Insert (inferred): adds a_data with box a_rect (inlined into SpatialGraphNode::fn_7100B10840).
-    AKRESULT Insert(const SpatialBox& a_rect, DATATYPE a_data);
+    AKRESULT Insert(const Box& a_rect, DATATYPE a_data);
     // InsertRect (inferred): inserts a_branch at a_level below *a_root; true when the root split (a new root).
     bool fn_7100B11FA0(const Branch& a_branch, Node** a_root, int a_level, AKRESULT& io_res);
     // InsertRectRec (inferred): true when a_node split (*a_newNode is the other half).
@@ -531,7 +565,7 @@ public:
     // AddBranch (inferred): adds a_branch to a_node, splitting it into *a_newNode when full (true then).
     bool fn_7100B127C0(const Branch* a_branch, Node* a_node, Node** a_newNode, AKRESULT& io_res);
     // PickBranch (inferred): the branch of a_node whose box grows least to hold a_rect.
-    int fn_7100B12B80(const SpatialBox* a_rect, Node* a_node);
+    int fn_7100B12B80(const Box* a_rect, Node* a_node);
     // GetBranches (inferred): loads a full node and the extra branch into the split's working set.
     void fn_7100B12D00(Node* a_node, const Branch* a_branch, PartitionVars* a_parVars);
     // ChoosePartition (inferred): splits the working set into two groups.
@@ -542,9 +576,9 @@ public:
     void fn_7100B11540(Node* a_node);
     // Search (inferred): hands every leaf item whose box overlaps a_rect to a_query (fn_7100B10080); false once a
     // subtree search stopped. Defined in AkGeometrySet.cpp (the shape query is declared after the tree).
-    bool fn_7100B11DC0(Node* a_node, const SpatialBox* a_rect, TUnk_B10080* a_query);
+    bool fn_7100B11DC0(Node* a_node, const Box* a_rect, TUnk_B10080* a_query);
     // Overlap (inferred): whether the boxes overlap on every axis.
-    static AkForceInline bool Overlap(const SpatialBox* a_rectA, const SpatialBox* a_rectB) {
+    static AkForceInline bool Overlap(const Box* a_rectA, const Box* a_rectB) {
         for (int index = 0; index < 3; ++index) {
             if (a_rectA->m_min[index] > a_rectB->m_max[index] || a_rectB->m_min[index] > a_rectA->m_max[index]) {
                 return false;
@@ -564,8 +598,8 @@ public:
     }
     AkForceInline void FreeNode(Node* a_node) { m_pool.Free(a_node); }
 
-    static AkForceInline SpatialBox CombineRect(const SpatialBox* a_rectA, const SpatialBox* a_rectB) {
-        SpatialBox newRect;
+    static AkForceInline Box CombineRect(const Box* a_rectA, const Box* a_rectB) {
+        Box newRect;
         for (int index = 0; index < 3; ++index) {
             newRect.m_min[index] = fmin(a_rectA->m_min[index], a_rectB->m_min[index]);
         }
@@ -574,15 +608,15 @@ public:
         }
         return newRect;
     }
-    static AkForceInline SpatialBox NodeCover(Node* a_node) {
-        SpatialBox rect = a_node->m_rect[0];
+    static AkForceInline Box NodeCover(Node* a_node) {
+        Box rect = a_node->m_rect[0];
         for (int index = 1; index < a_node->m_count; ++index) {
             rect = CombineRect(&rect, &a_node->m_rect[index]);
         }
         return rect;
     }
     // The volume of the sphere around the box (inferred: the RTree's RectSphericalVolume, 4/3 pi r^3).
-    static AkForceInline double CalcRectVolume(const SpatialBox* a_rect) {
+    static AkForceInline double CalcRectVolume(const Box* a_rect) {
         double sumOfSquares = 0.0;
         for (int index = 0; index < 3; ++index) {
             double halfExtent = (a_rect->m_max[index] - a_rect->m_min[index]) * 0.5;
@@ -603,7 +637,8 @@ public:
     }
 
     Node* m_root;  // the name is not the original's
-    SpatialBlockPool<Node, 4, 10> m_pool;  // the name is not the original's
+    SpatialBlockPool<Node, BLOCK_COUNT, 10> m_pool;  // the name is not the original's
+    unsigned long long m_uSpare;  // only cleared by the constructor in the code read so far (role unproven)
 };
 
 template <typename T, int TCount, int TPool>
@@ -637,7 +672,7 @@ AKRESULT SpatialBoxTree<DATATYPE>::fn_7100B111E0() {
 }
 
 template <typename DATATYPE>
-AKRESULT SpatialBoxTree<DATATYPE>::Insert(const SpatialBox& a_rect, DATATYPE a_data) {
+AKRESULT SpatialBoxTree<DATATYPE>::Insert(const Box& a_rect, DATATYPE a_data) {
     if (!m_root) {
         return AK_Fail;
     }
@@ -725,17 +760,17 @@ bool SpatialBoxTree<DATATYPE>::fn_7100B127C0(const Branch* a_branch, Node* a_nod
 }
 
 template <typename DATATYPE>
-int SpatialBoxTree<DATATYPE>::fn_7100B12B80(const SpatialBox* a_rect, Node* a_node) {
+int SpatialBoxTree<DATATYPE>::fn_7100B12B80(const Box* a_rect, Node* a_node) {
     bool firstTime = true;
     double increase;
     double bestIncr = -1.0;
     double area;
     double bestArea;
     int best = 0;
-    SpatialBox tempRect;
+    Box tempRect;
 
     for (int index = 0; index < a_node->m_count; ++index) {
-        SpatialBox* curRect = &a_node->m_rect[index];
+        Box* curRect = &a_node->m_rect[index];
         area = CalcRectVolume(curRect);
         tempRect = CombineRect(a_rect, curRect);
         increase = CalcRectVolume(&tempRect) - area;
@@ -980,6 +1015,17 @@ struct SpatialPathFreeItem {
 struct SpatialPathBlock {
     enum { kItems = 35 };
 
+    SpatialPathBlock() : pNextItem(0) {
+        SpatialPathFreeItem* pFree = 0;
+        for (int index = 0; index < kItems; ++index) {
+            SpatialPathFreeItem* pItem = reinterpret_cast<SpatialPathFreeItem*>(m_data + index * 0x1A8);
+            pItem->pNextItem = pFree;
+            pFree = pItem;
+        }
+        m_pFree = pFree;
+        m_uFree = kItems;
+    }
+
     AkUInt8 m_data[0x1A8 * kItems];
     SpatialPathBlock* pNextItem;   // +0x39F8
     AkUInt32 m_uFree;              // +0x3A00
@@ -991,6 +1037,20 @@ struct SpatialPathBlock {
 struct SpatialPathPool {
     SpatialPathBlock* m_pFirst;
     AkUInt32 m_uRefCount;
+
+    AkForceInline void AddFirst(SpatialPathBlock* in_pBlock) {
+        if (m_pFirst == 0) {
+            m_pFirst = in_pBlock;
+            in_pBlock->pNextItem = 0;
+        } else {
+            in_pBlock->pNextItem = m_pFirst;
+            m_pFirst = in_pBlock;
+        }
+    }
+
+    // Allocates an uninitialized 0x1A8-byte path from a block's free list, adding a block from pool 11 when needed
+    // (Alloc role inferred, the name is not the original's).
+    TUnk_E60BB0* fn_7100B54BE0();
 
     // Gives in_pItem back to its block; a block whose items are all free is unlinked and given back to pool 11.
     void Free(TUnk_E60BB0* in_pItem) {
@@ -1317,6 +1377,108 @@ struct TUnk_AEB290Params {
     bool m_bEnabled;          // +0x3C: m_bEnabled
 };
 
+// Moved from TUnk_E60558.h so SpatialNodeShape can hold m_pathsA / m_pathsB.
+struct SpatialNodeShape;
+
+// A path record of 0x138 bytes (role name, not the original's; inferred: the SDK's diffraction path info). Its
+// default state (fn_7100AFE870's AddLast) is all zero with m_fValue134 100.0f; fields not read yet.
+struct SpatialPathA {
+    // Everything zero but m_fLimit 100.0f; m_hashes is left as it is (TUnk_E604D8::fn_7100AFE870's AddLast).
+    // Keeps in_pEdge's hash of in_key for point in_uIndex (m_hashes; fn_7100AF2BC0 calls it).
+    void fn_7100AF87C0(unsigned int in_uIndex, const TUnk_E604B8* in_pEdge, const AkUInt64& in_key);
+
+    SpatialPathA()
+        : m_uKind(0), m_from(), m_points(), m_to(), m_uPointCount(0), m_fSpread(0), m_fLength(0), m_fExtra(0),
+          m_fFirstValue(0), m_fSecondValue(0), m_uState(0), m_fLimit(100.0f) {}
+
+    unsigned int m_uKind;          // +0x0: zero by default (role unproven; the name is not the original's)
+    SpatialVec3d m_from;           // +0x8: TUnk_E604D8::fn_7100AF84E0's second point (role unproven; not the original's)
+    // +0x20: the points between m_from and m_to (fn_7100AFB3C0 reverses the first m_uPointCount; role unproven, the
+    // name is not the original's)
+    SpatialVec3d m_points[8];
+    SpatialVec3d m_to;             // +0xE0: TUnk_E604D8::fn_7100AF84E0's first point (role unproven; not the original's)
+    // +0xF8: a hash per point (fn_7100AF87C0 stores fn_7100AF00F0's; role unproven, the name is not the original's)
+    unsigned int m_hashes[8];
+    unsigned int m_uPointCount;    // +0x118: 0 on a direct path (role unproven; the name is not the original's)
+    // +0x11C: from 0.001 up TUnk_E60518::fn_7100AFA600 keys only the first point (role unproven; not the original's)
+    float m_fSpread;
+    float m_fLength;  // +0x120: TUnk_E604D8::fn_7100AFB1E0 picks the smallest (role unproven; not the original's name)
+    float m_fExtra;                // +0x124: zero by default (role unproven; the name is not the original's)
+    float m_fFirstValue;           // +0x128 (role unproven; the name is not the original's)
+    float m_fSecondValue;          // +0x12C (role unproven; the name is not the original's)
+    unsigned int m_uState;         // +0x130: 0 by default (role unproven; the name is not the original's)
+    float m_fLimit;                // +0x134: 100.0f by default (role unproven; the name is not the original's)
+};
+
+// table 0x7100E604D8 (no RTTI, no destructor slots; set up by fn_7100B02120): a list of SpatialPathA behind six
+// virtual functions (roles read from their code; the names stay fn_<addr>).
+class TUnk_E604D8 {
+public:
+    virtual SpatialPathA* fn_7100AFE870();  // appends a default path (AddLast role)
+    virtual unsigned int fn_7100AFE940();   // the path count
+    virtual void fn_7100AFE950();           // forgets every path (the block stays)
+    virtual SpatialPathA* fn_7100AFB4A0();  // inserts a default path first
+    virtual SpatialPathA* fn_7100AFB780();  // the paths
+    virtual void fn_7100AFB790();           // removes the first path (moves the others down)
+
+    // Reverses every path: its points, and m_from with m_to.
+    void fn_7100AFB3C0();
+
+    // Appends a default path, growing the block out of line; null when it cannot grow (the SDK's AkArray::AddLast
+    // role; fn_7100AFE870 and fn_7100AFB4A0 inline it; the name is not the original's).
+    SpatialPathA* AddPath() {
+        unsigned int cItems = m_paths.m_length;
+        if (cItems >= m_paths.m_capacity &&
+            !m_paths.fn_7100AFF200(m_paths.m_capacity == 0 ? 1 : m_paths.m_capacity + (m_paths.m_capacity >> 1))) {
+            return 0;
+        }
+        if (cItems < m_paths.m_capacity) {
+            SpatialPathA* pEnd = m_paths.m_items + m_paths.m_length++;
+            AkPlacementNew(pEnd) SpatialPathA;
+            return pEnd;
+        }
+        return 0;
+    }
+
+    // The path with the smallest m_fLength (the first of equals), or null.
+    SpatialPathA* fn_7100AFB1E0();
+    // Makes the first path the direct one from in_to to in_from (reusing it when m_bDirect, else inserting one
+    // first) and sets m_bDirect; false when there is no path. Argument roles unproven.
+    bool fn_7100AF84E0(const SpatialVec3d& in_to, const SpatialVec3d& in_from, float in_fFirst, float in_fSecond);
+    // Removes the direct path (the first one) if there is one.
+    void fn_7100AF8590();
+    // Re-aims every path at the shapes that moved: with in_pFrom, each path's start is that shape's fn_7100AEBC30 of
+    // its first point; with in_pTo, its end; then fn_7100AF85E0 on it (null: unchanged side). Read from its code; the
+    // tasks' slot 3 (fn_7100B406C0, fn_7100B408F0, fn_7100B40B40) call it (not written yet; roles unproven).
+    void fn_7100AFAFC0(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo);
+
+    // Resets the paths before the tasks' slot 2 recompute them (inline in TUnk_E609D8's, TUnk_E60A40's and
+    // TUnk_E60AA8's slot 2): the state cleared, then slot 2 (the name is not the original's).
+    void Reset() {
+        m_uState = 0;
+        m_bPending = false;
+        m_bDirect = false;
+        m_bDirectChanged = false;
+        m_bReserved = false;
+        fn_7100AFE950();
+    }
+
+    unsigned char pad_8[0x18];
+    // +0x20 / +0x28 / +0x2B: cleared with m_bDirect and m_bDirectChanged before the paths are recomputed (Reset;
+    // roles unproven, the names are not the original's)
+    AkUInt64 m_uState;
+    bool m_bPending;
+    // +0x29: the first path is the direct one (fn_7100AF84E0); SpatialNodeOwner::fn_7100B01E20 then measures
+    // straight to the shape (role unproven; the name is not the original's)
+    bool m_bDirect;
+    bool m_bDirectChanged;  // +0x2A: cleared with m_bDirect set (role unproven; the name is not the original's)
+    bool m_bReserved;       // +0x2B (role unproven; the name is not the original's)
+    unsigned char pad_2C[0x4];
+    // +0x30: the block from pool 9 (SpatialOwnerEntries::fn_7100B00140 frees it; the name is not the original's)
+    SpatialPodArray<SpatialPathA, 9> m_paths;
+};
+
+struct SpatialItemEntry;
 struct SpatialNodeShape {
     // The functions below are in unit_7100ADFE40. An owner's "root id" is fn_7100B01120 (its tree root's key).
     // True when it has two owners whose trees' roots differ (compares their roots' ids).
@@ -1333,6 +1495,8 @@ struct SpatialNodeShape {
     SpatialNodeOwner* fn_7100AECAF0(unsigned long long in_rootKey);
     // Whether any owner has in_pOwner's root id.
     bool fn_7100AECC00(SpatialNodeOwner* in_pOwner);
+    SpatialVec3d fn_7100AED190(unsigned int in_uSide);
+    SpatialVec3f fn_7100AED2B0(unsigned int in_uSide);
     // The point of m_openingBox's face (its first two axes, within the half extents) closest to in_point.
     SpatialVec3d fn_7100AEBC30(const SpatialVec3d& in_point) const;
     // The distance from in_point to that closest point.
@@ -1378,6 +1542,8 @@ struct SpatialNodeShape {
     bool fn_7100AECFD0(const SpatialVec3d& in_point, SpatialNodeOwner* in_pOwner, SpatialNodeOwner*& out_pFirst,
                        SpatialNodeOwner*& out_pSecond, float& out_fA, float& out_fB, bool& out_bHit,
                        bool in_bForce) const;
+    // Detaches the shape from in_pEntry (TUnk_E604B8.cpp's unit; caller SpatialItemEntry::fn_7100AE2160).
+    void fn_7100AED780(SpatialItemEntry* in_pEntry);
     // The owners in_point goes between and two distances (sets out_bHit; not read in full yet). in_bInside is
     // fn_7100AED090's second answer.
     bool fn_7100AEBEC0(const SpatialVec3d& in_point, SpatialNodeOwner* in_pOwner, SpatialNodeOwner*& out_pFirst,
@@ -1423,7 +1589,10 @@ struct SpatialNodeShape {
     // +0x80: the paths through the shape (SpatialNodeOwner::fn_7100B01E20 picks the shortest; the name is not the
     // original's)
     SpatialPodArray<SpatialRoomPath> m_paths;
-    unsigned char pad_90[0x9C];
+    unsigned char pad_90[0x10];
+    TUnk_E604D8 m_pathsA;         // +0xA0 (role unproven; the name is not the original's)
+    TUnk_E604D8 m_pathsB;         // +0xE0 (role unproven; the name is not the original's)
+    unsigned char pad_120[0xC];
     // +0x12C, +0x130: set by message 6 (fn_7100AD7990); fn_7100AEABD0 copies m_fEdgeValue to its sides' edges
     // (roles unproven; the names are not the original's)
     AkReal32 m_fValueA;
@@ -1716,6 +1885,9 @@ public:
     // Describes this owner into out_pInfo: its key, its root's key, how many parents it has, its m_fPriority and the
     // largest m_fPriority of it and its parents (TUnk_E60558.cpp; roles read from the code).
     void fn_7100B01AC0(TUnk_B01AC0* out_pInfo);
+    void fn_7100B00830(SpatialScaledTransform* in_pTransform);
+    void fn_7100B00860(TUnk_B1F1B0* in_pGeometry, const SpatialTransform* in_pTransform);
+    void fn_7100B00B60();
     // Whether one of its shapes joins it to the owner keyed in_key (inlined into fn_7100B04560).
     bool IsJoinedTo(unsigned long long in_key) {
         for (SpatialNodeShape** it = m_shapes.m_items; it != m_shapes.m_items + m_shapes.m_length; ++it) {
@@ -1763,21 +1935,138 @@ public:
 // original's; only these fields read).
 // Its first 0x60 bytes are a SpatialPairStore (unit_7100AD42F0.h; fn_7100B2DFB0 runs SpatialPairStore::fn_7100AE0720
 // on it): the two are one class, to be unified (the helpers below are in that store's unit, unit_7100ADFE40).
+// TUnk_AE3D00 (role: SpatialHashList), a chained hash list keyed by 32-bit ids, the next item inside the item (inferred the SDK's AkHashListBare: buckets
+// from pool 0, the bucket the key modulo the bucket count). The names are not the original's.
+template <typename T_ITEM>
+struct TUnk_AE3D00 {
+    AkUInt32 HashSize() const { return m_table.m_length; }
+    // The item of in_key, or null (inferred AkHashListBare::FindOne).
+    T_ITEM* FindOne(AkUInt32 in_key) {
+        if (HashSize() > 0) {
+            AkUInt32 uiTable = in_key % HashSize();
+            T_ITEM* pItem = m_table.m_items[uiTable];
+            while (pItem) {
+                if (pItem->m_key == in_key) {
+                    break;
+                }
+                pItem = pItem->pNextItem;
+            }
+            return pItem;
+        }
+        return NULL;
+    }
+
+    // Walks the items so that the current one can be erased (inferred AkHashListBare::IteratorEx).
+    struct IteratorEx {
+        AkNodeArray<T_ITEM*>* pTable;
+        AkUInt32 uiTable;
+        T_ITEM* pItem;
+        T_ITEM* pPrevItem;
+
+        // The next item, the first of the following buckets after the last of one (inferred
+        // AkHashListBare::IteratorEx::operator++).
+        IteratorEx& operator++() {
+            pPrevItem = pItem;
+            pItem = pItem->pNextItem;
+            while (pItem == NULL && ++uiTable < pTable->m_length) {
+                pPrevItem = NULL;
+                pItem = pTable->m_items[uiTable];
+            }
+            return *this;
+        }
+    };
+    IteratorEx BeginEx() {
+        IteratorEx returnedIt;
+        if (HashSize() > 0) {
+            returnedIt.pTable = &m_table;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = m_table.m_items[0];
+            returnedIt.pPrevItem = NULL;
+            while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
+                returnedIt.pItem = m_table.m_items[returnedIt.uiTable];
+            }
+        } else {
+            returnedIt.pTable = NULL;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = NULL;
+            returnedIt.pPrevItem = NULL;
+        }
+        return returnedIt;
+    }
+    // Unlinks the iterator's item and returns the iterator of the next one (inferred AkHashListBare::Erase).
+    IteratorEx Erase(const IteratorEx& in_rIter) {
+        IteratorEx returnedIt;
+        returnedIt.pTable = in_rIter.pTable;
+        returnedIt.uiTable = in_rIter.uiTable;
+        returnedIt.pItem = in_rIter.pItem->pNextItem;
+        returnedIt.pPrevItem = in_rIter.pPrevItem;
+        while (returnedIt.pItem == NULL && ++returnedIt.uiTable < HashSize()) {
+            returnedIt.pPrevItem = NULL;
+            returnedIt.pItem = returnedIt.pTable->m_items[returnedIt.uiTable];
+        }
+        if (in_rIter.pPrevItem) {
+            in_rIter.pPrevItem->pNextItem = in_rIter.pItem->pNextItem;
+        } else {
+            m_table.m_items[in_rIter.uiTable] = in_rIter.pItem->pNextItem;
+        }
+        --m_uiSize;
+        return returnedIt;
+    }
+    // Grows the buckets to the first of g_akHashPrimes above in_uCurrentSize and rehashes the items (the
+    // TUnk_AE05C0Item instance is fn_7100AE3D00; fn_7100AE4100 / fn_7100AE47E0 are the same code over 0x18-byte
+    // items; inferred AkHashListBare::Resize); AK_Fail when none is bigger or out of memory.
+    AKRESULT fn_7100AE3D00(AkUInt32 in_uCurrentSize);
+    // Links in in_pItem; false when there are no buckets (inferred AkHashListBare::Insert with its size check:
+    // grown past 0.9 items per bucket).
+    bool Insert(T_ITEM* in_pItem) {
+        AkUInt32 uiSize = HashSize();
+        if (uiSize == 0 || (float)m_uiSize / (float)uiSize > 0.9f) {
+            fn_7100AE3D00(uiSize);
+            if (HashSize() == 0) {
+                return false;
+            }
+        }
+        AkUInt32 uiTable = in_pItem->m_key % HashSize();
+        in_pItem->pNextItem = m_table.m_items[uiTable];
+        m_table.m_items[uiTable] = in_pItem;
+        ++m_uiSize;
+        return true;
+    }
+
+    AkNodeArray<T_ITEM*> m_table;  // +0x0: the buckets
+    AkUInt32 m_uiSize;             // +0x10: the number of items
+};
+// An item of SpatialItemEntry::m_shapeMap (0x20 bytes; TUnk_<function>: named after its Insert/Build,
+// fn_7100AE1480). The names are not the original's.
+struct TUnk_AE1480Item {
+    ~TUnk_AE1480Item() { m_items.Term(); }
+
+    AkPoolArray<TUnk_AE00C0, 9> m_items;  // +0x0
+    TUnk_AE1480Item* pNextItem;           // +0x10
+    AkUInt32 m_key;                       // +0x18
+};
+
 struct SpatialItemEntry {
     void fn_7100AE0320();  // unit_7100ADFE40 (0x208 bytes, not written; fn_7100B2D340 runs it on every entry)
     // unit_7100ADFE40 (0x44C bytes, not written; fn_7100B2D420 runs it on every entry for a side with a transform)
     void fn_7100AE0A20(const TUnk_AEDA30* in_pSide);
-    void fn_7100AE2160();  // unit_7100ADFE40 (0x174 bytes, not written; fn_7100B2D840 runs it on the entries of an id)
+    void fn_7100AE2160();  // unit_7100ADFE40 (0x174 bytes; fn_7100B2D840 runs it on the entries of an id)
 
     unsigned long long m_key;  // the hash list key (the name is not the original's)
     // +0x8: the id fn_7100B2D220 / fn_7100B2D340 / fn_7100B2D840 select entries by: the SpatialManager::fn_7100B13DA0
     // id (message 9; inferred the geometry set the entry uses, the name is not the original's)
     unsigned long long m_geometryID;
-    unsigned char pad_10[0x118];
+    unsigned char pad_10[0x50];
+    TUnk_AE3D00<TUnk_AE1480Item> m_shapeMap;   // +0x60 (the name is not the original's)
+    unsigned char pad_78[0x18];
+    AkPoolArray<SpatialNodeShape*, 9> m_shapes;  // +0x90 (the name is not the original's)
+    unsigned char pad_A0[0x88];
     bool m_bEnabled;  // +0x128: SpatialNodeOwner::fn_7100B01820 answers it (role unproven; not the original's name)
     unsigned char pad_129[0x7];
     SpatialItemEntry* m_pNextItem;  // +0x130: the hash list link (the name is not the original's)
 };
+
+class TUnk_B1F1B0;
 
 class SpatialItemB8 {
 public:
@@ -1881,8 +2170,8 @@ public:
     void fn_7100B2BB30(SpatialItemEntry* in_pEntry);
     // Puts in_pEntry back into the trees (not written yet; fn_7100B2D340 runs it on the entries of the id, role unproven).
     void fn_7100B2BE40(SpatialItemEntry* in_pEntry);
-    // Erases every entry of in_geometryID (fn_7100B2CFA0; callers SpatialManager::fn_7100B13DA0 / fn_7100B14680).
-    void fn_7100B2D220(AkUInt64 in_geometryID);
+    // Erases every entry of in_geometry (fn_7100B2CFA0; callers SpatialManager::fn_7100B13DA0 / fn_7100B14680).
+    void fn_7100B2D220(TUnk_B1F1B0* in_geometry);
     // Runs each entry's fn_7100AE0320, and fn_7100B2BE40 on the entries of in_geometryID (SpatialManager::fn_7100B13DA0).
     void fn_7100B2D340(AkUInt64 in_geometryID);
     // Runs each entry's fn_7100AE0A20 with in_pSide when the side has a transform (caller fn_7100AE1F80).

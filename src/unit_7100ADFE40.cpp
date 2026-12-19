@@ -88,6 +88,22 @@ void SpatialPairStore::fn_7100AE0840(AkUInt64 in_key) {
     }
 }
 
+void SpatialItemEntry::fn_7100AE2160() {
+    for (TUnk_AE3D00<TUnk_AE1480Item>::IteratorEx it = m_shapeMap.BeginEx(); it.pItem != NULL;) {
+        while (it.pItem->m_items.m_uLength != 0) {
+            SpatialNodeShape* pShape = (SpatialNodeShape*)it.pItem->m_items.m_pItems[0].m_pOwner;
+            pShape->fn_7100AED780(this);
+        }
+        TUnk_AE1480Item* pItem = it.pItem;
+        it = m_shapeMap.Erase(it);
+        AkDelete(10, pItem);
+    }
+    while (m_shapes.m_uLength != 0) {
+        m_shapes.m_pItems[0]->fn_7100AED780(this);
+    }
+    m_shapes.Term();
+}
+
 void* TUnk_AE22E0::fn_7100AE22E0(const AkUInt32& in_key, AkUInt32& out_count) {
     TUnk_AE22E0Item* pItem = m_items.FindOne(in_key);
     if (pItem) {
@@ -295,6 +311,13 @@ void SpatialNodeShape::fn_7100AEB290(const TUnk_AEB290Params& in_params) {
     m_bOpen = true;
     fn_7100AEB370();
 }
+
+// fn_7100AE4500: TUnk_AE1480Item's TUnk_AE00C0 array (pool 9), out of line.
+template bool AkPoolArray<TUnk_AE00C0, 9>::GrowArray();
+
+// fn_7100AE8A60 / fn_7100AE8C40: sorted key array of 8-byte ~0ULL-initialized keys (pool 9), out of line.
+template TUnk_AE8A60Item* AkPoolSortedKeyArray<AkUInt64, TUnk_AE8A60Item, 9>::Set(AkUInt64 in_key, bool& out_bExists);
+template bool AkPoolArray<TUnk_AE8A60Item, 9>::GrowArray();
 
 // fn_7100AE9200: the point array fn_7100AE2EA0 grows at +0xD0 (pool 10), out of line.
 template bool AkPoolArray<TUnk_AE9200Point, 10>::GrowArray();

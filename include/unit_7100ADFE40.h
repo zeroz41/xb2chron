@@ -55,4 +55,14 @@ private:
     TUnk_AE3D00<TUnk_AE22E0Item> m_items;  // +0x78
 };
 
+// An item of the sorted key arrays (0x7100AE8A60 Set, 0x7100AE8C40 GrowArray; pool 9) in unit_7100ADFE40: 8-byte key
+// initialized to ~0ULL when constructed (observed in fn_7100AE8C40 / fn_7100AE8A60). Named after Set; the names are
+// not the original's.
+struct TUnk_AE8A60Item {
+    TUnk_AE8A60Item() : m_uKey(~0ULL) {}
+    AkUInt64 GetKey() const { return m_uKey; }
+
+    AkUInt64 m_uKey;
+};
+
 #endif
