@@ -16,6 +16,9 @@
 class TUnk_E5B720;
 struct TUnk_E5B720Target;  // unit_7100A31FE0.h
 class TUnk_SwitchAware;  // unit_710097EF80.h
+struct TUnk_9FA500Record;  // unit_71009F6DB0.h: the trigger parameters
+struct TUnk_A34460Subscriber;  // unit_7100A34280.h
+class TUnk_A39CA0;  // unit_7100A39CA0.h
 
 // A value kept per game-object key (the +0x58 tree of TUnk_E5B5A0): five levels keyed by the key's object (64 bits),
 // playing id, target id, channel and note, then leaves keyed by a pointer (the fields of TUnk_SwitchRtpcKey; lead: the
@@ -23,6 +26,9 @@ class TUnk_SwitchAware;  // unit_710097EF80.h
 // nodes sorted by key. Role names, not the original's.
 template <typename TKey, typename TValue>
 struct TUnk_E5B5A0Leaf {
+    // Both zeroed (a new leaf of the sorted Set: fn_7100A30FE0 stores 0 to the key and the value).
+    TUnk_E5B5A0Leaf() : m_key(), m_value() {}
+
     TKey m_key;
     TValue m_value;
 };
@@ -121,6 +127,31 @@ struct TUnk_E5B5A0LastNode : TUnk_E5B5A0NodeKey<TKey> {
     void Term() {
         m_bValueSet = false;
         m_children.term();
+    }
+
+    // Calls in_func on this node's value (whatever the leaf key) and on the leaves' values for the key (all of them
+    // for the wildcard), io_key holding the leaf key while it calls; see TUnk_E5B5A0Node::ForEach (inlined into
+    // fn_7100A31D20). Role name, not the original's.
+    template <typename TRootKey, typename TFunc>
+    inline void ForEach(SearchKey& in_key, TRootKey& in_rootKey, SearchKey& io_key, TFunc in_func) {
+        if (m_bValueSet) {
+            in_func(m_value, in_rootKey);
+        }
+        if (!in_key.IsAny()) {
+            TUnk_E5B5A0Leaf<TLeafKey, TValue>* pLeaf = m_children.Exists(in_key.m_key);
+            if (pLeaf) {
+                io_key.m_key = in_key.m_key;
+                in_func(pLeaf->m_value, in_rootKey);
+            }
+        } else {
+            for (typename AkNodeSortedKeyArray<TUnk_E5B5A0Leaf<TLeafKey, TValue>, TLeafKey>::Iterator it =
+                     m_children.Begin();
+                 it != m_children.End(); ++it) {
+                io_key.m_key = (*it).m_key;
+                in_func((*it).m_value, in_rootKey);
+            }
+        }
+        io_key.SetAny();
     }
 
     TValue m_value;
@@ -234,6 +265,33 @@ struct TUnk_E5B5A0Node : TUnk_E5B5A0NodeKey<TKey> {
         m_bValueSet = false;
     }
 
+    // Calls in_func (value, in_rootKey) on every value set under the key: this node's own for the wildcard key, then
+    // the child's for the key's field, or every child's for the wildcard field. io_key is the key of the walk from
+    // this level on (each level writes its field while it walks its children and puts the wildcard back), in_rootKey
+    // the whole of it. fn_7100A2CCE0 (root, inlined), fn_7100A31920 / fn_7100A31A80 / fn_7100A31BC0 /
+    // fn_7100A31D20 levels. Role name, not the original's.
+    template <typename TRootKey, typename TFunc>
+    void ForEach(SearchKey& in_key, TRootKey& in_rootKey, SearchKey& io_key, TFunc in_func) {
+        if (in_key.IsAny() && m_bValueSet) {
+            in_func(m_value, in_rootKey);
+        }
+        if (in_key.m_key != TUnk_E5B5A0WildcardKey<typename TChild::KeyType>()) {
+            TChild* pChild = m_children.Exists(in_key.m_key);
+            if (pChild) {
+                io_key.m_key = in_key.m_key;
+                pChild->ForEach(in_key.m_next, in_rootKey, io_key.m_next, in_func);
+            }
+        } else {
+            AkInt32 cChildren = (AkInt32)m_children.m_length;
+            for (AkInt32 i = 0; i < cChildren; ++i) {
+                TChild& rChild = m_children.m_items[i];
+                io_key.m_key = rChild.m_key;
+                rChild.ForEach(in_key.m_next, in_rootKey, io_key.m_next, in_func);
+            }
+        }
+        io_key.m_key = TUnk_E5B5A0WildcardKey<typename TChild::KeyType>();
+    }
+
     TValue m_value;
     bool m_bValueSet;
     AkNodeSortedKeyArray<TChild, typename TChild::KeyType> m_children;
@@ -245,17 +303,6 @@ typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0ChannelNode> TUnk_E5B
 typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0TargetNode> TUnk_E5B5A0PlayingNode;
 typedef TUnk_E5B5A0Node<TUnk_A70410*, TUnk_E5B720*, TUnk_E5B5A0PlayingNode> TUnk_E5B5A0ObjectNode;
 typedef TUnk_E5B5A0Node<AkUInt64, TUnk_E5B720*, TUnk_E5B5A0ObjectNode> TUnk_E5B5A0Tree;
-
-// What slot 9 is given (lead, inferred: the SDK's modulator trigger parameters; +0x8 reads like a MIDI event's type
-// byte: 0, 0x80 note off, 0x90 note on). Only the fields read here are declared; role names, not the original's.
-struct TUnk_E5B5A0Trigger {
-    AkUInt8 pad_0[0x8];
-    AkUInt8 m_uMidiType;   // +0x8: 0 (none), 0x80, 0x90 (role unproven)
-    AkUInt8 pad_9[0x4];
-    AkUInt8 m_uMidiParam;  // +0xD: a note on with 0 here counts as a note off (role unproven)
-    AkUInt8 pad_E[0x22];
-    AkInt32 m_eMode;       // +0x30: 3 (role unproven)
-};
 
 // A property block (pool 0): a count byte, that many property ids, then (from the next 4-byte boundary) one value of
 // type T per id (lead: the SDK's AkPropBundle). Role names, not the original's.
@@ -462,6 +509,26 @@ public:
     // m_listA), the tree forgets the key, the render hook hears of it and the context loses a reference (deleted at
     // 0). Called by fn_7100A32560.
     void fn_7100A2CDE0(TUnk_E5B720* in_pCtx);
+    // The context for a trigger: the key from in_params narrowed to the scope (the larger of in_subscriber's
+    // m_eKind and property 0), the tree's slot for it (AK_InsufficientMemory, the slot dropped, when it cannot be
+    // made), its context kept or replaced by fn_7100A2C9B0 (AK_Fail with *out_ppCtx null when there is none), then
+    // registered with io_pData's shared list (fn_7100A393C0's answer; AK_Success also when the list existed and it
+    // answered AK_Success). With *out_pbMoved the subscribers of the nearest set context above it (else m_listA)
+    // that fit the key move to it; with *out_pbStarted it starts (fn_7100A32AA0). Callers: TUnk_1CA668's
+    // fn_7100A342A0 and fn_7100A34500.
+    AKRESULT fn_7100A2C4C0(const TUnk_A34460Subscriber& in_subscriber, const TUnk_9FA500Record& in_params,
+                           TUnk_A39CA0* io_pData, TUnk_E5B720** out_ppCtx, bool* out_pbMoved, bool* out_pbStarted);
+    // The context to keep for the key: null when the trigger does not apply (slot 9 for a note in scope 1, else
+    // kind 3); in_pCtx unless it is missing or finished (state 4), when a new one is made (fn_7100A322C0; null in
+    // a scope above 0 for trigger kind 0) and triggered (*out_pbStarted and *out_pbMoved set); an existing one is
+    // triggered again (only *out_pbStarted) for trigger kinds 1 and 3 when m_bFlagB is set.
+    TUnk_E5B720* fn_7100A2C9B0(TUnk_E5B720* in_pCtx, const TUnk_9FA500Record& in_params,
+                               const TUnk_A34460Subscriber& in_subscriber, AkInt32 in_eScope,
+                               const TUnk_SwitchRtpcKey& in_key, bool* out_pbMoved, bool* out_pbStarted);
+    // Stops every context kept under in_key that has a game object (the wildcard fields match all; m_ctxs.ForEach
+    // from a wildcard key).
+    // The render hook's fn_7100A34D20 calls it for the modulator it finds by id.
+    void fn_7100A2CCE0(TUnk_SwitchRtpcKey& in_key);
 
     // Slot 6 (fn_7100A2BB30): takes two property blocks from bank data, then the rest (fn_7100A2BC80). Not written.
     virtual AKRESULT fn_7100A2BB30();
@@ -470,8 +537,10 @@ public:
     virtual void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) = 0;
     // Slot 8: whether in_uValue is valid for the class (true / below 2 / below 2).
     virtual bool fn_7100A2ED70(AkInt32 in_uValue) = 0;
-    // Slot 9: whether in_pTrigger starts the modulation for the class's scope (property 0x10, 1 by default).
-    virtual bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) = 0;
+    // Slot 9: whether the trigger starts the modulation for the class's scope (property 0x10, 1 by default). The
+    // trigger is the record fn_7100A2C9B0 is given (+0x8 the MIDI type: 0, 0x80 note off, 0x90 note on; a note on
+    // with velocity 0 counts as a note off).
+    virtual bool fn_7100A2DD10(const TUnk_9FA500Record& in_trigger) = 0;
 
     // +0x18: the switch-aware subscribers with no context for their key (fn_7100A2BF40 adds, fn_7100A2C220 takes out;
     // a context's subscribers move here when it goes; role unproven)
@@ -491,7 +560,7 @@ class TUnk_E5B600 : public TUnk_E5B5A0 {
 public:
     TUnk_E5B600() : TUnk_E5B5A0(0, true, false) {}
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
-    bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;
+    bool fn_7100A2DD10(const TUnk_9FA500Record& in_trigger) override;
     AkUInt32 fn_7100A083D0() override { return 20; }  // fn_7100A2ED50
     void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return true; }  // fn_7100A2ED70
@@ -502,7 +571,7 @@ class TUnk_E5B660 : public TUnk_E5B5A0 {
 public:
     TUnk_E5B660() : TUnk_E5B5A0(1, true, true) {}
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
-    bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2E680
+    bool fn_7100A2DD10(const TUnk_9FA500Record& in_trigger) override;  // fn_7100A2E680
     AkUInt32 fn_7100A083D0() override { return 21; }  // fn_7100A2EDB0
     void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // fn_7100A2DD40; not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EDC0
@@ -513,7 +582,7 @@ class TUnk_E5B6C0 : public TUnk_E5B5A0 {
 public:
     TUnk_E5B6C0() : TUnk_E5B5A0(2, false, false) {}
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
-    bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2EC60
+    bool fn_7100A2DD10(const TUnk_9FA500Record& in_trigger) override;  // fn_7100A2EC60
     AkUInt32 fn_7100A083D0() override { return 22; }  // fn_7100A2EF10
     void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // fn_7100A2E740; not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EF20

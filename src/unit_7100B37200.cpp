@@ -1,6 +1,7 @@
 #include "AK/SoundEngine/unit_7100B28E90.h"
 #include "unit_7100AD42F0.h"  // TUnk_B383E0
 #include "TUnk_E60558.h"  // TUnk_ADCB20 (the m_children items the destructor deletes)
+#include "unit_71009D4A80.h"  // TUnk_E58100 (the game object's listener)
 
 TUnk_B383E0::TUnk_B383E0() {}
 
@@ -40,7 +41,7 @@ TUnk_E60678::~TUnk_E60678() {
         --m_pLinked->m_uLinkCount;
         m_pLinked = 0;
     }
-    m_secondArray.Term();
+    m_positions.Term();
     m_part.fn_7100B2A640(this);
     m_records.Term();
     TUnk_E5E978* pComp = m_pGameObj->m_pLinkedComp;
@@ -154,6 +155,11 @@ void TUnk_E606A0::fn_7100B3D700(AkUInt32 in_uFrames) {
         rQueue.m_uFrames = 0;
         m_uCurrent ^= 1;
     }
+}
+
+void TUnk_E606A0::fn_7100B3D7A0(SpatialManager* in_pManager) {
+    m_position = m_pGameObj->m_pListener->m_listener.m_transform.m_position;
+    fn_7100B3BE30(in_pManager, m_pGameObj->m_pTracker, m_position);
 }
 
 TUnk_B3D790* TUnk_E606A0::fn_7100B3D790() { return 0; }

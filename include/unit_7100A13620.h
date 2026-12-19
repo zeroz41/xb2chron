@@ -87,6 +87,7 @@ struct TUnk_SwitchRtpcKey
     AkUInt32& Target() { return m_next.m_next.m_key; }
     AkUInt8& Channel() { return m_next.m_next.m_next.m_key; }
     AkUInt8& Note() { return m_next.m_next.m_next.m_next.m_key; }
+    AkUInt8 Note() const { return m_next.m_next.m_next.m_next.m_key; }
     void*& Voice() { return m_next.m_next.m_next.m_next.m_next.m_key; }
     void* Voice() const { return m_next.m_next.m_next.m_next.m_next.m_key; }
 };

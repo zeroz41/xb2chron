@@ -85,6 +85,18 @@ public:
 
 // The items of TUnk_E606A0::m_children: defined in TUnk_E60558.h (it holds a TUnk_E604D8).
 class TUnk_ADCB20;
+
+// A game-object position as the spatial maths' double vector, field by field (inferred: the SDK's Ak3DVector64
+// built from an AkVector64; role name, not the original's). fn_7100B3BE30 and SpatialItemProcessor::fn_7100B4DBA0
+// load the doubles through d registers where a same-type copy moves them as a block.
+inline SpatialVec3d::SpatialVec3d(const TUnk_9FAD10Pos& in_pos) : X(in_pos.X), Y(in_pos.Y), Z(in_pos.Z) {}
+
+// Moves io_position just out of the shape the tracker's first item is in, when it is inside it (unit_7100B37200;
+// callers TUnk_E606A0::fn_7100B3D7A0 and TUnk_E60678::fn_7100B3CFE0): finds the owner of the tracker's owner key and
+// its shape of the first item's key, and when the point is in the shape's box (and fn_7100AED400 answers false)
+// puts it on the closest point of the owner's side 0.01 along the shape's normal (role read from the code; a free
+// function: both callers pass the manager and the tracker).
+void fn_7100B3BE30(SpatialManager* in_pManager, TUnk_E5E048* in_pTracker, TUnk_9FAD10Pos& io_position);
 // table 0x7100E606A0 (no RTTI): the component built by fn_7100ADA8B0 (AkSink.cpp's unit), 0x1A8 bytes (its deleting
 // destructor fn_7100B3D620); its destructor is fn_7100B3D1E0. fn_7100AD43A0 walks its s_list and hands each
 // one to the TUnk_E60970 / TUnk_E60908 tasks' constructors (fn_7100ADB1E0 / fn_7100ADC670) as their +0x20 and
@@ -108,6 +120,9 @@ public:
 
     // The followed object's (or its own) tracker owner key (role read from its code; fn_7100B06840 / fn_7100B06A00 call it).
     AkUInt64 fn_7100B07D70();
+    // Takes m_position from the game object's listener and moves it out of its shape (fn_7100B3BE30; caller
+    // fn_7100AD43A0; role read from the code).
+    void fn_7100B3D7A0(SpatialManager* in_pManager);
 
     // The names below are not the original's (roles unproven unless said).
     TUnk_B3D500 m_objects;         // +0x20
@@ -117,7 +132,9 @@ public:
     AkUInt8 pad_4C[0x4];
     SpatialPathPoolRef m_poolRef;  // +0x50: what m_paths.m_pPoolRef points at (fn_7100ADA8B0)
     SpatialPathSet m_paths;        // +0x58: traced by SpatialItemProcessor::fn_7100B4DBA0 (the name is not the original's)
-    SpatialVec3d m_position;       // +0xF8: where its traces start (fn_7100B4DBA0; role unproven, not the original's name)
+    // +0xF8: where its traces start (fn_7100B4DBA0); the listener's position (fn_7100B3D7A0 copies it as a block).
+    // Role unproven, not the original's name.
+    TUnk_9FAD10Pos m_position;
     AkPoolArray<TUnk_ADCB20*, 9> m_children;  // +0x110: deleted (pool 11) by the destructor
     SpatialItemQueue m_queues[2];  // +0x120 (the name is not the original's)
     AkUInt32 m_uCurrent;           // +0x180: the queue in use (role unproven; not the original's name)
@@ -453,6 +470,15 @@ public:
     // Refreshes the paths of m_records[in_uIndex] towards in_pEmitter (the TUnk_E607D0 / TUnk_E60838 tasks' slot 3
     // runs it for every position); true when they were traced (role read from its code, not written yet).
     bool fn_7100B3FFC0(AkUInt32 in_uIndex, TUnk_E606A0* in_pEmitter, SpatialManager* in_pManager);
+    // Links the component to the emitter of game object in_emitterId (-1: none): drops the old link unless it is that
+    // object's and it is registered, makes the object's listener and tracker components and finds its TUnk_E606A0
+    // (fn_7100ADA8B0), counting the link in its m_uLinkCount; deletes the object's slot-8 component when one is
+    // missing. Then resizes m_records to the position count (AK_Success / AK_Fail; caller fn_7100B3C0E0, roles read
+    // from the code).
+    AKRESULT fn_7100B3C3B0(AkUInt64 in_emitterId);
+    // Resizes m_positions to the game object's position count and copies each position in, moved out of its shape
+    // (fn_7100B3BE30; caller fn_7100AD43A0; role read from the code).
+    void fn_7100B3CFE0(SpatialManager* in_pManager);
 
     // The names below are not the original's (roles unproven unless said).
     AkPoolArray<AkUInt64, 9> m_firstArray;     // +0x20: the destructor's last term (item type unknown)
@@ -470,7 +496,9 @@ public:
     AkInt32 m_iLimit;                          // +0x98: -1 for the settings' default
     AkUInt8 pad_9C[0x4];
     SpatialTaskSlot m_slots[3];                // +0xA0: termed last to first by the destructor
-    AkPoolArray<AkUInt64, 9> m_secondArray;    // +0xD0: the destructor's first term (item type unknown)
+    // +0xD0: the destructor's first term; one per game-object position, each moved out of its shape
+    // (fn_7100B3CFE0; role read from the code, not the original's name)
+    AkPoolArray<TUnk_9FAD10Pos, 9> m_positions;
     TUnk_B0EA20 m_blocks;                      // +0xE0
     AkUInt8 m_bProcessed;  // +0x110: cleared on every component by fn_7100B41140
     AkUInt8 m_bSecondFlag;  // +0x111: 0 when built (role unproven)
@@ -651,7 +679,7 @@ public:
     // The names below are not the original's (roles unproven).
     TUnk_ADCB20* m_pChild;    // +0x20: as TUnk_E609D8's
     // +0x28: the component whose record m_uIndex the paths lead to (slot 2 calls its fn_7100B3CFA0 / fn_7100B3CE60 /
-    // fn_7100B3CC80; fn_7100B3FB20 reads its m_secondArray; slot 3 marks its game object's positions)
+    // fn_7100B3CC80; fn_7100B3FB20 reads its m_positions; slot 3 marks its game object's positions)
     TUnk_E60678* m_pSubject;
     AkUInt32 m_uIndex;        // +0x30: handed to fn_7100B3FB20 (role unproven)
     AkUInt8 pad_34[0x4];

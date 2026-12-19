@@ -7,6 +7,8 @@
 
 class TUnk_E5B720;  // unit_7100A31FE0.h
 class TUnk_A38D40;  // unit_7100A35800.h
+struct TUnk_9FA500Record;  // unit_71009F6DB0.h
+struct TUnk_A34460Subscriber;  // unit_7100A34280.h
 
 // What a point maps the context's output with (base + output * scale; role names, not the original's).
 struct TUnk_A39CA0Scale {
@@ -59,6 +61,10 @@ struct TUnk_A39CA0Shared {
     // Hands in_iDelta to fn_7100A32D40 for the context of each entry (TUnk_9FA300::fn_71009FA520 passes 0; role
     // unproven).
     void fn_7100A39560(AkInt32 in_iDelta);
+    // Registers in_pCtx for the trigger (unit_7100A35800, not written; TUnk_E5B5A0::fn_7100A2C4C0 calls it after it
+    // made sure the shared object exists, and on AK_Success hands m_iId to fn_7100A39560).
+    AKRESULT fn_7100A393C0(TUnk_E5B720* in_pCtx, const TUnk_9FA500Record& in_params,
+                           const TUnk_A34460Subscriber& in_subscriber);
     // Counts a step on each entry's context (m_iCurrent); a context not in state 3 that has reached m_iEnd takes its
     // point's value as its output and drops the point (fn_7100A430F0 and the voice's pause fn_7100A434F0 call it; role unproven).
     void fn_7100A395A0();

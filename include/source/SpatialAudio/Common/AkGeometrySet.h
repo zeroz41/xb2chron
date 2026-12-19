@@ -269,13 +269,27 @@ struct SpatialVec3f {
     float Y;
     float Z;
 };
+struct TUnk_9FAD10Pos;
 struct SpatialVec3d {
+    SpatialVec3d() = default;
+    // From a game-object position, field by field (inferred: Ak3DVector64's constructor from an AkVector64; defined
+    // in AK/SoundEngine/unit_7100B28E90.h, which sees TUnk_9FAD10Pos).
+    inline SpatialVec3d(const TUnk_9FAD10Pos& in_pos);
+    // From a float vector (inferred: Ak3DVector64's constructor from an Ak3DVector).
+    SpatialVec3d(const SpatialVec3f& in_v) : X(in_v.X), Y(in_v.Y), Z(in_v.Z) {}
     // The SDK's AkVector64 operator- / Dot roles (inferred; fn_7100AEEB90 squares a difference with them).
     SpatialVec3d operator-(const SpatialVec3d& in_b) const {
         SpatialVec3d v;
         v.X = X - in_b.X;
         v.Y = Y - in_b.Y;
         v.Z = Z - in_b.Z;
+        return v;
+    }
+    SpatialVec3d operator+(const SpatialVec3d& in_b) const {
+        SpatialVec3d v;
+        v.X = X + in_b.X;
+        v.Y = Y + in_b.Y;
+        v.Z = Z + in_b.Z;
         return v;
     }
     double Dot(const SpatialVec3d& in_b) const { return X * in_b.X + Y * in_b.Y + Z * in_b.Z; }
@@ -1511,6 +1525,9 @@ struct SpatialNodeShape {
     bool fn_7100AED570(const SpatialVec3d& in_a, const SpatialVec3d& in_b) const;
     // Whether in_point is inside the box (|offset . m_axes[i]| within each half extent).
     bool fn_7100AED600(SpatialVec3d in_point) const;
+    // Takes a point and a side (fn_7100AEC9F0's answer); unit_7100B37200's fn_7100B3BE30 snaps the point to side
+    // in_iSide (fn_7100AEBD50) only when this answers false (not read yet; parameter order unproven).
+    bool fn_7100AED400(SpatialVec3d in_point, int in_iSide);
     // The angle (acosf) between m_axes[2] and the way from in_point to its closest point, the normal flipped unless
     // in_pOwner is in the second owner's tree; 0 when in_point is on the face (roles read from the code).
     float fn_7100AEC8D0(const SpatialVec3d& in_point, SpatialNodeOwner* in_pOwner) const;
