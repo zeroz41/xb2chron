@@ -784,7 +784,13 @@ public:
     bool m_bOwnsBuffer;                     // +0x88: the buffer is given back only while it is set
 
 private:
-    AkUInt8 pad_89[0xA8 - 0x89];
+    AkUInt8 pad_89[0x90 - 0x89];
+
+public:
+    // +0x90: the value's output buffer: TUnk_A40B70's fn_7100A40F40 keeps a value whose state is AK_DataReady and
+    // empties it with AK_NoMoreData, else drops the value; fn_7100A40DE0 hands its address out (roles unproven; the
+    // name is not the original's).
+    AkAudioBuffer m_buffer;
 
 public:
     void* m_pScratch;  // +0xA8: pool 16, fn_7100A40B40 / fn_7100A40B10 (role unproven; the name is not the original's)

@@ -9,8 +9,10 @@
 // (unit_7100A39CA0.h) can use it too.
 
 // A singly linked list of items from a pool block made up front, extra items from pool 0 (role name, not the
-// original's; inferred SDK CAkList2 with the AkAllocAndFree policy). Removed pool items go to m_pFree.
-template <typename T>
+// original's; inferred SDK CAkList2 with the AkAllocAndFree policy). Removed pool items go to m_pFree. T_POOL is the
+// memory pool of the block and the extra items: 0 here, 5 for the lower engine's voice command list (lbl_71011CB0F0,
+// unit_7100A1F7E0; inferred the SDK's memory policy argument ArrayPoolDefault / ArrayPoolLEngineDefault).
+template <typename T, int T_POOL = 0>
 struct AkStatePoolList {
     struct ListItem {
         ListItem* pNextItem;
@@ -28,7 +30,7 @@ struct AkStatePoolList {
         : m_pFirst(0), m_pLast(0), m_pFree(0), m_pvMemStart(0), m_ulMinNumListItems(0), m_ulNumListItems(0) {}
 
     AKRESULT Init(AkUInt32 in_ulMinNumListItems) {
-        m_pvMemStart = static_cast<ListItem*>(fn_710096C370(0, sizeof(ListItem) * in_ulMinNumListItems));
+        m_pvMemStart = static_cast<ListItem*>(fn_710096C370(T_POOL, sizeof(ListItem) * in_ulMinNumListItems));
         if (!m_pvMemStart) {
             return AK_InsufficientMemory;
         }
@@ -51,7 +53,7 @@ struct AkStatePoolList {
             in_pItem->pNextItem = m_pFree;
             m_pFree = in_pItem;
         } else {
-            fn_710096C3B0(0, in_pItem);
+            fn_710096C3B0(T_POOL, in_pItem);
         }
         --m_ulNumListItems;
     }
@@ -73,12 +75,12 @@ struct AkStatePoolList {
         while (pItem) {
             ListItem* pNext = pItem->pNextItem;
             if (!InPool(pItem)) {
-                fn_710096C3B0(0, pItem);
+                fn_710096C3B0(T_POOL, pItem);
             }
             pItem = pNext;
         }
         if (m_pvMemStart) {
-            fn_710096C3B0(0, m_pvMemStart);
+            fn_710096C3B0(T_POOL, m_pvMemStart);
             m_pvMemStart = 0;
         }
         m_ulMinNumListItems = 0;
@@ -91,7 +93,7 @@ struct AkStatePoolList {
     T* AddLast() {
         ListItem* pItem = m_pFree;
         if (!pItem) {
-            pItem = static_cast<ListItem*>(fn_710096C370(0, sizeof(ListItem)));
+            pItem = static_cast<ListItem*>(fn_710096C370(T_POOL, sizeof(ListItem)));
             if (!pItem) {
                 return 0;
             }
@@ -140,8 +142,8 @@ struct AkStatePoolList {
     }
 };
 
-template <typename T>
-void AkStatePoolList<T>::Term() {
+template <typename T, int T_POOL>
+void AkStatePoolList<T, T_POOL>::Term() {
     RemoveAll();
     FreeBlocks();
 }

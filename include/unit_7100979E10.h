@@ -1171,6 +1171,19 @@ public:
     void fn_7100A45830();
     void fn_7100A43E70();
     void fn_7100A45F40();
+    // Whether the voice is stopped for a bank whose media slot in_pSlot is unloaded: true when the voice plays media
+    // of that slot that it cannot move (fn_7100A458A0 false), else m_pSourceNode's answer (fn_7100A949A0 stops the
+    // voices it is true for; role inferred).
+    bool fn_7100A45840(TUnk_9EB7D0* in_pSlot);
+    // Moves m_media onto the bank manager's current media of the source when m_pSourceNode allows it
+    // (fn_7100ACA600), the data is the same (fn_7100A0E9E0) and the node relocates (fn_7100ACA6A0); true when it did
+    // (role inferred).
+    bool fn_7100A458A0();
+    // The media at in_pData is moving: unless it is not the voice's (or it is and fn_7100A458A0 moved the handle) and
+    // m_pSourceNode refuses (fn_7100ACA500 with in_bRelocate), false; else the voice stops at once (fn_7100A42E70, no
+    // fade; in_bResetOffset zeroes m_uPendingOffset and keeps the stop mode) and the audio manager drops the node's
+    // play (fn_71009E1280); true (role inferred).
+    bool fn_7100A459F0(const AkUInt8* in_pData, bool in_bRelocate, bool in_bResetOffset);
     // Slots 2, 32 and 33 of those nodes pass their arguments on: fn_7100A45820 and fn_7100A43E50 forward them to
     // m_pSourceNode's fn_7100AC88A0 / fn_7100AC9320 when it is set; fn_7100A43E40 keeps the flag in m_uSourceFlag.
     void fn_7100A45820(AkUInt32 in_uID);

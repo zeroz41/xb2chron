@@ -4,7 +4,9 @@
 
 #include "unit_7100979E10.h"
 #include "unit_71009C9530.h"  // fn_71009CA220
+#include "unit_71009CCCF0.h"  // TUnk_9CD6A0::m_uMidiTargetID
 #include "unit_71009CF7B0.h"
+#include "unit_71009DB180.h"  // g_pAudioMgr
 #include "unit_7100A02D00.h"
 #include "unit_7100A54B80.h"
 #include "unit_7100A6DF60.h"  // TUnk_E5DA90::fn_7100A6F8C0
@@ -18,6 +20,45 @@ unsigned int TUnk_A40B70::fn_7100A40BA0() {
     fn_7100A2B210(&m_tableB, &g_pool6PluginAlloc, 0, 0xB0, 8);
     fn_7100A2B210(&m_tableC, &g_pool6PluginAlloc, 0, 0xB0, 8);
     return AK_Success;
+}
+
+void TUnk_A40B70::fn_7100A40C20() {
+    m_tableA.ForEachOccupied([this](AkUInt32 uSlot) { m_tableA.Values<TUnk_ABF600Record>()[uSlot].fn_7100A40A90(); });
+    fn_7100A2B310(&m_tableA, &g_pool6PluginAlloc);
+    m_tableB.ForEachOccupied([this](AkUInt32 uSlot) { m_tableB.Values<TUnk_ABF600Record>()[uSlot].fn_7100A40A90(); });
+    fn_7100A2B310(&m_tableB, &g_pool6PluginAlloc);
+    m_tableC.ForEachOccupied([this](AkUInt32 uSlot) { m_tableC.Values<TUnk_ABF600Record>()[uSlot].fn_7100A40A90(); });
+    fn_7100A2B310(&m_tableC, &g_pool6PluginAlloc);
+}
+
+// One table of fn_7100A40F40: each used value with a buffer of AK_DataReady keeps its slot, its buffer emptied
+// (AK_NoMoreData) and its items given back; any other is ended (fn_7100A40A90) and erased, the next entry moving into
+// its slot. The occupied flags and the count are read once. Inline helper (role inferred; not the original's name).
+static void ResetOrEraseValues(AkHashTableBase<AkUInt64>& io_table) {
+    AkUInt32 uRemaining = io_table.m_uNumUsed;
+    bool* pbOccupied = io_table.m_pbOccupied;
+    AkUInt32 uSlot = 0;
+    while (uRemaining) {
+        if (pbOccupied[uSlot]) {
+            --uRemaining;
+            TUnk_ABF600Record& rValue = io_table.Values<TUnk_ABF600Record>()[uSlot];
+            if (rValue.m_buffer.eState != AK_DataReady) {
+                rValue.fn_7100A40A90();
+                fn_7100A2B760(&io_table, uSlot);
+                continue;
+            }
+            rValue.m_buffer.Clear();
+            rValue.m_buffer.eState = AK_NoMoreData;
+            rValue.TermItems();
+        }
+        ++uSlot;
+    }
+}
+
+void TUnk_A40B70::fn_7100A40F40() {
+    ResetOrEraseValues(m_tableA);
+    ResetOrEraseValues(m_tableB);
+    ResetOrEraseValues(m_tableC);
 }
 
 AkUInt32 g_uNextVoiceSerial = 1;
@@ -587,6 +628,38 @@ void TUnk_E5BE80::fn_7100A44040(bool in_bFlag) {
         TUnk_1CBA30::fn_7100A94020();
     }
     TUnk_1CBA30::fn_7100A93FE0();
+}
+
+bool TUnk_E5BE80::fn_7100A45840(TUnk_9EB7D0* in_pSlot) {
+    if (m_media.m_pSlot == in_pSlot && !fn_7100A458A0()) {
+        return true;
+    }
+    if (m_pSourceNode) {
+        return m_pSourceNode->fn_7100ACA400(in_pSlot);
+    }
+    return false;
+}
+
+bool TUnk_E5BE80::fn_7100A459F0(const AkUInt8* in_pData, bool in_bRelocate, bool in_bResetOffset) {
+    if (m_media.m_pData != in_pData || (in_bRelocate && fn_7100A458A0())) {
+        if (!m_pSourceNode || !m_pSourceNode->fn_7100ACA500(in_pData, in_bRelocate)) {
+            return false;
+        }
+    }
+    if (in_bResetOffset) {
+        m_uPendingOffset = 0;
+    }
+    TUnk_CtxTransition trans = {0, 4};
+    fn_7100A42E70(trans, !in_bResetOffset);
+    g_pAudioMgr->fn_71009E1280(m_pNode, nullptr, 0);
+    return true;
+}
+
+AkUInt32 TUnk_97A5F0Params::fn_7100A45D40() {
+    if (m_midiEvent.m_byType != 0 && m_pNote) {
+        return m_pNote->m_uMidiTargetID;
+    }
+    return 0;
 }
 
 void TUnk_E5BE80::fn_7100A43760(const TUnk_A462A0Record* in_pData) {

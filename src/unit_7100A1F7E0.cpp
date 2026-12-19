@@ -1,5 +1,12 @@
 #include "AkAudiolib/Common/AkHashTable.h"
 
+#include "AK/Tools/Common/AkAtomic.h"
+#include "AkAudiolib/Common/AkStatePoolList.h"
+#include "unit_7100979E10.h"
+#include "unit_7100A227E0.h"
+#include "unit_7100A987D0.h"
+#include "unit_7100ABA820.h"
+#include "unit_71009699A0.h"
 #include "unit_7100A6DF60.h"
 #include "unit_7100ACD620.h"
 
@@ -7,6 +14,13 @@ AkJobSlot* g_akJobSlots;
 unsigned long long g_akJobCursor;
 bool g_bJobMgrInitialized;  // lbl_71011CAE78
 bool g_bVoiceCmdQueueFull;  // lbl_71011CB118
+// lbl_71011CAE30: the workers running per job type (fn_7100A20010; the term fn_7100A21380 waits for them to end).
+// Proposed name, not the original's.
+AkInt32 g_iJobMgrActiveWorkers[4];
+LEngineList<TUnk_E5F870> g_lengineVoicesNotConnected;  // lbl_71011CB0D8
+// lbl_71011CB0F0: the queued voice commands (fn_7100A21EE0 adds, fn_7100A22000 / fn_7100A221E0 run them); proposed
+// name, not the original's.
+AkStatePoolList<TUnk_A21EE0Item, 5> g_voiceCmds;
 
 // Takes the next free slot of the pool, sets it up and returns its handle.
 static inline unsigned long long allocJobSlot(const char* name, unsigned int type) {
@@ -30,6 +44,29 @@ static inline unsigned long long allocJobSlot(const char* name, unsigned int typ
     __atomic_store_n(&slot->m_dependents, 0ULL, __ATOMIC_SEQ_CST);
     __atomic_store_n(&slot->m_waits, 0x80000000u, __ATOMIC_SEQ_CST);
     return (state & ~0xFFFULL) | index;
+}
+
+// Counts itself in g_iJobMgrActiveWorkers while it runs the jobs of in_uJobType, then gives this thread's memory back.
+void fn_7100A20010(AkUInt32 in_uJobType) {
+    volatile AkInt32* pActive = &g_iJobMgrActiveWorkers[in_uJobType];
+    AkAtomicInc32(pActive);
+    TUnk_A20080Worker worker;
+    worker.m_uJobType = in_uJobType;
+    fn_7100A20080(&worker);
+    fn_710096CC40(0);
+    fn_710096A090();
+    g_akJobAllocator.fn_7100A6E1A0();
+    AkAtomicDec32(pActive);
+}
+
+void fn_7100A21190(TUnk_1CAD68& out_settings) {
+    for (AkUInt32 i = 0; i < 3; ++i) {
+        out_settings.m_uMaxActiveWorkers[i] = 0;
+    }
+    out_settings.m_uNumMemorySlabs = 1;
+    out_settings.m_uMemorySlabSize = 0x1000;
+    out_settings.m_fnRequestWorkers = 0;
+    out_settings.m_pClientData = 0;
 }
 
 bool fn_7100A214E0() {
@@ -109,9 +146,64 @@ AkJobResult& AkJobResult::operator=(AkJobResult&& other) {
     return *this;
 }
 
+void fn_7100A21BE0() {}
+
+void fn_7100A21BF0() {}
+
+// The lower engine's init part: clears the sync count and makes the command list's 512 items (pool 5).
+AKRESULT fn_7100A21C00() {
+    g_uLEngineSyncCount = 0;
+    return g_voiceCmds.Init(512);
+}
+
+void fn_7100A21C80() {
+    g_lengineVoicesNotConnected.m_pLast = 0;
+    g_lengineVoicesNotConnected.m_pFirst = 0;
+    g_voiceCmds.Term();
+}
+
+void fn_7100A21DE0(TUnk_E5BE80* in_pVoice) {
+    AkStatePoolList<TUnk_A21EE0Item, 5>::ListItem* pPrev = 0;
+    AkStatePoolList<TUnk_A21EE0Item, 5>::ListItem* pItem = g_voiceCmds.m_pFirst;
+    while (pItem) {
+        if (pItem->Item.m_pVoice == in_pVoice) {
+            pItem = g_voiceCmds.Erase(pItem, pPrev);
+        } else {
+            pPrev = pItem;
+            pItem = pItem->pNextItem;
+        }
+    }
+}
+
+// 2 = AK_Fail when no item is left.
+AKRESULT fn_7100A21EE0(AkUInt32 in_eAction, TUnk_E5BE80* in_pVoice) {
+    TUnk_A21EE0Item* pCmd = g_voiceCmds.AddLast();
+    if (!pCmd) {
+        return AK_Fail;
+    }
+    pCmd->m_pVoice = in_pVoice;
+    pCmd->m_uSyncCount = g_uLEngineSyncCount;
+    pCmd->m_eAction = in_eAction;
+    pCmd->m_bFlag = false;
+    if (in_eAction <= 1) {
+        g_bVoiceCmdQueueFull = true;
+    }
+    return AK_Success;
+}
+
 void fn_7100A21FD0() {
     if (g_bVoiceCmdQueueFull) {
         fn_7100A22000();
     }
     fn_7100A221E0();
+}
+
+void fn_7100A22760() {
+    TUnk_E5F870* pVoice = g_lengineVoicesNotConnected.m_pFirst;
+    while (pVoice) {
+        TUnk_E5F870* pNext = pVoice->pNextItem;
+        g_lengineVoicesNotConnected.RemoveItem(pVoice, 0);
+        fn_7100A228D0(pVoice, 0, 0);
+        pVoice = pNext;
+    }
 }

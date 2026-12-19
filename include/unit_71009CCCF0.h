@@ -50,6 +50,9 @@ public:
     AkUInt8 pad_50[0x20];
     // +0x70: the play-and-continue actions holding the note (the destructor empties it; 0x18-byte items).
     AkStatePoolList<TUnk_9CD6A0PlayAction> m_actions;
+    // +0x98: the MIDI target a play keys on (TUnk_97A5F0Params::fn_7100A45D40 returns it for a MIDI play; inferred
+    // the SDK's AkPBIParams::GetMidiTargetID reading the note's target id; role unproven)
+    AkUInt32 m_uMidiTargetID;
 };
 
 // A note a MIDI manager plays (no table; counted, pool 0; constructor fn_71009CD990, destructor fn_71009CDA00,

@@ -152,10 +152,24 @@ void fn_7100A21190(TUnk_1CAD68& out_settings);
 // Whether the job pool is set up (g_bJobMgrInitialized; callers fn_71009D1520, fn_71009D1AC0).
 bool fn_7100A214E0();
 // The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A21C00 takes 0x3000 bytes of
-// pool 5 for the job pool (AK_Success or the init stops), fn_7100A21C80 clears lbl_71011CB0D8 and frees it
-// (fn_7100A21CA0). Not written; roles unproven.
+// pool 5 for the voice command list (lbl_71011CB0F0: 512 items; AK_Success or the init stops), fn_7100A21C80 clears
+// g_lengineVoicesNotConnected and terms that list (fn_7100A21CA0 = its AkStatePoolList<TUnk_A21EE0Item, 5>::Term()).
 AKRESULT fn_7100A21C00();
 void fn_7100A21C80();
+
+// What a worker of the pool runs on (0x10 bytes on the worker's stack): its job type and the job it works until
+// (-1: until no job of its type is left). Role names (inferred); the names are not the original's.
+struct TUnk_A20080Worker {
+    AkUInt32 m_uJobType;  // +0x0
+    AkJob m_untilJob;     // +0x8
+};
+// Runs the pool's jobs of io_pWorker's type (0x828 bytes, not written; fn_7100A20010 and fn_7100A219C0 call it).
+void fn_7100A20080(TUnk_A20080Worker* io_pWorker);
+// The worker function fn_7100A20A00 hands the platform's worker request callback (runs the jobs of in_uJobType).
+void fn_7100A20010(AkUInt32 in_uJobType);
+// Empty functions with no caller or pointer found (between AkJobResult's members and fn_7100A21C00).
+void fn_7100A21BE0();
+void fn_7100A21BF0();
 
 class TUnk_E5F358;   // unit_7100ABA820.h
 class TUnk_E5F250;   // unit_7100AB7B20.h
@@ -255,6 +269,28 @@ template <typename TKey>
 struct AkHashTableBase {
     AkHashTableBase() : m_pKeys(0), m_pbOccupied(0), m_pValues(0), m_uNumSlots(0), m_uNumUsed(0), m_uMemTag(0x1C) {}
 
+    // The values as TValue (m_uValueSize bytes each; the role name is not the original's).
+    template <typename TValue>
+    TValue* Values() const {
+        return reinterpret_cast<TValue*>(m_pValues);
+    }
+    // Calls in_func with the index of each occupied slot: the flags are read eight at a time as one 64-bit word and
+    // its highest set byte is taken first (clz), so the slots of a word come in falling order. Inline; TUnk_A40B70's
+    // walks expand it (the slot count and the flags are read once). Role inferred; the name is not the original's.
+    template <typename F>
+    void ForEachOccupied(F in_func) {
+        AkUInt32 uNumSlots = m_uNumSlots;
+        bool* pbOccupied = m_pbOccupied;
+        for (AkUInt32 i = 0; i < uNumSlots; i += 8) {
+            AkUInt64 uFlags = *reinterpret_cast<AkUInt64*>(pbOccupied + i);
+            while (uFlags) {
+                AkUInt32 uLead = __builtin_clzll(uFlags);
+                in_func((i | 7) - uLead / 8);
+                uFlags ^= 0x8000000000000000ULL >> uLead;
+            }
+        }
+    }
+
     TKey* m_pKeys;           // +0x0: the block
     bool* m_pbOccupied;      // +0x8
     AkUInt8* m_pValues;      // +0x10
@@ -301,11 +337,33 @@ public:
     AkHashTableBase<AkUInt64> m_tableC;  // +0x50
 };
 
+// Hands out the values of a TUnk_A40B70 table (0xB0-byte TUnk_ABF600Record) as audio objects: each value's buffer
+// and the value, in slot order of ForEachOccupied (the plug-in services' fn_7100A591E0 / fn_7100A59680 set
+// io_pObjects->uNumObjects to the table's count first and call it when that is not 0; role inferred).
+struct TUnk_ABDE80Objects;  // unit_7100A9FDC0.h
+void fn_7100A40DE0(AkHashTableBase<AkUInt64>* in_pTable, TUnk_ABDE80Objects* io_pObjects);
+
 // Queues an action for a voice (4 after its loop count drops to 1, 5 after a seek request; unit_7100A1F7E0).
 // Placeholder; inferred: the SDK's lower-engine command queue.
 class TUnk_E5BE80;
 AKRESULT fn_7100A21EE0(AkUInt32 in_eAction, TUnk_E5BE80* in_pVoice);
-// lbl_71011CB118: set by fn_7100A21EE0 once the queue passes its limit (proposed name, role unproven).
+// A queued voice command (an item of the list at lbl_71011CB0F0, AkStatePoolList<TUnk_A21EE0Item, 5>, file-local to
+// unit_7100A1F7E0): the voice, the lower engine's sync count when it was queued, the action and a flag fn_7100A21EE0
+// clears. Role names (inferred the SDK's CAkLEngineCmds command); the names are not the original's.
+struct TUnk_A21EE0Item {
+    TUnk_E5BE80* m_pVoice;  // +0x0
+    AkUInt32 m_uSyncCount;  // +0x8
+    AkUInt16 m_eAction : 8;  // +0xC
+    AkUInt16 m_bFlag : 1;    // cleared when queued (role unproven)
+};
+// Starts the command's voice in the lower engine (unit_7100A987D0, not written: takes a 0x150-byte TUnk_E5F870 from
+// pool 5 and adds it to g_lengineVoices); fn_7100A22000 keeps the command when it answers AK_Success (role inferred).
+AKRESULT fn_7100A9B120(TUnk_A21EE0Item* in_pCmd);
+// Drops every queued command of in_pVoice (lbl_71011CB0F0; role inferred).
+void fn_7100A21DE0(TUnk_E5BE80* in_pVoice);
+
+
+// lbl_71011CB118: set by fn_7100A21EE0 when it queues action 0 or 1 (proposed name, role unproven).
 extern bool g_bVoiceCmdQueueFull;
 // Runs the queued voice commands (lbl_71011CB0F0); fn_7100A21FD0 does it when g_bVoiceCmdQueueFull is set, then
 // fn_7100A221E0 (role unproven).
