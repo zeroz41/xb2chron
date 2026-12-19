@@ -29,6 +29,12 @@ void fn_7100A9A340(AkUInt32 in_busID, AkUInt32 in_id, AkReal32 in_fValue);
 // fn_7100A02060 hands it a bus id: the contexts of the lower engine's nodes of bus in_busID get their slot 5
 // (fn_710097BCA0) with (false, 4) (roles unproven).
 void fn_7100A99FA0(AkUInt32 in_busID);
+// The bus node's fn_71009FF400 hands it its id and a property change (TUnk_975C60Params): for property ids 4 and
+// 13..15 the contexts of the lower engine's nodes of bus in_busID get it through slot 4 (target {0, true, true,
+// m_uValue}), for the others their slot 5 gets (true, the id) (roles unproven; not written: 21 words, see the
+// lane notes).
+struct TUnk_975C60Params;  // unit_7100A48490.h
+void fn_7100A99E40(AkUInt32 in_busID, TUnk_975C60Params& in_rParams);
 // fn_71009CF680 calls it when the mode g_uParamMode changes: clears bit 0 of byte +0x1F8 of the context (+8) of
 // every lower-engine node (g_lengineNodes) and voice (g_lengineVoices) (role unproven).
 void fn_7100A99C80();
@@ -230,6 +236,56 @@ T* LEngineArray<T, T_POOL>::Insert(AkUInt32 in_uIndex) {
     }
     return 0;
 }
+
+// A singly linked list that keeps its last item before its first (items link through pNextItem). Inferred: the SDK's
+// AkListBare with AkLastPolicyWithLast (its m_pLast base before m_pFirst); the name is not the original's.
+template <typename T>
+struct LEngineList {
+    struct IteratorEx {
+        T* pItem;
+        T* pPrevItem;
+    };
+
+    IteratorEx FindEx(T* in_pItem) {
+        IteratorEx it;
+        it.pPrevItem = 0;
+        it.pItem = m_pFirst;
+        while (it.pItem != 0 && it.pItem != in_pItem) {
+            it.pPrevItem = it.pItem;
+            it.pItem = it.pItem->pNextItem;
+        }
+        return it;
+    }
+    void RemoveItem(T* in_pItem, T* in_pPrevItem) {
+        T* pNext = in_pItem->pNextItem;
+        if (in_pItem == m_pFirst) {
+            m_pFirst = pNext;
+        } else {
+            in_pPrevItem->pNextItem = pNext;
+        }
+        if (in_pItem == m_pLast) {
+            m_pLast = in_pPrevItem;
+        }
+    }
+    void Remove(T* in_pItem) {
+        IteratorEx it = FindEx(in_pItem);
+        if (it.pItem != 0) {
+            RemoveItem(it.pItem, it.pPrevItem);
+        }
+    }
+
+    T* m_pLast;
+    T* m_pFirst;
+};
+
+// lbl_71011CB0D8 (unit_7100A1F7E0's .bss): the voices whose source is not ready yet (fn_7100A9B2C0 takes them out;
+// fn_7100A22760 deletes the rest). Proposed name (lead: the SDK's CAkLEngineCmds::m_listSrcsNotConnected).
+extern LEngineList<TUnk_E5F870> g_lengineVoicesNotConnected;
+class TUnk_E5BE80;  // unit_7100979E10.h
+// Tries to start in_pVoice for in_pCtx (TUnk_E5F870::fn_7100AC55F0): AK_FormatNotReady leaves it waiting in
+// g_lengineVoicesNotConnected; otherwise it leaves that list and is added (fn_7100A9AB20) or deleted (AK_Fail).
+// Called by the voice manager's fn_7100A221E0 with the context's m_pSourceNode (role inferred from the body).
+AKRESULT fn_7100A9B2C0(TUnk_E5BE80* in_pCtx, TUnk_E5F870* in_pVoice);
 
 // The voice-graph jobs' shared indexes (lbl_71011CBB40): set to the voice count, each job takes the next voice by
 // counting one down. fn_7100A9E450 passes the first (slot argument 10), the ProcessHwVoices job the second (11). The

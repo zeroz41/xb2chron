@@ -224,6 +224,13 @@ public:
     TUnk_BiquadPair* m_pFilter;      // +0x20: from pool 6 (the name is not the original's)
 };
 
+struct TUnk_E5F870State;  // unit_7100ABA820.h
+// Processes in_uNumVoices voices' pass-through filter states (in_ppFilters, TUnk_E5F870::m_passThrough.m_state) with
+// their voice states (in_ppStates; in_ppAltStates replaces them when not null): the lower engine's fn_7100A9DD20 (the
+// "CAkLEngine::PostRunVpls" job's work) passes null there (role unproven).
+void fn_7100AB46C0(AkUInt32 in_uNumVoices, TUnk_AAF810** in_ppFilters, TUnk_E5F870State** in_ppAltStates,
+                   TUnk_E5F870State** in_ppStates);
+
 // A 0x70-byte resampler state the node lbl_7100E5F9F8 keeps at +0x10 (constructor fn_7100AA8F40, called by the node's
 // inline constructor on +0x10 right after the node's table; empty out-of-line destructor fn_7100AA8F70). Inferred SDK
 // CAkResampler (the name is not the original's).

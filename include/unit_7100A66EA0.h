@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
 
 // Wwise (Audiokinetic) code of unit_7100A66EA0 with no symbols, no RTTI. The names are not the original's.
 
@@ -92,6 +93,44 @@ public:
     // The entry whose m_uValue is in_uValue, else the end (a halving search: the entries are ordered by m_uValue;
     // TUnk_A6C5A0::fn_7100A6CE60 compares the result with the end; not written).
     TUnk_A6AAE0Item** fn_7100A6B1E0(AkUInt32 in_uValue);
+    // Grows the reserve to in_uReserve when it is smaller (the node root's fn_7100A515A0 inlines it; role names, not
+    // the original's: they read like the SDK's AkArray::Reserve / GrowArray).
+    AKRESULT Reserve(AkUInt32 in_uReserve) {
+        if (in_uReserve > m_reserved) {
+            if (!GrowArray(in_uReserve - m_reserved)) {
+                return AK_InsufficientMemory;
+            }
+        }
+        return AK_Success;
+    }
+    typedef TUnk_A6AAE0Item* Item;
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
+        size_t cbNewSize = sizeof(TUnk_A6AAE0Item*) * uNewReserve;
+        TUnk_A6AAE0Item** pNewItems;
+        if (m_items) {
+            pNewItems = static_cast<TUnk_A6AAE0Item**>(fn_710096C390(0, m_items, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            AkUInt32 cItems = m_length;
+            pNewItems = static_cast<TUnk_A6AAE0Item**>(fn_710096C370(0, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_items && m_items != pNewItems) {
+                for (AkUInt32 i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) Item;
+                    pNewItems[i] = m_items[i];
+                }
+                fn_710096C3B0(0, m_items);
+            }
+        }
+        m_items = pNewItems;
+        m_reserved = uNewReserve;
+        return true;
+    }
 
     TUnk_A6AAE0Item** m_items;  // +0x0
     AkUInt32 m_length;          // +0x8

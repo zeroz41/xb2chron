@@ -562,11 +562,16 @@ public:
     // m_passThrough (slot 9) how many went, frees their owned labels and drops them from m_markers (the lower
     // engine's fn_7100A9DD20 calls it with the voice's m_state; role inferred).
     void fn_7100ACA220(TUnk_E5F870State* io_pState);
+    // The lower engine's fn_7100A9DD20 calls it first on each voice in state 0x11 or 0x2D that holds data (820 bytes;
+    // not written; role unproven).
+    void fn_7100AC8380();
+    // The lower engine's fn_7100A9B2C0 asks it whether the voice can start for in_pCtx: AK_FormatNotReady (63) while
+    // its first source waits, 1 to start, else 2 (320 bytes; not written; role unproven).
+    AKRESULT fn_7100AC55F0(TUnk_E5BE80* in_pCtx);
 
-private:
-    AkUInt8 pad_68[8];
-
-public:
+    // +0x68: the next voice of the list g_lengineVoicesNotConnected (inferred: the SDK's AkListBare item link
+    // pNextItem; fn_7100A9B2C0 and fn_7100A22760 unlink through it).
+    TUnk_E5F870* pNextItem;
     TUnk_E5F988 m_passThrough;  // +0x70: a pass-through node (the name is not the original's)
     LEngineKeyArray<OutputEntry, AkUInt8> m_outputs;  // +0xA8 (role unproven; the name is not the original's)
     TUnk_E60248 m_voiceNode;  // +0xB8: the node that keeps the voice (TUnk_E5BE80; the name is not the original's)

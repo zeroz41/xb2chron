@@ -22,6 +22,7 @@
 #include "unit_7100A70AE0.h"
 #include "unit_7100A276B0.h"
 #include "unit_7100A06DD0.h"
+#include "unit_71009699A0.h"
 
 // Wwise (Audiokinetic) lower engine (inferred CAkLEngine, see the header). The static initializer builds the globals
 // in this order: the node and voice lists, the bit matrix, the lock, the deferred list.
@@ -305,6 +306,61 @@ AkJobResult fn_7100A9DE40() {
             return AkJobResult();
         },
         "CAkLEngine::SoftwarePerformEpilogue");
+}
+
+void fn_7100A99C80() {
+    for (TUnk_E5F2D0** ppNode = g_lengineNodes.m_pItems; ppNode != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength;
+         ++ppNode) {
+        TUnk_9FA300* pCtx = (*ppNode)->m_pCtx;
+        if (pCtx) {
+            pCtx->m_bCacheValid = false;
+        }
+    }
+    for (TUnk_E5F870** ppVoice = g_lengineVoices.m_pItems;
+         ppVoice != g_lengineVoices.m_pItems + g_lengineVoices.m_uLength; ++ppVoice) {
+        TUnk_9FA300* pCtx = (*ppVoice)->m_pCtx;
+        if (pCtx) {
+            pCtx->m_bCacheValid = false;
+        }
+    }
+}
+
+AKRESULT fn_7100A9B2C0(TUnk_E5BE80* in_pCtx, TUnk_E5F870* in_pVoice) {
+    AKRESULT eResult = in_pVoice->fn_7100AC55F0(in_pCtx);
+    if (eResult == AK_FormatNotReady) {
+        return eResult;
+    }
+    g_lengineVoicesNotConnected.Remove(in_pVoice);
+    if (eResult == AK_Success) {
+        return fn_7100A9AB20(in_pVoice);
+    }
+    fn_7100A228D0(in_pVoice, 0, 0);
+    return AK_Fail;
+}
+
+void fn_7100A9DD20() {
+    void* pMark = fn_7100969C00();
+    AkUInt32 uNumVoices = g_lengineVoices.m_uLength;
+    TUnk_AAF810** ppFilters = static_cast<TUnk_AAF810**>(fn_710096A220(uNumVoices * sizeof(TUnk_AAF810*), 8));
+    TUnk_E5F870State** ppStates =
+        static_cast<TUnk_E5F870State**>(fn_710096A220(uNumVoices * sizeof(TUnk_E5F870State*), 8));
+    if (ppFilters && ppStates) {
+        AkUInt32 uCount = 0;
+        for (AkUInt32 i = 0; i < uNumVoices; ++i) {
+            TUnk_E5F870* pVoice = g_lengineVoices.m_pItems[i];
+            if (pVoice->m_state.m_eState == 0x2D || pVoice->m_state.m_eState == 0x11) {
+                if (pVoice->m_state.m_pData) {
+                    pVoice->fn_7100AC8380();
+                    pVoice->fn_7100ACA220(&pVoice->m_state);
+                    ppFilters[uCount] = &pVoice->m_passThrough.m_state;
+                    ppStates[uCount] = &pVoice->m_state;
+                    uCount++;
+                }
+            }
+        }
+        fn_7100AB46C0(uCount, ppFilters, 0, ppStates);
+    }
+    fn_7100969E20(pMark);
 }
 
 void fn_7100A9ECA0() {

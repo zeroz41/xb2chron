@@ -128,7 +128,10 @@ TUnk_9699E0Item* fn_71009699E0(AkUInt32 in_uSize);
 // fn_7100969970, the per-thread term hooks; role inferred).
 void fn_710096A090();
 
-void fn_7100969C00();
+// fn_7100969C00 answers the thread's current block's free position (null when it has no block and none can be
+// added), fn_7100969E20 rolls the thread's blocks back to such a position (a mark / release pair, roles inferred from
+// the bodies: fn_7100A9DD20 brackets its fn_710096A220 allocations with them).
+void* fn_7100969C00();
 void fn_7100969E20(void* in_pArg);
 
 // Works on the allocator state at lbl_71011C9E70 under its lock (fn_710096A5E0); the audio manager calls it before its

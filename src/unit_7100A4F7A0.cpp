@@ -213,3 +213,55 @@ void TUnk_E5C650::fn_7100A43800(AkNodeParamTarget* io_pTarget, AkUInt32 in_param
     if (in_paramID == 0x35)
         m_iProp35Value = (AkInt16)in_fValue;
 }
+
+void TUnk_A4BE10::fn_7100A518C0(TUnk_A6AAE0Item* in_pItem) {
+    // The value is the item's bit index here: the original reads only its low byte.
+    AkUInt8 uBit = static_cast<AkUInt8>(in_pItem->m_uValue);
+    if (uBit == 0x30) {
+        for (TUnk_A6AAE0Item** it = m_ownedEntries.m_items; it != m_ownedEntries.m_items + m_ownedEntries.m_length;
+             ++it) {
+            if (static_cast<AkUInt8>((*it)->m_uValue) == 0x30)
+                return;
+        }
+    } else {
+        TUnk_A6AAE0Item** ppEntry = m_ownedEntries.fn_7100A6B1E0(uBit);
+        if (m_ownedEntries.m_items + m_ownedEntries.m_length != ppEntry)
+            return;
+    }
+    AkNodeAuxData* pAuxData = m_pAuxData;
+    pAuxData->m_uFlags &= ~(1ULL << uBit);
+    if (pAuxData->m_uFlags == 0 && m_pAuxData->m_uIdMask == 0 && !m_pBlock) {
+        AkDelete(2, m_pAuxData);
+        m_pAuxData = 0;
+    }
+}
+
+// fn_7100A52800's per-game-object context map (AkNodeChildData's first member): its out-of-line Set.
+template TUnk_E5C650** AkStateMap<TUnk_A70410*, TUnk_E5C650*>::Set(TUnk_A70410* in_key, TUnk_E5C650* const& in_item);
+
+AKRESULT TUnk_A4BE10::fn_7100A515A0(AkUInt32 in_uCount) {
+    return m_ownedEntries.Reserve(in_uCount);
+}
+
+AkNodePriority TUnk_A4BE10::fn_7100A4F7C0(TUnk_A70410* in_pGameObj) {
+    if (fn_7100975EB0() && !(m_props.m_uMask & (1ULL << 6)))
+        return fn_7100975EB0()->fn_7100A4F7C0(in_pGameObj);
+    AkNodePriority priority;
+    TUnk_SwitchRtpcKey key;
+    key.GameObj() = in_pGameObj;
+    AkReal32* pPriority = m_props.FindProp<AkReal32>(6);
+    AkReal32 fPriority = pPriority ? *pPriority : 50.0f;
+    fPriority = fn_7100A4B320(TUnk_StateKey(6), key) + fPriority;
+    priority.m_fPriority = AkNodeIsFinite(fPriority) ? fPriority : 50.0f;
+    AkReal32 fOffset = 0.0f;
+    if (m_bPending) {
+        AkReal32* pOffset = m_props.FindProp<AkReal32>(0x39);
+        fOffset = pOffset ? *pOffset : -10.0f;
+    }
+    priority.m_fDistanceOffset = AkNodeIsFinite(fOffset) ? fOffset : 0.0f;
+    return priority;
+}
+
+// fn_7100A4FE80: m_props' out-of-line SetProp (its caller fn_7100A4F940 is not written yet; the values are the
+// 4-byte property values, passed in x2 as the union).
+template AKRESULT AkNodePropBlock::SetProp<TUnk_C44958Value>(AkUInt8 in_id, TUnk_C44958Value in_value);

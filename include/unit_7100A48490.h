@@ -653,6 +653,41 @@ struct AkNodePropBlock {
         }
         return 0;
     }
+    // Adds a value place for in_id (the block grows by one id and one value, pool 0); null without memory (it reads like
+    // the SDK's AkPropBundle::AddAkProp; inferred, role name).
+    template <class T>
+    T* AddProp(AkUInt8 in_id) {
+        AkUInt32 cProps = m_pData ? m_pData[0] : 0;
+        AkUInt32 cPropsNew = cProps + 1;
+        AkUInt32 uValuesOffset = (cPropsNew & ~3) + 4;
+        AkUInt32 uSize = uValuesOffset + cPropsNew * sizeof(T);
+        AkUInt8* pProps = static_cast<AkUInt8*>(fn_710096C370(0, uSize));
+        if (!pProps)
+            return 0;
+        if (m_pData) {
+            // memcpy itself: the second size is a 64-bit product (AkMemCpy's AkUInt32 size would truncate it).
+            memcpy(pProps + 1, m_pData + 1, cProps);
+            memcpy(pProps + uValuesOffset, m_pData + ((cProps & ~3) + 4), cProps * sizeof(T));
+            fn_710096C3B0(0, m_pData);
+        }
+        pProps[cPropsNew] = in_id;
+        pProps[0] = cPropsNew;
+        m_pData = pProps;
+        return (T*)(pProps + uValuesOffset) + cProps;
+    }
+    // Sets in_id's value, adding it when missing; AK_Fail without memory (the SDK's AkPropBundle::SetAkProp role,
+    // inferred).
+    template <class T>
+    AKRESULT SetProp(AkUInt8 in_id, T in_value) {
+        T* pValue = FindProp<T>(in_id);
+        if (!pValue)
+            pValue = AddProp<T>(in_id);
+        if (pValue) {
+            *pValue = in_value;
+            return AK_Success;
+        }
+        return AK_Fail;
+    }
     ~AkNodePropBlock() {
         if (m_pData) {
             fn_710096C3B0(0, m_pData);
@@ -667,6 +702,24 @@ struct AkNodeAndBus {
     TUnk_A4BE10* m_pNode;
     TUnk_A4BE10* m_pBus;
 };
+
+// What fn_7100A4F7C0 returns in s0/s1: property 6 (default 50) plus its RTPC/state value, and property 0x39 (default
+// -10) when the node's m_bPending bit is set, each replaced when it is not finite. The voice's m_fBasePriority /
+// m_fDistanceOffset pair (unit_7100979E10.h); inferred the SDK's AkPriorityStruct. Role names, not the original's.
+struct AkNodePriority {
+    AkReal32 m_fPriority;
+    AkReal32 m_fDistanceOffset;
+};
+
+// Whether in_fValue is finite (its exponent bits are not all set). Role name, not the original's.
+inline bool AkNodeIsFinite(AkReal32 in_fValue) {
+    union {
+        AkReal32 f;
+        AkUInt32 u;
+    } value;
+    value.f = in_fValue;
+    return (value.u & 0x7F800000) != 0x7F800000;
+}
 
 // The game object an action targets: the same type as the voice context's game object (unit_71009F6DB0.h; the switch
 // / RTPC actions store the action's game object into TUnk_SwitchRtpcKey::m_pGameObj).
@@ -1151,6 +1204,11 @@ public:
     // temporary shares its stack slot with the callers' later locals, as an inlined body's does.
     bool HasOwnValue(AkUInt32 in_key);  // defined below AkNodeAuxData
     AkNodeAuxData* fn_7100A4F060();  // m_pAuxData, made first (pool 2) when the node has none
+    // The priority of the first node up the parents (slot 8) that has its own property 6 (bit 6 of m_props.m_uMask)
+    // for in_pGameObj (callers: the voice fn_7100A445A0, fn_7100A92DC0; inferred the SDK's GetPriority).
+    AkNodePriority fn_7100A4F7C0(TUnk_A70410* in_pGameObj);
+    // Reserves room for in_uCount owned entries (TUnk_E59980::fn_7100A01780 calls it while it reads the node).
+    AKRESULT fn_7100A515A0(AkUInt32 in_uCount);
     void fn_7100A4F410();  // gives m_pAuxData back and clears it
     // Clears m_pAuxData's flags bit by bit, then gives it back (fn_7100A4F410); nothing without one. Slot 5
     // (fn_7100A4BFC0) calls it (unit_7100A46060).
