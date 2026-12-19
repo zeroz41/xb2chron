@@ -78,7 +78,7 @@ public:
     // 2.0.0's symbols name it. What it does: counts the enabled arts (GfMenuObjUtil::getEnableArts, at least 3) of the
     // driver of reference s_RefDriverIndex and the weapon type in m_number; without the flag sets "LAY_arts"' input
     // selection to the index over that count and opens the character change (GfMenuObjMainMenu2::openCharChange with
-    // pad_2B8); with it closes the character change, first setting the selection over one fewer when pad_2B4 or pad_2B9
+    // m_isIraBack); with it closes the character change, first setting the selection over one fewer when pad_2B4 or pad_2B9
     // is set.
     void updateArtsSwapSelectIra(int index, bool close);
     bool seqSelectItem();
@@ -109,7 +109,10 @@ public:
     bool m_seqStep;  // 0x2B0: the running seq* job has started its step
     // 0x2B4: updateArtsSwapSelectIra passes it as GfMenuObjUtil::getEnableArts' mode
     unsigned int pad_2B4;
-    bool pad_2B8;  // updateArtsSwapSelectIra passes it to GfMenuObjMainMenu2::openCharChange as its kind (0 or 1)
+    // the referenced driver is not GfDataDriver::isIraFront: the arts list shows its *_bl images;
+    // updateArtsSwapSelectIra passes it to GfMenuObjMainMenu2::openCharChange as its kind (0 or 1) (the name is not
+    // the original's)
+    bool m_isIraBack;
     bool pad_2B9;  // updateArtsSwapSelectIra passes it as GfMenuObjUtil::getEnableArts' flag
     bool pad_2BA;  // updateArtsInputIra disables operation 1 while it is set
 };

@@ -31,6 +31,10 @@ public:
     // target of the size sizeType selects (1..6: 128..2048, else 64), shared with objects of the same kind and size;
     // nullptr when the pool is full
     DrPixlShadowObj* createDirCacheShadow(DrLightObj* light, int sizeType);
+    // Switch 2 only (the two create functions' shared pool search, inlined in 2.0.0, so no donor name): the
+    // m_texWork entry in use with this type and the size sizeType selects, its use count raised; else the first
+    // free one, set up for them with a use count of 1; nullptr when every entry is in use
+    TexWork* fn_7100861700(int sizeType, int type);
     DrPixlShadowObj* createSptShadow(DrLightObj* light, int sizeType);
     void releaseShadow(DrPixlShadowObj* obj);
     void shadowRender();

@@ -23,6 +23,8 @@ public:
     int m_language;  // 0x768 execute sets the device's language (Switch 1: the regional execute()s, EN 12, CN 6, TW 11, Korean 7); wkStandbyLogin passes it to the applet (the name is not the original's)
     unsigned char pad_76C[0x4];
     layer::LayerBase* m_loadLayer;  // 0x770 now_loading's memory layer, 1280x720 (the name is not the original's)
+    // m_loadBuffer's size: now_loading allocates, clears and fades this many bytes (the name is not the original's)
+    static const int LOAD_BUFFER_SIZE = 0x1000;
     void* m_loadBuffer;  // 0x778 now_loading's buffer from allocator 5 (the name is not the original's)
 };
 

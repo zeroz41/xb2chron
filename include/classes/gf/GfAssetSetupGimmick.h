@@ -34,7 +34,7 @@ public:
     void setup(GF_ASSET_HANDLE* handle, const GfInitParamGimmick& param);
     static mm::mtl::RTTI m_rtti;
 
-    int pad_1fc;  // the constructor clears it
+    int m_gimmickType;  // setup copies the param's m_gimmickType; the constructor clears it (the name is not the original's)
 };
 }  // namespace gf
 

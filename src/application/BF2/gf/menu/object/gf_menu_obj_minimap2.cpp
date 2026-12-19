@@ -207,6 +207,7 @@ void GfMenuObjMinimap2::MainListener::reciveEvent(ui::EventData const& event, un
         break;
     case 8:
         if (event.m_param1 == 9 && GfMenuFlag::get1(0x20) == 0 && GfMenuManager::isFieldHudInputEnable()) {
+            acc.fn_7100789EC0();  // Switch 2
             int mode = m_state.m_zoomMode;
             switch (mode) {
             case 0: {
@@ -247,13 +248,11 @@ void GfMenuObjMinimap2::MainListener::reciveEvent(ui::EventData const& event, un
             m_state.m_zoomMode = mode;
             m_owner->m_zoomMode = mode;
             ui::UIObjectAcc image(acc.m_handle, "LAY_map_image");
-            mm::Vec2 scale;
             if (mode != 1 && mode != 2) {
-                scale = mm::Vec2(1.0f, 1.0f);
+                image.setScale(mm::Vec2(1.0f, 1.0f));
             } else {
-                scale = mm::Vec2(m_owner->m_scale, m_owner->m_scale);
+                image.setScale(mm::Vec2(m_owner->m_scale, m_owner->m_scale));
             }
-            image.setScale(scale);
             m_owner->refreshMapPosition();
         }
         break;
@@ -326,6 +325,7 @@ void GfMenuObjMinimap2::MapListener::reciveEvent(const ui::EventData& event, uns
                 }
             }
         }
+        acc.fn_7100789EC0();  // Switch 2
         m_owner->m_mapCreated = true;
         break;
     }

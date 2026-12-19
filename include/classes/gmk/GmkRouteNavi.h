@@ -43,8 +43,8 @@ public:
         GmkType m_type;            // 0x4: the route's kind (GMK_TYPE_NUM: none)
         unsigned int m_routeIndx;  // 0x8: the route's index in its list
         float m_offset;            // 0xC: GmkRoutedNpc::create passes mtRandf1(-1, 1)
-        float pad_10;              // 1.0f
-        float pad_14;              // 2.0f
+        float m_arriveRadius;      // 1.0f: create copies it (the name is not the original's)
+        float m_arriveHeight;      // 2.0f: create copies it (the name is not the original's)
         unsigned int pad_18;       // 0x10; isValid wants it non-zero (init scales it by a float: unsigned)
         InitResult* m_initResult;  // 0x20: create calls initAtRandom(*m_initResult) when set
     };
@@ -68,7 +68,7 @@ public:
     // is valid
     bool isValid() const { return m_info.isValid() && m_acc.isValid(); }
     const GmkRoute* getRoute() const { return static_cast<const GmkRoute*>(m_acc.m_gmk); }
-    // the sideways offset of its points (along each point's pad_10) by the route's offset mode (inline; the name is
+    // the sideways offset of its points (along each point's m_offsetAxis) by the route's offset mode (inline; the name is
     // not the original's)
     float getPointOffset() const {
         float offset = 0.0f;
@@ -80,13 +80,13 @@ public:
                 break;
             case 1:
                 offset = m_info.m_offset > 0.0f ? m_info.m_offset : -m_info.m_offset;
-                if (pad_a4) {
+                if (m_reverse) {
                     offset = -offset;
                 }
                 break;
             case 2:
                 offset = m_info.m_offset > 0.0f ? -m_info.m_offset : m_info.m_offset;
-                if (pad_a4) {
+                if (m_reverse) {
                     offset = -offset;
                 }
                 break;
@@ -122,13 +122,16 @@ public:
 
     CreateInfo m_info;  // 0x0
     GmkAcc m_acc;       // 0x28: the route it follows (create fills it from m_info)
-    float pad_68;       // 0x68: create copies m_info.pad_10
-    float pad_6c;       // 0x6c: create copies m_info.pad_14
+    // 0x68, 0x6c: isArrived: a point is reached within this distance on the ground and this height (create copies
+    // them from m_info; the names are not the original's)
+    float m_arriveRadius;
+    float m_arriveHeight;
     void (GmkRouteNavi::*m_seq)(const UpdateInfo&);  // 0x70: create sets seqInit
     bool pad_80;
-    mm::Vec3 pad_90;
-    int pad_a0;            // create stores 1
-    bool pad_a4;
+    // the position it steers to: the enemy's walk copies it to its goal after update (the name is not the original's)
+    mm::Vec3 m_targetPos;
+    int m_nextPointIndx;  // the point it heads for: create stores 1, updateNextPointIndx steps it (the name is not the original's)
+    bool m_reverse;       // it goes the route backwards (create picks it from the route's flags; the name is not the original's)
     unsigned int pad_a8;  // init: pad_18 scaled by its offset, plus 1
     int pad_ac;
 };

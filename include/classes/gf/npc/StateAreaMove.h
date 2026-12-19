@@ -19,7 +19,7 @@ public:
     // a step of the state: the sequence onStep runs, none when null
     typedef void (StateAreaMove::*Seq)(T& owner, const fw::UpdateInfo& info);
 
-    StateAreaMove() : m_seq(nullptr), pad_60(0.0f), pad_64(0.0f) {}
+    StateAreaMove() : m_seq(nullptr), m_idleDuration(0.0f), m_idleTime(0.0f) {}
     // what the owner's createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateAreaMove; }
     virtual ~StateAreaMove() {}  // slot 0: inline (emitted with the table by the registering unit)
@@ -38,8 +38,9 @@ public:
     void seqIdle(T& owner, const fw::UpdateInfo& info);
     TFieldExecCmd<GfComAsm> m_execCmd;
     Seq m_seq;
-    float pad_60;
-    float pad_64;  // the time seqIdle waits (it adds the step time until pad_60)
+    // the names of these two are not the original's: seqWaitMoveEnd draws 3..5 seconds for seqIdle to wait
+    float m_idleDuration;
+    float m_idleTime;  // the time seqIdle waits (it adds the step time until m_idleDuration)
 };
 }}  // namespace gf::npc
 

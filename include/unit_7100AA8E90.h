@@ -257,6 +257,13 @@ public:
     void fn_7100AA9970();
     // Sets the pitch in cents: frame skip 2^(cents/1200) * conversion ratio in 16.16, no ramp (inferred SetPitch).
     void fn_7100AA99C0(AkReal32 in_fPitch);
+    // Sets the pitch in cents for the format, interpolating from the last one when in_bInterpolate (the resampling
+    // node's slot-16 role fn_7100ACAF40 passes its input's rate and the voice's !(+0x306 & 0x70); inferred the SDK's
+    // SetPitch(AkReal32, bool)).
+    void fn_7100AA9380(AkReal32 in_fPitch, bool in_bInterpolate);
+    // Sets the pitch up from a format and rate (x2 is not read; fn_7100ACB950 passes its output buffer). Role unproven.
+    void fn_7100AA8FA0(AkReal32 in_fPitch, const AkAudioFormat* in_pFormat, AkAudioBuffer* in_pBuffer,
+                       AkUInt32 in_uSampleRate);
 
     // +0x0: the last input values of up to 8 channels (floats or 16-bit, by the format), used in place; above 8
     // channels m_pfLastValues points at a pool block instead (the names are not the original's).
@@ -339,14 +346,16 @@ public:
     void fn_7100991E80() override;      // slot 8: gives both buffers back
     AKRESULT fn_7100991F00() override;  // slot 9: AK_Success
     AKRESULT fn_71009910C0(AkUInt32 in_uSample, TUnk_CodecSeekPos* out_pPos) override;  // slot 10: the block start
-    AKRESULT fn_7100991170() override;  // slot 11: gives the block buffer back
+    // slot 11: gives the block buffer back
+    SourceCodecResult fn_7100991170(TUnk_A867D0* io_pStream, TUnk_CodecSeekPos* in_pPos, AkUInt32 in_uLength,
+                                    AkUInt16 in_uLoopCount) override;
     void fn_71009912D0(TUnk_A86010* io_pPosition) override;  // slot 12: empty
     AKRESULT fn_7100991F10(SourceCodec* in_pOther) override;  // slot 13: AK_Success
     // Slot 2 (fn_7100AB7400: reads the format, answers an AKRESULT; the base's signature lacks its two arguments)
     // and slot 6 (fn_7100AB7600: decodes) are not written. Declared after slot 3 so that slot 3 stays the key
     // function (the table and the deleting destructor are this unit's).
     void fn_7100990AC0() override;
-    void fn_7100990EE0() override;
+    SourceCodecResult fn_7100990EE0(TUnk_A867D0* io_pStream, AkUInt16 in_uMaxFrames, TUnk_A84D60Output* io_pOutput) override;
 
     // Gives one pool-5 buffer back (inline in slots 4, 8 and 11).
     static void freeBuffer(AkUInt8*& io_pBuffer, AkUInt32& io_uSize) {

@@ -163,20 +163,24 @@ void GfComBehaviorGmk::procMsgPcFieldNotifySkillEvent(fw::MessageObject* sender,
     }
     int event = msg.m_event;
     switch (gmk->getGmkType()) {
-    case gmk::GmkJump::TYPE:
+    case gmk::GmkJump::TYPE: {
+        gmk::GmkJump* jump = static_cast<gmk::GmkJump*>(gmk);
         if (event == 0) {
-            static_cast<gmk::GmkJump*>(gmk)->reqDeadIcon();
+            jump->reqDeadIcon();
             return;
         }
-        static_cast<gmk::GmkJump*>(gmk)->reqRecreateIcon();
+        jump->reqRecreateIcon();
         break;
-    case gmk::GmkWarp::TYPE:
+    }
+    case gmk::GmkWarp::TYPE: {
+        gmk::GmkWarp* warp = static_cast<gmk::GmkWarp*>(gmk);
         if (event == 0) {
-            static_cast<gmk::GmkWarp*>(gmk)->reqDeadIcon();
+            warp->reqDeadIcon();
             return;
         }
-        static_cast<gmk::GmkWarp*>(gmk)->reqRecreateIcon();
+        warp->reqRecreateIcon();
         break;
+    }
     default:
         return;
     }
@@ -308,7 +312,7 @@ void GfComBehaviorGmk::update(const fw::UpdateInfo& info) {
         naviInfo.m_pos.y = pos.y;
         naviInfo.m_pos.z = pos.z;
         m_routeNavi->update(naviInfo);
-        mm::Vec3 dir = m_routeNavi->pad_90 - pos;
+        mm::Vec3 dir = m_routeNavi->m_targetPos - pos;
         dir.normalize();
         velocity = dir * 2.0f;
     }

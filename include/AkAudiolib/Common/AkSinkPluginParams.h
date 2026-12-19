@@ -48,21 +48,11 @@ public:
     bool m_flag;
 };
 
-// The 0x10 bytes at +8 of AkSinkParamsStereo, set and copied as one value: a channel configuration and
-// zero-initialised fields no code here reads. AkChannelConfig's constructor makes it non-POD, so its tail padding is
-// left out of copies (the original copies 14 bytes).
-struct AkSinkStereoSettings {
-    AkChannelConfig channelConfig;
-    AkUInt32 reservedC = 0;   // (not the original's name)
-    AkUInt32 reserved10 = 0;  // (not the original's name)
-    AkUInt16 reserved14 = 0;  // (not the original's name)
-};
-
 // Parameters of sink plug-in 0xB5 (vtable lbl_7100E5D640, 0x20 bytes): a channel configuration (default stereo)
 // and zero-initialised settings no SetParam/SetParamsBlock writes. Init and Term fold with AkSinkParamsMain's.
 class AkSinkParamsStereo : public AK::IAkPluginParam {
 public:
-    AkSinkParamsStereo();  // fn_7100A6DE50: stereo channel config, the rest zero (not written yet: wip)
+    AkSinkParamsStereo();  // fn_7100A6DE50: stereo channel config, the rest zero
     AkSinkParamsStereo(const AkSinkParamsStereo& in_rCopy);  // fn_7100A6DE80
     virtual ~AkSinkParamsStereo() {}
 
@@ -72,8 +62,14 @@ public:
     virtual AKRESULT Term(AK::IAkPluginMemAlloc* in_pAllocator);
     virtual AKRESULT SetParamsBlock(const void* in_pParamsBlock, AkUInt32 in_ulBlockSize);
 
-    AkSinkStereoSettings m_settings;
-    bool m_reserved18;      // zeroed and copied only (not the original's name)
+    // +0x8: a channel configuration and zero-initialised fields no SetParam/SetParamsBlock writes, copied as one value
+    // (14 bytes: AkChannelConfig's constructor makes the record non-POD, so its tail padding is left out of copies).
+    TUnk_ACE5D0Out m_settings;
+    // By value: the sink's Init loads the whole 16 bytes (tail padding too) and stores the 14 of the record.
+    TUnk_ACE5D0Out GetSettings() const { return m_settings; }
+    // +0x18: the sink's Init (TUnk_E5D528) answers the objects configuration when set and the channel mask is not
+    // mono (the name is not the original's).
+    bool m_bUseObjects;
 };
 
 // Factories (AK::IAkPluginParam* Create...(allocator)) registered for the three plug-ins.

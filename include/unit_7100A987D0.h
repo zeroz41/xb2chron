@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"  // fn_710096C3B0
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew (LEngineArray::AddLast / Insert)
 
 // Wwise (Audiokinetic) code of unit_7100A987D0 with no symbols or RTTI; the names are not the original's.
 
@@ -13,8 +14,9 @@ void fn_7100A9A720(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index);
 void fn_7100A9A7A0(AkUInt32 in_pluginID, AkUInt32 in_id, bool in_bFlag);
 void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, bool in_bValue);
 // The bus node's slot 2 (TUnk_E59980, unit_71009F7060) hands it its id and both slot arguments: it walks the lower
-// engine's nodes (g_lengineNodes) whose bus id is in_busID (role unproven).
-void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const void* in_pData);
+// engine's nodes (g_lengineNodes) whose bus id is in_busID, all of them or those of in_pGameObj (role unproven).
+class TUnk_A70410;
+void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const TUnk_A70410* in_pGameObj);
 // The bus node's slots 32..34 (TUnk_E59980) hand them its id and their arguments: each walks the lower engine's nodes
 // of bus in_busID, all of them or those of in_pGameObj (its m_id against the node's; roles unproven).
 class TUnk_A70410;
@@ -24,6 +26,19 @@ void fn_7100A9A240(AkUInt32 in_busID, TUnk_A70410* in_pGameObj);
 // The bus node's slot 28 (TUnk_E59980) hands it its id, the property id and the value: fn_71009FA770 on the contexts
 // of the lower engine's nodes of bus in_busID (roles unproven).
 void fn_7100A9A340(AkUInt32 in_busID, AkUInt32 in_id, AkReal32 in_fValue);
+// fn_7100A02060 hands it a bus id: the contexts of the lower engine's nodes of bus in_busID get their slot 5
+// (fn_710097BCA0) with (false, 4) (roles unproven).
+void fn_7100A99FA0(AkUInt32 in_busID);
+// fn_71009CF680 calls it when the mode g_uParamMode changes: clears bit 0 of byte +0x1F8 of the context (+8) of
+// every lower-engine node (g_lengineNodes) and voice (g_lengineVoices) (role unproven).
+void fn_7100A99C80();
+
+// fn_7100A949A0 / fn_7100A94A40 hand them a loaded bank (in_pSlot) or media data (in_pData) about to go: every mixing
+// node's effect whose first input's context still uses it (TUnk_E5EBB8's fn_7100AA0480 / fn_7100AA0540) loses that
+// input (fn_7100ABB190(0)); roles inferred from the bodies.
+class TUnk_9EB7D0;
+void fn_7100A9A3E0(TUnk_9EB7D0* in_pSlot);
+void fn_7100A9A4E0(const AkUInt8* in_pData);
 
 // The ProcessPlayCmds job calls it every iteration (walks lbl_71011CBB10 when lbl_71011CBB70 is set; role unproven).
 void fn_7100A9C300();
@@ -62,6 +77,56 @@ struct LEngineArray {
         m_uLength--;
         return in_rIter;
     }
+
+    // Grows the reserve by in_uGrowBy items from pool T_POOL (the SDK's AkArray::GrowArray role, as AkNodeArray's in
+    // unit_7100A48490.h: reallocates a block it has, else allocates one and moves the items over by assignment).
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
+        size_t cbNewSize = sizeof(T) * uNewReserve;
+        T* pNewItems;
+        if (m_pItems) {
+            pNewItems = static_cast<T*>(fn_710096C390(T_POOL, m_pItems, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            AkUInt32 cItems = m_uLength;
+            pNewItems = static_cast<T*>(fn_710096C370(T_POOL, cbNewSize));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_pItems && m_pItems != pNewItems) {
+                for (size_t i = 0; i < cItems; ++i) {
+                    AkPlacementNew(pNewItems + i) T;
+                    pNewItems[i] = m_pItems[i];
+                    m_pItems[i].~T();
+                }
+                fn_710096C3B0(T_POOL, m_pItems);
+            }
+        }
+        m_pItems = pNewItems;
+        m_uReserved = uNewReserve;
+        return true;
+    }
+    // By half the reserve, at least one item (proportional policy; out of line for m_outputs: fn_7100ACAC20).
+    bool GrowArray() { return GrowArray(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1)); }
+    // A default-built item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role).
+    T* AddLast() {
+        AkUInt32 cItems = m_uLength;
+        if (cItems >= m_uReserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_uReserved) {
+            T* pEnd = m_pItems + m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // A free item at in_uIndex, the later ones moved up (grown from pool T_POOL when full); null when it cannot grow
+    // (the SDK's AkArray::Insert role; out of line: fn_7100A9AC20 for g_lengineVoices, not written; inline in
+    // LEngineKeyArray::Set, fn_7100ACAA40).
+    T* Insert(AkUInt32 in_uIndex);
 
     // Gives the items back (pool T_POOL) and empties the array (the SDK's AkArray::Term role).
     void Term() {
@@ -108,7 +173,63 @@ struct LEngineKeyArray : LEngineArray<T> {
         T* pItem = BinarySearch(in_key, bFound);
         return bFound ? pItem : 0;
     }
+    // BinarySearch with the pivot kept as an index (as AkNodeSortedKeyArray::BinarySearchSet, unit_7100A61E00.h).
+    T* BinarySearchSet(T_KEY in_key, bool& out_bFound) {
+        AkUInt32 uNumToSearch = this->m_uLength;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            T_KEY pivotKey = this->m_pItems[iPivot].m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return this->m_pItems + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_pItems + iBase;
+    }
+    // The item with the key, else a default-built one inserted in its place (at the end while there is no block)
+    // with the key set; null when the array cannot grow. *out_pbExists: whether it was there (inferred the SDK's
+    // AkSortedKeyArray::Set; out of line for the voice's m_outputs: fn_7100ACAA40).
+    T* Set(T_KEY in_key, bool* out_pbExists) {
+        T* pItem = BinarySearchSet(in_key, *out_pbExists);
+        if (!*out_pbExists) {
+            if (pItem) {
+                pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+            } else {
+                pItem = this->AddLast();
+            }
+            if (pItem) {
+                pItem->m_key = in_key;
+            }
+        }
+        return pItem;
+    }
 };
+
+template <typename T, int T_POOL>
+T* LEngineArray<T, T_POOL>::Insert(AkUInt32 in_uIndex) {
+    AkUInt32 cItems = m_uLength;
+    if (cItems >= m_uReserved && !GrowArray()) {
+        return 0;
+    }
+    if (cItems < m_uReserved) {
+        T* pItem = m_pItems + in_uIndex;
+        if (in_uIndex < m_uLength) {
+            AKPLATFORM::AkMemMove(pItem + 1, pItem, (m_uLength - in_uIndex) * sizeof(T));
+        }
+        AkPlacementNew(pItem) T;
+        ++m_uLength;
+        return m_pItems + in_uIndex;
+    }
+    return 0;
+}
 
 // The voice-graph jobs' shared indexes (lbl_71011CBB40): set to the voice count, each job takes the next voice by
 // counting one down. fn_7100A9E450 passes the first (slot argument 10), the ProcessHwVoices job the second (11). The
@@ -138,6 +259,16 @@ void fn_7100A99A80();
 void fn_7100A9D710();
 // True when jobs of type 1 may run on more than one worker (role unproven).
 bool fn_7100A99AA0();
+// Deletes every voice of g_lengineVoices (fn_7100A228D0), then fn_7100A99BA0 and fn_7100A22760 (role unproven).
+void fn_7100A99AE0();
+// Adds a voice to g_lengineVoices (sorted by its source's slot 30 value) after restarting its pitch node when its
+// first source ended (TUnk_E5F870::fn_7100AC7780), then connects it (fn_7100A9AE20): AK_Success; else the voice is
+// deleted (fn_7100A228D0) and AK_Fail (roles inferred from the body).
+AKRESULT fn_7100A9AB20(TUnk_E5F870* in_pVoice);
+// Connects a voice to its output buses (not written; role unproven).
+void fn_7100A9AE20(TUnk_E5F870* in_pVoice);
+// Destroys the lower engine's nodes, last first (pool 5), and empties g_lengineNodes (not written; role unproven).
+void fn_7100A99BA0();
 // Processes a mixing node that has an output (size 0x10D0; not written).
 void fn_7100A989A0(TUnk_E5F2D0* in_pNode, TUnk_A3FA40* in_pOutput);
 // Processes a voice of the voice graph (not written).
@@ -154,7 +285,8 @@ AkJobResult fn_7100A9EDC0(AkUInt32 in_uIndex);
 // lbl_71011CBB70: a mode of the lower engine: 2 stays (fn_7100A9A6D0 sets it), else fn_7100A9A6F0 sets 2 or 1;
 // fn_7100A9C300 walks the nodes while it is set (proposed name, role unproven).
 extern AkUInt32 g_uLengineMode;
-void fn_7100A9A6D0();
+// The bus's callers (TUnk_E59980::fn_7100A011B0, fn_7100A012F0) pass the node's m_key in w0; the body never reads it.
+void fn_7100A9A6D0(AkUInt32 in_key);
 void fn_7100A9A6F0(bool in_bFull);
 // lbl_71011CBB30: the "CAkLEngine::ReleaseBuffersAndFeedback" job calls the nodes' fn_7100AC0640 when it is set;
 // lbl_71011CBB31: fn_7100A9E780 makes no bus graph when it is set (proposed names, roles unproven).

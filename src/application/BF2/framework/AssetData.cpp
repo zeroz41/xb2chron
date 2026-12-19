@@ -45,9 +45,11 @@ const char* AnimSamplePoseJob::_TYPE_NAME = "AnimSamplePoseJob";
 AnimAfterModifyJob::AnimAfterModifyJob(unsigned int count) : anm::Job(_TYPE_NAME, sizeof(AnimAfterModifyJob), 2), m_count(count) {}
 
 void AnimAfterModifyJob::exec(anm::Job& job) {
-    AnimAfterModifyJob& self = static_cast<AnimAfterModifyJob&>(job);
-    for (int i = 0; i < self.m_count; i++) {
-        self.m_modifiers[i]->apply();
+    AnimAfterModifyJob& afterJob = static_cast<AnimAfterModifyJob&>(job);
+    // walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    AnimAfterModifierInterface** modifiers = afterJob.m_modifiers;
+    for (unsigned int i = 0; i < afterJob.m_count; ++modifiers, ++i) {
+        (*modifiers)->apply();
     }
 }
 
@@ -55,27 +57,33 @@ AnimIkResolveJob::AnimIkResolveJob(unsigned int count)
     : anm::Job(_TYPE_NAME, sizeof(AnimIkResolveJob), 3), m_count(count), m_info(nullptr) {}
 
 void AnimIkResolveJob::exec(anm::Job& job) {
-    AnimIkResolveJob& self = static_cast<AnimIkResolveJob&>(job);
-    for (int i = 0; i < self.m_count; i++) {
-        self.m_resolvers[i]->resolve(*self.m_info);
+    AnimIkResolveJob& ikJob = static_cast<AnimIkResolveJob&>(job);
+    // walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    IkResolver** resolvers = ikJob.m_resolvers;
+    for (unsigned int i = 0; i < ikJob.m_count; ++resolvers, ++i) {
+        (*resolvers)->resolve(*ikJob.m_info);
     }
 }
 
 AnimModifyPoseJob::AnimModifyPoseJob(unsigned int count) : anm::Job(_TYPE_NAME, sizeof(AnimModifyPoseJob), 1), m_count(count) {}
 
 void AnimModifyPoseJob::exec(anm::Job& job) {
-    AnimModifyPoseJob& self = static_cast<AnimModifyPoseJob&>(job);
-    for (int i = 0; i < self.m_count; i++) {
-        self.m_modifiers[i]->apply();
+    AnimModifyPoseJob& modifyJob = static_cast<AnimModifyPoseJob&>(job);
+    // walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    AnimPoseModifierInterface** modifiers = modifyJob.m_modifiers;
+    for (unsigned int i = 0; i < modifyJob.m_count; ++modifiers, ++i) {
+        (*modifiers)->apply();
     }
 }
 
 AnimSamplePoseJob::AnimSamplePoseJob(unsigned int count) : anm::Job(_TYPE_NAME, sizeof(AnimSamplePoseJob), 0), m_count(count) {}
 
 void AnimSamplePoseJob::exec(anm::Job& job) {
-    AnimSamplePoseJob& self = static_cast<AnimSamplePoseJob&>(job);
-    for (int i = 0; i < self.m_count; i++) {
-        self.m_samplers[i]->samplePose();
+    AnimSamplePoseJob& sampleJob = static_cast<AnimSamplePoseJob&>(job);
+    // walked by pointer next to the count (an indexed loop compares the count in 64 bits)
+    AnimPoseSamplerInterface** samplers = sampleJob.m_samplers;
+    for (unsigned int i = 0; i < sampleJob.m_count; ++samplers, ++i) {
+        (*samplers)->samplePose();
     }
 }
 

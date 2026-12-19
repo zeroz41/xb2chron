@@ -14,12 +14,14 @@ class GfGameStuckMeter {
 public:
     // what create takes, kept at 0; dispose drops its counted collision object at 8 (asserting m_RefCount > 0)
     struct CreateInfo {
-        CreateInfo() : pad_0(1.0f), m_stuckDelay(0.5f), m_coli(nullptr), m_minSpeedSq(1.0f) {}
+        CreateInfo() : m_minSpeed(1.0f), m_stuckDelay(0.5f), m_coli(nullptr), m_minSpeedSq(1.0f) {}
         ~CreateInfo() { dispose(); }
         void dispose();
         // holds coli instead, counted (the old one released first)
         void setColiObj(fw::ColiMoveObject* coli);
-        float pad_0;
+        // the speed below which it is stuck: GfComBehaviorNpc squares it into m_minSpeedSq (the name is not the
+        // original's)
+        float m_minSpeed;
         float m_stuckDelay;          // seconds stuck before the shape shrinks
         fw::ColiMoveObject* m_coli;  // counted by hand (addRef/release), not an IntrusivePtr
         float m_minSpeedSq;          // checkStuck: moving slower (squared, per second) is stuck

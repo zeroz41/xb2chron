@@ -54,12 +54,6 @@ int getMaterialVariable(const char* name) {
     return -1;
 }
 
-// an attribute value and its name (the names are not the original's)
-struct AttributeName {
-    int value;
-    const char* name;
-};
-
 static const AttributeName sAttributeNames[] = {{0, "ATR_NONE"}, {1, "ATR_FIRE"},  {2, "ATR_AQUA"},
                                                 {3, "ATR_WIND"}, {4, "ATR_EARTH"}, {5, "ATR_VOLT"},
                                                 {6, "ATR_ICE"},  {7, "ATR_LIGHT"}, {8, "ATR_DARK"}};

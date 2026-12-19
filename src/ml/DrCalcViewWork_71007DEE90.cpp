@@ -109,6 +109,21 @@ void DrCalcStmShareWork::fn_71007DBB40() {
     m_flags = 0;
 }
 
+bool DrCalcStmShareWork::fn_71007DF0C0(bool mark) {
+    bool ready = true;
+    for (int i = 0; i < m_num; i++) {
+        if (!(m_ppTex[i]->m_flags & 0xC0)) {
+            ready = false;
+        }
+    }
+    if (mark) {
+        for (int i = 0; i < m_num; i++) {
+            m_ppTex[i]->m_flags |= 0x400;
+        }
+    }
+    return ready;
+}
+
 void DrCalcStmShareWork::fn_71007DF200() {
     for (int i = 0; i < m_num; i++) {
         DrCalcStmShareTex* tex = m_ppTex[i];

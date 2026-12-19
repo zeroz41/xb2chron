@@ -2044,7 +2044,7 @@ DataObjEnemyBlade::DataObjEnemyBlade(GF_OBJ_HANDLE* handle) : DataObjEnemy(handl
         }
     }
     m_setup = setup;
-    m_sdataBlade = m_setup->pad_c0;
+    m_sdataBlade = m_setup->m_sdataBlade;
 }
 
 DataObjEnemyBlade::~DataObjEnemyBlade() {}

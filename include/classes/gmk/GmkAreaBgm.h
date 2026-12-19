@@ -24,8 +24,8 @@ public:
         unsigned short m_bgmCondition = 0;  // its "bgmCondition" column
     };
     // inline: only an inline (linkonce) D2 lets clang defer inlining the four GmkBgmCondInfo destructors into it,
-    // as the original's D2 calls them while its D0 inlines them
-    virtual ~GmkAreaBgm() { dispose(); m_phantom.dispose(); AGmkBase::dispose(); }  // slot 0
+    // as the original's D2 calls them while its D0 inlines them (dispose is inlined into it)
+    virtual ~GmkAreaBgm() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5
@@ -34,6 +34,9 @@ public:
     virtual void onEnterPhantom(gmk::IGmkPhantomEventListener::OnEnterInfo const&) {}  // slot 11
     virtual void onLeavePhantom(gmk::IGmkPhantomEventListener::OnLeaveInfo const&);  // slot 12
     void createBgmCondInfos();  // out of line (0x710059CF0C): create's tail call
+    // 2.0.0's name (0x7100704888, same body): its condition infos disposed and the active one cleared; dispose,
+    // createBgmCondInfos and the destructor call it
+    void disposeBgmCondInfos();
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(29);
     GmkPhantom m_phantom;  // 0x50: dispose disposes it (the name is not the original's)

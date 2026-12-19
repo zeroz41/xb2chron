@@ -15,6 +15,7 @@ extern "C" {
 
 typedef int opus_int32;
 typedef unsigned int opus_uint32;
+typedef short opus_int16;
 typedef float opus_val16;
 
 #define OPUS_OK 0
@@ -97,6 +98,7 @@ typedef void (*opus_copy_channel_out_func)(void* dst, int dst_stride, int dst_ch
                                            int src_stride, int frame_size, void* user_data);
 
 // opus.c / opus_multistream.c (unit_71009AF7A0)
+void fn_71009B2740(float* _x, int N, int C, float* declip_mem);  // inferred opus_pcm_soft_clip
 int fn_71009B2E90(const unsigned char* data, opus_int32 Fs);  // inferred opus_packet_get_samples_per_frame
 int fn_71009B3540(const ChannelLayout* layout);               // inferred validate_layout
 
@@ -134,7 +136,11 @@ int fn_7100997550(const unsigned char packet[], opus_int32 len);   // inferred o
 int fn_71009975A0(const unsigned char packet[], opus_int32 len, opus_int32 Fs);  // inferred opus_packet_get_nb_samples
 
 // opus.c (unit_71009AF7A0)
-void fn_71009B2F40(float* _x, int N, int C, float* declip_mem);  // inferred opus_pcm_soft_clip
+// inferred opus_packet_parse_impl (its callers pass the packet, its length and the frame tables; the earlier
+// reading as opus_pcm_soft_clip did not fit the body, which parses the TOC byte and the frame sizes)
+int fn_71009B2F40(const unsigned char* data, opus_int32 len, int self_delimited, unsigned char* out_toc,
+                  const unsigned char* frames[48], opus_int16 size[48], int* payload_offset,
+                  opus_int32* packet_offset);
 
 // opus_multistream.c (unit_71009AF7A0)
 int fn_71009B35A0(const ChannelLayout* layout, int stream_id, int prev);  // inferred get_left_channel

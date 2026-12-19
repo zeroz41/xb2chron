@@ -450,6 +450,7 @@ ScnObjAccPartsPos ScnObjAccSeamPos::getObj(unsigned int index) {
 ScnObjAccPartsPos::ScnObjAccPartsPos(DrResMdoInstPartsObj* obj) : m_obj(obj) {}
 
 void ScnObjAccPartsPos::setMatrix(const mm::Mat44& mat) { m_obj->setMatrix(mat); }
+void ScnObjAccPartsPos::fn_71007AFDE0(const DrResMdoPosInstAnm::AnmPos& pos) { m_obj->fn_7100897320(pos); }
 void ScnObjAccPartsPos::getMatrix(mm::Mat44& mat) { m_obj->getMatrix(mat); }
 const char* ScnObjAccPartsPos::getName() const { return m_obj->m_names + m_obj->m_info->nameOfs; }
 unsigned int ScnObjAccPartsPos::getID() const { return m_obj->m_info->id; }
@@ -471,7 +472,7 @@ void ScnObjAccPartsPos::setNodeFrame(float frame, bool flag) { m_obj->setNodeFra
 float ScnObjAccPartsPos::getNodeFrame() const { return m_obj->getNodeFrame(); }
 float ScnObjAccPartsPos::getNodeMaxFrame() const { return m_obj->getNodeMaxFrame(); }
 float ScnObjAccPartsPos::getNodeStartFrame() const { return m_obj->getNodeStartFrame(); }
-void ScnObjAccPartsPos::getAnmMatrix(mm::Mat44* mat) const { m_obj->getAnmMatrix(*mat); }
+void ScnObjAccPartsPos::getAnmMatrix(DrResMdoPosInstAnm::AnmPos* pos) const { m_obj->getAnmMatrix(*pos); }
 unsigned int ScnObjAccPartsPos::getSwitchID() const { return m_obj->getSwitchID(); }
 void ScnObjAccPartsPos::setSwitchID(unsigned int id) { m_obj->setSwitchID(id); }
 

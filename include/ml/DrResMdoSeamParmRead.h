@@ -60,6 +60,9 @@ public:
     int calcReadParms(_wkSeamReadWait* waits, bool& errOn, bool& failed, int errMode, const _wkSeamReadCall* calls,
                       int callNum);
     void addPos(const mm::Vec3& pos);
+    // SW2 (0x710087FD00, calcReadParms' only callee of its own): true when none of m_calls is the request's stream
+    // (same kind and map entry); placeholder name
+    bool fn_710087FD00(const _wkSeamReadWait& wait) const;
 
     unsigned int m_flags;                                // 0x0
     unsigned char pad_4[0xC];
@@ -97,7 +100,13 @@ public:
     unsigned short m_mpfPoliMinId;                       // 0x5FC: the smallest one
     unsigned short pad_5FE[5];                           // 0x5FE: begin sets 0, 0xFFFF, 0, 0, 0
     unsigned short m_stockMpfPoliCnt;                    // 0x608
-    unsigned char pad_60A[0x22];
+    unsigned char pad_60A[0x6];
+    // Switch 2 (0x10C0-0x10D8): calcReadParms keeps its arguments here, the streams being read and the requests it
+    // fills, and counts the requests (the names are not the original's)
+    const _wkSeamReadCall* m_calls;
+    int m_callNum;
+    _wkSeamReadWait* m_waits;
+    int m_waitNum;
     unsigned char pad_62C[0x2];                          // the constructor clears it
     unsigned char pad_62E[0x2];
     wkSeamReadPacDataInf* m_pacData;                     // 0x630

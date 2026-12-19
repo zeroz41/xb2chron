@@ -18,10 +18,7 @@
 // while it waits for a pool slot: it tail-calls an SDK function with 100000 (a sleep, by its use in wait loops).
 void fn_7100AD01F0();
 
-// What the source plug-in node's +0x28 slot 12 clears (14 bytes; the names are not the original's).
-struct TUnk_ACE5D0Out {
-    AkUInt16 m_aValues[7];
-};
+// TUnk_ACE5D0Out (the 14-byte record the device and the sinks keep) is in IAkPlugin.h.
 
 // The source plug-in node's +0x30 base (sub-table lbl_7100E5FE50+0x2F8): what its +0x28 slot 1 hands out, answered
 // from the voice's game object. Slots are named after the node's overriders (lead, not applied: the SDK's
@@ -246,7 +243,7 @@ public:
     // the device notification when the main output has no usable speaker setup.
     TUnk_E602B8();
     virtual ~TUnk_E602B8() {}  // fn_7100AD0680 (D0 fn_7100AD0690)
-    virtual AkUInt32 fn_7100AD06A0();  // the output's channel count
+    virtual AkInt32 fn_7100AD06A0();  // the output's channel count (signed: the platform sink's Init tests it with > 5 as int)
     // fn_7100AD04E0 calls it when the device or its channel count changed: with platform setting +0xF4 set, tells
     // fn_71009D2B00 whether a 2-channel device is the TV or external output (body not written).
     virtual void fn_7100AD06C0(AkUInt32 in_uChannelCount);

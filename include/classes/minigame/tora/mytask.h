@@ -39,7 +39,7 @@ public:
     ~mytask();
     void reset();
     void* entry();
-    void remove(void* task);
+    void remove(void* node);
     void executeMove();
     void executeDraw();
     void* enum_next(void* task);

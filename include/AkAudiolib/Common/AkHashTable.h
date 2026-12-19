@@ -12,7 +12,7 @@
 // the type names below are roles (the names are not the original's) and the functions stay fn_<addr>.
 
 // Allocator object at lbl_71011CAE80 (0x48 bytes) the pool takes its dependency blocks from.
-struct AkJobAllocator;
+class AkJobAllocator;
 extern AkJobAllocator g_akJobAllocator;  // lbl_71011CAE80 (the name is not the original's)
 
 // One 0x38-byte slot of the pool. m_state counts up as the slot is taken (its low 12 bits nonzero = in use) and
@@ -70,6 +70,10 @@ public:
     // "CAkLEngine::SendHWSourcesCommands::PreProcess" job; the name is not the original's).
     template <typename F>
     static AkJobResult AkMakeJobNow(F in_func, const char* in_pszName);
+    // The same with the slot's argument in_uArg (fn_7100AD69B0 passes 17 and a null name; the name is not the
+    // original's).
+    template <typename F>
+    static AkJobResult AkMakeJobNow(F in_func, const char* in_pszName, AkUInt32 in_uArg);
 
     unsigned int m_result;
     unsigned long long m_handle;
@@ -112,6 +116,9 @@ struct AkHashTableBase;  // below
 void fn_7100A2B310(AkHashTableBase<AkUInt64>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
 // Empties a 64-bit-key table: clears every occupied flag and the count (nothing for a table without a block).
 void fn_7100A2B360(AkHashTableBase<AkUInt64>* io_pTable);
+// fn_7100A2AD40 / fn_7100A2AEA0 for the 64-bit-key tables (fn_7100A2B5A0 not written).
+AkInt32 fn_7100A2B440(AkHashTableBase<AkUInt64>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+AkInt32 fn_7100A2B5A0(AkHashTableBase<AkUInt64>* io_pTable, AkUInt64 in_key);
 void fn_7100A2B3B0(void* io_pTable, void* in_pArg1, void* in_pArg2);
 void fn_7100A2B760(void* io_pTable, unsigned int in_uArg1);
 void fn_7100A2B920(void* io_pTable, void* in_pArg1);
@@ -120,6 +127,30 @@ AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* nam
 // How many jobs of type in_uType may run at once (the lower engine splits its voice graph into at most that many jobs
 // and calls more than one parallel; role unproven).
 AkUInt32 fn_7100A214F0(AkUInt32 in_uType);
+
+// The job pool's settings (0x28 bytes; the pool keeps a copy at lbl_71011CAD68, unit_7100A1EDE0's .bss). Role names
+// (inferred from the SDK's AkJobMgrSettings: worker request callback, three per-type worker limits, memory slab count
+// and size, client data); the names are not the original's.
+struct TUnk_1CAD68 {
+    // Asks the platform for in_uWorkers workers of a job type (null: every job runs on the caller's thread).
+    typedef void (*RequestWorkers)(void* in_pfnWorker, AkUInt32 in_eJobType, AkUInt32 in_uWorkers, void* in_pClientData);
+    RequestWorkers m_fnRequestWorkers;  // +0x0
+    AkUInt32 m_uMaxActiveWorkers[3];    // +0x8
+    AkUInt32 m_uNumMemorySlabs;         // +0x14
+    AkUInt32 m_uMemorySlabSize;         // +0x18
+    void* m_pClientData;                // +0x20
+};
+// lbl_71011CAD68: the settings the pool was set up with (proposed name g_jobMgrSettings, not the original's).
+extern TUnk_1CAD68 g_jobMgrSettings;
+// lbl_71011CAE40: the worker limit per job type the pool uses (proposed name, not the original's).
+extern AkUInt32 g_uJobMgrMaxWorkers[3];
+// lbl_71011CAE78: set by the pool's init (fn_7100A211B0), cleared by its term (fn_7100A21380); proposed name.
+extern bool g_bJobMgrInitialized;
+// The default settings: no worker callback, no worker limits, one memory slab of 0x1000 bytes (callers
+// fn_71009D1200, fn_71009D1490).
+void fn_7100A21190(TUnk_1CAD68& out_settings);
+// Whether the job pool is set up (g_bJobMgrInitialized; callers fn_71009D1520, fn_71009D1AC0).
+bool fn_7100A214E0();
 // The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A21C00 takes 0x3000 bytes of
 // pool 5 for the job pool (AK_Success or the init stops), fn_7100A21C80 clears lbl_71011CB0D8 and frees it
 // (fn_7100A21CA0). Not written; roles unproven.
@@ -131,48 +162,10 @@ class TUnk_E5F250;   // unit_7100AB7B20.h
 class TUnk_E601B8;   // unit_7100ACD620.h
 class TUnk_E60148;   // unit_7100ACD620.h
 struct TUnk_A3FA40;  // unit_7100ABA820.h
+class TUnk_A2AB10;   // below
 
-// An input of a mixing node (TUnk_E5F250's m_pInputs list; type not recovered): the next one at +0x18, the node it
-// feeds at +0x140 and a state at +0x1A4 (0 for the input the effect contexts use). Named after its accessor; the
-// names are not the original's.
-class TUnk_A29DC0 {
-public:
-    // The channel configuration of the node it feeds.
-    AkChannelConfig fn_7100A29DC0();
-    // Accessors the mixer-input context (unit_71009D4A80) calls (bodies in unit_7100A276B0):
-    TUnk_E5F358* fn_7100A2A390();  // m_pTarget
-    TUnk_E601B8* fn_7100A2A3A0();  // m_pOwner's slot 12 (the voice information)
-    TUnk_E60148* fn_7100A2A3B0();  // m_pOwner (the game-object information)
-
-private:
-    AkUInt8 pad_0[0x18];
-
-public:
-    TUnk_A29DC0* m_pNext;  // +0x18
-
-private:
-    AkUInt8 pad_20[0x118];
-
-public:
-    // +0x138: the mixing node it comes from (its m_pCtx is the voice context; fn_7100A2A3A0 calls its slot 12; the
-    // name is not the original's)
-    TUnk_E5F250* m_pOwner;
-    TUnk_E5F358* m_pTarget;  // +0x140: the node it feeds (the name is not the original's)
-
-private:
-    AkUInt8 pad_148[0x8];
-
-public:
-    // +0x150: what the mixer-input context's slots 3 / 4 get and set (role from that pair; the name is not the
-    // original's)
-    void* m_pUserData;
-
-private:
-    AkUInt8 pad_158[0x4C];
-
-public:
-    AkUInt32 m_uState;  // +0x1A4 (role unproven; the name is not the original's)
-};
+// An input of a mixing node (TUnk_E5F250's m_pInputs list): defined in unit_7100A276B0.h, which holds its entries.
+class TUnk_A29DC0;
 
 // Two float matrices of in_uNumOut rows of in_uNumIn values (rows padded to 4 floats) in one pool-5 block: m_pFirst
 // is the block, m_pSecond its second half (inferred a previous/next speaker-volume matrix pair; fn_7100A2A600's
@@ -194,7 +187,7 @@ public:
 class TUnk_A70410;  // unit_71009F6DB0.h
 // The bus a handle is on (unit_71009F7060.h; its slots 64..66 and 90 are called here).
 class TUnk_E59980;
-class TUnk_A6D000Item;     // unit_7100A6C1C0.h
+struct TUnk_A0B8D0;         // unit_7100A02D00.h (the entry list fn_7100A6D000 hands out)
 struct TUnk_A4AA70Result;  // unit_7100A48490.h
 
 // A mixing node's member at +0x68 (TUnk_E5F2D0; destroyed by fn_7100A2A770): a handle on a bus (+0, null when none;
@@ -228,7 +221,7 @@ public:
     AkChannelConfig fn_7100A2AA20();
 
     // The bus's slot 65 for the game object (null without a bus).
-    TUnk_A6D000Item* fn_7100A2AA40();
+    TUnk_A0B8D0* fn_7100A2AA40();
     // The bus's slot 64 for effect in_uIndex and the game object; without a bus out_result is emptied.
     void fn_7100A2AA60(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result);
     // The bus's slot 66 for a plug-in media (the media id, -1 without a bus).
@@ -269,7 +262,9 @@ struct AkHashTableBase {
     AkUInt32 m_uNumUsed;     // +0x1C
     AkUInt16 m_uValueSize;   // +0x20
     AkUInt16 m_uValueAlign;  // +0x22
-    AkUInt32 m_uMemTag;      // +0x24: 28 on construction and set-up (role unproven)
+    // +0x24: 28 on construction and set-up; fn_7100A2ACB0 grows the table once m_uNumUsed + 1 reaches
+    // m_uNumSlots * this / 32, so it reads as the maximum load in 32ths (the name predates that reading).
+    AkUInt32 m_uMemTag;
 };
 
 // Sets a table up (no block for a reserve of 0): AK_Success, AK_InsufficientMemory without a block.
@@ -277,6 +272,13 @@ AKRESULT fn_7100A2AB50(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAll
                        AkUInt32 in_uValueSize, AkUInt32 in_uValueAlign);
 // Gives the block back to the allocator (nothing for a table without one).
 void fn_7100A2AC60(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+// Moves the entries into a block twice the size (2 slots for an empty table): the new slot count, -1 without a block.
+AkInt32 fn_7100A2AD40(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+// Inserts in_key (robin-hood order, shifting the following run) and answers its slot (not written).
+AkInt32 fn_7100A2AEA0(AkHashTableBase<AkUInt32>* io_pTable, AkUInt32 in_key);
+// Inserts in_key (growing the table through fn_7100A2AD40 when it is full) and answers its value, null without memory
+// (not written). TUnk_A29DC0's table keeps 4-byte values (entry indices), hence the value type.
+AkUInt32* fn_7100A2ACB0(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc, AkUInt32 in_key);
 // Empties slot in_uIndex and moves the following entries of its run back (backward-shift deletion).
 bool fn_7100A2B060(AkHashTableBase<AkUInt32>* io_pTable, AkUInt32 in_uIndex);
 
@@ -309,6 +311,8 @@ extern bool g_bVoiceCmdQueueFull;
 // fn_7100A221E0 (role unproven).
 void fn_7100A22000();
 void fn_7100A21FD0();
+// Runs the voice commands queued at lbl_71011CB0F0 (0x344 bytes, not written; role unproven).
+void fn_7100A221E0();
 
 // Takes a pool slot for a job whose work object takes in_uSize bytes aligned to in_uAlign: the slot keeps the block
 // (out_ppMem) and in_pszName, out_pJob gets its handle (callers name the jobs "CAkAudioMgr::BeginPerform" etc.).
@@ -380,6 +384,13 @@ AkJobResult AkJobResult::AkMakeJobAfter(F in_func, const char* in_pszName, AkUIn
 template <typename F>
 AkJobResult AkJobResult::AkMakeJobNow(F in_func, const char* in_pszName) {
     AkJob job = AkMakeJob(in_func, in_pszName);
+    return AkJobResult(static_cast<AkJob&&>(job), 1);
+}
+
+// The name is not the original's.
+template <typename F>
+AkJobResult AkJobResult::AkMakeJobNow(F in_func, const char* in_pszName, AkUInt32 in_uArg) {
+    AkJob job = AkMakeJob(in_func, in_pszName, in_uArg);
     return AkJobResult(static_cast<AkJob&&>(job), 1);
 }
 

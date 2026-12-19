@@ -13,7 +13,8 @@ class MsgFxBuff : public ::fw::Message {
 public:
     static const unsigned int ID = 0x1000051;  // Switch 2's (fw/Message.h)
     unsigned char pad_8[0x8];
-    GfObj* pad_10;  // the object procMsgFxBuff hands effectStart (EffectSetUp::pad_20)
+    // the object procMsgFxBuff hands effectStart (EffectSetUp::m_casterObj; the name is not the original's)
+    GfObj* m_casterObj;
 };
 
 }  // namespace gf

@@ -24,29 +24,29 @@ using namespace gf;
 
 typedef std::vector<GfWaveBattleObjWatcher::Slot*, mm::mtl::StlAllocator<GfWaveBattleObjWatcher::Slot*> > SlotList;
 
-int fn_7100568D60(GF_OBJ_HANDLE* handle) {
+int fn_7100568D60(gf::GF_OBJ_HANDLE* handle) {
     return GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556E20(handle);
 }
 
-GF_OBJ_HANDLE* fn_7100568DA0(int id) {
+gf::GF_OBJ_HANDLE* fn_7100568DA0(int id) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556F50(id);
     if (slot) {
         return slot->m_handle;
     }
-    return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
 }
 
 bool fn_7100568DF0(int id) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556F50(id);
-    return slot && slot->m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    return slot && slot->m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
 }
 
-bool fn_7100568E40(GF_OBJ_HANDLE* handle, mm::Vec3& pos) {
+bool fn_7100568E40(gf::GF_OBJ_HANDLE* handle, mm::Vec3& pos) {
     return btl::Misc::GetObjectTransform(handle, pos, btl::Misc::TRANS_TYPE(0));
 }
 
 // the slot index of the target of the object in handle's slot (-1 when it has no slot or no property)
-int fn_7100568E50(GF_OBJ_HANDLE* handle) {
+int fn_7100568E50(gf::GF_OBJ_HANDLE* handle) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
     if (!slot || !slot->m_property) {
         return -1;
@@ -55,7 +55,7 @@ int fn_7100568E50(GF_OBJ_HANDLE* handle) {
     return GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556E20(target->m_target);
 }
 
-float fn_7100568EC0(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target) {
+float fn_7100568EC0(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target) {
     mm::Vec3 pos;
     mm::Vec3 targetPos;
     if (!btl::Misc::GetObjectTransform(handle, pos, btl::Misc::TRANS_TYPE(0)) ||
@@ -79,7 +79,7 @@ int fn_7100568F40() {
 }
 
 // inline (the name is not the original's): the enemy in handle's slot, none for a party member's or an empty one
-static GfComPropertyWaveEnemy* getSlotEnemy(GF_OBJ_HANDLE* handle) {
+static GfComPropertyWaveEnemy* getSlotEnemy(gf::GF_OBJ_HANDLE* handle) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
     if (slot == nullptr || !slot->isEnemy()) {
         return nullptr;
@@ -88,8 +88,8 @@ static GfComPropertyWaveEnemy* getSlotEnemy(GF_OBJ_HANDLE* handle) {
 }
 
 // inline (the name is not the original's): the property of handle's object as a wave enemy's, none for another kind
-static GfComPropertyWaveEnemy* getObjEnemy(GF_OBJ_HANDLE* handle) {
-    if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+static GfComPropertyWaveEnemy* getObjEnemy(gf::GF_OBJ_HANDLE* handle) {
+    if (handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return nullptr;
     }
     GfObj* obj = GfObjUtil::getObj(handle);
@@ -116,7 +116,7 @@ static bool isSlotDown(GfWaveBattleObjWatcher::Slot* slot) {
 }
 
 // AI_GetAimCharacterNum's twin: how many on the other side target handle
-int fn_7100569020(GF_OBJ_HANDLE* handle) {
+int fn_7100569020(gf::GF_OBJ_HANDLE* handle) {
     int num = 0;
     SlotIndexList list;
     if (fn_7100569120(list, handle, 0, 2) > 0) {
@@ -133,7 +133,7 @@ int fn_7100569020(GF_OBJ_HANDLE* handle) {
 
 // btl::Utility::GetCharacterList's twin: the slot indices of one side (mode 0 the other side's, 1 handle's own, 2 the
 // party's) into list; flags 0x2 skips the downed, 0x40 handle itself
-int fn_7100569120(SlotIndexList& list, GF_OBJ_HANDLE* handle, int mode, unsigned int flags) {
+int fn_7100569120(SlotIndexList& list, gf::GF_OBJ_HANDLE* handle, int mode, unsigned int flags) {
     int begin = 0;
     int end = 5;
     if (mode != 2) {
@@ -161,7 +161,7 @@ int fn_7100569120(SlotIndexList& list, GF_OBJ_HANDLE* handle, int mode, unsigned
 }
 
 // AI_GetHpPercent's twin (a party member's is not asked here)
-float fn_7100569450(GF_OBJ_HANDLE* handle) {
+float fn_7100569450(gf::GF_OBJ_HANDLE* handle) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
     if (slot && slot->isUsed()) {
         if (slot->m_id < 6) {
@@ -177,7 +177,7 @@ float fn_7100569450(GF_OBJ_HANDLE* handle) {
 }
 
 // AI_GetLevel's twin
-int fn_71005694E0(GF_OBJ_HANDLE* handle) {
+int fn_71005694E0(gf::GF_OBJ_HANDLE* handle) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
     if (slot && slot->isUsed()) {
         if (slot->m_id < 6) {
@@ -193,7 +193,7 @@ int fn_71005694E0(GF_OBJ_HANDLE* handle) {
 }
 
 // AI_StartActionArts's twin: takes arts entry arts (the target is not asked)
-bool fn_7100569570(GF_OBJ_HANDLE* handle, int arts, int arg) {
+bool fn_7100569570(gf::GF_OBJ_HANDLE* handle, int arts, int arg) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -203,7 +203,7 @@ bool fn_7100569570(GF_OBJ_HANDLE* handle, int arts, int arg) {
 }
 
 // AI_IsAngry's twin: the attribute change's 0x14
-bool fn_71005695F0(GF_OBJ_HANDLE* handle) {
+bool fn_71005695F0(gf::GF_OBJ_HANDLE* handle) {
     GfComPropertyWaveEnemy* enemy = getObjEnemy(handle);
     if (enemy) {
         return enemy->fn_71005B8840();
@@ -212,7 +212,7 @@ bool fn_71005695F0(GF_OBJ_HANDLE* handle) {
 }
 
 // AI_SetAngry's twin
-bool fn_7100569660(GF_OBJ_HANDLE* handle, float time) {
+bool fn_7100569660(gf::GF_OBJ_HANDLE* handle, float time) {
     GfComPropertyWaveEnemy* enemy = getObjEnemy(handle);
     if (enemy) {
         enemy->fn_71005B8830(time);
@@ -222,7 +222,7 @@ bool fn_7100569660(GF_OBJ_HANDLE* handle, float time) {
 }
 
 // actionBladeSend: an enemy blade (chara data kind 1) leaves its move
-bool fn_71005696F0(GF_OBJ_HANDLE* handle) {
+bool fn_71005696F0(gf::GF_OBJ_HANDLE* handle) {
     GfComPropertyWaveEnemy* enemy = getObjEnemy(handle);
     if (enemy && enemy->m_chrData->m_kind == 1) {
         enemy->fn_71005B99C0();
@@ -249,7 +249,7 @@ int fn_7100569780() {
 }
 
 // AI_TurnTarget's twin: the enemy turns to its target, flattened onto the ground plane
-bool fn_7100569880(GF_OBJ_HANDLE* handle) {
+bool fn_7100569880(gf::GF_OBJ_HANDLE* handle) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -266,12 +266,12 @@ bool fn_7100569880(GF_OBJ_HANDLE* handle) {
 }
 
 // AI_StartMoveTarget's twin: chase the target at distance
-bool fn_7100569990(GF_OBJ_HANDLE* handle, float distance, float speed) {
+bool fn_7100569990(gf::GF_OBJ_HANDLE* handle, float distance, float speed) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
-    GF_OBJ_HANDLE* target = enemy->m_target->m_target;
+    gf::GF_OBJ_HANDLE* target = enemy->m_target->m_target;
     enemy->m_moveType = 0;
     enemy->m_moveValue0 = distance;
     enemy->m_moveValue1 = speed;
@@ -282,7 +282,7 @@ bool fn_7100569990(GF_OBJ_HANDLE* handle, float distance, float speed) {
 }
 
 // AI_StartMoveFront's twin: to distance in front of the target (its matrix's z axis)
-bool fn_7100569A50(GF_OBJ_HANDLE* handle, float distance, float time) {
+bool fn_7100569A50(gf::GF_OBJ_HANDLE* handle, float distance, float time) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -301,7 +301,7 @@ bool fn_7100569A50(GF_OBJ_HANDLE* handle, float distance, float time) {
 }
 
 // AI_StartMoveLeft's twin: the front turned a quarter about y
-bool fn_7100569B30(GF_OBJ_HANDLE* handle, float distance, float time) {
+bool fn_7100569B30(gf::GF_OBJ_HANDLE* handle, float distance, float time) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -321,7 +321,7 @@ bool fn_7100569B30(GF_OBJ_HANDLE* handle, float distance, float time) {
 }
 
 // AI_StartMoveRight's twin
-bool fn_7100569C90(GF_OBJ_HANDLE* handle, float distance, float time) {
+bool fn_7100569C90(gf::GF_OBJ_HANDLE* handle, float distance, float time) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -341,7 +341,7 @@ bool fn_7100569C90(GF_OBJ_HANDLE* handle, float distance, float time) {
 }
 
 // AI_StartMoveBack's twin
-bool fn_7100569DF0(GF_OBJ_HANDLE* handle, float distance, float time) {
+bool fn_7100569DF0(gf::GF_OBJ_HANDLE* handle, float distance, float time) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -360,7 +360,7 @@ bool fn_7100569DF0(GF_OBJ_HANDLE* handle, float distance, float time) {
 }
 
 // AI_StartMoveBackward's twin
-bool fn_710056A0D0(GF_OBJ_HANDLE* handle, float distance, float time) {
+bool fn_710056A0D0(gf::GF_OBJ_HANDLE* handle, float distance, float time) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -375,7 +375,7 @@ bool fn_710056A0D0(GF_OBJ_HANDLE* handle, float distance, float time) {
 }
 
 // AI_MoveStop's twin: an enemy drops its nav goal (a party member's property is looked up but not stopped)
-bool fn_710056A190(GF_OBJ_HANDLE* handle, bool flag) {
+bool fn_710056A190(gf::GF_OBJ_HANDLE* handle, bool flag) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
     if (slot && slot->isUsed()) {
         GfObj* obj = slot->m_property->getObj();
@@ -389,7 +389,7 @@ bool fn_710056A190(GF_OBJ_HANDLE* handle, bool flag) {
 }
 
 // AI_GetAutoAttackState's twin: whether it is attacking (an enemy's m_flags bit 3, a member's m_state bit 2)
-int fn_710056A420(GF_OBJ_HANDLE* handle) {
+int fn_710056A420(gf::GF_OBJ_HANDLE* handle) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
     if (slot && slot->isUsed()) {
         GfObj* obj = slot->m_property->getObj();
@@ -402,7 +402,7 @@ int fn_710056A420(GF_OBJ_HANDLE* handle) {
 }
 
 // AI_GetTargetDirection's twin: works the angle out but answers 3 for every direction
-int fn_710056A4F0(GF_OBJ_HANDLE* target, GF_OBJ_HANDLE* handle) {
+int fn_710056A4F0(gf::GF_OBJ_HANDLE* target, gf::GF_OBJ_HANDLE* handle) {
     mm::Vec3 targetPos;
     mm::Vec3 pos;
     mm::Vec3 dir;
@@ -416,7 +416,7 @@ int fn_710056A4F0(GF_OBJ_HANDLE* target, GF_OBJ_HANDLE* handle) {
 }
 
 // AI_CheckCharacterNum's twin: how many of one side handle stands at direction of (every one at 3, as above)
-int fn_710056A580(GF_OBJ_HANDLE* handle, int direction, int mode) {
+int fn_710056A580(gf::GF_OBJ_HANDLE* handle, int direction, int mode) {
     int num = 0;
     SlotIndexList list;
     if (fn_7100569120(list, handle, mode, 0x42) > 0) {
@@ -441,7 +441,7 @@ int fn_710056A580(GF_OBJ_HANDLE* handle, int direction, int mode) {
 
 // AI_IsEnableArts's twin: a party member always may; an enemy with m_flags bit 2 when its target (or the target
 // slot's) is up
-bool fn_710056A6C0(GF_OBJ_HANDLE* handle, int arts, int target) {
+bool fn_710056A6C0(gf::GF_OBJ_HANDLE* handle, int arts, int target) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
     if (slot == nullptr || !slot->isUsed()) {
         return false;
@@ -453,7 +453,7 @@ bool fn_710056A6C0(GF_OBJ_HANDLE* handle, int arts, int target) {
     if (!(enemy->m_flags & 4)) {
         return false;
     }
-    GF_OBJ_HANDLE* targetHandle = enemy->m_target->m_target;
+    gf::GF_OBJ_HANDLE* targetHandle = enemy->m_target->m_target;
     if (target >= 0) {
         GfWaveBattleObjWatcher::Slot* targetSlot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556F50(target);
         if (targetSlot) {
@@ -468,8 +468,8 @@ bool fn_710056A6C0(GF_OBJ_HANDLE* handle, int arts, int target) {
 
 // whether handle's object is up: true for one with no slot, by its property for the party, the enemies and the
 // gimmick at 66
-bool fn_710056A7C0(GF_OBJ_HANDLE* handle) {
-    if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+bool fn_710056A7C0(gf::GF_OBJ_HANDLE* handle) {
+    if (handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return false;
     }
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
@@ -493,7 +493,7 @@ bool fn_710056A7C0(GF_OBJ_HANDLE* handle) {
 }
 
 // AI_IsEnableArtsByID's twin: looks the arts id up among the enemy's 16, then asks fn_710056A6C0's question
-bool fn_710056A8A0(GF_OBJ_HANDLE* handle, int id, int target) {
+bool fn_710056A8A0(gf::GF_OBJ_HANDLE* handle, int id, int target) {
     GfComPropertyWaveEnemy* enemy = getSlotEnemy(handle);
     if (enemy == nullptr) {
         return false;
@@ -507,7 +507,7 @@ bool fn_710056A8A0(GF_OBJ_HANDLE* handle, int id, int target) {
     return fn_710056A6C0(handle, index, target);
 }
 
-bool fn_710056AAE0(GF_OBJ_HANDLE* handle, mm::Vec3& point) {
+bool fn_710056AAE0(gf::GF_OBJ_HANDLE* handle, mm::Vec3& point) {
     return GfGameUtil::getGmkTargetPointPos(point, handle);
 }
 

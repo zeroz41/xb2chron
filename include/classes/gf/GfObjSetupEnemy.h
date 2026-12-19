@@ -40,7 +40,7 @@ public:
     unsigned int pad_b4;  // 0xbc
     unsigned int m_bladeId;  // 0xc0
     unsigned char pad_c4[0x4];
-    SDataBlade* pad_c0;  // 0xc8
+    SDataBlade* m_sdataBlade;  // 0xc8: DataParamAcc copies it to its m_sdataBlade (the name is not the original's)
 };
 }  // namespace gf
 

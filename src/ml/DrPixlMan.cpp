@@ -1114,11 +1114,12 @@ void DrPixlPostMan::resetColorBuff() {
     if (m_shadowRaytrace != nullptr) {
         m_shadowRaytrace->resetColorBuff();
     }
-    if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_iblColorMode == 2) {
-        return;
-    }
+    // Switch 2 resets the depth of field before the colour-mode check (Switch 1: after it)
     if (m_depthOfField != nullptr) {
         m_depthOfField->resetColorBuff();
+    }
+    if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_iblColorMode == 2) {
+        return;
     }
     if (m_motionBlur != nullptr) {
         m_motionBlur->calcBludBuffColorBuff();
@@ -1670,35 +1671,12 @@ GrlDepthFormat DrPixlFormat::s_ShadowFormat = static_cast<GrlDepthFormat>(0x32);
 
 float DrPixlPostObjBloom::BLOOMTEX_SCALE = 0.25f;
 
-void DrPixlPostObjBloom::resetColorBuff(bool all) {
-    DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
-    float width;
-    float height;
-    if (parm->m_reduction) {
-        DrMan* drMan = DrMan::getIns();
-        float scale = parm->m_bloomReductionScale[0];
-        if (drMan->m_qualityMode == 0) {
-            width = scale * parm->m_bloomAspect[0];
-            height = parm->m_bloomReductionScale[1] * parm->m_bloomAspect[1];
-            DrMan::ViewInfo* view = m_drMan->m_curViewInfo;
-            float screen = (scale * (float)view->m_captureWidth) / (scale * (float)view->m_captureHeight);
-            float target = (parm->m_bloomAspect[0] / parm->m_bloomAspect[1]) * screen;
-            if (screen < target) {
-                height *= target / screen;
-            } else {
-                width *= screen / target;
-            }
-        } else {
-            width = scale;
-            height = parm->m_bloomReductionScale[1];
-        }
-    } else {
-        width = 1.0f;
-        height = 1.0f;
-    }
+// Switch 2 dropped Switch 1's DrPixlPostParm reduction scaling and inlines this into both callers (no out-of-line
+// copy; 0x7100856DB0 is createBloomTexture: the same prologue and setTextureInfo calls as Switch 1's)
+inline void DrPixlPostObjBloom::resetColorBuff(bool all) {
     DrMan::ViewInfo* view = m_drMan->m_curViewInfo;
-    createBloomTexture(width * ((float)view->m_captureWidth * BLOOMTEX_SCALE),
-                       height * (BLOOMTEX_SCALE * (float)view->m_captureHeight), all);
+    createBloomTexture((float)view->m_width * BLOOMTEX_SCALE, (float)view->m_height * BLOOMTEX_SCALE,
+                       all);
 }
 
 void DrPixlPostObjDepthofField::resetColorBuff() {
@@ -1824,7 +1802,8 @@ void DrPixlPostObjBloom::calcRender() {
     if (m_bloomType != type) {
         BLOOMTEX_SCALE = type == 1 ? 0.25f : 0.5f;
         releaseColorBuff(true);
-        resetColorBuff(true);
+        // Switch 2 passes false here (Switch 1: true)
+        resetColorBuff(false);
         m_flags |= 1;
         m_bloomType = type;
     }
@@ -2599,6 +2578,13 @@ DrPixlPostObjHistgram::~DrPixlPostObjHistgram() {
     }
 }
 
+DrPixlPostObjFxAA::DrPixlPostObjFxAA(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
+    : DrPixlPostObj(drMan, pixlMan, postMan) {
+    m_target = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_width = m_drMan->m_curViewInfo->m_width;
+    m_height = m_drMan->m_curViewInfo->m_height;
+}
+
 DrPixlPostObjFxAA::~DrPixlPostObjFxAA() {
     if (m_target != nullptr) {
         delete m_target;
@@ -2936,52 +2922,10 @@ void DrPixlShadowMan::releaseTexWork() {
 }
 
 DrPixlShadowObj* DrPixlShadowMan::createDirCacheShadow(DrLightObj* light, int sizeType) {
-    float size;
-    switch (sizeType) {
-    case 1:
-        size = 128.0f;
-        break;
-    case 2:
-        size = 256.0f;
-        break;
-    case 3:
-        size = 512.0f;
-        break;
-    case 4:
-        size = 1024.0f;
-        break;
-    case 5:
-        size = 1536.0f;
-        break;
-    case 6:
-        size = 2048.0f;
-        break;
-    default:
-        size = 64.0f;
-        break;
-    }
-    TexWork* work = nullptr;
-    for (int i = 0; i < 16; i++) {
-        if (m_texWork[i].m_useCount == 0) {
-            if (work == nullptr) {
-                work = &m_texWork[i];
-            }
-        } else if (m_texWork[i].m_type == 1 && m_texWork[i].m_size == size) {
-            m_texWork[i].m_useCount++;
-            work = &m_texWork[i];
-            goto found;
-        }
-    }
+    TexWork* work = fn_7100861700(sizeType, 1);
     if (work == nullptr) {
         return nullptr;
     }
-    DrMan::getIns();
-    work->setTextureInfo(size, size, DrPixlFormat::s_ShadowFormat, false, 0);
-    work->m_size = size;
-    work->m_index = sizeType;
-    work->m_type = 1;
-    work->m_useCount = 1;
-found:
     DrPixlShadowObjDir* obj = new (m_drMan->m_resHandle, nullptr, 0) DrPixlShadowObjDir(m_drMan);
     obj->m_depthTarget = work;
     obj->pad_4A = 0;
@@ -2997,51 +2941,10 @@ found:
 }
 
 DrPixlShadowObj* DrPixlShadowMan::createSptShadow(DrLightObj* light, int sizeType) {
-    float size;
-    switch (sizeType) {
-    case 1:
-        size = 128.0f;
-        break;
-    case 2:
-        size = 256.0f;
-        break;
-    case 3:
-        size = 512.0f;
-        break;
-    case 4:
-        size = 1024.0f;
-        break;
-    case 5:
-        size = 1536.0f;
-        break;
-    case 6:
-        size = 2048.0f;
-        break;
-    default:
-        size = 64.0f;
-        break;
-    }
-    TexWork* work = nullptr;
-    for (int i = 0; i < 16; i++) {
-        if (m_texWork[i].m_useCount == 0) {
-            if (work == nullptr) {
-                work = &m_texWork[i];
-            }
-        } else if (m_texWork[i].m_type == 2 && m_texWork[i].m_size == size) {
-            m_texWork[i].m_useCount++;
-            work = &m_texWork[i];
-            goto found;
-        }
-    }
+    TexWork* work = fn_7100861700(sizeType, 2);
     if (work == nullptr) {
         return nullptr;
     }
-    work->setTextureInfo(size, size, DrPixlFormat::s_ShadowFormat, false, 0);
-    work->m_type = 2;
-    work->m_size = size;
-    work->m_index = sizeType;
-    work->m_useCount = 1;
-found:
     DrPixlShadowObjSpt* obj = new (m_drMan->m_resHandle, nullptr, 0) DrPixlShadowObjSpt(m_drMan);
     obj->m_depthTarget = work;
     obj->pad_4A = 0;

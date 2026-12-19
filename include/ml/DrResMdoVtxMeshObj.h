@@ -30,8 +30,9 @@ public:
     // DrMdoCtlNom::callZSortNomRender, with whether the model has nodes
     void stmRender(bool);
     void setActive(bool active, unsigned int index);
-    // DrMdoCtlNom::dispOffUpdate/updateEtcMdl, with the model matrix and the frame's step
-    void update(const mm::Mat44& mtx, float step, float, float);
+    // DrMdoCtlNom::dispOffUpdate/updateEtcMdl, with the model matrix, the owner's m_length and the frame's step (the
+    // parameter names are not the original's)
+    void update(const mm::Mat44& mtx, float length, float step, float scale);
     void updateInit(const mm::Mat44& mtx, float step);
     void updateCount(float step);
     void updateUniform(const mm::Mat44& mtx, float step, float, float);

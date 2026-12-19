@@ -7,6 +7,12 @@
 namespace fw { class UpdateInfo; }
 
 namespace gf {
+// an attribute value and its name (the names are not the original's)
+struct AttributeName {
+    int value;
+    const char* name;
+};
+
 // table 0x7100B69D78
 class GfComBehaviorUI : public ::gf::GfComBehavior {
 public:

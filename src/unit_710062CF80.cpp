@@ -6,8 +6,34 @@
 
 namespace gf {
 
+TUnk_E43D70::Group::Group(mm::mtl::IAllocator* allocator, const mm::mtl::Vector<int>& sets)
+    : m_current(-1), m_selected(-1), m_third(-1), m_members(allocator), m_sets(sets) {
+    m_members.reserve(m_sets.size() + 1);
+}
+
 // out of line: TUnk_E43D70's destructor and constructor call it
 TUnk_E43D70::Group::~Group() {}
+
+void TUnk_E43D70::Group::fn_710062D1A0(const Member& member) {
+    m_members.push_back(member);
+}
+
+bool TUnk_E43D70::Group::fn_710062D620(unsigned int blade,
+                                       std::vector<unsigned int, mm::mtl::StlAllocator<unsigned int> >& list) {
+    if (blade != 0) {
+        for (Member& member : m_members) {
+            if (member.m_id == blade) {
+                list.reserve(m_members.size());
+                for (Member& each : m_members) {
+                    unsigned int id = each.m_id;
+                    list.push_back(id);
+                }
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
 void TUnk_E43D70::fn_710062D820() {
     new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E43D70(getAllocator(ALLOCATOR(0)));
@@ -17,6 +43,15 @@ void TUnk_E43D70::fn_710062D880() {
     if (s_instance != nullptr) {
         delete s_instance;
     }
+}
+
+TUnk_E43D70::TUnk_E43D70(GfAllocator* allocator) : m_allocator(allocator), m_groups(allocator) {
+    mm::mtl::Vector<int> sets(allocator);
+    sets.push_back(5);
+    Group group(m_allocator, sets);
+    group.fn_710062D1A0(Member(1113));
+    group.fn_710062D1A0(Member(1114));
+    m_groups.push_back(group);
 }
 
 TUnk_E43D70::~TUnk_E43D70() {

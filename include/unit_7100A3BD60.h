@@ -121,6 +121,10 @@ struct TUnk_1CB458 {
 };
 extern TUnk_1CB458 g_outputDevices;  // lbl_71011CB458 (proposed name)
 
+// Writes a copy of the label in_pszLabel (in_uSize characters, made zero-terminated) into the capture file of every
+// device that captures (TUnk_A03900::fn_7100A03E10; TUnk_1CA618::fn_71009DD060 calls it; role unproven).
+void fn_7100A400A0(const char* in_pszLabel, AkUInt32 in_uSize);
+
 // Called by the "CAkLEngine::SoftwarePerformEpilogue" job after its starvation check (not written; role unproven).
 void fn_7100A404E0();
 
@@ -131,6 +135,9 @@ void fn_7100A3E540();
 // The output device of in_deviceID in g_outputDevices (for id 0 the first device whose +0x2F5 flag is set; 0xE8
 // bytes, not written; fn_7100A22920 calls it; role unproven).
 TUnk_A3FA40* fn_7100A3FC40(AkUInt64 in_deviceID);
+// fn_7100A3E000 (0x170 bytes, not written): fills in the parts of an output id left 0 (fn_7100A3FC40 looks the device
+// up again with them; the return value is not used there; role unproven).
+void fn_7100A3E000(AkUInt32& io_uShareSet, AkUInt32& io_uDeviceID);
 // fn_7100A3ED80 (0x4D8 bytes; reads g_iAudioWaitTimeMs and g_uOutputState) with a first argument of 0 (8 bytes, not
 // written; fn_7100A22970 tail-calls it; role unproven).
 void fn_7100A3ED70();
@@ -171,7 +178,9 @@ public:
     virtual bool fn_7100A3C5D0() = 0;
     virtual void fn_7100A3C5E0() = 0;
 
-    AkUInt64 pad_8[3];
+    // +0x8: the next capture of the device's list (TUnk_A3FA40::m_pCapturesFirst; the name is not the original's)
+    TUnk_E5BE10* m_pNextItem;
+    AkUInt64 pad_10[2];
     TUnk_A04380 m_buffer;  // +0x20 (the name is not the original's)
 };
 
@@ -180,11 +189,14 @@ public:
 // 16 bits, format 1 and the device's channel setup). The names are not the original's.
 class TUnk_E5BE48 : public TUnk_E5BE10 {
 public:
+    // fn_7100A3C430 (not written): the buffer for the device's channels, the capture file of in_pszFile through the
+    // capture manager (fn_7100A3BD60 and fn_7100A3FD40 build it in pool 5).
+    TUnk_E5BE48(const char* in_pszFile, TUnk_A3FA40* in_pDevice);
     ~TUnk_E5BE48() override;                              // fn_7100A3C520 (D0 fn_7100A3C580)
     void fn_7100A3C5B0(AkAudioBuffer* in_pBuffer) override;  // mixes in_pBuffer into m_buffer
     bool fn_7100A3C5D0() override;  // whether a capture file is open
     void fn_7100A3C5E0() override;  // (not written) passes m_buffer's samples on
 
-    void* m_pCaptureFile;  // +0x50: closed by fn_7100A039A0 (role unproven; the name is not the original's)
+    TUnk_A03900* m_pCaptureFile;  // +0x50: closed by its fn_7100A039A0 (the name is not the original's)
 };
 #endif

@@ -284,17 +284,17 @@ void GfMenuObjEvTheater::MainListener::reciveEvent(const ui::EventData& event, u
         if (m_owner->m_title == 1 || m_owner->m_title == 2) {
             if (m_owner->m_settings[0].m_count == 1) {
                 if (id == 0x100 || id == 0x112 || id == 0x113) {
-                    request.pad_4 = 0xC;
+                    request.m_hour = 0xC;
                 }
                 if (id == 0xE6) {
-                    request.pad_4 = 5;
+                    request.m_hour = 5;
                 }
             } else if (m_owner->m_timezoneFromList) {
-                request.pad_4 = m_owner->pad_170;
+                request.m_hour = m_owner->pad_170;
             } else {
-                request.pad_4 = s_timezoneHours[m_owner->m_settings[0].m_value];
+                request.m_hour = s_timezoneHours[m_owner->m_settings[0].m_value];
             }
-            request.pad_6 = m_owner->m_weathers[m_owner->m_settings[1].m_value].m_weather;
+            request.m_weather = m_owner->m_weathers[m_owner->m_settings[1].m_value].m_weather;
             if (m_owner->m_settings.size() > 2) {
                 request.pad_5 = m_owner->m_settings[2].m_value;
             }
@@ -325,7 +325,7 @@ void GfMenuObjEvTheater::MainListener::reciveEvent(const ui::EventData& event, u
             request.pad_A[0] = first;
             request.pad_E = m_owner->pad_194;
         } else if (m_owner->m_title == 3 && id >= 0x159 && id <= 0x16E) {
-            request.pad_7 = s_elementTypes[m_owner->m_settings[0].m_value];
+            request.m_element = s_elementTypes[m_owner->m_settings[0].m_value];
             request.pad_8 = m_owner->m_settings[1].m_value;
             request.pad_9 = m_owner->m_settings[2].m_value;
         }

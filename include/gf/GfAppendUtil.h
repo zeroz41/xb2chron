@@ -19,7 +19,8 @@ public:
     static void setupActViewer(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int weaponId, unsigned int driverId,
                                unsigned int bladeId);
     static void setupExtraModel(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* owner);
-    static void setupBelonging(GF_OBJ_HANDLE* handle, unsigned int a, unsigned int b, unsigned int c, unsigned int d);
+    static void setupBelonging(GF_OBJ_HANDLE* handle, unsigned int boneR, unsigned int idR, unsigned int boneL,
+                               unsigned int idL);
     static void setupEnemy(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int enArrangeId, GF_OBJ_HANDLE* owner);
     static void setupEventActEnemy(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int enArrangeId);
     static void setupBelongingForDriver(GF_OBJ_HANDLE* handle, const GfInitParamDriver& param);

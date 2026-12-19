@@ -2,6 +2,7 @@
 #define CLASSES_EFFECT_SYSTEMMANAGER_H
 
 #include "mm/mtl/FixedVector.h"
+#include "mm/mtl/FixedArray.h"
 #include "classes/ml/threadval.h"
 #include "ptlib/forcefield/FfManager.h"
 #include "effect/SendParam.h"
@@ -47,7 +48,8 @@ public:
     // one bond (kizuna) line's points as the emitters read them: the emitter manager keeps two sets of eight
     // (fw::EffectManager::update hands each line's to updateKizunaPos; the field names are not the original's)
     struct KizunaWork {
-        mm::Vec3 m_points[20];
+        // a FixedArray as the emitters' (Switch 2's updateKizunaPos copies it with its out-of-line copy assignment)
+        mm::mtl::FixedArray<mm::Vec3, 20> m_points;
         unsigned long pad_140;
         bool pad_148[4][2];  // updateKizunaPos copies the first of each pair, then the second
         bool pad_150;
@@ -186,5 +188,11 @@ public:
     unsigned char m_clearAllCount;  // 0x1B034F es_clearall starts it, tail counts it up, MainLoop clears everything at 3
 };
 }  // namespace effect
+
+namespace ml {
+// the queue's copy (VALUE table slot 0, 0x71008AFBD0) copies no command: it only empties dst
+template <>
+void threadval<mm::mtl::FixedVector<effect::SystemManager::Command, 1152> >::VALUE::fn_7100BBFCE0(VALUE* dst) const;
+}  // namespace ml
 
 #endif

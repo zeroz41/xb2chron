@@ -54,7 +54,9 @@ public:
     DrResMdoPosInstAnm(const MdsInstAnmObj* obj, const unsigned char* names, const MdsPosKeepData* res);
     void setup(float frame);
     void update();
-    void getAnmMatrix(mm::Mat44* mtx, float frame) const;
+    // SW2 0x710087A900 fills a whole position (SW1/2.0.0 took the matrix): DrResMdoInstPartsAnm::getAnmMatrix
+    // tail-calls it where SW1 called getAnmMatrix(mtx, frame)
+    void getAnmMatrix(AnmPos* pos, float frame) const;
     // the matrix a set copy holds (the newest of the calculation copies DrMan::s_nTriStockIdx picks), else the
     // render copy's current one (SW2: 0x710087B230, DrResMdoInstPartsAnm::getMatrix's tail call; 2.0.0 names it)
     void getMatrix(mm::Mat44& mtx) const;

@@ -87,7 +87,7 @@ const char* MsWrapper::getTagParamListItemName(int group, int tag, int param, in
 
 // `value`, or 0 when it is not finite or is the fill pattern 0xCCCCCCCC (the helper's name is not the original's)
 static inline float validValue(float value) {
-    unsigned int bits = *reinterpret_cast<unsigned int*>(&value);
+    unsigned int bits = __builtin_bit_cast(unsigned int, value);
     return (bits & 0x7F800000) != 0x7F800000 && bits != 0xCCCCCCCC ? value : 0.0f;
 }
 
@@ -105,20 +105,21 @@ int RchaAnm::getValueInt(float frame) const {
 float RchaAnm::getValue(float frame) const {
     const unsigned int* data = m_buffer.m_size != 0 ? m_buffer.m_data : m_data;
     if (data == nullptr) {
-        return *reinterpret_cast<const float*>(&m_value);
+        return __builtin_bit_cast(float, m_value);
     }
     frame = frame < 0.0f ? 0.0f : frame;
     float lo = floorf(frame);
     float hi = ceilf(frame);
     if (!m_compressed) {
+        const float* values = reinterpret_cast<const float*>(data);
         if (hi >= (float)m_count) {
-            return reinterpret_cast<const float*>(data)[m_count - 1];
+            return values[m_count - 1];
         }
-        float first = reinterpret_cast<const float*>(data)[(unsigned int)lo];
+        float first = values[(unsigned int)lo];
         if (lo == hi) {
             return first;
         }
-        float second = reinterpret_cast<const float*>(data)[(unsigned int)hi];
+        float second = values[(unsigned int)hi];
         return validValue(first + (second - first) * (frame - lo));
     } else {
         unsigned int loFrame = (unsigned int)lo;
@@ -136,7 +137,7 @@ float RchaAnm::getValue(float frame) const {
                 unsigned int end = start + count;
                 if (loFrame >= start && end > loFrame) {
                     unsigned int word = ml::EdianUtil::read(*body);
-                    first = *reinterpret_cast<float*>(&word);
+                    first = __builtin_bit_cast(float, word);
                 }
                 if (hiFrame >= start && end > hiFrame) {
                     second = ml::EdianUtil::read(*body);
@@ -152,7 +153,7 @@ float RchaAnm::getValue(float frame) const {
                     if (loFrame > start) {
                         word -= ml::EdianUtil::read(diffs[loFrame - 1 - start]);
                     }
-                    first = *reinterpret_cast<float*>(&word);
+                    first = __builtin_bit_cast(float, word);
                 }
                 if (hiFrame >= start && end > hiFrame) {
                     second = ml::EdianUtil::read(*body);
@@ -171,7 +172,7 @@ float RchaAnm::getValue(float frame) const {
                 unsigned int end = start + count;
                 if (loFrame >= start && end > loFrame) {
                     unsigned int word = ml::EdianUtil::read(body[loFrame - start]);
-                    first = *reinterpret_cast<float*>(&word);
+                    first = __builtin_bit_cast(float, word);
                 }
                 if (hiFrame >= start && end > hiFrame) {
                     second = ml::EdianUtil::read(body[hiFrame - start]);
@@ -181,7 +182,7 @@ float RchaAnm::getValue(float frame) const {
                 start = end;
             }
         }
-        float last = *reinterpret_cast<float*>(&second);
+        float last = __builtin_bit_cast(float, second);
         float value;
         if (lo == hi || hi >= (float)m_count) {
             value = last;

@@ -34,7 +34,7 @@ const float s_scheduleAlpha[5] = {0.125f, 0.25f, 1.0f, 0.25f, 0.125f};
 
 GfMenuObjAnnounce::GfMenuObjAnnounce(unsigned int handle)
     : GfMenuObject(handle), pad_24(0), pad_28(0), m_imageIndex(0), m_seq(this), m_mainSeq(this), m_selectList(nullptr),
-      m_cursor(nullptr), m_idList(nullptr), pad_308(0), pad_30C(false), pad_310(0) {
+      m_cursor(nullptr), m_idList(nullptr), pad_308(0), pad_30C(false), m_openLayout(0) {
     m_idList = GfMenuIDList::create();
 }
 
@@ -88,10 +88,10 @@ void GfMenuObjAnnounce::MainListener::reciveEvent(const ui::EventData& event, un
         acc.setDisp(false);
         GfMenuObject::disableInput(acc.m_handle);
         GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
-        if (m_owner->pad_310 != 0) {
-            GfMenuObject::disableInput(m_owner->pad_310);
-            GfMenuObjOperationInfo::remove(m_owner->pad_310, 0, 0, 0);
-            m_owner->pad_310 = 0;
+        if (m_owner->m_openLayout != 0) {
+            GfMenuObject::disableInput(m_owner->m_openLayout);
+            GfMenuObjOperationInfo::remove(m_owner->m_openLayout, 0, 0, 0);
+            m_owner->m_openLayout = 0;
         }
         GfMenuObjUtil::setCommonFadeOut(acc.m_handle, 2, 0);
         break;
@@ -114,10 +114,10 @@ void GfMenuObjAnnounce::MainListener::reciveEvent(const ui::EventData& event, un
             GfMenuObjMainMenu2::setSystemKeyEnable(false);
             GfMenuObject::disableInput(acc.m_handle);
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
-            if (m_owner->pad_310 != 0) {
-                GfMenuObject::disableInput(m_owner->pad_310);
-                GfMenuObjOperationInfo::remove(m_owner->pad_310, 0, 0, 0);
-                GfMenuObject::sendCloseEvent(m_owner->pad_310, 0, 0.0f);
+            if (m_owner->m_openLayout != 0) {
+                GfMenuObject::disableInput(m_owner->m_openLayout);
+                GfMenuObjOperationInfo::remove(m_owner->m_openLayout, 0, 0, 0);
+                GfMenuObject::sendCloseEvent(m_owner->m_openLayout, 0, 0.0f);
             }
             GfMenuObject::sendEvent(acc.m_handle, ui::EventData(0x101), 0.3f);
             GfMenuObjUtil::setCommonFadeOut(acc.searchChild("LAY_button"), 0, 0);
@@ -136,10 +136,10 @@ void GfMenuObjAnnounce::MainListener::reciveEvent(const ui::EventData& event, un
             GfMenuObjMainMenu2::setSystemKeyEnable(false);
             GfMenuObject::disableInput(acc.m_handle);
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
-            if (m_owner->pad_310 != 0) {
-                GfMenuObject::disableInput(m_owner->pad_310);
-                GfMenuObjOperationInfo::remove(m_owner->pad_310, 0, 0, 0);
-                m_owner->pad_310 = 0;
+            if (m_owner->m_openLayout != 0) {
+                GfMenuObject::disableInput(m_owner->m_openLayout);
+                GfMenuObjOperationInfo::remove(m_owner->m_openLayout, 0, 0, 0);
+                m_owner->m_openLayout = 0;
             }
             GfMenuObjMainMenu2::setSubIndexText(0x1F);
             break;
@@ -305,7 +305,7 @@ void GfMenuObjAnnounce::TopListener::reciveEvent(const ui::EventData& event, uns
             ui::UIObjectAcc anim(acc.m_handle, "IMG_top_to_schedule");
             anim.startAnimation("wait", false);
         }
-        m_owner->pad_310 = acc.m_handle;
+        m_owner->m_openLayout = acc.m_handle;
         break;
     }
     case 0x22: {
@@ -399,7 +399,7 @@ void GfMenuObjAnnounce::PageListener::reciveEvent(const ui::EventData& event, un
         ui::UIObjectAcc(acc.m_handle, "TXT_page_summary").setText(ui::UIStr(text, summary));
         GfMenuObjUtil::setCommonFadeIn(acc.m_handle, 1, 1);
         ui::UIObjectAcc(acc.m_handle, "IMG_page_base").startAnimationFromIndex(page + 1, false);
-        m_owner->pad_310 = acc.m_handle;
+        m_owner->m_openLayout = acc.m_handle;
         break;
     }
     case 0x22:
@@ -485,7 +485,7 @@ void GfMenuObjAnnounce::ScheduleListener::reciveEvent(const ui::EventData& event
             int ctrl = GfMenuObjUtil::setCommonFadeIn(acc.searchChild("LAY_schedule_contents"), 1, 1);
             GfMenuObject::hookCtrlEvent(acc.m_handle, ctrl);
         }
-        m_owner->pad_310 = acc.m_handle;
+        m_owner->m_openLayout = acc.m_handle;
         break;
     case 0x22:
         GfMenuObjUtil::setCommonFadeOut(acc.searchChild("LAY_schedule_base"), 2, 0);

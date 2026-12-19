@@ -22,7 +22,7 @@ namespace gf {
 class GfAssetFilesInfo {
 public:
     // the setups build it on the stack with these values (GfAssetSetupDriverForUi::setup)
-    GfAssetFilesInfo() : m_type(GfAssetType(0)), m_name(nullptr), pad_38(0), pad_3c(1), pad_40(0) {}
+    GfAssetFilesInfo() : m_type(GfAssetType(0)), m_name(nullptr), pad_38(0), pad_3c(1), m_priority(0) {}
 
     GF_ASSET_HANDLE* m_handle;  // the setup's handle (the name is not the original's)
     GfAssetType m_type;  // the pack's asset type
@@ -34,7 +34,8 @@ public:
     const char* m_name;  // the pack's name (its CRC is the pack's key)
     unsigned int pad_38;
     unsigned int pad_3c;
-    unsigned int pad_40;  // the setups copy GfInitParam::pad_44 here
+    // the pack's load priority: every setup copies the parameter's m_priority here (the name is not the original's)
+    unsigned int m_priority;
     unsigned char pad_44[0x48 - 0x44];
 };
 

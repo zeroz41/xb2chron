@@ -44,11 +44,11 @@ void GfFobjManager::initialize(const GfSetupParam& param) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_wildcardData);
     GfFobjSeManager::CreateInfo seInfo;
     unsigned int interval = Bdat::getValCheck(fp, 0, 0x44, 8);
-    seInfo.m_interval = *reinterpret_cast<float*>(&interval);
+    seInfo.m_interval = __builtin_bit_cast(float, interval);
     seInfo.m_maxSe = (unsigned short)Bdat::getValCheck(fp, 1, 0x45, 2);
     m_seManager.create(seInfo);
     unsigned int value = Bdat::getValCheck(fp, 0, 0x49, 8);
-    m_settingValue = *reinterpret_cast<float*>(&value);
+    m_settingValue = __builtin_bit_cast(float, value);
     m_initialized = true;
 }
 
@@ -121,7 +121,7 @@ void GfFobjManager::updateEnhanceEffect() {
     }
     if (driver == 12) {
         unsigned int value = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0x5D, 8);
-        m_leaderBonus = *reinterpret_cast<float*>(&value);
+        m_leaderBonus = __builtin_bit_cast(float, value);
         return;
     }
     mm::mtl::FixedVector<unsigned short, 64> enhances;
@@ -130,7 +130,7 @@ void GfFobjManager::updateEnhanceEffect() {
         for (unsigned short id : enhances) {
             if (isLeaderBonus(Bdat::getValCheck(fp, "EnhanceEffect", id, 2))) {
                 unsigned int value = Bdat::getValCheck(fp, "Param1", id, 8);
-                m_leaderBonus += *reinterpret_cast<float*>(&value);
+                m_leaderBonus += __builtin_bit_cast(float, value);
             }
         }
     }

@@ -106,7 +106,7 @@ void GfMapManager::buildMapData(GF_OBJ_HANDLE* handle) {
         effect->setDisableCollision(false);
     }
     manager->m_navi.create(manager->m_assetHandle);
-    manager->m_eff.create(manager->m_assetHandle, getModelObject());
+    manager->m_effect.create(manager->m_assetHandle, getModelObject());
     manager->m_gibl.create(manager->m_assetHandle);
     manager->m_libl.create(manager->m_assetHandle);
     manager->createWind();
@@ -126,7 +126,7 @@ void GfMapManager::destroyMapData(GF_OBJ_HANDLE* handle) {
     m_wind = nullptr;
     m_libl.destroy();
     m_gibl.destroy();
-    m_eff.destroy();
+    m_effect.destroy();
     m_navi.destroy();
     if (fw::EffectManager* effect = fw::EffectManager::get()) {
         effect->setDisableCollision(true);
@@ -169,7 +169,7 @@ bool GfMapManager::isMapReady() {
     if (manager->m_coli.m_coli == nullptr) {
         return false;
     }
-    return manager->m_eff.m_lodInit;
+    return manager->m_effect.m_lodInit;
 }
 
 bool GfMapManager::isExistObj() {
@@ -193,7 +193,7 @@ unsigned int GfMapManager::getMapID() {
 }
 
 fw::EffectPack* GfMapManager::getEffectPack() {
-    return get()->m_eff.m_pack;
+    return get()->m_effect.m_pack;
 }
 
 void GfMapManager::setEnvTime(unsigned int hour, unsigned int min) {
@@ -219,7 +219,7 @@ void GfMapManager::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
         m_mapID = info.m_mapId;
     } else if (gev == GEV(2)) {
         if (m_mapID != info.m_mapId) {
-            m_eff.destroyEffefct();
+            m_effect.destroyEffefct();
         }
     }
 }
@@ -262,7 +262,7 @@ void GfMapManager::postUpdate(const fw::UpdateInfo& info) {
     fw::UpdateInfo fieldInfo = info;
     fieldInfo.m_deltaTime = fieldInfo.m_frameTime * GfGameManager::getFieldSpeed(info);
     fieldInfo.m_speed = GfGameManager::getFieldSpeed(info);
-    m_eff.update(fieldInfo);
+    m_effect.update(fieldInfo);
 }
 
 void GfMapManager::update(const fw::UpdateInfo& info) {

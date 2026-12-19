@@ -14,21 +14,22 @@
 
 namespace fw {
 
-bool NaviUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float param0, float param1) {
+bool NaviUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float up, float down) {
     navi::NvmshAccUtil util;
-    return util.testNaviColi(out, pos, param0, param1, 0);
+    return util.testNaviColi(out, pos, up, down, 0);
 }
 
-int NaviUtil::testNaviStraightLine(mm::Vec3& out, const mm::Vec3& start, const mm::Vec3& end, float param0,
-                                   float param1) {
+int NaviUtil::testNaviStraightLine(mm::Vec3& out, const mm::Vec3& start, const mm::Vec3& end, float up,
+                                   float down) {
     navi::NvmshAccUtil util;
-    return util.testNaviStraightLine(out, start, end, param0, param1, 0);
+    return util.testNaviStraightLine(out, start, end, up, down, 0);
 }
 
-int NaviUtil::testNaviFindPos(const mm::Vec3& pos0, float param0, float param1, float param2, const mm::Vec3& pos1,
-                              float param3, float param4, float param5, int) {
+int NaviUtil::testNaviFindPos(const mm::Vec3& start, float startUp, float startDown, float startRange,
+                              const mm::Vec3& goal, float goalUp, float goalDown, float goalRange, int) {
     navi::NvmshAccUtil util;
-    return util.checkNaviFindPos(pos0, param0, param1, param2, 0.0f, pos1, param3, param4, param5, 0.0f, 0);
+    return util.checkNaviFindPos(start, startUp, startDown, startRange, 0.0f, goal, goalUp, goalDown, goalRange, 0.0f,
+                                 0);
 }
 
 unsigned int ComponentObject::getLayer() const {

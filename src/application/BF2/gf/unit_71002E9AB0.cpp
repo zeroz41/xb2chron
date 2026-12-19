@@ -43,7 +43,7 @@ void GfArenaUtil::setupMenuInfoForChBtl(ArenaMenuInfo& info, unsigned int id) {
     info.m_ratios[2] = 0.0f;
     info.m_rule = ChBtlInfo::ChBtlDiff();
     info.m_valueAE8 = 1;
-    info.m_flagAEC = false;
+    info.m_flagAEC = 0;
     info.m_id = id;
     info.m_valueE = btl->getBTL_ChBtlName(id);
     info.m_value8 = btl->getBTL_ChBtlMaxLevel(id);

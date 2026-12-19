@@ -8,6 +8,9 @@ class TUnk_StreamMgrProfile;
 class TUnk_E61678;
 struct TUnk_FileOpenData;
 class TUnk_E614D0;
+struct TUnk_AutoStmHeuristics;
+struct TUnk_FileFlags;
+struct TUnk_AutoStmBufSettings;
 
 namespace AK {
 
@@ -25,15 +28,24 @@ public:
     // opens a standard stream on a file, the stream out; waits for the open when sync is set (lead: CreateStd;
     // TUnk_E4DC40::fn_7100731BD0 passes a package file's name)
     virtual AKRESULT fn_7100B61A40(const TUnk_FileOpenData& openData, TUnk_E614D0*& stream, bool sync) = 0;
-    virtual void fn_7100B61B10() = 0;
-    virtual void fn_7100B61BF0() = 0;
+    // opens an automatic stream on a file with its heuristics and optional buffer constraints, the stream out; caching
+    // makes it a cached stream (type 2) of the flags' prefetch size (lead: CreateAuto)
+    virtual AKRESULT fn_7100B61B10(const TUnk_FileOpenData& openData, const TUnk_AutoStmHeuristics& heuristics,
+                                   const TUnk_AutoStmBufSettings* bufSettings, TUnk_E61678*& stream, bool sync,
+                                   bool caching) = 0;
+    // makes an automatic stream over a buffer in memory, the stream out (null when it fails); AK_InvalidParameter for
+    // a negative throughput or a priority past 100 (lead: CreateAuto over memory)
+    virtual AKRESULT fn_7100B61BF0(void* buffer, AkUInt64 size, const TUnk_AutoStmHeuristics& heuristics,
+                                   TUnk_E61678*& stream) = 0;
     // Pins a file in the cache with a priority (lead: PinFileInCache); AK_Success when pinned.
-    virtual AKRESULT fn_7100B61CA0(AkUInt32 in_fileID, void* in_pFlags, AkUInt8 in_uPriority) = 0;
-    // Unpins it (lead: UnpinFileInCache).
-    virtual AKRESULT fn_7100B62100(AkUInt32 in_fileID, AkUInt8 in_uPriority) = 0;
+    virtual AKRESULT fn_7100B61CA0(AkUInt32 in_fileID, const TUnk_FileFlags* in_pFlags, AkInt8 in_priority) = 0;
+    // Unpins it (lead: UnpinFileInCache): AK_Success once the last pin is gone, AK_Fail while pinned.
+    virtual AKRESULT fn_7100B62100(AkUInt32 in_fileID, AkInt8 in_priority) = 0;
     // Changes the priority of a pinned file (lead: UpdateCachingPriority).
-    virtual AKRESULT fn_7100B62320(AkUInt32 in_fileID, AkUInt8 in_uPriority, AkUInt8 in_uOldPriority) = 0;
-    virtual void fn_7100B624C0() = 0;
+    virtual AKRESULT fn_7100B62320(AkUInt32 in_fileID, AkInt8 in_priority, AkInt8 in_oldPriority) = 0;
+    // How much of a pinned file is buffered, in percent of its nominal buffering, and whether the cache is too full
+    // to buffer the rest (lead: GetBufferStatusForPinnedFile); AK_Fail for a file not pinned.
+    virtual AKRESULT fn_7100B624C0(AkUInt32 in_fileID, AkReal32& out_percentBuffered, bool& out_cacheFull) = 0;
     // Points a stream over memory at another buffer (lead: RelocateMemoryStream).
     virtual AKRESULT fn_7100B62670(TUnk_E61678* stream, AkUInt8* newStart) = 0;
 };

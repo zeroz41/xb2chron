@@ -403,58 +403,6 @@ void DrCalcTexStreamMan::fn_71007DB5A0(DrCalcStmShareTex* tex) {
     }
 }
 
-template <class T>
-void DrResChankList<T>::changeList(T* obj, T* other) {
-    T* prev = obj->m_prev;
-    T* otherPrev = other->m_prev;
-    if (prev == other) {
-        T* next = obj->m_next;
-        if (otherPrev == nullptr) {
-            m_head = obj;
-        } else {
-            otherPrev->m_next = obj;
-        }
-        obj->m_prev = otherPrev;
-        if (next == nullptr) {
-            m_tail = other;
-        } else {
-            next->m_prev = other;
-        }
-        other->m_prev = obj;
-        other->m_next = next;
-        obj->m_next = other;
-    } else if (otherPrev == obj) {
-        T* next = other->m_next;
-        if (prev == nullptr) {
-            m_head = other;
-        } else {
-            prev->m_next = other;
-        }
-        other->m_prev = prev;
-        if (next == nullptr) {
-            m_tail = obj;
-        } else {
-            next->m_prev = obj;
-        }
-        obj->m_prev = other;
-        obj->m_next = next;
-        other->m_next = obj;
-    } else {
-        remove(obj);
-        remove(other);
-        if (prev == nullptr) {
-            pushFront(other);
-        } else {
-            insertNext(prev, other);
-        }
-        if (otherPrev == nullptr) {
-            pushFront(obj);
-        } else {
-            insertNext(otherPrev, obj);
-        }
-    }
-}
-
 // copyTempBuff and copyMemObj call it (not written yet)
 template void DrResChankList<DrCalcTexStmObj>::changeList(DrCalcTexStmObj*, DrCalcTexStmObj*);
 

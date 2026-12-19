@@ -31,4 +31,33 @@ public:
     virtual void fn_71009E8DC0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) = 0;
 };
 
+// table lbl_7100E58658 (0x58 bytes from pool 1; constructor fn_71009E76F0, D2 fn_71009E7740, D0 fn_71009E7750, maker
+// fn_71009E7B90, all in unit_71009E7230): sets a property of its target node (the property id the factory passes) to a
+// value with a random range and a meaning. Lead (inferred, not applied): the SDK's CAkActionSetAkProp. Role names, not
+// the original's.
+class TUnk_E58658 : public TUnk_E586F8 {
+public:
+    TUnk_E58658(AkUInt16 in_eActionType, AkUInt8 in_ePropID);  // fn_71009E76F0
+    virtual ~TUnk_E58658();                                   // fn_71009E7740, D0 fn_71009E7750
+    // A new one from pool 1 (fn_71009E5A10, the action factory, calls it).
+    static TUnk_E58658* fn_71009E7B90(AkUInt16 in_eActionType, AkUInt8 in_ePropID);
+
+    // Reads the meaning byte and the value with its range (fn_71009E7BE0).
+    AKRESULT fn_71009E6530(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize) override;
+    // Set the value (base + a random part of the range) through the node's slot 49 for all objects or for one, reset
+    // it (slot 50 for all, slot 49 with 0 for one), reset it on every node but the excepted ones.
+    void fn_71009E8BC0(TUnk_A4BE10* in_pNode) override;                            // fn_71009E7780
+    void fn_71009E8C10(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;  // fn_71009E7860
+    void fn_71009E8C60(TUnk_A4BE10* in_pNode) override;                            // fn_71009E7950
+    void fn_71009E8CB0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;  // fn_71009E79A0
+    void fn_71009E8D00(TUnk_A4BE10* in_pNode) override;                            // fn_71009E7A00
+    void fn_71009E8DC0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj) override;  // fn_71009E7AC0
+
+    AkReal32 m_fValue;        // +0x48
+    AkReal32 m_fValueMin;     // +0x4C: the random range added to it
+    AkReal32 m_fValueMax;     // +0x50
+    AkUInt8 m_eValueMeaning;  // +0x54: 2 by default
+    AkUInt8 m_ePropID;        // +0x55: the constructor's property id
+};
+
 #endif

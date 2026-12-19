@@ -9,7 +9,7 @@ namespace mm {
 class Line2 {
 public:
     // the shortest distance between two segments, and between a segment and a point
-    static float getNearestLength(const Line2& a, const Line2& b);
+    static float getNearestLength(const Line2& line, const Line2& other);
     static float getNearestLength(const Line2& line, const Vec3& point);
 
     Vec3 m_dir;  // from the second end to the first, of length 1 (zero for a segment too short)

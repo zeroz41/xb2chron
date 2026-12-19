@@ -54,7 +54,7 @@ public:
     int m_bladeId = 0;  // 0x50
     unsigned char pad_54 = 0;
     unsigned char pad_55 = 1;
-    unsigned char pad_56[0x2];
+    // 0x56..0x58 is tail padding: __append's element move copies 0x48..0x56 only
 };
 }  // namespace gmk
 

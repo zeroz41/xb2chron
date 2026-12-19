@@ -11,11 +11,8 @@ namespace ml {
 // DrPixlPostMan uses is declared; the field names are not the original's.
 class DrPixlPostObjFxAA : public DrPixlPostObj {
 public:
-    DrPixlPostObjFxAA(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan) : DrPixlPostObj(drMan, pixlMan, postMan) {
-        m_target = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
-        m_width = m_drMan->m_curViewInfo->m_width;
-        m_height = m_drMan->m_curViewInfo->m_height;
-    }
+    // Switch 2: out of line (DrPixlPostMan's constructor calls 0x710085AB50 for m_fxaa, a 0x28-byte new)
+    DrPixlPostObjFxAA(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan);
     // Switch 2: out of line (DrPixlPostMan's destructor calls 0x710085ABE0)
     ~DrPixlPostObjFxAA();
     void calcScale();

@@ -17,7 +17,7 @@ public:
     virtual inline ~ShakeManager() {}  // slot 0
     // out of line at 0x71001008A0 and inlined into Singleton<ShakeManager>::get (0x710013B4D4)
     ShakeManager();
-    void play(const char* name, float p0, float p1, float p2);
+    void play(const char* name, float time, float fadeIn, float fadeOut);
     void setIdleShake(bool enable);
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     static const mm::mtl::FixStr<32> s_names[4];  // the shake types' names

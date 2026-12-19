@@ -17,8 +17,8 @@ public:
 
     // the state the object starts in: "S_idle" (the name is not the original's)
     mm::mtl::FixStr<32> m_stateName;
-    // the parameter's pad_98 (createSetupParam copies it)
-    void* pad_90;
+    // the parameter's m_name (createSetupParam copies it; the name is not the original's)
+    void* m_name;
 };
 }  // namespace gf
 

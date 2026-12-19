@@ -14,6 +14,7 @@
 // modulators; their contexts are unit_7100A31FE0's TUnk_E5B720 family, made from kinds 0, 1 and 2 the same way).
 
 class TUnk_E5B720;
+struct TUnk_E5B720Target;  // unit_7100A31FE0.h
 class TUnk_SwitchAware;  // unit_710097EF80.h
 
 // A value kept per game-object key (the +0x58 tree of TUnk_E5B5A0): five levels keyed by the key's object (64 bits),
@@ -26,11 +27,40 @@ struct TUnk_E5B5A0Leaf {
     TValue m_value;
 };
 
+// A node's key, a base of its own: the nodes' assignment copies it apart from the value and flag (their arrays'
+// GrowArray, fn_7100A1CE00 and on). Role name, not the original's.
+template <typename TKey>
+struct TUnk_E5B5A0NodeKey {
+    TKey m_key;
+};
+
 // The last node level (its children are leaves): its term clears the flag before it gives the leaves back.
 template <typename TKey, typename TValue, typename TLeafKey>
-struct TUnk_E5B5A0LastNode {
+struct TUnk_E5B5A0LastNode : TUnk_E5B5A0NodeKey<TKey> {
     typedef TKey KeyType;
     typedef TUnk_E5B5A0LeafKey<TLeafKey> SearchKey;
+
+    // Key 0, no value, no leaves; the value is left as it is (the sorted Set's new items: fn_7100A1D920).
+    TUnk_E5B5A0LastNode() : TUnk_E5B5A0NodeKey<TKey>(), m_bValueSet(false) {}
+
+    // The value for the key, made when missing: the wildcard key gives this node's own value (zeroed when it was not
+    // set), else the leaf for the key (added when missing); *out_pbExists whether it was there, io_ppParent gets
+    // this node's value when it is set. Null when a leaf cannot be added (inferred AkRTPCNestedSearchTree::Set).
+    TValue* Set(SearchKey& in_key, bool* out_pbExists, TValue** io_ppParent) {
+        if (in_key.IsAny()) {
+            if (!m_bValueSet) {
+                m_value = TValue();
+            }
+            *out_pbExists = m_bValueSet;
+            m_bValueSet = true;
+            return &m_value;
+        }
+        if (io_ppParent && m_bValueSet) {
+            *io_ppParent = &m_value;
+        }
+        TUnk_E5B5A0Leaf<TLeafKey, TValue>* pLeaf = m_children.Set(in_key.m_key, out_pbExists);
+        return pLeaf ? &pLeaf->m_value : 0;
+    }
 
     // The value of the leaf for the key (no wildcard retry at this level), else this node's own value (the key is
     // then set to the wildcard); null when it has none. Inlined into fn_7100A2F5C0.
@@ -93,17 +123,41 @@ struct TUnk_E5B5A0LastNode {
         m_children.term();
     }
 
-    TKey m_key;
     TValue m_value;
     bool m_bValueSet;
     AkNodeSortedKeyArray<TUnk_E5B5A0Leaf<TLeafKey, TValue>, TLeafKey> m_children;
 };
 
 template <typename TKey, typename TValue, typename TChild>
-struct TUnk_E5B5A0Node {
+struct TUnk_E5B5A0Node : TUnk_E5B5A0NodeKey<TKey> {
     typedef TKey KeyType;
     // The rest of the key from the children's level on (each level is given the key from its own field on).
     typedef TUnk_E5B5A0Key<typename TChild::KeyType, typename TChild::SearchKey> SearchKey;
+
+    // Key 0, no value, no children; the value is left as it is (the sorted Set's new items: fn_7100A1CC00 and on).
+    TUnk_E5B5A0Node() : TUnk_E5B5A0NodeKey<TKey>(), m_bValueSet(false) {}
+
+    // The value for the key, made when missing: the wildcard key gives this node's own value (zeroed when it was not
+    // set), else the child for the key's field (added when missing) answers; *out_pbExists whether it was there,
+    // io_ppParent gets the deepest set value above it. Null when a child cannot be added (fn_7100A1C8A0 object
+    // level, fn_7100A1D1E0 target level; inferred AkRTPCNestedSearchTree::Set).
+    TValue* Set(SearchKey& in_key, bool* out_pbExists, TValue** io_ppParent) {
+        if (in_key.IsAny()) {
+            // A named local (-g), as in Get: the value's address is formed before the flag test (fn_7100A18760).
+            TValue* pValue = &m_value;
+            if (!m_bValueSet) {
+                *pValue = TValue();
+            }
+            *out_pbExists = m_bValueSet;
+            m_bValueSet = true;
+            return pValue;
+        }
+        if (io_ppParent && m_bValueSet) {
+            *io_ppParent = &m_value;
+        }
+        TChild* pChild = m_children.Set(in_key.m_key, out_pbExists);
+        return pChild ? pChild->Set(in_key.m_next, out_pbExists, io_ppParent) : 0;
+    }
 
     // The value for the key: the child for the key's field (else, unless the field is the wildcard, the child for the
     // wildcard, the field then set to it) answers first; else this node's own value, the key then set to the wildcard
@@ -180,7 +234,6 @@ struct TUnk_E5B5A0Node {
         m_bValueSet = false;
     }
 
-    TKey m_key;
     TValue m_value;
     bool m_bValueSet;
     AkNodeSortedKeyArray<TChild, typename TChild::KeyType> m_children;
@@ -252,18 +305,24 @@ struct TUnk_E5B5A0ListItem {
     bool operator==(const TUnk_E5B5A0ListItem& in_rOther) const { return m_pSubscriber == in_rOther.m_pSubscriber; }
 
     T* m_pSubscriber;  // +0x0
-    AkUInt8 m_eState;  // +0x8: the list's m_uFlags >> 2 when it was added (role unproven)
+    AkUInt8 m_eState;  // +0x8: the list's m_uPass when it was added or last told (role unproven)
 };
 
-// What TUnk_E5B5A0's +0x30 list holds: fn_7100A2C380 calls their slot 0 with (the modulator's id as a group of type 4,
-// an argument, two float pointers). Not recovered.
-class TUnk_E5B5A0Listener;
+// What TUnk_E5B5A0's +0x30 list and a switch group's entry's +0x78 list hold: fn_7100A2C380 calls their slot 0 with
+// (the modulator's id as a group of type 4, a key, the old and the new value). The switch manager's fn_7100A140C0 adds
+// a TUnk_E5ACE0 (whose one slot has that shape) to either list, its fn_7100A14680 takes one out of the first. The
+// slot is named after TUnk_E5ACE0's overrider; the name is not the original's.
+class TUnk_E5B5A0Listener {
+public:
+    virtual void fn_7100A19450(TUnk_SwitchArg in_param, TUnk_SwitchRtpcKey* in_pKey, const AkReal32* in_pOldValue,
+                               const AkReal32* in_pValue) = 0;
+};
 
 // A subscriber list with a flag byte (0x18 bytes; fn_7100A2C380 counts in the flag byte's upper bits): the
 // modulator's +0x18 and +0x30 lists and each context's +0x48 one. Role names.
 template <typename T>
 struct TUnk_E5B5A0List {
-    TUnk_E5B5A0List() : m_uFlags(0) {}
+    TUnk_E5B5A0List() : m_bAbort(false), m_bNotifying(false), m_uPass(0) {}
     ~TUnk_E5B5A0List() { m_items.term(); }
 
     // Adds in_pSubscriber unless it is listed, with the state from the flags; AK_InsufficientMemory when the array
@@ -272,7 +331,7 @@ struct TUnk_E5B5A0List {
         TUnk_E5B5A0ListItem<T> item;
         item.m_pSubscriber = in_pSubscriber;
         if (m_items.FindEx(item) == m_items.EndIt()) {
-            item.m_eState = m_uFlags >> 2;
+            item.m_eState = m_uPass;
             if (!m_items.AddLast(item)) {
                 return AK_InsufficientMemory;
             }
@@ -288,10 +347,60 @@ struct TUnk_E5B5A0List {
             m_items.EraseSwap(it);
         }
     }
+    // Moves the subscribers whose key fits in_scope (each level at its wildcard or equal) into io_dest, adding the
+    // ones it does not list yet with its state (fn_7100A194E0, out of line in unit_7100A17480; called by
+    // fn_7100A17480 and fn_7100A2C4C0 with a key copy). Role name, not the original's.
+    void fn_7100A194E0(TUnk_E5B5A0List& io_dest, TUnk_SwitchRtpcKey in_scope);
+    // Calls in_func on each subscriber not told in this pass yet, last first (an index past the end after a call
+    // goes back to the last one), unless a pass is running; m_bAbort stops it (inlined into fn_7100A181C0,
+    // fn_7100A18360, fn_7100A177E0 and fn_7100A2C380). Role name, not the original's.
+    template <typename TFunc>
+    void Notify(const TFunc& in_func) {
+        if (m_bNotifying) {
+            return;
+        }
+        m_bNotifying = true;
+        ++m_uPass;
+        // The pass works on its own copy of the function object, made once the pass is known to run.
+        TFunc func(in_func);
+        // An unsigned index tested by its sign: the original's decrements set the flags it tests (subs; b.mi), which a
+        // signed int's would not (no-overflow decrements fold into the compare).
+        for (AkUInt32 i = m_items.m_length - 1; (AkInt32)i >= 0; --i) {
+            if (m_bAbort) {
+                break;
+            }
+            if (m_items.m_items[i].m_eState != m_uPass) {
+                m_items.m_items[i].m_eState = m_uPass;
+                func(m_items.m_items[i].m_pSubscriber);
+            }
+            if ((AkInt32)i >= (AkInt32)m_items.m_length) {
+                i = m_items.m_length;
+            }
+        }
+        m_bNotifying = false;
+    }
 
     AkNodeArray<TUnk_E5B5A0ListItem<T> > m_items;  // +0x0
-    AkUInt8 m_uFlags;                             // +0x10 (role unproven)
+    // +0x10 bit 0: stops the running pass (fn_7100A177E0 sets it; role unproven)
+    AkUInt8 m_bAbort : 1;
+    AkUInt8 m_bNotifying : 1;  // bit 1: a pass is running (role unproven)
+    AkUInt8 m_uPass : 6;       // bits 2..7: the pass count; an item keeps the one it was told in (role unproven)
 };
+
+template <typename T>
+void TUnk_E5B5A0List<T>::fn_7100A194E0(TUnk_E5B5A0List& io_dest, TUnk_SwitchRtpcKey in_scope) {
+    for (typename AkNodeArray<TUnk_E5B5A0ListItem<T> >::Iterator it = m_items.BeginIt(); it != m_items.EndIt();) {
+        if ((*it).m_pSubscriber->fn_710097F0C0()->MatchValidFields(in_scope)) {
+            if (io_dest.m_items.FindEx(*it) == io_dest.m_items.EndIt()) {
+                (*it).m_eState = io_dest.m_uPass;
+                io_dest.m_items.AddLast(*it);
+            }
+            m_items.EraseSwap(it);
+        } else {
+            ++it;
+        }
+    }
+}
 
 // table lbl_7100E5B5A0 (abstract: D0 fn_7100A2BB20 traps; destructor fn_7100A2EDE0): an index-6 object of 0x98 bytes
 // from pool 2, made by fn_7100A2B9B0 as one of its three derived classes. Named after its table; the name is not the
@@ -311,6 +420,9 @@ public:
     // handed back (wip): the original reaches the derived tables directly (adrp + add, the +0x10 added in the shared
     // tail), so they are file-local there; ours fold the +0x10 into the reference (19 words).
     static TUnk_E5B5A0* fn_7100A2B9B0(AkUInt32 in_eKind);
+    // Reads its bank data (unit_7100A2B760, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A2BB30(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
 
     AkUInt32 fn_7100A083C0() override { return 6; }               // fn_7100A2ED40
     void fn_7100A08420() override { fn_7100A1F340(this, 6); }     // fn_7100A2ED60: index 6
@@ -320,6 +432,19 @@ public:
     // The value of the context kept for the key (its m_fValue; the key is narrowed to the level that answered), 0 and
     // false when there is none (fn_7100A2C460; the switch manager's fn_7100A15060 passes its key copy).
     bool fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue);
+    // The same for a key given by pointer: io_pKey, set to in_pKey's key unless it is that key, is the one narrowed;
+    // without io_pKey a local copy is (inlined into the switch manager's fn_7100A15060: the copy's stack slot comes
+    // before the caller's own locals). Role name, not the original's.
+    bool GetValue(const TUnk_SwitchRtpcKey* in_pKey, AkReal32& out_fValue, TUnk_SwitchRtpcKey* io_pKey) {
+        if (io_pKey) {
+            if (io_pKey != in_pKey) {
+                *io_pKey = *in_pKey;
+            }
+            return fn_7100A2C460(*io_pKey, out_fValue);
+        }
+        TUnk_SwitchRtpcKey key = *in_pKey;
+        return fn_7100A2C460(key, out_fValue);
+    }
     // Widens the key to the scope (0 voice, 1 note or playing instance, 2 game object, 3 global; role names): each
     // scope from io_eScope on clears its fields, and an empty voice / note-and-playing / object field moves the scope
     // up. Defined here (inlined into fn_7100A2C4C0); the context's constructor fn_7100A323E0 calls it.
@@ -336,7 +461,9 @@ public:
 
     // Slot 6 (fn_7100A2BB30): takes two property blocks from bank data, then the rest (fn_7100A2BC80). Not written.
     virtual AKRESULT fn_7100A2BB30();
-    virtual void fn_7100A2D160() = 0;  // slot 7 (fn_7100A2D160, fn_7100A2DD40, fn_7100A2E740); not written
+    // Slot 7 (fn_7100A2D160, fn_7100A2DD40, fn_7100A2E740; not written): fills the context's target from the bank
+    // properties (fn_7100A32AA0 passes slot 7 of the context and the context).
+    virtual void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) = 0;
     // Slot 8: whether in_uValue is valid for the class (true / below 2 / below 2).
     virtual bool fn_7100A2ED70(AkInt32 in_uValue) = 0;
     // Slot 9: whether in_pTrigger starts the modulation for the class's scope (property 0x10, 1 by default).
@@ -362,7 +489,7 @@ public:
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
     bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;
     AkUInt32 fn_7100A083D0() override { return 20; }  // fn_7100A2ED50
-    void fn_7100A2D160() override;                    // not written
+    void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return true; }  // fn_7100A2ED70
 };
 
@@ -373,7 +500,7 @@ public:
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
     bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2E680
     AkUInt32 fn_7100A083D0() override { return 21; }  // fn_7100A2EDB0
-    void fn_7100A2D160() override;                    // fn_7100A2DD40; not written
+    void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // fn_7100A2DD40; not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EDC0
 };
 
@@ -384,7 +511,7 @@ public:
     // Declared first: the key function (the table, the D0 and the inline slots come out with it).
     bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) override;  // fn_7100A2EC60
     AkUInt32 fn_7100A083D0() override { return 22; }  // fn_7100A2EF10
-    void fn_7100A2D160() override;                    // fn_7100A2E740; not written
+    void fn_7100A2D160(TUnk_E5B720Target* io_pTarget, TUnk_E5B720* in_pCtx) override;  // fn_7100A2E740; not written
     bool fn_7100A2ED70(AkInt32 in_uValue) override { return in_uValue < 2; }  // fn_7100A2EF20
 };
 

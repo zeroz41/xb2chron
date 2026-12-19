@@ -24,7 +24,9 @@ public:
     struct Data {
         unsigned int m_pointBegin;  // 0x0: its first point's index in the binded route point list
         unsigned int m_pointEnd;    // 0x4: one past its last point
-        float pad_8;                // 0x8: GmkRouteNavi::init moves on a curve when it is above 0
+        // 0x8: the corner radius: GmkRouteNavi rounds a corner with it (halved legs cap it) and moves on a curve
+        // when it is above 0 (the name is not the original's)
+        float m_cornerRadius;
         unsigned int m_flags;       // 0xC: bit 0: closed (isClosed); GmkRouteNavi::create: bit 1 forwards, bit 2
                                     // backwards, both: either at random; bit 3: GmkRoutedEnemy::isPopPointRouteEnd
                                     // counts a pop point at either end

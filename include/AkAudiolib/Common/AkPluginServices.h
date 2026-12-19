@@ -49,11 +49,11 @@ public:
                           (in_fEndGain - in_fStartGain) / in_uNumFrames);
         }
     }
-    virtual void fn_7100A586A0(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames) {
-        fn_7100AA1810(in_pSrc, io_pDst, in_uNumFrames);
+    virtual void fn_7100A586A0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag) {
+        fn_7100AA1810(in_pSrc, io_pDst, in_bFlag);
     }
-    virtual void fn_7100A586B0(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames) {
-        fn_7100AA1920(in_pSrc, io_pDst, in_uNumFrames);
+    virtual void fn_7100A586B0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag) {
+        fn_7100AA1920(in_pSrc, io_pDst, in_bFlag);
     }
     virtual void fn_7100A586C0(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, AkUInt32 in_uArg4) {
         fn_7100AA1980(in_pArg0, in_pArg1, in_pArg2, in_pArg3, in_uArg4);

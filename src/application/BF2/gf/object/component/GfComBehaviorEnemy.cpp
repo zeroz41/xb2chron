@@ -197,8 +197,8 @@ void GfBehaviorEnemyField::update(float dt) {
     m_sensor.update(m_info.m_handle, *m_info.m_owner);
     m_moveSpeed.update(dt);
     GfFieldLocalSteer::UpdateInfo info;
-    info.pad_0 = m_goalPos;
-    info.pad_10 = dt;
+    info.m_goalPos = m_goalPos;
+    info.m_deltaTime = dt;
     m_localSteer.update(info);
     if (m_elapsedTimer < m_elapsedTimerLimit) {
         m_elapsedTimer += dt;
@@ -720,8 +720,8 @@ void GfComBehaviorEnemy::execTurnCmd(float rotY) {
     getTransform();
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
     info.handle = getObj()->m_handle;
-    info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
-    info.pad_c = m_field.m_dirCurve;
+    info.m_angle = m_field.m_localSteer.getCurAngle() + rotY;
+    info.m_dirCurve = m_field.m_dirCurve;
     m_turnCmd.create(info);
     if (!m_turnCmd.m_turnEnd) {
         m_field.m_moveSpeed.setSpeedKmph(m_field.m_moveSpeed.m_speedMin, 0.0f);
@@ -731,8 +731,8 @@ void GfComBehaviorEnemy::execTurnCmd(float rotY) {
 void GfComBehaviorEnemy::execTurnCmd(float rotY, float speed, float threshold, float delay) {
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
     info.handle = getObj()->m_handle;
-    info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
-    info.pad_c = threshold;
+    info.m_angle = m_field.m_localSteer.getCurAngle() + rotY;
+    info.m_dirCurve = threshold;
     info.pad_14 = speed;
     info.pad_18 = delay;
     m_turnCmd.create(info);
@@ -745,8 +745,8 @@ void GfComBehaviorEnemy::execTurnCmdAccurately(float rotY) {
     getTransform();
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
     info.handle = getObj()->m_handle;
-    info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
-    info.pad_c = 0.0f;
+    info.m_angle = m_field.m_localSteer.getCurAngle() + rotY;
+    info.m_dirCurve = 0.0f;
     m_turnCmd.create(info);
     if (!m_turnCmd.m_turnEnd) {
         m_field.m_moveSpeed.setSpeedKmph(m_field.m_moveSpeed.m_speedMin, 0.0f);
@@ -1165,7 +1165,7 @@ void TFieldExecCmdTurn<T>::applyDeltaRotY(GfComTransform& transform, float dt) {
     float step = m_info.pad_14 * (pad_58 / pad_64 * dt);
     mm::Vec3 front = transform.getRotation().rotate(mm::Vec3::unitZ);
     float cur = atan2f(front.x, front.z);
-    float diff = mm::normalizeRadian(m_info.pad_8 - cur);
+    float diff = mm::normalizeRadian(m_info.m_angle - cur);
     float delta = fabsf(diff) < fabsf(step) ? diff : step;
     mm::Quat rot = transform.getRotation();
     float half = delta * 0.5f;

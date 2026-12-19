@@ -18,9 +18,38 @@ struct TUnk_9CB180Event {
     AkUInt32 m_uValue;   // +0x8 (role unproven)
 };
 
-// The event list fn_71009CB180 adds to (its 0x28-byte entries come from pool 0, sorted by frame); its layout is not
-// recovered. The name is not the original's.
-class TUnk_9CB180List;
+class TUnk_E57C70;
+
+// An entry of TUnk_9CB180List (0x28 bytes from pool 0): fn_71009CB180 fills it (context with a reference held, event,
+// frame, offset and its two flags in bits 30 and 31); TUnk_E57CC8::fn_71009CB5C0 plays it and gives it back. The
+// names are not the original's.
+struct TUnk_9CB180Item {
+    TUnk_E57C70* m_pCtx;        // +0x0
+    TUnk_9CB180Event m_event;   // +0x8
+    AkUInt32 m_uFrame;          // +0x14: the list is sorted by it
+    AkUInt32 m_uOffset : 30;    // +0x18
+    AkUInt32 m_uFlags : 2;      // +0x18 bits 30-31: fn_71009CB180's two flags; 2 (second only) hands the entry to
+                                // the manager's slot 1 first (role unproven)
+    TUnk_9CB180Item* m_pNext;   // +0x20
+};
+
+// The event list fn_71009CB180 adds to, sorted by frame (first at +0x8, last at +0x0). The name is not the original's.
+class TUnk_9CB180List {
+public:
+    // Takes the first entry off (its link cleared).
+    void RemoveFirst(TUnk_9CB180Item* in_pItem) {
+        if (in_pItem->m_pNext) {
+            m_pFirst = in_pItem->m_pNext;
+        } else {
+            m_pFirst = 0;
+            m_pLast = 0;
+        }
+        in_pItem->m_pNext = 0;
+    }
+
+    TUnk_9CB180Item* m_pLast;   // +0x0
+    TUnk_9CB180Item* m_pFirst;  // +0x8
+};
 
 // table 0x7100E57C70: the MIDI context base (inferred the SDK's CAkMidiBaseCtx; constructor fn_71009CAFB0, destructor
 // fn_71009CB050; abstract: its deleting destructor fn_71009CB130 is a trap); 0x58 bytes. Counted (m_iRef: 1 from the

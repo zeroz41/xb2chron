@@ -90,8 +90,9 @@ public:
     void (GmkEffect::*m_seq)(float);
     // 0xa0: the effect's resource (seqValidateResHandle's EffectManager::search; dispose clears it; the name is not
     // the original's)
-    void* pad_a0;
-    unsigned char pad_a8;  // seqValidateResHandle: EffectManager::containsCamAxis of the resource
+    void* m_resHandle;  // seqValidateResHandle's EffectManager::search of the data's effect (the name is not the original's)
+    // seqValidateResHandle: EffectManager::containsCamAxis of the resource (the name is not the original's)
+    unsigned char m_hasCamAxis;
     unsigned m_effectHandle;  // 0xac: the playing effect (dispose removes it from EffectManager; the name is not the original's)
     unsigned char pad_b0;
     unsigned char pad_b1;

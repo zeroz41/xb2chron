@@ -21,6 +21,32 @@ extern AkNodePool4HybridArray<AkUInt64, 0x10> g_listenerChangedIDs;
 // role unproven).
 void fn_71009D4E80();
 
+// An empty function at the start of the unit (no code or data reference; role unknown).
+void fn_71009D4A80();
+
+class TUnk_E5D3F0;
+
+// The 0x78-byte record TUnk_E58128's slot 11 fills and fn_7100B0F8A0 builds (inferred: the SDK's
+// AkEmitterListenerPair). Only the fields this unit reads are named; the names are not the original's.
+struct TUnk_D9B00Out {
+    TUnk_9FAD10Out m_emitter;  // +0x0: the emitter's transform (fn_7100B0F8A0 writes front, top, position doubles)
+    AkReal32 m_fDistance;      // +0x30: fn_71009D9730 divides it by the scaling
+    AkUInt8 pad_34[0x2C];
+    AkReal32 m_fScaling;       // +0x60: the scaling fn_71009D9730 applied
+    AkUInt8 pad_64[0x14];
+};
+
+// A listener's state as TUnk_9FA300::fn_71009FAD60 hands it out: the transform, a scaling and a flag (inferred: the
+// SDK's AkListener, whose constructor sets scalingFactor 1 and bSpatialized). The constructor makes it non-POD: a
+// copy moves only its 0x35 bytes of data, not the tail padding, as fn_71009FAD60 does. The names are not the original's.
+struct TUnk_9FAD60Out {
+    TUnk_9FAD60Out() : m_fScaling(1.0f), m_bFlag(true) {}
+
+    TUnk_9FAD10Out m_transform;  // +0x0
+    AkReal32 m_fScaling;         // +0x30
+    bool m_bFlag;                // +0x34 (role unproven)
+};
+
 // The listener component of a game object (table lbl_7100E58100, 0xA0 bytes; its listed base's table is
 // lbl_7100E581B8 with list lbl_71011CAA60): a transform with its rotation rows, a scaling and an optional game object
 // whose first position it follows. Every change adds the game object's id to lbl_71011CAA90. Inferred: the SDK's
@@ -46,6 +72,13 @@ public:
     AkReal32 fn_71009D5130();
     // Recomputes every listed listener's rotation rows from its transform and marks its game object.
     static void fn_71009D4EE0();
+    // The listener component of the registered game object in_id (its component slot 3, +0x20), or null.
+    static TUnk_E58100* fn_71009D4E50(AkUInt64 in_id);
+    // The rotation rows (m_matrix) of in_id's listener component, or null (fn_7100A553E0).
+    static AkReal32* fn_71009D4F70(AkUInt64 in_id);
+    // Scales out_pair's distance by the listener's scaling, times in_pEmitter's when the emitter is another game
+    // object, and keeps that scaling in the pair (fn_7100B0F8A0, for an emitter flagged at +0xBA).
+    void fn_71009D9730(TUnk_E5D3F0* in_pEmitter, TUnk_D9B00Out& io_pair, AkReal32 in_fDistance);
 
     // The rows of the rotation (side = top x front, top, front).
     void UpdateMatrix(const TUnk_9FAD10Out& in_transform) {
@@ -58,12 +91,12 @@ public:
         m_matrix[0][0] = x;
         m_matrix[0][1] = y;
         m_matrix[0][2] = z;
-        m_matrix[1][0] = m_transform.m_orientationTop[0];
-        m_matrix[1][1] = m_transform.m_orientationTop[1];
-        m_matrix[1][2] = m_transform.m_orientationTop[2];
-        m_matrix[2][0] = m_transform.m_orientationFront[0];
-        m_matrix[2][1] = m_transform.m_orientationFront[1];
-        m_matrix[2][2] = m_transform.m_orientationFront[2];
+        m_matrix[1][0] = m_listener.m_transform.m_orientationTop[0];
+        m_matrix[1][1] = m_listener.m_transform.m_orientationTop[1];
+        m_matrix[1][2] = m_listener.m_transform.m_orientationTop[2];
+        m_matrix[2][0] = m_listener.m_transform.m_orientationFront[0];
+        m_matrix[2][1] = m_listener.m_transform.m_orientationFront[1];
+        m_matrix[2][2] = m_listener.m_transform.m_orientationFront[2];
     }
 
     void* m_pBlock;      // +0x20: a pool-4 block the destructor gives back (role unproven)
@@ -71,9 +104,9 @@ public:
     AkUInt64 m_uAuxB;    // +0x30: 0 from the constructor (role unproven)
     AkUInt32 m_uAuxC;    // +0x38: 0 from the constructor (role unproven)
     AkReal32 m_matrix[3][3];        // +0x3C: identity from the constructor
-    TUnk_9FAD10Out m_transform;     // +0x60: front (0,0,1), top (0,1,0) from the constructor
-    AkReal32 m_fScaling;            // +0x90: 1.0 from the constructor
-    bool m_bFlag;                   // +0x94: 1 from the constructor (role unproven)
+    // +0x60: the transform (front (0,0,1), top (0,1,0) from the constructor), the scaling (1.0) and the flag (1) at
+    // +0x90 / +0x94, copied out as one record by fn_71009FAD60
+    TUnk_9FAD60Out m_listener;
     TUnk_A70410* m_pFollowed;       // +0x98: the game object whose first position it follows (role name)
 };
 

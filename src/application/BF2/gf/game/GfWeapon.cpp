@@ -229,19 +229,19 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                 if (acc.isValid() && !GfDataDriver::isActivateUnuse(id)) {
                     GfInitParamDriver param;
                     param.m_createType = GF_CREATE_TYPE_PARTY;
-                    param.pad_20 = i;
+                    param.m_partyId = i;
                     param.m_objId = id;
                     if (i == 0 && j == 0) {
                         param.pad_1a8 = leader.pad_0;
-                        if (leader.pad_4) {
+                        if (leader.m_hasTransform) {
                             param.m_hasTransform = true;
-                            param.m_initialPos = leader.pad_10;
-                            param.pad_70 = mm::Vec3(0.0f, leader.pad_20, 0.0f);
+                            param.m_initialPos = leader.m_initialPos;
+                            param.m_initialRot = mm::Vec3(0.0f, leader.m_initialRotY, 0.0f);
                         }
                     }
                     if (j == 2) {
                         param.m_fadeIn = false;
-                        param.pad_50 = 0.0f;
+                        param.m_alphaNormal = 0.0f;
                     }
                     GfObjFactory::createDriver(param);
                 } else {
@@ -261,15 +261,15 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                 if (acc.isValid() && !GfDataDriver::isActivateUnuse(id)) {
                     GfInitParamDriver param;
                     param.m_createType = GF_CREATE_TYPE_PARTY;
-                    param.pad_20 = i;
+                    param.m_partyId = i;
                     param.m_objId = id;
                     param.pad_1a0 = scene->isRide(i);
                     if (i == 0) {
                         param.pad_1a8 = leader.pad_0;
-                        if (leader.pad_4) {
+                        if (leader.m_hasTransform) {
                             param.m_hasTransform = true;
-                            param.m_initialPos = leader.pad_10;
-                            param.pad_70 = mm::Vec3(0.0f, leader.pad_20, 0.0f);
+                            param.m_initialPos = leader.m_initialPos;
+                            param.m_initialRot = mm::Vec3(0.0f, leader.m_initialRotY, 0.0f);
                         }
                     }
                     GfObjFactory::createDriver(param);
@@ -892,11 +892,11 @@ void GfGameUtil::startWire(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, float t
     }
 }
 
-void GfGameUtil::startWireWithClose(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, float time, float a, float b,
-                                    bool closeNotify) {
+void GfGameUtil::startWireWithClose(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, float time, float holdTime,
+                                    float closeTime, bool closeNotify) {
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         if (GfAppendWire* wire = scene->getAppendControl(handle)) {
-            wire->startWireWithClose(target, time, a, b, closeNotify);
+            wire->startWireWithClose(target, time, holdTime, closeTime, closeNotify);
         }
     }
 }
@@ -1843,9 +1843,13 @@ bool GfGameUtil::isBattleWeapon(GF_OBJ_HANDLE* handle) {
                 }
             }
         }
-        OPTMNT type = GfMountManager::getMountType(handle, static_cast<GFATTACH>(0));
-        if (type == 1 || type == 3) {
+        // a switch: the original tests (type - 1) & ~2, the lowering of cases 1 and 3
+        switch (GfMountManager::getMountType(handle, static_cast<GFATTACH>(0))) {
+        case 1:
+        case 3:
             return true;
+        default:
+            break;
         }
     }
     return false;
@@ -2069,8 +2073,13 @@ bool GfGameUtil::getGmkTargetPointPos(mm::Vec3& pos, GF_OBJ_HANDLE* handle) {
         switch (gmk->getGmkType()) {
         case gmk::GmkEnemy::TYPE:
         case gmk::GmkRoutedEnemy::TYPE: {
+            // the found path returns on its own and a miss falls to the shared false (the original keeps the
+            // inlined lookup's false return apart from the null and type ones)
             const gmk::GmkEnemy::BdatInfo* info = static_cast<const gmk::GmkEnemy::BdatInfo*>(gmk->m_createInfo.m_bdatInfo);
-            return getGmkTargetPointPos(pos, info->m_targetPointName);
+            if (getGmkTargetPointPos(pos, info->m_targetPointName)) {
+                return true;
+            }
+            break;
         }
         default:
             break;
@@ -2182,9 +2191,9 @@ int GfGameUtil::getFormationPlayerID(GF_OBJ_HANDLE* handle) {
     if (acc.isRebuild()) {
         const int* id;
         if (acc.getType() == 3) {
-            id = &mm::mtl::rttiCast<GfObjSetupDriver>(GfObjManager::getObjInfo(handle)->m_setup)->pad_70;
+            id = &mm::mtl::rttiCast<GfObjSetupDriver>(GfObjManager::getObjInfo(handle)->m_setup)->m_setupKind;
         } else if (acc.getType() == 4) {
-            id = &mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup)->pad_74;
+            id = &mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup)->m_setupKind;
         } else {
             return hierarchy - 1;
         }
@@ -2425,7 +2434,7 @@ GF_OBJ_HANDLE* GfGameUtil::getWeaponOwner(GF_OBJ_HANDLE* handle) {
         return owner;
     }
     GfObjSetupWeapon* weapon = mm::mtl::rttiCast<GfObjSetupWeapon>(setup);
-    if (weapon == nullptr || append->m_appends[1].size() == 0 || weapon->m_param.pad_98.m_secondList) {
+    if (weapon == nullptr || append->m_appends[1].size() == 0 || weapon->m_param.m_append.m_secondList) {
         return owner;
     }
     return GfMountManager::getHandle(owner, static_cast<GFATTACH>(0), static_cast<OPTMNT>(3));
@@ -3583,15 +3592,18 @@ bool GfGameUtil::setupSaveAchievementPopup(unsigned int blade, unsigned int line
     }
     SDataGameAchievementPopup popup = {(unsigned short)blade, (unsigned char)line, (unsigned char)level};
     SDataGame* game = GfDataManager::getDataGame();
+    // one pointer to the queue for the search and the append (the original indexes the append from the queue's
+    // start: add #0x1d8; str [base, count, lsl #2])
+    SDataGameAchievementPopup* popups = game->m_achievementPopups;
     unsigned int count = game->m_achievementPopupCount;
     for (unsigned int i = 0; i < count; i++) {
-        if (game->m_achievementPopups[i] == popup) {
+        if (popups[i] == popup) {
             return true;
         }
     }
     if (count < 100) {
         game->m_achievementPopupCount = count + 1;
-        game->m_achievementPopups[count] = popup;
+        popups[count] = popup;
     }
     return true;
 }

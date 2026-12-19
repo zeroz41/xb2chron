@@ -99,7 +99,7 @@ void CommonResource::updateBlock() {
     ml::DevFileTh::normalizeDvdFileName(path, name);
     ml::DevFileParamTh param;
     param.m_hMem = m_handle;
-    param.pad_10 = m_allocator;
+    param.m_allocator = m_allocator;
     param.m_align = 0x1000;
     param.m_path = path.m_str;
     int size = 0;

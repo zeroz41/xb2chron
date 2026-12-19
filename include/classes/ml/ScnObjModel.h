@@ -29,7 +29,10 @@ public:
         unsigned int m_unkFlag6 : 1;  // the constructor's last step sets it (meaning unknown; the name is not the original's)
         unsigned int pad_bits7 : 1;
         unsigned int pad_bit8 : 1;    // SW2's constructor sets it before it clears them
-        unsigned int pad_bits9 : 7;
+        // cleared with m_warp by the per-swap reset once m_reserved144 is set (slot 2 of its copies, 0x7100BBFD00's
+        // table; meaning unknown; the name is not the original's)
+        unsigned int m_unkFlag9 : 1;
+        unsigned int pad_bits10 : 6;
         unsigned int m_dispReq : 1;   // setDisp sets it, so does the constructor (the name is not the original's)
         unsigned int pad_bits17 : 15;  // unknown flags: isDisp loads the whole 32-bit unit; the constructor clears them
     };
@@ -169,6 +172,13 @@ public:
     // passes it to DrCreator::createMdl as the model's name (the name is not the original's)
     mm::mtl::FixStr<128> m_mdlName;
 };
+
+// a model's copies carry their flags past the transform (slot 0, 0x7100BBFD00) and drop the warp flags at each
+// swap (slot 2, 0x7100BC00A0); the other information types keep threadval's own
+template <>
+void threadval<ScnObjModel::RENDER_INFO>::VALUE::fn_7100BBFCE0(VALUE* dst) const;
+template <>
+void threadval<ScnObjModel::RENDER_INFO>::VALUE::fn_7100147910();
 }  // namespace ml
 
 #endif

@@ -12,6 +12,8 @@
 #include "AK/SoundEngine/Common/IAkStreamMgr.h"
 #include "unit_71009CF7B0.h"  // g_pStreamMgr
 #include <string.h>  // memmove
+#include "AkAudiolib/Common/AkStatePoolList.h"
+#include "unit_7100A90F00.h"  // TUnk_E5C0D8
 
 // Wwise (Audiokinetic) 2024.1 state manager, no symbols or RTTI: the class names are placeholders and the member names
 // roles, none is the original's. Lead (inferred, not applied): TUnk_A89490 is the SDK's CAkStateMgr (AkStateMgr.cpp):
@@ -22,13 +24,64 @@
 // An object that follows the states of a group (table lbl_7100E5E3D8, constructed by fn_7100A87780; lead: the SDK's
 // CAkStateAware). A group keeps its members in a list linked through m_pNextItem. Pure slots are named after the
 // overriders in that table; the name is not the original's.
-class TUnk_StateAware {
+// Slot 0 is the transition user's (TUnk_E5C0D8, unit_7100A90F00.h): the table's slot 0 fn_7100A88F60 takes a transition's
+// target, value and end flag (lead: the SDK's AkStateGroupChunk is an ITransitionable).
+class TUnk_StateAware : public TUnk_E5C0D8 {
 public:
-    virtual void fn_7100A88F60() = 0;
+    TUnk_StateAware() : m_pNextItem(0) {}
+
     // slot 1: the group's new state and the transition time to it (lead: SetStateInternal).
     virtual void fn_7100A88660(AkUInt32 in_groupID, AkUInt32 in_stateID, AkInt32 in_transitionTime) = 0;
 
     TUnk_StateAware* m_pNextItem;  // +0x8
+};
+
+// The state group member a TUnk_E5E320 makes per state group it follows (table lbl_7100E5E3D8, 0x50 bytes from pool
+// 2; made by TUnk_E5E320::fn_7100A87780, its functions in unit_7100A867D0). The owner keeps them in a list from its
+// block (TUnk_TargetBlock::m_pTarget) linked through m_pNextLightItem. Lead (inferred, not applied): the SDK's
+// AkStateGroupChunk. Named after its table; the member names are roles, not the original's.
+class TUnk_E5E320;
+class TUnk_E5E3D8 : public TUnk_StateAware {
+public:
+    // One state's entry (0x18 bytes): the block at +0x8 comes from pool 0 (role unproven).
+    struct State {
+        ~State() {
+            if (m_pProps) {
+                fn_710096C3B0(0, m_pProps);
+            }
+            m_pProps = 0;
+        }
+
+        AkUInt32 m_stateID;  // +0x0 (role unproven)
+        void* m_pProps;      // +0x8 (role unproven)
+        AkUInt8 pad_10[0x8];
+    };
+    // One property's value (0x10 bytes, sorted by id): its value and the transition that drives it.
+    struct Value {
+        AkUInt16 m_id;                // +0x0 (role unproven)
+        AkReal32 m_fValue;            // +0x4 (role unproven)
+        TUnk_A90F80* m_pTransition;   // +0x8 (role unproven)
+    };
+
+    TUnk_E5E3D8(TUnk_E5E320* in_pOwner, AkUInt32 in_groupID)
+        : m_pNextLightItem(0), m_pOwner(in_pOwner), m_groupID(in_groupID), m_actualState(0x2CA33BDB),
+          m_bFlag(false) {}
+
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;  // fn_7100A88F60
+    void fn_7100A88660(AkUInt32 in_groupID, AkUInt32 in_stateID, AkInt32 in_transitionTime) override;
+
+    // Stops the values' transitions, the owner's slot 3 after each (lead: FlushStateTransitions; inline: its owner's
+    // fn_7100A870A0 and fn_7100A88540 repeat it).
+    void FlushTransitions();
+    void fn_7100A88540();  // Term: the transitions, then both arrays
+
+    TUnk_E5E3D8* m_pNextLightItem;  // +0x10: the next in the owner's list
+    TUnk_E5E320* m_pOwner;          // +0x18
+    AkNodeArray<State> m_states;    // +0x20 (role unproven)
+    AkNodeArray<Value> m_values;    // +0x30
+    AkUInt32 m_groupID;             // +0x40
+    AkUInt32 m_actualState;         // +0x44: the group's state ("None" until the manager's is read)
+    bool m_bFlag;                   // +0x48 (role unproven; the name is not the original's)
 };
 
 // TUnk_SwitchAware (an object that follows a switch group) is declared in unit_710097EF80.h with the switch manager.
@@ -40,300 +93,7 @@ public:
     virtual void fn_7100972B80(AkUInt32 in_triggerID) = 0;
 };
 
-// The SDK's forced inlining (inferred AkForceInline; as in unit_7100A61E00.h).
-#ifndef AkForceInline
-#define AkForceInline inline __attribute__((always_inline))
-#endif
-
-// Array of key / value pairs, the items unordered (role name, not the original's; inferred SDK CAkKeyArray): lookups
-// walk it, removal moves the last item into the hole. Pool 0; grows by half its size (at least one item).
-template <typename K, typename V>
-struct AkStateMap {
-    struct Item {
-        K key;
-        V item;
-    };
-
-    Item* m_items;
-    AkUInt32 m_length;
-    AkUInt32 m_reserved;
-
-    AkStateMap() : m_items(0), m_length(0), m_reserved(0) {}
-
-    // Walks the items (inferred SDK AkArray::Iterator).
-    struct Iterator {
-        Item* pItem;
-
-        Iterator& operator++() {
-            ++pItem;
-            return *this;
-        }
-        Item& operator*() { return *pItem; }
-        bool operator!=(const Iterator& in_rOp) const { return pItem != in_rOp.pItem; }
-    };
-
-    Iterator Begin() {
-        Iterator it;
-        it.pItem = m_items;
-        return it;
-    }
-    Iterator End() {
-        Iterator it;
-        it.pItem = m_items + m_length;
-        return it;
-    }
-    Item& Last() { return *(m_items + m_length - 1); }
-    // The item for in_key, added (its value left as it is) when missing; null when the array cannot grow (inferred
-    // SDK CAkKeyArray::Set(key); TUnk_E5B138's out-of-line copy fn_7100A27FC0).
-    V* Set(K in_key) {
-        V* pSearch = Exists(in_key);
-        if (!pSearch) {
-            Item* pStruct = AddLast();
-            if (pStruct) {
-                pStruct->key = in_key;
-                pSearch = &pStruct->item;
-            }
-        }
-        return pSearch;
-    }
-    // Removes the item, the later ones move down (inferred SDK AkArray::Erase: memmove).
-    void Erase(Item* in_pItem) {
-        Item* pLastItem = m_items + (m_length - 1);
-        if (in_pItem < pLastItem) {
-            AKPLATFORM::AkMemMove(in_pItem, in_pItem + 1, (AkUInt32)(pLastItem - in_pItem) * sizeof(Item));
-        }
-        m_length--;
-    }
-    // Removes the item for in_key, if any (inferred SDK CAkKeyArray::Unset).
-    void Unset(K in_key) {
-        Item* it = FindEx(in_key);
-        if (it != m_items + m_length) {
-            Erase(it);
-        }
-    }
-
-    Item* FindEx(K in_key) {
-        Item* it = m_items;
-        for (Item* itEnd = m_items + m_length; it != itEnd; ++it) {
-            if (it->key == in_key) {
-                break;
-            }
-        }
-        return it;
-    }
-    V* Exists(K in_key) {
-        Item* it = FindEx(in_key);
-        if (it != m_items + m_length) {
-            return &it->item;
-        }
-        return 0;
-    }
-
-    // Grows the reserve by in_uGrowBy items: reallocates a block it has, else allocates one and copies the items over.
-    bool GrowArray(AkUInt32 in_uGrowBy) {
-        AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
-        size_t cbNewSize = sizeof(Item) * uNewReserve;
-        Item* pNewItems;
-        if (m_items) {
-            pNewItems = static_cast<Item*>(fn_710096C390(0, m_items, cbNewSize));
-            if (!pNewItems) {
-                return false;
-            }
-        } else {
-            AkUInt32 cItems = m_length;
-            pNewItems = static_cast<Item*>(fn_710096C370(0, cbNewSize));
-            if (!pNewItems) {
-                return false;
-            }
-            if (m_items && m_items != pNewItems) {
-                for (AkUInt32 i = 0; i < cItems; ++i) {
-                    AkPlacementNew(pNewItems + i) Item;
-                    pNewItems[i] = m_items[i];
-                }
-                fn_710096C3B0(0, m_items);
-            }
-        }
-        m_items = pNewItems;
-        m_reserved = uNewReserve;
-        return true;
-    }
-    // By half the reserve, at least one item.
-    bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
-    // Inlined into every caller (Set's out-of-line copy fn_7100A89B60 has it and the growth inlined).
-    AkForceInline Item* AddLast() {
-        AkUInt32 cItems = m_length;
-        if (cItems >= m_reserved && !GrowArray()) {
-            return 0;
-        }
-        if (cItems < m_reserved) {
-            AkUInt32 uIndex = m_length++;
-            return AkPlacementNew(m_items + uIndex) Item;
-        }
-        return 0;
-    }
-    V* Set(K in_key, const V& in_item) {
-        V* pSearch = Exists(in_key);
-        if (pSearch) {
-            *pSearch = in_item;
-        } else {
-            Item* pStruct = AddLast();
-            if (pStruct) {
-                pStruct->key = in_key;
-                pStruct->item = in_item;
-                pSearch = &pStruct->item;
-            }
-        }
-        return pSearch;
-    }
-    // Moves the last item into the hole; the iterator stays on it.
-    Iterator EraseSwap(Iterator& in_rIter) {
-        if (in_rIter.pItem < m_items + m_length - 1) {
-            *in_rIter.pItem = Last();
-        }
-        --m_length;
-        return in_rIter;
-    }
-    void Term() {
-        if (m_items) {
-            m_length = 0;
-            fn_710096C3B0(0, m_items);
-            m_items = 0;
-            m_reserved = 0;
-        }
-    }
-};
-
-// A singly linked list of items from a pool block made up front, extra items from pool 0 (role name, not the
-// original's; inferred SDK CAkList2 with the AkAllocAndFree policy). Removed pool items go to m_pFree.
-template <typename T>
-struct AkStatePoolList {
-    struct ListItem {
-        ListItem* pNextItem;
-        T Item;
-    };
-
-    ListItem* m_pFirst;
-    ListItem* m_pLast;
-    ListItem* m_pFree;
-    ListItem* m_pvMemStart;
-    AkUInt32 m_ulMinNumListItems;
-    AkUInt32 m_ulNumListItems;
-
-    AkStatePoolList()
-        : m_pFirst(0), m_pLast(0), m_pFree(0), m_pvMemStart(0), m_ulMinNumListItems(0), m_ulNumListItems(0) {}
-
-    AKRESULT Init(AkUInt32 in_ulMinNumListItems) {
-        m_pvMemStart = static_cast<ListItem*>(fn_710096C370(0, sizeof(ListItem) * in_ulMinNumListItems));
-        if (!m_pvMemStart) {
-            return AK_InsufficientMemory;
-        }
-        m_pFree = m_pvMemStart;
-        m_ulMinNumListItems = in_ulMinNumListItems;
-        ListItem* pItem = m_pFree;
-        for (AkUInt32 i = 0; i < m_ulMinNumListItems; ++i) {
-            pItem->pNextItem = pItem + 1;
-            ++pItem;
-        }
-        (pItem - 1)->pNextItem = 0;
-        return AK_Success;
-    }
-    bool InPool(ListItem* in_pItem) {
-        return in_pItem >= m_pvMemStart && in_pItem < m_pvMemStart + m_ulMinNumListItems;
-    }
-    void FreeItem(ListItem* in_pItem) {
-        if (InPool(in_pItem)) {
-            in_pItem->pNextItem = m_pFree;
-            m_pFree = in_pItem;
-        } else {
-            fn_710096C3B0(0, in_pItem);
-        }
-        --m_ulNumListItems;
-    }
-    void RemoveAll() {
-        while (m_pFirst) {
-            ListItem* pItem = m_pFirst;
-            m_pFirst = pItem->pNextItem;
-            if (m_pLast == pItem) {
-                m_pLast = 0;
-            }
-            FreeItem(pItem);
-        }
-    }
-    // Out of line in the original (fn_7100A897E0, fn_7100A89920).
-    void Term();
-
-    // A new item at the end (a spare one, else one from pool 0); null when out of memory.
-    T* AddLast() {
-        ListItem* pItem = m_pFree;
-        if (!pItem) {
-            pItem = static_cast<ListItem*>(fn_710096C370(0, sizeof(ListItem)));
-            if (!pItem) {
-                return 0;
-            }
-            pItem->pNextItem = m_pFree;
-            m_pFree = pItem;
-        }
-        if (m_pLast) {
-            m_pLast->pNextItem = pItem;
-        } else {
-            m_pFirst = pItem;
-        }
-        m_pLast = pItem;
-        m_pFree = pItem->pNextItem;
-        pItem->pNextItem = 0;
-        ++m_ulNumListItems;
-        return &m_pLast->Item;
-    }
-    // Unlinks in_pItem (after in_pPrev, null for the first) and frees it; returns the next one.
-    ListItem* Erase(ListItem* in_pItem, ListItem* in_pPrev) {
-        ListItem* pNext = in_pItem->pNextItem;
-        if (m_pFirst == in_pItem) {
-            m_pFirst = pNext;
-        } else {
-            in_pPrev->pNextItem = pNext;
-        }
-        if (m_pLast == in_pItem) {
-            m_pLast = in_pPrev;
-        }
-        FreeItem(in_pItem);
-        return pNext;
-    }
-    // The same, unlinking before it reads the next item (fn_7100A8A660 has this form, the other removals Erase's).
-    ListItem* RemoveItem(ListItem* in_pItem, ListItem* in_pPrev) {
-        if (m_pFirst == in_pItem) {
-            m_pFirst = in_pItem->pNextItem;
-        } else {
-            in_pPrev->pNextItem = in_pItem->pNextItem;
-        }
-        ListItem* pNext = in_pItem->pNextItem;
-        if (m_pLast == in_pItem) {
-            m_pLast = in_pPrev;
-        }
-        FreeItem(in_pItem);
-        return pNext;
-    }
-};
-
-template <typename T>
-void AkStatePoolList<T>::Term() {
-    RemoveAll();
-    ListItem* pItem = m_pFree;
-    while (pItem) {
-        ListItem* pNext = pItem->pNextItem;
-        if (!InPool(pItem)) {
-            fn_710096C3B0(0, pItem);
-        }
-        pItem = pNext;
-    }
-    if (m_pvMemStart) {
-        fn_710096C3B0(0, m_pvMemStart);
-        m_pvMemStart = 0;
-    }
-    m_ulMinNumListItems = 0;
-    m_pFirst = 0;
-    m_pLast = 0;
-    m_pFree = 0;
-}
+#include "AkAudiolib/Common/AkKeyArray.h"  // AkStateMap
 
 // A transition between two states of a group (key of the transition times).
 struct TUnk_StateTransition {
@@ -458,23 +218,7 @@ struct TUnk_PinnedIdArray : AkNodeArray<AkUInt32> {
     AkUInt32* fn_7100A8C020(AkUInt32 in_key, bool& out_bFound);
 };
 
-// The switch groups a watcher follows (8-byte items), ordered by group type, then id. Role name.
-struct TUnk_WatchedSwitchArray : AkNodeArray<TUnk_SwitchArg> {
-    // The order key: the group type above the id.
-    static AkUInt64 Key(const TUnk_SwitchArg& in_arg) {
-        return (static_cast<AkUInt64>(in_arg.m_eGroupType) << 32) | in_arg.m_groupID;
-    }
-    // Takes over the items of another array (inferred SDK AkArray::Transfer).
-    void Transfer(TUnk_WatchedSwitchArray& io_source) {
-        term();
-        m_items = io_source.m_items;
-        m_length = io_source.m_length;
-        m_reserved = io_source.m_reserved;
-        io_source.m_items = 0;
-        io_source.m_length = 0;
-        io_source.m_reserved = 0;
-    }
-};
+// TUnk_WatchedSwitchArray (the groups a watcher follows) is in unit_7100A13620.h: TUnk_E5ACA8 holds one too.
 
 class TUnk_E5E3F8;
 

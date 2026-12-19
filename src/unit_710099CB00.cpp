@@ -74,6 +74,90 @@ void fn_710099CC40(silk_resampler_state_struct* S, opus_int16* out, const opus_i
     fn_710099CB00(S->sIIR, out, in, len);
 }
 
+// libopus: resampler_private_IIR_FIR.c
+
+#define RESAMPLER_ORDER_FIR_12 8
+
+static inline opus_int16* silk_resampler_private_IIR_FIR_INTERPOL(opus_int16* out, opus_int16* buf,
+                                                                  opus_int32 max_index_Q16,
+                                                                  opus_int32 index_increment_Q16) {
+    opus_int32 index_Q16, res_Q15;
+    opus_int16* buf_ptr;
+    opus_int32 table_index;
+
+    // interpolate upsampled signal and store in output array
+    for (index_Q16 = 0; index_Q16 < max_index_Q16; index_Q16 += index_increment_Q16) {
+        table_index = silk_SMULWB(index_Q16 & 0xFFFF, 12);
+        buf_ptr = &buf[index_Q16 >> 16];
+
+        res_Q15 = silk_SMULBB(buf_ptr[0], silk_resampler_frac_FIR_12[table_index][0]);
+        res_Q15 = silk_SMLABB(res_Q15, buf_ptr[1], silk_resampler_frac_FIR_12[table_index][1]);
+        res_Q15 = silk_SMLABB(res_Q15, buf_ptr[2], silk_resampler_frac_FIR_12[table_index][2]);
+        res_Q15 = silk_SMLABB(res_Q15, buf_ptr[3], silk_resampler_frac_FIR_12[table_index][3]);
+        res_Q15 = silk_SMLABB(res_Q15, buf_ptr[4], silk_resampler_frac_FIR_12[11 - table_index][3]);
+        res_Q15 = silk_SMLABB(res_Q15, buf_ptr[5], silk_resampler_frac_FIR_12[11 - table_index][2]);
+        res_Q15 = silk_SMLABB(res_Q15, buf_ptr[6], silk_resampler_frac_FIR_12[11 - table_index][1]);
+        res_Q15 = silk_SMLABB(res_Q15, buf_ptr[7], silk_resampler_frac_FIR_12[11 - table_index][0]);
+        *out++ = (opus_int16)silk_SAT16(silk_RSHIFT_ROUND(res_Q15, 15));
+    }
+    return out;
+}
+
+// upsample using a combination of allpass-based 2x upsampling and FIR interpolation
+void fn_710099CC60(silk_resampler_state_struct* S, opus_int16 out[], const opus_int16 in[], opus_int32 inLen) {
+    opus_int32 nSamplesIn;
+    opus_int32 max_index_Q16, index_increment_Q16;
+    VARDECL(opus_int16, buf);
+
+    ALLOC(buf, 2 * S->batchSize + RESAMPLER_ORDER_FIR_12, opus_int16);
+
+    // copy buffered samples to start of buffer
+    // &S->sFIR: the start of the state union (libopus spells it S->sFIR.i16)
+    memcpy(buf, &S->sFIR, RESAMPLER_ORDER_FIR_12 * sizeof(opus_int16));
+
+    // iterate over blocks of frameSizeIn input samples
+    index_increment_Q16 = S->invRatio_Q16;
+    while (1) {
+        nSamplesIn = silk_min(inLen, S->batchSize);
+
+        // upsample 2x
+        fn_710099CB00(S->sIIR, &buf[RESAMPLER_ORDER_FIR_12], in, nSamplesIn);
+
+        max_index_Q16 = silk_LSHIFT32(nSamplesIn, 16 + 1);  // + 1 because 2x upsampling
+        out = silk_resampler_private_IIR_FIR_INTERPOL(out, buf, max_index_Q16, index_increment_Q16);
+        in += nSamplesIn;
+        inLen -= nSamplesIn;
+
+        if (inLen > 0) {
+            // more iterations to do; copy last part of filtered signal to beginning of buffer
+            memcpy(buf, &buf[nSamplesIn << 1], RESAMPLER_ORDER_FIR_12 * sizeof(opus_int16));
+        } else {
+            break;
+        }
+    }
+
+    // copy last part of filtered signal to the state for the next call
+    memcpy(&S->sFIR, &buf[nSamplesIn << 1], RESAMPLER_ORDER_FIR_12 * sizeof(opus_int16));
+}
+
+// libopus: resampler_private_AR2.c
+
+// second order AR filter with single delay elements
+// noinline: resampler_private_AR2.c is its own file in libopus, so down_FIR calls it; this unit holds several files
+__attribute__((noinline)) void fn_710099D4A0(opus_int32 S[], opus_int32 out_Q8[], const opus_int16 in[], const opus_int16 A_Q14[],
+                   opus_int32 len) {
+    opus_int32 k;
+    opus_int32 out32;
+
+    for (k = 0; k < len; k++) {
+        out32 = silk_ADD_LSHIFT32(S[0], (opus_int32)in[k], 8);
+        out_Q8[k] = out32;
+        out32 = silk_LSHIFT(out32, 2);
+        S[0] = silk_SMLAWB(S[1], out32, A_Q14[0]);
+        S[1] = silk_SMULWB(out32, A_Q14[1]);
+    }
+}
+
 // libopus: entdec.c
 
 #define EC_SYM_BITS (8)
@@ -164,6 +248,38 @@ opus_uint32 fn_710099DBC0(ec_dec* _this, unsigned _bits) {
     return ret;
 }
 
+// libopus: stereo_decode_pred.c
+
+void fn_710099DC50(ec_dec* psRangeDec, opus_int32 pred_Q13[]) {
+    opus_int n, ix[2][3];
+    opus_int32 low_Q13, step_Q13;
+
+    // entropy decoding
+    n = fn_710099D8A0(psRangeDec, silk_stereo_pred_joint_iCDF, 8);
+    ix[0][2] = n / 5;
+    ix[1][2] = n - 5 * ix[0][2];
+    for (n = 0; n < 2; n++) {
+        ix[n][0] = fn_710099D8A0(psRangeDec, silk_uniform3_iCDF, 8);
+        ix[n][1] = fn_710099D8A0(psRangeDec, silk_uniform5_iCDF, 8);
+    }
+
+    // dequantize
+    for (n = 0; n < 2; n++) {
+        ix[n][0] += 3 * ix[n][2];
+        low_Q13 = silk_stereo_pred_quant_Q13[ix[n][0]];
+        step_Q13 = silk_SMULWB(silk_stereo_pred_quant_Q13[ix[n][0] + 1] - low_Q13, 6554);  // SILK_FIX_CONST(0.5 / 5, 16)
+        pred_Q13[n] = silk_SMLABB(low_Q13, step_Q13, 2 * ix[n][1] + 1);
+    }
+
+    // subtract the second from the first predictor (helps when actually applying these)
+    pred_Q13[0] -= pred_Q13[1];
+}
+
+void fn_710099DD90(ec_dec* psRangeDec, opus_int* decode_only_mid) {
+    // decode the flag that only the mid channel is coded
+    *decode_only_mid = fn_710099D8A0(psRangeDec, silk_stereo_only_code_mid_iCDF, 8);
+}
+
 // libopus: decode_frame.c
 
 #define FLAG_DECODE_NORMAL 0
@@ -247,6 +363,120 @@ void fn_710099E360(opus_int16 ec_ix[], opus_uint8 pred_Q8[], const silk_NLSF_CB_
         ec_ix[i + 1] = silk_SMULBB((entry >> 5) & 7, 2 * NLSF_QUANT_MAX_AMPLITUDE + 1);
         pred_Q8[i + 1] = psNLSF_CB->pred_Q8[i + ((entry >> 4) & 1) * (psNLSF_CB->order - 1) + 1];
     }
+}
+
+// libopus: decode_pulses.c
+
+#define CODE_CONDITIONALLY 2
+#define TYPE_VOICED 2
+
+#define LOG2_SHELL_CODEC_FRAME_LENGTH 4
+#define MAX_NB_SHELL_BLOCKS (MAX_FRAME_LENGTH / SHELL_CODEC_FRAME_LENGTH)
+#define SILK_MAX_PULSES 16
+#define N_RATE_LEVELS 10
+
+// decode quantization indices of excitation
+void fn_710099E400(ec_dec* psRangeDec, opus_int16 pulses[], const opus_int signalType,
+                   const opus_int quantOffsetType, const opus_int frame_length) {
+    opus_int i, j, k, iter, abs_q, nLS, RateLevelIndex;
+    opus_int sum_pulses[MAX_NB_SHELL_BLOCKS], nLshifts[MAX_NB_SHELL_BLOCKS];
+    opus_int16* pulses_ptr;
+    const opus_uint8* cdf_ptr;
+
+    // decode rate level
+    RateLevelIndex = fn_710099D8A0(psRangeDec, silk_rate_levels_iCDF[signalType >> 1], 8);
+
+    // calculate number of shell blocks
+    iter = silk_RSHIFT(frame_length, LOG2_SHELL_CODEC_FRAME_LENGTH);
+    if (iter * SHELL_CODEC_FRAME_LENGTH < frame_length) {
+        iter++;  // only happens for 10 ms @ 12 kHz
+    }
+
+    // sum-weighted-pulses decoding
+    cdf_ptr = silk_pulses_per_block_iCDF[RateLevelIndex];
+    for (i = 0; i < iter; i++) {
+        nLshifts[i] = 0;
+        sum_pulses[i] = fn_710099D8A0(psRangeDec, cdf_ptr, 8);
+
+        // LSB indication
+        while (sum_pulses[i] == SILK_MAX_PULSES + 1) {
+            nLshifts[i]++;
+            // when we've already got 10 LSBs, we shift the table to not allow (SILK_MAX_PULSES + 1)
+            sum_pulses[i] =
+                fn_710099D8A0(psRangeDec, silk_pulses_per_block_iCDF[N_RATE_LEVELS - 1] + (nLshifts[i] == 10), 8);
+        }
+    }
+
+    // shell decoding
+    for (i = 0; i < iter; i++) {
+        if (sum_pulses[i] > 0) {
+            fn_710099E8F0(&pulses[silk_SMULBB(i, SHELL_CODEC_FRAME_LENGTH)], psRangeDec, sum_pulses[i]);
+        } else {
+            memset(&pulses[silk_SMULBB(i, SHELL_CODEC_FRAME_LENGTH)], 0,
+                   SHELL_CODEC_FRAME_LENGTH * sizeof(pulses[0]));
+        }
+    }
+
+    // LSB decoding
+    for (i = 0; i < iter; i++) {
+        if (nLshifts[i] > 0) {
+            nLS = nLshifts[i];
+            pulses_ptr = &pulses[silk_SMULBB(i, SHELL_CODEC_FRAME_LENGTH)];
+            for (k = 0; k < SHELL_CODEC_FRAME_LENGTH; k++) {
+                abs_q = pulses_ptr[k];
+                for (j = 0; j < nLS; j++) {
+                    abs_q = silk_LSHIFT(abs_q, 1);
+                    abs_q += fn_710099D8A0(psRangeDec, silk_lsb_iCDF, 8);
+                }
+                pulses_ptr[k] = abs_q;
+            }
+            // mark the number of pulses non-zero for sign decoding
+            sum_pulses[i] |= nLS << 5;
+        }
+    }
+
+    // decode and add signs to pulse signal
+    fn_710099F1A0(psRangeDec, pulses, frame_length, signalType, quantOffsetType, sum_pulses);
+}
+
+// libopus: shell_coder.c
+
+static inline void decode_split(opus_int16* p_child1, opus_int16* p_child2, ec_dec* psRangeDec, const opus_int p,
+                                const opus_uint8* shell_table) {
+    if (p > 0) {
+        p_child1[0] = fn_710099D8A0(psRangeDec, &shell_table[silk_shell_code_table_offsets[p]], 8);
+        p_child2[0] = p - p_child1[0];
+    } else {
+        p_child1[0] = 0;
+        p_child2[0] = 0;
+    }
+}
+
+// shell decoder, operates on one shell code frame of 16 pulses
+void fn_710099E8F0(opus_int16* pulses0, ec_dec* psRangeDec, const opus_int pulses4) {
+    opus_int16 pulses3[2], pulses2[4], pulses1[8];
+
+    decode_split(&pulses3[0], &pulses3[1], psRangeDec, pulses4, silk_shell_code_table3);
+
+    decode_split(&pulses2[0], &pulses2[1], psRangeDec, pulses3[0], silk_shell_code_table2);
+
+    decode_split(&pulses1[0], &pulses1[1], psRangeDec, pulses2[0], silk_shell_code_table1);
+    decode_split(&pulses0[0], &pulses0[1], psRangeDec, pulses1[0], silk_shell_code_table0);
+    decode_split(&pulses0[2], &pulses0[3], psRangeDec, pulses1[1], silk_shell_code_table0);
+
+    decode_split(&pulses1[2], &pulses1[3], psRangeDec, pulses2[1], silk_shell_code_table1);
+    decode_split(&pulses0[4], &pulses0[5], psRangeDec, pulses1[2], silk_shell_code_table0);
+    decode_split(&pulses0[6], &pulses0[7], psRangeDec, pulses1[3], silk_shell_code_table0);
+
+    decode_split(&pulses2[2], &pulses2[3], psRangeDec, pulses3[1], silk_shell_code_table2);
+
+    decode_split(&pulses1[4], &pulses1[5], psRangeDec, pulses2[2], silk_shell_code_table1);
+    decode_split(&pulses0[8], &pulses0[9], psRangeDec, pulses1[4], silk_shell_code_table0);
+    decode_split(&pulses0[10], &pulses0[11], psRangeDec, pulses1[5], silk_shell_code_table0);
+
+    decode_split(&pulses1[6], &pulses1[7], psRangeDec, pulses2[3], silk_shell_code_table1);
+    decode_split(&pulses0[12], &pulses0[13], psRangeDec, pulses1[6], silk_shell_code_table0);
+    decode_split(&pulses0[14], &pulses0[15], psRangeDec, pulses1[7], silk_shell_code_table0);
 }
 
 // libopus: entenc.c
@@ -339,6 +569,115 @@ void fn_710099F100(ec_enc* _this, opus_uint32 _fl, unsigned _bits) {
     _this->nbits_total += _bits;
 }
 
+// libopus: code_signs.c
+
+// shifting avoids if-statement
+#define silk_dec_map(a) (silk_LSHIFT((a), 1) - 1)
+
+// decodes signs of excitation
+void fn_710099F1A0(ec_dec* psRangeDec, opus_int16 pulses[], opus_int length, const opus_int signalType,
+                   const opus_int quantOffsetType, const opus_int sum_pulses[]) {
+    opus_int i, j, p;
+    opus_uint8 icdf[2];
+    opus_int16* q_ptr;
+    const opus_uint8* icdf_ptr;
+
+    icdf[1] = 0;
+    q_ptr = pulses;
+    i = silk_SMULBB(7, silk_ADD_LSHIFT32(quantOffsetType, signalType, 1));
+    icdf_ptr = &silk_sign_iCDF[i];
+    length = silk_RSHIFT(length + SHELL_CODEC_FRAME_LENGTH / 2, LOG2_SHELL_CODEC_FRAME_LENGTH);
+    for (i = 0; i < length; i++) {
+        p = sum_pulses[i];
+        if (p > 0) {
+            icdf[0] = icdf_ptr[silk_min(p & 0x1F, 6)];
+            for (j = 0; j < SHELL_CODEC_FRAME_LENGTH; j++) {
+                if (q_ptr[j] > 0) {
+                    // attach sign (implementation with shift, subtraction, multiplication)
+                    q_ptr[j] *= silk_dec_map(fn_710099D8A0(psRangeDec, icdf, 8));
+                }
+            }
+        }
+        q_ptr += SHELL_CODEC_FRAME_LENGTH;
+    }
+}
+
+// libopus: decode_parameters.c
+
+#define BWE_AFTER_LOSS_Q16 63570
+
+// decode parameters from payload
+void fn_710099F560(silk_decoder_state* psDec, silk_decoder_control* psDecCtrl, opus_int condCoding) {
+    opus_int i, k, Ix;
+    opus_int16 pNLSF_Q15[MAX_LPC_ORDER], pNLSF0_Q15[MAX_LPC_ORDER];
+    const opus_int8* cbk_ptr_Q7;
+
+    // dequant gains
+    fn_710099F860(psDecCtrl->Gains_Q16, psDec->indices.GainsIndices, &psDec->LastGainIndex,
+                  condCoding == CODE_CONDITIONALLY, psDec->nb_subfr);
+
+    // decode NLSFs
+    fn_710099F9C0(pNLSF_Q15, psDec->indices.NLSFIndices, psDec->psNLSF_CB);
+
+    // convert NLSF parameters to AR prediction filter coefficients
+    fn_7100999180(psDecCtrl->PredCoef_Q12[1], pNLSF_Q15, psDec->LPC_order, psDec->arch);
+
+    // if just reset, e.g., because internal Fs changed, do not allow interpolation; improves the case of packet loss
+    // in the first frame after a switch
+    if (psDec->first_frame_after_reset == 1) {
+        psDec->indices.NLSFInterpCoef_Q2 = 4;
+    }
+
+    if (psDec->indices.NLSFInterpCoef_Q2 < 4) {
+        // calculation of the interpolated NLSF0 vector from the interpolation factor, the previous NLSF1, and the
+        // current NLSF1
+        for (i = 0; i < psDec->LPC_order; i++) {
+            pNLSF0_Q15[i] = psDec->prevNLSF_Q15[i] +
+                            silk_RSHIFT(silk_MUL(psDec->indices.NLSFInterpCoef_Q2, pNLSF_Q15[i] - psDec->prevNLSF_Q15[i]),
+                                        2);
+        }
+
+        // convert NLSF parameters to AR prediction filter coefficients
+        fn_7100999180(psDecCtrl->PredCoef_Q12[0], pNLSF0_Q15, psDec->LPC_order, psDec->arch);
+    } else {
+        // copy LPC coefficients for first half from second half
+        memcpy(psDecCtrl->PredCoef_Q12[0], psDecCtrl->PredCoef_Q12[1], psDec->LPC_order * sizeof(opus_int16));
+    }
+
+    memcpy(psDec->prevNLSF_Q15, pNLSF_Q15, psDec->LPC_order * sizeof(opus_int16));
+
+    // after a packet loss do BWE of LPC coefs
+    if (psDec->lossCnt) {
+        fn_710099C1A0(psDecCtrl->PredCoef_Q12[0], psDec->LPC_order, BWE_AFTER_LOSS_Q16);
+        fn_710099C1A0(psDecCtrl->PredCoef_Q12[1], psDec->LPC_order, BWE_AFTER_LOSS_Q16);
+    }
+
+    if (psDec->indices.signalType == TYPE_VOICED) {
+        // decode pitch values
+        fn_71009A04C0(psDec->indices.lagIndex, psDec->indices.contourIndex, psDecCtrl->pitchL, psDec->fs_kHz,
+                      psDec->nb_subfr);
+
+        // decode codebook index
+        cbk_ptr_Q7 = silk_LTP_vq_ptrs_Q7[psDec->indices.PERIndex];  // set pointer to start of codebook
+
+        for (k = 0; k < psDec->nb_subfr; k++) {
+            Ix = psDec->indices.LTPIndex[k];
+            for (i = 0; i < LTP_ORDER; i++) {
+                psDecCtrl->LTPCoef_Q14[k * LTP_ORDER + i] = silk_LSHIFT(cbk_ptr_Q7[Ix * LTP_ORDER + i], 7);
+            }
+        }
+
+        // decode LTP scaling
+        Ix = psDec->indices.LTP_scaleIndex;
+        psDecCtrl->LTP_scale_Q14 = silk_LTPScales_table_Q14[Ix];
+    } else {
+        memset(psDecCtrl->pitchL, 0, psDec->nb_subfr * sizeof(opus_int));
+        memset(psDecCtrl->LTPCoef_Q14, 0, LTP_ORDER * psDec->nb_subfr * sizeof(opus_int16));
+        psDec->indices.PERIndex = 0;
+        psDecCtrl->LTP_scale_Q14 = 0;
+    }
+}
+
 // libopus: gain_quant.c
 
 #define MIN_QGAIN_DB 2
@@ -350,7 +689,8 @@ void fn_710099F100(ec_enc* _this, opus_uint32 _fl, unsigned _bits) {
 #define INV_SCALE_Q16 ((65536 * (((MAX_QGAIN_DB - MIN_QGAIN_DB) * 128) / 6)) / (N_LEVELS_QGAIN - 1))
 
 // gain scalar dequantization, uniform on log scale
-void fn_710099F860(opus_int32 gain_Q16[MAX_NB_SUBFR], const opus_int8 ind[MAX_NB_SUBFR], opus_int8* prev_ind,
+// noinline: gain_quant.c is its own file in libopus, so silk_decode_parameters calls it; this unit holds several files
+__attribute__((noinline)) void fn_710099F860(opus_int32 gain_Q16[MAX_NB_SUBFR], const opus_int8 ind[MAX_NB_SUBFR], opus_int8* prev_ind,
                    const opus_int conditional, const opus_int nb_subfr) {
     opus_int k, ind_tmp, double_step_size_threshold;
 

@@ -233,8 +233,8 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
         if (!camera->isPlayEnd()) {
             return;
         }
-        pad_5d28 -= info.m_frameTime;
-        if (!(pad_5d28 <= 0.0f)) {
+        m_uniteComboWait -= info.m_frameTime;
+        if (!(m_uniteComboWait <= 0.0f)) {
             return;
         }
     } else if (GetSlowProcData(pad_5d20) != nullptr) {
@@ -279,7 +279,7 @@ void BattleGlobal::StartUniteComboDirection() {
         if (cam) {
             fw::CameraManager::get()->m_layers[0].push(cam, 0.0f);
             m_uniteComboCamera = cam;
-            pad_5d28 = Bdat::getValCheckU8(fp, "Waitf", row) * (1.0f / 30.0f);
+            m_uniteComboWait = Bdat::getValCheckU8(fp, "Waitf", row) * (1.0f / 30.0f);
             if (BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(target)) {
                 chr->pad_EF5_0 = true;
                 pad_5d10 = target;
@@ -315,7 +315,7 @@ void BattleGlobal::DeleteUniteComboDirection() {
     m_uniteComboCamera = nullptr;
     pad_5d20 = 0;
     m_uniteComboFrame = 0;
-    pad_5d28 = 0;
+    m_uniteComboWait = 0;
     m_uniteComboStartWait = 0;
     pad_5d30 = -1;
     pad_5d32 = 0;
@@ -743,7 +743,7 @@ void BattleGlobal::FutureViewButtonChllengeResultProc(unsigned int id, FUTURE_VI
             data->m_futureViewCalc = true;
             break;
         }
-        if (pad_5d6e) {
+        if (pad_5d6e == 1) {  // the original compares against 1 (cmp #1), as in the other reader
             gf::GfMenuObjVision::close(data->m_futureViewSuccess ? 1 : 2, nullptr);
             pad_5d6e = 0;
         }
@@ -1126,7 +1126,8 @@ void BattleGlobal::SwitchPlayerAutoOperate() {
 }
 
 bool BattleGlobal::IsButtonChallengeAutoSuccess() const {
-    return (m_validAutoMode && m_playerAutoOperate) || m_buttonChallengeAutoSuccess;
+    bool success = m_buttonChallengeAutoSuccess;
+    return (m_validAutoMode && m_playerAutoOperate) || success;
 }
 
 void BattleGlobal::NotifyShiftNone() {

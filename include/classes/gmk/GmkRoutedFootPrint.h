@@ -53,8 +53,11 @@ public:
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     void* pad_48 = nullptr;
-    void* pad_50 = nullptr;
-    void* pad_58 = nullptr;  // fields: size from TGmkList::getInst's stride
+    // the row's footEffect resource and the one named with its last character stepped by one (create looks both up in
+    // the field's effect pack, dispose clears them; the names are not the original's); size from TGmkList::getInst's
+    // stride
+    void* m_footEffectRes = nullptr;
+    void* m_footEffectRes2 = nullptr;
 };
 }  // namespace gmk
 

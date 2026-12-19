@@ -945,13 +945,13 @@ void GfMenuObjFieldSkill::openResult(GfMenuCallContext* context, const OpenResul
         if (main.m_object != nullptr && !main.isTerm()) {
             ui::UIObjectAcc result(main.searchChild("LAY_result"));
             ui::EventData event(0);
-            int text = !param.m_unk0 && param.m_unk8 != nullptr && param.m_unk10 != 0
-                           ? GfMenuObject::registString(ui::UIStr(param.m_unk8, param.m_unk10))
+            int text = !param.m_isTotal && param.m_msgFile != nullptr && param.m_msgId != 0
+                           ? GfMenuObject::registString(ui::UIStr(param.m_msgFile, param.m_msgId))
                            : -1;
             event.m_type = 0x21;
-            event.m_param0 = param.m_unk0;
+            event.m_param0 = param.m_isTotal;
             event.m_param1 = text;
-            event.m_param2 = param.m_unk14;
+            event.m_param2 = param.m_fsId;
             GfMenuObject::sendEvent(result.m_handle, event, 0.0f);
             GfMenuObject::startCallContext(context, 0x35, result.m_handle);
         }
@@ -979,8 +979,8 @@ void GfMenuObjFieldSkill::openTotalInfo(GfMenuCallContext* context, const OpenTo
     ui::UIStr text;  // unused: the original constructs and destroys it
     ui::EventData event;
     event.m_type = 0x100;
-    if (param.m_unk0 != nullptr && param.m_unk8 != 0) {
-        event.m_param0Short = GfMenuObject::registString(ui::UIStr(param.m_unk0, param.m_unk8));
+    if (param.m_msgFile != nullptr && param.m_msgId != 0) {
+        event.m_param0Short = GfMenuObject::registString(ui::UIStr(param.m_msgFile, param.m_msgId));
     } else {
         event.m_param0Short = 0xffff;
     }

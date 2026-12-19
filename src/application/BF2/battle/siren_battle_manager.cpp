@@ -258,7 +258,7 @@ void SirenBattleManager::SetSirenObject(const BattleCharacter* character) {
         return;
     }
     side->m_handle = character->m_handle;
-    side->pad_10 = character->m_voiceIndex;
+    side->m_voiceIndex = character->m_voiceIndex;
     if (m_sides[0].m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
         m_sides[1].m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         pad_d0 = 1;

@@ -13,10 +13,12 @@ namespace gf {
 // table 0x7100B59228; its destructor is its singleton's
 class GfInfo : public ::mm::mtl::PtrSingleton<GfInfo> {
 public:
-    // out of line in 1.0.0; build inlines it in 3.0.1
-    GfInfo(const GfSetupParam& param) : m_initialized(false) { initialize(param); }
+    // out of line: the 0x238-byte function build tail-calls on the new object (singleton + vtable stores,
+    // initialize inlined into it)
+    GfInfo(const GfSetupParam& param);
     virtual ~GfInfo();  // slot 0
-    void initialize(const GfSetupParam& param);
+    // inline: no copy of it stands alone (the constructor holds its body)
+    inline void initialize(const GfSetupParam& param);
     static void build(const GfSetupParam& param);
     static void destroy();
     // out of line in 1.0.0; 3.0.1 keeps no copy

@@ -36,6 +36,15 @@ bool isPartyMemberGetFieldDamage(unsigned int index);
 // not a member; see GfGameScene::gevHanaCondenser)
 void fn_7100327570(unsigned int value);
 
+namespace _gfgsc {
+// updateCollectKizunaRingWithContition's blades and the affinity chart quest each one waits for (the names are not
+// the original's)
+struct KizunaRingQuest {
+    unsigned int m_blade;
+    unsigned int m_quest;
+};
+}  // namespace _gfgsc
+
 // table 0x7100B55EF0
 class GfGameScene : public ::mm::mtl::PtrSingleton< ::gf::GfGameScene> {
 public:

@@ -77,8 +77,13 @@ public:
         int m_packedSize;         // the packed bytes after the header
         unsigned char pad_10[0x20];
     };
-    // items * size bytes of the temporary memory; clears the first size bytes (the parameter names are not the
-    // original's)
+    // size bytes of the temporary memory, cleared: the allocation callback of the {alloc, free, opaque} table
+    // (lbl_7100E62DF0, beside zlibFree) that the Switch 2 zstd-style read helper fn_7100B985E0 hands its decoder;
+    // the zlibAlloc counterpart with a size_t size (the class is inferred from that table, the parameter names are
+    // not the original's)
+    static void* fn_7100B98350(void* opaque, unsigned long size);
+    // items * size bytes of the temporary memory, cleared (Switch 2 clears all of them; the parameter names are not
+    // the original's)
     static void* zlibAlloc(void* opaque, unsigned int items, unsigned int size);
     static void zlibFree(void* opaque, void* ptr);
     // named by the symbols: one read of a channel's file for a request (DevFileNxTh::thUpdate and

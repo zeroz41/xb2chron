@@ -29,7 +29,8 @@ public:
     void seqUpdate(const gmk::GmkRouteNavi& navi);
 
     CreateInfo m_info;
-    fw::RotateIkSolver* pad_10;  // seqInit: the GfComIK's solver 0, faded in
+    // seqInit: the GfComIK's solver 0, faded in (the name is not the original's)
+    fw::RotateIkSolver* m_solver;
     Seq m_seq;  // the step update runs; create starts it at seqInit
     // the pitch (radians) StateFieldWalk::enter and update pick the walk speed by: above 5 degrees the uphill speed,
     // below -10 degrees the downhill one

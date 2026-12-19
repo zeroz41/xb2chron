@@ -58,19 +58,31 @@ public:
         // one vibration of a pad: a player per vibration id and the connection that scales it (the names are not the
         // original's)
         struct VibEntry {
+            // inline: PadData's constructor (fn_7100BA2260) builds the 256 entries in a loop
+            VibEntry() : m_loop(false) {}
+
             bool m_loop;                                  // 0x00 (playVibration's loop for an info without interval)
             RatePlayer m_player;                          // 0x08
             nn::hid::VibrationNodeConnection m_connect;   // 0xE0
         };
         // one pad's state (0x119E0 bytes: FixedArray<PadData, 5> steps by it; fn_7100BA2260 is its constructor)
         struct PadData {
+            // fn_7100BA2260 (out of line: DevPadNx::Impl's constructor calls it per pad): the input and the wired
+            // state cleared, the vibration reset to PadVibrationInfo(0), the vibration nodes and entries built
+            PadData()
+                : m_btn(0), m_alx(0.0f), m_aly(0.0f), m_arx(0.0f), m_ary(0.0f), m_connect(false), m_wired(0),
+                  m_style(0), m_vibDeviceCount(0), m_vibValue(0), m_vibOn(false), m_vibInit(false) {}
+
             unsigned int m_btn;        // 0x0 (getLocalBtn)
             float m_alx;               // 0x4 (getLocalALX)
             float m_aly;               // 0x8 (getLocalALY)
             float m_arx;               // 0xC (getLocalARX)
             float m_ary;               // 0x10 (getLocalARY)
             bool m_connect;            // 0x14 (isLocalConnect)
-            unsigned char pad_15[3];
+            // the wired bits of the npad attributes updateTpad last saw (IsWired, or IsLeftWired | IsRightWired << 1
+            // for a dual pair); a change on a connected pad stops and resets it (role unproven; Switch 2 only)
+            unsigned char m_wired;     // 0x15
+            unsigned char pad_16[2];
             int m_style;               // 0x18 (getLocalStyle)
             // the vibration devices initializeVibration found (GetVibrationDeviceHandles' count; the names are not
             // the original's)
@@ -96,6 +108,9 @@ public:
         };
         // a loaded vibration file (loadLocalVibration copies the file into m_data; the names are not the original's)
         struct VibFile {
+            // inline: DevPadNx::Impl's constructor builds the 256 files in a loop (stateFinalize resets them alike)
+            VibFile() : m_data(nullptr), m_size(0), m_id(-1) {}
+
             void* m_data;               // 0x00
             unsigned long m_size;       // 0x08
             unsigned int m_id;          // 0x10
@@ -192,6 +207,20 @@ public:
             pad.m_vibInit = false;
             pad.m_style = 0;
             memset(&pad, 0, offsetof(PadData, m_connect) + sizeof(pad.m_connect));
+        }
+
+        // the constructor's and release's reset of every pad state of both sets (the wired state and the vibration
+        // nodes kept): the input up to the connect flag, the style and the vibration devices cleared, the vibration
+        // reset to PadVibrationInfo(0) (the name is not the original's)
+        static void clearPad(PadData& pad) {
+            memset(&pad, 0, offsetof(PadData, m_connect) + sizeof(pad.m_connect));
+            pad.m_style = 0;
+            pad.m_vibDeviceCount = 0;
+            memset(pad.m_vibDevices, 0, sizeof(pad.m_vibDevices));
+            pad.m_vibInfo = PadVibrationInfo(0);
+            pad.m_vibValue = 0;
+            pad.m_vibOn = false;
+            pad.m_vibInit = false;
         }
 
         // the pad styles initializeVibration sets up (named by its instantiations; their members are not the

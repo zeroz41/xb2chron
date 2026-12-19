@@ -21,6 +21,9 @@ void fn_710096C3B0(int pool, void* block);
 // ends (inferred AK::MemoryMgr::InitForThread / TermForThread).
 void fn_7100969920();
 void fn_7100969940();
+// Calls the hook table's +0x10 entry when set, then fn_710096A090 (unit_7100969920; the bank thread runs it after each
+// pass over its queue, the audio manager's job fn_7100A219C0 too; role unproven).
+void fn_7100969970();
 // Resizes a block through the hook table's +0x28 entry (pool id, block, new size; inferred AkRealloc: unit_7100A02D00's
 // growing write buffer keeps the old size when it returns null).
 void* fn_710096C390(int pool, void* block, unsigned long size);
@@ -51,8 +54,9 @@ extern TUnk_E53E80 g_pluginServiceAllocB;  // lbl_71011CA1A0 (the name is not th
 
 // Per-pool work of the memory manager (the pool table lbl_71011CA108 has 0x88-byte entries; role unproven): the
 // audio manager calls fn_710096C8C0(0) before its ProcessAllCommands job and fn_710096CC40(0) in EndPerformIteration.
-void fn_710096C8C0(int pool);
-void fn_710096CC40(int pool);
+// Both index the pool table and the thread-local block table unsigned (uxtw / umaddl): the pool id is unsigned.
+void fn_710096C8C0(AkUInt32 pool);
+void fn_710096CC40(AkUInt32 pool);
 
 // An aligned allocation with a name (unit_710096C4C0; pool id, a second argument the callers pass 0, size, alignment
 // and a name: the lower engine's "ProcessVoicesAsync" block; inferred AkMalign with a debug name, role unproven).

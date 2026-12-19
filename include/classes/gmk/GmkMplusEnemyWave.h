@@ -87,6 +87,37 @@ public:
     void fn_71006AD4E0();
     void fn_71006AD100(float dt);
     void fn_71006ADE80(float dt);
+    // GmkEnemyWave::seqFinish's clone without the Ira part (by shape): the battle BGM override cleared, the
+    // access count released, its enemies' pop condition unmatched
+    void fn_71006ACFE0(float dt);
+    // GmkEnemyWave::seqWaitPlayerIntoPhantom's clone without the Ira parts (by shape): with the player in its
+    // phantom, its enemies reset, fn_71006AD8F0 started and the row's BGM condition set as the battle BGM override
+    void fn_71006AD120(float dt);
+    // GmkEnemyWave::WavePopStatus's counterpart (fn_71006ADA60 fills it on fn_71006AD8F0's stack, 0x10 bytes; the
+    // field names are not the original's)
+    struct WavePopStatus {
+        unsigned int m_gobNum;        // objects its entries not popping hold
+        unsigned int m_popingNum;     // what its popping entries (state 1 or 2) pop
+        unsigned int m_timerWaitNum;  // the part of m_popingNum whose entries' pop timer has not run out
+        unsigned int m_waitNum;       // entries that have not popped (state 0)
+    };
+    // GmkEnemyWave::getWavePopStatus's counterpart (by shape; fn_71006AD8F0 calls it)
+    void fn_71006ADA60(WavePopStatus& status) const;
+    // GmkEnemyWave::requestPopWaveEnemy's counterpart (by shape; fn_71006AD8F0 calls it)
+    void fn_71006AD700(unsigned short gobNum, unsigned short popingNum, unsigned short freeNum, float dt);
+    // GmkEnemyWave::seqUpdate's clone (by shape; the step fn_71006AD120 starts): ends in fn_71006ACFE0 when nothing
+    // is left to pop, in fn_71006ADDA0 when the player is out of range
+    void fn_71006AD8F0(float dt);
+    // GmkEnemyWave::seqAbort's clone without the Ira part (by shape): its enemies' pop condition unmatched, then
+    // fn_71006ADE80 as its step
+    void fn_71006ADDA0(float dt);
+    // inline (GmkEnemyWave::releaseAccCount's clone): the battle lock's enemy count taken back once
+    void releaseAccCount() {
+        if (m_isAccCounted && m_acc.isValid()) {
+            static_cast<GmkBattleLock*>(m_acc.m_gmk)->m_enemyCount--;
+            m_isAccCounted = false;
+        }
+    }
     gf::GF_OBJ_HANDLE* m_gob;  // 0x48: -1 when none (the name is not the original's)
     float m_accessDistSq;  // 0x50 (the name is not the original's)
     // 0x54..0x5F: alignment padding before the 16-aligned phantom (vector's move constructor copies 0x48..0x53 only)
@@ -98,7 +129,9 @@ public:
     bool m_isCleared;
     bool m_isChallenge;
     bool m_isStarted;
-    bool m_isInvincibleMarked;
+    // 0x144: GmkMplus::suspendAll sets it with its own pause flag; update does nothing while it is set (the name is not
+    // the original's)
+    bool m_isPaused;
     mm::mtl::FixedVector<WaveInfo, 32> m_entries;  // 0x148, size at 0x448 (the name is not the original's)
     bool m_isEnabled;  // 0x450: the constructor sets it (the name is not the original's)
 };

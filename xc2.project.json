@@ -428,7 +428,8 @@
           "config/compiler_rules/no_cheaper_cmp_imm_adjust.json",
           "config/compiler_rules/strict_call_attrs_sink.json",
           "config/compiler_rules/no_select_opt_add_sub.json",
-          "config/compiler_rules/no_sub_borrow_sbc.json"
+          "config/compiler_rules/no_sub_borrow_sbc.json",
+          "config/compiler_rules/no_uitofp_trunc_nuw_fold.json"
         ],
         "header_patches": [
           "config/compiler_rules/vector_destruct_end_first.json",

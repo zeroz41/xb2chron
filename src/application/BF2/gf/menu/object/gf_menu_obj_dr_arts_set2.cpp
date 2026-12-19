@@ -54,7 +54,7 @@ GfMenuObjDrArtsSet2::GfMenuObjDrArtsSet2(unsigned int handle)
       m_context2(nullptr), pad_128(-1), pad_12C(-1), m_arts(nullptr), pad_138(false), m_blades(nullptr),
       m_items(nullptr), m_seq(this), m_seqStep(false) {
     pad_2BA = false;
-    pad_2B8 = false;
+    m_isIraBack = false;
     pad_2B9 = false;
     pad_2B4 = 0;
     m_blades = GfMenuBladeList::create();
@@ -234,21 +234,21 @@ void GfMenuObjDrArtsSet2::MainListener::reciveEvent(const ui::EventData& event, 
             GfDataDriver::getEquipWpnType(m_owner->m_wpnTypes, driver);
             m_owner->m_number->setValue(m_owner->m_wpnTypes[0]);
             GfMenuObject::sendOpenEvent(acc.searchChild("LAY_arts"), 1, 0.0f);
-            m_owner->pad_2B8 = !GfDataDriver::isIraFront(driver);
+            m_owner->m_isIraBack = !GfDataDriver::isIraFront(driver);
             m_owner->pad_2B9 = btl::Utility::IsSatisfyCondition(0x10);
             ui::UIObjectAcc line(acc.m_handle, "IMG_arts_list_line@01");
-            if (m_owner->pad_2B8) {
+            if (m_owner->m_isIraBack) {
                 line.startAnimation("blade", false);
             } else {
                 line.startAnimation("driver", false);
             }
-            acc.setDispChild(!m_owner->pad_2B8, "IMG_arts_bg");
-            acc.setDispChild(!m_owner->pad_2B8, "IMG_arts_detail_a_base");
-            acc.setDispChild(!m_owner->pad_2B8, "IMG_arts_detail_b_base");
-            acc.setDispChild(m_owner->pad_2B8, "IMG_arts_bg_bl");
-            acc.setDispChild(m_owner->pad_2B8, "IMG_arts_detail_a_base_bl");
-            acc.setDispChild(m_owner->pad_2B8, "IMG_arts_detail_b_base_bl");
-            if (m_owner->pad_2B8) {
+            acc.setDispChild(!m_owner->m_isIraBack, "IMG_arts_bg");
+            acc.setDispChild(!m_owner->m_isIraBack, "IMG_arts_detail_a_base");
+            acc.setDispChild(!m_owner->m_isIraBack, "IMG_arts_detail_b_base");
+            acc.setDispChild(m_owner->m_isIraBack, "IMG_arts_bg_bl");
+            acc.setDispChild(m_owner->m_isIraBack, "IMG_arts_detail_a_base_bl");
+            acc.setDispChild(m_owner->m_isIraBack, "IMG_arts_detail_b_base_bl");
+            if (m_owner->m_isIraBack) {
                 {
                     ui::UIObjectAcc index(acc.m_handle, "TXT_param_a_txt_index@01");
                     index.setMulColor("tgt_cursor_lv03");
@@ -686,7 +686,7 @@ void GfMenuObjDrArtsSet2::refreshArtsSelect(ui::UIObjectAcc& acc, int index, int
             name.format("IMG_arts_tag_base@%02d", i + 1);
             ui::UIObjectAcc artsTag(acc.searchChild(name.m_str));
             if (prev == i) {
-                if (pad_2B8) {
+                if (m_isIraBack) {
                     tagBase.startAnimation("blade_hold", false);
                     artsTag.startAnimation("blade_hold", false);
                 } else {
@@ -697,7 +697,7 @@ void GfMenuObjDrArtsSet2::refreshArtsSelect(ui::UIObjectAcc& acc, int index, int
                 GfMenuObjUtil::setColMulandAdd(text.m_handle, "txt_column");
             } else {
                 if (index == i) {
-                    if (pad_2B8) {
+                    if (m_isIraBack) {
                         tagBase.startAnimation("blade_select", false);
                         artsTag.startAnimation("blade_select", false);
                     } else {
@@ -706,7 +706,7 @@ void GfMenuObjDrArtsSet2::refreshArtsSelect(ui::UIObjectAcc& acc, int index, int
                     }
                     iconTag.startAnimation("normal_select", false);
                 } else {
-                    if (pad_2B8) {
+                    if (m_isIraBack) {
                         tagBase.startAnimation("blade", false);
                         artsTag.startAnimation("blade", false);
                     } else {
@@ -857,7 +857,7 @@ void GfMenuObjDrArtsSet2::updateArtsSwapSelectIra(int index, bool close) {
         GfMenuObjMainMenu2::closeCharChange();
     } else {
         GfMenuObject::setupInputSelection(acc.m_handle, index, count);
-        if (pad_2B8) {
+        if (m_isIraBack) {
             GfMenuObjMainMenu2::openCharChange(acc.m_handle, 1, false);
         } else {
             GfMenuObjMainMenu2::openCharChange(acc.m_handle, 0, false);

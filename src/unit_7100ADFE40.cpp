@@ -44,6 +44,68 @@ SpatialBox TUnk_E605B8_Item::fn_7100AE0530() const {
     return m_bounds;
 }
 
+SpatialPairRecord* SpatialPairStore::fn_7100AE0560(const TUnk_AE0560* in_pKey) {
+    TUnk_AE05C0Item* pItem = m_records.FindOne(in_pKey->m_uId);
+    return pItem ? &pItem->m_record : NULL;
+}
+
+SpatialPairRecord* SpatialPairStore::fn_7100AE05C0(const TUnk_AE0560* in_pKey) {
+    AkUInt32 key = in_pKey->m_uId;
+    TUnk_AE05C0Item* pItem = m_records.FindOne(key);
+    if (pItem) {
+        return &pItem->m_record;
+    }
+    pItem = AkNew(10, TUnk_AE05C0Item());
+    if (!pItem) {
+        return NULL;
+    }
+    pItem->m_key = key;
+    if (!m_records.Insert(pItem)) {
+        AkDelete(10, pItem);
+        return NULL;
+    }
+    return &pItem->m_record;
+}
+
+void SpatialPairStore::fn_7100AE0720() {
+    for (TUnk_AE3D00<TUnk_AE05C0Item>::IteratorEx it = m_records.BeginEx(); it.pItem != NULL;) {
+        TUnk_AE05C0Item* pItem = it.pItem;
+        it = m_records.Erase(it);
+        AkDelete(10, pItem);
+    }
+}
+
+void SpatialPairStore::fn_7100AE0840(AkUInt64 in_key) {
+    for (TUnk_AE3D00<TUnk_AE05C0Item>::IteratorEx it = m_records.BeginEx(); it.pItem != NULL;) {
+        it.pItem->m_record.fn_7100ADF180(in_key);
+        if (it.pItem->m_record.IsEmpty()) {
+            TUnk_AE05C0Item* pItem = it.pItem;
+            it = m_records.Erase(it);
+            AkDelete(10, pItem);
+        } else {
+            ++it;
+        }
+    }
+}
+
+void* TUnk_AE22E0::fn_7100AE22E0(const AkUInt32& in_key, AkUInt32& out_count) {
+    TUnk_AE22E0Item* pItem = m_items.FindOne(in_key);
+    if (pItem) {
+        out_count = pItem->m_count;
+        return pItem->m_pData;
+    }
+    out_count = 0;
+    return NULL;
+}
+
+AkUInt64 TUnk_AE2330::fn_7100AE2330() {
+    SpatialNodeOwner* pOwner = fn_7100ADABB0()->fn_7100B16860(m_ownerKey);
+    if (pOwner) {
+        return pOwner->fn_7100B01120();
+    }
+    return ~0ULL;
+}
+
 bool SpatialNodeShape::fn_7100AEB7E0() {
     if (m_bOpen) {
         return true;
@@ -213,3 +275,26 @@ void SpatialNodeShape::fn_7100AED6A0() {
     m_pathSetA.Reset();
     m_pathSetB.Reset();
 }
+
+bool TUnk_E605B8_Item::fn_7100AE3790(const SpatialVec3d& in_point) {
+    bool bUnused;
+    return fn_7100AE37C0(in_point, bUnused);
+}
+
+void SpatialNodeShape::fn_7100AEB290(const TUnk_AEB290Params& in_params) {
+    m_center = in_params.GetPosition();
+    SpatialVec3f front = in_params.m_front;
+    front.Normalize();
+    m_axes[2] = front;
+    SpatialVec3f top = in_params.m_top;
+    top.Normalize();
+    m_axes[1] = top;
+    m_axes[0] = m_axes[1].Cross(m_axes[2]);
+    m_halfExtents = in_params.m_extent;
+    m_bEnabled = in_params.m_bEnabled;
+    m_bOpen = true;
+    fn_7100AEB370();
+}
+
+// fn_7100AE9200: the point array fn_7100AE2EA0 grows at +0xD0 (pool 10), out of line.
+template bool AkPoolArray<TUnk_AE9200Point, 10>::GrowArray();

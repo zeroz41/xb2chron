@@ -12,27 +12,47 @@ TUnk_E56158::~TUnk_E56158() {
     m_rules.term();
 }
 
+const AkNodeTransitionRule* TUnk_E56158::fn_7100985C60(AkUInt32 in_srcID, AkUInt32 in_destID) {
+    if (m_rules.m_length == 0) {
+        fn_7100985D80();
+        return &s_defaultRule;
+    }
+    AkInt32 iRule = m_rules.m_length;
+    while (iRule > 0) {
+        --iRule;
+        const AkNodeTransitionRule& rule = m_rules.m_items[iRule];
+        if (rule.m_srcIDs.m_length != 0 &&
+            (rule.m_srcIDs.m_items[0] == 0xFFFFFFFF || rule.m_srcIDs.BinarySearch(in_srcID) != rule.m_srcIDs.EndIt()) &&
+            rule.m_destIDs.m_length != 0 &&
+            (rule.m_destIDs.m_items[0] == 0xFFFFFFFF ||
+             rule.m_destIDs.BinarySearch(in_destID) != rule.m_destIDs.EndIt())) {
+            return &rule;
+        }
+    }
+    return m_rules.m_items;
+}
+
 void TUnk_E56158::fn_71009861E0() {
     s_defaultRule.m_srcIDs.term();
     s_defaultRule.m_destIDs.term();
 }
 
 TUnk_E55D50::TUnk_E55D50()
-    : m_uCount(0), m_uPrevious(0), m_eMode(0), m_uIndex(0xFFFF), m_pInfo(0), m_bFlagA(false), m_bFlagB(false), m_pChained(0) {}
+    : m_uCount(0), m_uPrevious(0), m_eMode(0), m_uIndex(0xFFFF), m_pInfo(0), m_bOwnProp49(false), m_bOwnProp48(false), m_pChained(0) {}
 
 TUnk_E55D50::~TUnk_E55D50() {
     m_pChained = 0;
     m_uCount = 0;
     m_ids.m_length = 0;
-    for (TUnk_E55D50Source* it = m_sources.m_items; it != m_sources.m_items + m_sources.m_length; ++it) {
-        TUnk_A6F9E0* pSource = it->m_pSource;
+    for (AkStateMap<AkUInt32, TUnk_9832C0Source*>::Iterator it = m_sources.Begin(); it != m_sources.End(); ++it) {
+        TUnk_A6F9E0* pSource = (*it).item;
         if (pSource) {
             pSource->fn_7100A6FA10();
             fn_710096C3B0(2, pSource);
         }
     }
-    m_sources.removeAll();
-    m_sources.term();
+    m_sources.RemoveAll();
+    m_sources.Term();
     m_ids.term();
     if (m_entries.m_items) {
         for (TUnk_E55D50Entry* it = m_entries.m_items, *end = it + m_entries.m_length; it != end; ++it) {
@@ -58,12 +78,31 @@ TUnk_E55D50* TUnk_E55D50::fn_7100982BC0() {
     return new (block) TUnk_E55D50;
 }
 
-void TUnk_E55D50::fn_7100A4CC40() {}
+void TUnk_E55D50::fn_7100A4CC40(TUnk_A4C490Change* io_pChange) {}
 
-void TUnk_E55D50::fn_7100A4CC50() {}
+void TUnk_E55D50::fn_7100A4CC50(TUnk_A4C490Change* io_pChange) {}
 
-AkUInt32 TUnk_E55D50::fn_71009F7400() {
-    return 0;
+AKRESULT TUnk_E55D50::fn_71009F7400(TUnk_97A5F0Params& in_rParams) {
+    return AK_NotImplemented;
+}
+
+AKRESULT TUnk_E55D50::fn_7100983440(AkUInt32 in_srcID) {
+    TUnk_9832C0Source** ppSource = m_sources.Set(in_srcID);
+    if (!ppSource) {
+        return AK_InsufficientMemory;
+    }
+    *ppSource = AkNew(2, TUnk_9832C0Source());
+    if (*ppSource) {
+        (*ppSource)->fn_7100A6FE30(in_srcID);
+    } else {
+        m_sources.Unset(in_srcID);
+    }
+    return *ppSource ? AK_Success : AK_InsufficientMemory;
+}
+
+TUnk_A6F9E0* TUnk_E55D50::fn_7100984180(AkUInt32 in_uKey) {
+    TUnk_9832C0Source** ppSource = m_sources.Exists(in_uKey);
+    return ppSource ? *ppSource : 0;
 }
 
 AkUInt16 TUnk_E55D50::fn_71009841E0() {
@@ -82,6 +121,19 @@ AkUInt16 TUnk_E55D50::fn_71009841E0() {
         return m_uIndex;
     }
     return 0;
+}
+
+void TUnk_E55D50::fn_7100984340(bool& out_bOwn, AkInt32& out_value, bool& out_bExtra) {
+    out_bOwn = m_bOwnProp49;
+    AkInt32* pValue = m_props.FindProp<AkInt32>(0x49);
+    out_value = pValue ? *pValue : 0;
+    out_bExtra = m_bProp49Extra;
+}
+
+void TUnk_E55D50::fn_71009843E0(bool& out_bOwn, AkInt32& out_value) {
+    out_bOwn = m_bOwnProp48;
+    AkInt32* pValue = m_props.FindProp<AkInt32>(0x48);
+    out_value = pValue ? *pValue : 0;
 }
 
 AkUInt32 TUnk_E55D50::fn_7100984450() {

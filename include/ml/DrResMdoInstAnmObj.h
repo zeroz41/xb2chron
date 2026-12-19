@@ -1,6 +1,8 @@
 #ifndef ML_DRRESMDOINSTANMOBJ_H
 #define ML_DRRESMDOINSTANMOBJ_H
 
+namespace mm { class Mat44; }
+
 namespace ml {
 class DrResMdoInstPartsAnm;
 class DrResMdoInstPartsGlbID;
@@ -35,6 +37,10 @@ public:
     static unsigned int getWorkSize(const unsigned char* data);
     // updates every animated part (DrMdoCtlPos::createMdlList, DrMdoCtlSeam::calcFastUpdate)
     void update();
+    // SW2 (0x710087CE60, DrMdoCtlPos::createPosRenderList): the position's matrix (its animation's m_anmMatrix while
+    // bit 12 of its 0x1E halfword is set, else its keep data's) times mtx, stored transposed into out (placeholder
+    // name; not written: wip ce60.cpp is 2 words off, the first two rows' store scheduled one fmla earlier)
+    void fn_710087CE60(float* out, const DrResMdoPos* pos, const mm::Mat44& mtx) const;
 
     const Header* m_header;           // 0x0
     DrResMdoInstPartsObj** m_parts;   // 0x8: partsMax objects

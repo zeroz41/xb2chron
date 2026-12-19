@@ -122,13 +122,16 @@ public:
     float pad_89c;  // 0 after construction; Update counts seconds without a hate target in it, angry ends at 1
     unsigned short m_angryAuraID;  // GetAngryAuraID (the name is not the original's)
     unsigned char m_angryAttr;  // GetAngryAttr answers it without a driver to ask (the name is not the original's)
-    unsigned char pad_8a3_0 : 4;  // slot 38 (GetElementalAwakeLevel) answers it; meaning unknown
-    unsigned char pad_8a3_4 : 4;  // slot 37 (EndElementalAwake) clears it with pad_8a4..pad_8a8; meaning unknown
-    unsigned short pad_8a4;  // slot 39 (GetElementalAwakeAttackRate) answers 1 + it / 100; meaning unknown
-    unsigned short pad_8a6;  // slot 40 (GetElementalAwakeRecastRate) answers 1 + it / 100; meaning unknown
-    unsigned short pad_8a8;  // slot 41 (GetElementalAwakeReduceElmComboFrame) answers it as a float; meaning unknown
-    unsigned short pad_8aa;  // returned by slot 55 (GetChallengeScore); meaning unknown
-    unsigned short pad_8ac;  // returned by slot 56 (GetChallengeEtherCube); meaning unknown
+    // the elemental awake fields are named from what fills and answers them (CHR_EnParam's "AwakeLev", BTL_EnAwake's
+    // "AttackBonus", "RecastBonus" and "ReduceElmCombo" times m_awakeCount, the challenge arrange's score and ether
+    // cube; GetElementalAwake*, GetChallengeScore, GetChallengeEtherCube); the names are not the original's
+    unsigned char m_awakeLevel : 4;  // slot 38 (GetElementalAwakeLevel) answers it
+    unsigned char m_awakeCount : 4;  // slot 37 (EndElementalAwake) clears it with the three bonuses (role)
+    unsigned short m_awakeAttackBonus;  // slot 39 (GetElementalAwakeAttackRate) answers 1 + it / 100
+    unsigned short m_awakeRecastBonus;  // slot 40 (GetElementalAwakeRecastRate) answers 1 + it / 100
+    unsigned short m_awakeReduceElmCombo;  // slot 41 (GetElementalAwakeReduceElmComboFrame) answers it as a float
+    unsigned short m_challengeScore;  // returned by slot 55 (GetChallengeScore)
+    unsigned short m_challengeEtherCube;  // returned by slot 56 (GetChallengeEtherCube)
     // BattleEndInitialize clears it; GetBGMID keeps the special BGM it picked there (mutable: GetBGMID is const;
     // meaning unknown)
     mutable unsigned short pad_8ae;

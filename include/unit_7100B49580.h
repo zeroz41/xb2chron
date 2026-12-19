@@ -15,13 +15,47 @@
 
 class TUnk_E60BB0;            // the 0x1A8-byte traced path (below), counted; an item holds one through TUnk_B49970
 class TUnk_A70410;            // unit_71009F6DB0: the game object an item holds at +0x10 (counted at +0x60)
-struct SpatialContextData;    // what the processor keeps at +0x0 (the task context's m_pData)
-struct SpatialTaskContext;    // unit_7100B28E90: what the tasks' slot 2 is handed
+class SpatialManager;        // unit_7100AD42F0: what the tasks' slot 2 is handed
 class TUnk_E606A0;            // unit_7100B28E90: the emitter-side spatial component
-class TUnk_E60B78;            // the ray-direction sampler the traces draw from (table 0x7100E60B78; fn_7100B405B0 builds
-                              // one on its stack; TUnk_E60BD0 derives from it)
 class TUnk_B3D790;     // what fn_7100B4DC40 takes as its fourth argument; TUnk_E606A0::fn_7100B3D790 and
                               // fn_7100B4E150 pass null (role unknown; the name is not the original's)
+
+// table 0x7100E60B78 (no RTTI): the ray-direction sampler the traces draw from, 0x18 bytes (its D0 fn_7100B49460 deletes
+// 0x18; fn_7100B405B0 builds one on its stack; TUnk_E60BD0 derives from it). Its random numbers come from the three
+// 64-bit LCG seeds (multiplier 6364136223846793005, increment 1) of the SpatialPathMasks it points at: the first gives
+// the height, the second the angle, the third the [0, 1) numbers of slot 4 (role names, not the original's).
+class TUnk_E60B78 {
+public:
+    // Inline: fn_7100B405B0 and fn_7100B4E150 build one on their stack.
+    TUnk_E60B78(AkReal32 in_fHeightRange, AkReal32 in_fAngleRange, SpatialPathMasks* in_pRandom)
+        : m_fHeightRange(in_fHeightRange), m_fAngleRange(in_fAngleRange), m_pRandom(in_pRandom) {}
+    virtual ~TUnk_E60B78() {}              // fn_7100B406A0 (does nothing)
+    virtual void fn_7100B49470() {}        // slot 2: does nothing
+    virtual SpatialVec3f fn_7100B49480();  // slot 3: a direction on the unit sphere (the height in [-1, m_fHeightRange - 1])
+    virtual AkReal32 fn_7100B49550();      // slot 4: a number in [0, 1) from the third seed
+
+    // The seed's next value (the LCG step) and its top 31 bits (role inferred from the code).
+    static AkUInt32 NextRandom(AkUInt64& io_uSeed) {
+        io_uSeed = io_uSeed * 6364136223846793005ull + 1;
+        return static_cast<AkUInt32>(io_uSeed >> 33);
+    }
+
+    AkReal32 m_fHeightRange;      // +0x8: 1.0 in fn_7100B4E150 (role unproven)
+    AkReal32 m_fAngleRange;       // +0xC: 2 pi in fn_7100B4E150 (role unproven)
+    SpatialPathMasks* m_pRandom;  // +0x10: the seeds (fn_7100B4E150 passes the path set's +0x60) (role unproven)
+};
+
+// table 0x7100E60BD0 (no RTTI): a TUnk_E60B78 that turns its directions into the frame of three axes (0x40 bytes; its
+// D0 fn_7100B55330, the D2 is the base's). fn_7100B4E150 builds one on its stack around a surface normal, which goes
+// into m_axisW with two axes across it (role names, not the original's).
+class TUnk_E60BD0 : public TUnk_E60B78 {
+public:
+    SpatialVec3f fn_7100B49480();  // fn_7100B55340: the base's direction in the frame, the height along -m_axisW
+
+    SpatialVec3f m_axisU;  // +0x18 (role unproven)
+    SpatialVec3f m_axisV;  // +0x24 (role unproven)
+    SpatialVec3f m_axisW;  // +0x30 (role unproven)
+};
 
 // A counted reference to a traced path (8 bytes; role name, not the original's). Its destructor (fn_7100B49970) and
 // fn_7100B49F20 drop the path's count (TUnk_E60BB0::fn_7100B496C0 inlined).
@@ -52,6 +86,12 @@ public:
     AkUInt8 pad_1C[0x4];
 };
 
+// The queue arrays build their items in a new block and assign them over (fn_7100B49BC0, fn_7100B4A0C0).
+template <>
+struct AkPoolArrayReallocMove<SpatialQueueItem> {
+    enum { value = 0 };
+};
+
 // An item of SpatialItemQueue::m_taken (8 bytes, sorted by itself; TUnk_<function>: named after its Set,
 // fn_7100AEF020 in TUnk_E604B8's unit). fn_7100B41320 sets a game object's id there through TUnk_E606A0's
 // fn_7100B3D650 (role inferred: the game objects a queue took this round).
@@ -77,29 +117,23 @@ struct SpatialItemQueue {
         m_items.Term();
         m_taken.Term();
     }
-};
 
-// FNV-1 32-bit hash (offset basis 0x811C9DC5, prime 0x01000193; multiply, then xor each byte). The role of the SDK's
-// AK::FNVHash32 (inferred); the name is not the original's.
-class SpatialFnvHash32 {
-public:
-    SpatialFnvHash32() : m_uHash(2166136261u) {}
+    // Takes the heap's first item into out_rItem (fn_7100B49DA0) and drops the items after the heap; whether there
+    // was one (role inferred from the code).
+    bool fn_7100B49CF0(SpatialQueueItem& out_rItem);
+    // Moves the heap's first item (the smallest m_fKey) right after the heap, which shrinks by one, and sifts the
+    // heap's new first item down; returns the moved item (null when the heap is empty).
+    SpatialQueueItem* fn_7100B49DA0();
 
-    AkUInt32 Compute(const void* in_pData, AkUInt32 in_uSize) {
-        const AkUInt8* pData = static_cast<const AkUInt8*>(in_pData);
-        const AkUInt8* pEnd = pData + in_uSize;
-        AkUInt32 uHash = m_uHash;
-        while (pData < pEnd) {
-            uHash *= 16777619u;
-            uHash ^= *pData++;
-        }
-        m_uHash = uHash;
-        return uHash;
+    static void SwapItems(SpatialQueueItem& io_rA, SpatialQueueItem& io_rB) {
+        SpatialQueueItem tmp;
+        tmp = io_rA;
+        io_rA = io_rB;
+        io_rB = tmp;
     }
-    AkUInt32 Get() const { return m_uHash; }
-
-    AkUInt32 m_uHash;
 };
+
+// SpatialFnvHash32: in AkGeometrySet.h (TUnk_E604B8 holds one).
 
 // A growable array with room for N items inside the object (the SDK's AkArray over AkHybridAllocator reads like
 // this: the buffer first, then items, length, reserved). Blocks come from pool Pool. The name is not the original's.
@@ -190,17 +224,6 @@ struct SpatialPathSurface {
     TUnk_B49800* m_pPlane;  // +0x48 (role unproven)
 };
 
-// What a path node's m_pEdge points at: its id at +0x8 (role names, not the original's). fn_7100AEFDD0 (in
-// TUnk_E604B8's unit) reads a segment from +0xC (origin), +0x18 (direction) and +0x58 (length).
-struct SpatialPathEdge {
-    // The point of the edge a path from in_from to in_to bends around, kept 0.0001 inside the ends; whether the
-    // bend lies on the edge (role inferred from the code).
-    bool fn_7100AEFDD0(const SpatialVec3f& in_from, const SpatialVec3f& in_to, SpatialVec3f& out_point) const;
-
-    AkUInt8 pad_0[0x8];
-    AkUInt32 m_uId;  // +0x8 (role unproven)
-};
-
 // One point of a path, 0x28 bytes: fn_7100B49580 hashes the id of its edge (or else of its surface) and the 64-bit
 // key it points at (role names, not the original's).
 struct SpatialPathNode {
@@ -212,7 +235,7 @@ struct SpatialPathNode {
     AkUInt8 pad_0[0xC];
     AkInt32 m_eKind;               // +0xC: the last node's kind 1 enters the hash (role unproven)
     SpatialPathSurface* m_pSurface;  // +0x10 (role unproven)
-    SpatialPathEdge* m_pEdge;        // +0x18: null for a reflection point (role unproven)
+    TUnk_E604B8* m_pEdge;            // +0x18: null for a reflection point (role unproven)
     AkUInt64* m_pKey;                // +0x20 (role unproven)
 };
 
@@ -242,7 +265,7 @@ public:
     SpatialPathPool* m_pPool;   // +0x1A0 (the name is not the original's)
 };
 
-inline void SpatialPathSet::Reset() {
+inline void SpatialPathSet::Reset(bool in_bPairs) {
     for (TUnk_E60BB0** it = m_paths.m_pItems, **end = m_paths.m_pItems + m_paths.m_uLength; it != end; ++it) {
         if (*it) {
             (*it)->fn_7100B496C0();
@@ -251,7 +274,9 @@ inline void SpatialPathSet::Reset() {
     }
     m_paths.m_uLength = 0;
     m_table.fn_7100ADCCA0();
-    m_pairs.fn_7100ADE120();
+    if (in_bPairs) {
+        m_pairs.fn_7100ADE120();
+    }
     m_table.m_uBuilt = 0;
     m_uState = 0;
     m_iHold = 3;
@@ -265,7 +290,7 @@ public:
     // fn_7100B4A220: m_pData = in_pData, +0x8 = min(in_uFirst, 4), +0xC = min(in_uSecond, 8), +0x10 = the settings'
     // +0x14 (at most 31), +0x14 = 100000, +0x18 = in_fFirst, +0x1C = in_uValue, +0x28 / +0x2C = in_fSecond /
     // in_fThird, +0x20 / +0x24 / +0x30 cleared.
-    SpatialItemProcessor(AkUInt32 in_uValue, AkUInt32 in_uFirst, AkUInt32 in_uSecond, SpatialContextData* in_pData,
+    SpatialItemProcessor(AkUInt32 in_uValue, AkUInt32 in_uFirst, AkUInt32 in_uSecond, SpatialItemB8* in_pData,
                          AkReal32 in_fFirst, AkReal32 in_fSecond, AkReal32 in_fThird);
     ~SpatialItemProcessor();                    // fn_7100B4A280 (does nothing)
     void fn_7100B509F0(AkUInt32 in_uValue);     // +0x20 = in_uValue
@@ -273,13 +298,20 @@ public:
     void fn_7100B50A10(AkUInt32 in_uValue);     // +0x14 = in_uValue
     void fn_7100B50A20(AkUInt32 in_uValue);     // +0x10 = in_uValue
     // Works through a queue: the items, the task context and how many items it may take.
-    void fn_7100B4F640(SpatialItemQueue* io_pQueue, SpatialTaskContext* in_pCtx, AkUInt32 in_uLimit);
+    void fn_7100B4F640(SpatialItemQueue* io_pQueue, SpatialManager* in_pManager, AkUInt32 in_uLimit);
+    // Traces from in_pShape's in_pOwner side (0x154 bytes, not written yet; builds a TUnk_E60BD0 on its stack around
+    // a surface normal and runs fn_7100B4DC40; TUnk_E60B10's slot 2 calls it; roles unproven).
+    void fn_7100B4E150(SpatialNodeShape* in_pShape, SpatialNodeOwner* in_pOwner);
+    // Traces the paths from in_pFrom to in_pTo for in_pOwner into io_pPaths (0x1DC bytes, not written; TUnk_E60AA8's
+    // slot 2 calls it with the shapes in either order; roles unproven).
+    void fn_7100B4F450(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo, SpatialNodeOwner* in_pOwner,
+                       TUnk_E604D8* io_pPaths);
     // Traces the paths of in_pComp from its position with in_pSampler's rays; holds them 3 rounds when it found any.
     AkReal32 fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78* in_pSampler);
     void fn_7100B4DC40(const SpatialVec3d& in_from, SpatialPathSet* io_pPaths, TUnk_B3D790* in_pFilter,
                        AkUInt32 in_uId, TUnk_E60B78* in_pSampler, bool in_bFlag);
 
-    SpatialContextData* m_pData;  // (the name is not the original's)
+    SpatialItemB8* m_pData;  // +0x0: the manager's m_lastItem (the name is not the original's)
     AkUInt32 m_uOrderA;    // +0x8: at most 4 (the SDK's reflection order limit, inferred; role unproven)
     AkUInt32 m_uOrderB;    // +0xC: at most 8 (the SDK's diffraction order limit, inferred; role unproven)
     AkUInt32 m_uLimit;     // +0x10: the settings' m_uDefaultLimit, at most 31 (role unproven)

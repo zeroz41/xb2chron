@@ -40,7 +40,7 @@ public:
     static void setRenderTypeDlc(bool flag);
     // new on Switch 2 (between setRenderTypeDlc and fn_710018FFB0 in CommonResource.cpp's split, same accessor
     // pattern): hands the flag to fn_71007B2D90 (DrMan's byte at 0x1D83); when it is false it also clears what
-    // fn_710018FFB0 and fn_7100190010 set. fn_7100141AE0 calls it. No name yet
+    // fn_710018FFB0 and fn_7100190010 set. event::Manager::update calls it. No name yet
     static void fn_710018FF40(bool flag);
     // new on Switch 2 (after setRenderTypeDlc in CommonResource.cpp's split): builds an ml::ScnRenderDrSysParmAcc
     // for view 0 of the Framework's scene renderer and hands the flag to fn_71007B2DC0 (DrMan's byte at 0x1D84).

@@ -53,6 +53,9 @@ void LogImpl(const LogMetaData& metaData, const char* format, ...);
 // the same for a failed result (ml::DevFileNxTh::initializeSave's save mount)
 [[noreturn]] void AbortImpl(const char* condition, const char* functionName, const char* fileName, int lineNumber,
                             const ::nn::Result* result, const char* format, ...);
+// the Switch 2 SDK's NN_ABORT_UNLESS_RESULT_SUCCESS: the failed result only (ml::DevFileNxTh::initializeSave's save
+// mount)
+[[noreturn]] void AbortImpl(const ::nn::Result* result);
 // whether pointer (as an integer) is not null: NN_ABORT_UNLESS_NOT_NULL's test
 bool NotNullImpl(unsigned long pointer);
 }  // namespace detail

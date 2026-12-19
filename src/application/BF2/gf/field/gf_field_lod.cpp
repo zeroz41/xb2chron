@@ -162,22 +162,28 @@ void GfFieldLodColiAnim::PosInfo::updateAnim(ml::ScnObjAccPartsPos& pos, float f
     }
     // SW2: two parts never continue their node frame
     const char* name = pos.getName();
-    if (name != nullptr && (strcmp(name, "OB0626_po18") == 0 || strcmp(name, "OB0626_po27") == 0)) {
+    if (name != nullptr && (strcmp("OB0626_po18", name) == 0 || strcmp("OB0626_po27", name) == 0)) {
         nodeCont = false;
     }
-    mm::Mat44 mat;
+    // SW2: the position before the frames change is kept, the new one is set back after them
+    ml::DrResMdoPosInstAnm::AnmPos cur;
+    ml::DrResMdoPosInstAnm::AnmPos prev;
     if (pos.isPosAnm()) {
-        pos.getAnmMatrix(&mat);
+        pos.getAnmMatrix(&prev);
     }
     pos.setPosFrame(posFrame, posCont);
     pos.setNodeFrame(nodeFrame, nodeCont);
     if (pos.isPosAnm()) {
-        pos.setMatrix(mat);
-        syncGfTransform(mat);
-        pos.getAnmMatrix(&mat);
+        pos.getAnmMatrix(&cur);
+    }
+    if (pos.isPosAnm()) {
+        pos.setMatrix(cur.matrix);
+        pos.fn_71007AFDE0(cur);
+        syncGfTransform(prev.matrix);
+        pos.getAnmMatrix(&cur);
         if (m_moveObjIdx >= 0 && m_owner->m_info.m_coli != nullptr) {
             idcoli::IDColiParmsGrand parms(m_owner->m_info.m_coli);
-            parms.getMoveObj(m_moveObjIdx).setMatrix(mat);
+            parms.getMoveObj(m_moveObjIdx).setMatrix(cur.matrix);
         }
     }
 }
@@ -386,9 +392,9 @@ void GfFieldLod::BdatInfo::create(unsigned short bdatId) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);
     m_lodId = Bdat::getValCheck(fp, "LODID", bdatId, 2);
     unsigned int fadeIn = Bdat::getValCheck(fp, "LOD_fadeIN_TIME", bdatId, 8);
-    m_fadeInTime = *reinterpret_cast<float*>(&fadeIn);
+    m_fadeInTime = __builtin_bit_cast(float, fadeIn);
     unsigned int fadeOut = Bdat::getValCheck(fp, "LOD_fadeOUT_TIME", bdatId, 8);
-    m_fadeOutTime = *reinterpret_cast<float*>(&fadeOut);
+    m_fadeOutTime = __builtin_bit_cast(float, fadeOut);
     mm::mtl::FixStr<32> column;
     for (size_t i = 0; i < 3; i++) {
         CondInfo& cond = m_conds[i];

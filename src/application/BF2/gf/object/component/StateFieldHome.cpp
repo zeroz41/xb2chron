@@ -128,7 +128,7 @@ void StateFieldHome::seqInitHomePos(GfComBehaviorEnemy& owner, const fw::UpdateI
         if (!navi->pad_80) {
             return;
         }
-        home = navi->pad_90;
+        home = navi->m_targetPos;
     } else {
         GfObjSetupEnemy* setup =
             mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner.getObj()->m_handle)->m_setup);

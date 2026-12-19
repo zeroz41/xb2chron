@@ -1,3 +1,6 @@
+#include "classes/gf/GfDataManager.h"
+#include "gf/SDataOption.h"
+#include "gf/GfGameUtilSaveData.h"
 #include "gf/GfGameUtilDiff.h"
 #include "gf/GfMenuObjUtil.h"
 #include "gf/GfDataBlade.h"
@@ -209,6 +212,10 @@ unsigned int GfMenuObjUtil::playAnime(unsigned int handle, const char* child, co
     return acc.m_handle;
 }
 
+unsigned int GfMenuObjUtil::fn_7100528A90(unsigned int weaponType) {
+    return weaponType == 37 ? 15 : weaponType;
+}
+
 bool GfMenuObjUtil::checkMissionCond(unsigned int mission, const GfMenuBladeList* list) {
     GfRequestBladeData data = {};
     if (GfGameMercenaries::getMissionFlag(mission) != 1) {
@@ -223,6 +230,10 @@ bool GfMenuObjUtil::checkMissionCond(unsigned int mission, const GfMenuBladeList
         }
     }
     return true;
+}
+
+bool GfMenuObjUtil::fn_7100528BC0(unsigned int mission, const GfMenuBladeList* list) {
+    return GfGameMercenaries::getMissionFlag(mission) != 0;
 }
 
 void GfMenuObjUtil::setDockPos(unsigned int handle, unsigned int target, unsigned char pos, bool outer) {
@@ -2129,6 +2140,30 @@ unsigned int GfMenuObjUtil::getFavoriteStat(unsigned int type, unsigned int id, 
         return !GfDataBlade::isUsedFavorite(id, favorite);
     }
     return 2;
+}
+
+bool GfMenuObjUtil::fn_710052F7D0() {
+    SDataOption* option = GfGameUtilSaveData::getValidOptionData();
+    if (option == nullptr) {
+        return false;
+    }
+    return option->m_soundUi.m_byte39 != 0;
+}
+
+bool GfMenuObjUtil::s_titleWaveFlag;
+
+void GfMenuObjUtil::fn_710052F880() {
+    s_titleWaveFlag = true;
+}
+
+bool GfMenuObjUtil::fn_710052F8A0() {
+    return s_titleWaveFlag;
+}
+
+void GfMenuObjUtil::fn_710052F8B0() {
+    if (s_titleWaveFlag == true) {
+        GfDataManager::getDataGame()->m_waveBattleState[0x360] = 1;
+    }
 }
 
 unsigned int GfMenuObjUtil::fn_710052F800(unsigned int mission) {

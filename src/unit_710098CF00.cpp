@@ -1,6 +1,7 @@
 // The end of the Opus decoder unit: the two Opus codecs' descriptors and registrations (ids 19 and 20).
 #include "AK/SoundEngine/unit_710098CF00.h"
 #include "ogg/ogg.h"
+#include "unit_7100971C80.h"  // TUnk_971F40 (m_pShared's time and speed)
 #include "unit_71009F6DB0.h"  // TUnk_9FA500Record (slot 46's parameters)
 
 // lbl_7100E8FFA8 / lbl_7100E8FFC8; lbl_71011CA338 / lbl_71011CA3A8 (the names are not the original's).
@@ -94,8 +95,26 @@ AkUInt32 TUnk_E568C8::fn_710097EEE0(AkUInt32 in_uValue) {
     return in_uValue;
 }
 
-void* TUnk_E568C8::fn_710097EED0() {
+TUnk_E54108* TUnk_E568C8::fn_710097EED0() {
     return m_pNode;
+}
+
+AKRESULT TUnk_E568C8::fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo) {
+    TUnk_989F50 window(this, true);
+    AKRESULT eResult;
+    TUnk_ChainItem* pItem = window.m_iter.m_pItem;
+    if (pItem) {
+        AkInt64 iNow = m_pShared->m_iTime;
+        AkInt64 iOffset = globalOffset();
+        AkInt32 iPosition = 0;
+        if (pItem->m_pCtx) {
+            iPosition = window.m_iter.fn_710098AD40(iNow - window.fn_710098AC20(0) - iOffset);
+        }
+        eResult = pItem->fn_7100971620(iPosition, m_pShared->m_fSpeed, out_pInfo);
+    } else {
+        eResult = AK_Fail;
+    }
+    return eResult;
 }
 
 bool TUnk_E568C8::fn_710098DCB0() {
@@ -118,8 +137,8 @@ TUnk_E56A60::~TUnk_E56A60() {
     }
 }
 
-void TUnk_E56A60::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
-    TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+void TUnk_E56A60::fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) {
+    TUnk_E53FC0::fn_710097B7E0(in_pOwner, in_fValue);
 }
 
 AkUInt32 TUnk_E56A60::fn_710097EEE0(AkUInt32 in_uValue) {
@@ -136,7 +155,7 @@ void TUnk_E56A60::fn_71009785B0() {
     m_iterator.fn_71009878C0();
 }
 
-void* TUnk_E56A60::fn_710097EED0() {
+TUnk_E54108* TUnk_E56A60::fn_710097EED0() {
     return m_pNode;
 }
 
@@ -246,8 +265,8 @@ void TUnk_E56BF8::fn_710098FE80(TUnk_E54098* in_pChild) {
     }
 }
 
-void TUnk_E56BF8::fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) {
-    TUnk_E53FC0::fn_710097B7E0(in_uKey, in_fValue);
+void TUnk_E56BF8::fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) {
+    TUnk_E53FC0::fn_710097B7E0(in_pOwner, in_fValue);
 }
 
 void TUnk_E56BF8::fn_710097BC80() {
@@ -315,7 +334,7 @@ void TUnk_E56D68::fn_7100990400() {
     }
 }
 
-void TUnk_E56D68::fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+void TUnk_E56D68::fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
                                  const AkUInt32* in_pValue) {
     m_uPrevSwitch = m_uSwitch;
     m_uSwitch = *in_pValue;

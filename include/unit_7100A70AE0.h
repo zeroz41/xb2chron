@@ -104,6 +104,14 @@ public:
 template <typename T>
 SpatialComponentList<SpatialListedComponent<T> > SpatialListedComponent<T>::s_list;
 
+// Whether an AkPoolArray moves its items by reallocating the block (role name, not the original's; inferred: the SDK's
+// AkArray move policy). Items with a non-trivial assignment specialize it to 0: their arrays build the items in a new
+// block and assign them over (fn_7100B49BC0 / fn_7100B4A0C0 for SpatialQueueItem).
+template <typename T>
+struct AkPoolArrayReallocMove {
+    enum { value = 1 };
+};
+
 // A growable array whose block comes from a pool (role name, not the original's; inferred: the SDK's AkArray over a
 // pool allocator). Term() destroys the items, empties it and gives the block back to the pool; no destructor.
 template <typename T, int TPool>
@@ -128,14 +136,44 @@ struct AkPoolArray {
             m_uReserved = 0;
         }
     }
+    // Terms it and takes in_rSource's block, leaving in_rSource empty (the SDK's AkArray::Transfer role;
+    // TUnk_B3D920's assignment, fn_7100B3DCE0).
+    void Transfer(AkPoolArray& in_rSource) {
+        Term();
+        m_pItems = in_rSource.m_pItems;
+        m_uLength = in_rSource.m_uLength;
+        m_uReserved = in_rSource.m_uReserved;
+        in_rSource.m_pItems = 0;
+        in_rSource.m_uLength = 0;
+        in_rSource.m_uReserved = 0;
+    }
 
-    // Grows the reserve by half (at least one item): reallocates a block it has, else allocates one and moves the
-    // items over (the SDK's AkArray::GrowArray with the proportional policy; fn_7100A74EE0, fn_7100A755E0).
-    bool GrowArray() {
-        AkUInt32 uNewReserve = m_uReserved + (m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1));
+    // Grows the reserve by half (at least one item), through GrowArray(AkUInt32) (the SDK's AkArray::GrowArray with
+    // the proportional policy; out of line with that body inlined: fn_7100A74EE0, fn_7100A755E0; inlined into the
+    // AddLast of TUnk_TrackerPending's Set, fn_7100A757C0, and its out-of-line Insert, fn_7100A75AA0).
+    bool GrowArray() { return GrowArray(m_uReserved == 0 ? 1 : m_uReserved + (m_uReserved >> 1)); }
+
+    // Appends a default-built item (the SDK's AkArray::AddLast role; fn_7100A70F60 calls fn_7100A74A60 =
+    // GrowArray(AkUInt32) through the inlined GrowArray()). Says inline: the hint (a larger inline budget) puts it
+    // inline in TUnk_A836A0::fn_7100A836A0 and in the sorted Sets with its growth (fn_7100A757C0).
+    inline T* AddLast() {
+        AkUInt32 cItems = m_uLength;
+        if (cItems >= m_uReserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_uReserved) {
+            T* pEnd = m_pItems + m_uLength++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray(AkUInt32) role; fn_7100A74A60).
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
         T* pNewItems;
         size_t cItems = m_uLength;
-        if (m_pItems) {
+        if (m_pItems && AkPoolArrayReallocMove<T>::value) {
             pNewItems = static_cast<T*>(fn_710096C390(TPool, m_pItems, sizeof(T) * uNewReserve));
             if (!pNewItems) {
                 return false;
@@ -147,7 +185,7 @@ struct AkPoolArray {
             }
             if (m_pItems && m_pItems != pNewItems) {
                 for (size_t i = 0; i < cItems; ++i) {
-                    new (pNewItems + i) T;
+                    AkPlacementNew(pNewItems + i) T;
                     pNewItems[i] = m_pItems[i];
                     m_pItems[i].~T();
                 }
@@ -157,6 +195,40 @@ struct AkPoolArray {
         m_pItems = pNewItems;
         m_uReserved = uNewReserve;
         return true;
+    }
+
+    // Sets the length to in_uiSize, growing the reserve to exactly that and building the new items (the SDK's
+    // AkArray::Resize role; fn_7100A74860).
+    bool Resize(AkUInt32 in_uiSize) {
+        AkUInt32 cItems = m_uLength;
+        if (in_uiSize < cItems) {
+            for (AkUInt32 i = in_uiSize; i < cItems; ++i) {
+                m_pItems[i].~T();
+            }
+            m_uLength = in_uiSize;
+            return true;
+        }
+        if (in_uiSize > m_uReserved) {
+            if (!GrowArray(in_uiSize - m_uReserved)) {
+                return false;
+            }
+        }
+        for (size_t i = cItems; i < in_uiSize; ++i) {
+            AkPlacementNew(m_pItems + i) T;
+        }
+        m_uLength = in_uiSize;
+        return true;
+    }
+    // Empties the array and copies in_rSource's items in (the SDK's AkArray::Copy role).
+    AKRESULT Copy(const AkPoolArray& in_rSource) {
+        RemoveAll();
+        if (Resize(in_rSource.m_uLength)) {
+            for (AkUInt32 i = 0; i < in_rSource.m_uLength; ++i) {
+                m_pItems[i] = in_rSource.m_pItems[i];
+            }
+            return AK_Success;
+        }
+        return AK_Fail;
     }
 
     // Inserts a default-built item at in_uIndex, moving the following ones up (the SDK's AkArray::Insert role).
@@ -246,6 +318,15 @@ struct AkPoolSortedKeyArray : public AkPoolArray<T, TPool> {
         }
         --this->m_uLength;
     }
+    // By index (the SDK's AkArray::Erase(unsigned int) form: the device's fn_7100A3B5A0 drops unused slots so).
+    void Erase(AkUInt32 in_uIndex) {
+        T* pItem = this->m_pItems + in_uIndex;
+        pItem->~T();
+        if (in_uIndex + 1 < this->m_uLength) {
+            AKPLATFORM::AkMemMove(pItem, pItem + 1, (this->m_uLength - in_uIndex - 1) * sizeof(T));
+        }
+        --this->m_uLength;
+    }
     void Unset(KEY in_key) {
         bool bFound;
         T* pItem = BinarySearch(in_key, bFound);
@@ -256,12 +337,17 @@ struct AkPoolSortedKeyArray : public AkPoolArray<T, TPool> {
 };
 
 // The original calls both out of line (fn_7100A74D00 from four tracker members, fn_7100A75400 from fn_7100A74380);
-// clang -O3 inlines them into every caller here: kept out of line.
+// clang -O3 inlines them into every caller here: kept out of line. A missing item goes in at its place, or by AddLast
+// when the array has no block (the SDK's AkSortedKeyArray::Set form: fn_7100A74D00 and fn_7100A757C0 test m_pItems).
 template <typename KEY, typename T, int TPool>
 __attribute__((noinline)) T* AkPoolSortedKeyArray<KEY, T, TPool>::Set(KEY in_key, bool& out_bExists) {
     T* pItem = BinarySearchSet(in_key, out_bExists);
     if (!out_bExists) {
-        pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        if (pItem) {
+            pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        } else {
+            pItem = this->AddLast();
+        }
         if (pItem) {
             pItem->m_uKey = in_key;
         }
@@ -272,7 +358,11 @@ template <typename KEY, typename T, int TPool>
 __attribute__((noinline)) T* AkPoolSortedKeyArray<KEY, T, TPool>::Set(T in_item, bool& out_bExists) {
     T* pItem = BinarySearchSet(in_item.GetKey(), out_bExists);
     if (!out_bExists) {
-        pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        if (pItem) {
+            pItem = this->Insert((AkUInt32)(pItem - this->m_pItems));
+        } else {
+            pItem = this->AddLast();
+        }
         if (pItem) {
             *pItem = in_item;
         }
@@ -347,51 +437,185 @@ struct TUnk_TrackerKeyFlag {
 };
 
 // An item of the tracker's m_groups (0x38 bytes from pool 9): its destructor terms the pool-0 array at +0x28.
-struct TUnk_TrackerGroup {
-    ~TUnk_TrackerGroup() { m_values.Term(); }
-    AkUInt8 m_data[0x28];                 // +0x0 (layout not mapped)
-    AkPoolArray<AkUInt32, 0> m_values;    // +0x28 (role and item type unproven)
+// An item of TUnk_A70AE0::m_values: 8 bytes built as -1 (an id, inferred from AK_INVALID_GAME_OBJECT; named
+// after its array's Resize, fn_7100A74860; the name is not the original's).
+struct TUnk_A74860 {
+    TUnk_A74860() : m_uId(-1) {}
+    AkUInt64 m_uId;  // (role unproven)
 };
 
-// An entry of the tracker's m_pending (0x10 bytes, sorted by m_pKey; role names, not the original's).
+// Built by AddLast (fn_7100A70F60) as {-1, -1, 0, 0, 1.0, 0, 0}; the field names are not the original's.
+struct TUnk_A70AE0 {
+    TUnk_A70AE0()
+        : m_uKey(-1), m_uOtherKey(-1), m_uCount(0), m_fGain(0), m_fScale(1.0f), m_fBias(0), m_fPower(0) {}
+    ~TUnk_A70AE0() { m_values.Term(); }
+    // Copies the fields, then m_values by Copy (the tracker's GrowArray, fn_7100A74A60, moves the groups with it).
+    TUnk_A70AE0& operator=(const TUnk_A70AE0& in_other) {
+        m_uKey = in_other.m_uKey;
+        m_uOtherKey = in_other.m_uOtherKey;
+        m_uCount = in_other.m_uCount;
+        m_fGain = in_other.m_fGain;
+        m_fScale = in_other.m_fScale;
+        m_fBias = in_other.m_fBias;
+        m_fPower = in_other.m_fPower;
+        m_values.Copy(in_other.m_values);
+        return *this;
+    }
+    // Whether the group is heard: it has members and sqrt(m_fPower) * m_fGain passes g_fVolumeThreshold (caller
+    // fn_7100B41900 walks the tracker's m_groups with it; roles unproven).
+    bool fn_7100A70AE0();
+
+    AkUInt64 m_uKey;                      // +0x0: fn_7100A70F60 finds a group by it (role unproven)
+    AkUInt64 m_uOtherKey;                 // +0x8 (role unproven)
+    AkUInt32 m_uCount;                    // +0x10 (role unproven)
+    AkReal32 m_fGain;                     // +0x14 (role unproven)
+    AkReal32 m_fScale;                    // +0x18 (role unproven)
+    AkReal32 m_fBias;                     // +0x1C: copied as a float (role unproven)
+    AkReal32 m_fPower;                    // +0x20: fn_7100A70AE0 takes its square root (role unproven)
+    AkPoolArray<TUnk_A74860, 0> m_values; // +0x28 (role unproven)
+};
+
+// The tracker's m_groups (named after its first function; the name is not the original's).
+struct TUnk_A70F60 : public AkPoolArray<TUnk_A70AE0, 9> {
+    // The group keyed in_uKey, else a new one from AddLast (its key left -1 for the caller; callers fn_7100B01140,
+    // fn_7100B01580).
+    TUnk_A70AE0* fn_7100A70F60(AkUInt64 in_uKey);
+};
+
+// An entry of the tracker's m_pending (0x10 bytes, sorted by m_uKey; role names, not the original's).
 struct TUnk_TrackerPending {
-    const void* GetKey() const { return m_pKey; }
-    const void* m_pKey;   // +0x0: compared as an address (type unproven)
-    AkReal32 m_fGain;     // +0x8 (role unproven)
+    // Built with no key (-1): m_pending's out-of-line Insert (fn_7100A75AA0) and Set (fn_7100A757C0) build items so.
+    TUnk_TrackerPending() : m_uKey((AkUInt64)-1) {}
+    AkUInt64 GetKey() const { return m_uKey; }
+    AkUInt64 m_uKey;      // +0x0: the shape id message 7 hands fn_7100A744E0 (fn_7100AD7A10)
+    AkReal32 m_fGain;     // +0x8: the message's value (role unproven)
 };
 
 // Seven words the tracker keeps at +0x70 (built as -1, -1, -1, -1, 0, 0, 0; fn_7100A73480 copies one in).
 struct TUnk_TrackerState {
     // The last two words are a value-initialized pair: the original zeroes them with one unaligned 8-byte store.
-    TUnk_TrackerState() : m_uA(-1), m_uB(-1), m_uC(-1), m_uD(-1), m_uE(0), m_pair() {}
-    AkUInt32 m_uA;
-    AkUInt32 m_uB;
-    AkUInt32 m_uC;
-    AkUInt32 m_uD;
-    AkUInt32 m_uE;
+    TUnk_TrackerState() : m_uOwnerKey(-1), m_uSecondKey(-1), m_uE(0), m_pair() {}
+    // +0x0: the key of the game object's SpatialNodeOwner (the spatial tasks look it up with
+    // SpatialManager::fn_7100B15380; the name is not the original's)
+    AkUInt64 m_uOwnerKey;
+    // +0x8: compared with an id as one 64-bit word (TUnk_A71420::fn_7100A72520; role unproven)
+    AkUInt64 m_uSecondKey;
+    AkUInt32 m_uE;  // +0x10: TUnk_A73140 groups its entries by it (fn_7100A73140; role unproven)
+    // +0x14, +0x18: weighted by fn_7100A72840 / fn_7100A72B00 (roles unproven)
     struct Pair {
-        AkUInt32 m_uFirst;
-        AkUInt32 m_uSecond;
+        AkReal32 m_fValueA;
+        AkReal32 m_fValueB;
     } m_pair;
 };
 
-// An item of TUnk_A71420's m_items (0x48 bytes from pool 9); its destructor terms the array at +0x38.
-struct TUnk_A71420Item {
-    AkUInt8 m_data[0x38];                       // +0x0 (layout not mapped)
-    AkPoolArrayAutoTerm<AkUInt32, 9> m_values;  // +0x38 (role and item type unproven)
+// An entry of TUnk_A73140 (0x50 bytes from pool 9): fn_7100A73140 sorts the entries by key, then priority (both
+// descending) and shares 1.0 out over each priority's entries. The names are not the original's.
+struct TUnk_A73140Item {
+    // User-declared (body unseen here): fn_7100A73140 assigns items with 0x4D-byte copies, so the class is not a
+    // layout POD (its tail padding is not copied).
+    TUnk_A73140Item() {}
+    // +0x0: its m_uOwnerKey is the entry's id, m_uSecondKey the sort key, m_uE the priority (fn_7100A73140)
+    TUnk_TrackerState m_state;
+    // +0x20: the state fn_7100A72720 / fn_7100A72840 read instead of m_state when m_bFull (role unproven)
+    TUnk_TrackerState m_fullState;
+    AkReal32 m_fWeight;          // +0x40 (role unproven)
+    AkReal32 m_fShare;           // +0x44: written by fn_7100A73140 (role unproven)
+    AkReal32 m_fCurve;           // +0x48: written by fn_7100A73140 (role unproven)
+    bool m_bFull;                // +0x4C: takes the remainder instead of a share (role unproven)
+
+    // The state the entry answers with (inline in fn_7100A72720, fn_7100A72840 and fn_7100A72B00; the name is not the
+    // original's).
+    const TUnk_TrackerState& GetState() const { return m_bFull ? m_fullState : m_state; }
+    // The id the entry answers to (inline in fn_7100A72720; the name is not the original's).
+    const AkUInt64& GetId() const { return GetState().m_uOwnerKey; }
 };
 
-// The tracker's member at +0x70 (0x40 bytes); named after its destructor, the name is not the original's.
+// A list of TUnk_A73140Item (TUnk_A71420's m_ids and each item's m_values; named after its member).
+struct TUnk_A73140 : public AkPoolArrayAutoTerm<TUnk_A73140Item, 9> {
+    // Sorts the entries and computes their shares; returns the shares' total (TUnk_A72340's destructor).
+    AkReal32 fn_7100A73140();
+    // The weight of the entry answering to in_uId, else null (inline in fn_7100A72720, twice; the name is not the
+    // original's).
+    AkReal32* FindWeight(AkUInt64 in_uId) const {
+        for (TUnk_A73140Item *p = m_pItems, *pEnd = m_pItems + m_uLength; p != pEnd; ++p) {
+            if (p->GetId() == in_uId) {
+                return &p->m_fWeight;
+            }
+        }
+        return 0;
+    }
+    // Shares one priority's entries [in_pBegin, in_pEnd) (inline in fn_7100A73140, twice; the name is not the
+    // original's): each entry gets its weight scaled to a total of at most 1, or the remainder when m_bFull is set.
+    static void ShareGroup(TUnk_A73140Item* in_pBegin, TUnk_A73140Item* in_pEnd, AkReal32 in_fWeights,
+                           AkReal32 in_fCurves, AkReal32& io_fTotal) {
+        if (in_pBegin == in_pEnd || !in_pBegin || in_fWeights <= 0) {
+            return;
+        }
+        AkReal32 fScale = 1.0f / in_fWeights;
+        AkReal32 fRest = 1.0f - in_fWeights;
+        fRest = fRest > 0 ? fRest : 0;
+        fScale = fScale < 1.0f ? fScale : 1.0f;
+        for (TUnk_A73140Item* p = in_pBegin; p != in_pEnd; ++p) {
+            AkReal32 fShare = p->m_bFull ? fRest : p->m_fWeight * fScale;
+            io_fTotal += fShare;
+            p->m_fShare = fShare;
+            p->m_fCurve = in_fCurves > 0 ? p->m_fCurve * p->m_fWeight * (1.0f / in_fCurves) : p->m_fWeight;
+        }
+    }
+};
+
+// An item of TUnk_A71420's m_items (0x48 bytes from pool 9; built by TUnk_A72340::fn_7100A734A0 and moved by
+// fn_7100A750A0); its destructor terms the array at +0x38. The field names are not the original's.
+struct TUnk_A71420Item {
+    TUnk_A71420Item() : m_uKey(-1), m_fGain(0), m_fRemainder(1.0f) {}
+    TUnk_TrackerState m_state;  // +0x0: fn_7100A734A0 finds an item by its owner key
+    AkUInt64 m_uKey;            // +0x20 (role unproven)
+    AkReal32 m_fGain;           // +0x28: the highest gain given for the owner (role unproven)
+    AkReal32 m_fRemainder;      // +0x2C: 1 - m_values' total (role unproven)
+    bool m_bFlag;               // +0x30 (role unproven)
+    TUnk_A73140 m_values;       // +0x38 (role unproven)
+};
+
+// The tracker's member at +0x70 (0x48 bytes: fn_7100A72520 reads m_fGainA at +0x40); named after its destructor, the
+// name is not the original's.
 struct TUnk_A71420 {
     ~TUnk_A71420();  // fn_7100A71420
+    // 1 - the gain kept for in_uId (an item's owner key or an entry of its values or of m_ids) through
+    // out_pfValue, else 0 and false (callers fn_7100B04660, fn_7100B05720).
+    bool fn_7100A72720(AkUInt64 in_uId, AkReal32* out_pfValue);
+    // m_fGainA when the first item is flagged and in_uId is the state's m_uSecondKey; else 1 - the gains of the items
+    // whose state has in_uId as m_uSecondKey, true when there was one (caller fn_7100B07560).
+    bool fn_7100A72520(AkUInt64 in_uId, AkReal32* out_pfValue);
+    // The states' m_pair.m_fValueA (fn_7100A72840) / m_fValueB (fn_7100A72B00) weighted by the gains: the block's by
+    // m_fGainB * m_fGainA, each item's by its m_fGain, each m_ids entry's by its m_fShare * m_fGainA (callers
+    // fn_7100B04A40; fn_7100AFA760, fn_7100B07560).
+    AkReal32 fn_7100A72840();
+    AkReal32 fn_7100A72B00();
+    // The gain kept for in_uId, else null (inline in fn_7100A72720; the name is not the original's).
+    AkReal32* FindGain(AkUInt64 in_uId) {
+        for (TUnk_A71420Item *pItem = m_items.m_pItems, *pEnd = m_items.m_pItems + m_items.m_uLength;
+             pItem != pEnd; ++pItem) {
+            if (pItem->m_state.m_uOwnerKey == in_uId) {
+                return &pItem->m_fGain;
+            }
+            if (AkReal32* pfWeight = pItem->m_values.FindWeight(in_uId)) {
+                return pfWeight;
+            }
+        }
+        return m_ids.FindWeight(in_uId);
+    }
+    // The first item's key, else -1 (inline in TUnk_A72340's constructor and destructor; the name is not the original's).
+    AkUInt64 fn_FirstKey() const { return m_items.m_uLength ? m_items.m_pItems[0].m_uKey : (AkUInt64)-1; }
     void Term() {
         m_items.Term();
         m_ids.Term();
     }
 
     TUnk_TrackerState m_state;                         // +0x0
-    AkPoolArrayAutoTerm<AkUInt64, 9> m_ids;            // +0x20 (role and item type unproven)
+    TUnk_A73140 m_ids;                                 // +0x20 (role unproven)
     AkPoolArrayAutoTerm<TUnk_A71420Item, 9> m_items;   // +0x30 (role unproven)
+    AkReal32 m_fGainA;  // +0x40: 1 - the items' gains, at least 0 (TUnk_A72340's destructor; role unproven)
+    AkReal32 m_fGainB;  // +0x44: 1 - m_ids' shares (TUnk_A72340's destructor; role unproven)
 };
 
 // A per-game-object tracker of TUnk_E5DE88 objects (vtable lbl_7100E5E048, 0x110 bytes from pool 4, made on demand
@@ -416,10 +640,10 @@ public:
     bool fn_7100A74440(AkUInt32 in_uKey);
     // Clears the flag of in_uKey's m_keyFlags entry (callers fn_7100B29E80, fn_7100B2A520).
     void fn_7100A743E0(AkUInt32 in_uKey);
-    // The gain m_pending keeps for in_pKey, else 0 (callers fn_7100B02C20, fn_7100B03380).
-    AkReal32 fn_7100A745C0(const void* in_pKey);
-    // Removes in_pKey's m_pending entry (caller fn_7100B18B00).
-    void fn_7100A74620(const void* in_pKey);
+    // The gain m_pending keeps for in_shapeID, else 0 (callers fn_7100B02C20, fn_7100B03380).
+    AkReal32 fn_7100A745C0(AkUInt64 in_shapeID);
+    // Removes in_shapeID's m_pending entry (caller fn_7100B18B00).
+    void fn_7100A74620(AkUInt64 in_shapeID);
     // Read by the spatial-audio component TUnk_E60678 (unit_7100B28E90) through its game object's m_pTracker.
     bool fn_7100A71D30();      // +0x5C > 0 and (+0xD0 > 0 or +0x58 != 0)
     bool fn_7100A71D70();      // +0xD4 > 0
@@ -429,6 +653,8 @@ public:
     // m_iCount9 > 0, else fn_7100A71DC0's answer (caller fn_7100B01140).
     bool fn_7100A71D90();
     bool fn_7100A71DC0();
+    // Takes a shape id and a value (caller fn_7100AD7A10, message 7; role unproven).
+    void fn_7100A744E0(AkUInt64 in_shapeID, AkReal32 in_fValue);
     // Sets m_fLevel and m_bLevelChanged when the level changes (caller fn_7100AD83C0).
     void fn_7100A71400(AkReal32 in_fLevel);
     // Whether the pool-9 block at +0x100 holds items (callers fn_7100B02C20, fn_7100B03380).
@@ -450,10 +676,8 @@ public:
     AkUInt64 m_uLastId;                  // +0x50: -1 from the constructor (role unproven)
     AkUInt32 m_uExtraActive;  // +0x58: the key fn_7100A71280 switches to; fn_7100A71D30 tests it (role unproven)
     AkReal32 m_fLevel;        // +0x5C: 1.0 from the constructor (role unproven)
-    AkPoolArray<TUnk_TrackerGroup, 9> m_groups;  // +0x60 (role unproven)
-    TUnk_A71420 m_stateBlock;                    // +0x70 (role unproven)
-    AkReal32 m_fGainA;                           // +0xB0: 1.0 from the constructor (role unproven)
-    AkReal32 m_fGainB;                           // +0xB4: 1.0 from the constructor (role unproven)
+    TUnk_A70F60 m_groups;                        // +0x60 (role unproven)
+    TUnk_A71420 m_stateBlock;  // +0x70 (role unproven); its m_fGainA / m_fGainB (+0xB0 / +0xB4) are 1.0 from the constructor
     AkPoolArray<AkUInt64, 9> m_ids;              // +0xB8 (role and item type unproven)
     AkListBareLight<TUnk_E5DFD8> m_objs;         // +0xC8: the tracked objects (fn_7100A71580 adds, fn_7100A71700 removes)
     // +0xD0..+0xDC: how many tracked objects answer true to their slots 6, 7, 8 and 9 (roles unproven)
@@ -461,17 +685,36 @@ public:
     AkInt32 m_iCount7;
     AkInt32 m_iCount8;
     AkInt32 m_iCount9;
-    AkUInt64 m_uAuxA;      // +0xE0: 0 from the constructor (role unproven)
-    AkUInt64 m_uAuxB;      // +0xE8: 0 from the constructor (role unproven)
+    AkReal32 m_fMaxDistance;   // +0xE0: the largest fn_7100A70740 over m_objs (UpdateMaxDistance; role name)
+    AkReal32 m_fPeakDistance;  // +0xE4: the largest m_fMaxDistance seen before it shrank (role unproven)
+    AkUInt32 m_uAuxB;      // +0xE8: 0 from the constructor (role unproven)
+    AkUInt32 m_uShrunk;    // +0xEC: set to 1 when m_fMaxDistance shrinks; fn_7100A71DC0 tests it (role unproven)
     AkUInt32 m_uAuxC;      // +0xF0: 0 from the constructor (role unproven)
     bool m_bLevelChanged;     // +0xF4: 1 from the constructor (role unproven)
     bool m_bDirty;            // +0xF5: 1 from the constructor (role unproven)
     bool m_bFlagA;           // +0xF6..+0xF9: 0 from the constructor (roles unproven)
     bool m_bFlagB;
-    bool m_bFlagC;
+    bool m_bFlagC;            // +0xF8: m_fMaxDistance is stale (fn_7100A71700 and fn_7100A71920 set it)
     bool m_bFlagD;
     // +0x100: entries from pool 9 sorted by object (fn_7100A745C0 reads a gain, fn_7100A74620 removes one)
-    AkPoolSortedKeyArray<const void*, TUnk_TrackerPending, 9> m_pending;
+    AkPoolSortedKeyArray<AkUInt64, TUnk_TrackerPending, 9> m_pending;
+};
+
+// A scope over a tracker's m_stateBlock (three words on fn_7100ADB320's stack): the constructor empties the block and
+// remembers its owner key and first item key; fn_7100B01880 fills the block through fn_7100A73480 / fn_7100A734A0;
+// the destructor recomputes the shares and marks the tracker when the keys changed. Named after its constructor.
+class TUnk_A72340 {
+public:
+    TUnk_A72340(TUnk_E5E048* in_pTracker);  // fn_7100A72340
+    ~TUnk_A72340();                         // fn_7100A72400
+    // Copies in_state into the block's state.
+    void fn_7100A73480(const TUnk_TrackerState& in_state);
+    // Keeps the highest gain per owner key: adds an item for in_state's owner, or raises the item's gain.
+    void fn_7100A734A0(AkReal32 in_fGain, const TUnk_TrackerState& in_state, AkUInt64 in_uKey, bool in_bFlag);
+
+    TUnk_E5E048* m_pTracker;  // +0x0
+    AkUInt64 m_uFirstKey;     // +0x8: the first item's m_uKey, else -1 (role unproven)
+    AkUInt64 m_uOwnerKey;     // +0x10: the block state's owner key (role unproven)
 };
 
 // A component (vtable lbl_7100E5E070, 0x30 bytes, built by fn_7100AFFB40) that publishes its game object through a
@@ -533,17 +776,20 @@ public:
     AkReal32 fn_7100ACD610(AkUInt32 in_uBackFrames) override;  // fn_7100A85500
     AkUInt32 fn_7100993C20() override;                // fn_7100A85730
     AkUInt32 fn_7100993C30() override;                   // fn_7100A85760
-    void fn_7100993C70() override;                    // fn_7100A84F50
+    void fn_7100993C70(bool in_bHasNext) override;    // fn_7100A84F50
     void fn_7100AAE550(TUnk_BufferPosInfo& out_info) override;  // fn_7100A85560
 
     // Read the media header into a position and a count / set them (slot 28's helpers).
     void fn_7100A849A0(AkUInt32* out_puPos, AkUInt16* out_puCount);
     AKRESULT fn_7100A84AC0(AkUInt32 in_uPos, AkUInt16 in_uCount);
+    // When the voice registered for buffering notifications (m_uRegisteredNotif bit 22), reports m_stream's buffering
+    // status through the stream's slots 5, 10 and 11 (slot 10 ends with it; body not written).
+    void fn_7100A84890();
 
     TUnk_A86010 m_position;        // +0x24: the decode position (the name is not the original's)
     TUnk_A867D0 m_stream;          // +0x40: the media stream (the name is not the original's)
     TUnk_A86180 m_analysisCursor;  // +0x98: reads m_pAnalysis (the name is not the original's)
-    AkUInt8 pad_A0[0x10];
+    TUnk_A86480 m_resampler;       // +0xA0 (the name is not the original's)
     TUnk_A28B20 m_markers;         // +0xB0
     SourceCodecFactory m_pfnCreateCodec;  // +0xC0 (the name is not the original's)
     SourceCodec* m_pCodec;         // +0xC8 (the name is not the original's)
@@ -571,9 +817,71 @@ public:
 // The output device's block at +0x108 (TUnk_A3FA40, unit_7100ABA820.h; 0x90 bytes): constructor fn_7100A82990 (the
 // device's constructor calls it); the device's destructor calls fn_7100A82A10, then finalizes m_lockB and m_lockA
 // inline (the block's destructor is implicit). Named after its constructor; the names are not the original's.
-struct TUnk_A82990PluginEntry;  // 0x10: a key and a plug-in fn_7100A82A60 destroys through g_pool2PluginAlloc
+class TUnk_A95170;  // AkAudiolib/Common/AkVBAP.h: the VBAP map a TUnk_A82990PluginEntry holds
+// The key of TUnk_A82990::m_plugins (8 bytes, passed by value): a channel configuration and a panner key
+// (fn_7100A833C0 builds it from its in_uKey and in_uPannerKey; role names, not the original's).
+struct TUnk_A82990PluginKey {
+    bool operator==(const TUnk_A82990PluginKey& in_other) const {
+        return config == in_other.config && uPannerKey == in_other.uPannerKey;
+    }
+
+    // A standard configuration with no speaker outside FL/FR/FC/LFE/BL/BR/SL/SR (mask bits 0xFF9C0 clear): its plug-in
+    // came from pool 0 (fn_7100A83920 / fn_7100A833C0 free it so; role name, not the original's).
+    bool IsPlanar() const { return config.eConfigType == 1 && (config.uChannelMask & 0xFF9C0) == 0; }
+
+    AkChannelConfig config;  // +0x0
+    AkUInt32 uPannerKey;     // +0x4
+};
+// An item of TUnk_A82990::m_plugins (0x10 bytes): a key and a plug-in fn_7100A82A60 destroys through
+// g_pool2PluginAlloc (the SDK's AkKeyArray MapStruct role; role names, not the original's).
+struct TUnk_A82990PluginEntry {
+    TUnk_A82990PluginKey key;  // +0x0
+    TUnk_A95170* pPlugin;      // +0x8
+};
+// TUnk_A82990::m_plugins (named after its first function; the name is not the original's).
+struct TUnk_A836A0 : public AkPoolArray<TUnk_A82990PluginEntry, 0> {
+    // The plug-in slot keyed in_key, else a new entry's from AddLast with that key; null when the array cannot grow
+    // (the SDK's AkKeyArray::Set role; callers fn_7100A83140 and TUnk_A82990::fn_7100A833C0).
+    TUnk_A95170** fn_7100A836A0(TUnk_A82990PluginKey in_key);
+
+    // The entry keyed in_key, else End() (the SDK's AkKeyArray::FindEx role).
+    TUnk_A82990PluginEntry* FindEx(TUnk_A82990PluginKey in_key) const {
+        TUnk_A82990PluginEntry* it = m_pItems;
+        for (TUnk_A82990PluginEntry* itEnd = m_pItems + m_uLength; it != itEnd; ++it) {
+            if (it->key == in_key) {
+                break;
+            }
+        }
+        return it;
+    }
+    // Removes in_pItem, moving the following ones down (the SDK's AkArray::Erase role). By reference like the SDK's
+    // iterator: by value the bounds compare the other way round (cmp last, item).
+    void Erase(TUnk_A82990PluginEntry* const& in_pItem) {
+        TUnk_A82990PluginEntry* pItemLast = m_pItems + (m_uLength - 1);
+        if (in_pItem < pItemLast) {
+            AKPLATFORM::AkMemMove(in_pItem, in_pItem + 1,
+                                  (AkUInt32)(pItemLast - in_pItem) * sizeof(TUnk_A82990PluginEntry));
+        }
+        --m_uLength;
+    }
+    // The plug-in slot keyed in_key, else null (the SDK's AkKeyArray::Exists role).
+    TUnk_A95170** Exists(TUnk_A82990PluginKey in_key) const {
+        TUnk_A82990PluginEntry* it = FindEx(in_key);
+        return it != m_pItems + m_uLength ? &it->pPlugin : 0;
+    }
+};
 struct TUnk_A82990ListEntry;    // 0x18: a pool-0 array at +0x8 that fn_7100A82A60 gives back
-struct TUnk_A82990MemEntry;     // 0x18: a pool-0 block at +0x10 that fn_7100A82A60 gives back
+// An item of TUnk_A82990::m_blocks (0x18 bytes): fn_7100A805C0 stores its first three arguments and a pool-0 block of
+// speaker volumes it copies out again (fn_7100A82A60 gives the block back); built with the keys zeroed
+// (fn_7100A83F40 grows the array). Role names, not the original's.
+struct TUnk_A82990MemEntry {
+    TUnk_A82990MemEntry() : m_uKeyA(0), m_uKeyB(0) {}
+
+    AkUInt32 m_uKeyA;      // +0x0: fn_7100A805C0's first argument (role unproven)
+    AkUInt32 m_uKeyB;      // +0x4: its second (role unproven)
+    AkUInt32 m_uKeyC;      // +0x8: its third (role unproven)
+    AkReal32* m_pVolumes;  // +0x10: the pool-0 block (role unproven)
+};
 class TUnk_A82990 {
 public:
     TUnk_A82990();  // fn_7100A82990
@@ -595,8 +903,11 @@ public:
     // in_pLayout (a TUnk_A95170 VBAP map) / dropped (roles unproven).
     AKRESULT fn_7100A833C0(AkUInt8 in_uKey, const void* in_pLayout, AkUInt32 in_uPannerKey);
     void fn_7100A83920(AkUInt8 in_uKey, AkUInt32 in_uPannerKey);
+    // fn_7100A81A00: readies the panning for in_outputConfig; TUnk_E5F358's 3D positioning slots pan only on
+    // AK_Success (lead: the SDK's pan cache update; not written).
+    AKRESULT fn_7100A81A00(AkChannelConfig in_outputConfig);
 
-    AkPoolArray<TUnk_A82990PluginEntry, 0> m_plugins;  // +0x0 (role unproven)
+    TUnk_A836A0 m_plugins;                             // +0x0 (role unproven)
     AkPoolArray<TUnk_A82990ListEntry, 0> m_lists;      // +0x10 (role unproven)
     AkPoolArray<TUnk_A82990MemEntry, 0> m_blocks;      // +0x20 (role unproven)
     // +0x30: a byte fn_7100A22920 stores unmasked (then it refreshes every listener); the sink context TUnk_E5BCB0's
@@ -606,12 +917,15 @@ public:
     CAkLock m_lockA;                                   // +0x38 (role unproven)
     CAkLock m_lockB;                                   // +0x58 (role unproven)
     AkUInt32 m_uCount;                                 // +0x78 (role unproven)
-    void* m_pBlock;                                    // +0x80: from pool 0 (role unproven)
-    void* m_pNextBlock;                                // +0x88 (role unproven)
+    // +0x80: from pool 0: the speaker angles in radians (fn_7100A82C10 hands out up to three in degrees; role from
+    // that reader).
+    AkReal32* m_pBlock;
+    AkReal32 m_fHeightAngle;                           // +0x88: radians (fn_7100A82C10 hands it out in degrees)
+    AkUInt32 m_uNumAngles;                             // +0x8C: fn_7100A82CC0 keeps the block's count (role unproven)
 };
 
-// The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A769C0 clears the 0x90 bytes at
-// lbl_71011CB780, fn_7100A769F0 frees that table's blocks (pool 0). Not written; roles unproven.
+// The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A769C0 clears the unit's
+// per-order tables (s_apOrderTablesA..C), fn_7100A769F0 gives their blocks back to pool 0 (roles unproven).
 void fn_7100A769C0();
 void fn_7100A769F0();
 
@@ -624,6 +938,28 @@ void fn_7100A7B0C0(AkUInt32 in_ePannerType, AkChannelConfig in_inputConfig, AkCh
 // fn_7100A7B080: fn_7100A7B0C0 without a panner and at the origin (lead: the direct speaker volumes).
 void fn_7100A7B080(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkUInt32 in_uPannerKey,
                    AkReal32* out_pVolumes, AkReal32 in_fCenterPerc);
+// fn_7100A7DB90: equal-power gains of a position in the unit square over front left/right, then the back pair (after a
+// silent center when in_uChannelMask has the front center speaker); the caller is fn_7100A7C300 (roles unproven).
+void fn_7100A7DB90(AkReal32* out_pVolumes, AkUInt32 in_uChannelMask, AkReal32 in_fX, AkReal32 in_fY);
+// fn_7100A7DCB0: equal-power gains of a position over front left/right/center (two thirds / one third of the front
+// share) and the back pair; the back share is 1 - 1.2 y below y = 0.5, else 0.8 (1 - y) (caller fn_7100A7C300;
+// roles unproven).
+void fn_7100A7DCB0(AkReal32* out_pVolumes, AkReal32 in_fX, AkReal32 in_fY);
+// What fn_7100A77D40 pans from: the front and top orientation vectors, then the position, all 32-bit floats (0x24
+// bytes; TUnk_E5F358's slot 18 builds one at the origin's unit sphere from an angle and an elevation). Lead: the SDK's
+// AkTransform. The names are not the original's.
+struct TUnk_A77D40Transform {
+    AkReal32 orientationFront[3];  // +0x0
+    AkReal32 orientationTop[3];    // +0xC
+    AkReal32 position[3];          // +0x18
+};
+// fn_7100A77D40 (0x2488 bytes, not written): the speaker volumes of in_emitter for in_inputConfig's channels selected
+// by in_uInputChanSel over in_outputConfig through in_pPanner (TUnk_E5F358's slots 18 and 19 pass 0 for in_uArg;
+// lead: the SDK's 3D speaker panning; roles from those callers).
+void fn_7100A77D40(const TUnk_A77D40Transform& in_emitter, AkReal32 in_fCenterPerc, AkReal32 in_fSpread,
+                   AkReal32 in_fFocus, AkReal32* out_pVolumes, AkChannelConfig in_inputConfig,
+                   AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig, AkUInt32 in_uArg,
+                   TUnk_A82990* in_pPanner);
 // fn_7100A76BC0: 31 for an objects output configuration (type 3); reads in_pSource's +0x44 / +0x45 bytes and its
 // first 0x48 bytes (type not recovered). The sink context's slot 18 (fn_7100A40630) passes key 0.
 AKRESULT fn_7100A76BC0(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,

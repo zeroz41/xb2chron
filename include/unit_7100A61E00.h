@@ -211,10 +211,63 @@ struct AkNodeSortedKeyArray : AkNodeGrowArray<T> {
         out_bFound = false;
         return this->m_items + iBase;
     }
+    // BinarySearch as Set has it: the pivot kept as an index (the sorted Set's copies, fn_7100A1C6E0 and on, match
+    // only in this form; as TUnk_A0B8D0::BinarySearch).
+    T* BinarySearchSet(T_KEY in_key, bool& out_bFound) {
+        AkUInt32 uNumToSearch = this->m_length;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            T_KEY pivotKey = this->m_items[iPivot].m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return this->m_items + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_items + iBase;
+    }
     T* Exists(T_KEY in_key) {
         bool bFound;
         T* pItem = BinarySearch(in_key, bFound);
         return bFound ? pItem : 0;
+    }
+    // Takes over in_src's items, leaving it empty (inferred the SDK's AkArray::Transfer; the tree nodes' moves).
+    void Transfer(AkNodeSortedKeyArray& in_src) {
+        this->m_items = in_src.m_items;
+        this->m_length = in_src.m_length;
+        this->m_reserved = in_src.m_reserved;
+        in_src.m_items = 0;
+        in_src.m_length = 0;
+        in_src.m_reserved = 0;
+    }
+    // Assigning moves (the tree nodes' copies in their arrays' GrowArray: fn_7100A1CE00 and on).
+    AkNodeSortedKeyArray& operator=(AkNodeSortedKeyArray& in_src) {
+        Transfer(in_src);
+        return *this;
+    }
+    // The item with the key, else a default-built one inserted in its place (at the end while there is no block)
+    // with the key set; null when the array cannot grow. *out_pbExists: whether it was there (inferred the SDK's
+    // AkSortedKeyArray::Set; out of line for the switch value tree's levels, fn_7100A1C6E0 and on).
+    T* Set(T_KEY in_key, bool* out_pbExists) {
+        T* pItem = BinarySearchSet(in_key, *out_pbExists);
+        if (!*out_pbExists) {
+            if (pItem) {
+                pItem = this->Insert((AkUInt32)(pItem - this->m_items));
+            } else {
+                pItem = this->AddLast();
+            }
+            if (pItem) {
+                pItem->m_key = in_key;
+            }
+        }
+        return pItem;
     }
     void Unset(T_KEY in_key) {
         bool bFound;
@@ -255,15 +308,18 @@ public:
     virtual ~TUnk_E5CEB0();  // fn_7100A61980
     // A new container from pool 2 (fn_71009F4340 calls it; inferred the SDK's Create, which takes the id).
     static TUnk_E5CEB0* fn_7100A61CA0();
+    // Reads its bank data (unit_7100A610B0, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A612A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
     // Slot 10: the base's, then destroys and drops the game object's play-list state (fn_7100A61CE0).
     void fn_7100A4CA80(TUnk_A70410* in_pGameObj) override;
     AkUInt32 fn_7100A083C0() override;  // 1
     AkUInt32 fn_7100A083D0() override;  // 5
-    AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A638F0 (not written)
+    AKRESULT fn_71009F7400(TUnk_97A5F0Params& in_rParams) override;  // slot 87: fn_7100A638F0 (not written)
     bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A63740
     // The +0x10 base's slot 6: a TUnk_E5A360 for kind-1 parameters, else the base's voice (fn_7100A64450; +0x10
     // thunk fn_7100A644D0).
-    TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoiceSource* in_pSource, AkNodeVoiceParams& in_rParams,
+    TUnk_E5BE80* fn_7100A466E0(AkNodeVoiceSound* in_pSound, TUnk_A6F9E0* in_pSource, AkNodeVoiceParams& in_rParams,
                                const AkNodeVoicePriority& in_rPriority) override;
 
     AkUInt32 fn_7100A63620() const;  // the play mode bits (m_uMode)

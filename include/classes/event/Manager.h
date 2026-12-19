@@ -67,7 +67,7 @@ public:
         m_languageMode = LANGUAGE_MODE_NONE;
         m_flags = 0;
         pad_290 = 0;
-        pad_294 = 0;
+        m_playUiLayer = 0;
         pad_288 = 0;
         m_playScheType = 0;
     }
@@ -106,8 +106,9 @@ public:
     // the Scheduler type (the name is not the original's)
     unsigned int m_playScheType;
     unsigned int pad_290;  // 0x290: play's third word
-    // nonzero: GfEvtModelDriver's constructor then moves its init parameter in the theater; not known yet
-    unsigned int pad_294;
+    // play's fourth word; in theater mode, nonzero puts the event models on the UI layer (GfEvtModelDriver's and
+    // GfEvtModelWeapon's constructors; the name is not the original's)
+    unsigned int m_playUiLayer;
     unsigned char pad_298[0x2A0 - 0x298];
     // play's position: zero, or its pos argument when GfGameManager::isGameTypeIra (the name is not the original's)
     mm::Vec3 m_playPos;  // 0x2a0

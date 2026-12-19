@@ -34,17 +34,17 @@ public:
     // what openResult shows (GfMenuFieldSkill::StateDispResult fills it from its StartParam; the names are not the
     // original's)
     struct OpenResultParam {
-        // StartParam::m_unk130 1; a byte, not a bool: openResult passes it on as loaded (no 0/1 normalising)
-        unsigned char m_unk0;
-        unsigned char* m_unk8;  // StartParam::m_unk100 (m_unk130 0): a message file, m_unk10 the text's id
-        unsigned int m_unk10;  // StartParam::m_unk108 (m_unk130 0)
-        unsigned int m_unk14;  // StartParam::m_unk11C
+        // StartParam::m_resultKind 1; a byte, not a bool: openResult passes it on as loaded (no 0/1 normalising)
+        unsigned char m_isTotal;
+        unsigned char* m_msgFile;  // StartParam::m_msgFile (m_resultKind 0): a message file, m_msgId the text's id
+        unsigned int m_msgId;  // StartParam::m_msgId (m_resultKind 0)
+        unsigned int m_fsId;  // StartParam::m_fsId
     };
     // what openTotalInfo shows (GfMenuFieldSkill::StateDispTotal fills it; the names are not the original's)
     struct OpenTotalParam {
-        OpenTotalParam() : m_unk0(0), m_unk8(0), m_noSkills(false) {}
-        unsigned char* m_unk0;  // StartParam::m_unk100, when it and m_unk108 are set: a message file, m_unk8 the id
-        unsigned int m_unk8;   // StartParam::m_unk108
+        OpenTotalParam() : m_msgFile(0), m_msgId(0), m_noSkills(false) {}
+        unsigned char* m_msgFile;  // StartParam::m_msgFile, when it and m_msgId are set: a message file, m_msgId the id
+        unsigned int m_msgId;   // StartParam::m_msgId
         mm::mtl::FixedVector<GfMenuFieldSkill::SkillLevel, 2> m_levels;  // StartParam::m_levels
         bool m_noSkills;  // StartParam::m_skills is empty
     };

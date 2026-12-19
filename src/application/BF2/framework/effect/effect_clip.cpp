@@ -149,24 +149,24 @@ void EffectResData::initSub(unsigned int count, EffectAnnotationTbl* table) {
         data.m_endStateName = table[i].m_endStateName;
         data.m_endFrame = table[i].m_endFrame;
         data.pad_50 = table[i].pad_f8;
-        data.pad_54 = table[i].pad_80;
-        data.pad_78 = table[i].pad_c0;
+        data.m_effectName = table[i].m_effectName;
+        data.m_pointName = table[i].m_pointName;
         data.m_position = mm::Vec3(table[i].m_position[0], table[i].m_position[1], table[i].m_position[2]);
         data.m_rotation = mm::Vec3(table[i].m_rotation[0] * 0.017453292f, table[i].m_rotation[1] * 0.017453292f,
                                    table[i].m_rotation[2] * 0.017453292f);
-        data.pad_f9 = table[i].pad_bd;
-        data.pad_fa = table[i].pad_be;
-        data.pad_fb = table[i].pad_bf;
-        data.pad_f5 = table[i].pad_f7;
-        data.pad_f4 = table[i].pad_f6;
+        data.m_worldOffset = table[i].m_worldOffset;
+        data.m_worldRotation = table[i].m_worldRotation;
+        data.m_fixedScale = table[i].m_fixedScale;
+        data.m_managerSpeed = table[i].m_managerSpeed;
+        data.m_weaponAlpha = table[i].m_weaponAlpha;
         data.pad_f6 = table[i].pad_114;
-        data.pad_c4 = table[i].pad_108;
+        data.m_scale = table[i].m_scale;
         data.pad_f7 = table[i].pad_115;
         data.pad_100 = table[i].pad_10c;
         data.pad_f0 = table[i].pad_116;
         data.pad_114 = table[i].pad_110;
-        data.pad_f8 = table[i].pad_117;
-        data.pad_108 = table[i].pad_fc;
+        data.m_cancelable = table[i].m_cancelable;
+        data.m_attachKind = table[i].m_attachKind;
         data.pad_10a = table[i].pad_f4;
         if (data.m_stateName.length() != 0 && data.m_endStateName.length() == 0) {
             data.m_endStateName = data.m_stateName;

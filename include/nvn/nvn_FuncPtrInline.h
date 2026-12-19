@@ -42,6 +42,9 @@ static inline void nvnTextureBuilderSetLevels(NVNtextureBuilder* builder, int nu
 typedef void (*PFNNVNTEXTUREBUILDERSETFLAGSPROC)(NVNtextureBuilder* builder, NVNtextureFlags flags);
 extern PFNNVNTEXTUREBUILDERSETFLAGSPROC pfnc_nvnTextureBuilderSetFlags;
 static inline void nvnTextureBuilderSetFlags(NVNtextureBuilder* builder, NVNtextureFlags flags) { pfnc_nvnTextureBuilderSetFlags(builder, flags); }
+typedef void (*PFNNVNTEXTUREBUILDERSETSAMPLESPROC)(NVNtextureBuilder* builder, int samples);
+extern PFNNVNTEXTUREBUILDERSETSAMPLESPROC pfnc_nvnTextureBuilderSetSamples;
+static inline void nvnTextureBuilderSetSamples(NVNtextureBuilder* builder, int samples) { pfnc_nvnTextureBuilderSetSamples(builder, samples); }
 
 typedef size_t (*PFNNVNTEXTUREBUILDERGETSTORAGESIZEPROC)(const NVNtextureBuilder* builder);
 extern PFNNVNTEXTUREBUILDERGETSTORAGESIZEPROC pfnc_nvnTextureBuilderGetStorageSize;

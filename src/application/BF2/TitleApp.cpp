@@ -55,7 +55,7 @@ void TitleApp::now_loading(bool release) {
     if (!release) {
         if (m_loadLayer != nullptr) {
             unsigned char* trail = static_cast<unsigned char*>(m_loadBuffer);
-            for (int i = 0; i < 0x1000; i++) {
+            for (int i = 0; i < LOAD_BUFFER_SIZE; i++) {
                 int value = trail[i] - 16;
                 trail[i] = value < 0 ? 0 : value;
             }
@@ -103,8 +103,8 @@ void TitleApp::now_loading(bool release) {
             ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<ml::Scn>::get()->m_renderDrSys, 0);
             ml::ScnRenderDrMdlTexture modelTexture = {texture, 0, true};
             acc.setModelTexture(modelTexture);
-            m_loadBuffer = fw::FrameworkMemory::getAllocator(5)->allocate(0x1000, 4);
-            memset(m_loadBuffer, 0, 0x1000);
+            m_loadBuffer = fw::FrameworkMemory::getAllocator(5)->allocate(LOAD_BUFFER_SIZE, 4);
+            memset(m_loadBuffer, 0, LOAD_BUFFER_SIZE);
         }
     } else {
         ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<ml::Scn>::get()->m_renderDrSys, 0);

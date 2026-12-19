@@ -86,7 +86,7 @@ bool fn_7100A99AA0() {
 
 void fn_7100A9D710() {}
 
-void fn_7100A9A6D0() {
+void fn_7100A9A6D0(AkUInt32 in_key) {
     if (g_uLengineMode != 2) {
         g_uLengineMode = 2;
     }
@@ -362,4 +362,157 @@ void fn_7100A9A820(AkUInt32 in_pluginID, AkUInt32 in_id, AkUInt8 in_index, bool 
             pDevice->fn_7100A3DDE0(in_index, in_bValue);
         }
     }
+}
+
+// The id of the bus a node outputs to, 0 without one (fn_7100A2A920's body, inlined here; the name is not the
+// original's).
+static inline AkUInt32 NodeBusKey(TUnk_E5F2D0* in_pNode) {
+    TUnk_E59980* pBus = in_pNode->m_output.m_pDevice;
+    return pBus ? pBus->m_key : 0;
+}
+
+// Whether a node outputs to bus in_busID for in_pGameObj (any game object when null; the name is not the original's).
+static inline bool IsNodeOfBus(TUnk_E5F2D0* in_pNode, AkUInt32 in_busID, const TUnk_A70410* in_pGameObj) {
+    return NodeBusKey(in_pNode) == in_busID &&
+           (!in_pGameObj || in_pNode->m_output.fn_7100A2A940() == in_pGameObj->m_id);
+}
+
+void fn_7100A9A040(AkUInt32 in_busID, bool in_bFlag, TUnk_A70410* in_pGameObj) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F358* pNode = static_cast<TUnk_E5F358*>(*it);
+        if (IsNodeOfBus(pNode, in_busID, in_pGameObj)) {
+            pNode->fn_7100ABCA60(in_bFlag);
+        }
+    }
+}
+
+void fn_7100A9A140(AkUInt32 in_busID, AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F358* pNode = static_cast<TUnk_E5F358*>(*it);
+        if (IsNodeOfBus(pNode, in_busID, in_pGameObj)) {
+            pNode->fn_7100ABCAB0(in_uValue, in_bFlag);
+        }
+    }
+}
+
+void fn_7100A9A240(AkUInt32 in_busID, TUnk_A70410* in_pGameObj) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F358* pNode = static_cast<TUnk_E5F358*>(*it);
+        if (IsNodeOfBus(pNode, in_busID, in_pGameObj)) {
+            pNode->fn_7100ABCC80();
+        }
+    }
+}
+
+void fn_7100A99FA0(AkUInt32 in_busID) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F2D0* pNode = *it;
+        if (NodeBusKey(pNode) == in_busID && pNode->m_pCtx) {
+            pNode->m_pCtx->fn_710097BCA0(false, 4);
+        }
+    }
+}
+
+void fn_7100A9A340(AkUInt32 in_busID, AkUInt32 in_id, AkReal32 in_fValue) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F2D0* pNode = *it;
+        if (NodeBusKey(pNode) == in_busID && pNode->m_pCtx) {
+            pNode->m_pCtx->fn_71009FA770(in_id, in_fValue);
+        }
+    }
+}
+
+// Whether a node's output is a top-level one: its bus has no output bus, or (no bus) it has a device id.
+static inline bool IsTopLevelOutput(const TUnk_A2AB10& in_output) {
+    return in_output.m_pDevice ? !in_output.m_pDevice->m_pOutputBus : in_output.m_idDevice != 0;
+}
+
+void fn_7100A99BA0() {
+    for (AkInt32 i = g_lengineNodes.m_uLength - 1; i >= 0; --i) {
+        TUnk_E5F5A8* pNode = static_cast<TUnk_E5F5A8*>(g_lengineNodes.m_pItems[i]);
+        if (pNode) {
+            if (!pNode->m_pInputs && IsTopLevelOutput(pNode->m_output)) {
+                TUnk_A3FA40* pDevice = pNode->m_output.fn_7100A3FA40();
+                if (pDevice && (pDevice->m_pCaptureNode == pNode || !pDevice->m_pCaptureNode)) {
+                    pDevice->fn_7100A3B590();
+                }
+            }
+            AkDelete(5, pNode);
+        }
+    }
+    g_lengineNodes.m_uLength = 0;
+}
+
+void fn_7100A9A5E0(AkUInt32 in_busID, AkUInt8 in_index, const TUnk_A70410* in_pGameObj) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F358* pNode = static_cast<TUnk_E5F358*>(*it);
+        if (IsNodeOfBus(pNode, in_busID, in_pGameObj)) {
+            pNode->fn_7100ABC280(in_index);
+        }
+    }
+}
+
+AKRESULT fn_7100A9AB20(TUnk_E5F870* in_pVoice) {
+    if (!in_pVoice->m_bSourceEnded || in_pVoice->fn_7100AC7780() == AK_Success) {
+        TUnk_E5F870** it = g_lengineVoices.m_pItems;
+        for (; it != g_lengineVoices.m_pItems + g_lengineVoices.m_uLength; ++it) {
+            // Signed values (the original compares with b.ge).
+            AkInt32 iValue = (*it)->m_pSource->fn_7100993C20();
+            AkInt32 iNewValue = in_pVoice->m_pSource->fn_7100993C20();
+            if (iValue >= iNewValue) {
+                break;
+            }
+        }
+        TUnk_E5F870** ppSlot = g_lengineVoices.Insert(it - g_lengineVoices.m_pItems);
+        if (ppSlot) {
+            *ppSlot = in_pVoice;
+            fn_7100A9AE20(in_pVoice);
+            return AK_Success;
+        }
+    }
+    fn_7100A228D0(in_pVoice, 0, 0);
+    return AK_Fail;
+}
+
+void fn_7100A9A3E0(TUnk_9EB7D0* in_pSlot) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F358* pNode = static_cast<TUnk_E5F358*>(*it);
+        for (AkUInt32 i = 0; i < pNode->m_entries.m_uLength; ++i) {
+            TUnk_ABBAA0* pFx = pNode->m_entries.m_pItems[i].m_pEffect;
+            if (pFx && pFx->m_inputs.m_length) {
+                TUnk_E5F808* pInput = pFx->m_inputs.m_items[0];
+                if (pInput->m_pContext && pInput->m_pContext->fn_7100AA0480(in_pSlot, pInput->m_pPlugin)) {
+                    pFx->fn_7100ABB190(0);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void fn_7100A9A4E0(const AkUInt8* in_pData) {
+    for (TUnk_E5F2D0** it = g_lengineNodes.m_pItems; it != g_lengineNodes.m_pItems + g_lengineNodes.m_uLength; ++it) {
+        TUnk_E5F358* pNode = static_cast<TUnk_E5F358*>(*it);
+        for (AkUInt32 i = 0; i < pNode->m_entries.m_uLength; ++i) {
+            TUnk_ABBAA0* pFx = pNode->m_entries.m_pItems[i].m_pEffect;
+            if (pFx && pFx->m_inputs.m_length) {
+                TUnk_E5F808* pInput = pFx->m_inputs.m_items[0];
+                if (pInput->m_pContext && pInput->m_pContext->fn_7100AA0540(in_pData, pInput->m_pPlugin, true)) {
+                    pFx->fn_7100ABB190(0);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+void fn_7100A99AE0() {
+    for (LEngineArray<TUnk_E5F870*, 5>::Iterator it = {g_lengineVoices.m_pItems};
+         it.pItem != g_lengineVoices.m_pItems + g_lengineVoices.m_uLength;) {
+        TUnk_E5F870* pVoice = *it.pItem;
+        it = g_lengineVoices.Erase(it);
+        fn_7100A228D0(pVoice, 0, 0);
+    }
+    fn_7100A99BA0();
+    fn_7100A22760();
 }

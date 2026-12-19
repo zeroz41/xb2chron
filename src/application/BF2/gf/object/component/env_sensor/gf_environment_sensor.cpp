@@ -46,15 +46,6 @@ EnviromentSensor::EnviromentSensor() : m_checkFlags(0), m_flags(0) {
     pad_290 = 1.0f;
 }
 
-// searchVertical's std::sort order for the hits: nearest first along the search direction (the name is the
-// original's, from the sort's template arguments; the member's is not)
-struct ContactLess {
-    bool operator()(const fw::ContactInfo& a, const fw::ContactInfo& b) const {
-        return m_dir->dot(a.m_position) < m_dir->dot(b.m_position);
-    }
-    const mm::Vec3* m_dir;
-};
-
 GfComBehaviorEvent::GfComBehaviorEvent() : m_flags(0) {}
 
 void GfComBehaviorEvent::setup() {
@@ -156,8 +147,8 @@ void GfComBehaviorEvent::setTargetPos(const mm::Vec3& pos) {
 void GfComBehaviorEvent::execTurnCmd(float rotY, float speed, float threshold, float delay) {
     TFieldExecCmdTurn<GfComEvtAnim>::CreateInfo info;
     info.handle = getObj()->m_handle;
-    info.pad_8 = rotY;
-    info.pad_c = threshold;
+    info.m_angle = rotY;
+    info.m_dirCurve = threshold;
     info.pad_14 = speed;
     info.pad_18 = delay;
     m_turnCmd.create(info);
@@ -203,7 +194,7 @@ void TFieldExecCmdTurn<T>::applyDeltaRotY(GfComTransform& transform, float dt) {
     float step = m_info.pad_14 * rate;
     mm::Vec3 front = transform.getRotation().rotate(mm::Vec3::unitZ);
     float cur = atan2f(front.x, front.z);
-    float diff = mm::normalizeRadian(m_info.pad_8 - cur);
+    float diff = mm::normalizeRadian(m_info.m_angle - cur);
     float delta = fabsf(diff) < fabsf(step) ? diff : step;
     mm::Quat rot = transform.getRotation();
     float half = delta * 0.5f;

@@ -148,6 +148,29 @@ void fn_710099EE80(ec_enc* _this, int _val, unsigned _logp);                    
 void fn_710099EFE0(ec_enc* _this, opus_uint32 _fl, opus_uint32 _ft);            // inferred ec_enc_uint
 void fn_710099F100(ec_enc* _this, opus_uint32 _fl, unsigned _bits);             // inferred ec_enc_bits
 
+// celt/ecintrin.h: the integer log (the bit count of _x; _x != 0)
+#define EC_CLZ0 ((int)sizeof(unsigned) * 8)
+#define EC_CLZ(_x) (__builtin_clz(_x))
+#define EC_ILOG(_x) (EC_CLZ0 - EC_CLZ(_x))
+
+// celt/mathops.c (unit_71009AF7A0)
+unsigned fn_71009AF7A0(opus_uint32 _val);  // inferred isqrt32
+
+// celt/pitch.h (unit_71009AF7A0): the float cross-correlation kernel, emitted out of line once for its callers
+// 0x71009B07C0 and 0x71009B0CE0 (inferred celt_pitch_xcorr_c and celt_fir_c)
+void fn_71009B0B40(const opus_val16* x, const opus_val16* y, opus_val32 sum[4], int len);  // inferred xcorr_kernel_c
+// celt/pitch.c (unit_71009A8060)
+void fn_71009AC920(const opus_val16* _x, const opus_val16* _y, opus_val32* xcorr, int len, int max_pitch,
+                   int arch);  // inferred celt_pitch_xcorr_c
+// celt/celt_lpc.c (unit_71009AF7A0)
+void fn_71009B04C0(opus_val16* _lpc, const opus_val32* ac, int p);  // inferred _celt_lpc
+void fn_71009B0CE0(const opus_val32* _x, const opus_val16* den, opus_val32* _y, int N, int ord, opus_val16* mem,
+                   int arch);  // inferred celt_iir
+int fn_71009B1340(const opus_val16* x, opus_val32* ac, const opus_val16* window, int overlap, int lag, int n,
+                  int arch);  // inferred _celt_autocorr
+// celt/celt_lpc.c (unit_71009AF7A0)
+void fn_71009B07C0(const opus_val16* x, const opus_val16* num, opus_val16* y, int N, int ord, int arch);  // inferred celt_fir_c
+
 #ifdef __cplusplus
 }
 #endif

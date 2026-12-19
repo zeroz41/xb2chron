@@ -63,10 +63,10 @@ void GfComModel::setup(const SetupInfo& info) {
     if (info.m_handle == reinterpret_cast<GF_ASSET_HANDLE*>(-1)) {
         return;
     }
-    pad_10 = info.m_handle;
+    m_assetHandle = info.m_handle;
     m_scale = info.m_scale;
     fw::ModelObject::ModelSetup modelSetup;
-    if (GfAssetResource* resource = GfAssetManager::getResource(pad_10, info.m_file, static_cast<GfAssetType>(0))) {
+    if (GfAssetResource* resource = GfAssetManager::getResource(m_assetHandle, info.m_file, static_cast<GfAssetType>(0))) {
         modelSetup.name = resource->getAssetName();
         modelSetup.resource = resource->getAssetData();
         modelSetup.scn = GfManager::getSetupParam().m_scn;
@@ -147,7 +147,7 @@ void GfComModel::cleanup() {
         m_model->release();
         m_model = nullptr;
     }
-    pad_10 = reinterpret_cast<GF_ASSET_HANDLE*>(-1);
+    m_assetHandle = reinterpret_cast<GF_ASSET_HANDLE*>(-1);
 }
 
 bool GfComModel::recieveMessage(fw::MessageObject*, fw::Message& msg) {
@@ -161,7 +161,7 @@ bool GfComModel::recieveMessage(fw::MessageObject*, fw::Message& msg) {
 }
 
 GfComModel::GfComModel()
-    : pad_10(reinterpret_cast<GF_ASSET_HANDLE*>(-1)), m_model(nullptr), m_skeleton(nullptr), m_pose(nullptr), m_extraTruckBuffer(nullptr),
+    : m_assetHandle(reinterpret_cast<GF_ASSET_HANDLE*>(-1)), m_model(nullptr), m_skeleton(nullptr), m_pose(nullptr), m_extraTruckBuffer(nullptr),
       m_poseModifier(getAllocator(ALLOCATOR(0))), m_boneFrames(getAllocator(ALLOCATOR(0))), m_mountFrames(getAllocator(ALLOCATOR(0))),
       m_scale(1.0f), m_pViewer(nullptr) {
     m_viewerListener.m_pOwner = this;

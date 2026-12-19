@@ -164,13 +164,13 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     setup->pad_6c = param.pad_1a0;
     if (param.m_hasTransform) {
         setup->m_initialPos = param.m_initialPos;
-        setup->m_initialRot = param.pad_70;
+        setup->m_initialRot = param.m_initialRot;
     }
     return setup;
 }
 
 GfObjSetupDriver::GfObjSetupDriver(const GfInitParamDriver& param)
-    : GfObjSetup(3, param), pad_6c(0), pad_6d(0), pad_6e(0), pad_70(-1) {
+    : GfObjSetup(3, param), pad_6c(0), pad_6d(0), pad_6e(0), m_setupKind(-1) {
     m_param = param;
 }
 
@@ -179,7 +179,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupBlade* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupBlade(param);
     info->m_setup = setup;
-    setup->m_bladeSet = param.pad_98;
+    setup->m_bladeSet = param.m_bladeSet;
     return setup;
 }
 
@@ -245,12 +245,12 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupNpc* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupNpc(param);
     info->m_setup = setup;
-    setup->pad_90 = param.pad_98;
+    setup->m_name = param.m_name;
     return setup;
 }
 
 inline GfObjSetupNpc::GfObjSetupNpc(const GfInitParamNpc& param)
-    : GfObjSetup(6, param), m_stateName("S_idle"), pad_90(nullptr) {}
+    : GfObjSetup(6, param), m_stateName("S_idle"), m_name(nullptr) {}
 
 #line 260
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamMob& param) {
@@ -315,8 +315,8 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GfObjSetupWeapon* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupWeapon(param);
     info->m_setup = setup;
     setup->m_bladeSet = param.m_bladeSet;
-    setup->m_mountIndex = param.pad_98.getMountIndex();
-    setup->m_secondList = param.pad_98.m_secondList;
+    setup->m_mountIndex = param.m_append.getMountIndex();
+    setup->m_secondList = param.m_append.m_secondList;
     return setup;
 }
 
@@ -498,12 +498,12 @@ void GfInitParamWeapon::setupBladeForEventLeftCS(unsigned int bladeId) {
 GfObjSetupEnemy::GfObjSetupEnemy(const GfInitParamEnemy& param)
     : GfObjSetup(5, param), m_enParamId(param.m_arrangeId), m_enArrangeId(param.m_paramId), pad_sw2_74(param.m_popId),
       pad_sw2_78(0), m_stateName(), pad_98(false), m_sdata(nullptr), m_actMoveId(0), pad_ac(0), pad_b0(0),
-      m_isBattleOnPop(false), pad_b2(0), m_partyVoice(param.pad_sw2_a0), pad_b4(0), m_bladeId(param.m_bladeId), pad_c0(nullptr) {
+      m_isBattleOnPop(false), pad_b2(0), m_partyVoice(param.pad_sw2_a0), pad_b4(0), m_bladeId(param.m_bladeId), m_sdataBlade(nullptr) {
     m_stateName = "S_idle";
     if (m_bladeId != 0) {
 #line 662
-        pad_c0 = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SDataBlade;
-        GfDataBlade::setupSDataBlade(*pad_c0, m_bladeId, false);
+        m_sdataBlade = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SDataBlade;
+        GfDataBlade::setupSDataBlade(*m_sdataBlade, m_bladeId, false);
     }
 }
 
@@ -512,9 +512,9 @@ GfObjSetupEnemy::~GfObjSetupEnemy() {
         delete m_sdata;
         m_sdata = nullptr;
     }
-    if (pad_c0 != nullptr) {
-        delete pad_c0;
-        pad_c0 = nullptr;
+    if (m_sdataBlade != nullptr) {
+        delete m_sdataBlade;
+        m_sdataBlade = nullptr;
     }
 }
 
@@ -597,13 +597,13 @@ void GfInitParamEnemy::setupForUi(unsigned int arrangeId, VIEWCAM camera) {
     m_fadeIn = false;
 }
 
-void GfInitParamBlade::setupForParty(unsigned int partyId, int pad98, unsigned int bladeId, GF_OBJ_HANDLE* handle,
+void GfInitParamBlade::setupForParty(unsigned int partyId, int bladeSet, unsigned int bladeId, GF_OBJ_HANDLE* handle,
                                      bool flag) {
     m_createType = GF_CREATE_TYPE_PARTY;
     pad_90 = true;
-    pad_20 = partyId;
+    m_partyId = partyId;
     m_objId = bladeId;
-    pad_98 = pad98;
+    m_bladeSet = bladeSet;
     m_parentHandle = handle;
     pad_91 = flag;
     m_scale = GfDataBlade::getScale(bladeId);
@@ -629,7 +629,7 @@ void GfInitParamBlade::setupForUi(unsigned int bladeId, VIEWCAM camera) {
 }
 
 GfObjSetupBlade::GfObjSetupBlade(const GfInitParamBlade& param)
-    : GfObjSetup(4, param), m_bladeSet(-1), pad_70(0), pad_74(-1) {
+    : GfObjSetup(4, param), m_bladeSet(-1), pad_70(0), m_setupKind(-1) {
     m_isCondBladeModel = GfGameUtil::isCondBladeModel(param.m_objId);
     m_param = param;
 }

@@ -265,10 +265,10 @@ static inline GfObjSetupEnemy* getEnemySetup(GF_OBJ_HANDLE* handle) {
 static bool fn_71002B5A34(float angle, mm::Vec3& pos, const GfObjSetupEnemy* setup);
 
 void GfGameObj::checkEnableGameObj(INOUT& inout, GfObjAcc& acc) {
-    if (inout.pad_14) {
+    if (inout.m_enabled) {
         return;
     }
-    inout.pad_14 = true;
+    inout.m_enabled = true;
     enableGameObj(acc, true);
     if (acc.isCameraFadeAllOK() && GfObjAlpha::isNearCamera(acc)) {
         acc.setAlphaCamera(0.0f);
@@ -299,7 +299,7 @@ void GfGameObj::setupForLoopEffect(GfObjAcc& acc) {
                 setup.m_name = effect;
                 setup.m_scale = acc.getModelScale();
                 setup.m_caster = caster->m_caster;
-                setup.pad_44 = 1;
+                setup.m_attachKind = 1;
                 caster->effectStart(setup, nullptr);
             }
         }
@@ -307,7 +307,7 @@ void GfGameObj::setupForLoopEffect(GfObjAcc& acc) {
 }
 
 bool GfGameObj::fadeoutGameObj(INOUT& inout, GfObjAcc& acc, const fw::UpdateInfo& info) {
-    inout.pad_c += info.m_deltaTime;
+    inout.m_elapsed += info.m_deltaTime;
     float step;
     if (inout.pad_16) {
         step = 0.0f;
@@ -315,14 +315,14 @@ bool GfGameObj::fadeoutGameObj(INOUT& inout, GfObjAcc& acc, const fw::UpdateInfo
         step = inout.m_fadeTime > 0.0f ? -1.0f / inout.m_fadeTime * info.m_deltaTime : 0.0f;
         inout.m_alpha += step;
     }
-    if (inout.pad_15 && inout.m_alpha < 1.0f && inout.m_alpha - step >= 1.0f) {
-        inout.pad_15 = false;
+    if (inout.m_effectFadePending && inout.m_alpha < 1.0f && inout.m_alpha - step >= 1.0f) {
+        inout.m_effectFadePending = false;
         setupEffectFadeout(inout, acc, info);
     }
-    if (inout.m_alpha <= 0.0f || (inout.pad_16 && acc.m_obj != nullptr && inout.m_fadeTime < inout.pad_c)) {
+    if (inout.m_alpha <= 0.0f || (inout.pad_16 && acc.m_obj != nullptr && inout.m_fadeTime < inout.m_elapsed)) {
         inout.m_alpha = 0.0f;
-        if (inout.pad_14) {
-            inout.pad_14 = false;
+        if (inout.m_enabled) {
+            inout.m_enabled = false;
             enableGameObj(acc, false);
         }
         acc.setFlag(17, false);
@@ -444,28 +444,28 @@ void GfGameObjEnemy::enterEnemyObj(GF_OBJ_HANDLE* handle) {
     if (param.getObjType() == 5 && param.isLinkGenus()) {
         GfObjAcc acc(handle);
         if (!acc.isEnemyBlade()) {
-            if (pad_670.find(handle) == pad_670.end()) {
-                pad_670.push_back(handle);
+            if (m_enemies.find(handle) == m_enemies.end()) {
+                m_enemies.push_back(handle);
                 unsigned int genus = param.getGenus();
                 mm::mtl::FixedList<GINFO, 64>::iterator info =
-                    pad_8.find_if([genus](const GINFO& entry) { return entry.pad_0 == genus; });
-                if (info == pad_8.end()) {
+                    m_genusInfos.find_if([genus](const GINFO& entry) { return entry.m_genus == genus; });
+                if (info == m_genusInfos.end()) {
                     mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>* list =
 #line 1761
                         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>();
                     list->push_back(handle);
                     GINFO entry = {genus, list};
-                    pad_8.push_back(entry);
+                    m_genusInfos.push_back(entry);
                 } else {
-                    mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>* list = info->pad_8;
+                    mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>* list = info->m_members;
                     for (mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>::iterator it = list->begin(); it != list->end(); ++it) {
                         GF_OBJ_HANDLE* other = *it;
-                        if (pad_2ab0.full()) {
+                        if (m_pairs.full()) {
                             break;
                         }
-                        pad_2ab0.push_back(Pair(handle, other));
+                        m_pairs.push_back(Pair(handle, other));
                     }
-                    info->pad_8->push_back(handle);
+                    info->m_members->push_back(handle);
                 }
             }
         }
@@ -644,33 +644,33 @@ void GfGameObjEnemy::leaveEnemyObj(GF_OBJ_HANDLE* handle) {
     if (param.getObjType() == 5 && param.isLinkGenus()) {
         GfObjAcc acc(handle);
         if (!acc.isEnemyBlade()) {
-            mm::mtl::FixedList<GF_OBJ_HANDLE*, 256>::iterator it = pad_670.find(handle);
-            if (it != pad_670.end()) {
-                pad_670.erase(it);
+            mm::mtl::FixedList<GF_OBJ_HANDLE*, 256>::iterator it = m_enemies.find(handle);
+            if (it != m_enemies.end()) {
+                m_enemies.erase(it);
             }
-            it = pad_1890.find(handle);
-            if (it != pad_1890.end()) {
-                pad_1890.erase(it);
+            it = m_linkedObjs.find(handle);
+            if (it != m_linkedObjs.end()) {
+                m_linkedObjs.erase(it);
             }
             unsigned int genus = param.getGenus();
             mm::mtl::FixedList<GINFO, 64>::iterator info =
-                pad_8.find_if([genus](const GINFO& entry) { return entry.pad_0 == genus; });
-            if (pad_8.end() != info) {
-                mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>::iterator member = info->pad_8->find(handle);
-                if (info->pad_8->end() != member) {
-                    info->pad_8->erase(member);
-                    if (info->pad_8->empty()) {
-                        if (info->pad_8 != nullptr) {
-                            delete info->pad_8;
-                            info->pad_8 = nullptr;
+                m_genusInfos.find_if([genus](const GINFO& entry) { return entry.m_genus == genus; });
+            if (m_genusInfos.end() != info) {
+                mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>::iterator member = info->m_members->find(handle);
+                if (info->m_members->end() != member) {
+                    info->m_members->erase(member);
+                    if (info->m_members->empty()) {
+                        if (info->m_members != nullptr) {
+                            delete info->m_members;
+                            info->m_members = nullptr;
                         }
-                        pad_8.erase(info);
+                        m_genusInfos.erase(info);
                     }
-                    mm::mtl::FixedQueue<Pair, 1024>::iterator last = pad_2ab0.end();
-                    for (mm::mtl::FixedQueue<Pair, 1024>::iterator pair = pad_2ab0.begin(); pair != last; ++pair) {
-                        if ((*pair).pad_0 == handle || (*pair).pad_8 == handle) {
-                            (*pair).pad_0 = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
-                            (*pair).pad_8 = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+                    mm::mtl::FixedQueue<Pair, 1024>::iterator last = m_pairs.end();
+                    for (mm::mtl::FixedQueue<Pair, 1024>::iterator pair = m_pairs.begin(); pair != last; ++pair) {
+                        if ((*pair).m_first == handle || (*pair).m_second == handle) {
+                            (*pair).m_first = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+                            (*pair).m_second = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
                         }
                     }
                 }
@@ -707,34 +707,34 @@ bool GfGameObjEnemy::isGenusLink(GF_OBJ_HANDLE* handle) {
     if (acc.isBattle()) {
         return false;
     }
-    return enemyObj->pad_1890.find(handle) != enemyObj->pad_1890.end();
+    return enemyObj->m_linkedObjs.find(handle) != enemyObj->m_linkedObjs.end();
 }
 
 void GfGameObjEnemy::calcGenusLink(Pair& pair) {
-    bool wasLinked = pair.pad_10;
-    pair.pad_10 = false;
-    GfObjAcc first(pair.pad_0);
-    GfObjAcc second(pair.pad_8);
+    bool wasLinked = pair.m_linked;
+    pair.m_linked = false;
+    GfObjAcc first(pair.m_first);
+    GfObjAcc second(pair.m_second);
     if (first.m_obj == nullptr || second.m_obj == nullptr) {
         return;
     }
     if (first.isBattle() == second.isBattle()) {
         return;
     }
-    if (GfObj* obj = GfObjUtil::getObj(pair.pad_0)) {
+    if (GfObj* obj = GfObjUtil::getObj(pair.m_first)) {
         GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior != nullptr && behavior->m_triggeredBattle) {
             return;
         }
     }
-    if (GfObj* obj = GfObjUtil::getObj(pair.pad_8)) {
+    if (GfObj* obj = GfObjUtil::getObj(pair.m_second)) {
         GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior != nullptr && behavior->m_triggeredBattle) {
             return;
         }
     }
-    DataParamAcc firstParam(pair.pad_0);
-    DataParamAcc secondParam(pair.pad_8);
+    DataParamAcc firstParam(pair.m_first);
+    DataParamAcc secondParam(pair.m_second);
     if (firstParam.getHp() == 0 || secondParam.getHp() == 0) {
         return;
     }
@@ -747,28 +747,28 @@ void GfGameObjEnemy::calcGenusLink(Pair& pair) {
     mm::Vec3 diff = to - from;
     if (diff.x * diff.x + diff.y * diff.y + diff.z * diff.z < radius * radius) {
         GfBdatRsc* bdat = GfBdatRsc::sys();
-        if (pair.pad_12 == -1) {
-            pair.pad_12 = first.getBoneIdx(bdat->getRscEnSearchBaseBone(first.getEnRscId()));
+        if (pair.m_firstBone == -1) {
+            pair.m_firstBone = first.getBoneIdx(bdat->getRscEnSearchBaseBone(first.getEnRscId()));
         }
-        if (pair.pad_14 == -1) {
-            pair.pad_14 = second.getBoneIdx(bdat->getRscEnSearchBaseBone(second.getEnRscId()));
+        if (pair.m_secondBone == -1) {
+            pair.m_secondBone = second.getBoneIdx(bdat->getRscEnSearchBaseBone(second.getEnRscId()));
         }
         fw::Transform firstBone;
         fw::Transform secondBone;
-        if (first.getBoneTransform(firstBone, pair.pad_12) && second.getBoneTransform(secondBone, pair.pad_14)) {
+        if (first.getBoneTransform(firstBone, pair.m_firstBone) && second.getBoneTransform(secondBone, pair.m_secondBone)) {
             fw::TColiCheckResult<256> result;
             fw::ColiCheckConfig config;
             config.m_mask = ~0u;
             config.m_mode = 1;
             config.m_option = false;
             config.m_flags = 9;
-            pair.pad_10 = !fw::ColiCheck::testLine(result, firstBone.position, secondBone.position, config);
+            pair.m_linked = !fw::ColiCheck::testLine(result, firstBone.position, secondBone.position, config);
         }
     }
-    if (!wasLinked && pair.pad_10) {
-        GF_OBJ_HANDLE* handle = first.isBattle() ? pair.pad_8 : pair.pad_0;
-        if (pad_1890.end() == pad_1890.find(handle)) {
-            pad_1890.push_back(handle);
+    if (!wasLinked && pair.m_linked) {
+        GF_OBJ_HANDLE* handle = first.isBattle() ? pair.m_second : pair.m_first;
+        if (m_linkedObjs.end() == m_linkedObjs.find(handle)) {
+            m_linkedObjs.push_back(handle);
         }
     }
 }

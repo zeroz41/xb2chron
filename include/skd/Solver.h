@@ -12,10 +12,9 @@ namespace skd {
 // one node's share of a solve's detections, run on a JobQueue (function 3): it adds the mean of the DetectInfos'
 // pushes to the node (the names of the members are not the original's)
 struct ApplyDetectJob : public anm::Job {
-    ApplyDetectJob(unsigned short node, const mm::mtl::FixedVector<DetectInfo*, 32>& infos, NodeArray* nodes)
-        : anm::Job(_TYPE_NAME, sizeof(ApplyDetectJob), 3), m_node(node), m_pNodes(nodes) {
-        m_infos = infos;  // assigned (m_pNodes is stored before the copy)
-    }
+    // Switch 2 builds it out of line with no detections; addApplyDetectJobs fills m_infos (Switch 1 copied a
+    // FixedVector in)
+    ApplyDetectJob(unsigned short node, NodeArray* nodes);
 
     static const char* _TYPE_NAME;  // "ApplyDetectJob"
 

@@ -18,8 +18,9 @@ public:
     explicit AnimColPoseModifier(mm::mtl::IAllocator* allocator);
     virtual ~AnimColPoseModifier();  // slot 0
     virtual void apply();  // slot 2
-    // the allocator is unused: the constructor gave the bone index list its allocator
-    void bind(fw::ModelObject* model, fw::ColiObject* coli, mm::mtl::IAllocator* allocator);
+    // Switch 2 dropped Switch 1's unused allocator argument (the body never reads x3 and
+    // GfComCollider::createColi no longer passes one)
+    void bind(fw::ModelObject* model, fw::ColiObject* coli);
     void unbind();
     // whether bind gave it both (inline: the name is not the original's)
     bool isBound() const { return m_model != nullptr && m_coli != nullptr; }

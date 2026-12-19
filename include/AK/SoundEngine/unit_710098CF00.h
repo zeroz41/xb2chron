@@ -32,6 +32,13 @@ public:
                                    AkUInt32& out_uSize) = 0;
 };
 
+// A codec's grain decoder (the interface of the descriptors' fourth entry; inferred the SDK's IAkGrainCodec). Only
+// its destructor is known: fn_7100A0D8B0 deletes one through slot 0. Its other slots are not recovered.
+class IAkGrainCodec {
+public:
+    virtual ~IAkGrainCodec() {}
+};
+
 // table 0x7100E56FC8 (8 bytes from pool 5, made by fn_71009908A0): the Opus codec's file codec; its deleting
 // destructor fn_7100993C90 and slot 2 fn_7100993760 are in unit_7100990A50 (not written). The name is not the
 // original's.
@@ -58,9 +65,14 @@ public:
 class TUnk_E568C8 : public TUnk_E565A0 {
 public:
     TUnk_E568C8(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent);
+    // Starts the context for in_pGameObj with in_rUserParams (not written; the segment's slot 87 and 92 call it right
+    // after the constructor).
+    AKRESULT fn_710098D740(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
     ~TUnk_E568C8() override;
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
-    void* fn_710097EED0() override;                       // slot 27: the node
+    TUnk_E54108* fn_710097EED0() override;                // slot 27: the node
+    // Slot 33 (fn_710098DB80): the base's timing of the current item, over a window made with true.
+    AKRESULT fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo) override;
     bool fn_710098DCB0() override;                         // slot 34: true
 
 private:
@@ -73,11 +85,14 @@ private:
 class TUnk_E56A60 : public TUnk_E565A0 {
 public:
     TUnk_E56A60(TUnk_E54108* in_pNode, TUnk_E565A0* in_pParent);
+    // Starts the context for in_pGameObj with in_rUserParams: TUnk_E54930's fn_7100978530, then the walker and the
+    // first item (not written; the play-list track's slots 87 and 92 call it right after the constructor).
+    AKRESULT fn_710098DF50(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams);
     ~TUnk_E56A60() override;
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;  // slot 5: the base's
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
     void fn_71009785B0() override;                         // slot 17: forwarded to the walker
-    void* fn_710097EED0() override;                       // slot 27: the node
+    TUnk_E54108* fn_710097EED0() override;                // slot 27: the node
     bool fn_710098DCB0() override;                         // slot 34: m_bSlot34
     // Slot 35 (fn_710098E300): while the walker is valid, whether fn_710098E090 gives an item other than the last.
     bool fn_710098B4E0() override;
@@ -113,7 +128,7 @@ public:
         m_pTrack = 0;
     }
     // slot 1: keeps the previous value, takes the new one, rebuilds the indices and tells the context
-    void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+    void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
                        const AkUInt32* in_pValue) override;
 
     static TUnk_E56D68* fn_71009902D0(TUnk_E56738* in_pCtx, TUnk_E55D50* in_pTrack);  // pool 0; null when out
@@ -245,7 +260,7 @@ public:
     ~TUnk_E56BF8() override;                                                         // fn_710098ECF0
     void fn_710097B6B0() override;                                // slot 3: the base's (fn_710098F5F0)
     void fn_710097BC80() override;  // slot 7 (fn_71009900C0): the track's slot 46 with kind 2
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;  // slot 5: the base's (fn_7100990150)
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;  // slot 5: the base's (fn_7100990150)
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the parent's answer (fn_7100990160)
     // Slot 14 (fn_710098EE20): the base's, the track's slot 46 with kind 1, then fn_710098EEE0 once (m_bStarted).
     void fn_71009739F0() override;

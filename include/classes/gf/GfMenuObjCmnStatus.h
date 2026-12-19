@@ -12,12 +12,13 @@ class GfMenuObjCmnStatus : public ::gf::GfMenuObject {
 public:
     GfMenuObjCmnStatus(unsigned int handle);
     // open (0x21) and close (0x22) the driver's and the blade's pages; open passes its two arguments as the
-    // event's first two parameters (the parameter names are not the original's)
-    static void openDrStatus(unsigned int param0, int param1);
+    // event's first two parameters (m_param0, m_param1; callers pass a kind 0..2 and an index, -1 for none; the
+    // parameter names are not the original's)
+    static void openDrStatus(unsigned int eventKind, int eventIndex);
     static void closeDrStatus();
     static bool swapDrStatus();  // sends 0x102 and returns whether the page is now shown
     static bool isOpenDrStatus();
-    static void openBlStatus(unsigned int param0, int param1);
+    static void openBlStatus(unsigned int eventKind, int eventIndex);
     static void closeBlStatus();
     static bool swapBlStatus();
     static bool isOpenBlStatus();

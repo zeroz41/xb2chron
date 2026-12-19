@@ -1,6 +1,7 @@
 #include "TUnk_E60558.h"
 
 #include "unit_710096A780.h"
+#include "unit_7100AD42F0.h"
 
 #include <math.h>
 
@@ -8,7 +9,7 @@ void SpatialOwnerEntries::fn_7100B00140() {
     for (SpatialOwnerEntry** it = m_entries.m_items; it != m_entries.m_items + m_entries.m_length; ++it) {
         SpatialOwnerEntry* pEntry = *it;
         if (pEntry) {
-            pEntry->m_items.term();
+            pEntry->m_paths.m_paths.term();
             pEntry->m_task.fn_7100B3E0C0();
             fn_710096C3B0(11, pEntry);
         }
@@ -57,6 +58,38 @@ float SpatialNodeOwner::fn_7100B08850() {
     }
     m_node.fn_7100B088C0(fSpan);
     return fSpan;
+}
+
+float SpatialNodeOwner::fn_7100B07A60(unsigned long long in_key) {
+    SpatialNodeOwner* path[8];
+    unsigned int uCount = 0;
+    m_node.fn_7100B10990(in_key, path, uCount);
+    float fMax = 0.0f;
+    if (uCount < 2) {
+        return fMax;
+    }
+    for (unsigned int i = 0; i < uCount - 1; i++) {
+        const SpatialGraphNode* pParent = path[i]->m_node.fn_7100B10710();
+        SpatialNodeOwner* pParentOwner = pParent ? pParent->fn_7100B107E0() : 0;
+        SpatialNodeOwner* pChild = pParentOwner == path[i + 1] ? path[i] : path[i + 1];
+        fMax = fmaxf(fMax, pChild->m_fPriority);
+    }
+    return fMax;
+}
+
+// fn_7100B08940 (not written yet) starts its owner entries' tasks through SpatialTaskSlot::fn_7100ADB1E0: the
+// instance (fn_7100B08B30) is spelled out here until its caller is.
+template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60AA8>(SpatialManager* in_pManager, const SpatialShapeIDs& in_ids,
+                                                          const AkUInt64& in_ownerKey, TUnk_E604D8* const& in_pPaths,
+                                                          TUnk_AEE500* const& in_pSideItem);
+
+void SpatialNodeOwner::fn_7100B08D80(unsigned long long in_shapeID) {
+    for (SpatialOwnerEntry** it = m_entries.m_entries.m_items;
+         it != m_entries.m_entries.m_items + m_entries.m_entries.m_length; ++it) {
+        if ((*it)->m_firstID == in_shapeID || (*it)->m_secondID == in_shapeID) {
+            (*it)->m_bDirty = true;
+        }
+    }
 }
 
 void SpatialGraphNode::fn_7100B088C0(float& io_fSpan) {
@@ -162,7 +195,7 @@ void SpatialPathB::fn_7100AFF050(SpatialPathB& in_other) {
     }
     m_ends = in_other.m_ends;
     m_fWeight = in_other.m_fWeight;
-    m_uFlags = in_other.m_uFlags;
+    m_uFirstKeyCount = in_other.m_uFirstKeyCount;
     m_uOrder = in_other.m_uOrder;
     m_array.Transfer(in_other.m_array);
 }
@@ -190,6 +223,38 @@ void TUnk_E604D8::fn_7100AF8590() {
         fn_7100AFB790();
         m_bDirect = false;
     }
+}
+
+unsigned long long SpatialPathB::fn_7100AF8800() const {
+    for (unsigned int i = 0; i < m_uPointCount; i++) {
+        if (m_secondKeys[i] != (unsigned long long)-1) {
+            return m_secondKeys[i];
+        }
+    }
+    return (unsigned long long)-1;
+}
+
+// Forced form: the original's loop counts up from the last point with no lower bound (an unsigned i >= 0 test,
+// always true), so it has no exit but a key that is not -1.
+unsigned long long SpatialPathB::fn_7100AF8840() const {
+    for (unsigned int i = m_uPointCount - 1; i >= 0; i++) {
+        if (m_secondKeys[i] != (unsigned long long)-1) {
+            return m_secondKeys[i];
+        }
+    }
+    return (unsigned long long)-1;
+}
+
+void TUnk_E60518::fn_7100AFA120() {
+    if (m_bDirect) {
+        m_paths.fn_7100AFA1E0(1);
+        return;
+    }
+    SpatialPathB* pEnd = m_paths.m_items + m_paths.m_length;
+    for (SpatialPathB* it = m_paths.m_items; it != pEnd; ++it) {
+        it->~SpatialPathB();
+    }
+    m_paths.m_length = 0;
 }
 
 // cr1 experiment: natural form (needs nnan: fminnm in the remainder loop).
@@ -258,4 +323,95 @@ SpatialRoomPath* SpatialNodeOwner::fn_7100B01E20(SpatialVisitContext* io_pCtx, b
         }
     }
     return pBest ? pBest : pBestAll;
+}
+
+bool SpatialRoomPath::fn_7100AFBA00() {
+    for (unsigned int i = 0; i < m_uCount; i++) {
+        if (!m_shapes[i]->m_bEnabled) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool SpatialNodeOwner::fn_7100B01820() {
+    if (m_itemID == (unsigned long long)-1) {
+        return false;
+    }
+    SpatialItemEntry* pEntry = fn_7100ADABB0()->fn_7100B186C0(m_itemID);
+    return pEntry ? pEntry->m_bEnabled : false;
+}
+
+SpatialKeyedLength* TUnk_AFE2A0::fn_7100AFE2A0(const SpatialRoomPath& in_path, SpatialNodeOwner* in_pOwner) {
+    bool bExists;
+    return m_lengths.fn_7100AFF5A0((in_path.m_uCount > 1 ? in_path.m_owners[1] : in_pOwner)->m_key, bExists);
+}
+
+SpatialKeyedLength* TUnk_AFE2A0::fn_7100AFE2E0(const SpatialRoomPath& in_path, SpatialNodeOwner* in_pOwner) {
+    return m_lengths.Exists((in_path.m_uCount > 1 ? in_path.m_owners[1] : in_pOwner)->m_key);
+}
+
+SpatialPathA* TUnk_E604D8::fn_7100AFE870() {
+    return AddPath();
+}
+
+void TUnk_E60518::fn_7100AFA600(unsigned long long in_key) {
+    for (SpatialPathB* it = m_paths.m_items; it != m_paths.m_items + m_paths.m_length; ++it) {
+        unsigned int uCount;
+        if (it->m_fSpread >= 0.001f) {
+            it->m_firstKeys[0] = in_key;
+            uCount = 1;
+        } else {
+            uCount = it->m_uPointCount;
+            for (unsigned int i = 0; i < uCount; i++) {
+                it->m_firstKeys[i] = in_key;
+            }
+        }
+        it->m_uFirstKeyCount = uCount;
+    }
+}
+
+void SpatialNodeOwner::fn_7100B01AC0(TUnk_B01AC0* out_pInfo) {
+    out_pInfo->m_key = m_key;
+    out_pInfo->m_rootKey = m_node.fn_7100B106A0();
+    unsigned int uDepth = 0;
+    SpatialGraphNode* pNode = m_node.fn_7100B10700();
+    while (pNode) {
+        pNode = pNode->fn_7100B10700();
+        uDepth++;
+    }
+    out_pInfo->m_uDepth = uDepth;
+    float fMax = m_fPriority;
+    out_pInfo->m_fPriority = fMax;
+    for (SpatialGraphNode* pParent = m_node.fn_7100B10700(); pParent; pParent = pParent->fn_7100B10700()) {
+        if (fMax <= pParent->fn_7100B107E0()->m_fPriority) {
+            fMax = pParent->fn_7100B107E0()->m_fPriority;
+        }
+    }
+    out_pInfo->m_fMaxPriority = fMax;
+}
+
+// The original stores m_id's default -1 before the id: the settings read in between may alias it (no strict aliasing).
+TUnk_AFBA60::TUnk_AFBA60(float in_fDistance, unsigned long long in_id) : m_id((unsigned long long)-1) {
+    float fUnitsToMeters = g_initSettings.fGameUnitsToMeters;
+    m_id = in_id;
+    m_uDistance = (unsigned int)(in_fDistance * 100.0f / fUnitsToMeters);
+}
+
+void SpatialPathA::fn_7100AF87C0(unsigned int in_uIndex, const TUnk_E604B8* in_pEdge,
+                                 const AkUInt64& in_key) {
+    m_hashes[in_uIndex] = in_pEdge->fn_7100AF00F0(in_key);
+}
+
+// noinline: fn_7100B01C40 calls it out of line (as TUnk_B116E0::Set).
+__attribute__((noinline)) SpatialVisitedObject* SpatialVisitedObjects::fn_7100B0A8C0(unsigned long long in_key,
+                                                                                     bool& out_bExists) {
+    SpatialVisitedObject* pItem = BinarySearch(in_key, out_bExists);
+    if (!out_bExists) {
+        pItem = pItem ? fn_7100B0AB40((unsigned int)(pItem - m_items)) : AddLast();
+        if (pItem) {
+            pItem->m_key = in_key;
+        }
+    }
+    return pItem;
 }

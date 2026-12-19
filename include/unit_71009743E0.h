@@ -5,15 +5,18 @@
 #include "unit_710096A780.h"
 #include "unit_7100A90F00.h"
 #include "unit_71009CAE20.h"  // TUnk_E57C70Source (TUnk_971F40::m_params)
+#include "unit_7100A54B80.h"  // TUnk_A56450::SegmentInfo (slot 33 of TUnk_E54930)
 
 // Wwise (Audiokinetic) 2024.1 interactive-music context classes, no symbols or RTTI: known by their tables only, the
 // names are not the original's. Lead (inferred, not applied): TUnk_E54098 reads like CAkChildCtx, TUnk_E53FC0 like
 // CAkMusicCtx, TUnk_E54930 like CAkMatrixAwareCtx (TUnk_971F40 its CAkMatrixSequencer).
 
 class TUnk_E565A0;
+class TUnk_989F50;  // the playing window slots 24 and 25 fill (unit_7100986600.h)
 class TUnk_E53FC0;
 class TUnk_A90F80;
 class TUnk_A70410;
+class TUnk_E551D8;
 
 // table 0x7100E54098: a child context of a music context (constructor fn_71009743E0 stores the parent at +0x10,
 // destructor fn_7100974400); ten pure slots, then the destructors; 0x18 bytes. The parent is any TUnk_E53FC0: a
@@ -30,7 +33,10 @@ public:
     virtual void fn_710097B590(AkUInt32 in_uTime) = 0;
     virtual void fn_710097B6B0() = 0;
     virtual void fn_710097B6E0() = 0;
-    virtual void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) = 0;
+    // Slot 5: a fade value for the context; the owner is the address of the fade's value in the music context that
+    // sets it (fn_71009737F0 / fn_7100974130 pass &m_fStopValue / &m_fPauseValue; TUnk_E54EE0 keys its mute item with
+    // it). Inferred: the SDK's SetPBIFade(void * in_pOwner, AkReal32 in_fFadeRatio).
+    virtual void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) = 0;
     virtual void fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) = 0;
     virtual void fn_710097BC80() = 0;
     virtual void fn_710097B780() = 0;
@@ -56,6 +62,9 @@ public:
     TUnk_E566F8() : m_uValue(0) {}
     virtual void fn_7100974280();
     virtual ~TUnk_E566F8() {}
+    // The music callbacks the context was registered for (TUnk_971F40 masks them with 0x7F00, the SDK's
+    // AK_MusicSyncAll: inferred, the SDK's GetRegisteredNotif; the name is not the original's).
+    AkUInt32 registeredNotif() const { return m_uValue; }
 
 protected:
     // +8: the music context's constructor zeroes it (+0x20); TUnk_E54930::fn_71009787E0 sets it (fn_7100970960 passes
@@ -74,6 +83,28 @@ private:
 struct TUnk_CtxTransition {
     AkInt32 m_iTime;
     AkUInt32 m_eCurve;
+};
+
+// What a node's slot 87 (fn_71009F7400) plays with, laid out as far as read: the play-list track's fn_710097A5F0
+// starts its context for m_pGameObj with m_userParams, fading in over *m_pTransition; TUnk_E5ACF8's slot 87 reads the
+// playing id in m_userParams (+0x34). Lead, inferred: the SDK's AkPBIParams. Role names, not the original's.
+struct TUnk_A3A390Params;  // unit_7100A06DD0.h
+struct TUnk_97A5F0Params {
+    // +0x0: the kind; fn_7100A39F00 takes the continuation list only when it is not 0 (lead, inferred: AkPBIParams::
+    // eType, PBI = 0; role name)
+    AkUInt32 m_eType;
+    unsigned char pad_4[0xC];           // +0x4: instigator (not read here)
+    TUnk_A70410* m_pGameObj;            // +0x10
+    TUnk_CtxTransition* m_pTransition;  // +0x18
+    TUnk_E57C70Source m_userParams;     // +0x20
+
+private:
+    unsigned char pad_38[0x50];
+
+public:
+    // +0x88: the continuation parameters of a continuous play (fn_7100A39F00, fn_7100A3A390; lead, inferred:
+    // AkPBIParams::pContinuousParams; role name)
+    TUnk_A3A390Params* m_pContParams;
 };
 
 // The fade a context starts with (12 bytes: time, curve kind, offset; fn_7100973D70 reads all three). Role names, not
@@ -96,12 +127,12 @@ public:
     void fn_710097B590(AkUInt32 in_uTime) override;
     void fn_710097B6B0() override;
     void fn_710097B6E0() override;
-    void fn_710097B7E0(AkUInt64 in_uKey, AkReal32 in_fValue) override;
+    void fn_710097B7E0(void* in_pOwner, AkReal32 in_fValue) override;
     void fn_710097B8A0(AkUInt32 in_paramID, AkReal32 in_fValue) override;
     void fn_710097BC80() override;
     void fn_710097B780() override;
     void fn_710097B7A0() override;
-    // Slot 12: fn_71009737F0 (not written; its +0x28 sub-table holds fn_71009738F0, a thunk with the body inlined).
+    // Slot 12: fn_71009737F0 (its +0x28 sub-table holds fn_71009738F0, a thunk with the body inlined).
     void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
     virtual AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) = 0;  // slot 13 (named after TUnk_E55A28's entry)
     virtual void fn_71009739F0();                             // slot 14
@@ -117,6 +148,17 @@ public:
     void fn_7100974270();                                          // forwards to slot 7
     void fn_7100973D70(TUnk_CtxFade* in_pFade);  // starts the context with a fade (unit_7100972DB0)
     void fn_7100973EC0(TUnk_CtxTransition* in_pTrans, AkInt32 in_iOffset);  // stops it with a fade (unit_7100972DB0)
+    // The first pause (m_uPauseCount 0 -> 1) fades the context out over in_pTrans (target 0x4000000; unit_7100972DB0,
+    // no callers in the binary).
+    void fn_7100974040(TUnk_CtxTransition* in_pTrans);
+    // The last resume (or a master one) fades the pause back in over in_pTrans (target 0x8000000), then slot 4; other
+    // resumes count m_uPauseCount down (caller fn_71009701C0; inferred: the SDK's CAkMusicCtx::_Resume).
+    void fn_7100974130(TUnk_CtxTransition* in_pTrans, bool in_bMaster);
+    // Slot 1's body (the same code; no callers in the binary).
+    void fn_7100973CE0();
+    // Whether the stop/play transition (+0x38) runs a pause or resume target (fn_7100A90F80); false without one (no
+    // callers in the binary).
+    bool fn_71009742A0() const;
     // Inline (no copy): counts the context up, as slot 8 (fn_710097B780) does; the chain item's constructor runs it
     // (inferred the SDK's AddRef; the name is not the original's).
     void AddRef() { ++m_uCount; }
@@ -142,39 +184,17 @@ protected:
     AkReal32 m_fStopValue;
     AkReal32 m_fPauseValue;
     AkUInt32 m_uMinTime;
-    AkUInt16 m_uAux;  // +0x58: zeroed by the constructor (role unknown; the name is not the original's)
+    // +0x58: the pauses in effect (fn_7100974040 fades out on the first; fn_7100974130 counts down). Role name, not
+    // the original's.
+    AkUInt16 m_uPauseCount;
     // +0x5A: a 4-bit state (slot 14 sets 1, slot 2 sets 2, slot 15 sets 4) and a flag slot 3 sets and slot 4 clears.
     AkUInt8 m_uState : 4;
     AkUInt8 m_bPaused : 1;
 };
 
-// The object a context tree shares (constructor fn_7100971F40, unit_7100971C80; 0x80 bytes): the root context
-// creates it (fn_7100970940's unit, fn_7100970960), the children copy their parent's (fn_7100978530). The constructor
-// stores table lbl_7100E53F68, copies the play parameters (+0x18, counting the block up), counts the game object up
-// (+0x30) and sets +0x40 to 0 and +0x44 to 1.0f. Role names, not the original's.
-class TUnk_971F40 {
-public:
-    void fn_71009723C0();  // called by a root context's slot 15
-    void fn_7100972460();  // called by a root context before its release (fn_71009787F0)
-
-private:
-    unsigned char pad_0[0x18];  // +0x0: the table, +0x8, +0x10 (the constructor's second argument): not mapped
-
-public:
-    // +0x18: the play parameters (the same 0x18-byte counted record a MIDI context is made from; its m_uC, +0x2C, is
-    // what the children read as the playing id: inferred, the SDK's UserParams).
-    TUnk_E57C70Source m_params;
-    TUnk_A70410* m_pGameObj;  // +0x30: counted up by the constructor (+0x60 of the game object)
-
-private:
-    unsigned char pad_38[0x8];
-
-public:
-    AkUInt32 m_uSharedValue;  // +0x40: 0 from the constructor (role unproven)
-
-private:
-    unsigned char pad_44[0x3C];  // +0x44: 1.0f from the constructor; +0x48 u16; +0x50 a TUnk_E57CE8
-};
+// The object a context tree shares (lead: the SDK's CAkMatrixSequencer): defined in unit_7100971C80.h (its members
+// hold a MIDI manager, whose header includes this one).
+class TUnk_971F40;
 
 // A shared, reference-counted block (the first word of the block is its count; given back to pool m_pool at 0):
 // 0x10 bytes. Role names, not the original's.
@@ -218,6 +238,8 @@ struct TUnk_CtxValue {
     TUnk_CtxValue& operator=(const TUnk_CtxValue& in_other);  // fn_7100982840 (unit_710097EF80)
 };
 
+class TUnk_E54108;  // unit_7100979E10.h (the music node base slot 27 answers)
+
 // table 0x7100E54930: a music context in a tree that shares one TUnk_971F40 (constructor fn_71009784A0, destructor
 // fn_71009784F0); 0x70 bytes. Slots 22..30 are pure (named after TUnk_E55A28's entries).
 class TUnk_E54930 : public TUnk_E53FC0 {
@@ -233,21 +255,47 @@ public:
     virtual TUnk_CtxValue* fn_7100978860(AkUInt32 in_key);                        // slot 21
     virtual void fn_710098B140() = 0;
     virtual void fn_710098B500() = 0;
-    virtual void fn_710098B2E0() = 0;
-    virtual void fn_710098B430() = 0;
+    // Slots 24/25 fill a playing window (its constructor fn_7100989F80 calls slot 24 with false; slot 25 sets the time
+    // left to the next chain item).
+    virtual void fn_710098B2E0(TUnk_989F50* in_pWindow, bool in_bFlag) = 0;
+    virtual void fn_710098B430(TUnk_989F50* in_pWindow) = 0;
     virtual void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) = 0;  // slot 26 (fn_71009785C0)
-    virtual void* fn_710097EED0() = 0;  // slot 27
+    // Slot 27: the context's music node (the switch node, the sequence node, ...; null for TUnk_E55A28).
+    virtual TUnk_E54108* fn_710097EED0() = 0;
     virtual bool fn_710098B880() = 0;
-    virtual void fn_710098B8C0() = 0;
+    virtual void fn_710098B8C0(AkInt64 in_iTime) = 0;  // slot 29
     virtual void fn_710098B4D0() = 0;
-    virtual AkUInt32 fn_7100978600();  // slot 31
-    virtual AkUInt32 fn_7100978610();  // slot 32
-    virtual void fn_7100978620();      // slot 33
+    // Slots 31/32: a seek to a time in milliseconds / to a fraction of the duration (the switch context's overrides read
+    // the argument; lead, inferred: the SDK's SeekTimeAbsolute / SeekPercent). AK_Fail here.
+    virtual AKRESULT fn_7100978600(AkInt32& io_iSeekTime);
+    virtual AKRESULT fn_7100978610(AkReal32& io_fSeekPercent);
+    // Slot 33: the segment timing of the playing window's current item at the shared time line's now (made relative to
+    // the window and to the item), AK_Fail without an item (lead, inferred: the SDK's GetPlayingSegmentInfo).
+    virtual AKRESULT fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo);
 
     void fn_71009785A0(TUnk_971F40* in_pShared);
+    // The base's fn_7100973680, then the parent's m_pShared (AK_Success) or, at the root, fn_7100970960 for this
+    // context (lead, inferred: the SDK's CAkMatrixAwareCtx::Init(game object, user params); its callers are the
+    // derived contexts' setup members).
+    AKRESULT fn_7100978530(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rParams);
     AkInt32 fn_71009785C0();  // slot 26's second value minus its first
     void fn_71009787E0(AkUInt32 in_uValue);  // sets TUnk_E566F8::m_uValue (+0x20)
-    void fn_71009787F0();
+    // At the root: the shared object's frame work for in_iTime over in_uFrames (TUnk_971F40::fn_7100972460, which
+    // uses both); then the release (fn_7100973740).
+    void fn_71009787F0(AkInt64 in_iTime, AkUInt32 in_uFrames);
+    // The playing window's segment node (TUnk_989F50::fn_710098A000) with its parent node in *out_ppParentNode; null
+    // (and a null parent, when asked) without a current item.
+    TUnk_E551D8* fn_7100978760(TUnk_E54108** out_ppParentNode);
+    // The parent as a matrix-aware context: every parent of one is (role name, not the original's).
+    TUnk_E54930* parentMatrixCtx() { return static_cast<TUnk_E54930*>(m_pParent); }
+    // The sum of m_uOffset over this context and its parents (role name, not the original's).
+    AkInt64 globalOffset() {
+        AkInt64 iOffset = 0;
+        for (TUnk_E54930* pCtx = this; pCtx; pCtx = pCtx->parentMatrixCtx()) {
+            iOffset += pCtx->m_uOffset;
+        }
+        return iOffset;
+    }
 
 public:
     TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's; read by TUnk_E56738's accessors)
@@ -276,5 +324,11 @@ struct AkNodeObjectKey {
 // The node with the key, its reference count raised, or null (looked up under the index's lock in *lbl_71011CA610;
 // it reads like the SDK's g_pIndex->GetNodePtrAndAddRef, inferred; not written).
 TUnk_A4BE10* fn_7100978260(const AkNodeObjectKey& in_key);
+
+// The music engine's bank reader, installed as g_pBankChunkHook (by fn_710096F480): reads HIRC chunk types 10..13
+// (the music nodes TUnk_E551D8, TUnk_E55D50, TUnk_E55600, TUnk_E54A90) with the bank manager's readers, zeroing
+// *out_pResult; 3 (not handled) for other types. Lead, inferred: the SDK music engine's bank callback.
+AKRESULT fn_7100978870(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot, AkUInt32* out_pResult,
+                       TUnk_A1F340*& out_pObject);
 
 #endif

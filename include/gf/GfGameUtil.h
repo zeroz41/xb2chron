@@ -180,8 +180,9 @@ public:
     static bool collectGfObjHandleByGmkType(mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 1024>& list, gmk::GmkType type);
     // the object's wire to target (GfAppendWire, through GfGameScene::getAppendControl)
     static void startWire(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, float time);
-    static void startWireWithClose(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, float time, float, float,
-                                   bool closeNotify);
+    // GfAppendWire::startWireWithClose (its parameter names)
+    static void startWireWithClose(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, float time, float holdTime,
+                                   float closeTime, bool closeNotify);
     static void endWire(gf::GF_OBJ_HANDLE* handle, float time);
     // Switch 2 only, between endWire and setGameObjWait: the object's GfComModel (if its component 0x40 is one) gets
     // its two (bool, bool) placeholders fn_71005C7660 and fn_71005C75E0; GfAppendWire passes (false, false) on

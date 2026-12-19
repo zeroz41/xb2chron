@@ -1,11 +1,98 @@
 #include "unit_7100A5A300.h"
 #include "unit_7100A02D00.h"  // g_pool6PluginAlloc
+#include "unit_71009DB180.h"  // g_pAudioMgr
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A5A300 (no symbols, no RTTI).
 
+AKRESULT TUnk_1CA660::fn_7100A5A300() { return m_items.Reserve(8); }
+
 void TUnk_1CA660::fn_7100A5A500() {
-    m_items.term();
-    m_entries.term();
+    m_items.Term();
+    m_entries.Term();
+}
+
+void TUnk_1CA660::fn_7100A5A560(AkUInt32 in_playingID, TUnk_E5FD28* in_pSource, AkReal32 in_fRate) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_1CA660Key key;
+    key.m_playingID = in_playingID;
+    key.m_pSource = in_pSource;
+    TUnk_1CA660Item* pInfo = m_items.Exists(key);
+    if (pInfo) {
+        AkInt64 iNow = m_iFrameTick;  // read before the rate store: the original loads it first
+        pInfo->m_bufferPosInfo.m_fLastRate = in_fRate;
+        pInfo->m_iTimeUpdated = iNow;
+    }
+}
+
+void TUnk_1CA660::fn_7100A5A620(AkUInt32 in_playingID, TUnk_E5FD28* in_pSource) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_1CA660Key key;
+    key.m_playingID = in_playingID;
+    key.m_pSource = in_pSource;
+    if (!m_items.Exists(key)) {
+        AkStateMap<TUnk_1CA660Key, TUnk_1CA660Item>::Item* pNew = m_items.AddLast();
+        if (pNew) {
+            pNew->key = key;
+            pNew->item.m_bufferPosInfo.Clear();  // after the key: the original stores the key first
+        }
+    }
+}
+
+void TUnk_1CA660::fn_7100A5A720(AkUInt32 in_playingID, TUnk_E5FD28* in_pSource) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_1CA660Key key;
+    key.m_playingID = in_playingID;
+    key.m_pSource = in_pSource;
+    m_items.Unset(key);
+}
+
+void TUnk_1CA660::fn_7100A5A800(AkUInt32 in_playingID, const TUnk_BufferPosInfo& in_rPosInfo, TUnk_E5FD28* in_pSource) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_1CA660Key key;
+    key.m_playingID = in_playingID;
+    key.m_pSource = in_pSource;
+    TUnk_1CA660Item* pInfo = m_items.Exists(key);
+    if (!pInfo) {
+        pInfo = m_items.Set(key);
+        if (!pInfo) {
+            return;
+        }
+        if (m_items.m_length) {
+            m_iFrameTick = nn::os::GetSystemTick().GetInt64Value();
+        }
+    }
+    pInfo->m_bufferPosInfo = in_rPosInfo;
+    pInfo->m_iTimeUpdated = m_iFrameTick;
+    pInfo->m_uBufferTick = g_pAudioMgr->GetBufferTick();
+}
+
+void TUnk_1CA660::fn_7100A5AB80(AkUInt32 in_uID) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    m_entries.Unset(in_uID);
+}
+
+void TUnk_1CA660::fn_7100A5AC40(AkUInt32 in_uID, void* in_pCookie, const TUnk_1CA660Params& in_rParams) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_1CA660Record* pRecord = m_entries.Exists(in_uID);
+    if (pRecord) {
+        if (pRecord->m_pCookie == in_pCookie) {
+            pRecord->m_params = in_rParams;
+        } else if (in_rParams.m_uKind != 2) {
+            if (in_rParams.m_iPosition < pRecord->m_params.m_iPosition) {
+                pRecord->m_params.m_iPosition = in_rParams.m_iPosition;
+            }
+            if (pRecord->m_params.m_uKind != 1) {
+                pRecord->m_params.m_uKind = in_rParams.m_uKind;
+            }
+        }
+    } else {
+        pRecord = m_entries.Set(in_uID);
+        if (!pRecord) {
+            return;
+        }
+        pRecord->m_params = in_rParams;
+    }
+    pRecord->m_pCookie = in_pCookie;
 }
 
 TUnk_A5B150::TUnk_A5B150() : m_pOwner(0), m_bFlag(false) {}
@@ -172,7 +259,7 @@ void TUnk_A5B640Table::fn_7100A5B7E0() {
     fn_7100A2AC60(this, &g_pool6PluginAlloc);
 }
 
-void TUnk_A5B150::fn_7100A5BFC0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused) {
+void TUnk_A5B150::fn_7100A5BFC0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie) {
     if (in_uNumIDs && in_pIDs) {
         for (AkUInt32 i = 0; i < in_uNumIDs; ++i) {
             fn_7100A5BBC0(in_pIDs[i]);
@@ -180,7 +267,35 @@ void TUnk_A5B150::fn_7100A5BFC0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, co
     }
 }
 
-void TUnk_A5B150::fn_7100A5C9A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused) {
+AKRESULT TUnk_A5B150::fn_7100A5B8E0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie) {
+    if (!in_uNumIDs || !in_pIDs) {
+        return AK_InvalidParameter;
+    }
+    for (AkUInt32 i = 0; i < in_uNumIDs; ++i) {
+        AKRESULT eResult = fn_7100A5B9A0(in_pIDs[i], in_pCookie);
+        if (eResult != AK_Success) {
+            fn_7100A5BFC0(i, in_pIDs, 0);
+            return eResult;
+        }
+    }
+    return AK_Success;
+}
+
+AKRESULT TUnk_A5B150::fn_7100A5C2A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie) {
+    if (!in_uNumIDs || !in_pIDs) {
+        return AK_InvalidParameter;
+    }
+    for (AkUInt32 i = 0; i < in_uNumIDs; ++i) {
+        AKRESULT eResult = fn_7100A5C360(in_pIDs[i], in_pCookie);
+        if (eResult != AK_Success) {
+            fn_7100A5C9A0(i, in_pIDs, 0);
+            return eResult;
+        }
+    }
+    return AK_Success;
+}
+
+void TUnk_A5B150::fn_7100A5C9A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, void* in_pCookie) {
     if (in_uNumIDs && in_pIDs) {
         for (AkUInt32 i = 0; i < in_uNumIDs; ++i) {
             fn_7100A5C4C0(in_pIDs[i]);

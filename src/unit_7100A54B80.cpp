@@ -1,5 +1,6 @@
 #include "unit_7100A54B80.h"
 #include "unit_71009DB180.h"  // g_pAudioMgr
+#include "unit_71009F6DB0.h"  // TUnk_A70410::addRef
 
 bool TUnk_A54640::fn_7100A54F10() {
     return m_eState == 0;
@@ -122,6 +123,12 @@ void TUnk_1CA640::fn_7100A563C0(AkUInt32 in_uBufferTick) {
             (*it)->fn_7100A54F20(in_uBufferTick);
         }
     }
+}
+
+void TUnk_A56450::fn_7100A56680() {
+    for (Iterator it = Begin(); it != End(); ++it)
+        (*it)->m_voices.term();
+    m_table.term();
 }
 
 AKRESULT TUnk_A56450::fn_7100A56770(const TUnk_A56770Event& in_event, TUnk_A567A0::Callback in_pfnCallback,
@@ -320,6 +327,39 @@ void TUnk_A56450::fn_7100A57860(AkUInt32 in_playingID, const TypeBit15Data* in_p
         info.data.uData = in_pData->uData;
         info.data.uSize = in_pData->uSize;
         CallClient(pItem->m_pfnCallback, 0x8000, &info);
+        return;
+    }
+    m_lock.Unlock();
+}
+
+AKRESULT TUnk_A56450::fn_7100A57980(AkUInt32 in_playingID, TUnk_E5BE80* in_pVoice, TUnk_A70410* in_pGameObj,
+                                    AkUInt32* out_uRegisteredNotif) {
+    if (!in_pVoice) {
+        return AK_Fail;
+    }
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_A567A0* pItem = Exists(in_playingID);
+    if (pItem) {
+        if (!pItem->m_voices.AddLast(in_pVoice)) {
+            return AK_Fail;
+        }
+        if (in_pGameObj && !pItem->m_pGameObj) {
+            pItem->m_pGameObj = in_pGameObj;
+            in_pGameObj->addRef();
+        }
+        *out_uRegisteredNotif = pItem->m_uRegisteredNotif;
+    }
+    return AK_Success;
+}
+
+void TUnk_A56450::fn_7100A57BE0(AkUInt32 in_playingID, TUnk_E5BE80* in_pVoice) {
+    m_lock.Lock();
+    TUnk_A567A0* pItem = Exists(in_playingID);
+    if (pItem) {
+        AkNodeArray<TUnk_E5BE80*>::Iterator it = pItem->m_voices.FindEx(in_pVoice);
+        if (it != pItem->m_voices.EndIt())
+            pItem->m_voices.Erase(it);
+        fn_7100A56B20(in_playingID, pItem);
         return;
     }
     m_lock.Unlock();

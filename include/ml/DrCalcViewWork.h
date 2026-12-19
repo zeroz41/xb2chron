@@ -145,8 +145,9 @@ public:
     // DrGpuCheckObj::setWorldPos/update treat every check object as visible while it is set (the name is not the
     // original's)
     bool m_gpuCheckAllVisible;      // 0x9AA
-    // 0x9AB: DrMdoCtlMpf::calcMpfRenderList passes it as DrMdoCtlMpfAuto::autoMpfCalc's first flag
-    bool pad_9AB;
+    // 0x9AB (SW2 0xAF3): DrMdoCtlMpf::calcMpfRenderList and DrResMdoSeamWrkMpf::updateRenderList pass it as
+    // DrMdoCtlMpfAuto::autoMpfCalc's first flag (the name is not the original's; its role is unproven)
+    bool m_mpfAutoFlag;
     bool pad_9AC;  // 0x9AC, DrEnvColiMan::update resets its fade while set
     bool m_renderReq;               // 0x9AD: DrCalcMan::renderEnd clears it (the name is not the original's)
     // SW2 has 8 more bytes here: its constructor fills the 16 jitter samples at 0xB00 (no padding before them now) and

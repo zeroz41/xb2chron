@@ -20,15 +20,19 @@ public:
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
     GfInitParamWeapon()
-        : GfInitParam(10, 6), m_assetSetup(nullptr), pad_98(), pad_130(),
+        : GfInitParam(10, 6), m_assetSetup(nullptr), m_append(), m_handles(),
           m_driverHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_attach(0), m_bladeSet(-1), m_driverId(0), m_bladeId(0),
-          pad_90(false), pad_91(false), m_rightOnly(false), m_leftOnly(false), pad_1e8(false) {}
+          pad_90(false), pad_91(false), m_rightOnly(false), m_leftOnly(false), m_noDriver(false) {}
 
     // Switch 2 orders the fields otherwise (GfObjFactory::createUiWeapon's stack stores, setupForEventBlade,
     // setupBladeForEvent*CS, GfGameEvent::createWeapon); the comments are in the Switch 1 layout below.
     // GfObjFactory::createDriverWeapon stores the driver's bdat id (m_driverId) at 0x1c0 and reads m_attach at 0x1b8
-    GfAppend pad_98;  // 0x78
-    GfAppendHandles pad_130;  // 0x100
+    // 0x78: the append the weapon is made from (createDriverWeapon stores each of the driver's appends in turn; the weapon's asset
+    // setup copies it into its m_append; the name is not the original's)
+    GfAppend m_append;
+    // 0x100: the handles createDriverWeapon/createEnemyBladeWeapon fill when the mount has none (the name is not the
+    // original's)
+    GfAppendHandles m_handles;
     // 0x1b0: the driver the weapon is for, -1 for none: GfObjFactory::createDriverWeapon reads its driver id and
     // blade from it and sets up its party blade (the factory's driver weapons and execRebuildPartyWeapon pass the
     // driver; the name is not the original's)
@@ -50,7 +54,8 @@ public:
     bool m_rightOnly;
     // 0x1cb: make only the left weapon (append 1): setupBladeForEventLeftCS sets it (the name is not the original's)
     bool m_leftOnly;
-    bool pad_1e8;
+    // createEnemyBladeWeapon sets the blade up with no driver when set (the name is not the original's)
+    bool m_noDriver;
 };
 }  // namespace gf
 

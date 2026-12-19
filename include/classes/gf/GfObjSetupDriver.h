@@ -18,7 +18,7 @@ public:
     unsigned char pad_6c;
     unsigned char pad_6d;
     unsigned char pad_6e;
-    int pad_70;
+    int m_setupKind;  // GfObjUtil copies the PC property's m_setupKind (the name is not the original's)
     // a copy of the parameter the driver was made with (the constructor assigns it; the name is not the
     // original's)
     GfInitParamDriver m_param;

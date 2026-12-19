@@ -9,6 +9,8 @@
 #include "unit_71009F6DB0.h"  // TUnk_9FA300
 #include "unit_7100A66EA0.h"  // TUnk_A70410
 #include "unit_7100A64F90.h"  // TUnk_E5D3F0 (TUnk_A70410::m_pPositions)
+#include "unit_7100A276B0.h"  // TUnk_A29DC0 (the inputs)
+#include "unit_7100AA8E90.h"  // TUnk_E5F1C0 (the ADPCM codec)
 
 AkUInt64 TUnk_E5F250::fn_7100ACEA20() {
     return m_pCtx->m_rtpcKey.GameObj()->m_id;
@@ -66,4 +68,32 @@ TUnk_E601B8* TUnk_E5F250::fn_7100ABA7F0() {
 
 AkReal32 TUnk_E5F250::fn_7100ABA800() {
     return 0.0f;
+}
+
+SourceCodec* fn_7100AB7B20() {
+    return AkNew(5, TUnk_E5F1C0());
+}
+
+bool fn_7100AB7B60(const TUnk_WaveFormatEx* in_pFormat) {
+    if (in_pFormat->wFormatTag != 2)
+        return false;
+    // both read before the tests (the original loads them together)
+    AkUInt16 uChannels = in_pFormat->nChannels;
+    AkUInt16 uBitsPerSample = in_pFormat->wBitsPerSample;
+    if (uChannels == 0 || uBitsPerSample != 4)
+        return false;
+    return (AkUInt16)(uChannels * 36) == in_pFormat->nBlockAlign;
+}
+
+TUnk_A29DC0* TUnk_E5F250::fn_7100AB81A0() {
+    for (TUnk_A29DC0* pInput = m_pInputs; pInput; pInput = pInput->m_pNext) {
+        if (pInput->m_uState == 0)
+            return pInput;
+    }
+    return 0;
+}
+
+void TUnk_E5F250::fn_7100ABA600(bool in_bFlag) {
+    for (TUnk_A29DC0* pInput = m_pInputs; pInput; pInput = pInput->m_pNext)
+        pInput->m_bFlagB = in_bFlag;
 }

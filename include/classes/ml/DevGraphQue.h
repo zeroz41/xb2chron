@@ -20,7 +20,7 @@ public:
     // frees que and drops it from the queues (DevGraph::wkStandbyLogout on Switch 2)
     bool removeQue(GraphQue* que);
     void flushViewport();
-    void pushRect(const mm::Rect<int>& a, const mm::Rect<int>& b, const mm::Rect<int>& c, bool flag);
+    void pushRect(const mm::Rect<int>& viewport, const mm::Rect<int>& scissor, const mm::Rect<int>& renderRect, bool set);
     void popRect();
     // turns to the other half and empties every queue (DevGraph::wkTail inlines it; 2.0.0 names it, 0x710082A8E8)
     void swap() {

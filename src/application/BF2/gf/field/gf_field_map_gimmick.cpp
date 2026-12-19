@@ -575,7 +575,9 @@ void GfFieldJump::onFsSucceeded() {
                     msg.m_bdat = gmk->getBindedBdatFp();
                     msg.m_bdatId = gmk->m_createInfo.m_bdatId;
                     msg.m_gmkId = gmk->m_createInfo.m_bdatId;
-                    static_cast<fw::MessageObject*>(mover)->recieveMessage(obj, msg);
+                    // the mover's fw::MessageObject base (at 0xE0) takes it, not GfObj's own recieveMessage
+                    fw::MessageObject* receiver = mover;
+                    receiver->recieveMessage(obj, msg);
                     return;
                 }
                 case 1: {
@@ -590,7 +592,9 @@ void GfFieldJump::onFsSucceeded() {
                     msg.m_bdat = gmk->getBindedBdatFp();
                     msg.m_bdatId = gmk->m_createInfo.m_bdatId;
                     msg.m_gmkId = gmk->m_createInfo.m_bdatId;
-                    static_cast<fw::MessageObject*>(mover)->recieveMessage(obj, msg);
+                    // the mover's fw::MessageObject base (at 0xE0) takes it, not GfObj's own recieveMessage
+                    fw::MessageObject* receiver = mover;
+                    receiver->recieveMessage(obj, msg);
                     if (GfGameManager::isGameTypeIra()) {
                         gmk->onFsSucceeded();
                     }

@@ -2,6 +2,7 @@
 #define AK_SOUNDENGINE_COMMON_IAKPLUGIN_H
 
 #include <stddef.h>
+#include <string.h>  // memset (AkAudioBuffer::ZeroPadToMaxFrames)
 
 // Wwise (Audiokinetic) plug-in interfaces. The game carries no symbols or RTTI for Wwise; these are the public SDK
 // declarations, checked against the binary: the plug-in parameter vtables of AkSinkPluginParams.cpp
@@ -10,6 +11,7 @@
 // and Clone call allocator slot 2 as Malloc(size, file, line) (the "D:/wwise/SDK/source/..." __FILE__ string and
 // __LINE__ of AK_PLUGIN_NEW), Term calls slot 3 as Free(object) (AK_PLUGIN_DELETE).
 
+typedef signed char AkInt8;  // a stream priority (AkPriority)
 typedef unsigned char AkUInt8;
 typedef short AkInt16;
 typedef unsigned short AkUInt16;
@@ -52,10 +54,17 @@ enum AKRESULT {
     AK_NoDataReady = 46,  // a position advanced by no frames (TUnk_A86010::fn_7100A86090)
     AK_InsufficientMemory = 52,
     AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
+    AK_UnknownBankID = 54,  // the bank manager's unload of a bank that is not in its list (fn_71009EC750)
     AK_BankReadError = 56,  // a source description with an unknown plugin or stream type (TUnk_9F3320::fn_71009F3A70)
     AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
+    AK_PlayingIDNotFound = 94,  // no source of the playing id reports a position (TUnk_1CA660::fn_7100A5A980; the SDK's name, inferred)
     AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
     AK_FileNotFound = 66,
+    AK_BankAlreadyLoaded = 69,  // a bank load finding its slot taken (fn_71009EFBA0 keeps the slot then; the SDK's name, inferred)
+    AK_RenderedFX = 71,  // an FX slot marked rendered (TUnk_A0B2C0::fn_7100A0BF40; the SDK's name for 71, inferred)
+    // The node slot 37 answer the voice count passes up (TUnk_E59980::fn_7100A4ACF0 keeps an earlier failure over it);
+    // the SDK's name for 80 (inferred).
+    AK_MustBeVirtualized = 80,
     AK_NotInitialized = 102,  // the sound engine's calls before it runs (fn_71009CFCD0, fn_71009D2000)
     AK_FilePermissionError = 104,
     AK_FilePathTooLong = 108,
@@ -101,6 +110,12 @@ struct AkChannelConfig {
 
     // Channels, or an objects configuration (type 3) (fn_7100AD0370; the SDK's AkChannelConfig::IsValid, inferred).
     bool IsValid() const { return uNumChannels != 0 || eConfigType == 3; }
+    // An objects configuration: no channels, type 3, no mask (the SDK's AkChannelConfig::SetObject, inferred).
+    void SetObject() {
+        uNumChannels = 0;
+        eConfigType = 3;
+        uChannelMask = 0;
+    }
 
     bool operator==(const AkChannelConfig& in_other) const {
         return uNumChannels == in_other.uNumChannels && eConfigType == in_other.eConfigType &&
@@ -152,6 +167,51 @@ class AkAudioBuffer {
 public:
     void* GetInterleavedData() { return pData; }
     AkUInt16 MaxFrames() const { return uMaxFrames; }
+    AkUInt32 NumChannels() const { return channelConfig.uNumChannels; }
+    // Channel in_uIndex of deinterleaved data (in_uIndex * MaxFrames samples in).
+    AkReal32* GetChannel(AkUInt32 in_uIndex) {
+        return reinterpret_cast<AkReal32*>(static_cast<AkUInt8*>(pData) + in_uIndex * sizeof(AkReal32) * MaxFrames());
+    }
+    // No data, no frames, AK_DataNeeded (the platform sink's constructor and Term: fn_7100AD08E0, fn_7100AD12C0;
+    // inferred the SDK's Clear).
+    void Clear() {
+        pData = NULL;
+        uValidFrames = 0;
+        uMaxFrames = 0;
+        eState = AK_DataNeeded;
+    }
+    // Hands the data to the buffer (the platform sink's stream opening fn_7100AD1040; inferred the SDK's
+    // AttachInterleavedData).
+    void AttachInterleavedData(void* in_pData, AkUInt16 in_uMaxFrames, AkUInt16 in_uValidFrames,
+                               AkChannelConfig in_channelConfig) {
+        pData = in_pData;
+        uMaxFrames = in_uMaxFrames;
+        uValidFrames = in_uValidFrames;
+        channelConfig = in_channelConfig;
+    }
+    // Takes the data back: no frames, no channels, no data (the platform sink's Term; inferred the SDK's
+    // DetachInterleavedData).
+    void* DetachInterleavedData() {
+        uMaxFrames = 0;
+        uValidFrames = 0;
+        channelConfig = AkChannelConfig();
+        void* pDataOld = pData;
+        pData = NULL;
+        return pDataOld;
+    }
+    // Silence from the valid frames to the maximum in every channel, then all frames valid (the platform sink, before
+    // it writes a buffer out; inferred the SDK's ZeroPadToMaxFrames).
+    void ZeroPadToMaxFrames() {
+        const AkUInt32 uNumChannels = NumChannels();
+        const AkUInt32 uValid = uValidFrames;
+        if (uValid < MaxFrames()) {
+            const AkUInt32 uNumZeroFrames = MaxFrames() - uValid;
+            for (AkUInt32 i = 0; i < uNumChannels; ++i) {
+                memset(GetChannel(i) + uValid, 0, uNumZeroFrames * sizeof(AkReal32));
+            }
+            uValidFrames = MaxFrames();
+        }
+    }
 
     void* pData;
     AkChannelConfig channelConfig;
@@ -167,6 +227,7 @@ public:
 class TUnk_A58590;  // the plug-in services' shared base (AkPluginServices.h)
 struct TUnk_1CB120;  // the platform init settings (lbl_71011CB120, 0xF8 bytes; inferred AkPlatformInitSettings)
 struct TUnk_E5E928Params;  // an index-12 object's parameters (unit_7100A96280.h; inferred AkAcousticTexture)
+class TUnk_A03900;  // a capture file (unit_7100A03900.h)
 struct TUnk_1CA690;  // the init settings (lbl_71011CA690, 0xB0 bytes; inferred AkInitSettings)
 
 // The engine's audio settings as the global context's slot fn_71009CFCD0 fills them (inferred SDK AkAudioSettings:
@@ -300,7 +361,24 @@ class IAkGrainCodec;
 class TUnk_E602B8;  // unit_7100ACD620.h: the platform output object
 class TUnk_A6C1C0;
 struct TUnk_E5BE80Event;
-struct TUnk_ACE5D0Out;
+// What the source plug-in node's +0x28 slot 12 clears and the mixing node's mixer-context slot 14 copies from the
+// device's +0x80 (14 bytes of data, 4-aligned: both copies move 14 bytes, a channel config first). The sinks keep one
+// (TUnk_E5D528::m_record, copied from AkSinkParamsStereo::m_settings). Lead: the SDK's Ak3DAudioSinkCapabilities
+// {channelConfig, uMaxSystemAudioObjects, uAvailableSystemAudioObjects, bPassthrough, bMultiChannelObjects}. The names
+// are not the original's.
+struct TUnk_ACE5D0Out {
+    // The sink's constructor zeroes the 14 bytes field by field (fn_7100A6D680).
+    TUnk_ACE5D0Out() : m_uValue4(0), m_uValue8(0), m_bFlagC(false), m_bFlagD(false) {}
+    // AkSinkParamsStereo's constructor assigns one made from its stereo configuration (fn_7100A6DE50).
+    explicit TUnk_ACE5D0Out(AkChannelConfig in_channelConfig)
+        : m_channelConfig(in_channelConfig), m_uValue4(0), m_uValue8(0), m_bFlagC(false), m_bFlagD(false) {}
+
+    AkChannelConfig m_channelConfig;
+    AkUInt32 m_uValue4;
+    AkUInt32 m_uValue8;
+    bool m_bFlagC;
+    bool m_bFlagD;
+};
 
 namespace AK {
 
@@ -526,14 +604,18 @@ public:
     virtual TUnk_A58590* fn_71009D0EA0(AkUInt32 in_uServiceID) = 0;  // GetPluginService
     virtual AkUInt32 fn_71009D0F20() const = 0;                            // GetBufferTick
     virtual AkUInt32 fn_71009D0900() = 0;  // the next number of the engine's random generator
-    virtual void fn_71009D0930(void* in_pArg1, void* in_pArg2, void* in_pArg3) = 0;
-    virtual void fn_71009D0940(void* in_pArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, AkUInt32 in_uArg4,
-                               AkUInt32 in_uArg5) = 0;
-    virtual void fn_71009D09B0(void** io_ppArg1) = 0;
+    // Appends in_uSize bytes of in_pData to the capture file (TUnk_A03900::fn_7100A03DB0; inferred PassSampleData).
+    virtual AKRESULT fn_71009D0930(void* in_pData, AkUInt32 in_uSize, TUnk_A03900* in_pCaptureFile) = 0;
+    // a capture file writer from the default writer factory
+    virtual TUnk_A03900* fn_71009D0940(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+                                AkUInt32 in_uFormat, AkChannelConfig in_channelConfig) = 0;
+    // Closes the capture file (TUnk_A03900::fn_7100A039A0) and clears the pointer.
+    virtual void fn_71009D09B0(TUnk_A03900*& io_pCaptureFile) = 0;
     virtual AkUInt32 fn_71009D09E0() const = 0;
     virtual AkUInt32 fn_71009D09F0() const = 0;  // the sample rate again
     virtual AkUInt32 fn_71009D0A00() const = 0;  // the frames per buffer
-    virtual void fn_71009D0D50(AkUInt32 in_uArg1, AkUInt32 in_uArg2) = 0;
+    virtual void fn_71009D0D50(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                               AkReal32* out_pVolumes) = 0;  // ComputeSpeakerVolumesDirect
     virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4) = 0;
     virtual void* fn_71009D0F40() = 0;
     virtual void fn_71009D0F50() = 0;
@@ -543,7 +625,17 @@ public:
 
 namespace AK {
 
-class IAkSinkPluginContext;
+// Context of a sink plug-in instance (the second argument of the sink's Init: the output device's context TUnk_E5BCB0,
+// unit_7100A3BD60.h, with the same slots 2..4). Slots named after that context's overriders.
+class IAkSinkPluginContext : public IAkPluginContextBase {
+protected:
+    virtual ~IAkSinkPluginContext() {}
+
+public:
+    virtual TUnk_E60148* fn_7100A40550() = 0;  // 3: null for the device (lead: GetGameObjectInfo)
+    // 4: the output id and the device plug-in's class id (the plug-in id in its high 16 bits; lead: GetOutputID)
+    virtual AKRESULT fn_7100A40560(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) = 0;
+};
 
 // Sink plug-in (inferred the SDK's IAkSinkPlugin; slots read from the default sink's table lbl_7100E5D528,
 // AkSinkBase.h): 7 Init (allocator, context, parameters, format), 8 IsDataNeeded (the default sink answers one frame),
@@ -558,7 +650,9 @@ public:
     virtual void Consume(AkAudioBuffer* in_pInputBuffer) = 0;
     virtual bool IsStarved() = 0;
     virtual void ResetStarved() = 0;
-    virtual AkUInt32 fn_7100A6D820() = 0;  // 12: the default sink answers 1 (role unproven)
+    // 12: 1 unless overridden (role unproven): an inline default here, both sinks' tables (E5D528, E602F0) hold its one
+    // copy fn_7100A6D820.
+    virtual AkUInt32 fn_7100A6D820() { return 1; }
     // 13: the default sink copies its 14-byte record (+0x8) out; TUnk_A3FA40::fn_7100A3D320 has its sink fill the
     // device's m_record (role unproven)
     virtual void fn_7100A6D7D0(TUnk_ACE5D0Out& out_rRecord) = 0;

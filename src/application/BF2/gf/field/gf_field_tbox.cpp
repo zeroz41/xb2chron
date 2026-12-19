@@ -52,7 +52,7 @@ void GfFieldTbox::start(GF_OBJ_HANDLE* handle) {
         m_isExcavation = tbox->getBdatInfo()->m_dig && tbox->getProgress() == 0;
     } else if (type == gmk::GmkSalvageLocator::TYPE) {
         m_rscId = Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_FLD_SalvageItemSet), "RSC_ID",
-                                       static_cast<gmk::GmkSalvageLocator*>(gmk)->pad_e8);
+                                       static_cast<gmk::GmkSalvageLocator*>(gmk)->m_popRowId);
     } else if (type == gmk::GmkBattleChallengeReward::TYPE) {
         m_rscId = static_cast<gmk::GmkBattleChallengeReward*>(gmk)->getBdatId_RSC_TboxList();
     }

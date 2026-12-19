@@ -635,9 +635,7 @@ void SystemManager::updateKizunaPos(int index, KizunaWork& work) {
     }
     // SW2 writes the threadval's calculation copy
     ptlib::emitter::EmitterManager::KizunaWork& dst = *(manager->m_kizunaWorks.m_cpu->m_value.m_data + index);
-    for (int i = 0; i < 20; i++) {
-        dst.m_points.m_data[i] = work.m_points[i];
-    }
+    dst.m_points = work.m_points;
     dst.pad_154 = work.pad_154;
     dst.pad_158 = work.pad_158;
     dst.pad_15c = work.pad_15c;
@@ -672,3 +670,11 @@ void SystemManager::updateKizunaPos(int index, KizunaWork& work) {
 }
 
 }  // namespace effect
+
+namespace ml {
+// the render side's queue starts empty: the copy drops dst's commands instead of copying this one's
+template <>
+void threadval<mm::mtl::FixedVector<effect::SystemManager::Command, 1152> >::VALUE::fn_7100BBFCE0(VALUE* dst) const {
+    dst->m_value.clear();
+}
+}  // namespace ml

@@ -42,7 +42,7 @@ namespace {
 // original's)
 inline void SetupKizunaLink(PlayerParameter& param) {
     if (param.IsBlade(false)) {
-        param.pad_5da = gf::GfGameUtil::getKizunaLink(BattleGlobal::sys()->m_challengeAnySuccess
+        param.m_kizunaLinkBdatID = gf::GfGameUtil::getKizunaLink(BattleGlobal::sys()->m_challengeAnySuccess
                                                           ? param.GetIraDummyBladeID()
                                                           : param.m_enArrangeID);
     }
@@ -81,7 +81,7 @@ inline void SetupDamageArmor(PlayerParameter& param) {
             float maxHp = hp;
             float value = rate * 0.01f * maxHp;
             // the next float up
-            *reinterpret_cast<int*>(&value) += 1;
+            value = __builtin_bit_cast(float, __builtin_bit_cast(int, value) + 1);
             armor = (int)value;
         }
         param.pad_630 = armor;
@@ -116,7 +116,7 @@ inline void CharacterParameter::TailInitialize(gf::GF_OBJ_HANDLE* handle) {
 
 PlayerParameter::PlayerParameter()
     : m_artsPaletteData(nullptr), pad_630(-1), m_mindEyeTimer(0.0f), m_hanaBusterRebootTimer(0.0f), pad_63c(0), m_artsPaletteNum(0),
-      m_bladeChangeType(0), m_isMindEye(false), pad_643(true) {}
+      m_bladeChangeType(0), m_isMindEye(false), m_applyMapRev(true) {}
 
 PlayerParameter::~PlayerParameter() {
     if (m_artsPaletteData != nullptr) {
@@ -158,7 +158,7 @@ void PlayerParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
     m_mindEyeTimer = 0.0f;
     m_isMindEye = false;
     m_hanaBusterRebootTimer = 0.0f;
-    pad_643 = (challenge || objType != 4) ? true : !gf::GfDataBlade::isNoMapRev(m_enArrangeID);
+    m_applyMapRev = (challenge || objType != 4) ? true : !gf::GfDataBlade::isNoMapRev(m_enArrangeID);
     pad_630 = -1;
     TailInitialize(handle);
 }
@@ -173,8 +173,8 @@ void PlayerParameter::InitializeAttackParam() {
     ClearAttackParam();
     pad_f0_6 = true;
     unsigned int weapon = GetWeaponID(-1);
-    pad_e6 = GetEquipAccessory();
-    pad_e4 = weapon;
+    m_equipAccessory = GetEquipAccessory();
+    m_weaponID = weapon;
     unsigned char* wpn = gf::GfDataBdat::getFP(gf::BDAT_ITM_PcWpn);
     int type = 0;
     if (weapon != 0) {
@@ -191,19 +191,19 @@ void PlayerParameter::InitializeAttackParam() {
     }
     if (BattleGlobal::sys()->m_challengeAnySuccess) {
         gf::GF_OBJ_HANDLE* handle = m_handle;
-        pad_e8 = gf::GfGameUtil::getWpnDamage(handle);
-        pad_ea = gf::GfGameUtil::getWpnStability(handle);
+        m_weaponDamage = gf::GfGameUtil::getWpnDamage(handle);
+        m_weaponStability = gf::GfGameUtil::getWpnStability(handle);
     } else if (weapon != 0) {
-        pad_e8 = Bdat::getValCheck(wpn, "Damage", weapon, 2);
+        m_weaponDamage = Bdat::getValCheck(wpn, "Damage", weapon, 2);
         if (ChallengeBattleManager::sys()->IsProc()) {
-            pad_e8 = gf::GfGameUtil::getWpnDamage(m_handle);
+            m_weaponDamage = gf::GfGameUtil::getWpnDamage(m_handle);
         } else {
-            pad_e8 = Bdat::getValCheck(wpn, "Damage", weapon, 2);
+            m_weaponDamage = Bdat::getValCheck(wpn, "Damage", weapon, 2);
         }
-        pad_ea = Bdat::getValCheck(wpn, "Stability", weapon, 1);
+        m_weaponStability = Bdat::getValCheck(wpn, "Stability", weapon, 1);
     } else {
-        pad_e8 = 0;
-        pad_ea = 0;
+        m_weaponDamage = 0;
+        m_weaponStability = 0;
     }
     pad_ef_0 = 0;
     pad_ed = 0;
@@ -236,7 +236,7 @@ bool PlayerParameter::InitializeEnhance() const {
             }
             ENHANCE_EFFECT_DATA* found = FindEnhanceEffect(m_enhances, data.m_effect);
             if (found != nullptr) {
-                found->pad_8 += data.pad_8;
+                found->m_value += data.m_value;
             } else {
                 m_enhances.push_back(data);
                 pad_5ec[data.m_effect >> 3] |= 1 << (data.m_effect & 7);
@@ -616,8 +616,8 @@ void EnemyParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
     m_enTypeFamily = rsc->getRscEnTypeFamily(rscId);
     m_enMaterial = rsc->getRscEnMaterial(rscId);
     gf::GfBdatChrEnArrange* arrange = gf::GfBdatChrEnArrange::sys();
-    pad_8aa = arrange->getChrEnArrangeScore(arrangeID);
-    pad_8ac = arrange->getChrEnArrangeECube(arrangeID);
+    m_challengeScore = arrange->getChrEnArrangeScore(arrangeID);
+    m_challengeEtherCube = arrange->getChrEnArrangeECube(arrangeID);
     m_isInvalidTarget = isEnemyBlade ? true : arrange->isChrEnArrangeFlagNoTarget(arrangeID);
     m_isInvalidHikariSp = arrange->isChrEnArrangeFlagHikariSP4(arrangeID);
     m_isAlwaysKakusei = arrange->isChrEnArrangeFlagHomuri(arrangeID);
@@ -631,7 +631,7 @@ void EnemyParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
     if (isEnemyBlade) {
         unsigned int bladeID = arrange->getChrEnArrangeBladeID(arrangeID);
         int set = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_CHR_Bl), "BKLSet", bladeID, 2);
-        pad_5da = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_KizunaLinkSet), "KizunaLink1", set, 2);
+        m_kizunaLinkBdatID = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_KizunaLinkSet), "KizunaLink1", set, 2);
     }
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_CHR_EnParam);
     {
@@ -642,7 +642,7 @@ void EnemyParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
         m_angryAuraID = aura;
         m_angryAttr = 0xFF;
         m_isAngry = false;
-        pad_8a3_0 = Bdat::getValCheck(fp, "AwakeLev", enParam, 1);
+        m_awakeLevel = Bdat::getValCheck(fp, "AwakeLev", enParam, 1);
         pad_bit1 = false;
         pad_bit12 = Bdat::getFlagVal(fp, "Flag", enParam, "TrgRndLady") != 0;
         m_ladyTargetIndex = 0xFF;
@@ -703,11 +703,11 @@ void EnemyParameter::InitializeAttackParam() {
         gf::DataParamAcc acc(m_handle);
         id = acc.getBdatIdEnParam();
     }
-    pad_e4 = GetWeaponID(-1);
+    m_weaponID = GetWeaponID(-1);
     pad_ef_5 = 2;
     pad_f0_0 = 0;
-    pad_e8 = 1;
-    pad_ea = BtlSystemBalanceAccess::sys()->pad_2c;
+    m_weaponDamage = 1;
+    m_weaponStability = BtlSystemBalanceAccess::sys()->m_enemyWeaponStability;
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_CHR_EnParam);
     unsigned char dir = Bdat::getFlagVal(fp, "Flag", id, "GrdDirFront") != 0;
     if (Bdat::getFlagVal(fp, "Flag", id, "GrdDirLeft") != 0) {
@@ -756,7 +756,7 @@ bool EnemyParameter::InitializeEnhance() const {
             }
             ENHANCE_EFFECT_DATA* found = FindEnhanceEffect(m_enhances, data.m_effect);
             if (found != nullptr) {
-                found->pad_8 += data.pad_8;
+                found->m_value += data.m_value;
             } else {
                 m_enhances.push_back(data);
                 pad_5ec[data.m_effect >> 3] |= 1 << (data.m_effect & 7);
@@ -1043,17 +1043,17 @@ void EnemyParameter::SetupElementalAwakeParam() {
         return;
     }
     unsigned int num = Misc::GetFlagBitNum(pad_5d8);
-    if (num == pad_8a3_4) {
+    if (num == m_awakeCount) {
         return;
     }
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_EnAwake);
-    int level = pad_8a3_0;
+    int level = m_awakeLevel;
     int attack = Bdat::getValCheckU8(fp, "AttackBonus", level);
     int recast = Bdat::getValCheckU8(fp, "RecastBonus", level);
-    pad_8a4 = attack * num;
-    pad_8a6 = recast * num;
-    pad_8a8 = Bdat::getValCheck(fp, "ReduceElmCombo", level, 2);
-    pad_8a3_4 = num;
+    m_awakeAttackBonus = attack * num;
+    m_awakeRecastBonus = recast * num;
+    m_awakeReduceElmCombo = Bdat::getValCheck(fp, "ReduceElmCombo", level, 2);
+    m_awakeCount = num;
     if (!pad_bit1) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(m_charaIndex);
         if (chr != nullptr) {
@@ -1122,9 +1122,9 @@ void EnemyParameter::SetResistantAttr(int attr, int index, bool addHate) {
     if (addHate && index >= 0) {
         AddEnhanceBallHateCallback(index);
     }
-    if (!pad_bit1 && pad_8a3_0 != 0) {
+    if (!pad_bit1 && m_awakeLevel != 0) {
         unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_EnAwake);
-        unsigned int percent = (unsigned char)Bdat::getValCheck(fp, IsAngry() ? "AngryProb" : "NormalProb", pad_8a3_0, 1);
+        unsigned int percent = (unsigned char)Bdat::getValCheck(fp, IsAngry() ? "AngryProb" : "NormalProb", m_awakeLevel, 1);
         float chance = percent * 0.01f;
         if (percent != 0) {
             const BattleGlobal* global = BattleGlobal::sys();
@@ -1149,10 +1149,10 @@ void EnemyParameter::EndElementalAwake() {
         }
     }
     pad_bit1 = false;
-    pad_8a4 = 0;
-    pad_8a6 = 0;
-    pad_8a8 = 0;
-    pad_8a3_4 = 0;
+    m_awakeAttackBonus = 0;
+    m_awakeRecastBonus = 0;
+    m_awakeReduceElmCombo = 0;
+    m_awakeCount = 0;
 }
 
 int EnemyParameter::GetElementalAwakeLevel() const {
@@ -1160,7 +1160,7 @@ int EnemyParameter::GetElementalAwakeLevel() const {
         CharacterParameter* param = GetDriverParameter(m_driverHandle);
         return param != nullptr ? param->GetElementalAwakeLevel() : 0;
     }
-    return pad_8a3_0;
+    return m_awakeLevel;
 }
 
 float EnemyParameter::GetElementalAwakeAttackRate() const {
@@ -1168,7 +1168,7 @@ float EnemyParameter::GetElementalAwakeAttackRate() const {
         CharacterParameter* param = GetDriverParameter(m_driverHandle);
         return param != nullptr ? param->GetElementalAwakeAttackRate() : 1.0f;
     }
-    return pad_8a4 * 0.01f + 1.0f;
+    return m_awakeAttackBonus * 0.01f + 1.0f;
 }
 
 float EnemyParameter::GetElementalAwakeRecastRate() const {
@@ -1176,7 +1176,7 @@ float EnemyParameter::GetElementalAwakeRecastRate() const {
         CharacterParameter* param = GetDriverParameter(m_driverHandle);
         return param != nullptr ? param->GetElementalAwakeRecastRate() : 1.0f;
     }
-    return pad_8a6 * 0.01f + 1.0f;
+    return m_awakeRecastBonus * 0.01f + 1.0f;
 }
 
 float EnemyParameter::GetElementalAwakeReduceElmComboFrame() const {
@@ -1184,7 +1184,7 @@ float EnemyParameter::GetElementalAwakeReduceElmComboFrame() const {
         CharacterParameter* param = GetDriverParameter(m_driverHandle);
         return param != nullptr ? param->GetElementalAwakeReduceElmComboFrame() : 0.0f;
     }
-    return pad_8a8;
+    return m_awakeReduceElmCombo;
 }
 
 bool EnemyParameter::IsElementalAwake() const {
@@ -1471,8 +1471,8 @@ void EnemyParameter::SetupBGM() {
 
 namespace btl {
 EnemyParameter::EnemyParameter()
-    : m_hateTarget(-1), pad_894(0), pad_898(-1.0f), pad_89c(0), m_angryAuraID(0), m_angryAttr(0xFF), pad_8a3_0(0), pad_8a3_4(0), pad_8a4(0), pad_8a6(0),
-      pad_8a8(0), pad_8aa(0), pad_8ac(0), pad_8ae(0), m_deadSEID(0), m_overwriteAttr(9), m_notifiedAttr(9),
+    : m_hateTarget(-1), pad_894(0), pad_898(-1.0f), pad_89c(0), m_angryAuraID(0), m_angryAttr(0xFF), m_awakeLevel(0), m_awakeCount(0), m_awakeAttackBonus(0), m_awakeRecastBonus(0),
+      m_awakeReduceElmCombo(0), m_challengeScore(0), m_challengeEtherCube(0), pad_8ae(0), m_deadSEID(0), m_overwriteAttr(9), m_notifiedAttr(9),
       m_eatNum(0), pad_8b4(0), m_ladyTargetIndex(0xFF), m_isAngry(false), pad_bit1(false), pad_bit2(false), pad_bit3(false),
       m_isEatTarget(false), m_isChild(false), m_isInvalidHikariSp(false), m_isAlwaysKakusei(false),
       m_isInvalidTarget(false), m_isInvalidWarp(false), pad_bit10(true), m_isFallDeadDrop(true), pad_bit12(false),

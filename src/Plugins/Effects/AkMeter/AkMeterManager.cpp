@@ -3,6 +3,8 @@
 #include "Plugins/Effects/AkMeter/AkMeterFX.h"
 #include "Plugins/Effects/AkMeter/AkMeterFXParams.h"
 #include "Plugins/Effects/AkMeter/AkMeterManager.h"
+#include "unit_710096F2D0.h"
+#include "unit_71009CF7B0.h"  // fn_71009CF840
 
 CAkMeterFX::CAkMeterFX()
     : m_pParams(NULL), m_pCtx(NULL), m_pAllocator(NULL), m_pMeterManager(NULL), m_bTerminated(false),
@@ -35,6 +37,13 @@ AKRESULT CAkMeterFX::GetPluginInfo(AkPluginInfo& out_rPluginInfo) {
     out_rPluginInfo.bCanProcessObjects = true;
     out_rPluginInfo.bUsesGainAttribute = true;
     return AK_Success;
+}
+
+void fn_710096EBB0(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation, void* in_pCookie) {
+    if (in_eLocation == AkGlobalCallbackLocation_Register)
+        in_pContext->fn_71009CF7B0(AkPluginTypeEffect, 0, 129, fn_710096EC10, 0xA0, NULL);
+    else if (in_eLocation == AkGlobalCallbackLocation_Term)
+        in_pContext->fn_71009CF820(fn_710096EC10, 0xA0);
 }
 
 // AkMeterManager.cpp
@@ -92,4 +101,26 @@ CAkMeterManager* CAkMeterManager::Instance(AK::IAkPluginMemAlloc* in_pAllocator)
             return NULL;
     }
     return s_pInstance;
+}
+
+// The split continues with the music engine's TU (unit_710096F2D0.h; split lead).
+
+// The music engine's TU includes the spatial audio classes: its first functions (0x710096F2D0, 0x710096F310, both in
+// .init_array, guards lbl_71011CA240 / lbl_71011CA260 in this unit's .bss) are the guarded initializers of
+// SpatialListedComponent<TUnk_E59930>::s_list and SpatialListedComponent<TUnk_E5D488>::s_list, which a TU emits once
+// it instantiates them.
+#include "classes/TUnk_E59930.h"
+#include "classes/TUnk_E5D488.h"
+
+void fn_710096F460(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation, void* in_pCookie) {
+    fn_710096F600();
+}
+
+void fn_710096F8D0(TUnk_96F8D0Settings& out_settings) {
+    out_settings.m_fStreamingLookAheadRatio = 1.0f;
+}
+
+void fn_710096F8E0() {
+    fn_71009CF840(fn_710096F360, 0x10);
+    fn_71009CF840(fn_710096F460, 0x10);
 }

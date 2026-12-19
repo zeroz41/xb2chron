@@ -198,7 +198,7 @@ void GfMenuObjHitonowa::setupGame() {
 
 namespace {
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E392F8). The layout each icon kind is
-// duplicated under; initialize, fn_710049A1D0 and fn_710049CAE0 index it by kind.
+// duplicated under; initialize, fn_710049A1D0 and MainListener::reciveEvent index it by kind.
 const char* const sIconGroupLayouts[4] = {"LAY_icon_complete", "LAY_icon_group_a", "LAY_icon_group_b", "LAY_icon_group_c"};
 }  // namespace
 
@@ -309,7 +309,11 @@ void GfMenuObjHitonowa::finalize() {
     GfMenuObject::finalize();
 }
 
-unsigned int getNpcGroup(unsigned int id) {
+// 2.0.0's symbols name it (gf::getNpcGroup, external there). Switch 2 has no out-of-line copy: it is inlined into
+// its callers (initialize, seqInEntry), so it is file-local here. What it does: reads BDAT table 0xA8's row id:
+// "AreaNumber3" when its "Condition2" is set and holds (GfGameCond::isGameCond), else "AreaNumber2" when
+// "Condition1" is set and holds, else "AreaNumber1".
+static unsigned int getNpcGroup(unsigned int id) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_NpcList);
     unsigned short cond = Bdat::getVal(fp, "Condition2", id);
     if (cond != 0 && GfGameCond::isGameCond(cond)) {

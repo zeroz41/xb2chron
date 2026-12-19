@@ -582,19 +582,6 @@ bool DataManager::IsSpecialEffects(int effect) const {
     return m_specialEffects[effect];
 }
 
-// what GetEnhanceData makes of an enhance effect (the EnhanceEffect of BDAT table 0x2C, 1-0x10D): the
-// ENHANCE_EFFECT_DATA's m_effect before the row's parameters are added, how they are added (m_valueType 1, 2: Param1,
-// Param2; 3, 4: 10 - Param1 / 10, rounded up for 3), the row's float column Param<m_valueParam> as the value and
-// Param<m_param2Param> as pad_2 (0: none; else 999999 and the row's Param of table 0x2D), and m_flags (bits 0-2: pad_4, 3, 4: pad_6_3, pad_6_4, 5: only when asked
-// for). The type's and the field names are not the original's
-struct ENHANCE_EFFECT_INFO {
-    unsigned short m_effect;
-    unsigned short m_valueType : 3;
-    unsigned short m_valueParam : 4;
-    unsigned short m_param2Param : 3;
-    unsigned short m_flags : 6;
-};
-
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_71009B75A2)
 static const ENHANCE_EFFECT_INFO s_enhanceEffectInfo[0x10D] = {
     {0, 0, 1, 0, 0x20},  // 1
@@ -915,28 +902,28 @@ bool DataManager::GetEnhanceData(int enhance, ENHANCE_EFFECT_DATA& data, bool al
         column.format("Param%d", valueParam);
         Bdat::uVal param;
         param.ulong = Bdat::getValCheck(fp, column.m_str, enhance, 8);
-        data.pad_8 = param.real;
+        data.m_value = param.real;
     } else {
-        data.pad_8 = 999999.0f;
+        data.m_value = 999999.0f;
     }
     unsigned char* effectFp = gf::GfDataBdat::getFP(gf::BDAT_BTL_EnhanceEff);
-    data.pad_5 = Bdat::getValCheck(effectFp, "Name", effect, 2);
-    data.pad_6_0 = Bdat::getValCheckU8(effectFp, "Direct", effect) == 0;
-    data.pad_6_1 = Bdat::getFlagVal(effectFp, "Flag", effect, "UI") != 0;
-    data.pad_6_2 = Bdat::getFlagVal(effectFp, "Flag", effect, "PG") != 0;
+    data.m_name = Bdat::getValCheck(effectFp, "Name", effect, 2);
+    data.m_indirect = Bdat::getValCheckU8(effectFp, "Direct", effect) == 0;
+    data.m_flagUI = Bdat::getFlagVal(effectFp, "Flag", effect, "UI") != 0;
+    data.m_flagPG = Bdat::getFlagVal(effectFp, "Flag", effect, "PG") != 0;
     unsigned short param2Param = info.m_param2Param;
     if (param2Param != 0) {
         mm::mtl::FixStr<32> column;
         column.format("Param%d", param2Param);
         Bdat::uVal param;
         param.ulong = Bdat::getValCheck(fp, column.m_str, enhance, 8);
-        data.pad_2 = static_cast<int>(param.real);
+        data.m_param = static_cast<int>(param.real);
     } else {
-        data.pad_2 = Bdat::getValCheck(effectFp, "Param", effect, 2);
+        data.m_param = Bdat::getValCheck(effectFp, "Param", effect, 2);
     }
-    data.pad_4 = info.m_flags & 7;
-    data.pad_6_3 = info.m_flags >> 3;
-    data.pad_6_4 = info.m_flags >> 4;
+    data.m_scaleType = info.m_flags & 7;
+    data.m_takeMax = info.m_flags >> 3;
+    data.m_takeMin = info.m_flags >> 4;
     return true;
 }
 

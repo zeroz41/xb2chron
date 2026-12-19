@@ -1983,12 +1983,6 @@ void GfGameScene::updatePortalFade(const fw::UpdateInfo&) {
 }
 
 namespace _gfgsc {
-// updateCollectKizunaRingWithContition's blades and the affinity chart quest each one waits for (the names are not
-// the original's)
-struct KizunaRingQuest {
-    unsigned int m_blade;
-    unsigned int m_quest;
-};
 static const KizunaRingQuest s_kizunaRingQuests[13] = {
     {0x457, 0x3325}, {0x457, 0x3327}, {0x457, 0x3329}, {0x457, 0x332B}, {0x457, 0x332D},
     {0x454, 0x3265}, {0x454, 0x326B}, {0x454, 0x3271}, {0x454, 0x3281}, {0x454, 0x3283},

@@ -125,6 +125,7 @@ struct TUnk_StmArray {
             return *this;
         }
         bool operator!=(const Iterator& other) const { return pItem != other.pItem; }
+        bool operator==(const Iterator& other) const { return pItem == other.pItem; }
     };
     Iterator Begin() const {
         Iterator it;
@@ -157,10 +158,31 @@ class TUnk_E61558;
 // A pinned file's stream and its pinners (0x28 bytes from pool 0, made by fn_7100B61CA0; inferred the SDK's cached
 // file stream data). The names are not the original's.
 struct TUnk_CachedFileData {
+    TUnk_CachedFileData() : m_stream(nullptr), m_pinCount(0) {}
+
+    // The highest pinner's priority, 0 for none (the device's caching priority; fn_7100B62320).
+    AkInt8 maxPriority() const {
+        AkInt8 priority = 0;
+        for (AkInt8* it = m_priorities.m_items; it != m_priorities.m_items + m_priorities.m_length; ++it) {
+            priority = AkMax(*it, priority);
+        }
+        return priority;
+    }
+
+    // frees a data, if any: its priorities' block, then the data (pool 0); the pointer is nulled
+    static void free(TUnk_CachedFileData*& io_pData) {
+        if (io_pData) {
+            io_pData->m_priorities.term();
+            fn_710096C3B0(0, io_pData);
+            io_pData = nullptr;
+        }
+    }
+
     TUnk_E61558* m_stream;  // the automatic stream that caches the file
     AkUInt32 m_pinCount;    // +0x8: one more per pin (fn_7100B61CA0)
-    // +0x10: each pinner's priority, a byte each
-    AkNodeHybridArray<AkUInt8, 8> m_priorities;
+    // +0x10: each pinner's priority, a byte each (room for one inside: the growth fn_7100B626A0 keeps a size of 1 in
+    // the buffer; the SDK's AkPriority is a signed byte, fn_7100B62320 compares them signed)
+    AkNodeHybridArray<AkInt8, 1> m_priorities;
 };
 
 // A cached-file entry of the manager (0x18 bytes; inferred the SDK's cached file stream map item). The names are not
@@ -168,11 +190,49 @@ struct TUnk_CachedFileData {
 struct TUnk_CachedFileEntry {
     AkUInt32 m_fileId;  // the key fn_7100B61CA0 looks up
     AkUInt8 pad_4[0xC];
-    TUnk_CachedFileData* m_data;  // +0x10
+    // +0x10: null in a new entry (the array growth fn_7100B62880 and the pin's add clear it)
+    TUnk_CachedFileData* m_data = nullptr;
 
     // destroys the stream and frees the data (the manager's destructor and DestroyDevice); defined after
     // TUnk_E61558 (unit_7100B66060.h)
     inline void release();
+};
+
+// The pinned files by id, searched in order (inferred the SDK's CAkKeyArray over the stream manager's array; the
+// searches below are its FindEx / Exists / Set / Unset roles). The name is not the original's.
+struct TUnk_CachedFileArray : TUnk_StmArray<TUnk_CachedFileEntry> {
+    Iterator FindEx(AkUInt32 fileId) const {
+        Iterator it = Begin();
+        Iterator itEnd = End();
+        for (; it != itEnd; ++it) {
+            if (it.pItem->m_fileId == fileId)
+                break;
+        }
+        return it;
+    }
+    // the data of fileId's entry, null for none
+    TUnk_CachedFileData** Exists(AkUInt32 fileId) const {
+        Iterator it = FindEx(fileId);
+        return it != End() ? &it.pItem->m_data : nullptr;
+    }
+    // the data of fileId's entry, of a new entry (no data) when there is none; null when the array cannot grow
+    TUnk_CachedFileData** Set(AkUInt32 fileId) {
+        Iterator it = FindEx(fileId);
+        if (it != End())
+            return &it.pItem->m_data;
+        TUnk_CachedFileEntry* entry = AddLast();
+        if (entry) {
+            entry->m_fileId = fileId;
+            return &entry->m_data;
+        }
+        return nullptr;
+    }
+    // removes the entry of fileId, if any
+    void Unset(AkUInt32 fileId) {
+        Iterator it = FindEx(fileId);
+        if (it != End())
+            Erase(it);
+    }
 };
 
 // The stream manager (vtable lbl_7100E60C08; 0x18 bytes, pool 7; constructor fn_7100B61890, its D0 frees 0x18;
@@ -186,12 +246,15 @@ public:
     void fn_7100B617A0() override;
     TUnk_StreamMgrProfile* fn_7100B62680() override;
     AKRESULT fn_7100B61A40(const TUnk_FileOpenData& openData, TUnk_E614D0*& stream, bool sync) override;
-    void fn_7100B61B10() override;
-    void fn_7100B61BF0() override;
-    AKRESULT fn_7100B61CA0(AkUInt32 in_fileID, void* in_pFlags, AkUInt8 in_uPriority) override;
-    AKRESULT fn_7100B62100(AkUInt32 in_fileID, AkUInt8 in_uPriority) override;
-    AKRESULT fn_7100B62320(AkUInt32 in_fileID, AkUInt8 in_uPriority, AkUInt8 in_uOldPriority) override;
-    void fn_7100B624C0() override;
+    AKRESULT fn_7100B61B10(const TUnk_FileOpenData& openData, const TUnk_AutoStmHeuristics& heuristics,
+                           const TUnk_AutoStmBufSettings* bufSettings, TUnk_E61678*& stream, bool sync,
+                           bool caching) override;
+    AKRESULT fn_7100B61BF0(void* buffer, AkUInt64 size, const TUnk_AutoStmHeuristics& heuristics,
+                           TUnk_E61678*& stream) override;
+    AKRESULT fn_7100B61CA0(AkUInt32 in_fileID, const TUnk_FileFlags* in_pFlags, AkInt8 in_priority) override;
+    AKRESULT fn_7100B62100(AkUInt32 in_fileID, AkInt8 in_priority) override;
+    AKRESULT fn_7100B62320(AkUInt32 in_fileID, AkInt8 in_priority, AkInt8 in_oldPriority) override;
+    AKRESULT fn_7100B624C0(AkUInt32 in_fileID, AkReal32& out_percentBuffered, bool& out_cacheFull) override;
     AKRESULT fn_7100B62670(TUnk_E61678* stream, AkUInt8* newStart) override;
 
     // destroys a device and the cached files it holds; AK_InvalidParameter for no such device (inferred
@@ -214,7 +277,7 @@ public:
     static TUnk_StmArray<TUnk_LanguageObserver> s_languageObservers;
 
 private:
-    TUnk_StmArray<TUnk_CachedFileEntry> m_cachedFiles;  // +0x8 (role unproven)
+    TUnk_CachedFileArray m_cachedFiles;  // +0x8 (role unproven)
 };
 
 // Two empty functions at the start of the unit (no callers, no table references; roles unknown).

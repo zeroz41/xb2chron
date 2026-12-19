@@ -74,9 +74,84 @@ void fn_710096C7A0() {
     rPool.m_lock.UnlockWrite();
 }
 
-// fn_710096CE40 (the allocation over these blocks) and Malloc / Malign / Realloc (which match once it is defined
-// here: the original passes no name to it, dead-argument elimination within the unit) are in the lane's wip: two
-// words differ (the in-use exchange's `cmp w12, #0; b.ne` and a kept `== 0` test of the search result).
+// Once per audio frame (the audio manager calls it before its ProcessAllCommands job; role inferred), under the write
+// lock: gives back the blocks no thread holds once more than the settings' uLimitCount are empty (keeping uNumBlocks),
+// counts down the blocks' second argument (a block whose count is out is emptied), then moves the blocks in use to the
+// front of the array.
+void fn_710096C8C0(AkUInt32 pool) {
+    TUnk_1CA108& rPool = g_blockPools[pool];
+    rPool.m_lock.fn_710096A5E0();
+    AkUInt32 uNumEmpty = 0;
+    for (AkUInt32 i = 0; i < rPool.m_uLength;) {
+        if (rPool.m_uLength <= rPool.m_settings.uNumBlocks) {
+            break;
+        }
+        TUnk_96C4C0Item* pItem = rPool.m_pItems[i];
+        if (__atomic_load_n(&pItem->m_iInUse, __ATOMIC_SEQ_CST) == 0) {
+            if (pItem->m_uTop == pItem->m_uSize) {
+                uNumEmpty++;
+            }
+            if (uNumEmpty > rPool.m_settings.uLimitCount) {
+                if (rPool.m_uLength > i) {
+                    fn_710096C3B0(19, rPool.m_pItems[i]);
+                    TUnk_96C4C0Item** ppItem = rPool.m_pItems + i;
+                    TUnk_96C4C0Item** ppLast = rPool.m_pItems + rPool.m_uLength - 1;
+                    if (ppItem < ppLast) {
+                        *ppItem = *ppLast;
+                    }
+                    rPool.m_uLength--;
+                }
+            } else {
+                i++;
+            }
+        } else {
+            i++;
+        }
+    }
+    AkUInt32 uLength = rPool.m_uLength;
+    if (uLength) {
+        for (AkUInt32 i = 0; i < uLength; i++) {
+            TUnk_96C4C0Item* pItem = rPool.m_pItems[i];
+            if (__atomic_load_n(&pItem->m_iInUse, __ATOMIC_SEQ_CST) == 0) {
+                AkInt32 iCount = pItem->m_uArg;
+                if (iCount > 0) {
+                    pItem->m_uArg = iCount - 1;
+                } else {
+                    pItem->m_uTop = pItem->m_uSize;
+                }
+            }
+        }
+        // Blocks in use to the front: the last unchecked block is swapped forward unless it is empty.
+        AkInt32 iFirst = 0;
+        AkUInt32 uEnd = uLength;
+        for (;;) {
+            AkInt32 iLast = uEnd - 1;
+            if (iLast < iFirst) {
+                break;
+            }
+            TUnk_96C4C0Item* pLast = rPool[iLast];
+            if (pLast->m_uTop == pLast->m_uSize) {
+                uEnd--;
+            } else {
+                rPool[iLast] = rPool[iFirst];
+                rPool[iFirst] = pLast;
+                iFirst++;
+            }
+        }
+    }
+    rPool.m_lock.UnlockWrite();
+}
+
+// fn_710096CE40 (the allocation over these blocks), fn_710096CC40 and Malign / Realloc are in the lane's wip: the
+// first two read the thread-local block table (the linker relaxed the original's TLS descriptor sequence), and
+// Malign / Realloc match only once fn_710096CE40 is defined here (dead-argument elimination drops the name it never
+// reads).
+// Malloc is the key function: it emits the vtable, the deleting destructor (fn_710096D200) and Free (fn_710096D210),
+// which are identical. Malloc itself differs by one word (`mov x4, x2`, the name the original's call drops).
+void* TUnk_E53E80::Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) {
+    return fn_710096CE40(m_poolId, m_iArg, in_uSize, 4, in_pszFile);
+}
+
 void* TUnk_E53E80::ReallocAligned(void* in_pMemAddress, size_t in_uSize, size_t in_uAlignment, const char* in_pszFile,
                                   AkUInt32 in_uLine) {
     void* pNew = fn_710096CE40(m_poolId, m_iArg, in_uSize, in_uAlignment, in_pszFile);
@@ -86,4 +161,3 @@ void* TUnk_E53E80::ReallocAligned(void* in_pMemAddress, size_t in_uSize, size_t 
     }
     return pNew;
 }
-

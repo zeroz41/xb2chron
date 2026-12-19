@@ -50,6 +50,7 @@ turns up, and gate the build as for any other change.
 | `strict_call_attrs_sink.json` | | SimplifyCFG sinks two calls into one only when their attributes are equal, as LLVM 19 did, not when they merely intersect (a call on `data + ofs` and one on `nullptr` stay two calls: `nonnull` vs none) |
 | `no_select_opt_add_sub.json` | | the select optimizer treats an `add` or `sub` of an extended bool as arithmetic, not as a select, as LLVM 19 did, so a binary search's step keeps `cset`/`csinc` (`csinc w9, w9, w12, hs`), not a branch around `add w9, w12, #1` and `sub w8, w8, #1` |
 | `no_sub_borrow_sbc.json` | | `x - (a < b)` (unsigned) stays `cset w13, lo` and `sub w12, w8, w13`, as LLVM 19 to 21 did, not `sbc w12, w8, wzr` on the compare's flags |
+| `no_uitofp_trunc_nuw_fold.json` | | an unsigned truncation of a 64-bit value whose high half is known zero converts to float from the 32-bit register, as LLVM 19 did (`lsr x8, x9, #33`, `ucvtf s0, w8, #31`), not from the 64-bit one (`ucvtf s0, x8, #31`): DAGCombiner's `(uint_to_fp (trunc nuw x)) -> (uint_to_fp x)` never happens |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 | `piecewise_construct_inline.json` | libc++ 19.1.7 `__utility/piecewise_construct.h` | `std::piecewise_construct` is an inline variable before C++17 too, as the SDK's copy has it: one object reached through the GOT, not a local copy in every unit (map and unordered_map `operator[]`, `try_emplace`) |
 

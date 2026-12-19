@@ -9,7 +9,7 @@
 
 TUnk_E5BE48::~TUnk_E5BE48() {
     if (m_pCaptureFile) {
-        fn_7100A039A0(m_pCaptureFile);
+        m_pCaptureFile->fn_7100A039A0();
     }
 }
 
@@ -19,6 +19,11 @@ void TUnk_E5BE48::fn_7100A3C5B0(AkAudioBuffer* in_pBuffer) {
 
 bool TUnk_E5BE48::fn_7100A3C5D0() {
     return m_pCaptureFile != 0;
+}
+
+void TUnk_E5BE48::fn_7100A3C5E0() {
+    AkUInt32 uSize = m_buffer.MaxFrames() * m_buffer.channelConfig.uNumChannels * sizeof(AkInt16);
+    m_pCaptureFile->fn_7100A03DB0(m_buffer.pData, uSize);
 }
 
 AKRESULT TUnk_A3FA40::fn_7100A3C9B0(const AkReal32* in_pfSpeakerAngles, AkUInt32 in_uNumAngles,
@@ -63,6 +68,36 @@ TUnk_A3FA40* fn_7100A3F360() {
     return 0;
 }
 
+TUnk_A3FA40* fn_7100A3FC40(AkUInt64 in_deviceID) {
+    AkUInt32 uDeviceID = (AkUInt32)(in_deviceID >> 32);
+    AkUInt32 uShareSet = (AkUInt32)in_deviceID;
+    if (uDeviceID == 0 && uShareSet == 0) {
+        TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst;
+        while (pDevice && !pDevice->m_bPrimary) {
+            pDevice = pDevice->m_pNextItem;
+        }
+        return pDevice;
+    }
+    if (uShareSet != 0) {
+        for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+            if (pDevice->GetOutputDeviceID() == in_deviceID) {
+                return pDevice;
+            }
+        }
+        if (uDeviceID != 0) {
+            return 0;
+        }
+    }
+    fn_7100A3E000(uShareSet, uDeviceID);
+    AkUInt64 deviceID = ((AkUInt64)uDeviceID << 32) | uShareSet;
+    for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+        if (pDevice->GetOutputDeviceID() == deviceID) {
+            return pDevice;
+        }
+    }
+    return 0;
+}
+
 AKRESULT fn_7100A40360(bool in_bSignaled, bool in_bArg1) {
     AKRESULT eResult = AK_Success;
     for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
@@ -96,6 +131,17 @@ void fn_7100A404A0() {
         __atomic_fetch_add(&g_uOutputRequests, 1, __ATOMIC_SEQ_CST);
         if (g_pAudioMgr) {
             g_pAudioMgr->WakeupEventsConsumer();
+        }
+    }
+}
+
+void fn_7100A400A0(const char* in_pszLabel, AkUInt32 in_uSize) {
+    char* pszLabel = static_cast<char*>(__builtin_alloca(in_uSize + 1));
+    memcpy(pszLabel, in_pszLabel, in_uSize);
+    pszLabel[in_uSize] = 0;
+    for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+        if (pDevice->m_pCapture && pDevice->m_pCapture->m_pCaptureFile) {
+            pDevice->m_pCapture->m_pCaptureFile->fn_7100A03E10(pszLabel, in_uSize);
         }
     }
 }
@@ -152,6 +198,12 @@ AkUInt32 TUnk_E5BCB0::fn_7100A405F0() {
     return 0;
 }
 
+AKRESULT TUnk_E5BCB0::fn_7100A40600(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) {
+    out_uValue = m_pDevice->m_uValue;
+    out_rRecord = m_pDevice->GetRecord();
+    return AK_Success;
+}
+
 
 AKRESULT TUnk_E5BCB0::fn_7100A40630(const void* in_pSource, AkChannelConfig in_inputConfig,
                                     AkChannelConfig in_outputConfig, AkReal32* out_pVolumes) {
@@ -204,8 +256,87 @@ AkUInt32 TUnk_E5BD60::fn_7100A40720() {
     return 0;
 }
 
+AKRESULT TUnk_E5BD60::fn_7100A40730(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) {
+    out_uValue = m_pDevice->m_uValue;
+    out_rRecord = m_pDevice->GetRecord();
+    return AK_Success;
+}
+
 
 AKRESULT TUnk_E5BD60::fn_7100A40760(const void* in_pSource, AkChannelConfig in_inputConfig,
                                     AkChannelConfig in_outputConfig, AkReal32* out_pVolumes) {
     return fn_7100A76BC0(in_pSource, in_inputConfig, in_outputConfig, 0, &m_pDevice->m_panner, out_pVolumes);
+}
+
+void TUnk_ABF600Record::fn_7100A40A90() {
+    fn_7100A40B10();
+    TermItems();
+    TermBuffer();
+}
+
+void TUnk_ABF600Record::fn_7100A40B10() {
+    fn_710096C3B0(16, m_pScratch);
+    m_pScratch = 0;
+}
+
+void TUnk_ABF600Record::fn_7100A40B40(AkUInt32 in_uSize) {
+    m_pScratch = fn_710096C370(16, in_uSize);
+}
+
+TUnk_A3D560Item::~TUnk_A3D560Item() {
+    if (m_pContext) {
+        m_pContext->fn_7100A126C0();
+        if (m_pContext) {
+            AkDelete(0, m_pContext);
+        }
+        m_pContext = 0;
+    }
+    if (m_pPluginContext) {
+        AkDelete(0, m_pPluginContext);
+        m_pPluginContext = 0;
+    }
+}
+
+AKRESULT TUnk_A3FA40::fn_7100A3D760(AkUInt8 in_index, AkUInt32 in_uUsers) {
+    TUnk_A3D560Item* pItem;
+    if (in_uUsers) {
+        bool bExists;
+        pItem = m_effects.Set(in_index, bExists);
+        if (!pItem) {
+            return AK_InsufficientMemory;
+        }
+    } else {
+        pItem = m_effects.Exists(in_index);
+        if (!pItem) {
+            return AK_Success;
+        }
+    }
+    pItem->m_uUsers = in_uUsers;
+    return fn_7100A3D840(pItem);
+}
+
+AKRESULT TUnk_A3FA40::fn_7100A3DCA0(AkUInt8 in_index) {
+    bool bExists;
+    TUnk_A3D560Item* pItem = m_effects.Set(in_index, bExists);
+    if (!pItem) {
+        return AK_InsufficientMemory;
+    }
+    AKRESULT eResult = fn_7100A3D840(pItem);
+    if (pItem->IsUnused()) {
+        m_effects.Unset(in_index);
+    }
+    return eResult;
+}
+
+void TUnk_A3FA40::fn_7100A3DDE0(AkUInt8 in_index, bool in_bValue) {
+    TUnk_A3D560Item* pItem;
+    if (in_bValue) {
+        bool bExists;
+        pItem = m_effects.Set(in_index, bExists);
+    } else {
+        pItem = m_effects.Exists(in_index);
+    }
+    if (pItem) {
+        pItem->m_bEnabled = in_bValue;
+    }
 }

@@ -52,7 +52,8 @@ public:
         bool pad_d;                   // GetShootBulletNum returns it
         bool pad_e;                   // while set AddSirenSpGaugeRate also sets the party gauge
         unsigned char pad_f;
-        signed char pad_10;           // the BattleCharacter's byte at 0xEEF; 93 after a reset (Switch 2; Switch 1 had 90)
+        // the character's m_voiceIndex (the name is not the original's);
+        signed char m_voiceIndex;  // 93 after a reset (Switch 2; Switch 1 had 90)
         unsigned char m_level;        // indexes m_params' level arrays
         unsigned char pad_12_0 : 1;   // while set the side's damage/gauge rates are 0
         unsigned char pad_12_1 : 1;   // while set the gauge rate is multiplied by m_gaugeBonus
@@ -65,7 +66,7 @@ public:
             pad_c = 1;
             pad_d = false;
             m_handle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-            pad_10 = 93;
+            m_voiceIndex = 93;
             m_level = 0;
             pad_12_0 = 0;
             pad_12_1 = 0;
@@ -75,7 +76,7 @@ public:
             pad_d = false;
             pad_c = 1;
             m_handle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-            pad_10 = 93;
+            m_voiceIndex = 93;
             m_level = 0;
             pad_12_0 = 0;
             pad_12_1 = 0;

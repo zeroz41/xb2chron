@@ -28,7 +28,7 @@ public:
         // 2: on a circle (GmkSquad::seqInit takes the member count from the squad's CreateInfo); 1: the gimmick
         // set's squad members from m_firstMember to m_lastMember
         int m_memberDefType;
-        float m_radius;     // 0x4: the circle's (scaled by the squad's pad_2c)
+        float m_radius;     // 0x4: the circle's (scaled by the squad's m_scale)
         int m_firstMember;  // 0x8
         int m_lastMember;   // 0xc
     };

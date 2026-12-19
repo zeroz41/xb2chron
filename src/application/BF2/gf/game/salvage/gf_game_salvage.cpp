@@ -688,9 +688,9 @@ GfGameSalvage::AnimationType GfGameSalvage::getClimbAnimationType() const {
     return m_climbAnimType;
 }
 
-void GfGameSalvage::playWireStart(float time, float param1, float param2) {
+void GfGameSalvage::playWireStart(float time, float holdTime, float closeTime) {
     if (m_pModel != nullptr) {
-        GfGameUtil::startWireWithClose(m_pModel->m_handle, m_pHandle, time, param1, param2,
+        GfGameUtil::startWireWithClose(m_pModel->m_handle, m_pHandle, time, holdTime, closeTime,
                                        m_climbAnimType == AnimationType(6));
     }
 }

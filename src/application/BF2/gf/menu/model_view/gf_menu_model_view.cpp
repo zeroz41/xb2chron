@@ -85,7 +85,7 @@ void GfMenuModelView::addDriverObject(unsigned int id, const fw::Transform& tran
     } else if (s <= -1.0f) {
         s = -1.0f;
     }
-    param.pad_70.y = mm::asin(s);
+    param.m_initialRot.y = mm::asin(s);
     float xx = q.x * x2;
     float xy = q.x * y2;
     float zz = q.z * z2;
@@ -93,17 +93,17 @@ void GfMenuModelView::addDriverObject(unsigned int id, const fw::Transform& tran
     float yz = q.y * z2;
     float wx = q.w * x2;
     float yy = q.y * y2;
-    if (param.pad_70.y < 1.57079637f) {
-        if (param.pad_70.y > -1.57079637f) {
-            param.pad_70.x = ::atan2f(wx + yz, 1.0f - (xx + yy));
-            param.pad_70.z = ::atan2f(xy + wz, 1.0f - (zz + yy));
+    if (param.m_initialRot.y < 1.57079637f) {
+        if (param.m_initialRot.y > -1.57079637f) {
+            param.m_initialRot.x = ::atan2f(wx + yz, 1.0f - (xx + yy));
+            param.m_initialRot.z = ::atan2f(xy + wz, 1.0f - (zz + yy));
         } else {
-            param.pad_70.x = -::atan2f(xy - wz, 1.0f - (xx + zz));
-            param.pad_70.z = 0.0f;
+            param.m_initialRot.x = -::atan2f(xy - wz, 1.0f - (xx + zz));
+            param.m_initialRot.z = 0.0f;
         }
     } else {
-        param.pad_70.x = ::atan2f(xy - wz, 1.0f - (xx + zz));
-        param.pad_70.z = 0.0f;
+        param.m_initialRot.x = ::atan2f(xy - wz, 1.0f - (xx + zz));
+        param.m_initialRot.z = 0.0f;
     }
     param.m_hasTransform = true;
     GF_OBJ_HANDLE* handle = GfObjFactory::createDriver(param);
@@ -130,7 +130,7 @@ void GfMenuModelView::addBladeObject(unsigned int id, const fw::Transform& trans
     } else if (s <= -1.0f) {
         s = -1.0f;
     }
-    param.pad_70.y = mm::asin(s);
+    param.m_initialRot.y = mm::asin(s);
     float xx = q.x * x2;
     float xy = q.x * y2;
     float zz = q.z * z2;
@@ -138,17 +138,17 @@ void GfMenuModelView::addBladeObject(unsigned int id, const fw::Transform& trans
     float yz = q.y * z2;
     float wx = q.w * x2;
     float yy = q.y * y2;
-    if (param.pad_70.y < 1.57079637f) {
-        if (param.pad_70.y > -1.57079637f) {
-            param.pad_70.x = ::atan2f(wx + yz, 1.0f - (xx + yy));
-            param.pad_70.z = ::atan2f(xy + wz, 1.0f - (zz + yy));
+    if (param.m_initialRot.y < 1.57079637f) {
+        if (param.m_initialRot.y > -1.57079637f) {
+            param.m_initialRot.x = ::atan2f(wx + yz, 1.0f - (xx + yy));
+            param.m_initialRot.z = ::atan2f(xy + wz, 1.0f - (zz + yy));
         } else {
-            param.pad_70.x = -::atan2f(xy - wz, 1.0f - (xx + zz));
-            param.pad_70.z = 0.0f;
+            param.m_initialRot.x = -::atan2f(xy - wz, 1.0f - (xx + zz));
+            param.m_initialRot.z = 0.0f;
         }
     } else {
-        param.pad_70.x = ::atan2f(xy - wz, 1.0f - (xx + zz));
-        param.pad_70.z = 0.0f;
+        param.m_initialRot.x = ::atan2f(xy - wz, 1.0f - (xx + zz));
+        param.m_initialRot.z = 0.0f;
     }
     param.m_hasTransform = true;
     param.m_fadeIn = true;
@@ -176,7 +176,7 @@ void GfMenuModelView::addEnemyObject(unsigned int id, const fw::Transform& trans
     } else if (s <= -1.0f) {
         s = -1.0f;
     }
-    param.pad_70.y = mm::asin(s);
+    param.m_initialRot.y = mm::asin(s);
     float xx = q.x * x2;
     float xy = q.x * y2;
     float zz = q.z * z2;
@@ -184,17 +184,17 @@ void GfMenuModelView::addEnemyObject(unsigned int id, const fw::Transform& trans
     float yz = q.y * z2;
     float wx = q.w * x2;
     float yy = q.y * y2;
-    if (param.pad_70.y < 1.57079637f) {
-        if (param.pad_70.y > -1.57079637f) {
-            param.pad_70.x = ::atan2f(wx + yz, 1.0f - (xx + yy));
-            param.pad_70.z = ::atan2f(xy + wz, 1.0f - (zz + yy));
+    if (param.m_initialRot.y < 1.57079637f) {
+        if (param.m_initialRot.y > -1.57079637f) {
+            param.m_initialRot.x = ::atan2f(wx + yz, 1.0f - (xx + yy));
+            param.m_initialRot.z = ::atan2f(xy + wz, 1.0f - (zz + yy));
         } else {
-            param.pad_70.x = -::atan2f(xy - wz, 1.0f - (xx + zz));
-            param.pad_70.z = 0.0f;
+            param.m_initialRot.x = -::atan2f(xy - wz, 1.0f - (xx + zz));
+            param.m_initialRot.z = 0.0f;
         }
     } else {
-        param.pad_70.x = ::atan2f(xy - wz, 1.0f - (xx + zz));
-        param.pad_70.z = 0.0f;
+        param.m_initialRot.x = ::atan2f(xy - wz, 1.0f - (xx + zz));
+        param.m_initialRot.z = 0.0f;
     }
     param.m_hasTransform = true;
     param.m_fadeIn = false;

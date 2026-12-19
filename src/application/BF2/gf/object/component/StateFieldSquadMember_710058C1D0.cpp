@@ -79,25 +79,25 @@ void StateFieldIdle::enter(GfComBehaviorEnemy* owner, ai::State* prev) {
         setup = mm::mtl::rttiCast<GfObjSetupEnemy>(info->m_setup);
     }
     if (static_cast<int>(setup->m_actMoveId) > 0) {
-        pad_5c = -1.0f;
+        m_idleTime = -1.0f;
         unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
         int actMoveId = setup->m_actMoveId;
         for (int i = 0; i < 5; i++) {
             if (s_idleTimeColumns[i].m_stateId == id) {
                 if (s_idleTimeColumns[i].m_name != nullptr) {
-                    pad_5c = Bdat::getValCheckU8(fp, s_idleTimeColumns[i].m_name, actMoveId);
+                    m_idleTime = Bdat::getValCheckU8(fp, s_idleTimeColumns[i].m_name, actMoveId);
                 }
                 break;
             }
         }
     } else {
-        pad_5c = 0.0f;
+        m_idleTime = 0.0f;
     }
     if (cmdName.length() != 0) {
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner->getObj()->m_handle, cmdName.m_str));
     }
     owner->m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0), *owner);
-    pad_58 = 0.0f;
+    m_idleElapsed = 0.0f;
     bool isFlyInsect = owner->isFlyInsect();
     pad_18 = isFlyInsect ? 2 : 1;
     m_seq = (id == 1 && isFlyInsect) ? &StateFieldIdle::seqFlyInsectIdle : &StateFieldIdle::seqOthersIdle;
@@ -116,7 +116,7 @@ void StateFieldIdle::seqFlyInsectIdle(GfComBehaviorEnemy& owner, const fw::Updat
         owner.m_field.moveToGoal(dt);
     }
     if (owner.m_field.isArrivedToGoal()) {
-        pad_58 = pad_5c;
+        m_idleElapsed = m_idleTime;
     }
 }
 
@@ -147,15 +147,15 @@ void StateFieldIdle::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
         !m_execCmd.m_done) {
         return;
     }
-    if (m_execCmd.m_executed && pad_5c < 0.0f) {
+    if (m_execCmd.m_executed && m_idleTime < 0.0f) {
         if (GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             if (const char* name = asmCom->getStateName(AnimLayer(0))) {
-                asmCom->getPlaybackTime(name, &pad_5c);
+                asmCom->getPlaybackTime(name, &m_idleTime);
             }
         }
     }
-    pad_58 += info.m_deltaTime;
-    if ((pad_5c != 0.0f && pad_5c <= pad_58) || (owner->m_reqChangeBattleAfterIdle && m_stateID != 1)) {
+    m_idleElapsed += info.m_deltaTime;
+    if ((m_idleTime != 0.0f && m_idleTime <= m_idleElapsed) || (owner->m_reqChangeBattleAfterIdle && m_stateID != 1)) {
         if (owner->isStateCondMatch(static_cast<STATE_ID>(14))) {
             requestState(14);
         } else {

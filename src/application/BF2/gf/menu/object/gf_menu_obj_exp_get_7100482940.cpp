@@ -371,40 +371,47 @@ void GfMenuObjExTips::PageListener::reciveEvent(const ui::EventData& event, unsi
     }
 }
 
+// the title's open (event 1): fades in its content, then slides in its index and explanation (the name is not the
+// original's: the original inlines it, its controls' locals taking the frame's first slots)
+static void startTitleOpenCtrls(ui::UIObjectAcc& acc) {
+    unsigned int content = acc.searchChild("LAY_title_content");
+    if (content != 0) {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 1;
+        param.m_time = GfMenuObjUtil::getPresetCtrlTime(6);
+        param.m_eventId = 0;
+        param.m_delay = 0.2666f;
+        GfMenuObjUtil::startCtrl(content, param, nullptr);
+    }
+    unsigned int index = acc.searchChild("LAY_title_index");
+    if (index != 0) {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_lr";
+        param.m_motion = "fade_in_l_early";
+        param.m_delay = 0.4f;
+        param.m_eventId = 1;
+        param.m_setDefault = true;
+        GfMenuObjUtil::startCtrl(index, param, nullptr);
+    }
+    unsigned int explanation = acc.searchChild("LAY_title_explanation");
+    if (explanation != 0) {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_lr";
+        param.m_motion = "fade_in_l_early";
+        param.m_delay = 0.2666f;
+        param.m_setDefault = true;
+        GfMenuObjUtil::startCtrl(explanation, param, nullptr);
+    }
+}
+
 void GfMenuObjExTips::TitleListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
     case 1: {
         acc.setDisp(true);
-        unsigned int content = acc.searchChild("LAY_title_content");
-        if (content != 0) {
-            GfMenuObjUtil::CtrlParam param;
-            param.m_methods = 1;
-            param.m_time = GfMenuObjUtil::getPresetCtrlTime(6);
-            param.m_delay = 0.2666f;
-            GfMenuObjUtil::startCtrl(content, param, nullptr);
-        }
-        unsigned int index = acc.searchChild("LAY_title_index");
-        if (index != 0) {
-            GfMenuObjUtil::CtrlParam param;
-            param.m_methods = 0x10000000;
-            param.m_motionLib = "cmn_fade_motion_lr";
-            param.m_motion = "fade_in_l_early";
-            param.m_setDefault = true;
-            param.m_eventId = 1;
-            param.m_delay = 0.4f;
-            GfMenuObjUtil::startCtrl(index, param, nullptr);
-        }
-        unsigned int explanation = acc.searchChild("LAY_title_explanation");
-        if (explanation != 0) {
-            GfMenuObjUtil::CtrlParam param;
-            param.m_methods = 0x10000000;
-            param.m_motionLib = "cmn_fade_motion_lr";
-            param.m_motion = "fade_in_l_early";
-            param.m_setDefault = true;
-            param.m_delay = 0.2666f;
-            GfMenuObjUtil::startCtrl(explanation, param, nullptr);
-        }
+        startTitleOpenCtrls(acc);
         m_owner->fn_71004830A0(0);
         break;
     }

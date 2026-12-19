@@ -89,12 +89,22 @@ public:
     // fn_7100A45C20 increments it; role unproven).
     static AkUInt32 s_uVirtualCount;
     static AkUInt32 s_uCountB;  // lbl_71011CBAAC (proposed name; role unproven)
+    // lbl_71011CBAB0 (proposed name): the most dangerous virtual voices (fn_71009D2B70 sets it, this unit's init
+    // fn_7100A92540 clears it; inferred the SDK's max dangerous virtual voices limit).
+    static AkUInt32 s_uMaxDangerousVoices;
     // lbl_71011CBAB8 (proposed name): the limiters with voices, sorted by their key (fn_7100A94AA0 adds one through
     // fn_7100A94C80, the sorted insert).
     static AkNodeGrowArray<TUnk_1CBAC8*> s_limiters;
+    // lbl_71011CBAC8 (proposed name): the global limiter every voice is added to first (fn_7100A42980; this unit's
+    // static constructor sets its most to 256; not defined in source yet).
+    static TUnk_1CBAC8 s_globalLimiter;
 };
 
 // Called by fn_7100A9DE40 each frame before the voice jobs (not written; role unproven).
 void fn_7100A94BA0();
+
+// lbl_71011CBAF8 (proposed name, not the original's): set by the nodes (fn_7100A4C710, fn_7100A4C5F0) when their
+// voices must be counted again; fn_7100A94BA0 then recounts every voice in the limiters and clears it.
+extern bool g_bVoiceRecountPending;
 
 #endif

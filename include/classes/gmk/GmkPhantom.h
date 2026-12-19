@@ -36,16 +36,9 @@ public:
         IGmkPhantomEventListener* m_listener;   // 0x40: create(gmk, listener, bool)'s listener
         bool m_flag;                            // 0x48: create(gmk, listener, bool)'s bool
     };
-    // 1.0.0 has it out of line (GmkPhantom(CreateInfo const*): these stores, create when given one, then the link);
-    // 3.0.1 inlines it into the gimmicks that embed one (construct_n<GmkSe>)
-    GmkPhantom() {
-        m_stateWord = 0;
-        m_coliObject = nullptr;
-        m_name = nullptr;
-        GmkPhantomManager::get()->m_phantoms.push_back(*this);
-    }
-    // out of line (0x710066B9D0): the Switch 2 gimmicks that embed one construct it with none
-    explicit GmkPhantom(const CreateInfo* info);
+    // out of line (0x710066B9D0): these stores, create when given one, then the link. The Switch 2 gimmicks that
+    // embed one construct it with none, GmkElevator's array too (four calls with a null info: the default argument)
+    explicit GmkPhantom(const CreateInfo* info = nullptr);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GmkPhantom();  // slot 1
     void create(const CreateInfo& info);

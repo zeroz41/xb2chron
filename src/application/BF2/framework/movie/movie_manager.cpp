@@ -400,14 +400,16 @@ void MovieManager::bkgHomeMenu(bool enter) {
         m_movie->doHomeMenu(true);
         return;
     }
-    if (m_homeMenu) {
+    if (!m_homeMenu) {
+        if (!m_movie->ispause()) {
+            m_movie->doHomeMenu(true);
+            m_movie->doHomeMenu(false);
+        }
+    } else {
         m_movie->doHomeMenu(false);
         if (m_homeMenuPaused) {
             m_movie->pause();
         }
-    } else if (!m_movie->ispause()) {
-        m_movie->doHomeMenu(true);
-        m_movie->doHomeMenu(false);
     }
     m_homeMenu = false;
 }

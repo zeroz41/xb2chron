@@ -542,12 +542,12 @@ void ChallengeBattleManager::DropLoseEtherCube() {
     info.m_angle = angle;
     info.m_angleRange = range;
     gf::GfDropitemInfo item;
-    item.pad_0x0 = 0;
-    item.pad_0x4 = 10;
-    item.pad_0x5 = 100;
-    item.pad_0x8 = 0;
-    item.pad_0xc = 10;
-    item.pad_0x10 = 0.0f;
+    item.m_itemId = 0;
+    item.m_count = 10;
+    item.m_weight = 100;
+    item.m_gold = 0;
+    item.m_etherCube = 10;
+    item.m_setupValue = 0.0f;
     info.m_items.push_back(item);
     gf::GfFobjDropitem::emitDropitems(info);
 }

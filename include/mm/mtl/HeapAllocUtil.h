@@ -117,9 +117,9 @@ pool_t heap_add_pool(heap_t heap, void* memory, unsigned long bytes);
 void heap_remove_pool(heap_t heap, pool_t pool);
 void* heap_malloc(heap_t heap, unsigned long size);
 void* heap_memalign(heap_t heap, unsigned long alignment, unsigned long size);
-void heap_free(heap_t heap, void* memory);
-void* heap_realloc(heap_t heap, void* memory, unsigned long size);
-bool valid_ptr(pool_t pool, const void* memory);
+void heap_free(heap_t heap, void* ptr);
+void* heap_realloc(heap_t heap, void* ptr, unsigned long size);
+bool valid_ptr(pool_t pool, const void* ptr);
 
 }  // namespace HeapAllocUtil
 

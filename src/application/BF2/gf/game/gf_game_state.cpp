@@ -24,6 +24,7 @@
 #include "classes/gf/StateChainAttack.h"
 #include "classes/gf/StateArtsMovie.h"
 #include "classes/gf/StateResetBlade.h"
+#include "classes/gf/StateMPlusFieldGimmick.h"
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfGameEnv.h"
@@ -46,7 +47,7 @@ GfGameState::~GfGameState() {}
 void GfGameState::build(const GfSetupParam& param) {
 #line 434
     GfGameState* gameState = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameState();
-    gameState->m_fsm.beginSetup(gameState, 25);
+    gameState->m_fsm.beginSetup(gameState, 26);
     gameState->m_fsm.registerState<StateGfInitialize>(1);
     gameState->m_fsm.registerState<StateGfDestroy>(2);
     gameState->m_fsm.registerState<StateControl>(3);
@@ -70,6 +71,7 @@ void GfGameState::build(const GfSetupParam& param) {
     gameState->m_fsm.registerState<StateChainAttack>(22);
     gameState->m_fsm.registerState<StateArtsMovie>(23);
     gameState->m_fsm.registerState<StateResetBlade>(24);
+    gameState->m_fsm.registerState<StateMPlusFieldGimmick>(25);
     gameState->m_fsm.endSetup();
     gameState->m_fsm.setState(1);
 }
@@ -325,5 +327,14 @@ inline const char* StateResetBlade::getName() const {
 inline void StateResetBlade::onEnter(void* owner, ai::State* prev) {}
 inline void StateResetBlade::onLeave(void* owner, ai::State* next) {}
 inline void StateResetBlade::onStep(void* owner, const void* arg) {}
+
+inline const char* StateMPlusFieldGimmick::getName() const {
+    return "StateMPlusFieldGimmick";
+}
+inline void StateMPlusFieldGimmick::onEnter(void* owner, ai::State* prev) {
+    GfGameState::get()->m_stateFlags = 0x8001;
+}
+inline void StateMPlusFieldGimmick::onLeave(void* owner, ai::State* next) {}
+inline void StateMPlusFieldGimmick::onStep(void* owner, const void* arg) {}
 
 }  // namespace gf

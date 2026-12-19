@@ -255,12 +255,15 @@ public:
                                  mtl::ALLOC_HANDLE (*handle2)());
     static void setUserFileFunc(void* (*load)(const char*, int&), void (*release)(void*));
     static void setUserOutputString(void (*print)(const char*), void (*warn)(const char*));
-    static void setUserDrFunc(void* (*a)(const void*, int, const char*, int, const void*, int), void (*b)(void*),
-                              void* (*c)(unsigned int, int), void (*d)(unsigned int, void*), void (*e)(void*, void*),
-                              void (*f)(void*, void*), void (*g)(void*, void*), void (*h)(void*, float),
-                              void (*i)(void*, void*), void (*j)(unsigned int, void*, void*),
-                              void (*k)(unsigned int, void*, void*), void (*l)(unsigned int, void*, void*),
-                              void (*m)(void*), void* (*n)(int, int), void (*o)(void*));
+    static void setUserDrFunc(void* (*createMdl)(const void*, int, const char*, int, const void*, int),
+                              void (*deleteMdl)(void*), void* (*createLgt)(unsigned int, int),
+                              void (*deleteLgt)(unsigned int, void*), void (*setMdlPos)(void*, void*),
+                              void (*setMdlMatrix)(void*, void*), void (*setMdlColor)(void*, void*),
+                              void (*setMdlAlpha)(void*, float), void (*setMdlSpd)(void*, void*),
+                              void (*setLgtPos)(unsigned int, void*, void*),
+                              void (*setLgtMatrix)(unsigned int, void*, void*),
+                              void (*setLgtParam)(unsigned int, void*, void*), void (*debugRenderer)(void*),
+                              void* (*createGrp)(int, int), void (*destroyGrp)(void*));
 
     // 1.0.0's clear(), which 3.0.1 only inlines into init
     void clear() {

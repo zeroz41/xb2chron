@@ -73,7 +73,7 @@ public:
     // a point light's entry in pntLight's buffer (0x30 bytes; stockPntList; the names are not the original's)
     struct PntLightEntry {
         float color[3];  // 0x0
-        float param2;    // 0xC
+        float lightParam2;  // 0xC
         float pos[3];    // 0x10, in view space
         float size;      // 0x1C
         float invSize;   // 0x20
@@ -84,7 +84,7 @@ public:
     // a spot light's entry in sptLight's buffer (0x40 bytes; stockSptList; the names are not the original's)
     struct SptLightEntry {
         float color[3];    // 0x0
-        float param2;      // 0xC
+        float lightParam2;  // 0xC
         float pos[3];      // 0x10, in view space
         float size;        // 0x1C
         float cosOuter;    // 0x20, cos of half the angle

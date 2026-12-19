@@ -567,20 +567,20 @@ BgmEvent::BgmEvent(GfFieldBgm* fieldBgm)
 
 void BgmEvent::updatePlaying(const fw::UpdateInfo& info) {
     GfEvtBgm* evtBgm = GfEvtBgm::sys();
-    if (evtBgm->m_setup.pad_64) {
+    if (evtBgm->m_setup.m_useVolume) {
         m_fadeScale = evtBgm->m_setup.m_volume;
     }
     const char* name = evtBgm->m_setup.m_name.m_str;
     if (evtBgm != nullptr && strcmp(m_conds[0].m_bgmFileName.m_str, name) != 0) {
         float time;
         if (GfManager::isExecModeThater()) {
-            if (evtBgm->m_setup.pad_62 && evtBgm->m_setup.pad_61) {
+            if (evtBgm->m_setup.m_useFadeTime && evtBgm->m_setup.m_handOver) {
                 time = 1.0f;
             } else {
-                time = m_setup.pad_62 ? m_setup.pad_4c : 0.5f;
+                time = m_setup.m_useFadeTime ? m_setup.m_fadeTime : 0.5f;
             }
         } else {
-            time = m_setup.pad_62 ? m_setup.pad_4c : 0.5f;
+            time = m_setup.m_useFadeTime ? m_setup.m_fadeTime : 0.5f;
         }
         stopBGM(time);
     } else if (!m_playing && evtBgm->isPlayBgm()) {
@@ -602,8 +602,8 @@ void BgmEvent::beginPlay() {
     addVolumeFade(_gffsn::bgmvolStop, 1.0f, 20.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeLeaveGame, 1.0f, 99.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeDeadSequence, 2.0f, 99.0f, true);
-    addVolumeFade(_gffsn::bgmvolFadeDisableEventBgm, evtBgm->m_setup.pad_62 ? evtBgm->m_setup.pad_4c : 0.5f,
-                  evtBgm->m_setup.pad_63 ? evtBgm->m_setup.m_volumeTime : 0.5f, true);
+    addVolumeFade(_gffsn::bgmvolFadeDisableEventBgm, evtBgm->m_setup.m_useFadeTime ? evtBgm->m_setup.m_fadeTime : 0.5f,
+                  evtBgm->m_setup.m_useVolumeTime ? evtBgm->m_setup.m_volumeTime : 0.5f, true);
     mm::mtl::FixStr<64> name;
     if (evtBgm->m_setup.m_noBgm) {
         BgmTrack* current = GfFieldBgm::sys()->getCurrentPlayBgmTrack();
@@ -620,10 +620,10 @@ void BgmEvent::beginPlay() {
     if (name.length() == 0) {
         name = evtBgm->m_setup.m_name;
     }
-    if (evtBgm->m_setup.pad_64) {
+    if (evtBgm->m_setup.m_useVolume) {
         m_fadeScale = evtBgm->m_setup.m_volume;
     }
-    m_playTime = evtBgm->m_setup.pad_50;
+    m_playTime = evtBgm->m_setup.m_playTime;
     if (name.length() != 0) {
         if (strcmp(m_playBgmName.m_str, name.m_str) == 0) {
             return;
@@ -668,7 +668,7 @@ bool BgmTrack::makePlayFileName(mm::mtl::FixStr<64>& name) const {
 }
 
 void BgmEvent::checkStopByHandOver() {
-    if (!GfEvtBgm::sys()->m_setup.pad_61) {
+    if (!GfEvtBgm::sys()->m_setup.m_handOver) {
         return;
     }
     if (!BgmTrack::isPlaying()) {

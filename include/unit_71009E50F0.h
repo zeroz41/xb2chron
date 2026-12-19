@@ -7,6 +7,9 @@
 #include "unit_71009CCCF0.h"  // TUnk_9CD6A0 (a note), TUnk_MidiEvent
 #include "unit_7100A35800.h"  // TUnk_A38D40
 
+class TUnk_A54640;  // unit_7100A54B80.h
+#include "unit_7100A06DD0.h"  // TUnk_A06E20 (the continuation list)
+
 // Wwise (Audiokinetic) 2024.1 play actions, no symbols or RTTI: known by their tables only (lbl_7100E58490,
 // lbl_7100E58418); the names are not the original's.
 
@@ -21,6 +24,9 @@ struct TUnk_HistArray {
 // per level telling whether that level continues; lead, inferred: the SDK's PlayHistory). Role names, not the
 // original's.
 struct TUnk_PlayHistory {
+    // No level continues (inline in TUnk_E58418's constructor, whose body empties the path).
+    TUnk_PlayHistory() : m_uArrayIsContinuous(0) {}
+
     TUnk_HistArray m_histArray;      // +0x0
     AkUInt32 m_uArrayIsContinuous;   // +0x44: bit n for level n
 };
@@ -32,6 +38,12 @@ class TUnk_ContinueItem;
 // The MIDI event a play-and-continue action is given with its note (12 bytes: the event, then a word; lead, inferred:
 // the SDK's AkMidiEventEx). Role names, not the original's.
 struct TUnk_PlayMidiEvent {
+    // No event, channel 0xFF (inline in TUnk_E58418's constructor).
+    TUnk_PlayMidiEvent() {
+        m_event.m_byType = 0;
+        m_event.m_byChan = 0xFF;
+    }
+
     TUnk_MidiEvent m_event;  // +0x0
     AkUInt32 m_uExtra;       // +0x8 (role unknown)
 };
@@ -62,6 +74,11 @@ public:
 // this unit. Role names, not the original's.
 class TUnk_E58418 : public TUnk_E58490 {
 public:
+    // fn_71009E4790 (out of line: the factory calls it). Holds a reference on the continuation list
+    // (lead, inferred: the SDK's CAkActionPlayAndContinue(AkActionType, CAkSmartPtr<CAkContinuationList>&)).
+    TUnk_E58418(AkUInt16 in_eActionType, TUnk_A06E20Ptr& io_rContList);
+    // A new one from pool 1 (fn_71009E4A70; lead, inferred: CAkActionPlayAndContinue::Create).
+    static TUnk_E58418* fn_71009E4A70(AkUInt16 in_eActionType, TUnk_A06E20Ptr& io_rContList);
     // fn_71009E4840 (D0 fn_71009E4A40): gives the transitions back, drops the references it holds (not written).
     virtual ~TUnk_E58418();
     // Slot 12 (fn_71009E50B0): its own path (m_playHistory's array).
@@ -78,8 +95,8 @@ public:
     void fn_71009E51B0(AkUInt32 in_uKind, TUnk_9CD6A0* in_pNote, const TUnk_PlayMidiEvent& in_rEvent);
     // Copies in_rData into the +0x120 array (fn_71009E5280).
     void fn_71009E5280(const TUnk_A38D40& in_rData);
-    // True when in_pItem is in the +0x120 array (fn_71009E5290).
-    bool fn_71009E5290(TUnk_A38D40Item* in_pItem);
+    // True when in_pCtx is in the +0x120 array (fn_71009E5290).
+    bool fn_71009E5290(TUnk_E5B720* in_pCtx);
     AkUInt8 fn_71009E52A0();
     void fn_71009E52B0(bool in_bIsFirstPlay);
     // Keeps a fade-back record and its pause count; the delay notice is then not needed (fn_71009E52C0).
@@ -88,13 +105,25 @@ public:
     // Forgets the fade-back record if it is in_pFadeBack (fn_71009E52E0; the audio manager runs it on its 0x503
     // actions).
     void fn_71009E52E0(TUnk_ContinueItem* in_pFadeBack);
+    // Whether the pending action in_pPending of this play-and-continue action is to break on in_pNode for
+    // in_pGameObj (walks the +0x60 context stack; the audio manager's fn_71009E1BE0 and fn_71009E24C0 filter their
+    // 0x503 actions by it; role inferred, not written).
+    bool fn_71009E5380(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkActionPending* in_pPending);
     void fn_71009E5300();  // the playback state becomes 1
     // Gives the running transition back to the transition manager once it has reached its target (fn_71009E5310).
     void fn_71009E5310();
+    // Gives the held pause transition back (when there is a user) and takes in_pTransition in its place, adding
+    // in_pUser to its users; in_pUser is kept at m_pTransitionUser (fn_71009E4DF0; lead: SetPauseResumeTransition).
+    AKRESULT fn_71009E4DF0(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in_pUser);
+    // The same for the play/stop transition at m_pTransition (fn_71009E4E70; lead: SetPlayStopTransition).
+    AKRESULT fn_71009E4E70(TUnk_A90F80* in_pTransition, TUnk_E5C0D8* in_pUser);
 
     TUnk_A90F80* m_pPauseTransition;  // +0x40: given back by the destructor (role unproven)
     TUnk_A90F80* m_pTransition;       // +0x48 (role unproven)
-    AkUInt8 pad_50[0x18];
+    TUnk_A54640* m_pTickedPath;       // +0x50: handed to g_pTickedArray's fn_7100A56040 by the destructor (role unproven)
+    AkUInt32 m_uTickedState;          // +0x58: cleared by the constructor (role unproven)
+    AkUInt8 pad_5C[0x4];
+    TUnk_A06E20Ptr m_contList;        // +0x60: the continuation list (lead: m_spContList)
     TUnk_PlayHistory m_playHistory;   // +0x68
     AkUInt32 m_uSeqID;                // +0xB0 (role unproven)
     AkUInt8 pad_B4[0x4];
@@ -107,10 +136,22 @@ public:
     // +0xCE: set once the play no longer counts on the instigator (the destructor skips node slot 40 then); role
     // unproven.
     bool m_bInstigatorUncounted;
-    AkUInt8 pad_CF[0x11];
+    AkUInt8 pad_CF[0x1];
+    AkUInt32 m_uLoopValue;            // +0xD0: cleared by the constructor (role unproven)
+    AkUInt8 m_bLoopFlag : 1;          // +0xD4 bit 0: cleared by the constructor (role unproven)
+    AkUInt8 pad_D4_1 : 7;
+    AkUInt8 pad_D5[0x3];
+    AkUInt32 m_uCount;                // +0xD8: 1 from the constructor (role unproven)
+    AkUInt8 pad_DC[0x4];
     TUnk_E5C0D8* m_pTransitionUser;   // +0xE0: passed with the transitions given back (role unproven)
     TUnk_E54428* m_pInstigator;       // +0xE8: a reference is held
-    AkUInt8 pad_F0[0x18];
+    // +0xF0: pauses counted on the action itself; the audio manager's fn_71009E3D80 hands them to the pending action
+    // it pauses (all but one while it waits, all of them once paused) and clears them on the way (role unproven)
+    AkUInt32 m_uActionPauseCount;
+    AkUInt8 pad_F4[0x4];
+    TUnk_A4BE10* m_pNode;             // +0xF8: a node a reference is held on (released by the destructor; role unproven)
+    AkUInt32 m_uNodeValue;            // +0x100: cleared by the constructor (role unproven)
+    AkUInt32 m_uNodeKind;             // +0x104: 4 from the constructor (role unproven)
     TUnk_PlayMidiEvent m_midiEvent;   // +0x108: 0xFF channel from the constructor (role unproven)
     AkUInt8 pad_114[0x4];
     TUnk_9CD6A0* m_pMidiNote;         // +0x118: a reference is held (role unproven)

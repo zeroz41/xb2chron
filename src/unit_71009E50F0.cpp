@@ -41,8 +41,8 @@ void TUnk_E58418::fn_71009E5280(const TUnk_A38D40& in_rData) {
     m_modData.fn_7100A38D40(in_rData);
 }
 
-bool TUnk_E58418::fn_71009E5290(TUnk_A38D40Item* in_pItem) {
-    return m_modData.fn_7100A391A0(in_pItem);
+bool TUnk_E58418::fn_71009E5290(TUnk_E5B720* in_pCtx) {
+    return m_modData.fn_7100A391A0(in_pCtx);
 }
 
 AkUInt8 TUnk_E58418::fn_71009E52A0() {

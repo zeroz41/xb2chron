@@ -49,12 +49,12 @@ inline GfObjSetupFieldObj* getFieldObjSetup(GF_OBJ_HANDLE* handle) {
 // a float member's value of a row (getValCheck's type 8 gives its bits; the name is not the original's)
 inline float getValFloat(unsigned char* fp, int member, int id) {
     unsigned int bits = Bdat::getValCheck(fp, member, id, 8);
-    return *reinterpret_cast<float*>(&bits);
+    return __builtin_bit_cast(float, bits);
 }
 // a float column's value of a row, by the column's name (the name is not the original's)
 inline float getValFloat(unsigned char* fp, const char* column, int id) {
     unsigned int bits = Bdat::getValCheck(fp, column, id, 8);
-    return *reinterpret_cast<float*>(&bits);
+    return __builtin_bit_cast(float, bits);
 }
 }  // namespace
 
@@ -183,6 +183,13 @@ GfDropitemParams::~GfDropitemParams() {
     clear();
 }
 
+GfDropitemParam::GfDropitemParam()
+    : m_height(2.0f), m_heightRand(0.0f), m_distance(1.0f), m_distanceRand(0.0f), m_time(0.5f),
+      m_speedAtte(0.5f), m_rotYRand(0.0f), m_lifeTime(5.0f), m_flashTime(9.0f), m_flashInterval1(0.5f),
+      m_flashInterval2(0.5f), m_vanishTime1(0.2f), m_vanishTime2(0.05f), m_radius(0.1f), m_initHeight(0.0f),
+      m_startScale(0.0f), m_endScale(1.0f), m_scaleTime(0.5f), m_isSpin(false), m_spinSpeed(360.0f),
+      m_startSpinBound(0), m_startSpinTime(1.0f), m_boundNum(2) {}
+
 void GfDropitemParam::loadFromBdat(int& id) {
     unsigned char* fp = Bdat::getFP("RSC_dropitemParam");
     if (fp == nullptr) {
@@ -279,7 +286,7 @@ void GfDropitemEmitter::seqWaitBeginDrop(float dt) {
     info.m_dropDistance = m_info.m_dropDistance;
     info.m_appearDelay = m_info.m_appearDelay;
     info.m_appearDelayRange = m_info.m_appearDelayRange;
-    info.pad_0x56 = m_info.m_isIra;
+    info.m_isIra = m_info.m_isIra;
     m_endTime = GfFobjDropitem::emitDropitems(info) + m_timer;
     m_seq = &GfDropitemEmitter::seqWaitEndDrop;
 }

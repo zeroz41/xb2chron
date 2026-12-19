@@ -1,7 +1,10 @@
 #include "source/SpatialAudio/Common/AkGeometrySet.h"
 
 #include "unit_710096A780.h"
+#include "unit_7100AD42F0.h"
 
+#include <algorithm>
+#include <float.h>
 #include <new>
 
 SpatialGraphNode::~SpatialGraphNode() {
@@ -57,6 +60,27 @@ void SpatialGraphNode::fn_7100B10760(bool& io_bFound, const unsigned long long& 
 
 SpatialNodeOwner* SpatialGraphNode::fn_7100B107E0() const {
     return m_owner;
+}
+
+// Not identical: 2 words (the order of the two loads of m_halfExtents for the stack argument); kept as the only
+// emitter of SpatialBoxTree<SpatialNodeShape*>::fn_7100B111E0 (identical) and fn_7100B11FA0 / fn_7100B123C0.
+void SpatialGraphNode::fn_7100B10840() {
+    m_shapes.m_length = 0;
+    m_owner->m_entries.fn_7100B00140();
+    fn_7100B10FA0(m_shapes);
+    m_tree.fn_7100B111E0();
+    for (SpatialNodeShape** it = m_shapes.m_items; it != m_shapes.m_items + m_shapes.m_length; ++it) {
+        SpatialNodeShape* pShape = *it;
+        SpatialBox box = fn_7100B112F0(pShape->m_axes[0], pShape->m_axes[1], pShape->m_axes[2], pShape->m_center,
+                                       pShape->m_halfExtents);
+        SpatialBox rect;
+        for (int axis = 0; axis < 3; ++axis) {
+            rect.m_min[axis] = box.m_min[axis];
+            rect.m_max[axis] = box.m_max[axis];
+        }
+        m_tree.Insert(rect, pShape);
+    }
+    m_dirty = false;
 }
 
 SpatialPodArray<SpatialNodeShape*, 9>* SpatialGraphNode::fn_7100B107F0() {
@@ -158,6 +182,41 @@ void SpatialGraphNode::fn_7100B10E60() {
     fn_7100B106C0()->m_dirty = true;
 }
 
+// Not identical (20 words: the box's min/max and stores schedule differently; sweep 57 variants nothing). Kept as
+// the only emitter of SpatialBoxTree<SpatialNodeShape*>::fn_7100B11DC0 (identical).
+void SpatialGraphNode::fn_7100B10E80(SpatialVec3d in_pos, float in_fRadius, TUnk_B10080* io_pQuery) {
+    if (m_dirty) {
+        fn_7100B10840();
+    }
+    io_pQuery->m_hits.RemoveAll();
+    io_pQuery->m_pos = in_pos;
+    double fRadius = in_fRadius;
+    SpatialBox box;
+    for (int index = 0; index < 3; ++index) {
+        box.m_min[index] = DBL_MAX;
+        box.m_max[index] = -DBL_MAX;
+    }
+    double far[3] = {in_pos.X + fRadius, in_pos.Y + fRadius, in_pos.Z + fRadius};
+    for (int index = 0; index < 3; ++index) {
+        box.m_min[index] = std::min(far[index], box.m_min[index]);
+    }
+    for (int index = 0; index < 3; ++index) {
+        box.m_max[index] = std::max(box.m_max[index], far[index]);
+    }
+    double near[3] = {in_pos.X - fRadius, in_pos.Y - fRadius, in_pos.Z - fRadius};
+    for (int index = 0; index < 3; ++index) {
+        box.m_min[index] = std::min(near[index], box.m_min[index]);
+    }
+    for (int index = 0; index < 3; ++index) {
+        box.m_max[index] = std::max(box.m_max[index], near[index]);
+    }
+    if (m_tree.m_root) {
+        m_tree.fn_7100B11DC0(m_tree.m_root, &box, io_pQuery);
+    }
+    io_pQuery->m_rootKey = fn_7100B106A0();
+    io_pQuery->m_bValid = true;
+}
+
 void SpatialGraphNode::fn_7100B10FA0(SpatialPodArray<SpatialNodeShape*, 9>& io_shapes) {
     SpatialPodArray<SpatialNodeShape*, 9>& shapes = m_owner->m_shapes;
     for (SpatialNodeShape** it = shapes.m_items; it != shapes.m_items + shapes.m_length; ++it) {
@@ -171,12 +230,66 @@ void SpatialGraphNode::fn_7100B10FA0(SpatialPodArray<SpatialNodeShape*, 9>& io_s
     }
 }
 
-AKRESULT SpatialItemOwner::fn_7100B15DB0() {
+SpatialItemEntry* SpatialManager::fn_7100B144E0(AkUInt64 in_id) {
+    for (SpatialItemB8* pItem = m_items; pItem; pItem = pItem->m_next) {
+        SpatialItemEntry* pEntry = pItem->fn_7100B2C160(in_id);
+        if (pEntry) {
+            return pEntry;
+        }
+    }
+    return 0;
+}
+
+AKRESULT SpatialManager::fn_7100B14780(AkUInt64 in_id) {
+    if (!fn_7100B186C0(in_id)) {
+        return AK_Fail;
+    }
+    AKRESULT eResult = m_lastItem->fn_7100B2D180(in_id);
+    m_bDirty = true;
+    return eResult;
+}
+
+SpatialNodeOwner* SpatialManager::fn_7100B15380(AkUInt64 in_key) {
+    if (m_uNumBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_key % m_uNumBuckets;
+        SpatialNodeOwner* pItem = m_ppBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_key == in_key) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+AKRESULT SpatialManager::fn_7100B15950(AkUInt64 in_idA, AkUInt64 in_idB, AkReal32 in_fValue) {
+    SpatialNodeOwner* pParent = fn_7100B14B40(in_idB);
+    if (!pParent) {
+        return AK_Fail;
+    }
+    if (pParent->fn_7100B04520(in_idA)) {
+        return AK_InvalidParameter;
+    }
+    SpatialNodeOwner* pOwner = fn_7100B14B40(in_idA);
+    if (!pOwner) {
+        return AK_Fail;
+    }
+    AKRESULT eResult = pOwner->m_node.fn_7100B10CE0(pParent);
+    if (eResult == AK_Success) {
+        pOwner->m_fSpan = in_fValue;
+        pOwner->m_bActive = true;
+    }
+    m_bDirty = true;
+    return eResult;
+}
+
+AKRESULT SpatialManager::fn_7100B15DB0() {
     m_lastItem = fn_7100B15DF0();
     return m_lastItem ? AK_Success : AK_InsufficientMemory;
 }
 
-SpatialItemB8* SpatialItemOwner::fn_7100B15DF0() {
+SpatialItemB8* SpatialManager::fn_7100B15DF0() {
     void* block = fn_710096C370(9, sizeof(SpatialItemB8));
     SpatialItemB8* item = 0;
     if (block) {
@@ -198,7 +311,7 @@ SpatialItemB8* SpatialItemOwner::fn_7100B15DF0() {
     return item;
 }
 
-void SpatialItemOwner::fn_7100B16480(SpatialItemB8* item) {
+void SpatialManager::fn_7100B16480(SpatialItemB8* item) {
     item->fn_7100B2BAB0();
     SpatialItemB8* prev = 0;
     SpatialItemB8* it = m_items;
@@ -218,3 +331,185 @@ void SpatialItemOwner::fn_7100B16480(SpatialItemB8* item) {
     item->~SpatialItemB8();
     fn_710096C3B0(9, item);
 }
+
+SpatialNodeShape* SpatialManager::fn_7100B16820(AkUInt64 in_id) {
+    if (m_uNumShapeBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_id % m_uNumShapeBuckets;
+        SpatialNodeShape* pItem = m_ppShapeBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_id == in_id) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+SpatialNodeOwner* SpatialManager::fn_7100B16860(AkUInt64 in_key) {
+    if (m_uNumBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_key % m_uNumBuckets;
+        SpatialNodeOwner* pItem = m_ppBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_key == in_key) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+SpatialNodeShape* SpatialManager::fn_7100B168A0(AkUInt64 in_id) {
+    if (m_uNumShapeBuckets > 0) {
+        AkUInt32 uiTable = (AkUInt32)in_id % m_uNumShapeBuckets;
+        SpatialNodeShape* pItem = m_ppShapeBuckets[uiTable];
+        while (pItem) {
+            if (pItem->m_id == in_id) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+    }
+    return 0;
+}
+
+SpatialItemEntry* SpatialManager::fn_7100B186C0(AkUInt64 in_id) {
+    for (SpatialItemB8* pItem = m_items; pItem; pItem = pItem->m_next) {
+        SpatialItemEntry* pEntry = pItem->fn_7100B2C160(in_id);
+        if (pEntry) {
+            return pEntry;
+        }
+    }
+    return 0;
+}
+
+TUnk_B0EA20::TUnk_B0EA20()
+    : m_uReserved(0), m_fTimeConstant(0.0f), m_fLastTime(0.0f), m_uCleared(0), m_uLastFrame(0), m_uSpare(0),
+      m_bChanged(false), m_bFirst(true), m_bOwnTimeConstant(false) {}
+
+void TUnk_B0EA20::fn_7100B0EA20() {
+    for (Item* it = m_items.m_pItems; it != m_items.m_pItems + m_items.m_uLength; ++it) {
+        if (it->m_pRecord) {
+            fn_710096C3B0(11, it->m_pRecord);
+            it->m_pRecord = NULL;
+        }
+    }
+    m_items.Term();
+}
+
+AkReal32 SpatialManager::fn_7100B19B40(AkUInt64 in_idA, AkUInt64 in_idB) {
+    SpatialShapePairValue* pItem = m_pairValues.Exists(SpatialShapePairKey(in_idA, in_idB));
+    return pItem ? pItem->m_fValue : 0.0f;
+}
+
+void SpatialManager::fn_7100B14EE0() {
+    for (AkUInt32 i = 0; i < m_recordBuckets.m_uLength; ++i) {
+        TUnk_B14EE0Item* pItem = m_recordBuckets.m_pItems[i];
+        while (pItem) {
+            TUnk_B14EE0Item* pNextItem = pItem->pNextItem;
+            pItem->~TUnk_B14EE0Item();
+            fn_710096C3B0(9, pItem);
+            pItem = pNextItem;
+        }
+        m_recordBuckets.m_pItems[i] = NULL;
+    }
+    m_uNumRecords = 0;
+}
+
+SpatialSurface g_spatialDefaultSurface;
+
+const SpatialSurface* TUnk_B1F1B0::fn_7100B1F1B0(const TUnk_B29510* in_pItem) const {
+    AkUInt16 uSurface = fn_7100B1F200(in_pItem);
+    if (m_uNumSurfaces > uSurface) {
+        return &m_pSurfaces[uSurface];
+    }
+    return &g_spatialDefaultSurface;
+}
+
+AKRESULT TUnk_B1F1B0::fn_7100B1F060(TUnk_B13DA0* in_pParams) {
+    m_pTriangles = in_pParams->m_pTriangles;
+    m_uNumTriangles = in_pParams->m_uNumTriangles;
+    m_pVertices = in_pParams->m_pVertices;
+    m_uNumVertices = in_pParams->m_uNumVertices;
+    m_pSurfaces = static_cast<SpatialSurface*>(fn_710096C370(10, in_pParams->m_uNumSurfaces * sizeof(SpatialSurface)));
+    if (m_pSurfaces) {
+        for (AkUInt32 i = 0; i < in_pParams->m_uNumSurfaces; ++i) {
+            AkPlacementNew(&m_pSurfaces[i]) SpatialSurface();
+            SpatialSurface& surface = m_pSurfaces[i];
+            const SpatialSurfaceEntry& entry = in_pParams->m_pSurfaces[i];
+            surface.m_uTextureID = entry.m_uTextureID;
+            surface.m_fTransmissionLoss = entry.m_fTransmissionLoss;
+            surface.m_name = entry.m_pName;
+        }
+        m_uNumSurfaces = in_pParams->m_uNumSurfaces;
+    }
+    m_bSet = true;
+    m_bEnableDiffraction = in_pParams->m_bEnableDiffraction;
+    m_bEnableDiffractionOnBoundaryEdges = in_pParams->m_bEnableDiffractionOnBoundaryEdges;
+    m_bBuilt = false;
+    in_pParams->m_pTriangles = NULL;
+    in_pParams->m_uNumTriangles = 0;
+    in_pParams->m_pVertices = NULL;
+    in_pParams->m_uNumVertices = 0;
+    return AK_Success;
+}
+
+AkUInt16 TUnk_B1F1B0::fn_7100B1F200(const TUnk_B29510* in_pItem) const {
+    AkUInt16 uTriangle = fn_7100B1F230(in_pItem);
+    return m_pTriangles[uTriangle].m_uSurface;
+}
+
+AkUInt32 TUnk_B1F1B0::fn_7100B1F230(const TUnk_B29510* in_pItem) const {
+    return in_pItem - m_pItems;
+}
+
+void SpatialManager::fn_7100B163A0() {
+    for (TUnk_B163A0Ref* it = m_objects.m_pItems; it != m_objects.m_pItems + m_objects.m_uLength; ++it) {
+        if (it->m_pObject) {
+            AkDelete(10, it->m_pObject);
+        }
+    }
+    m_objects.Term();
+    m_values.Term();
+}
+
+template <typename DATATYPE>
+bool SpatialBoxTree<DATATYPE>::fn_7100B11DC0(Node* a_node, const SpatialBox* a_rect, TUnk_B10080* a_query) {
+    if (a_node->IsInternalNode()) {
+        for (int index = 0; index < a_node->m_count; ++index) {
+            if (Overlap(a_rect, &a_node->m_rect[index])) {
+                if (!fn_7100B11DC0(a_node->m_branch[index].m_child, a_rect, a_query)) {
+                    return false;
+                }
+            }
+        }
+    } else {
+        for (int index = 0; index < a_node->m_count; ++index) {
+            if (Overlap(a_rect, &a_node->m_rect[index])) {
+                a_query->fn_7100B10080(a_node->m_branch[index].m_data);
+            }
+        }
+    }
+    return true;
+}
+
+__attribute__((noinline)) TUnk_B10080Item* TUnk_B116E0::Set(double in_key, bool& out_bExists) {
+    TUnk_B10080Item* pItem = BinarySearch(in_key, out_bExists);
+    if (!out_bExists) {
+        pItem = pItem ? Insert((unsigned int)(pItem - m_items)) : AddLast();
+        if (pItem) {
+            pItem->m_fDistSq = in_key;
+        }
+    }
+    return pItem;
+}
+
+// SpatialManager's +0x78 array grows out of line (fn_7100B1EAC0) for fn_7100B19220, which is not written yet: the
+// instance is spelled out here until its caller is.
+template bool AkPoolArray<TUnk_B163A0Item, 0>::GrowArray(AkUInt32 in_uGrowBy);
+// SpatialManager's geometry pool (+0xA8, blocks of 64 from pool 10): its out-of-line delete. Not identical yet
+// (54 words: the original tail-duplicates the free-list test into the block search's exits; every loop form tried
+// compiles the same), kept as the only emitter of the identical inline destructors of
+// SpatialBoxTree<TUnk_E605F8_Item*> and SpatialBoxTree<TUnk_E60618_Item*> (its callers are not written yet).
+template void SpatialBlockPool<TUnk_B1F1B0, 64, 10>::fn_7100B14160(TUnk_B1F1B0* in_pItem);

@@ -194,7 +194,9 @@ public:
     mm::mtl::Array<unsigned int> pad_130;
     // the item seqItemGet shows as got in mode 3, then clears (the name is not the original's)
     unsigned int m_getItemId;  // 0x148
-    unsigned int pad_14C;  // the constructor clears it
+    // the orb item list's sort: GfMenuObjSort::open's index, set from the sort menu's result event (the name is not
+    // the original's)
+    unsigned int m_sortIndex;
     // initialize creates it (GfMenuIDList::create); the destructor releases it (the name is not the original's)
     GfMenuIDList* m_excTaskIdList;
     // initialize creates it (GfMenuItemList::create); the destructor releases it

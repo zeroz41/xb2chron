@@ -24,21 +24,28 @@ public:
     // MsgPcGetLookPoint; false when there is none
     bool findTargetPos(mm::Vec3& pos) const;
     bool isCondMatched(const mm::Vec3& pos) const;
-    // fades the solver in or out by isCondMatched and eases pad_20 towards the target position
+    // fades the solver in or out by isCondMatched and eases m_target towards the target position
     template <typename T>
     void updateIkSolver(T& solver);
 
     GF_OBJ_HANDLE* m_handle;  // -1 without one
     // which of the object's GfComIK solvers dispose fades out (3 at first; the name is not the original's)
     unsigned int m_solverIndex;
-    float pad_c;  // 5 at first
-    float pad_10;  // 3 pi / 4 at first
-    float pad_14;  // pi / 3 at first
+    // the names of these are not the original's:
+    // create reads it from the BDAT column "LookAtRange"; isCondMatched: no look beyond it (5 at first)
+    float m_lookAtRange;
+    float m_maxYaw;    // isCondMatched: no look further to the side, in radians (3 pi / 4 at first)
+    float m_maxPitch;  // isCondMatched: no look further up or down, in radians (pi / 3 at first)
     float m_fadeTime;  // 0.7 at first: dispose's LookIkSolver::fadeOut time (the name is not the original's)
-    bool pad_1c;  // true at first
+    // update runs only while it is set: create sets it for a "LookAt" of 1 or 2, clears it for 0 (true at first;
+    // the name is not the original's)
+    bool m_enabled;
     unsigned char pad_1d[0x3];
-    mm::Vec3 pad_20;  // zero at first
-    bool pad_30;  // false at first; dispose clears it
+    // the point the solver looks at, eased towards the target (zero at first; the name is not the original's)
+    mm::Vec3 m_target;
+    // isCondMatched's last answer: the solver is faded in (false at first; dispose clears it; the name is not the
+    // original's)
+    bool m_looking;
     unsigned char pad_31[0xF];
 };
 }  // namespace gf

@@ -139,8 +139,14 @@ AKRESULT AkSinkParamsFlag::SetParam(AkPluginParamID in_paramID, const void* in_p
     return AK_Success;
 }
 
+// The flag first, then the record assigned whole: the original's store order (flag, record tail, vtable, config).
+AkSinkParamsStereo::AkSinkParamsStereo() {
+    m_bUseObjects = false;
+    m_settings = TUnk_ACE5D0Out(AkChannelConfig(2, 3));
+}
+
 AkSinkParamsStereo::AkSinkParamsStereo(const AkSinkParamsStereo& in_rCopy) {
-    m_reserved18 = in_rCopy.m_reserved18;
+    m_bUseObjects = in_rCopy.m_bUseObjects;
     m_settings = in_rCopy.m_settings;
 }
 

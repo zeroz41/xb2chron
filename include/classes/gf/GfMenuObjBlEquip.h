@@ -83,7 +83,9 @@ public:
     int pad_50;
     int pad_54;
     GfMenuCallContext* m_context;  // 0x58: the constructor creates it
-    int pad_60;  // the constructor clears it
+    // the item list's sort: GfMenuObjSort::open's index, set from the sort menu's result event (the name is not the
+    // original's)
+    int m_sortIndex;
 };
 }  // namespace gf
 

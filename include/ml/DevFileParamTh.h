@@ -15,12 +15,12 @@ namespace ml {
 class DevFileParamTh {
 public:
     DevFileParamTh()
-        : m_path(nullptr), m_hMem(), pad_10(nullptr), m_hMemAlts(), m_buffer(nullptr), m_offset(0), m_readSize(0), m_align(0),
+        : m_path(nullptr), m_hMem(), m_allocator(nullptr), m_hMemAlts(), m_buffer(nullptr), m_offset(0), m_readSize(0), m_align(0),
           pad_58(1), pad_5c(0), m_listener(nullptr), m_prio(FILE_PRIO(10)), pad_6c(true), pad_6d(false), pad_6e(false), pad_6f(false) {}
 
     const char* m_path;  // the file (FileHandleTh::setup asserts it)
     mtl::ALLOC_HANDLE m_hMem;  // where the data is allocated (cloud::CloudDataMan passes CloudMan's data handle)
-    void* pad_10;
+    void* m_allocator;  // CommonResource passes its m_allocator (the name is not the original's)
     // more memory to try when m_hMem has no room (FileHandleTh::setup copies them to the request, whose
     // setReadBuffer allocates from each in turn while the allocation fails; DevFileNxTh::rfRead's copy of the
     // parameters assigns them one by one; the name is not the original's)

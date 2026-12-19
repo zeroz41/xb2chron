@@ -50,6 +50,8 @@
 #include "plugin/Bdat.h"
 #include "ui/EventData.h"
 #include "ui/UIStr.h"
+#include "classes/ui/UIObject.h"
+#include "classes/ui/UIObjectFitPlugin.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -537,9 +539,9 @@ void GfMenuObjCommonText::openSubMenu(GfMenuCallContext* context, const GfMenuID
             ui::EventData event;
             event.m_type = 0x21;
             event.m_param0 = 0;
-            event.m_paramShort[2] = param.pad_0;
-            event.m_paramShort[3] = param.pad_4;
-            event.m_paramShort[4] = param.pad_6;
+            event.m_paramShort[2] = param.m_openParam2;
+            event.m_paramShort[3] = param.m_openParam3;
+            event.m_paramShort[4] = param.m_openParam4;
             event.m_paramShort[7] = 5;
             GfMenuObject::sendEvent(handle, event, 0.0f);
             GfMenuObject::startCallContext(context, 100, handle);
@@ -1195,6 +1197,9 @@ void GfMenuObjCommonText::MainListener::reciveEvent(const ui::EventData& event, 
         switch (m_kind) {
         case 0:
             child = acc.searchChild("LAY_dialog");
+            // Switch 2: the window's height follows the title or the text's lines
+            fn_710045A420(acc.searchChild("IMG_dialog_win@01"), event.m_paramShort[4], event.m_paramShort[0],
+                          event.m_paramShort[1]);
             break;
         case 1:
             child = acc.searchChild("LAY_error");
@@ -1207,6 +1212,7 @@ void GfMenuObjCommonText::MainListener::reciveEvent(const ui::EventData& event, 
             break;
         case 4:
             child = acc.searchChild("LAY_get_item");
+            ui::UIObjectAcc(child).fn_7100789EC0();  // Switch 2
             break;
         case 5:
             child = acc.searchChild("LAY_select");
@@ -1286,6 +1292,56 @@ void GfMenuObjCommonText::MainListener::reciveEvent(const ui::EventData& event, 
         }
     }
     UIObjectListener::reciveEvent(event, handle);
+}
+
+void GfMenuObjCommonText::MainListener::fn_710045A420(unsigned int window, unsigned short type, unsigned short title,
+                                                      unsigned short text) {
+    if (!ui::UIUtil::isValid(window)) {
+        return;
+    }
+    ui::UIObject* object = ui::UIUtil::getObject(window);
+    if (object == nullptr) {
+        return;
+    }
+    ui::UIObjectPlugin* plugin = object->m_plugins;
+    if (plugin == nullptr || !plugin->getRTTI()->isKindOf(&ui::UIObjectFitPlugin::m_rtti)) {
+        return;
+    }
+    short margin = 0;
+    if (text != 0xFFFF) {
+        const ui::UIStr& str = GfMenuObject::getString(text);
+        if (str.isValid()) {
+            const char* p = str.c_str();
+            unsigned int size = str.size();
+            if (size != 0) {
+                short lines = 1;
+                for (unsigned int i = 0; i < size; i++) {
+                    char c = p[i];
+                    if (c == '\0') {
+                        break;
+                    }
+                    if (c == '\n') {
+                        lines++;
+                    }
+                }
+                margin = lines * 4 - 4;
+            }
+        }
+    }
+    switch (type) {
+    case 0:
+        margin = title != 0xFFFF ? 0x1C : margin + 4;
+        break;
+    case 1:
+        margin = title != 0xFFFF ? 0x28 : margin + 0x10;
+        break;
+    case 2:
+        margin = 0x20;
+        break;
+    default:
+        return;
+    }
+    static_cast<ui::UIObjectFitPlugin*>(plugin)->m_marginHeight = margin;
 }
 
 // the cursor targets of the dialog's three kinds (DialogListener's m_state). Proposed names, not the original's:

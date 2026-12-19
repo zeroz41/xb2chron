@@ -19,6 +19,10 @@ TUnk_E5E418* TUnk_E5E418::fn_7100A8D7E0() {
     return AkNew(2, TUnk_E5E418());
 }
 
+bool TUnk_E5E418::fn_71009772D0(AkNodeActionParams& io_params) {
+    return fn_7100A8E3E0(io_params);
+}
+
 bool TUnk_E5E418::fn_7100A3A190() {
     return m_bFlag;
 }

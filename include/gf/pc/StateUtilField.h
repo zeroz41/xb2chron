@@ -75,6 +75,9 @@ public:
                                             const mm::Plane& wallPlane);
     static bool isEnableWallAdsorptionStart(gf::GfComPropertyPc& property, const mm::Vec3& wallPos,
                                             const mm::Vec3& preparePos);
+    // whether a player other than the PC, in target state 3, is within range of pos (Switch 2 moved this loop of
+    // isEnableWallAdsorptionStart out of line; the Switch 1 body has it inline)
+    static bool fn_71005DF660(gf::GfComPropertyPc& property, const mm::Vec3& pos, float range);
     static bool isEnableWallPrepare(gf::GfComPropertyPc& property);
     static bool isWallPreparePosition(gf::GfComPropertyPc& property, const mm::Vec3& preparePos);
     static void setAccessFlag(gf::GfComBehaviorPc& behavior, bool flag);

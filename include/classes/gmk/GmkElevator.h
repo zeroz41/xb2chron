@@ -80,6 +80,7 @@ public:
         // one past its last locator: create wants three (the name is not the original's)
         unsigned short m_locatorEnd;
     };
+    const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     const AGmkBase* getGmkBaseByItemType(ItemType type) const;
     void createSe(SeType type, const mm::Vec3& pos);
     bool isCallSwitch(gf::GF_OBJ_HANDLE* gob) const;

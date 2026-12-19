@@ -29,7 +29,7 @@ AkUInt32 fn_7100A41EA0() {
     return g_uNextVoiceSerial;
 }
 
-void TUnk_E5BE80::fn_7100A43650() {
+void TUnk_E5BE80::fn_7100A43650(TUnk_A4BE10* in_pNode) {
     m_uLoopCount = 1;
     fn_7100A21EE0(4, this);
 }
@@ -75,6 +75,34 @@ void TUnk_E5BE80::fn_7100A43020(TUnk_CtxTransition* in_pTrans, bool in_bAll) {
     }
 }
 
+void TUnk_E5BE80::fn_7100A42E70(const TUnk_CtxTransition& in_trans, bool in_bFlag) {
+    if (m_bPaused || (m_pPauseResumeTransition && m_pPauseResumeTransition->fn_7100A90F80())) {
+        fn_7100A433C0(0, false);
+        return;
+    }
+    m_bStopFading = true;
+    if (in_trans.m_iTime != 0 || m_pPlayStopTransition) {
+        fn_7100A43230(true, 0x2000000, in_trans);
+        if (m_pPlayStopTransition) {
+            return;
+        }
+    }
+    if (m_eSourceState == 0) {
+        fn_7100A433C0(0, true);
+        return;
+    }
+    if (!in_bFlag) {
+        return;
+    }
+    m_fPlayStopFade = 0.0f;
+    m_params.m_fFadeRatio = 0.0f;
+    if (!m_bStopModeSet) {
+        m_eStopMode = 0;
+        m_bStopModeSet = true;
+    }
+    fn_7100A433C0(0, false);
+}
+
 void TUnk_E5BE80::fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) {
     fn_71009FAC30();
     fn_71009FAC30();
@@ -109,7 +137,7 @@ void TUnk_E5BE80::fn_7100A45720(AkUInt32 in_eMode) {
         m_eStopMode = in_eMode;
         m_bStopModeSet = true;
     }
-    if (m_bStopAtOnce) {
+    if (m_bPaused) {
         fn_7100A433C0(0, false);
         return;
     }
@@ -199,13 +227,19 @@ void TUnk_A44420::fn_7100A44420(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
     io_pRecord->m_uTargetKey = m_rtpcKey.Target();
     io_pRecord->m_pGameObj = m_rtpcKey.GameObj();
     io_pRecord->m_uSeekPosition = pVoice->m_uSeekPosition;
-    io_pRecord->m_playingID = pVoice->m_playingID;
+    io_pRecord->m_playingID = pVoice->GetPlayingID();
     io_pRecord->m_pVoice = pVoice;
     io_pRecord->m_eKind = pVoice->m_bKeepsKind ? (in_bFlag ? 1 : 2) : 0;
 }
 
 AKRESULT TUnk_E5BE80::fn_7100A45810() {
     return AK_NotImplemented;
+}
+
+void TUnk_E5BE80::fn_7100A45820(AkUInt32 in_uID) {
+    if (m_pSourceNode) {
+        m_pSourceNode->fn_7100AC88A0(in_uID);
+    }
 }
 
 void TUnk_E5BE80::fn_7100A45830() {
@@ -227,12 +261,12 @@ void TUnk_E5BE80::fn_7100A45F40() {
 
 void TUnk_E5BE80::fn_7100A45FC0(TUnk_A55350* io_pTarget) {
     io_pTarget->fn_7100A55350(m_pNode->m_key);
-    io_pTarget->fn_7100A55360(m_playingID);
+    io_pTarget->fn_7100A55360(GetPlayingID());
 }
 
 void TUnk_A44420::fn_7100A46000(TUnk_A55350* io_pTarget) {
     io_pTarget->fn_7100A55350(m_pNode->m_key);
-    io_pTarget->fn_7100A55360(GetVoice()->m_playingID);
+    io_pTarget->fn_7100A55360(GetVoice()->GetPlayingID());
 }
 
 TUnk_E5C0B0::~TUnk_E5C0B0() {}
@@ -243,7 +277,7 @@ void TUnk_E5BE80::fn_7100A443C0(TUnk_9FA500Record* io_pRecord, bool in_bFlag) {
     io_pRecord->m_uTargetKey = m_rtpcKey.Target();
     io_pRecord->m_pGameObj = m_rtpcKey.GameObj();
     io_pRecord->m_uSeekPosition = m_uSeekPosition;
-    io_pRecord->m_playingID = m_playingID;
+    io_pRecord->m_playingID = GetPlayingID();
     io_pRecord->m_pVoice = this;
     io_pRecord->m_eKind = m_bKeepsKind ? (in_bFlag ? 1 : 2) : 0;
 }
@@ -271,6 +305,76 @@ void TUnk_E5BE80::fn_7100A44330(AkUInt32 in_eCommand, AkUInt32 in_uArg, AkReal32
     }
 }
 
+void TUnk_E5BE80::fn_7100A428A0() {
+    if (m_bCountedInLimiters) {
+        fn_7100A44040(false);
+    }
+    if (m_bPlayCountReleased) {
+        return;
+    }
+    m_bPlayCountReleased = true;
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->fn_7100A4B700(this);
+    }
+    m_limiters.m_uLength = 0;
+    TUnk_A4ACF0Params params;
+    params.m_pGameObj = m_rtpcKey.GameObj();
+    params.m_pVoice = this;
+    m_pNode->fn_7100A4AE90(params);
+}
+
+void TUnk_E5BE80::fn_7100A42980(bool in_bNewInstance) {
+    if (m_limiters.m_uLength != 0) {
+        return;
+    }
+    TUnk_A4ACF0Params params;
+    params.m_pGameObj = m_rtpcKey.GameObj();
+    params.m_pLimiters = &m_limiters;
+    if (in_bNewInstance) {
+        params.m_pVoice = this;
+    }
+    m_pNode->fn_7100A4ACF0(params, in_bNewInstance, false);
+    TUnk_1CBAC8** ppNew = m_limiters.AddLast();
+    if (ppNew) {
+        *ppNew = &TUnk_1CBA30::s_globalLimiter;
+    }
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->fn_7100A4B680(this);
+        if (m_bCountedInLimiters) {
+            (*ppLimiter)->m_uCountedVoices++;
+        }
+    }
+}
+
+// Slot 11 for the voice (inferred the SDK's CAkPBI::Init tail): the context level's slot 11 first; then the voice
+// tracker, the global limiter and the voice in each limiter, the playing-id registry (AK_Fail without a playing id) and,
+// once registered, the media handle from the source description.
+AKRESULT TUnk_E5BE80::fn_7100A422C0() {
+    AKRESULT eResult = TUnk_A44420::fn_7100A422C0();
+    if (eResult != AK_Success) {
+        return eResult;
+    }
+    fn_71009FA300();
+    TUnk_1CBAC8** ppNew = m_limiters.AddLast();
+    if (ppNew) {
+        *ppNew = &TUnk_1CBA30::s_globalLimiter;
+    }
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->fn_7100A4B680(this);
+    }
+    if (GetPlayingID() == 0) {
+        return AK_Fail;
+    }
+    eResult = g_pPlayingIdRegistry->fn_7100A57980(GetPlayingID(), this, m_rtpcKey.GameObj(), &m_uRegisteredNotif);
+    if (eResult == AK_Success) {
+        m_pSource->fn_7100A6FE90(&m_media);
+    }
+    return eResult;
+}
+
 void TUnk_E5BE80::fn_7100A42AC0() {
     // The voice's node is a sound (TUnk_E5DA90 level; the context keeps it as the node root type).
     m_uLoopCount = static_cast<TUnk_E5DA90*>(m_pNode)->fn_7100A6F8C0();
@@ -284,7 +388,7 @@ TUnk_A4BE10* TUnk_E5BE80::fn_7100A44550(AkUInt32 in_uIndex, TUnk_A4AA70Result& o
     return m_pNode->fn_7100A4AA70(in_uIndex, out_result, m_rtpcKey.GameObj());
 }
 
-TUnk_A6D000Item* TUnk_E5BE80::fn_7100A44570() {
+TUnk_A0B8D0* TUnk_E5BE80::fn_7100A44570() {
     return m_pNode->fn_7100A4A9F0(m_rtpcKey.GameObj());
 }
 
@@ -363,4 +467,184 @@ void TUnk_A44420::fn_7100A45200(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuat
             pVoice->m_fPriority = newPriority.f;
         }
     }
+}
+
+void TUnk_E5BE80::fn_7100A434F0(bool in_bFromTransition) {
+    if (m_bWasStopped || m_bPaused) {
+        return;
+    }
+    TUnk_A90F80* pTrans = m_pPlayStopTransition;
+    if (pTrans && pTrans->fn_7100A90F80() && pTrans->m_uDuration == 0) {
+        return;
+    }
+    m_fLevel = 0.0f;
+    m_params.m_fFadeRatio = 0.0f;
+    m_bPaused = true;
+    if (!in_bFromTransition) {
+        fn_7100A21EE0(2, this);
+    }
+    if (m_pPlayStopTransition) {
+        g_pTransitionManager->fn_7100A91F40(m_pPlayStopTransition);
+    }
+    fn_71009FD4A0(true);
+    if (m_paramSet.m_pShared) {
+        m_paramSet.m_pShared->fn_7100A395A0();
+    }
+}
+
+void TUnk_E5BE80::fn_7100A435C0() {
+    if (m_bPaused && !m_bWasStopped) {
+        fn_71009FD4A0(false);
+        if (m_paramSet.m_pShared) {
+            m_paramSet.m_pShared->fn_7100A39600();
+        }
+        m_bPaused = false;
+        fn_7100A21EE0(3, this);
+        if (m_pPlayStopTransition) {
+            g_pTransitionManager->fn_7100A91F70(m_pPlayStopTransition);
+        }
+    }
+}
+
+void TUnk_E5BE80::fn_7100A44F60() {
+    TUnk_A44420::fn_7100A45020();
+}
+
+void TUnk_A44420::fn_7100A45020() {
+    if (m_params.m_bOffsetsDirty) {
+        if (g_uParamMode == 1) {
+            m_params.m_fValues[2] = 0.0f;
+            m_params.m_fValues[3] = 0.0f;
+            for (AkUInt32 i = 12; i < 24; ++i) {
+                m_params.m_fValues[i] = 0.0f;
+            }
+        }
+        AkNodeArray<TUnk_9FA300ParamOffset>& offsets = m_params.m_offsets.m_items;
+        for (TUnk_9FA300ParamOffset* it = offsets.Begin(); it != offsets.End(); ++it) {
+            AkUInt32 uSlot = it->m_uID <= 30 ? g_aParamSlotOfId[it->m_uID] : 26;
+            m_params.m_fValues[uSlot] = AkMax(m_params.m_fValues[uSlot], it->m_fValue);
+        }
+        m_params.m_bOffsetsDirty = false;
+        TUnk_E5BE80* pVoice = GetVoice();
+        m_params.m_fValues[2] += pVoice->m_fPitchOffset;
+        m_params.m_fValues[3] += pVoice->m_fLPFOffset;
+    }
+}
+
+AkUInt32 TUnk_E5BE80::fn_7100A44150(AkUInt32& out_eQueue) {
+    if (!m_bVirtualBehaviorKept) {
+        m_bVirtualBehaviorKept = true;
+        // The voice's node is a parameter node (TUnk_E5C258 owns the behavior lookup).
+        AkUInt32 eBehavior = static_cast<TUnk_E5C258*>(m_pNode)->fn_7100A4A820(out_eQueue);
+        if (eBehavior == 3) {
+            eBehavior = m_pNode->fn_7100A53120(m_pInstigator) ? 2 : 1;
+        }
+        m_eVirtualQueueBehavior = out_eQueue;
+        m_eBelowThresholdBehavior = eBehavior;
+        return eBehavior;
+    }
+    out_eQueue = m_eVirtualQueueBehavior;
+    return m_eBelowThresholdBehavior;
+}
+
+void TUnk_E5BE80::fn_7100A45B40(AkUInt32 in_eMode) {
+    AkUInt32 eQueue;
+    AkUInt32 eBehavior = fn_7100A44150(eQueue);
+    if (eBehavior == 1) {
+        fn_7100A45720(in_eMode);
+    } else if (eBehavior == 2) {
+        m_bForceVirtual = true;
+    }
+}
+
+void TUnk_E5BE80::fn_7100A45C20() {
+    if (m_bCountedInLimiters) {
+        return;
+    }
+    m_bCountedInLimiters = true;
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->m_uCountedVoices++;
+    }
+    AkUInt32 eQueue;
+    if (fn_7100A44150(eQueue) == 2 && eQueue != 1) {
+        TUnk_1CBA30::fn_7100A94000();
+    }
+    ++TUnk_1CBA30::s_uVirtualCount;
+}
+
+void TUnk_E5BE80::fn_7100A44040(bool in_bFlag) {
+    if (!m_bCountedInLimiters) {
+        return;
+    }
+    m_bCountedInLimiters = false;
+    for (TUnk_1CBAC8** ppLimiter = m_limiters.m_pItems; ppLimiter != m_limiters.m_pItems + m_limiters.m_uLength;
+         ++ppLimiter) {
+        (*ppLimiter)->m_uCountedVoices--;
+    }
+    AkUInt32 eQueue;
+    if (fn_7100A44150(eQueue) == 2 && eQueue != 1) {
+        TUnk_1CBA30::fn_7100A94020();
+    }
+    TUnk_1CBA30::fn_7100A93FE0();
+}
+
+void TUnk_E5BE80::fn_7100A43760(const TUnk_A462A0Record* in_pData) {
+    if (m_pCopiedData) {
+        AkDelete(6, m_pCopiedData);
+        m_pCopiedData = nullptr;
+    }
+    m_pCopiedData = AkNew(6, TUnk_A46230());
+    if (m_pCopiedData) {
+        if (m_pCopiedData->fn_7100A462A0(in_pData)) {
+            return;
+        }
+        if (m_pCopiedData) {
+            AkDelete(6, m_pCopiedData);
+        }
+    }
+    m_pCopiedData = nullptr;
+}
+
+// The limiters' block and the copied data go first; then the members (the media handle, the start block's reference,
+// the modulator array) and the base.
+TUnk_E5BE80::~TUnk_E5BE80() {
+    m_limiters.Term();
+    if (m_pCopiedData) {
+        AkDelete(6, m_pCopiedData);
+        m_pCopiedData = nullptr;
+    }
+}
+
+AKRESULT TUnk_E5BE80::fn_7100A430F0(const TUnk_CtxTransition& in_trans, bool in_bPaused, bool in_bSync) {
+    // The target is compared as a 32-bit value (the original loads a word; the SDK's GetTarget() returns the enum).
+    if (in_trans.m_iTime != 0 &&
+        (!m_pPlayStopTransition || static_cast<AkUInt32>(m_pPlayStopTransition->m_eTarget) == 0x1000000)) {
+        m_fPlayStopFade = 0.0f;
+        fn_7100A43230(true, 0x1000000, in_trans);
+    }
+    AKRESULT eResult;
+    if (in_bPaused || m_eInitialState == 1) {
+        m_bPaused = true;
+        m_uPauseCount = AkMax(m_uPauseCount, 1u);
+        eResult = fn_7100A21EE0(1, this);
+        if (m_pPlayStopTransition) {
+            g_pTransitionManager->fn_7100A91F40(m_pPlayStopTransition);
+        }
+        fn_71009FD4A0(true);
+        if (m_paramSet.m_pShared) {
+            m_paramSet.m_pShared->fn_7100A395A0();
+        }
+    } else {
+        eResult = fn_7100A21EE0(0, this);
+    }
+    if (eResult == AK_Success) {
+        if (m_eInitialState == 2) {
+            fn_7100A433C0(0, false);
+        }
+        if (in_bSync) {
+            ++g_uLEngineSyncCount;
+        }
+    }
+    return eResult;
 }

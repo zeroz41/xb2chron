@@ -466,7 +466,7 @@ unsigned short CharacterParameter::GetKizunaLinkBdatID() const {
     const CharacterParameter* param = this;
     do {
         if (param->IsBlade(false)) {
-            return param->pad_5da;
+            return param->m_kizunaLinkBdatID;
         }
         param = param->GetBuddyCharacterParameterConst();
     } while (param != nullptr);

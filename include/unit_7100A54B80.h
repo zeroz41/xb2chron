@@ -12,16 +12,23 @@
 // callback types the client registered; notifications call the client callback outside the lock while a thread
 // marker and an event let Stop/unregister wait for it. The type names below are placeholders (no name survives).
 
+class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
+class TUnk_A70410;  // the game object (unit_71009F6DB0.h)
+
 // One playing id's entry (0x70 bytes, allocated from pool 0 by fn_7100A567A0, which names it).
 struct TUnk_A567A0 {
     // The client callback (inferred AkCallbackFunc): callback type bit, then the type's info structure.
     typedef void (*Callback)(AkUInt32 in_eType, void* in_pInfo);
 
-    void* pad_0[4];
+    void* pad_0[2];
+    // 0x10: the voices playing for the id (fn_7100A57980 adds one, fn_7100A57BE0 takes it out; inferred the SDK's
+    // PlayingMgrItem PBI list; the name is not the original's)
+    AkNodeArray<TUnk_E5BE80*> m_voices;
     AkUInt32 m_cActive;    // 0x20: starts at 1; added to and taken from by id (the name is not the original's)
     AkUInt32 m_eventID;    // 0x24 (the name is not the original's)
     AkUInt64 m_gameObjID;  // 0x28 (the name is not the original's)
-    void* pad_30[3];
+    TUnk_A70410* m_pGameObj;  // 0x30: the first voice's game object, a reference held (the name is not the original's)
+    void* pad_38[2];
     AkUInt32 pad_48;
     AkUInt32 m_playingID;  // 0x4C: the hash key (the name is not the original's)
     Callback m_pfnCallback;  // 0x50 (the name is not the original's)
@@ -124,7 +131,9 @@ public:
         Marker marker;
         AkUInt32 pad_18;
         AkUInt32 playingID;
-        void* pad_20;
+        // +0x20: the label is the notification's own (pool 5): TUnk_E5F870::fn_7100ACA220 frees it once notified
+        // (role from that reader; the name is not the original's).
+        bool bLabelOwned;
     };
     // The 12-byte argument of fn_7100A57860, copied into its info after the event fields.
     struct TypeBit15Data {
@@ -149,6 +158,43 @@ public:
         return nullptr;
     }
 
+    // Walks the entries bucket by bucket (inferred the SDK's AkHashListBare::Iterator; fn_7100A56680).
+    struct Iterator {
+        AkNodeArray<TUnk_A567A0*>* pTable;
+        AkUInt32 uiTable;
+        TUnk_A567A0* pItem;
+
+        // The next entry, the first of the following buckets after the last of one.
+        Iterator& operator++() {
+            pItem = pItem->m_pNextItem;
+            while (pItem == nullptr && ++uiTable < pTable->m_length)
+                pItem = pTable->m_items[uiTable];
+            return *this;
+        }
+        TUnk_A567A0* operator*() { return pItem; }
+        bool operator!=(const Iterator& in_rOp) const { return pItem != in_rOp.pItem; }
+    };
+    Iterator Begin() {
+        Iterator returnedIt;
+        if (m_table.m_length > 0) {
+            returnedIt.pTable = &m_table;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = m_table.m_items[0];
+            while (returnedIt.pItem == nullptr && ++returnedIt.uiTable < m_table.m_length)
+                returnedIt.pItem = m_table.m_items[returnedIt.uiTable];
+        } else {
+            returnedIt.pTable = nullptr;
+            returnedIt.uiTable = 0;
+            returnedIt.pItem = nullptr;
+        }
+        return returnedIt;
+    }
+    Iterator End() {
+        Iterator returnedIt;
+        returnedIt.pItem = nullptr;
+        return returnedIt;
+    }
+
     // Calls the client back outside the lock (held on entry, released here): marks the calling thread and clears
     // the event for the call, so fn_7100A56A40 can wait for it from another thread.
     void CallClient(TUnk_A567A0::Callback in_pfnCallback, AkUInt32 in_eType, void* in_pInfo) {
@@ -165,6 +211,8 @@ public:
     // Empties the table and sizes it to in_uHashSize buckets, all null (false when they cannot be allocated; the set-up
     // fn_7100A56450 passes 11; inferred the SDK's AkHashListBare::Init; near miss in lane w46's wip, as fn_7100A55760).
     bool fn_7100A564C0(AkUInt32 in_uHashSize);
+    // Lets go of every entry's voice list, then of the table (inferred Term; the sound engine's term fn_71009D1AC0).
+    void fn_7100A56680();
     // Registers a playing id: a new entry with the client's callback, cookie and notification mask (AK_Success; out
     // of memory AK_InsufficientMemory; inferred AddPlayingID). Not written (the entry's constructor fields at +0x0,
     // +0x8 and +0x30 are not identified yet).
@@ -200,14 +248,25 @@ public:
     // Fills the event fields of the caller's info and calls the client back with type 0x10 when it asked for it
     // (inferred NotifySpeakerVolumeMatrix).
     void fn_7100A57340(AkUInt32 in_playingID, EventInfo* io_pInfo);
-    // fn_7100A574A0 (a music sync type) and fn_7100A57600 (user cue, 0x2000) are near misses kept out of the
-    // tree, not declared here.
+    // Calls the client back with a music sync type (0x100 beat .. 0x2000 user cue) for the segment at in_rInfo when it
+    // asked for it (TUnk_ChainItem::fn_7100971D80 calls it per bar, beat, grid, entry and exit; inferred NotifyMusic).
+    void fn_7100A574A0(AkUInt32 in_playingID, AkUInt32 in_eSyncType, const SegmentInfo& in_rInfo);
+    // The user cue callback (type 0x2000) for in_pszCue (not written; the music segment's fn_710097D3E0 calls it for
+    // each cue in a range; inferred NotifyMusicUserCues).
+    void fn_7100A57600(AkUInt32 in_playingID, SegmentInfo& in_rInfo, char* in_pszCue);
     // Calls the client back with type 4 for a marker when it asked for it and has a callback (inferred NotifyMarker).
     void fn_7100A57240(AkUInt32 in_playingID, const Marker* in_pMarker);
     // fn_7100A57240 for each marker of a batch.
     void fn_7100A57440(const MarkerNotification* in_pMarkers, AkUInt32 in_uNumMarkers);
     // Calls the client back with type 0x8000 when it has a callback and asked for it.
     void fn_7100A57860(AkUInt32 in_playingID, const TypeBit15Data* in_pData);
+    // Adds the voice to the entry's list and takes a reference to its game object for the entry (once); out_uRegisteredNotif
+    // gets the entry's callback mask (AK_Fail without a voice or when the list cannot grow; inferred SetPBI). Not
+    // written: identical only with AkNodeArray::AddLast forced inline, which costs three matches elsewhere (lane v34).
+    AKRESULT fn_7100A57980(AkUInt32 in_playingID, TUnk_E5BE80* in_pVoice, TUnk_A70410* in_pGameObj,
+                           AkUInt32* out_uRegisteredNotif);
+    // Takes the voice out of the entry's list, then lets fn_7100A56B20 remove the entry (inferred Remove).
+    void fn_7100A57BE0(AkUInt32 in_playingID, TUnk_E5BE80* in_pVoice);
     // Adds one to the entry's active count (playing id 0: nothing).
     void fn_7100A57CE0(AkUInt32 in_playingID);
     // Takes one from the entry's active count, then lets fn_7100A56B20 remove it.
@@ -239,7 +298,42 @@ public:
 };
 
 class TUnk_9FA300;   // unit_71009F6DB0.h: the voice contexts that use a path
-struct TUnk_A54FE0Vertex;  // the path's points (0x18 bytes each; fn_7100A54FE0 keeps the pointer)
+// Three floats (inferred the SDK's AkVector; named after the function that first takes one, not the original's name).
+struct TUnk_A54A30Vector {
+    // The sum by components (the path's users add its position with it; role name).
+    TUnk_A54A30Vector operator+(const TUnk_A54A30Vector& in_b) const {
+        TUnk_A54A30Vector v;
+        v.X = X + in_b.X;
+        v.Y = Y + in_b.Y;
+        v.Z = Z + in_b.Z;
+        return v;
+    }
+
+    AkReal32 X;
+    AkReal32 Y;
+    AkReal32 Z;
+};
+// A point of a path (0x10 bytes; inferred the SDK's AkPathVertex). Role names, not the original's.
+struct TUnk_A547A0Point {
+    TUnk_A54A30Vector m_position;  // +0x0
+    AkInt32 m_iDuration;           // +0xC: the time to the next point in ms (fn_7100A547A0 turns it into buffer ticks)
+};
+// One list of points of a path's play list (0x18 bytes each; fn_7100A54FE0 keeps the array; inferred the SDK's
+// AkPathListItem). The ranges randomize each point the path reaches (fn_7100A54A30); the +0x10 one moves Z and the
+// +0x14 one Y. Role names, not the original's.
+struct TUnk_A54FE0Vertex {
+    TUnk_A547A0Point* m_pPoints;  // +0x0
+    AkInt32 m_iNumPoints;         // +0x8
+    AkReal32 m_fRangeX;           // +0xC
+    AkReal32 m_fRangeZ;           // +0x10
+    AkReal32 m_fRangeY;           // +0x14
+};
+// What a path moves: the voice context's m_pPathTarget (unit_71009F6DB0.h). Laid out only as far as read; role
+// names, not the original's.
+struct TUnk_A54AE0Target {
+    AkUInt8 pad_0[0x4];
+    TUnk_A54A30Vector m_position;  // +0x4: the path adds its position to it (fn_7100A54AE0)
+};
 struct TUnk_A54FE0State;   // a play state a path resumes from (u32 index, then the shared play list)
 struct TUnk_A55260;        // a play list paths share (fn_7100A55260 makes it; AkNodeArray + 16-bit count at +0x10)
 
@@ -266,12 +360,35 @@ public:
     // Sets m_bFlag (the voice's fn_7100A45500 passes bit 31 of its positioning word).
     void fn_7100A55370(bool in_bFlag);
 
+    // Starts the path at in_uBufferTick from its current list's first point (AK_Fail without a list, 0x25 without
+    // points; inferred Start). Puts the voices at the first point (fn_7100A54AE0, inline here).
+    AKRESULT fn_7100A547A0(AkUInt32 in_uBufferTick);
+    // Moves io_position by a random amount within the current list's ranges (inferred the SDK's RandomizePosition).
+    void fn_7100A54A30(TUnk_A54A30Vector& io_position);
+    // Adds the start position to each user's m_pPathTarget and keeps it as the last position.
+    void fn_7100A54AE0();
+
     AkUInt32 m_eState;  // +0x00: 0 idle, 1 running, 2 paused (the name is not the original's)
 
 private:
-    AkUInt8 pad_4[0x29];
+    AkUInt8 pad_4[0x4];
 
 public:
+    TUnk_A54FE0Vertex* m_pLists;         // +0x08: fn_7100A54FE0's in_pVertices (role name)
+    TUnk_A1EFB0Shared* m_pPlayedLists;   // +0x10: the play list's flags, shared (the destructor lets go of it)
+    TUnk_A54FE0Vertex* m_pCurrentList;   // +0x18: m_pLists + m_uCurrentList
+    AkUInt16 m_uCurrentList;             // +0x20
+    AkUInt16 m_uNumLists;                // +0x22: fn_7100A54FE0's in_uNumVertices
+    AkUInt16 m_uCurrentPoint;            // +0x24: the next point of the current list (role name)
+
+private:
+    AkUInt8 pad_26[0x2];
+
+public:
+    // +0x28: fn_7100A54FE0's in_uMode; bit 1 marks a continuous path (the voice's slot 0 then resets its node's play
+    // state; inferred the SDK's AkPathMode, ContinuousSequence = 2; the name is not the original's).
+    AkUInt32 m_eMode;
+    bool m_bStarted;  // +0x2C: set by fn_7100A547A0 (the manager's fn_7100A56190 then only moves the users; role name)
     bool m_bFlag;  // +0x2D: bit 31 of the positioning word (role unproven)
 
 private:
@@ -281,9 +398,20 @@ public:
     AkNodeArray<TUnk_9FA300*> m_potentialUsers;  // +0x30: the voice contexts that may use it (role inferred)
     AkUInt16 m_uNumUsers;           // +0x40: counted by the manager's fn_7100A55FA0 / fn_7100A56040 (role inferred)
     AkUInt16 m_uNumPotentialUsers;  // +0x42: the voices that may use it (role inferred)
+    AkUInt32 m_uStartTick;          // +0x44: fn_7100A547A0's tick (role name)
+    AkUInt32 m_uEndTick;            // +0x48: m_uStartTick + m_uDurationTicks (role name)
+    AkUInt32 m_uDurationTicks;      // +0x4C: the current point's duration in buffer ticks, at least 1 (role name)
+    AkReal32 m_fInvDuration;        // +0x50: 1 / m_uDurationTicks (role name)
+    AkUInt32 m_uPauseTick;          // +0x54: fn_7100A54B40's tick (role name)
+    TUnk_A54A30Vector m_startPosition;  // +0x58: the position at the current point, randomized (role name)
+    TUnk_A54A30Vector m_delta;          // +0x64: to the next point's (randomized) position (role name)
+    TUnk_A54A30Vector m_lastPosition;   // +0x70: the position the users were last moved by (role name)
 
 private:
-    AkUInt8 pad_44[0x54];
+    AkUInt8 pad_7C[0xC];
+
+public:
+    AkNodeArray<void*> m_listTerm;  // +0x88: ended by fn_7100A546F0 (item type and role unknown)
 };
 
 // The path manager behind lbl_71011CA640 (g_pTickedArray, 0x18 bytes from pool 16; inferred the SDK's CAkPathManager):
@@ -313,6 +441,9 @@ public:
     // Sets the path's points and play list (inferred SetPathsList).
     AKRESULT fn_7100A56170(TUnk_A54640* in_pPath, TUnk_A54FE0Vertex* in_pVertices, AkUInt32 in_uNumVertices,
                            AkUInt32 in_uMode, bool in_bFlag, TUnk_A54FE0State* io_pState);
+    // Starts the path with the node's fn_7100A537C0 value (TUnk_9FA300::fn_71009FA480 and fn_71009FC020 call it; 0x188
+    // bytes, not written; inferred Start).
+    AKRESULT fn_7100A56190(TUnk_A54640* in_pPath, TUnk_A1EFB0Ref* in_pRef);
     // Pauses a running path at the audio manager's tick (AK_PathNotRunning otherwise; inferred Pause).
     AKRESULT fn_7100A56320(TUnk_A54640* in_pPath);
     // Resumes a paused path at the audio manager's tick (AK_PathNotPaused otherwise; inferred Resume).

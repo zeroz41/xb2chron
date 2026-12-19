@@ -56,7 +56,7 @@ unsigned int GfMenuObjMainMenu2::s_IraSubIndexText;
 
 GfMenuObjMainMenu2::GfMenuObjMainMenu2(unsigned int handle)
     : GfMenuObject(handle), m_cursor(nullptr), m_context(nullptr), pad_38(false), pad_39(false), m_contentsIndex(-1), pad_40(-1), m_menuId(0),
-      m_driverList(nullptr), m_bladeList(nullptr), m_checker(nullptr), pad_88(0), pad_8C(false), m_seq(this),
+      m_driverList(nullptr), m_bladeList(nullptr), m_checker(nullptr), m_chrChangeTarget(0), pad_8C(false), m_seq(this),
       m_jobStarted(false) {
     m_driverList = GfMenuDriverList::create();
     m_bladeList = GfMenuBladeList::create();
@@ -982,7 +982,7 @@ void GfMenuObjMainMenu2::ChrChangeListener::reciveEvent(ui::EventData const& eve
                 GfMenuObject::resetInputSelection(acc.m_handle);
                 GfMenuObject::setupInputSelectionFromList(acc.m_handle, *m_owner->m_driverList);
             }
-            if (m_owner->pad_88 != 0) {
+            if (m_owner->m_chrChangeTarget != 0) {
                 GfMenuObject::enableInput(acc.m_handle);
             } else {
                 GfMenuObject::disableInput(acc.m_handle);
@@ -1003,7 +1003,7 @@ void GfMenuObjMainMenu2::ChrChangeListener::reciveEvent(ui::EventData const& eve
         int prev = event.m_param1;
         ChrChangeParam param;
         param.m_listKind = m_chr.m_listKind;
-        param.m_target = m_owner->pad_88;
+        param.m_target = m_owner->m_chrChangeTarget;
         param.m_driverList = m_owner->m_driverList;
         param.m_bladeList = m_owner->m_bladeList;
         inputChrChangeSub(acc, param, index);
@@ -1015,7 +1015,7 @@ void GfMenuObjMainMenu2::ChrChangeListener::reciveEvent(ui::EventData const& eve
     case 0x21: {
         int kind = event.m_param0;
         int mode = event.m_param2;
-        m_owner->pad_88 = event.m_param1;
+        m_owner->m_chrChangeTarget = event.m_param1;
         ChrChangeParam param;
         if (kind == 3) {
             kind = 0;
@@ -1025,7 +1025,7 @@ void GfMenuObjMainMenu2::ChrChangeListener::reciveEvent(ui::EventData const& eve
         param.pad_04 = mode == 1;
         param.m_prevKind = m_chr.m_listKind;
         param.m_isOpen = m_chr.m_state == 1;
-        param.m_target = m_owner->pad_88;
+        param.m_target = m_owner->m_chrChangeTarget;
         param.m_driverList = m_owner->m_driverList;
         param.m_bladeList = m_owner->m_bladeList;
         param.m_driverId = GfMenuReference::getReferenceDriverID(0);
@@ -1046,7 +1046,7 @@ void GfMenuObjMainMenu2::ChrChangeListener::reciveEvent(ui::EventData const& eve
         break;
     }
     case 0x109:
-        m_owner->pad_88 = 0;
+        m_owner->m_chrChangeTarget = 0;
         break;
     case 0x10C: {
         ChrChangeParam param;

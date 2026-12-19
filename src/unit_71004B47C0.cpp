@@ -293,6 +293,325 @@ GfMenuObjMnu308MercenaryPlusForm::~GfMenuObjMnu308MercenaryPlusForm() {
     }
 }
 
+// The twin GfMenuObjMercenaryForm::initialize's layout; Switch 2 adds the pair list (m_pairList, shown on
+// LAY_form_list_bl) and the IMG_add_gauge texts
+void GfMenuObjMnu308MercenaryPlusForm::initialize() {
+    ui::UIObjectAcc main(m_handle, "LAY_main");
+    mm::mtl::FixStr<32> name;
+    m_teamId = GfMenuReference::getReferenceTeamID();
+    m_unitBlades = GfMenuBladeList::create();
+    m_listBlades = GfMenuBladeList::create();
+    m_pairList = GfMenuBladeList::create();
+    {
+        ui::UIListInfoBase::SetupParam param;
+        param.m_pageRowSize = 6;
+        m_unitBlades->setup(getAllocator(ALLOCATOR(0)), param);
+        m_listBlades->setup(getAllocator(ALLOCATOR(0)), param);
+        for (int i = 0; i < 3; i++) {
+            m_presetBlades[i] = GfMenuBladeList::create();
+            param.m_pageRowSize = 6;
+            m_presetBlades[i]->setup(getAllocator(ALLOCATOR(0)), param);
+        }
+    }
+    m_pairList->clear();
+    m_pairList->fn_71003EAD00();
+    unsigned short sort = GfMenuObjSort::getSortID(0xE, 0);
+    if (sort >= 4 && sort <= 6) {
+        m_pairList->sort(sort, true);
+    } else {
+        m_pairList->sort(sort, false);
+    }
+    fn_71004B7800();
+    {
+        ui::UIObjectAcc form(main.m_handle, "LAY_form");
+        FormListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) FormListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(form.m_handle, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+    }
+    GfMenuAdapterManager::beginAddAfter();
+    {
+        ui::UIObjectAcc unit(main.m_handle, "LAY_form_unit_bl");
+        {
+            mm::mtl::IAllocator* allocator = getAllocator(ALLOCATOR(0));
+            ui::UISelectObjList::CreateParam create;
+            create.m_allocator = allocator;
+            m_unitSelect = ui::UISelectObjList::create(create);
+        }
+        m_unitSelect->pickupObject(unit.m_handle, "LAY_form_unit_bl_face@%02d", 1);
+        {
+            ui::UICtrlCursorSelect::CursorSetting setting;
+            setting.setType(0);
+            setting.m_dockType = 0;
+            m_unitCursor =
+                ui::UICtrlCursorSelect::create(main.searchChild("IMG_form_unit_bl_cursor"), setting, m_unitSelect);
+        }
+        for (unsigned int i = 0; i < m_unitSelect->getSize(); i++) {
+            name.format("IMG_form_unit_bl_face@%02d", i + 1);
+            GfMenuCharDataAdapter::createFromBladeList(unit.searchChild(name.m_str), 3, m_unitBlades, i, false);
+            name.format("IMG_form_unit_bl_lock@%02d", i + 1);
+            GfMenuCharDataAdapter* adapter =
+                GfMenuCharDataAdapter::createFromBladeList(unit.searchChild(name.m_str), 0x5A, m_unitBlades, i, true);
+            if (adapter != nullptr) {
+                adapter->setDispAlphaMode(true);
+            }
+            name.format("IMG_form_unit_bl_info_elem@%02d", i + 1);
+            GfMenuCharDataAdapter::createFromBladeList(unit.searchChild(name.m_str), 0x2A, m_unitBlades, i, false);
+            name.format("IMG_form_unit_bl_info_wpn@%02d", i + 1);
+            adapter =
+                GfMenuCharDataAdapter::createFromBladeList(unit.searchChild(name.m_str), 0x29, m_unitBlades, i, false);
+            if (adapter != nullptr) {
+                name.format("IMG_form_unit_bl_info_wpn_bg@%02d", i + 1);
+                adapter->m_rowHandle = unit.searchChild(name.m_str);
+            }
+            name.format("IMG_form_unit_bl_info_role@%02d", i + 1);
+            GfMenuCharDataAdapter::createFromBladeList(unit.searchChild(name.m_str), 0x42, m_unitBlades, i, false);
+            name.format("IMG_form_unit_bl_info_dr@%02d", i + 1);
+            GfMenuCharDataAdapter::fn_71003AAA20(unit.searchChild(name.m_str), 3, m_unitBlades, i, false);
+        }
+        UnitListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) UnitListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(unit.m_handle, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+        GfMenuObject::setFSInputObject(1, unit.m_handle);
+    }
+    {
+        ApplyListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ApplyListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_form_apply"), listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+    }
+    {
+        ui::UIObjectAcc list(main.m_handle, "LAY_form_list_bl");
+        {
+            mm::mtl::IAllocator* allocator = getAllocator(ALLOCATOR(0));
+            ui::UISelectObjList::CreateParam create;
+            create.m_allocator = allocator;
+            m_listSelect = ui::UISelectObjList::create(create);
+        }
+        m_listSelect->pickupObject(list.m_handle, "LAY_form_lsit_bl_face@%02d", 1);
+        {
+            ui::UICtrlCursorSelect::CursorSetting setting;
+            setting.setType(0);
+            setting.m_dockType = 0;
+            m_listCursor =
+                ui::UICtrlCursorSelect::create(main.searchChild("IMG_form_list_bl_cursor"), setting, m_listSelect);
+        }
+        for (unsigned int i = 0; i < m_listSelect->getSize(); i++) {
+            name.format("IMG_form_list_bl_face@%02d", i + 1);
+            GfMenuCharDataAdapter* adapter =
+                GfMenuCharDataAdapter::createFromBladeList(list.searchChild(name.m_str), 3, m_pairList, i, false);
+            if (adapter != nullptr) {
+                adapter->setSlotList(m_unitBlades);
+            }
+            name.format("IMG_form_list_bl_lock@%02d", i + 1);
+            adapter =
+                GfMenuCharDataAdapter::createFromBladeList(list.searchChild(name.m_str), 0x5A, m_pairList, i, true);
+            if (adapter != nullptr) {
+                adapter->setSlotList(m_unitBlades);
+                adapter->setDispAlphaMode(true);
+            }
+            name.format("IMG_form_list_bl_info_elem@%02d", i + 1);
+            GfMenuCharDataAdapter::createFromBladeList(list.searchChild(name.m_str), 0x2A, m_pairList, i, false);
+            name.format("IMG_form_list_bl_info_wpn@%02d", i + 1);
+            adapter =
+                GfMenuCharDataAdapter::createFromBladeList(list.searchChild(name.m_str), 0x29, m_pairList, i, false);
+            if (adapter != nullptr) {
+                name.format("IMG_form_list_bl_info_wpn_bg@%02d", i + 1);
+                adapter->m_rowHandle = list.searchChild(name.m_str);
+            }
+            name.format("IMG_form_list_bl_info_role@%02d", i + 1);
+            GfMenuCharDataAdapter::createFromBladeList(list.searchChild(name.m_str), 0x42, m_pairList, i, false);
+            name.format("IMG_form_list_bl_info_dr@%02d", i + 1);
+            GfMenuCharDataAdapter::fn_71003AAA20(list.searchChild(name.m_str), 3, m_pairList, i, false);
+        }
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+        GfMenuObject::setFSInputObject(2, list.m_handle);
+        GfMenuObjUtil::createVScrollBarPlugin(list.searchChild("IMG_form_list_bl_scroll_bar"), m_pairList,
+                                              "IMG_form_list_bl_scroll_base", true);
+    }
+    {
+        ui::UIObjectAcc mission(main.m_handle, "LAY_form_mission");
+        for (int i = 0; i < 3; i++) {
+            name.format("IMG_form_mis_cond_icon@%02d", i + 1);
+            GfMenuMissionAdapter* adapter =
+                GfMenuMissionAdapter::fn_71003BD030(mission.searchChild(name.m_str), 0x13, i, false);
+            if (adapter != nullptr) {
+                name.format("LAY_form_mis_cond@%02d", i + 1);
+                adapter->m_rowHandle = mission.searchChild(name.m_str);
+            }
+            name.format("TXT_form_mis_cond_txt@%02d", i + 1);
+            GfMenuMissionAdapter::fn_71003BD030(mission.searchChild(name.m_str), 0x12, i, false);
+            unsigned int text = mission.searchChild(name.m_str);
+            if (text != 0) {
+                name.format("TXT_form_mis_cond_val@%02d", i + 1);
+                GfMenuMissionAdapter::fn_71003BD030(mission.searchChild(name.m_str), 0x14, i, false);
+                GfMenuObjUtil::createDockPlugin(mission.searchChild(name.m_str), text, 1, mm::Pnt<short>(12, 0), 0);
+                name.format("TXT_form_mis_cond_lv@%02d", i + 1);
+                GfMenuMissionAdapter::fn_71003BD030(mission.searchChild(name.m_str), 0x15, i, false);
+                GfMenuObjUtil::createDockPlugin(mission.searchChild(name.m_str), text, 1, mm::Pnt<short>(12, 0), 0);
+                name.format("TXT_form_mis_cond_num@%02d", i + 1);
+                GfMenuReferenceAdapter::create(mission.searchChild(name.m_str), m_numbers[i], true);
+                name.format("TXT_form_mis_cond_max@%02d", i + 1);
+                GfMenuMissionAdapter::fn_71003BD030(mission.searchChild(name.m_str), 0x17, i, false);
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            name.format("TXT_form_mis_fs_name@%02d", i + 1);
+            GfMenuMissionAdapter* adapter =
+                GfMenuMissionAdapter::fn_71003BD030(mission.searchChild(name.m_str), 0x11, i, false);
+            if (adapter != nullptr) {
+                name.format("LAY_form_mis_fs@%02d", i + 1);
+                adapter->m_rowHandle = mission.searchChild(name.m_str);
+            }
+            name.format("TXT_form_mis_fs_bl_num@%02d", i + 1);
+            GfMenuReferenceAdapter::create(mission.searchChild(name.m_str), m_numbers[4 + i], true);
+        }
+    }
+    {
+        ui::UIObjectAcc leader(main.m_handle, "LAY_leader");
+        LeaderListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LeaderListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(leader.m_handle, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+        GfMenuObject::setFSInputObject(4, leader.m_handle);
+        {
+            mm::mtl::IAllocator* allocator = getAllocator(ALLOCATOR(0));
+            ui::UISelectObjList::CreateParam create;
+            create.m_allocator = allocator;
+            m_formSelect = ui::UISelectObjList::create(create);
+        }
+        {
+            ui::UICtrlCursorSelect::CursorSetting setting;
+            setting.setType(0);
+            setting.m_dockType = 0;
+            m_formCursor =
+                ui::UICtrlCursorSelect::create(main.searchChild("IMG_leader_sel_list_bl_cursor"), setting, m_formSelect);
+        }
+        GfMenuCharDataAdapter::createFromReferenceBlade(leader.searchChild("TXT_leader_sel_index_name"), 2, 0, false);
+        GfMenuCharDataAdapter::createFromReferenceBlade(leader.searchChild("TXT_leader_sel_info_name"), 0x58, 0, false);
+        for (unsigned int i = 0; i < m_unitSelect->getSize(); i++) {
+            name.format("IMG_leader_sel_list_bl_face@%02d", i + 1);
+            GfMenuCharDataAdapter::createFromBladeList(leader.searchChild(name.m_str), 3, m_unitBlades, i, false);
+        }
+    }
+    GfMenuAdapterManager::endAddAfter();
+    {
+        ui::UIObjectAcc start(main.m_handle, "LAY_start");
+        for (int i = 0; i < 5; i++) {
+            name.format("IMG_mis_start_bl@%02d", i + 1);
+            GfMenuCharDataAdapter::createFromBladeList(start.searchChild(name.m_str), 0x36, m_unitBlades, i + 1, false);
+        }
+        StartListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) StartListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(start.m_handle, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+    }
+    {
+        ui::UIObjectAcc img(main.m_handle, "LAY_bl_img");
+        GfMenuCharDataAdapter::createFromReferenceBlade(img.searchChild("IMG_leader_bl_img"), 0x36, 0, false);
+        BlImgListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BlImgListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(img.m_handle, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+    }
+    {
+        ui::UIObjectAcc preset(main.m_handle, "LAY_preset");
+        {
+            mm::mtl::IAllocator* allocator = getAllocator(ALLOCATOR(0));
+            ui::UISelectObjList::CreateParam create;
+            create.m_allocator = allocator;
+            m_presetSelect = ui::UISelectObjList::create(create);
+        }
+        m_presetSelect->pickupObject(main.m_handle, "LAY_preset_bl_base@%02d", 1);
+        {
+            ui::UICtrlCursorSelect::CursorSetting setting;
+            setting.setType(0);
+            setting.m_dockType = 0;
+            m_presetCursor = ui::UICtrlCursorSelect::create(main.searchChild("IMG_preset_cursor"), setting, m_presetSelect);
+        }
+        {
+            ui::UIListInfoBase::SetupParam param;
+            m_idList = GfMenuIDList::create();
+            param.m_pageRowSize = 3;
+            m_idList->setup(getAllocator(ALLOCATOR(0)), param);
+            for (unsigned int i = 0; i < 8; i++) {
+                m_idList->addContents(MenuID{i, 0});
+            }
+        }
+        GfMenuObjUtil::createVScrollBarPlugin(preset.searchChild("IMG_preset_scroll_bar"), m_idList,
+                                              "IMG_preset_scroll_base", false);
+        for (int i = 0; i < 3; i++) {
+            ui::UIListInfoBase::SetupParam param;
+            param.m_pageRowSize = 6;
+            m_presetLists[i] = GfMenuBladeList::create();
+            m_presetLists[i]->setup(getAllocator(ALLOCATOR(0)), param);
+            name.format("TXT_preset_bl_no@%02d", i + 1);
+            GfMenuReferenceAdapter::create(preset.searchChild(name.m_str), m_numbers[4 + i], false);
+            for (int j = 0; j < 6; j++) {
+                name.format("IMG_preset_bl_face@%02d%02d", i + 1, j + 1);
+                GfMenuCharDataAdapter::createFromBladeList(preset.searchChild(name.m_str), 3, m_presetLists[i], j,
+                                                           false);
+                GfMenuCharDataAdapter::createFromBladeList(preset.searchChild(name.m_str), 0x49, m_presetLists[i], j,
+                                                           false);
+                name.format("IMG_preset_bl_info_elem@%02d%02d", i + 1, j + 1);
+                GfMenuCharDataAdapter::createFromBladeList(preset.searchChild(name.m_str), 0x2A, m_presetLists[i], j,
+                                                           false);
+                GfMenuCharDataAdapter::createFromBladeList(preset.searchChild(name.m_str), 0x39, m_presetLists[i], j,
+                                                           false);
+                name.format("IMG_preset_bl_info_wpn@%02d%02d", i + 1, j + 1);
+                GfMenuCharDataAdapter::createFromBladeList(preset.searchChild(name.m_str), 0x29, m_presetLists[i], j,
+                                                           false);
+            }
+        }
+        PresetListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PresetListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(preset.m_handle, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+        GfMenuObject::setFSInputObject(3, preset.m_handle);
+    }
+    {
+        ui::UIObjectAcc gauge(main.m_handle, "IMG_add_gauge");
+        gauge.startAnimation("progress_ctrl", true);
+        GfMenuMissionAdapter* adapter = GfMenuMissionAdapter::fn_71003BD0D0(gauge.m_handle, 0x35, m_listBlades, true);
+        if (adapter != nullptr) {
+            adapter->setNumberInterpolateMode(0.2f);
+        }
+        ui::UIObjectAcc danger(main.m_handle, "TXT_add_gauge_danger");
+        GfMenuMissionAdapter::fn_71003BD0D0(danger.m_handle, 0x36, m_listBlades, true);
+        ui::UIObjectAcc normal(main.m_handle, "TXT_add_gauge_normal");
+        GfMenuMissionAdapter::fn_71003BD0D0(normal.m_handle, 0x37, m_listBlades, true);
+    }
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
+    listener->addRef();
+    ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
+    if (listener != nullptr) {
+        listener->release();
+    }
+    sendOpenEvent(main.searchChild("LAY_form_list_bl"), 0, 0.0f);
+    GfMenuObject::disableFSInput();
+    GfMenuObject::initialize();
+}
+
 void GfMenuObjMnu308MercenaryPlusForm::finalize() {
     if (GfMenuObjMainMenu2::isOpenDirect() && m_noMapJump == 0) {
         GfMenuObjMainMenu2::execMapJump();

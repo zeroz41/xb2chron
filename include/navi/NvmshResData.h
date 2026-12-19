@@ -64,6 +64,31 @@ public:
                 obj->m_next->m_prev = obj->m_prev;
             }
         }
+        // erase, the block left unlinked (NvmshResMemMan::clearMemObj; the twin of DrCalcTexStreamMan's list
+        // remove; the name is not the original's)
+        void remove(NvmshResMemObj* obj) {
+            NvmshResMemObj* prev = obj->m_prev;
+            NvmshResMemObj* next = obj->m_next;
+            if (prev == nullptr) {
+                if (next != nullptr) {
+                    m_head = next;
+                    next->m_prev = nullptr;
+                } else {
+                    m_tail = nullptr;
+                    m_head = nullptr;
+                }
+            } else if (next == nullptr) {
+                m_tail = prev;
+                prev->m_next = nullptr;
+            } else {
+                prev->m_next = next;
+                // obj's next read again before its prev (the original's register order; erase reads them the other way)
+                NvmshResMemObj* after = obj->m_next;
+                after->m_prev = obj->m_prev;
+            }
+            obj->m_prev = nullptr;
+            obj->m_next = nullptr;
+        }
     };
 
     // the 38 blocks from handle, the first one holding all of data and in use order, the rest free (the parameter

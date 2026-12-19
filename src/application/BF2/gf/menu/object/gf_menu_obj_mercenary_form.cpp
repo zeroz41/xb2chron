@@ -49,7 +49,7 @@ namespace gf {
 GfMenuObjMercenaryForm::GfMenuObjMercenaryForm(unsigned int handle)
     : GfMenuObject(handle), m_teamId(0), m_unitBlades(nullptr), m_listBlades(nullptr), m_unitSelect(nullptr),
       m_unitCursor(nullptr), m_listSelect(nullptr), m_listCursor(nullptr), m_presetSelect(nullptr),
-      m_presetCursor(nullptr), m_context(nullptr), m_numbers(), pad_100(0), m_waitFrames(0), m_seq(this),
+      m_presetCursor(nullptr), m_context(nullptr), m_numbers(), m_sortIndex(0), m_waitFrames(0), m_seq(this),
       m_seqStep(false), m_subSeq(this), m_bladeIds(), pad_8F0(false), m_voice(nullptr), m_leaveVoice(reinterpret_cast<GF_SCOM_HANDLE*>(-1)),
       m_leaveRequest(false), m_voiceStopped(false) {
     for (int i = 0; i < 8; i++) {
@@ -864,7 +864,7 @@ void GfMenuObjMercenaryForm::ListListener::reciveEvent(const ui::EventData& even
     switch (event.m_type) {
     case 1:
         GfMenuObject::setPadLineSelectionLoop(acc.m_handle, false);
-        m_owner->pad_100 = 0;
+        m_owner->m_sortIndex = 0;
         m_index = -1;
         break;
     case 6: {
@@ -1005,7 +1005,7 @@ void GfMenuObjMercenaryForm::ListListener::reciveEvent(const ui::EventData& even
             }
             break;
         case 0x11:
-            GfMenuObjSort::open(acc.m_handle, acc.searchChild("TXT_form_list_bl_sort_label"), 0xE, m_owner->pad_100);
+            GfMenuObjSort::open(acc.m_handle, acc.searchChild("TXT_form_list_bl_sort_label"), 0xE, m_owner->m_sortIndex);
             GfMenuObject::disableInput(handle);
             GfMenuObjOperationInfo::remove(handle, 0, 0, 0);
             break;
@@ -1046,7 +1046,7 @@ void GfMenuObjMercenaryForm::ListListener::reciveEvent(const ui::EventData& even
         GfMenuObjOperationInfo::add(handle, 0, 0, 0);
         GfMenuObjOperationInfo::changeText(acc.m_handle, 2, m_owner->m_unitBlades->getSize() != 0);
         GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 1, m_owner->m_unitBlades->getSize() < 6u);
-        GfMenuObjSort::setSortLabelText(GfMenuObjSort::getSortID(0xE, m_owner->pad_100),
+        GfMenuObjSort::setSortLabelText(GfMenuObjSort::getSortID(0xE, m_owner->m_sortIndex),
                                         acc.searchChild("TXT_form_list_bl_sort_label"));
         m_owner->updateBladeCount(false, true);
         break;
@@ -1063,7 +1063,7 @@ void GfMenuObjMercenaryForm::ListListener::reciveEvent(const ui::EventData& even
         } else {
             m_owner->m_listBlades->sort(sort, false);
         }
-        m_owner->pad_100 = event.m_param0;
+        m_owner->m_sortIndex = event.m_param0;
         m_owner->updateReserveBlade(m_index);
         unsigned int blade = m_owner->m_listBlades->getContents(m_index).m_blade;
         if (blade == 0) {

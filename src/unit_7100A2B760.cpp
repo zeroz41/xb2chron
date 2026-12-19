@@ -105,7 +105,7 @@ void TUnk_E5B5A0::fn_7100A2CDE0(TUnk_E5B720* in_pCtx) {
         for (AkNodeArray<TUnk_E5B5A0ListItem<TUnk_SwitchAware> >::Iterator it = subscribers.BeginIt();
              it != subscribers.EndIt();) {
             if (pList->m_items.FindEx(*it) == pList->m_items.EndIt()) {
-                (*it).m_eState = pList->m_uFlags >> 2;
+                (*it).m_eState = pList->m_uPass;
                 pList->m_items.AddLast(*it);
             }
             subscribers.EraseSwap(it);

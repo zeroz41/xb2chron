@@ -581,12 +581,13 @@ bool LayerActDef::actcmd_iconnum(const unsigned char*& cmd) {
 bool LayerActDef::actcmd_animicon(const unsigned char*& cmd) {
     const unsigned char* anim = cmd;
     const unsigned short* icons = reinterpret_cast<const unsigned short*>(anim + 0xC);
+    const float* times = reinterpret_cast<const float*>(anim);
     bool wait;
-    if (reinterpret_cast<const float*>(anim)[1] <= m_actionData->m_runningSec) {
+    if (times[1] <= m_actionData->m_runningSec) {
         m_iconNum = icons[reinterpret_cast<const unsigned short*>(anim)[1] - 1];
         wait = false;
     } else {
-        m_iconNum = icons[static_cast<unsigned int>(m_actionData->m_runningSec * reinterpret_cast<const float*>(anim)[2])];
+        m_iconNum = icons[static_cast<unsigned int>(m_actionData->m_runningSec * times[2])];
         wait = true;
     }
     cmd = cmd + reinterpret_cast<const unsigned short*>(anim)[1] * 2 + 0xC;
@@ -1226,9 +1227,11 @@ LayerObjTopDef::LayerObjTopDef(const void* resource) : m_sortObj(this) {
     m_stateFlags |= STATE_DISP;
     workIconCreate();
 }
-const unsigned short LayerObjUtil::UNIFORM_BLOCK_SIZE[12] = {
+namespace LayerObjUtil {
+const unsigned short UNIFORM_BLOCK_SIZE[12] = {
     0x80, 0x180, 0x80, 0x50, 0x60, 0x80, 0x60, 0x50, 0x80, 0x120, 0x40, 0x20,
 };
+}  // namespace LayerObjUtil
 int LayerObjUtil::getUniformBlockSizeAlOff(LayerUniType type) { return UNIFORM_BLOCK_SIZE[type]; }
 LayerObjTopDef::~LayerObjTopDef() {
     if (m_work != nullptr) {
@@ -1576,15 +1579,19 @@ void LayerObjTopLayout::workLayoutCreate(const void* resource) {
     m_renderInfo.m_pixelHeight = 0;
 }
 void LayerObjTopLayout::updateDispOffLayout(LayerResUpdateInfo& info, const LayerRenderView* view) {
-    for (LayerBase* obj = m_objList.m_head; obj != nullptr;) {
-        LayerBase* next = obj->m_next;
-        if (static_cast<LayerObj*>(obj)->isFlag(LayerObj::FLAG_RELEASE)) {
-            m_objList.removeList(obj);
-            mm::mtl::PtrSingleton<LayerManager>::sys()->m_objManager->m_deleteList.addListNotNull(obj);
+    // SW2 reads the release bit from the update copy (csel on s_nStkIdx == s_nDebIdx) and takes the next object in
+    // each branch (the release one reads it with m_prev in one ldp)
+    LayerBase* obj = m_objList.m_head;
+    while (obj != nullptr) {
+        LayerObj* layer = static_cast<LayerObj*>(obj);
+        if (!(layer->getUpdateFlags() & LayerObj::FLAG_RELEASE)) {
+            obj = layer->m_next;
+            layer->applyBegin(info, view);
         } else {
-            static_cast<LayerObj*>(obj)->applyBegin(info, view);
+            obj = obj->m_next;
+            m_objList.removeList(layer);
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_objManager->m_deleteList.addListNotNull(layer);
         }
-        obj = next;
     }
     if (m_renderFlags & RENDER_TEXTURE) {
         m_texObj->applyBegin(info, view);

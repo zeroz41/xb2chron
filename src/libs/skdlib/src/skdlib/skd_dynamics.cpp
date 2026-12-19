@@ -37,6 +37,17 @@ void CollisionObject::update() {
     m_collisions.update(*m_pPose);
 }
 
+// Switch 2 builds Switch 1's CollionArray.cpp (the collision shapes and CollionArray) into this file, between
+// CollisionObject and Dynamics; the rest of it is not written yet (the session 64 g1b port is not identical)
+bool PlaneCollObj::detect(float radius, const mm::Vec3& pos, mm::Vec3* push) const {
+    // Switch 2 takes the height as one four-lane dot with (pos, 1)
+    float height = m_plane.dot(mm::Vec4(pos.x, pos.y, pos.z, 1.0f)) - radius;
+    if (height < 0.0f) {
+        *push = mm::Vec3(-m_plane.x, -m_plane.y, -m_plane.z) * height;
+    }
+    return height < 0.0f;
+}
+
 Dynamics::Dynamics(CollisionObject& colObj, const anm::Array<ResSolver>& solvers, anm::Pose& pose,
                    ForceInterface* force, mm::mtl::IAllocator* allocator)
     : anm::ReferenceObject(allocator), m_pResSolver(&solvers), m_solvers(allocator), m_packet(allocator, pose),

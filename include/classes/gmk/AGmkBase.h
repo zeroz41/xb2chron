@@ -92,6 +92,11 @@ bool isValidView(gf::GF_OBJ_HANDLE* handle);
 // isGmkValidViewUnbound<GmkEnemy>, <GmkRoutedEnemy>, <GmkMob>, <GmkRoutedMob>; GmkSet::isGmkInstValidView calls them)
 template <class T>
 bool isGmkValidViewUnbound(const AGmkBase& gmk);
+// whether a GmkNpc / GmkRoutedNpc is in view: its NPC id's object while bound to it (GmkSet::isGmkInstValidView's
+// GmkNpc and GmkRoutedNpc cases, out of line on Switch 2 and placed between the isGmkValidViewUnbound instances, so
+// maybe that template's specializations; placeholder names)
+bool fn_7100666F80(const AGmkBase& gmk);
+bool fn_7100667050(const AGmkBase& gmk);
 class GmkEnemy;
 // whether the player's object exists (defined in GmkElevator.cpp's unit; StateFieldHome::isCondMatch is its tail
 // call)

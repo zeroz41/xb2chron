@@ -77,7 +77,7 @@ public:
     // gives the emitters of a handle a model, its scale and up to 15 characters of name (no model: clears both;
     // the int before the scale is unused)
     void emitter_set_casname(unsigned int handle, const void* pModel, const char* name, int, float scale, int mode);
-    void emitter_set_casparam(unsigned int handle, const void* a, EmitterParam* pParam);
+    void emitter_set_casparam(unsigned int handle, const void* pModel, EmitterParam* pParam);
     void emitter_set_disp(unsigned int handle, int disp);
     void emitter_set_alpha(unsigned int handle, float alpha);
     void emitter_set_speed(unsigned int handle, float speed);

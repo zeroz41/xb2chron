@@ -37,7 +37,7 @@ BroadPhazeOctree::BroadPhazeOctree(const ResWind& res, mm::mtl::IAllocator* allo
     box.min = center - mm::Vec3(half, half, half);
     box.max = center + mm::Vec3(half, half, half);
     m_octree.setAABB(box, depth);
-    m_root.m_aabb = box;
+    m_root.m_box = box;
     m_areaPool.setAllocator(allocator);
 }
 
@@ -151,7 +151,7 @@ void BroadPhazeOctree::collectWindObj(Dispatcher& dispatcher, mm::mtl::Intrusive
         OverlappingCache* pCache = probe.m_pOverlappingCache;
         pCache->m_objects.clear();
         mm::mtl::FixedQueue<AreaBlock*, 1024> areas;
-        if (isOverlap(m_root.m_aabb, pProxy->aabb, dispatcher.m_info.margin)) {
+        if (isOverlap(m_root.m_box, pProxy->aabb, dispatcher.m_info.margin)) {
             areas.push_back(&m_root);
         }
         while (!areas.empty()) {
@@ -160,7 +160,7 @@ void BroadPhazeOctree::collectWindObj(Dispatcher& dispatcher, mm::mtl::Intrusive
             detectAreaWind(area, pProxy->aabb, dispatcher.m_info.margin, pCache);
             for (unsigned int i = 0; i < 8; i++) {
                 AreaBlock* child = area->m_pChildren[i];
-                if (child != nullptr && isOverlap(child->m_aabb, pProxy->aabb, dispatcher.m_info.margin)) {
+                if (child != nullptr && isOverlap(child->m_box, pProxy->aabb, dispatcher.m_info.margin)) {
                     areas.push_back(child);
                 }
             }

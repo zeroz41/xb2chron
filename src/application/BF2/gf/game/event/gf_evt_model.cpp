@@ -66,9 +66,9 @@ void GfEvtModel::destroy() {
     while (!m_mountList.empty()) {
         m_mountList.front()->resetMount(this);
     }
-    if (pad_28 != nullptr) {
-        ::mm::mtl::ReferenceObject* object = pad_28;
-        pad_28 = nullptr;
+    if (m_mountParent != nullptr) {
+        ::mm::mtl::ReferenceObject* object = m_mountParent;
+        m_mountParent = nullptr;
         object->release();
     }
     GfObjUtil::destroy(m_handle);
@@ -100,17 +100,17 @@ bool GfEvtModel::isBusy(mm::mtl::FixStr<128>*) const {
 }
 
 void GfEvtModel::resetMount(GfEvtModel* model) {
-    if (model == nullptr || pad_28 == nullptr) {
+    if (model == nullptr || m_mountParent == nullptr) {
         return;
     }
     if (GfObjUtil::getParentHandle(m_handle) == model->m_handle) {
         GfObjUtil::unmountFromBone(m_handle);
     }
-    if (strcmp(pad_30.m_str, "MT_met") == 0) {
+    if (strcmp(m_mountBone.m_str, "MT_met") == 0) {
         GfMountManager::setMountType(m_handle, static_cast<GFATTACH>(1), static_cast<OPTMNT>(2));
     }
-    pad_30 = "";
-    pad_28 = nullptr;
+    m_mountBone = "";
+    m_mountParent = nullptr;
     release();
     model->m_mountList.erase(model->m_mountList.find(this));
 }
@@ -120,7 +120,7 @@ void GfEvtModel::setMount(GfEvtModel* model, const char* bone) {
 }
 
 void GfEvtModel::setMount(GfEvtModel* model, const char* bone, const mm::Vec3& pos, const mm::Vec3& rot) {
-    if (pad_28 != nullptr) {
+    if (m_mountParent != nullptr) {
         return;
     }
     if (model->m_mountList.find(this) != model->m_mountList.end()) {
@@ -128,8 +128,8 @@ void GfEvtModel::setMount(GfEvtModel* model, const char* bone, const mm::Vec3& p
     }
     model->m_mountList.push_back(this);
     addRef();
-    pad_28 = model;
-    pad_30 = bone;
+    m_mountParent = model;
+    m_mountBone = bone;
     model->execMount(this, pos, rot);
 }
 
@@ -156,10 +156,10 @@ void GfEvtModel::execMount(GfEvtModel* model, const mm::Vec3& pos, const mm::Vec
         transform->setRotation(q);
         transform->syncFrame();
         if (GfObjUtil::getParentHandle(model->m_handle) != m_handle && !model->isBusy(nullptr)) {
-            if (strcmp(model->pad_30.m_str, "MT_met") == 0) {
+            if (strcmp(model->m_mountBone.m_str, "MT_met") == 0) {
                 GfMountManager::execMount(m_handle, static_cast<GFATTACH>(1), static_cast<OPTMNT>(0));
             }
-            GfObjUtil::mountToBone(model->m_handle, m_handle, model->pad_30.m_str);
+            GfObjUtil::mountToBone(model->m_handle, m_handle, model->m_mountBone.m_str);
         }
     }
 }
@@ -173,19 +173,19 @@ void GfEvtModel::listenerGfObj(IGfObjListener::OBJEVT event, GF_OBJ_HANDLE* hand
         for (mm::mtl::FixedList<GfEvtModel*, 32>::iterator it = m_mountList.begin(); it != m_mountList.end(); ++it) {
             GfEvtModel* model = *it;
             if (GfObjUtil::getParentHandle(model->m_handle) != m_handle && !model->isBusy(nullptr)) {
-                if (strcmp(model->pad_30.m_str, "MT_met") == 0) {
+                if (strcmp(model->m_mountBone.m_str, "MT_met") == 0) {
                     GfMountManager::execMount(m_handle, static_cast<GFATTACH>(1), static_cast<OPTMNT>(0));
                 }
-                GfObjUtil::mountToBone(model->m_handle, m_handle, model->pad_30.m_str);
+                GfObjUtil::mountToBone(model->m_handle, m_handle, model->m_mountBone.m_str);
             }
         }
-        if (pad_28 != nullptr && !pad_28->isBusy(nullptr)) {
-            GfEvtModel* parent = pad_28;
+        if (m_mountParent != nullptr && !m_mountParent->isBusy(nullptr)) {
+            GfEvtModel* parent = m_mountParent;
             if (GfObjUtil::getParentHandle(m_handle) != parent->m_handle && !isBusy(nullptr)) {
-                if (strcmp(pad_30.m_str, "MT_met") == 0) {
+                if (strcmp(m_mountBone.m_str, "MT_met") == 0) {
                     GfMountManager::execMount(parent->m_handle, static_cast<GFATTACH>(1), static_cast<OPTMNT>(0));
                 }
-                GfObjUtil::mountToBone(m_handle, parent->m_handle, pad_30.m_str);
+                GfObjUtil::mountToBone(m_handle, parent->m_handle, m_mountBone.m_str);
             }
         }
     } else if (event == static_cast<IGfObjListener::OBJEVT>(3)) {
@@ -196,12 +196,12 @@ void GfEvtModel::listenerGfObj(IGfObjListener::OBJEVT event, GF_OBJ_HANDLE* hand
                 GfObjUtil::unmountFromBone(model->m_handle);
             }
         }
-        if (pad_28 != nullptr && !pad_28->isBusy(nullptr)) {
-            GfEvtModel* parent = pad_28;
+        if (m_mountParent != nullptr && !m_mountParent->isBusy(nullptr)) {
+            GfEvtModel* parent = m_mountParent;
             if (GfObjUtil::getParentHandle(m_handle) == parent->m_handle) {
                 GfObjUtil::unmountFromBone(m_handle);
             }
-            pad_28 = nullptr;
+            m_mountParent = nullptr;
         }
     }
 }
@@ -217,7 +217,7 @@ unsigned int GfEvtModel::changeLayerUI(unsigned int layer) {
 GfEvtModelDriver::GfEvtModelDriver(GfInitParamDriver& param)
     : GfEvtModel(0, param.m_objId), m_fsm(getAllocator(ALLOCATOR(0))) {
     m_bladeId = param.m_bladeId;
-    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
+    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->m_playUiLayer != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
         int type = param.m_layer;
@@ -242,7 +242,7 @@ GfEvtModelDriver::GfEvtModelDriver(GfInitParamDriver& param)
 
 GfEvtModelBlade::GfEvtModelBlade(GfInitParamBlade& param)
     : GfEvtModel(1, param.m_objId), m_fsm(getAllocator(ALLOCATOR(0))) {
-    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
+    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->m_playUiLayer != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
         int type = param.m_layer;
@@ -266,7 +266,7 @@ GfEvtModelBlade::GfEvtModelBlade(GfInitParamBlade& param)
 
 GfEvtModelEnemy::GfEvtModelEnemy(GfInitParamEnemy& param)
     : GfEvtModel(5, param.m_objId), m_fsm(getAllocator(ALLOCATOR(0))) {
-    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
+    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->m_playUiLayer != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
         int type = param.m_layer;
@@ -934,7 +934,7 @@ void GfEvtModelEnemy::StateEndBattle::update(GfEvtModelEnemy* owner, const fw::U
 }
 
 GfEvtModelNpc::GfEvtModelNpc(GfInitParamNpc& param) : GfEvtModel(4, param.m_objId) {
-    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
+    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->m_playUiLayer != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
         int type = param.m_layer;
@@ -961,7 +961,7 @@ GfEvtModelNpc* GfEvtModelNpc::create(GfInitParamNpc& param) {
 GfEvtModelWeapon::GfEvtModelWeapon(GfInitParamWeapon& param) : GfEvtModel(2, param.m_objId) {
     m_weaponId = param.m_driverId;
     // the UI layer while the theater or a full-screen menu shows the event, else layer 9
-    bool ui = GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
+    bool ui = GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->m_playUiLayer != 0
                                             : GfMenuManager::isOpenFullScreen() &&
                                                   GfGameManager::isInnerState(static_cast<GF_STATE>(6));
     int& layer = param.m_layer;
@@ -1089,7 +1089,7 @@ bool GfEvtModelSalvage::isValid() const {
 }
 
 GfEvtModelEvent::GfEvtModelEvent(GfInitParamEventObj& param) : GfEvtModel(3, param.m_objId) {
-    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
+    if (GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->m_playUiLayer != 0
                                       : GfMenuManager::isOpenFullScreen() &&
                                             GfGameManager::isInnerState(static_cast<GF_STATE>(6))) {
         int type = param.m_layer;

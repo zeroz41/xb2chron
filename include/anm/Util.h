@@ -2,6 +2,7 @@
 #define ANM_UTIL_H
 
 #include "mm/mtl/FixStr.h"
+#include <string.h>
 
 namespace anm { class Binding; }
 namespace anm { class Control; }
@@ -36,6 +37,12 @@ float rand();
 struct ResAppendix {
     const char* m_name;
     const void* m_data;
+};
+
+// orders an animation state machine's appendices against a name (std::lower_bound's comparator in
+// Util::findAppendix; the name is the symbol's)
+struct lessAppendix {
+    bool operator()(const ResAppendix& appendix, const char* name) const { return strcmp(appendix.m_name, name) < 0; }
 };
 
 class Util {

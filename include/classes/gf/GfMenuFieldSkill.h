@@ -49,28 +49,31 @@ public:
     // what start shows: the skills that worked (the names are not the original's: StateSalvageSkillCheck fills
     // m_skills, each a blade, skill 9 and the skill's level)
     struct StartParam {
-        StartParam() : m_type(0), m_unk100(0), m_unk108(0), m_unk130(0) {
+        StartParam() : m_type(0), m_msgFile(0), m_msgId(0), m_resultKind(0) {
             clearExtra();
         }
-        // zeroes m_unk110..m_unk11C; the constructor calls it after its init list (GfMenuFieldSkill::build's
+        // zeroes m_nameMsgFile..m_fsId; the constructor calls it after its init list (GfMenuFieldSkill::build's
         // inlined constructor stores these three as one block after the others; the name is not the original's)
         void clearExtra() {
-            m_unk110 = 0;
-            m_unk118 = 0;
-            m_unk11C = 0;
+            m_nameMsgFile = 0;
+            m_nameMsgId = 0;
+            m_fsId = 0;
         }
 
         unsigned int m_type;  // 0: one skill at a time (StateDispInfo), 1: the total (StateDispTotal)
         mm::mtl::FixedVector<BladeSkillInfo, 30> m_skills;
-        // with m_unk108, handed to openTotalInfo and (m_unk130 0) openResult: a message file and the id of a text in
+        // with m_msgId, handed to openTotalInfo and (m_resultKind 0) openResult: a message file and the id of a text in
         // it (the menu object builds a ui::UIStr from them)
-        unsigned char* m_unk100;
-        unsigned int m_unk108;
-        unsigned long m_unk110;
-        unsigned int m_unk118;
-        unsigned int m_unk11C;  // handed to openResult
+        // GfGameUtil::evalSumFs(fsId, nameMsId) fills these from its field skill setting: m_msgFile is table 0x1B6,
+        // m_msgId the setting's "Name", m_nameMsgFile table 0x1B8 with m_nameMsgId its nameMsId, m_fsId its fsId
+        // (the names are not the original's)
+        unsigned char* m_msgFile;
+        unsigned int m_msgId;
+        unsigned char* m_nameMsgFile;
+        unsigned int m_nameMsgId;
+        unsigned int m_fsId;  // handed to openResult
         mm::mtl::FixedVector<SkillLevel, 2> m_levels;
-        unsigned int m_unk130;  // openResult's kind: 0 hands it m_unk100/m_unk108, 1 a flag
+        unsigned int m_resultKind;  // openResult's kind: 0 hands it m_msgFile/m_msgId, 1 a flag
 
         // the index of skill's entry in m_levels, -1 when it has none (the name is not the original's)
         int findLevel(unsigned short skill) const {

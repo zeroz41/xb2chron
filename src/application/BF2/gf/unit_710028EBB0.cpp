@@ -214,7 +214,7 @@ void StateArenaResultBattle::updateTBoxWait(GfGameArena*, fw::UpdateInfo const& 
 void StateArenaResultBattle::updateUI(GfGameArena* arena, fw::UpdateInfo const&) {
     m_context->reset();
     GfMenuObjSalvage::ResultParam param;
-    param.m_unk2 = 1;
+    param.m_indexKind = 1;
     GfMenuObjSalvage::openResult(m_context, param);
     arena->m_helper->playVoice(arena->m_msgObj->m_score);
     m_step = &StateArenaResultBattle::updateUIWait;

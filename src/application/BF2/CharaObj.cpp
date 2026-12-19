@@ -248,10 +248,10 @@ void AttachUtil::setMount(bool on, gf::GF_OBJ_HANDLE* handle, unsigned int id, c
         gf::EffectMountSetupEv setup;
         setup.m_id = id;
         setup.m_boneName = name;
-        setup.pad_41 = flag;
+        setup.m_onBoneFrame = flag;
         setup.m_pos = pos;
-        setup.pad_40 = false;
-        setup.pad_42 = type == 1;
+        setup.m_worldOffset = false;
+        setup.m_posOnly2 = type == 1;
         caster->addMountEffectEv(setup);
     } else {
         caster->removeMountEffectEv(id);
@@ -612,39 +612,39 @@ bool CamFree::OnKeyDown(ml::EventView* view) {
     if (view->pad_2c & 1) {
         switch (view->pad_33) {
         case 0x25: {
-            float fov = pad_30 - 0.5f;
+            float fov = m_focalLength - 0.5f;
             if (fov < 5.0f) {
                 fov = 5.0f;
             } else if (fov > 120.0f) {
                 fov = 120.0f;
             }
-            pad_30 = fov;
+            m_focalLength = fov;
             break;
         }
         case 0x26:
             ctrlDolly(mm::Pnt<int>(0, 8));
             break;
         case 0x27: {
-            float fov = pad_30 + 0.5f;
+            float fov = m_focalLength + 0.5f;
             if (fov < 5.0f) {
                 fov = 5.0f;
             } else if (fov > 120.0f) {
                 fov = 120.0f;
             }
-            pad_30 = fov;
+            m_focalLength = fov;
             break;
         }
         case 0x28:
             ctrlDolly(mm::Pnt<int>(0, -8));
             break;
         case 0x81:
-            pad_34 += -0.017453292f;
+            m_roll += -0.017453292f;
             break;
         case 0x82:
             ctrlTrack(mm::Pnt<int>(0, -8));
             break;
         case 0x83:
-            pad_34 += 0.017453292f;
+            m_roll += 0.017453292f;
             break;
         case 0x84:
             ctrlTrack(mm::Pnt<int>(8, 0));
@@ -1143,10 +1143,10 @@ void CharaHideWpn::term() {
             unsigned int id = m_id;
             for (Object* obj = scene->m_categories[0]->m_child; obj != nullptr; obj = obj->m_next) {
                 if (obj->m_type == 2) {
-                    gf::GfObjAcc acc(static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle);
+                    ObjectChara* objChara = static_cast<ObjectChara*>(obj);
+                    gf::GfObjAcc acc(objChara->m_chara->m_gfHandle);
                     if (acc.getType() == 3 && acc.getBdatId() == id) {
-                        static_cast<ObjectChara*>(obj)->m_chara->setHideWeapon(static_cast<WPNHIDEID>(2), false,
-                                                                                m_flags & 2);
+                        objChara->m_chara->setHideWeapon(static_cast<WPNHIDEID>(2), false, m_flags & 2);
                         break;
                     }
                 }
@@ -3501,11 +3501,11 @@ void CamHands::update(const FrameInfo& info) {
     }
     if (m_anmFov.m_flags & 2) {
         m_anmFov.update(step);
-        pad_30 = m_anmFov.m_value;
+        m_focalLength = m_anmFov.m_value;
     }
     if (m_anmRotZ.m_flags & 2) {
         m_anmRotZ.update(step);
-        pad_34 = m_anmRotZ.m_value;
+        m_roll = m_anmRotZ.m_value;
     }
 }
 
@@ -3632,7 +3632,7 @@ void CamHands::setFov(float fov, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    pad_30 = fov;
+    m_focalLength = fov;
     m_anmFov.clear();
     m_anmFov.append(0.0f, fov, static_cast<CV_TYPE>(0));
     m_anmFov.pad_58 = type;
@@ -3652,7 +3652,7 @@ void CamHands::setRotZ(float rotZ, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    pad_34 = rotZ;
+    m_roll = rotZ;
     m_anmRotZ.clear();
     m_anmRotZ.append(0.0f, rotZ, static_cast<CV_TYPE>(0));
     m_anmRotZ.pad_58 = type;
@@ -3799,8 +3799,8 @@ void CamObj::update(const FrameInfo& info) {
         float tx = cam->m_tar.x;
         float ty = cam->m_tar.y;
         float tz = cam->m_tar.z;
-        float fov = cam->pad_30;
-        float roll = cam->pad_34;
+        float fov = cam->m_focalLength;
+        float roll = cam->m_roll;
         float nearClip = cam->m_near;
         float farClip = cam->m_far;
         m_pos.x = px;
@@ -4304,7 +4304,7 @@ void CharaObj::setIdle(int id) {
     m_cmdQueue0.push_back(&m_setIdle, param);
 }
 
-void CharaObj::playAutoAction(float a) {
+void CharaObj::playAutoAction(float time) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
@@ -4316,7 +4316,7 @@ void CharaObj::playAutoAction(float a) {
     m_cmdQueue0.erase(&m_playAction);
     CmdParam param;
     param.val(0).setUserdata(this);
-    param.val(1).setF32(a);
+    param.val(1).setF32(time);
     m_cmdQueue0.push_back(&m_playActionAuto, param);
 }
 
@@ -4478,7 +4478,7 @@ void CharaObj::playFacial(int a, float b, int c, float d, int e, float f, int g,
     m_cmdQueue1.push_back(&m_playFacial, param);
 }
 
-void CharaObj::playAutoTalk(float a) {
+void CharaObj::playAutoTalk(float time) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
@@ -4488,7 +4488,7 @@ void CharaObj::playAutoTalk(float a) {
     m_cmdQueue1.erase(&m_playTalkAuto);
     CmdParam param;
     param.val(0).setUserdata(this);
-    param.val(1).setF32(a);
+    param.val(1).setF32(time);
     m_cmdQueue1.push_back(&m_playTalkAuto, param);
 }
 
@@ -4558,7 +4558,7 @@ void CharaObj::resetDynamics(int type) {
     m_dysUpdater.resetDynamics(type);
 }
 
-void CharaObj::playFade(bool a, float b) {
+void CharaObj::playFade(bool fade, float time) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
@@ -4567,10 +4567,10 @@ void CharaObj::playFade(bool a, float b) {
     m_cmdQueue1.erase(&m_fade);
     CmdParam param;
     param.val(0).setUserdata(this);
-    param.val(1).setBool(a);
-    param.val(2).setF32(b);
+    param.val(1).setBool(fade);
+    param.val(2).setF32(time);
     m_cmdQueue1.push_back(&m_fade, param);
-    if (a) {
+    if (fade) {
         m_flags |= 0x20;
     } else {
         m_flags &= ~0x20;
@@ -4725,9 +4725,9 @@ void CharaEffectPlayer::playRimBloom(int type) {
     m_flags |= 4;
 }
 
-void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float param1, float param2) {
-    if ((m_flags & 8) && m_afterImageSrc == src && m_afterImageDst == dst && m_afterImageParams[0] == param0 &&
-        m_afterImageParams[1] == param1 && m_afterImageParams[2] == param2) {
+void CharaEffectPlayer::playAfterImage(int src, int dst, float captureFrame, float existFrame, float fadeOutFrame) {
+    if ((m_flags & 8) && m_afterImageSrc == src && m_afterImageDst == dst && m_afterImageParams[0] == captureFrame &&
+        m_afterImageParams[1] == existFrame && m_afterImageParams[2] == fadeOutFrame) {
         return;
     }
     if (m_handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
@@ -4750,9 +4750,9 @@ void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float par
     params.m_params2[0] = 0.3f;
     params.m_params2[1] = 0.0f;
     fw::EffectManager::sys()->getAfterImageParams(src, dst, params);
-    params.m_params0[0] = param0;
-    params.m_params0[1] = param1;
-    params.m_params0[2] = param2;
+    params.m_params0[0] = captureFrame;
+    params.m_params0[1] = existFrame;
+    params.m_params0[2] = fadeOutFrame;
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
     if (obj != nullptr) {
         if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
@@ -4762,9 +4762,9 @@ void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float par
     }
     m_afterImageSrc = src;
     m_afterImageDst = dst;
-    m_afterImageParams[0] = param0;
-    m_afterImageParams[1] = param1;
-    m_afterImageParams[2] = param2;
+    m_afterImageParams[0] = captureFrame;
+    m_afterImageParams[1] = existFrame;
+    m_afterImageParams[2] = fadeOutFrame;
     m_flags |= 8;
 }
 
@@ -4894,12 +4894,14 @@ inline bool CharaWpnAsm::isPlayEnd(gf::GfEvtModel* model, bool left) {
     switch (model->m_modelType) {
     case 2:
         return static_cast<gf::GfEvtModelWeapon*>(model)->isPlayEndAnimCS();
-    case 1:
-        return left ? static_cast<gf::GfEvtModelBlade*>(model)->isPlayEndAnimWeaponLeftCS()
-                    : static_cast<gf::GfEvtModelBlade*>(model)->isPlayEndAnimWeaponRightCS();
-    case 0:
-        return left ? static_cast<gf::GfEvtModelDriver*>(model)->isPlayEndAnimWeaponLeftCS()
-                    : static_cast<gf::GfEvtModelDriver*>(model)->isPlayEndAnimWeaponRightCS();
+    case 1: {
+        gf::GfEvtModelBlade* blade = static_cast<gf::GfEvtModelBlade*>(model);
+        return left ? blade->isPlayEndAnimWeaponLeftCS() : blade->isPlayEndAnimWeaponRightCS();
+    }
+    case 0: {
+        gf::GfEvtModelDriver* driver = static_cast<gf::GfEvtModelDriver*>(model);
+        return left ? driver->isPlayEndAnimWeaponLeftCS() : driver->isPlayEndAnimWeaponRightCS();
+    }
     default:
         return true;
     }
@@ -4910,20 +4912,24 @@ inline void CharaWpnAsm::setSpeed(gf::GfEvtModel* model, float speed, bool left)
     case 2:
         static_cast<gf::GfEvtModelWeapon*>(model)->setAnimSpeedCS(speed);
         break;
-    case 1:
+    case 1: {
+        gf::GfEvtModelBlade* blade = static_cast<gf::GfEvtModelBlade*>(model);
         if (left) {
-            static_cast<gf::GfEvtModelBlade*>(model)->setAnimSpeedWeaponLeftCS(speed);
+            blade->setAnimSpeedWeaponLeftCS(speed);
         } else {
-            static_cast<gf::GfEvtModelBlade*>(model)->setAnimSpeedWeaponRightCS(speed);
+            blade->setAnimSpeedWeaponRightCS(speed);
         }
         break;
-    case 0:
+    }
+    case 0: {
+        gf::GfEvtModelDriver* driver = static_cast<gf::GfEvtModelDriver*>(model);
         if (left) {
-            static_cast<gf::GfEvtModelDriver*>(model)->setAnimSpeedWeaponLeftCS(speed);
+            driver->setAnimSpeedWeaponLeftCS(speed);
         } else {
-            static_cast<gf::GfEvtModelDriver*>(model)->setAnimSpeedWeaponRightCS(speed);
+            driver->setAnimSpeedWeaponRightCS(speed);
         }
         break;
+    }
     }
 }
 
@@ -5974,9 +5980,9 @@ void ObjectList::listupObject(mm::mtl::FixedVector<unsigned int, 256>& list, uns
         return;
     }
     for (Object* obj = m_categories[0]->m_child; obj && list.size() < 256; obj = obj->m_next) {
-        if (obj->m_type == 2 && static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle !=
-                                    reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-            gf::GfObjAcc acc(static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle);
+        ObjectChara* chara = static_cast<ObjectChara*>(obj);
+        if (obj->m_type == 2 && chara->m_chara->m_gfHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            gf::GfObjAcc acc(chara->m_chara->m_gfHandle);
             if (acc.getType() == type) {
                 list.push_back(acc.getBdatId());
             }
@@ -6441,44 +6447,44 @@ void StatusManager::log(const char*, const char* format, ...) {
 namespace event {
 
 DofManager::DofManager()
-    : pad_10(0), m_flags(0), pad_18(1), pad_1c(0.0f), pad_20(0.0f), pad_24(5.0f), pad_28(false), pad_2c(0),
-      pad_30(0.1f), pad_34(5.0f), pad_38(0.6f), pad_3c(4.0f), pad_40(1.0f), pad_44(0), pad_48(false), pad_50("") {}
+    : pad_10(0), m_flags(0), m_type(1), m_dist(0.0f), m_curDist(0.0f), m_range(5.0f), m_autoFocus(false), m_focusNum(0),
+      m_focusMin(0.1f), m_pixelRatio(5.0f), m_lens(0.6f), m_strength(4.0f), m_blend(1.0f), m_pixelLv(0), m_hlvMode(false), m_name("") {}
 
 void DofManager::update() {
     if (!(m_flags & 1)) return;
-    if (pad_28) {
+    if (m_autoFocus) {
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
         acc.setDOFOverride(true);
         acc.setDoFDistance(0.0f);
         acc.setDoFRange(0.0f);
         acc.setDOFAutoFocus(true);
-        acc.setDOFFocusNum(pad_2c);
-        acc.setDOFFocusMin(pad_30);
-        acc.setDoFPixlRatio(pad_34);
-        acc.setDoFLens(pad_38);
-        acc.setDoFStrength(pad_3c);
-        acc.setDoFBlend(pad_40);
-        acc.setDofPixlLv(pad_44);
-        acc.setDofHLvMode(pad_48);
+        acc.setDOFFocusNum(m_focusNum);
+        acc.setDOFFocusMin(m_focusMin);
+        acc.setDoFPixlRatio(m_pixelRatio);
+        acc.setDoFLens(m_lens);
+        acc.setDoFStrength(m_strength);
+        acc.setDoFBlend(m_blend);
+        acc.setDofPixlLv(m_pixelLv);
+        acc.setDofHLvMode(m_hlvMode);
         m_flags &= ~2;
     } else {
-        if (pad_18 == 0) return;
-        if (m_flags & 2) pad_20 = calcDist(pad_18, pad_1c);
+        if (m_type == 0) return;
+        if (m_flags & 2) m_curDist = calcDist(m_type, m_dist);
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
         acc.setDOFOverride(true);
-        acc.setDoFDistance(pad_20);
-        acc.setDoFRange(pad_24);
+        acc.setDoFDistance(m_curDist);
+        acc.setDoFRange(m_range);
         acc.setDOFAutoFocus(false);
         acc.setDOFFocusNum(0);
         acc.setDOFFocusMin(0.0f);
-        acc.setDoFPixlRatio(pad_34);
-        acc.setDoFLens(pad_38);
-        acc.setDoFStrength(pad_3c);
-        acc.setDoFBlend(pad_40);
-        acc.setDofPixlLv(pad_44);
-        acc.setDofHLvMode(pad_48);
+        acc.setDoFPixlRatio(m_pixelRatio);
+        acc.setDoFLens(m_lens);
+        acc.setDoFStrength(m_strength);
+        acc.setDoFBlend(m_blend);
+        acc.setDofPixlLv(m_pixelLv);
+        acc.setDofHLvMode(m_hlvMode);
         m_flags &= ~2;
     }
 }
@@ -6531,12 +6537,12 @@ void DofManager::render() {
             }
             fw::debug::drawFont(px, py + 17, "foMin:    %.2f", acc.getDOFFocusMin());
         } else {
-            fw::debug::drawFont(px, py, "axis:     %s", getAxisName(pad_18));
+            fw::debug::drawFont(px, py, "axis:     %s", getAxisName(m_type));
             fw::debug::drawFont(px, py + 17, "dist:     %.2f", acc.getDoFDistance());
             fw::debug::drawFont(px, py + 34, "range:    %.2f", acc.getDoFRange());
         }
         fw::debug::drawFont(x + 5, y + 85, "DETAIL");
-        if (pad_50[0] != '\0') fw::debug::drawFont(x + 5, y + 85, "         [%s]", pad_50);
+        if (m_name[0] != '\0') fw::debug::drawFont(x + 5, y + 85, "         [%s]", m_name);
         fw::debug::drawFont(x + 10, y + 102, "pixel:    %.2f", acc.getDoFPixlRatio());
         fw::debug::drawFont(x + 10, y + 119, "lens:     %.2f", acc.getDoFLens());
         fw::debug::drawFont(x + 10, y + 136, "strength: %.2f", acc.getDoFStrength());
@@ -6605,37 +6611,37 @@ void DofManager::playSimple(int type, int id) {
     bool hlv = (short)Bdat::getValCheck(fp, "hlv", id, 5) > 0;
     const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "name", id, 7));
     m_flags |= 3;
-    pad_28 = true;
-    pad_2c = type;
-    pad_30 = foMin.real;
-    pad_34 = pixel.real;
-    pad_38 = lens.real;
-    pad_3c = strength.real;
-    pad_40 = blend.real;
-    pad_44 = pixelLv;
-    pad_48 = hlv;
-    pad_50 = name;
+    m_autoFocus = true;
+    m_focusNum = type;
+    m_focusMin = foMin.real;
+    m_pixelRatio = pixel.real;
+    m_lens = lens.real;
+    m_strength = strength.real;
+    m_blend = blend.real;
+    m_pixelLv = pixelLv;
+    m_hlvMode = hlv;
+    m_name = name;
 }
 
-FadeUpdater::FadeUpdater() : pad_0(0), pad_4(false), pad_c(false) {}
+FadeUpdater::FadeUpdater() : m_layer(0), m_requested(false), m_hasColor(false) {}
 
 FadeCtrl::FadeCtrl() : pad_68(0) {
-    pad_8[0].pad_0 = 0;
-    pad_8[1].pad_0 = 1;
-    pad_8[2].pad_0 = 2;
+    m_updaters[0].m_layer = 0;
+    m_updaters[1].m_layer = 1;
+    m_updaters[2].m_layer = 2;
 }
 
 void FadeCtrl::clear() {
     for (int i = 0; i < 3; i++) {
-        pad_8[i].update();
-        pad_8[i].pad_4 = false;
-        pad_8[i].pad_c = false;
+        m_updaters[i].update();
+        m_updaters[i].m_requested = false;
+        m_updaters[i].m_hasColor = false;
     }
     pad_68 = 0;
 }
 
 void FadeCtrl::update() {
-    for (int i = 0; i < 3; i++) pad_8[i].update();
+    for (int i = 0; i < 3; i++) m_updaters[i].update();
 }
 
 void DofManager::clear() {
@@ -6829,7 +6835,7 @@ void FadeManager::update() {
 bool FadeManager::isFading() const {
     FadeCtrl* ctrl = mm::mtl::Singleton<FadeCtrl>::getPtr();
     for (int i = 0; i < 3; i++) {
-        if (ctrl->pad_8[i].pad_4 || gf::GfGameManager::isFading(ctrl->pad_8[i].pad_0)) return true;
+        if (ctrl->m_updaters[i].m_requested || gf::GfGameManager::isFading(ctrl->m_updaters[i].m_layer)) return true;
     }
     return false;
 }
@@ -6981,8 +6987,8 @@ void CamManager::update() {
         tar.x = m_free.m_tar.x;
         tar.y = m_free.m_tar.y;
         tar.z = m_free.m_tar.z;
-        float fov = m_free.pad_30;
-        float roll = m_free.pad_34;
+        float fov = m_free.m_focalLength;
+        float roll = m_free.m_roll;
         if (m_free.m_focal == 1) {
             fov = atanf(25.39f / (fov + fov));
             fov = (fov + fov) * 180.0f / 3.1415f;
@@ -8602,8 +8608,8 @@ void TextCaption::render() {
 // two address computations differs from the original's: scheduling)
 TextManager::TextManager()
     : m_flags(0), m_dispFlags(0), pad_3c4(0), pad_3c8(0), pad_5c8(0), pad_5e0(0), pad_600(0), pad_5d0(0) {
-    memset(&m_lifeMax, 0, 0x2d);
-    memset(pad_5d8, 0, 0x8);
+    memset(&m_lifeMax, 0, offsetof(TextManager, pad_25d) - offsetof(TextManager, m_lifeMax));
+    memset(pad_5d8, 0, sizeof(pad_5d8));
 }
 
 void TextManager::clear() {
@@ -9997,7 +10003,7 @@ void SeamlessManager::update() {
     if (m_keys.empty()) {
         return;
     }
-    while (m_keys.begin()->m_frame + 5.0f <= info.pad_0) {
+    while (m_keys.begin()->m_frame + 5.0f <= info.m_frame) {
         m_keys.erase(m_keys.begin());
         m_flags &= ~2;
         if (m_keys.empty()) {
@@ -10112,10 +10118,10 @@ void BgmManager::clear() {
         gf::EventBgmSetup setup;
         float fade = mm::mtl::Singleton<FrameManager>::getPtr()->m_pauseBits != 0 ? 0.0f : (1.0f / 3.0f);
         bool flag = m_flags & 1;
-        setup.pad_4c = fade;
-        setup.pad_62 = true;
-        setup.pad_63 = false;
-        setup.pad_61 = flag;
+        setup.m_fadeTime = fade;
+        setup.m_useFadeTime = true;
+        setup.m_useVolumeTime = false;
+        setup.m_handOver = flag;
         gf::GfGameEvent::stopBgm(setup);
         m_flags &= ~0x22;
     }
@@ -11270,60 +11276,60 @@ void CamEvaPlayerEff::play(void* data) {
 void DofManager::play(int type, float p0, float p1, float p2, float p3, float p4, float p5, int frame, bool flag,
                       const char* name) {
     m_flags |= 3;
-    pad_18 = type;
-    pad_1c = p0;
-    pad_20 = p0;
-    pad_24 = p1;
-    pad_28 = false;
-    pad_34 = p2;
-    pad_38 = p3;
-    pad_3c = p4;
-    pad_40 = p5;
-    pad_44 = frame;
-    pad_48 = flag;
-    pad_50 = name;
+    m_type = type;
+    m_dist = p0;
+    m_curDist = p0;
+    m_range = p1;
+    m_autoFocus = false;
+    m_pixelRatio = p2;
+    m_lens = p3;
+    m_strength = p4;
+    m_blend = p5;
+    m_pixelLv = frame;
+    m_hlvMode = flag;
+    m_name = name;
 }
 
 void DofManager::stop() {
     unsigned char* fp = Bdat::getFP("EVT_dof");
     m_flags = 0;
-    pad_18 = 1;
+    m_type = 1;
     Bdat::uVal val;
     val.ulong = Bdat::getValCheck(fp, "dist", Bdat::getIdTop(fp), 8);
-    pad_1c = val.real;
+    m_dist = val.real;
     val.ulong = Bdat::getValCheck(fp, "dist", Bdat::getIdTop(fp), 8);
-    pad_20 = val.real;
+    m_curDist = val.real;
     val.ulong = Bdat::getValCheck(fp, "range", Bdat::getIdTop(fp), 8);
-    pad_24 = val.real;
-    pad_28 = false;
-    pad_2c = 0;
-    pad_30 = 0.1f;
+    m_range = val.real;
+    m_autoFocus = false;
+    m_focusNum = 0;
+    m_focusMin = 0.1f;
     val.ulong = Bdat::getValCheck(fp, "pixel", Bdat::getIdTop(fp), 8);
-    pad_34 = val.real;
+    m_pixelRatio = val.real;
     val.ulong = Bdat::getValCheck(fp, "lens", Bdat::getIdTop(fp), 8);
-    pad_38 = val.real;
+    m_lens = val.real;
     val.ulong = Bdat::getValCheck(fp, "strength", Bdat::getIdTop(fp), 8);
-    pad_3c = val.real;
+    m_strength = val.real;
     val.ulong = Bdat::getValCheck(fp, "blend", Bdat::getIdTop(fp), 8);
-    pad_40 = val.real;
-    pad_44 = (short)Bdat::getValCheck(fp, "pixelLv", Bdat::getIdTop(fp), 5);
-    pad_48 = (short)Bdat::getValCheck(fp, "hlv", Bdat::getIdTop(fp), 5) > 0;
-    pad_50 = "";
+    m_blend = val.real;
+    m_pixelLv = (short)Bdat::getValCheck(fp, "pixelLv", Bdat::getIdTop(fp), 5);
+    m_hlvMode = (short)Bdat::getValCheck(fp, "hlv", Bdat::getIdTop(fp), 5) > 0;
+    m_name = "";
     if (Manager::get()->m_scn != nullptr) {
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(false);
         acc.setDOFOverride(true);
-        acc.setDoFDistance(pad_20);
-        acc.setDoFRange(pad_24);
-        acc.setDOFAutoFocus(pad_28);
-        acc.setDOFFocusNum(pad_2c);
-        acc.setDOFFocusMin(pad_30);
-        acc.setDoFPixlRatio(pad_34);
-        acc.setDoFLens(pad_38);
-        acc.setDoFStrength(pad_3c);
-        acc.setDoFBlend(pad_40);
-        acc.setDofPixlLv(pad_44);
-        acc.setDofHLvMode(pad_48);
+        acc.setDoFDistance(m_curDist);
+        acc.setDoFRange(m_range);
+        acc.setDOFAutoFocus(m_autoFocus);
+        acc.setDOFFocusNum(m_focusNum);
+        acc.setDOFFocusMin(m_focusMin);
+        acc.setDoFPixlRatio(m_pixelRatio);
+        acc.setDoFLens(m_lens);
+        acc.setDoFStrength(m_strength);
+        acc.setDoFBlend(m_blend);
+        acc.setDofPixlLv(m_pixelLv);
+        acc.setDofHLvMode(m_hlvMode);
     }
 }
 
@@ -12606,7 +12612,7 @@ void Manager::play(const char* name, gf::GF_OBJ_HANDLE* handle, unsigned int wor
     pad_288 = word0;
     m_playScheType = word1;
     pad_290 = word2;
-    pad_294 = word3;
+    m_playUiLayer = word3;
     m_languageMode = LANGUAGE_MODE_NONE;
     m_playPos = mm::Vec3::zero;
     pad_2b0 = 0.0f;

@@ -12,6 +12,7 @@
 #include "AK/SoundEngine/Common/AkIndexable.h"
 #include "unit_71009CF7B0.h"  // TUnk_E58508
 #include "unit_7100A6C1C0.h"  // TUnk_A6C5A0
+#include "unit_7100A90F00.h"  // TUnk_E5C0D8 (TUnk_A6C680's base)
 #include "unit_7100A89490.h"  // AkStateMap
 #include "unit_7100A03900.h"  // TUnk_CachedBuffer
 #include "unit_7100A54B80.h"  // TUnk_A56450::EventInfo
@@ -188,8 +189,8 @@ public:
     // The instance (a function-local static, lbl_71011CABA0 behind guard lbl_71011CAB98).
     static TUnk_E5A2F0* fn_7100A03660();
     // Makes a capture file writer (0x68 bytes from pool 0: header +0, fn_7100A03900 / fn_7100A03920); not written.
-    virtual void* fn_7100A03710(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
-                                AkUInt32 in_uFormat, AkUInt32 in_channelConfig);
+    virtual TUnk_A03900* fn_7100A03710(const char* in_pszFileName, AkUInt32 in_uSampleRate, AkUInt32 in_uArg3,
+                                AkUInt32 in_uFormat, AkChannelConfig in_channelConfig);  // config: one x register
 
     void* m_pFileLocation;  // +0x8: set from fn_7100A98800 on first use (the name is not the original's)
 };
@@ -219,6 +220,9 @@ public:
     TUnk_E5A308();  // fn_7100A082A0
     // Makes one from pool 1 (the constructor stays out of line).
     static TUnk_E5A308* fn_7100A080F0();
+    // Reads its bank data (unit_7100A06DD0, not written; the bank reader TUnk_9F3320::fn_71009F0760 calls it on a new object;
+    // inferred the SDK's SetInitialValues).
+    AKRESULT fn_7100A08130(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
     // fn_7100A082F0, D0 fn_7100A08350 (the deleting destructor inlines it: defined in the class).
     virtual ~TUnk_E5A308() {
         if (m_pBlock38) {
@@ -266,7 +270,8 @@ public:
     virtual AkNodeArray<TUnk_A13410Entry>* fn_7100A12E20();
     virtual AkNodeArray<TUnk_A13410Entry>* fn_7100A12E40();
     virtual void fn_7100A135A0();
-    virtual void fn_7100A13520();
+    virtual void fn_7100A13520(AkUInt32 in_key, AkUInt32 in_keyHigh, AkUInt32 in_groupID, bool in_bEnded,
+                               AkReal32 in_fOld, AkReal32 in_fNew);
     virtual void fn_7100A135E0();
     virtual void fn_7100A13480();
     // Makes the block at +0x10 if there is none; false when pool 2 is out of memory.
@@ -281,13 +286,16 @@ public:
 // One parameter entry of TUnk_E5A620 (8 bytes, read by fn_7100A0ECC0: an id, a flag and a value).
 struct TUnk_E5A620Entry {
     AkUInt16 m_id;     // +0x0
-    bool m_bOn;        // +0x2 (the name is not the original's)
+    // +0x2 (the name is not the original's). A byte, not a bool: fn_7100A0FB40 tests it with cbz, a bool load
+    // gives cmp #1.
+    AkUInt8 m_bOn;
     AkReal32 m_fValue;  // +0x4 (the name is not the original's)
 };
 
 // A plug-in context that uses a TUnk_E5A620's parameters (fn_7100A10860 clones them and links it into the list at
 // +0x90 through its +0x80); unit_7100A0C9D0.h.
 class TUnk_E5AA88;
+class TUnk_A6FF20;  // unit_7100A6FA10.h: a source visitor
 
 struct TUnk_E5EBB8Media;  // unit_7100A9FDC0.h
 
@@ -303,6 +311,10 @@ public:
     // Reads the plug-in id and its parameter block, the media ids and the parameter entries from a bank stream
     // (0x640 bytes; 52 when pool memory runs out); not written.
     virtual AKRESULT fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
+    // Makes the parameters of plug-in in_pluginID (fn_7100A0D640) and inits them from the block; on success they
+    // replace m_pParam (terminated). m_paramPluginID takes the id even when nothing was made; a failed init's result
+    // comes back (the parameters terminated). Inferred the SDK's CAkFxBase::SetFX; TUnk_1CA618::fn_71009DD060 calls it.
+    AKRESULT fn_7100A0F400(AkUInt32 in_pluginID, const void* in_pParamBlock, AkUInt32 in_uParamBlockSize);
     // Sets the flag of entry in_id in the +0x60 array, adding it if it is missing (0x134 bytes; not written).
     void fn_7100A0FA00(AkUInt16 in_id, bool in_bOn);
     // Passes every set entry's value to each user (0x7C bytes; not written).
@@ -311,6 +323,10 @@ public:
     // warning, other failures answer AK_Fail). The effect context (fn_7100AA0650) and the source plug-in node
     // (fn_7100ACD8C0) pass their arrays; the last argument's role is unproven (both pass 0).
     AKRESULT fn_7100A0FC80(AkNodeArray<TUnk_E5EBB8Media>& io_media, AkUInt32 in_uArg);
+    // Hands in_pVisitor a source description (stack copy) for each of m_mediaIDs (0xAC bytes; not written).
+    // TUnk_A0B2C0::fn_7100A0C220 and TUnk_A6F9E0::fn_7100A6FF80 (on the index-9 object of the description's id) call
+    // it and pass its result on.
+    AKRESULT fn_7100A0FBC0(TUnk_A6FF20* in_pVisitor);
 
     AkUInt32 m_paramPluginID;                   // +0x30: the plug-in id m_pParam was made for (-1: none)
     AK::IAkPluginParam* m_pParam;               // +0x38
@@ -349,37 +365,128 @@ public:
     virtual AkUInt32 fn_7100A12EC0();  // fn_7100A12F50
 };
 
+// AkIndexablePtr (a counted pointer to an indexable) is in AK/SoundEngine/Common/AkIndexable.h.
+
 // One entry of TUnk_A0B8D0 (12 bytes, kept sorted by m_index; fn_7100A0B320 reads them from a bank: an index byte, a
 // 32-bit id, a flag byte).
 struct TUnk_A0B8D0Entry {
+    // No id, index 0xFF (fn_7100A0C600 and the array's GrowArray fn_7100A0C800 build entries this way).
+    TUnk_A0B8D0Entry() : m_id(0), m_bRendered(false), m_bFlag(false), m_index(0xFF), m_extraB(0), m_value(false) {}
+
     AkUInt32 m_id;      // +0x0: 0 for an entry without an id (the name is not the original's)
-    AkUInt8 m_extraA;   // +0x4 (role unproven; the name is not the original's)
+    bool m_bRendered;   // +0x4: set by fn_7100A0BDC0, 0x47 (AK_RenderedFX) from fn_7100A0BFE0 (inferred the SDK's
+                        // FX bRendered; the name is not the original's)
     bool m_bFlag;       // +0x5: bit 1 of the bank's flag byte (the name is not the original's)
     AkUInt8 m_index;    // +0x6: the sort key
     AkUInt8 m_extraB;   // +0x7 (role unproven; the name is not the original's)
-    AkUInt8 m_value;    // +0x8 (the name is not the original's)
+    bool m_value;       // +0x8: fn_7100A0BFE0 sets it (an entry without id, not rendered and with it clear is dropped
+                        // by fn_7100A0B4A0; the name is not the original's)
+
+    // The plug-in parameters the entry names, a reference raised: index entry 10 (TUnk_E5A728) when m_bFlag is set,
+    // else entry 9 (TUnk_E5A980); empty without an id (inferred the SDK's FX lookup by share-set flag).
+    AkIndexablePtr<TUnk_E5A620> fn_7100A0B060() const;
 };
 
 // A sorted list of TUnk_A0B8D0Entry with a flag (0x18 bytes): in TUnk_A0B320 at +8 and in TUnk_A6C680 at +0x20.
 // Named after its bounded getter; the name is not the original's.
 struct TUnk_A0B8D0 {
+    // The flag starts false (the pool-2 blocks of fn_7100A0C160 and TUnk_A6C680's maker store it so).
+    TUnk_A0B8D0() : m_bFlag(false) {}
+
     // The entry at in_uIndex, or null past the end.
     TUnk_A0B8D0Entry* fn_7100A0B8D0(AkUInt32 in_uIndex);
-    // The entry with m_index in_index (binary search), or null (0x64 bytes; not written).
+    // The same body again (another member or overload; the name is not the original's): fn_7100A6C940 of
+    // unit_7100A6C1C0 calls it on TUnk_A6C680's list.
+    TUnk_A0B8D0Entry* fn_7100A0BD90(AkUInt32 in_uIndex);
+    // The entry at in_uIndex, unchecked (fn_7100AA11C0 calls it for each index below the length).
+    TUnk_A0B8D0Entry* fn_7100A0C2F0(AkUInt32 in_uIndex);
+    // The entry with m_index in_index (out_bFound), else where it would go (the SDK's AkSortedKeyArray::BinarySearch
+    // role, inferred: fn_7100A0B760 and its inlined copies match only in this form).
+    TUnk_A0B8D0Entry* BinarySearch(AkUInt8 in_index, bool& out_bFound) {
+        AkUInt32 uNumToSearch = m_entries.m_length;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            AkUInt8 pivotKey = m_entries.m_items[iPivot].m_index;
+            if (pivotKey == in_index) {
+                out_bFound = true;
+                return m_entries.m_items + iPivot;
+            }
+            if (pivotKey < in_index) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_entries.m_items + iBase;
+    }
+    // The entry with m_index in_index, or null (the SDK's AkSortedKeyArray::Exists role, inferred).
     TUnk_A0B8D0Entry* fn_7100A0B760(AkUInt8 in_index);
-    // The entry with m_index in_index, inserted in order when missing (*out_pbAdded); null when out of memory (0x1FC
-    // bytes; not written).
-    TUnk_A0B8D0Entry* fn_7100A0C600(AkUInt8 in_index, bool* out_pbAdded);
+    // The entry with m_index in_index (*out_pbExisted set), else one inserted in order (at the end when the array has
+    // no block yet); null when out of memory (the SDK's AkSortedKeyArray::Set role, inferred). The array's GrowArray
+    // is emitted with it (fn_7100A0C800).
+    TUnk_A0B8D0Entry* fn_7100A0C600(AkUInt8 in_index, bool* out_pbExisted);
+    // The entry with m_index in_index, added when missing and in_bCreate (fn_7100A0C600); null otherwise.
+    TUnk_A0B8D0Entry* fn_7100A0B900(AkUInt8 in_index, bool in_bCreate);
+    // Takes over in_pOther's flag and entries; true when something changed (0x1CC bytes; not written).
+    bool fn_7100A0C300(const TUnk_A0B8D0* in_pOther);
+    // Copies in_pOther's entries and flag (TUnk_A6C5A0::fn_7100A6C680 fills a new TUnk_A6C680's list so); true when all
+    // the entries were copied.
+    bool fn_7100A0C4E0(const TUnk_A0B8D0* in_pOther);
 
     AkNodeArray<TUnk_A0B8D0Entry> m_entries;  // +0x0
     bool m_bFlag;  // +0x10: the bank's second byte is not 0 (the name is not the original's)
 };
 
+// One value of TUnk_A6C680's bundle (0x10 bytes): the value and the transition that drives it, if any. Role names,
+// not the original's.
+struct TUnk_A6C680Value {
+    AkReal32 m_fValue;            // +0x0
+    TUnk_A90F80* m_pTransition;   // +0x8
+};
+
+// TUnk_A6C680's values (pool 0): a count byte, that many property ids, then (from the next 8-byte boundary) one
+// TUnk_A6C680Value per id. Inferred the SDK's AkPropBundle role; the names are not the original's.
+struct TUnk_A6C680Values {
+    AkUInt8* m_pProps;
+
+    TUnk_A6C680Value* Values() const { return (TUnk_A6C680Value*)(m_pProps + ((m_pProps[0] & ~7) + 8)); }
+    // The value of in_id, or null (as AkNodePropBlock::FindProp: the first id is compared even when the count is 0,
+    // a do-while; fn_7100A02420 inlines it).
+    TUnk_A6C680Value* FindProp(AkUInt8 in_id) const {
+        if (m_pProps) {
+            AkUInt8 cProps = m_pProps[0];
+            AkUInt32 i = 0;
+            do {
+                if (m_pProps[i + 1] == in_id)
+                    return Values() + i;
+            } while (++i < cProps);
+        }
+        return 0;
+    }
+    ~TUnk_A6C680Values() {
+        if (m_pProps) {
+            fn_710096C3B0(0, m_pProps);
+        }
+        m_pProps = 0;
+    }
+};
+
 // The object TUnk_A6C5A0 keeps at +8 (made in unit_7100A6C1C0; its list sits at +0x20). Named after fn_7100A6C680,
 // which hands it out; the name is not the original's.
-struct TUnk_A6C680 {
-    unsigned char pad_0[0x20];
-    TUnk_A0B8D0 m_list;  // +0x20
+// The node it serves at +8, the game object (key) at +0x10; a user of the transition manager (one slot,
+// table lbl_7100E5D510: fn_7100A6C460). Inferred the SDK's CAkSIS role. final: its destructor does not store the
+// table pointer again.
+struct TUnk_A6C680 final : public TUnk_E5C0D8 {
+    ~TUnk_A6C680();  // fn_7100A6C240: drops itself from the transitions of its values
+    // fn_7100A6C460 (0x138 bytes; not written).
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
+
+    unsigned char pad_8[0x10];
+    TUnk_A6C680Values m_values;  // +0x18
+    TUnk_A0B8D0 m_list;          // +0x20
 };
 
 // The block TUnk_A0B2C0 keeps at +8 (0x20 bytes from pool 2, made by fn_7100A0B320). Named after that function; the
@@ -388,7 +495,8 @@ struct TUnk_A0B320 {
     TUnk_A0B320() : m_header(0) {}
     ~TUnk_A0B320() { m_list.m_entries.term(); }
 
-    AkUInt32 m_header;   // +0x0: 0 from the constructor (role unproven; the name is not the original's)
+    AkInt32 m_header;    // +0x0: 0 from the constructor; the level of the last fn_7100A0B4A0 (signed: a call with a
+                         // lower level does nothing; the name is not the original's)
     TUnk_A0B8D0 m_list;  // +0x8
 };
 
@@ -407,7 +515,7 @@ public:
     virtual void fn_7100A08420();      // fn_7100A12EF0: index 11
     virtual AkUInt32 fn_7100A12EC0();  // fn_7100A12F00
     virtual AKRESULT fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);  // fn_7100A10310
-    virtual void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused);  // thunk fn_7100A103A0
+    virtual void fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj);  // thunk fn_7100A103A0
     // Passes the flag and every entry of the current list to fn_7100A9A7A0 / fn_7100A9A820.
     virtual void fn_7100A103C0();
     // The current list: the +0xB0 member's object's, else the +0xA0 member's block's, else null.
@@ -415,10 +523,10 @@ public:
     // The id of the +0xB0 member's entry in_index, else 0.
     AkUInt32 fn_7100A104E0(AkUInt8 in_index);
     // Copies entry in_index of the +0xA0 block (or an empty one) into the +0xB0 member's object.
-    void fn_7100A10510(AkUInt8 in_index);
+    void fn_7100A10510(AkUInt32 in_index);
     // Sets entry in_index of the +0xB0 member's object; on a change, notifies through fn_7100A12F10 and
     // fn_7100A10380.
-    void fn_7100A10620(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag);
+    void fn_7100A10620(AkUInt32 in_index, AkUInt32 in_id, bool in_bFlag);
 
     TUnk_A0B2C0 m_entryLists;  // +0xA0 (the name is not the original's)
     TUnk_A6C5A0 m_targets;     // +0xB0 (the name is not the original's)
@@ -482,6 +590,14 @@ public:
     virtual void fn_7100A083E0();      // fn_7100A0E240: destructor, then pool 1
     virtual void fn_7100A08420();      // fn_7100A0E280: index 2
 
+    // Appends the action of an id (taken from the index's actions entry, its count raised) after io_pLast (first when
+    // null) and makes it the new last: 14 (AK_InvalidID) for id 0, 15 (AK_IDNotFound) for an unknown one (inferred
+    // the SDK's CAkEvent::AddAction).
+    AKRESULT fn_7100A0DF20(AkUInt32 in_actionID, TUnk_E58508*& io_pLast);
+    // Reads the event's bank data: its id (skipped), a variable-size count, then that many action ids, each appended
+    // with fn_7100A0DF20 (the bank reader fn_71009F0760; inferred the SDK's CAkEvent::SetInitialValues).
+    AKRESULT fn_7100A0E0A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
+
     TUnk_E58508* m_pFirstItem;  // +0x18: the first action (the name is not the original's)
 };
 
@@ -489,6 +605,12 @@ public:
 // through (true); otherwise it narrows io_pData / io_uSize to the container's "data" chunk (false when there is
 // none or it overruns). The effect contexts' media slots call it.
 bool fn_7100A0E820(AkUInt8*& io_pData, AkUInt32& io_uSize);
+// Whether two plug-in media's data can replace each other (fn_7100AA0320 asks it for the new and the old data before
+// a relocation; not written, role unproven).
+bool fn_7100A0E9E0(const AkUInt8* in_pData1, AkUInt32 in_uSize1, const AkUInt8* in_pData2, AkUInt32 in_uSize2);
+// The same for a "MIDI" container with a "hash" form (fn_7100A0E900; the MIDI media readers fn_71009CEB40 /
+// fn_71009CEE00 call it).
+bool fn_7100A0E900(AkUInt8*& io_pData, AkUInt32& io_uSize);
 
 // Channel index functions (TUnk_ChannelIndexFunc; inferred SDK channel mapping functions): the resampler's set-up
 // (fn_7100AA9520) picks fn_7100A04430 (the index itself) for float formats, fn_7100A04440 (remapped by the

@@ -246,9 +246,9 @@ void GfMenuObjBladeCreate::finalize() {
         m_pageContext.m_boosterList->release();
         m_pageContext.m_boosterList = nullptr;
     }
-    if (m_pageContext.pad_48 != nullptr) {
-        m_pageContext.pad_48->release();
-        m_pageContext.pad_48 = nullptr;
+    if (m_pageContext.m_crystalList != nullptr) {
+        m_pageContext.m_crystalList->release();
+        m_pageContext.m_crystalList = nullptr;
     }
     if (m_pageContext.pad_30 != nullptr) {
         m_pageContext.pad_30->release();
@@ -387,15 +387,15 @@ void GfMenuObjBladeCreate::DriverSelectListener::reciveEvent(const ui::EventData
             setup.m_setup.m_pageRowSize = m_owner->pad_1150->getSize();
             setup.m_setup.m_pageScroll = true;
             if (m_owner->pad_11B8 == 0) {
-                m_context->pad_48->setupFromBox(setup);
-                m_context->pad_48->setIndex(0);
+                m_context->m_crystalList->setupFromBox(setup);
+                m_context->m_crystalList->setIndex(0);
             } else {
                 MenuItemInfo item;
                 item.m_type = 0xB;
                 item.m_id = m_owner->pad_11B8;
                 item.m_count = 1;
-                m_context->pad_48->setup(getAllocator(ALLOCATOR(0)), setup.m_setup);
-                m_context->pad_48->addItem(item, false);
+                m_context->m_crystalList->setup(getAllocator(ALLOCATOR(0)), setup.m_setup);
+                m_context->m_crystalList->addItem(item, false);
             }
         } else if (event.m_param1 == 2) {
             if (m_owner->pad_11B4) {
@@ -451,8 +451,8 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
     case 6: {
         int index = event.m_param0;
         int prev = event.m_param1;
-        m_context->pad_48->setIndex(index);
-        m_owner->pad_1150->setIndex(m_context->pad_48->getIndex(true));
+        m_context->m_crystalList->setIndex(index);
+        m_owner->pad_1150->setIndex(m_context->m_crystalList->getIndex(true));
         m_owner->refreshCrystalList();
         if (prev != -1 && index != prev) {
             GfMenuObjUtil::playSECommonCursor();
@@ -465,7 +465,7 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
                 GfMenuObjUtil::playSECommon(2);
                 break;
             }
-            GfMenuItemList* list = m_context->pad_48;
+            GfMenuItemList* list = m_context->m_crystalList;
             unsigned int crystal = list->getContents(list->getIndex(false)).m_id;
             GfMenuDriverList* drivers = m_owner->m_pageContext.m_driverList;
             unsigned int driver = drivers->getContents(drivers->getIndex(false)).m_driver;
@@ -515,7 +515,7 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
         GfMenuObjUtil::playSECommonFromInput(event.m_param1);
         break;
     case 0x21:
-        if (m_context->pad_48->getSize() == 0) {
+        if (m_context->m_crystalList->getSize() == 0) {
             GfMenuObject::setupInputSelection(acc.m_handle, -1, 0);
             acc.setDispChild(false, "IMG_core_select_cursor");
         } else {
@@ -523,7 +523,7 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
             if (m_context->m_prevPage == 0) {
                 GfMenuObject::resetInputSelection(acc.m_handle);
             }
-            GfMenuObject::setupInputSelectionFromList(acc.m_handle, *m_context->pad_48);
+            GfMenuObject::setupInputSelectionFromList(acc.m_handle, *m_context->m_crystalList);
             m_owner->refreshCrystalList();
             GfMenuModelView* view = m_context->m_modelView;
             if (!view->checkGfObj(0xF, view->getMapObjID(1))) {

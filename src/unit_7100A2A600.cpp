@@ -1,7 +1,7 @@
 #include "AkAudiolib/Common/AkHashTable.h"
 #include "unit_71009CF7B0.h"
 #include "unit_71009F6DB0.h"
-#include "unit_7100A66EA0.h"
+#include "classes/TUnk_1CA628.h"
 #include "unit_710096A780.h"
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A2A600 (no symbols, no RTTI): a float matrix pair's allocation

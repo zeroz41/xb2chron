@@ -5475,15 +5475,6 @@ const char* GfDataSound::getSeFileByWeaponType(unsigned int type) {
     return s_weaponTypeSeFiles[type];
 }
 
-// the event tables fn_710029CB70 and getEventID walk: a GfDataBdat table id each, with a second value (100 in each;
-// nothing seen here reads it). The type and its names are not the original's (its constructor is not constexpr:
-// the static initialiser stores the pairs).
-struct EventBdat {
-    EventBdat(unsigned int bdat, unsigned int value) : m_bdat(bdat), m_value(value) {}
-    unsigned int m_bdat;
-    unsigned int m_value;
-};
-
 static EventBdat s_eventBdats[5] = {EventBdat(BDAT_EVT_listBf, 100), EventBdat(BDAT_EVT_listBl, 100), EventBdat(BDAT_EVT_listQst01, 100),
                                     EventBdat(BDAT_EVT_listFev01, 100), EventBdat(BDAT_EVT_listTlk01, 100)};
 // the maps' weather records when the game data has no free or matching one (GfDataMap::getEmptyWeatherParam, GfDataMap::getWeatherParam; the

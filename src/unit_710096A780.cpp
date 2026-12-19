@@ -3,9 +3,11 @@
 #include "unit_710096A780.h"
 
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 #include "unit_71009691D0.h"
+#include "unit_710096C4C0.h"
 
 // The memory settings in use (lbl_71011C9F38; see unit_71009691D0.h).
 TUnk_1C9F38 g_memSettings;
@@ -48,8 +50,11 @@ void TUnk_1C5E70::fn_710096BA00() {
     memset(this, 0, sizeof(*this));
 }
 
-// fn_710096BA60 (a block's size), fn_710096BEF0 (realloc) and fn_710096C110 (realloc aligned) are in lane w9c's wip:
-// the original keeps the two header reads of fn_710096BA60 on separate paths where ours selects one address.
+// fn_710096BA60 (a block's size) matches as a void* parameter read back as the header word before the block; it
+// waits for a form the source rules accept (session 65 lane v84 wip).
+
+// fn_710096BEF0 (realloc) and fn_710096C110 (realloc aligned) are in lane v84's wip: the original keeps the two size
+// reads apart and takes the smaller size with a branch, ours sinks the read and selects.
 
 TUnk_96C1C0 TUnk_1C5E70::fn_710096C1C0() {
     TUnk_96C1C0 stats = {};
@@ -91,3 +96,9 @@ void* fn_710096C3A0(int pool, void* block, unsigned long size, unsigned long ali
 void fn_710096C3B0(int pool, void* block) {
     g_memSettings.pfFree(pool, block);
 }
+
+// The block pools (lbl_71011CA108) and the two plug-in allocators (lbl_71011CA190 / lbl_71011CA1A0): fn_710096C400 is
+// this file's static initializer, fn_710096C3C0 the pools' destructor it registers.
+TUnk_1CA108 g_blockPools[1];
+TUnk_E53E80 g_pluginServiceAllocA(0, 0);
+TUnk_E53E80 g_pluginServiceAllocB(0, 1);

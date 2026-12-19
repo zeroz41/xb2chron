@@ -1,8 +1,21 @@
 // Wwise's Vorbis decoder (the rest of it) and Switch 2's general allocator; see the header for the evidence.
 #include "unit_7100B6F0E0.h"
 #include <new>
+#include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "unit_7100B6EB00.h"
 
 // ---- Wwise Vorbis decoder ----
+
+void TUnk_B6F070Vorbis::fn_7100B6F580() {
+    int i = 0;
+    do {
+        int blockSize = m_pEntry->m_blockSizes[m_iBlockFlag];
+        float* src = m_ppWork[i];
+        float* dst = m_ppSaved[i];
+        AKPLATFORM::AkMemCpy(dst, src + blockSize / 4, blockSize / 4 * sizeof(float));
+    } while (++i < m_iChannels);
+    m_bReady = true;
+}
 
 VorbisDecodeStepFn g_pfnVorbisDecodeStep;
 
@@ -18,10 +31,10 @@ int fn_7100B76450(TUnk_VorbisBlockSizes* out_pSizes, int in_shortExp, int in_lon
     for (int i = 0; i < 8; i++) {
         out_pSizes->m_tables[i] = nullptr;
     }
-    out_pSizes->m_blockSize0 = 1 << in_shortExp;
-    out_pSizes->m_blockSize1 = 1 << in_longExp;
-    if (out_pSizes->m_blockSize0 < 64 || out_pSizes->m_blockSize1 < out_pSizes->m_blockSize0 ||
-        out_pSizes->m_blockSize1 > 8192) {
+    out_pSizes->m_blockSizes[0] = 1 << in_shortExp;
+    out_pSizes->m_blockSizes[1] = 1 << in_longExp;
+    if (out_pSizes->m_blockSizes[0] < 64 || out_pSizes->m_blockSizes[1] < out_pSizes->m_blockSizes[0] ||
+        out_pSizes->m_blockSizes[1] > 8192) {
         return -133;
     }
     return 0;
@@ -61,6 +74,17 @@ void fn_7100B79180() {
     s_pMallocHeap = nullptr;
 }
 
+void TUnk_MallocHeap::fn_7100B791E0() {
+    m_large.release();
+    m_small.release();
+    if (m_region.m_base != 0) {
+        fn_7100B7BE80(m_region.m_base);
+    }
+    m_region.m_base = 0;
+    fn_7100B7BEA0(0, true);
+    fn_7100B7C760();
+}
+
 bool fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
                    void* in_tag, TUnk_MallocBlockInfo* out_pInfo) {
     return s_pMallocHeap->fn_7100B792D0(in_size, in_align, in_minSize, in_flags, in_tag, out_pInfo);
@@ -88,6 +112,97 @@ float fn_7100B79900() {
     return (float)__atomic_load_n(&heap.m_inUse, __ATOMIC_SEQ_CST) / (float)heap.m_capacity;
 }
 
+TUnk_E61B60::TUnk_E61B60() {}
+
+TUnk_E61B80::TUnk_E61B80() {}
+
 bool TUnk_E61B60::fn_7100B79EB0(unsigned long in_address) {
     return false;
 }
+
+TUnk_E61B80::~TUnk_E61B80() {}
+
+TUnk_E61B60::~TUnk_E61B60() {}
+
+// Takes a lock, trying 2001 times before it waits
+static void lockSpinning(nn::os::Mutex& io_mutex) {
+    for (int i = 0; i < 2001; i++) {
+        if (io_mutex.TryLock()) {
+            return;
+        }
+    }
+    io_mutex.Lock();
+}
+
+unsigned long TUnk_E61B60::fn_7100B7B6A0() {
+    unsigned long returned = 0;
+    while (__atomic_load_n(&m_pPendingHead, __ATOMIC_SEQ_CST) != nullptr) {
+        if (!m_spanMutex.TryLock()) {
+            return returned;
+        }
+        TUnk_MallocPage* page = __atomic_load_n(&m_pPendingHead, __ATOMIC_SEQ_CST);
+        if (page == nullptr) {
+            m_spanMutex.Unlock();
+            return returned;
+        }
+        const TUnk_MallocSizeClass& sizeClass = g_mallocSizeClasses.m_classes[page->m_classIndex];
+        if (!fn_7100B7C4D0(page->m_start, sizeClass.m_pageBytes)) {
+            m_spanMutex.Unlock();
+            return returned;
+        }
+        TUnk_MallocPage* next = page->m_pNext;
+        __atomic_store_n(&m_pPendingHead, next, __ATOMIC_SEQ_CST);
+        if (next == nullptr) {
+            m_pPendingTail = nullptr;
+        }
+        m_spanMutex.Unlock();
+        returned += sizeClass.m_pageBytes;
+        unsigned int pageCount = g_mallocSizeClasses.m_classes[page->m_classIndex].m_pageCount;
+        lockSpinning(m_pageMutex);
+        TUnk_MallocPage* first = m_pFreePages[pageCount - 1];
+        page->m_state = 2;
+        page->m_flag = 0;
+        page->m_pNext = first;
+        m_pFreePages[pageCount - 1] = page;
+        m_pageMutex.Unlock();
+    }
+    return returned;
+}
+
+unsigned long TUnk_E61B80::fn_7100B7B7E0() {
+    unsigned long returned = 0;
+    while (__atomic_load_n(&m_pPendingHead, __ATOMIC_SEQ_CST) != nullptr) {
+        if (!m_pendingMutex.TryLock()) {
+            return returned;
+        }
+        TUnk_MallocLargeBlock* block = __atomic_load_n(&m_pPendingHead, __ATOMIC_SEQ_CST);
+        if (block == nullptr) {
+            m_pendingMutex.Unlock();
+            return returned;
+        }
+        unsigned long committed = block->m_committed;
+        if (committed != 0) {
+            if (!fn_7100B7C4D0(block->m_address, committed)) {
+                m_pendingMutex.Unlock();
+                return returned;
+            }
+            block->m_committed = 0;
+        }
+        TUnk_MallocLargeBlock* next = block->m_pNext;
+        __atomic_store_n(&m_pPendingHead, next, __ATOMIC_SEQ_CST);
+        if (next == nullptr) {
+            m_pPendingTail = nullptr;
+        }
+        m_pendingMutex.Unlock();
+        returned += committed;
+        TUnk_MallocLargeBucket& bucket = m_buckets[g_mallocSizeClasses.m_classes[block->classIndex()].m_bucketIndex];
+        lockSpinning(bucket.m_mutex);
+        block->m_pNext = bucket.m_pFree;
+        bucket.m_pFree = block;
+        bucket.m_freeCount++;
+        bucket.m_mutex.Unlock();
+    }
+    return returned;
+}
+
+

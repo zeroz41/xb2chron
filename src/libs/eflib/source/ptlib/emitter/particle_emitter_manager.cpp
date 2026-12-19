@@ -868,7 +868,7 @@ void EmitterObj::move_common_cas_update(EmitterArg* pArg) {
 // mm::Vec3::isValid read through the float's memory (calcParSize's check loads each component once, as an integer;
 // the name is not the original's)
 static inline bool isValidBits(const float& f) {
-    unsigned int bits = *reinterpret_cast<const unsigned int*>(&f);
+    unsigned int bits = __builtin_bit_cast(unsigned int, f);
     return bits != 0xCCCCCCCC && (bits & 0x7F800000) != 0x7F800000;
 }
 

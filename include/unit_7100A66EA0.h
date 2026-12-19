@@ -8,18 +8,25 @@
 
 // The object fn_7100A6C150 hands out: a function-local static (lbl_71011CB560, guard lbl_71011CB558) built by
 // fn_7100A6C1C0 on first use; 0x18 bytes, never destroyed (no destructor: the static registers none). Its five
-// slots (table lbl_7100E5D4D8) live in unit_7100A6C1C0; their signatures are not known yet.
+// slots (table lbl_7100E5D4D8) live in unit_7100A6C1C0: an empty one, one that deletes the object (sized delete of
+// 0x18: no virtual destructor, so the static stays trivially destructible), a flag test and two getters.
 class TUnk_A6C1C0 {
 public:
     TUnk_A6C1C0();  // fn_7100A6C1C0
-    virtual void fn_7100A6C220();
-    virtual void fn_7100A6C210();
-    virtual void fn_7100A6C1E0();
-    virtual void fn_7100A6C1F0();
-    virtual void fn_7100A6C200();
+    virtual void fn_7100A6C220();  // empty
+    virtual void fn_7100A6C210();  // deletes the object
+    // Whether any of in_uMask's bits is set in m_uFlags.
+    virtual bool fn_7100A6C1E0(AkUInt32 in_uMask) const;
+    virtual AkUInt32 fn_7100A6C1F0() const;  // m_uFirstLimit
+    virtual AkUInt32 fn_7100A6C200() const;  // m_uSecondLimit
 
-    AkUInt8 pad_8[0x10];
+    AkUInt32 m_uFlags;        // +0x8: 0 from the constructor (the name is not the original's)
+    AkUInt32 m_uFirstLimit;   // +0xC: 0x400000 from the constructor (role unproven; the name is not the original's)
+    AkUInt32 m_uSecondLimit;  // +0x10: 0x40 from the constructor (role unproven; the name is not the original's)
 };
+
+// Empty, unreferenced (the unit's first function; unit_7100A66EA0.cpp).
+void fn_7100A66EA0();
 
 // Hands out the TUnk_A6C1C0 singleton (the source plug-in node's +0x28 slot 10 returns it).
 TUnk_A6C1C0* fn_7100A6C150();
@@ -82,28 +89,19 @@ public:
     // appends a TUnk_A34BC0Item to io_pOut (unit_7100A34280; the TUnk_E54410 slot of the node root and of TUnk_E5B138
     // forward to it).
     void fn_7100A34BC0(AkUInt32 in_uID, AkNodeArray<TUnk_A34BC0Item>* io_pOut);
+    // The entry whose m_uValue is in_uValue, else the end (a halving search: the entries are ordered by m_uValue;
+    // TUnk_A6C5A0::fn_7100A6CE60 compares the result with the end; not written).
+    TUnk_A6AAE0Item** fn_7100A6B1E0(AkUInt32 in_uValue);
 
     TUnk_A6AAE0Item** m_items;  // +0x0
     AkUInt32 m_length;          // +0x8
     AkUInt32 m_reserved;        // +0xC
 };
 
-// The object registry behind lbl_71011CA628 (g_pObjectRegistry; named after its global, no vtable seen). Only what
-// the audio manager calls. The name is not the original's.
-class TUnk_A70410;
-class TUnk_1CA628 {
-public:
-    // Once a perform rendered buffers, the ProcessPlayCmds job calls it after fn_71009D4E80 (role unproven).
-    void fn_7100A69DC0();
-    // The registered game object of in_id, or null (fn_7100A67720: looked up under the read lock at +0x48; the
-    // spatial-audio handlers of unit_7100ADA550 call it; inferred: the SDK's GetObjectPtr).
-    TUnk_A70410* fn_7100A67720(AkUInt64 in_id);
-    // fn_7100A67720 on g_pObjectRegistry (the callers pass the registry as this; the body reads the global again).
-    TUnk_A70410* fn_7100A69EB0(AkUInt64 in_id);
-    // What a game object's first reference past the registry's / its last one hands the registry (TUnk_A70410's
-    // fn_7100A138A0 / fn_7100A138C0 tail-call them with the object; bodies in unit_7100A66EA0, not written).
-    void fn_7100A67C20(TUnk_A70410* in_pObj);
-    void fn_7100A67D20(TUnk_A70410* in_pObj);
-};
+struct TUnk_E5D488Value;  // classes/TUnk_E5D488.h
+
+// The object registry behind lbl_71011CA628 (g_pObjectRegistry): classes/TUnk_1CA628.h (its members need
+// unit_7100A48490.h, which includes this header).
+class TUnk_1CA628;
 
 #endif

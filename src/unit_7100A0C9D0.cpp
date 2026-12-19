@@ -3,10 +3,24 @@
 
 #include <string.h>
 
+#include "AK/SoundEngine/Common/AkBankReadHelpers.h"
+#include "AK/SoundEngine/unit_710098CF00.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
 #include "unit_71009CF7B0.h"
+#include "unit_71009F6DB0.h"  // TUnk_9FA300
+#include "unit_7100A85790.h"  // TUnk_E5E2A0
 #include "unit_7100A987D0.h"
+
+void fn_7100A0C9D0() {}
+
+bool g_bPluginDLLPathOwned;
+
+void fn_7100A0C9E0() {}
+
+SourceCodec* fn_7100A0C9F0() {
+    return AkNew(5, TUnk_E5E2A0());
+}
 
 // Registers a codec's descriptor under its class id (inferred SDK CAkEffectsMgr::RegisterCodec): a known id is kept,
 // both source factories are required.
@@ -20,6 +34,51 @@ AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const Ak
     }
     if (!g_registeredCodecs.Set(ulPluginID, in_rDescriptor)) {
         return AK_InsufficientMemory;
+    }
+    return AK_Success;
+}
+
+// Registers a plug-in's factories under its key (type, company << 4, id << 16); a key already listed keeps its
+// record (inferred the SDK's CAkEffectsMgr::RegisterPlugin). The map's Set stays out of line (fn_7100A0D2A0).
+AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                       AkCreatePluginCallback in_pCreateFunc, AkCreateParamCallback in_pCreateParamFunc,
+                       AkGetDeviceListCallback in_pGetDeviceListFunc) {
+    AkUInt32 ulPluginID = in_eType + (in_ulCompanyID << 4) + (in_ulPluginID << 16);
+    if (g_registeredPlugins.Exists(ulPluginID)) {
+        return AK_Success;
+    }
+    PluginFactoryRecord record;
+    record.pCreateFunc = in_pCreateFunc;
+    record.pCreateParamFunc = in_pCreateParamFunc;
+    record.pGetDeviceListFunc = in_pGetDeviceListFunc;
+    return g_registeredPlugins.Set(ulPluginID, record) ? AK_Success : AK_InsufficientMemory;
+}
+
+// The original calls this from TUnk_E5A620's bank read and fn_7100A0F400 (another SDK source file there): kept out
+// of line here, where one translation unit holds them.
+AKRESULT fn_7100A0D560(AkUInt32 in_pluginKey, AK::IAkPlugin*& out_pPlugin, AkPluginInfo& out_info) {
+    out_pPlugin = 0;
+    PluginFactoryRecord* pRecord = g_registeredPlugins.Exists(in_pluginKey);
+    if (!pRecord) {
+        return static_cast<AKRESULT>(88);  // as fn_7100A0D640 (inferred AK_PluginNotRegistered)
+    }
+    out_pPlugin = pRecord->pCreateFunc(&g_pool6PluginAlloc);
+    if (!out_pPlugin) {
+        return AK_Fail;
+    }
+    out_pPlugin->GetPluginInfo(out_info);
+    return AK_Success;
+}
+
+__attribute__((noinline)) AKRESULT fn_7100A0D640(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_pluginKey, AK::IAkPluginParam*& out_pParam) {
+    out_pParam = 0;
+    PluginFactoryRecord* pRecord = g_registeredPlugins.Exists(in_pluginKey);
+    if (!pRecord) {
+        return static_cast<AKRESULT>(88);  // no SDK enumerator is declared for it yet (inferred AK_PluginNotRegistered)
+    }
+    if (pRecord->pCreateParamFunc) {
+        out_pParam = pRecord->pCreateParamFunc(in_pAllocator);
+        return out_pParam ? AK_Success : AK_Fail;
     }
     return AK_Success;
 }
@@ -48,8 +107,27 @@ IAkGrainCodec* fn_7100A0D840(AkUInt32 in_codecKey) {
     return 0;
 }
 
+void fn_7100A0D7F0(AkUInt32 in_codecKey, IAkFileCodec* in_pCodec) {
+    if (in_pCodec) {
+        AkDelete(5, in_pCodec);
+    }
+}
+
+void fn_7100A0D8B0(IAkGrainCodec* in_pCodec) {
+    if (in_pCodec) {
+        AkDelete(5, in_pCodec);
+    }
+}
+
 PluginFactoryRecord* fn_7100A0D900(AkUInt32 in_pluginKey) {
     return g_registeredPlugins.Exists(in_pluginKey);
+}
+
+AkUInt32 fn_7100A0D950(AkUInt32 in_pluginKey, AkPluginType in_eType, const AkPluginInfo& in_info) {
+    if (in_info.uBuildVersion < ((2022 << 8) | 1) || in_info.uBuildVersion > AK_WWISESDK_VERSION_COMBINED) {
+        return 41;
+    }
+    return in_info.eType == in_eType ? 0 : 10;
 }
 
 void* TUnk_E5A5D8::Malloc(size_t in_uSize, const char* in_pszFile, AkUInt32 in_uLine) {
@@ -107,7 +185,7 @@ AKRESULT TUnk_E5A830::fn_7100A0ECC0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize)
     return eResult;
 }
 
-void TUnk_E5A830::fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) {
+void TUnk_E5A830::fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameObj) {
     fn_7100A9A720(m_paramPluginID, m_key, in_index);
 }
 
@@ -120,7 +198,7 @@ AkUInt32 TUnk_E5A830::fn_7100A104E0(AkUInt8 in_index) {
     return pEntry ? pEntry->m_id : 0;
 }
 
-void TUnk_E5A830::fn_7100A10510(AkUInt8 in_index) {
+void TUnk_E5A830::fn_7100A10510(AkUInt32 in_index) {
     if (!m_targets.m_pTarget) {
         return;
     }
@@ -130,7 +208,7 @@ void TUnk_E5A830::fn_7100A10510(AkUInt8 in_index) {
     fn_7100A10620(in_index, id, bFlag);
 }
 
-void TUnk_E5A830::fn_7100A10620(AkUInt8 in_index, AkUInt32 in_id, bool in_bFlag) {
+void TUnk_E5A830::fn_7100A10620(AkUInt32 in_index, AkUInt32 in_id, bool in_bFlag) {
     TUnk_A6C680* pTarget = m_targets.fn_7100A6C680(0, 0, true);
     if (!pTarget) {
         return;
@@ -214,6 +292,62 @@ void TUnk_E5AA88::fn_7100A126C0() {
     }
     m_params.term();
     m_items.term();
+}
+
+AK::IAkPluginParam* TUnk_E5AA88::fn_7100A10860(TUnk_E5A620* in_pFx, TUnk_9FA300* in_pVoice) {
+    if (!in_pFx) {
+        return 0;
+    }
+    if (in_pFx->m_pParam) {
+        m_pParam = in_pFx->m_pParam->Clone(&g_pool6PluginAlloc);
+        m_pFx = in_pFx;
+        in_pFx->m_lock.Lock();
+        if (in_pFx->m_pFirstUser == 0) {
+            in_pFx->m_pFirstUser = this;
+            m_pNextUser = 0;
+        } else {
+            m_pNextUser = in_pFx->m_pFirstUser;
+            in_pFx->m_pFirstUser = this;
+        }
+        in_pFx->m_lock.Unlock();
+        in_pFx->AddRef();
+        if (!fn_7100A10A20(in_pVoice, in_pVoice->m_rtpcKey, 0)) {
+            fn_7100A126C0();
+        }
+    }
+    return m_pParam;
+}
+
+AK::IAkPluginParam* TUnk_E5AA88::fn_7100A10920(TUnk_E5A620* in_pFx, const TUnk_SwitchRtpcKey& in_key,
+                                               TUnk_A39CA0* in_pArg, bool in_bSubscribe) {
+    if (!in_pFx) {
+        return 0;
+    }
+    if (in_pFx->m_pParam) {
+        m_pParam = in_pFx->m_pParam->Clone(&g_pool6PluginAlloc);
+        m_pFx = in_pFx;
+        in_pFx->m_lock.Lock();
+        if (in_pFx->m_pFirstUser == 0) {
+            in_pFx->m_pFirstUser = this;
+            m_pNextUser = 0;
+        } else {
+            m_pNextUser = in_pFx->m_pFirstUser;
+            in_pFx->m_pFirstUser = this;
+        }
+        in_pFx->m_lock.Unlock();
+        in_pFx->AddRef();
+        if (in_bSubscribe && !fn_7100A10A20(0, in_key, in_pArg)) {
+            fn_7100A126C0();
+        }
+    }
+    return m_pParam;
+}
+
+void TUnk_E5AA88::fn_7100A10D40() {
+    if (m_pFx) {
+        TUnk_SwitchRtpcKey key;
+        fn_7100A10A20(0, key, 0);
+    }
 }
 
 TUnk_E5AA88& TUnk_E5AA88::operator=(const TUnk_E5AA88& in_rOther) {
@@ -400,6 +534,22 @@ TUnk_E5A598* TUnk_E5A598::fn_7100A0DEE0() {
     return AkNew(1, TUnk_E5A598());
 }
 
+AKRESULT TUnk_E5A598::fn_7100A0E0A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize) {
+    AK::ReadBankData<AkUInt32>(in_pData);  // the event's id, not looked at
+    AkUInt32 uCount = *in_pData & 0x7F;
+    while (*in_pData++ & 0x80) {
+        uCount = (uCount << 7) | (*in_pData & 0x7F);
+    }
+    TUnk_E58508* pLast = 0;
+    for (; uCount; --uCount) {
+        AKRESULT eResult = fn_7100A0DF20(AK::ReadBankData<AkUInt32>(in_pData), pLast);
+        if (eResult != AK_Success) {
+            return eResult;
+        }
+    }
+    return AK_Success;
+}
+
 AkUInt32 TUnk_E5A598::fn_7100A083C0() {
     return 0;
 }
@@ -414,4 +564,27 @@ void TUnk_E5A598::fn_7100A083E0() {
 
 void TUnk_E5A598::fn_7100A08420() {
     fn_7100A1F340(this, 2);
+}
+
+void TUnk_E5A620::fn_7100A0FB40() {
+    for (TUnk_E5AA88* pUser = m_pFirstUser; pUser != 0; pUser = pUser->m_pNextUser) {
+        if (pUser->m_pFx) {
+            for (TUnk_E5A620Entry* it = pUser->m_pFx->m_entries.Begin(); it != pUser->m_pFx->m_entries.End(); ++it) {
+                if (it->m_bOn) {
+                    pUser->fn_7100A11A20(it->m_id, it->m_fValue);
+                }
+            }
+        }
+    }
+}
+
+AKRESULT fn_7100A0D1F0() {
+    g_registeredPlugins.Term();
+    g_registeredCodecs.Term();
+    if (g_bPluginDLLPathOwned) {
+        fn_710096C3B0(0, g_initSettings.szPluginDLLPath);
+        g_initSettings.szPluginDLLPath = 0;
+    }
+    g_bPluginDLLPathOwned = false;
+    return AK_Success;
 }

@@ -2,6 +2,7 @@
 // SetParam first; it stays in AkFlangerFXParams.cpp until it matches).
 #include "Plugins/Effects/AkFlanger/AkFlangerFX.h"
 
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "AkAudiolib/Common/AkPluginServices.h"
 
@@ -51,6 +52,29 @@ AKRESULT CAkFlangerFX::GetPluginInfo(AkPluginInfo& out_rPluginInfo) {
     out_rPluginInfo.eType = AkPluginTypeEffect;
     out_rPluginInfo.bIsInPlace = true;
     out_rPluginInfo.uBuildVersion = AK_WWISESDK_VERSION_COMBINED;
+    return AK_Success;
+}
+
+AKRESULT CAkFlangerFX::fn_7100949E80(AkChannelConfig in_channelConfig) {
+    const AkUInt32 uNumChannels = in_channelConfig.uNumChannels;
+    if (uNumChannels) {
+        m_pUniCombs = static_cast<UniComb*>(m_FXInfo.pAllocator->Malloc(
+            sizeof(UniComb) * uNumChannels, "D:/wwise/SDK/source/SoundEngine/Plugins/Effects/AkFlanger/AkFlangerFX.cpp",
+            104));
+        if (!m_pUniCombs)
+            return AK_InsufficientMemory;
+        for (AkUInt32 i = 0; i < uNumChannels; i++)
+            AkPlacementNew(&m_pUniCombs[i]) UniComb();
+        const AkUInt32 uDelayFrames = (AkUInt32)(m_FXInfo.Params.NonRTPC.fDelayTime * 0.001f * m_uSampleRate);
+        for (AkUInt32 i = 0; i < uNumChannels; i++) {
+            AKRESULT eResult = m_pUniCombs[i].fn_710094BA90(
+                m_FXInfo.pAllocator, uDelayFrames, m_FXInfo.pFXCtx->GlobalContext()->fn_71009CF710(),
+                m_FXInfo.Params.RTPC.fFbackLevel, m_FXInfo.Params.RTPC.fFfwdLevel, m_FXInfo.Params.RTPC.fDryLevel,
+                m_FXInfo.Params.RTPC.fModDepth);
+            if (eResult != AK_Success)
+                return eResult;
+        }
+    }
     return AK_Success;
 }
 

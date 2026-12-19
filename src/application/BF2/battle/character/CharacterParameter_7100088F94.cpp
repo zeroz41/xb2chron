@@ -99,7 +99,7 @@ int PlayerParameter::GetBladeChangeType() const {
 }
 
 bool PlayerParameter::IsApplyMapRev() const {
-    return pad_643;
+    return m_applyMapRev;
 }
 
 const CharacterParameter::ARTS_PALETTE_DATA* EnemyParameter::GetArtsPaletteDataConst(int) const {
@@ -135,11 +135,11 @@ int EnemyParameter::GetAngryAuraID() const {
 }
 
 int EnemyParameter::GetChallengeScore() const {
-    return pad_8aa;
+    return m_challengeScore;
 }
 
 int EnemyParameter::GetChallengeEtherCube() const {
-    return pad_8ac;
+    return m_challengeEtherCube;
 }
 
 int EnemyParameter::GetDeadSEID() const {

@@ -36,10 +36,10 @@ void Libz_SigloMiddlewareInfo(void) {
 
 /* Definitions for doing the crc four data bytes at a time. */
 #  define BYFOUR
-   static unsigned long crc32_little (unsigned long,
-                        const unsigned char *, unsigned);
-   static unsigned long crc32_big (unsigned long,
-                        const unsigned char *, unsigned);
+   static unsigned long crc32_little (unsigned long crc,
+                        const unsigned char *buf, unsigned len);
+   static unsigned long crc32_big (unsigned long crc,
+                        const unsigned char *buf, unsigned len);
 #  define TBLS 8
 
 /* Local functions for crc concatenation */

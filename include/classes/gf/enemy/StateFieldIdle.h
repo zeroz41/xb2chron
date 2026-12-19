@@ -22,7 +22,7 @@ public:
         unsigned int m_stateId;
         const char* m_name;
     };
-    StateFieldIdle() : pad_18(0), pad_58(0.0f), pad_5c(0.0f), m_seq(nullptr) {}
+    StateFieldIdle() : pad_18(0), m_idleElapsed(0.0f), m_idleTime(0.0f), m_seq(nullptr) {}
     // what GfComBehaviorEnemy::createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateFieldIdle; }
     virtual ~StateFieldIdle() {}  // slot 0: inline (emitted with the table by the registering unit)
@@ -40,11 +40,12 @@ public:
     void seqOthersIdle(GfComBehaviorEnemy& owner, const fw::UpdateInfo& info);
     unsigned int pad_18;
     TFieldExecCmd<GfComAsm> m_execCmd;
-    // update adds dt to pad_58 and leaves the state once it reaches pad_5c (when pad_5c is not 0); update reads
-    // pad_5c from the idle motion's playback time while it is negative; seqFlyInsectIdle copies pad_5c into pad_58
-    // on arriving (the names are not known)
-    float pad_58;
-    float pad_5c;
+    // m_idleTime: the actMove row's idle time column for the state (s_idleTimeColumns), or the idle motion's
+    // playback time while it is negative; update adds dt to m_idleElapsed and leaves the state once it reaches
+    // m_idleTime (when not 0); seqFlyInsectIdle copies m_idleTime into m_idleElapsed on arriving (roles, not the
+    // original's names)
+    float m_idleElapsed;
+    float m_idleTime;
     Seq m_seq;
 };
 }}  // namespace gf::enemy

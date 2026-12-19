@@ -421,9 +421,9 @@ void StateFieldWaterDead::procMsgObjectNotifyHealHp(GfComBehaviorPc* behavior, f
 void StateFieldWaterDead::procMsgPcFieldRelaySurvive(GfComBehaviorPc* behavior, fw::MessageObject*,
                                                      MsgPcFieldRelaySurvive& msg) {
     fw::Message* relayed = msg.m_msg;
-    if (relayed != nullptr && relayed->m_id == MsgObjectNotifyHealHp::ID &&
-        static_cast<MsgObjectNotifyHealHp*>(relayed)->m_healType == 0) {
-        onAlive(behavior, *static_cast<MsgObjectNotifyHealHp*>(relayed));
+    MsgObjectNotifyHealHp* heal = static_cast<MsgObjectNotifyHealHp*>(relayed);
+    if (relayed != nullptr && relayed->m_id == MsgObjectNotifyHealHp::ID && heal->m_healType == 0) {
+        onAlive(behavior, *heal);
     }
 }
 

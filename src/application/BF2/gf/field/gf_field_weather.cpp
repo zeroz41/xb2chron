@@ -227,7 +227,7 @@ void GfFieldWeather::applyNowMapWeather(unsigned int prevMap, unsigned int map) 
         return;
     }
     setupGame();
-    execChangeWeather(*GfDataMap::getWeatherParam(map));
+    execChangeWeather(*GfDataMap::getWeatherParam(map), true);
     _gffwt::requestCloudSea(GfDataMap::getCloudType(map));
     if (map != prevMap) {
         unsigned char play = !GfManager::isExecModeThater();

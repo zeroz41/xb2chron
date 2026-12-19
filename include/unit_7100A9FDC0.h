@@ -16,13 +16,28 @@ class TUnk_AA0A00;     // unit_7100ABA820.h
 struct TUnk_AA0A20Out;  // unit_7100ABA820.h
 struct TUnk_AA0CC0Arg;  // unit_7100ABA820.h
 
+struct TUnk_ABF600Record;  // unit_7100ABA820.h
+
+// What a plug-in context's slot 19 fills (0x18 bytes): asked with uNumObjects 0, it answers the effect's object
+// count; otherwise it hands out up to uNumObjects buffers and their object records (TUnk_E5F358::fn_7100ABDE80).
+// Lead (inferred, not applied): the SDK's AkAudioObjects (uNumObjects, ppObjectBuffers, ppObjects). Role names, not
+// the original's.
+struct TUnk_ABDE80Objects {
+    AkUInt32 uNumObjects;                 // +0x0
+    AkAudioBuffer** ppObjectBuffers;      // +0x8
+    TUnk_ABF600Record** ppObjects;        // +0x10
+};
+
 // Wwise (Audiokinetic) mixing routines with no symbols; placeholders of unit_7100A9FDC0. The plug-in services' mixer
 // (TUnk_E5CAE8 in AkPluginServices.h) forwards its entries here unchanged. Pointer parameters whose pointee type
 // is not recovered stay void*; their names are roles.
 struct AkRamp;
 
-void fn_7100AA1810(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames);
-void fn_7100AA1920(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames);
+// Mixes in_pSrc into io_pDst through the routine table fn_7100AA1740 fills, picked by both buffers' channel masks
+// (mono, stereo, 5.1, 7.1, other) and in_bFlag.
+void fn_7100AA1810(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag);
+// Picks one of two mixing routines by a flag (it tests bit 0 only: a bool).
+void fn_7100AA1920(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag);
 // Ramped mix of one channel: in_uNumFrames frames from in_fGain stepping by in_fStep per frame.
 void fn_7100AA1930(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal32 in_fGain, AkReal32 in_fStep);
 // Mixes a buffer into a buffer of the given channel setup (the services pass it without the LFE) with a gain ramp;
@@ -39,10 +54,20 @@ void fn_7100AA1BC0(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg
                    AkUInt32 in_uArg6);
 void fn_7100AA1E50(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, void* in_pArg5,
                    void* in_pArg6, AkUInt32 in_uArg7, AkUInt32 in_uArg8);
+// A forwarder with no caller in the binary (as fn_7100AA1B80): the parameter kinds are read from how the callee
+// fn_7100AA3AE0 uses its registers (x0..x4 arrays of pointers, w5 converted unsigned, w6/w7 counts).
+void fn_7100AA1960(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
+                   AkUInt32 in_uArg6, AkUInt32 in_uArg7);
 // The implementations the entries above forward to unchanged (same parameters).
+void fn_7100AA3AE0(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
+                   AkUInt32 in_uArg6, AkUInt32 in_uArg7);
 void fn_7100AA4260(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal32 in_fGain, AkReal32 in_fStep);
 void fn_7100AA37A0(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, const AkRamp& in_gain,
                    AkReal32 in_fOneOverNumFrames);
+void fn_7100AA3320(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA34E0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA4140(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, AkChannelConfig in_channelConfig,
+                   const AkRamp& in_gain, void* in_pArg4, void* in_pArg5, AkReal32 in_fOneOverNumFrames);
 void fn_7100AA5F00(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
                    AkUInt32 in_uArg6);
 
@@ -82,6 +107,10 @@ public:
 // steps it): the bit's row and column, the matrix's size, the word being read, its bits left and the words. Named after
 // the matrix; the names are not the original's.
 struct TUnk_A9FDF0Iter {
+    // Out of line (fn_7100A9FDC0): the position in_matrix's fn_7100A9FC40 / fn_7100A9FDA0 start from.
+    TUnk_A9FDF0Iter(const TUnk_A9FDF0& in_matrix, AkUInt32 in_uRow, AkUInt32 in_uCol, AkUInt32 in_uWord,
+                    AkUInt32 in_uBitsLeft);
+
     // The next set bit (row-major), or the end.
     void fn_7100A9FD20();
 
@@ -100,9 +129,20 @@ struct TUnk_A9FDF0Iter {
 
 // One plug-in media of an effect context: its index and the bank manager's handle on it (0x28 bytes). The names are
 // not the original's.
+// The bank manager's handle on a plug-in media and the media id it was filled from (+0x1C, in the handle's tail
+// padding: fn_7100AA00A0 stores it, fn_7100AA0320 fills a new handle from it). The name is not the original's.
+struct TUnk_AA0320 : public TUnk_9EB340 {
+    // Refills the handle from its media id when in_pPlugin supports media relocation (slot 5) and accepts the move
+    // to the new data (slot 6, RelocateMedia; the "PLUG" containers of both checked by fn_7100A0E9E0 first): the new
+    // handle replaces this one, true. False otherwise (role inferred from the body).
+    bool fn_7100AA0320(AK::IAkPlugin* in_pPlugin);
+
+    AkUInt32 m_uMediaID;  // +0x1C (the name is not the original's)
+};
+
 struct TUnk_E5EBB8Media {
     AkUInt32 m_uIndex;
-    TUnk_9EB340 m_media;  // +0x8
+    TUnk_AA0320 m_media;  // +0x8
 };
 
 // The plug-in media an effect context holds (role name, not the original's). Its destructor is out of line
@@ -142,6 +182,11 @@ public:
 
     // Fills the media from the plug-in's parameters (the effect node's fn_7100ACBAD0).
     AKRESULT fn_7100AA0650(TUnk_E5A620* in_pFx, AkUInt32 in_uArg);
+    // The lower engine's fn_7100A9A3E0 / fn_7100A9A4E0 ask the mixing nodes' first effect inputs' contexts whether
+    // their media still use a loaded bank (in_pSlot) or data (in_pData): true when a media of it could not be moved
+    // (fn_7100AA0320 answered false); fn_7100AA0540 without in_bRelocate only looks for the data. Roles inferred.
+    bool fn_7100AA0480(TUnk_9EB7D0* in_pSlot, AK::IAkPlugin* in_pPlugin);
+    bool fn_7100AA0540(const AkUInt8* in_pData, AK::IAkPlugin* in_pPlugin, bool in_bRelocate);
 
     virtual TUnk_E60148* fn_7100AA0980() = 0;  // 3: the game object's information (lead)
     virtual AKRESULT fn_7100AA06E0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) = 0;  // 4
@@ -160,7 +205,7 @@ public:
     virtual TUnk_E601B8* fn_7100AA0960() = 0;                               // 16: the voice's information (lead)
     virtual TUnk_AA0A00* fn_7100AA0D00() = 0;                               // 17
     virtual AkUInt32 fn_7100AA0D10(AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord) = 0;  // 18
-    virtual void fn_7100AA0D20(AkUInt32& out_uValue) = 0;                   // 19
+    virtual void fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) = 0;          // 19: the effect's objects (lead)
     virtual AK::IAkStreamMgr* fn_7100AA02E0();  // 20 (lead: GetStreamMgr)
     virtual bool fn_7100AA02F0();               // 21 (lead: IsRenderingOffline)
 
@@ -193,7 +238,7 @@ public:
     TUnk_E601B8* fn_7100AA0960() override;
     TUnk_AA0A00* fn_7100AA0D00() override { return 0; }
     AkUInt32 fn_7100AA0D10(AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord) override { return 0; }
-    void fn_7100AA0D20(AkUInt32& out_uValue) override { out_uValue = 0; }
+    void fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) override { io_objects.uNumObjects = 0; }
 
     TUnk_E5F870* m_pOwner;  // +0x20 (the name is not the original's)
 };
@@ -222,7 +267,7 @@ public:
     AkUInt16 fn_7100AA06C0() override;                                                               // AA09E0
     TUnk_AA0A00* fn_7100AA0D00() override;                                                           // AA0A00
     AkUInt32 fn_7100AA0D10(AkUInt32 in_uArg, TUnk_AA0A20Out* out_pRecord) override;                  // AA0A20
-    void fn_7100AA0D20(AkUInt32& out_uValue) override;                                               // AA0A40
+    void fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) override;                                     // AA0A40
     virtual AkUInt32 fn_7100AA0D50() { return g_uNumSamplesPerFrame; }  // 22 (lead: GetMaxBufferLength)
     virtual void fn_7100AA0CC0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
                                AkUInt32 in_uArg5);       // 23
@@ -277,8 +322,25 @@ public:
 };
 
 
-// The lower engine's init (fn_7100A98850) calls it second: fills the routine table at lbl_71011CBB90
-// (fn_7100AA2500, fn_7100AA1EA0, ...; not written; role unproven).
+// An empty function between the effect contexts and the bus context (no caller, no table refers to it; role unproven).
+void fn_7100AA0D60();
+
+// The mixing routines fn_7100AA1810 dispatches to (role names, not the original's): a source and a destination
+// buffer.
+typedef void (*TUnk_AA1810Fn)(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA1EA0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2500(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2A40(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2B00(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2C60(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2D60(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2E60(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA2FA0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA30E0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+void fn_7100AA31E0(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst);
+
+// The lower engine's init (fn_7100A98850) calls it second: fills fn_7100AA1810's routine table (lbl_71011CBB90): the
+// generic pair (fn_7100AA2500 / fn_7100AA1EA0) everywhere, then the routines of the mono, stereo, 5.1 and 7.1 pairs.
 void fn_7100AA1740();
 
 #endif

@@ -16,10 +16,11 @@ public:
     // the first block of the 25th param list (fw::ParamManager::m_paramLists[24]) that setAnkleHeight and update
     // read (the type and field names are not the original's)
     struct Param {
-        float pad_0;  // the run speed in km/h: update sets m_running at or above it
+        // the run speed in km/h: update sets m_running at or above it (the name is not the original's)
+        float m_runSpeed;
         // the ankle height in centimetres: setAnkleHeight hands it to the effect caster (in metres) and to the
-        // sound's "water_th" variable
-        unsigned int pad_4;
+        // sound's "water_th" variable (the name is not the original's)
+        unsigned int m_ankleHeight;
     };
     FootStepPlugin();
     static Plugin* create();

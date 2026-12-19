@@ -28,19 +28,19 @@ AKRESULT TUnk_9F3320::fn_71009F3D20(TUnk_9EFBA0Item* in_pItem) {
         }
     }
     fn_71009EC270(in_pItem);
-    if (in_pItem->m_bOwnsName) {
-        fn_710096C3B0(0, const_cast<char*>(in_pItem->m_pszName));
+    if (in_pItem->m_name.m_bOwnsName) {
+        fn_710096C3B0(0, const_cast<char*>(in_pItem->m_name.m_pszName));
     }
-    in_pItem->m_pszName = 0;
-    in_pItem->m_bOwnsName = false;
+    in_pItem->m_name.m_pszName = 0;
+    in_pItem->m_name.m_bOwnsName = false;
     return AK_Success;
 }
 
-AKRESULT TUnk_9F3320::fn_71009F3DA0() {
+AKRESULT TUnk_9F3320::fn_71009F3DA0(TUnk_9D33D0SyncCaller& in_rCaller) {
     return AK_Success;
 }
 
-AKRESULT TUnk_9F3320::fn_71009F3DB0(TUnk_9EB7D0* in_pSlot, AKRESULT in_eResult) {
+AKRESULT TUnk_9F3320::fn_71009F3DB0(TUnk_9D33D0SyncCaller& in_rCaller, AKRESULT in_eResult) {
     if (in_eResult == AK_Success) {
         return static_cast<AKRESULT>(m_uState);  // the last result (an AKRESULT kept in a 32-bit field)
     }
@@ -53,15 +53,15 @@ bool TUnk_9F3320::fn_71009F3DC0() {
 
 void TUnk_9F3320::fn_71009F3DD0() {}
 
-void TUnk_9F3320::fn_71009F3DE0() {}
+void TUnk_9F3320::fn_71009F3DE0(void* in_pCookie) {}
 
 AKRESULT TUnk_9F3320::fn_71009F3DF0(TUnk_9EB7D0* in_pSlot, TUnk_9F0040NotifyFunc in_pFunc, void* in_pCookie) {
     AkUInt32 uBankID = in_pSlot->m_key.m_uBankID;
-    AkUInt64 uInMemoryBank = in_pSlot->m_uMemoryKey;
+    const void* pInMemoryBank = in_pSlot->InMemoryBank();
     AKRESULT eResult = fn_71009EFAE0(in_pSlot);
     if (in_pFunc) {
         m_uState = eResult;
-        m_aux.fn_71009F6DF0(in_pFunc, uBankID, uInMemoryBank, eResult, in_pCookie);
+        m_aux.fn_71009F6DF0(in_pFunc, uBankID, pInMemoryBank, eResult, in_pCookie);
     }
     return eResult;
 }

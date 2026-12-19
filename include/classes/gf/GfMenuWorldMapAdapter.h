@@ -10,6 +10,12 @@ namespace ui { class UIObjectPlugin; }
 namespace gf {
 class GfMenuIDList;
 
+// a map and the zone it belongs to (GfDataDevelop's); the names are not the original's
+struct MapZone {
+    unsigned int m_mapId;
+    unsigned int m_zoneId;
+};
+
 // table 0x7100B5E0D8; a world map (GfDataBdat 0x5D's rows): its name, its zone's development, whether it is the
 // current map
 class GfMenuWorldMapAdapter : public ::gf::GfMenuAdapter {

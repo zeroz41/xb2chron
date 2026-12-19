@@ -374,8 +374,8 @@ void GfComBehaviorNpc::update(const fw::UpdateInfo& info) {
     m_pluginManager.update(info);
     if (m_velocity.x != 0.0f && m_velocity.z != 0.0f) {
         GfFieldLocalSteer::UpdateInfo steerInfo;
-        steerInfo.pad_0 = m_goalPos;
-        steerInfo.pad_10 = info.m_deltaTime;
+        steerInfo.m_goalPos = m_goalPos;
+        steerInfo.m_deltaTime = info.m_deltaTime;
         m_localSteer.castRay(m_goalPos);
         m_localSteer.update(steerInfo);
     } else {
@@ -408,7 +408,7 @@ void GfComBehaviorNpc::setup() {
         GfGameStuckMeter::CreateInfo stuckInfo;
         stuckInfo.m_minSpeedSq = 0.0f;  // the original stores 0 before setColiObj, then the square below
         stuckInfo.setColiObj(coli);
-        stuckInfo.m_minSpeedSq = stuckInfo.pad_0 * stuckInfo.pad_0;
+        stuckInfo.m_minSpeedSq = stuckInfo.m_minSpeed * stuckInfo.m_minSpeed;
         m_stuckMeter.create(stuckInfo);
     }
     GfGameDepopMeter::CreateInfo depopInfo;
@@ -523,8 +523,8 @@ void GfComBehaviorNpc::execTurnCmd(float rotY, float speed, float threshold, flo
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
     info.handle = getObj()->m_handle;
     float steer = m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) ? m_localSteer.getCurAngle() : 0.0f;
-    info.pad_8 = steer + rotY;
-    info.pad_c = threshold;
+    info.m_angle = steer + rotY;
+    info.m_dirCurve = threshold;
     info.pad_14 = speed;
     info.pad_18 = delay;
     m_turnCmd.create(info);
@@ -560,8 +560,9 @@ bool GfComBehaviorNpc::isArrivedToGoal() const {
     float radius;
     const fw::ColiShape* shape = coli->m_shape.get();
     if (shape != nullptr && shape->m_kind == 3) {
-        height = static_cast<const fw::ColiShapeCharacter*>(shape)->m_height;
-        radius = static_cast<const fw::ColiShapeCharacter*>(shape)->m_radius;
+        const fw::ColiShapeCharacter* character = static_cast<const fw::ColiShapeCharacter*>(shape);
+        height = character->m_height;
+        radius = character->m_radius;
     } else {
         mm::Vec3 min;
         mm::Vec3 max;
@@ -657,8 +658,8 @@ template <typename T>
 void StateAreaMove<T>::seqWaitMoveEnd(T& owner, const fw::UpdateInfo& info) {
     m_execCmd.update(info.m_deltaTime);
     if (m_execCmd.m_done) {
-        pad_60 = ml::mtRandf1(3.0f, 5.0f);
-        pad_64 = 0.0f;
+        m_idleDuration = ml::mtRandf1(3.0f, 5.0f);
+        m_idleTime = 0.0f;
         owner.init(false);
         m_seq = &StateAreaMove::seqIdle;
     }
@@ -666,8 +667,8 @@ void StateAreaMove<T>::seqWaitMoveEnd(T& owner, const fw::UpdateInfo& info) {
 
 template <typename T>
 void StateAreaMove<T>::seqIdle(T&, const fw::UpdateInfo& info) {
-    pad_64 += info.m_deltaTime;
-    if (!(pad_64 < pad_60)) {
+    m_idleTime += info.m_deltaTime;
+    if (!(m_idleTime < m_idleDuration)) {
         m_seq = &StateAreaMove::seqInitGoalPos;
     }
 }

@@ -35,14 +35,17 @@ public:
     // an object entering (addInObj) or leaving the game, and its fade (24 bytes)
     struct INOUT {
         INOUT(GF_OBJ_HANDLE* handle, float fadeTime, float alpha)
-            : m_handle(handle), m_fadeTime(fadeTime), m_alpha(alpha), pad_14(false), pad_15(true), pad_16(false) {}
+            : m_handle(handle), m_fadeTime(fadeTime), m_alpha(alpha), m_enabled(false), m_effectFadePending(true), pad_16(false) {}
 
         GF_OBJ_HANDLE* m_handle;
         float m_fadeTime;  // addInObj's time (the name is not the original's)
-        float pad_c;
+        float m_elapsed;  // fadeoutGameObj adds the frame time (the name is not the original's)
         float m_alpha;  // the object's life alpha when it was added (the name is not the original's)
-        bool pad_14;
-        bool pad_15;
+        // checkEnableGameObj enables the object once and sets it; fadeoutGameObj disables it again (the name is not
+        // the original's)
+        bool m_enabled;
+        // fadeoutGameObj starts the effect fadeout once, when the alpha drops below 1 (the name is not the original's)
+        bool m_effectFadePending;
         bool pad_16;
     };
     typedef mm::mtl::FixedList<GF_OBJ_HANDLE*, 1024> ObjList;  // the name is not the original's

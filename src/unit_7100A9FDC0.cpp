@@ -1,4 +1,5 @@
 #include "unit_7100A9FDC0.h"
+#include "unit_7100A276B0.h"  // TUnk_A29DC0
 
 #include <string.h>
 
@@ -98,6 +99,24 @@ TUnk_A6C1C0* TUnk_E5EBB8::fn_7100AA0640() {
     return fn_7100A6C150();
 }
 
+bool TUnk_E5EBB8::fn_7100AA0480(TUnk_9EB7D0* in_pSlot, AK::IAkPlugin* in_pPlugin) {
+    for (TUnk_E5EBB8Media* it = m_media.Begin(); it != m_media.End(); ++it) {
+        if (it->m_media.m_pSlot == in_pSlot && !it->m_media.fn_7100AA0320(in_pPlugin)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool TUnk_E5EBB8::fn_7100AA0540(const AkUInt8* in_pData, AK::IAkPlugin* in_pPlugin, bool in_bRelocate) {
+    for (TUnk_E5EBB8Media* it = m_media.Begin(); it != m_media.End(); ++it) {
+        if (it->m_media.m_pData == in_pData && (!in_bRelocate || !it->m_media.fn_7100AA0320(in_pPlugin))) {
+            return true;
+        }
+    }
+    return false;
+}
+
 AKRESULT TUnk_E5EBB8::fn_7100AA0650(TUnk_E5A620* in_pFx, AkUInt32 in_uArg) {
     return in_pFx->fn_7100A0FC80(m_media, in_uArg);
 }
@@ -162,6 +181,20 @@ AKRESULT TUnk_E5EC78::fn_7100AA0890(AkChannelConfig& out_channelConfig) {
     return AK_Success;
 }
 
+AKRESULT TUnk_E5EC78::fn_7100AA08E0(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) {
+    out_uValue = 0;
+    TUnk_A29DC0* pInput = m_pOwner->fn_7100AB81A0();
+    if (pInput && pInput->m_pTarget) {
+        TUnk_A3FA40* pDevice = pInput->m_pTarget->m_output.fn_7100A3FA40();
+        if (pDevice) {
+            out_uValue = pDevice->m_uValue;
+            out_rRecord = pDevice->GetRecord();
+            return AK_Success;
+        }
+    }
+    return AK_Fail;
+}
+
 TUnk_E601B8* TUnk_E5EC78::fn_7100AA0960() {
     return m_pOwner;
 }
@@ -182,9 +215,11 @@ TUnk_AA0A00* TUnk_E5ED38::fn_7100AA0D00() {
     return m_pOwner;
 }
 
-void TUnk_E5ED38::fn_7100AA0D20(AkUInt32& out_uValue) {
-    m_pOwner->fn_7100ABDE80(m_uID, out_uValue);
+void TUnk_E5ED38::fn_7100AA0D20(TUnk_ABDE80Objects& io_objects) {
+    m_pOwner->fn_7100ABDE80(m_uID, io_objects);
 }
+
+void fn_7100AA0D60() {}
 
 TUnk_E5EE00::TUnk_E5EE00(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode)
     : TUnk_9FA300(in_pGameObj, in_pNode), m_pLinked(0), m_pPrev(0) {
@@ -323,7 +358,73 @@ void fn_7100AA1950(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, const Ak
     fn_7100AA37A0(in_pInput, in_pOutput, in_gain, in_fOneOverNumFrames);
 }
 
+void fn_7100AA1960(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
+                   AkUInt32 in_uArg6, AkUInt32 in_uArg7) {
+    fn_7100AA3AE0(in_pArg0, in_pArg1, in_pArg2, in_pArg3, in_pArg4, in_uArg5, in_uArg6, in_uArg7);
+}
+
 void fn_7100AA1B80(void* in_pArg0, void* in_pArg1, void* in_pArg2, void* in_pArg3, void* in_pArg4, AkUInt32 in_uArg5,
                    AkUInt32 in_uArg6) {
     fn_7100AA5F00(in_pArg0, in_pArg1, in_pArg2, in_pArg3, in_pArg4, in_uArg5, in_uArg6);
+}
+
+TUnk_A9FDF0Iter::TUnk_A9FDF0Iter(const TUnk_A9FDF0& in_matrix, AkUInt32 in_uRow, AkUInt32 in_uCol, AkUInt32 in_uWord,
+                                 AkUInt32 in_uBitsLeft)
+    : m_uRow(in_uRow), m_uCol(in_uCol), m_uRows(in_matrix.m_uRows), m_uCols(in_matrix.m_uCols), m_uWord(in_uWord),
+      m_uBitsLeft(in_uBitsLeft), m_pBits(in_matrix.m_pBits) {}
+
+void fn_7100AA1920(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag) {
+    if (in_bFlag) {
+        fn_7100AA3320(in_pSrc, io_pDst);
+    } else {
+        fn_7100AA34E0(in_pSrc, io_pDst);
+    }
+}
+
+void fn_7100AA1940(AkAudioBuffer* in_pInput, AkAudioBuffer* in_pOutput, AkChannelConfig in_channelConfig,
+                   const AkRamp& in_gain, void* in_pArg4, void* in_pArg5, AkReal32 in_fOneOverNumFrames) {
+    fn_7100AA4140(in_pInput, in_pOutput, in_channelConfig, in_gain, in_pArg4, in_pArg5, in_fOneOverNumFrames);
+}
+
+// fn_7100AA1810's routines by source layout, destination layout and flag (lbl_71011CBB90; the name is not the
+// original's).
+static TUnk_AA1810Fn s_mixRoutines[5][5][2];
+
+// The table index of a channel mask: mono, stereo, 5.1, 7.1, any other.
+static inline AkUInt32 MixLayoutIndex(AkUInt32 in_uChannelMask) {
+    switch (in_uChannelMask) {
+    case 0x4:
+        return 0;
+    case 0x3:
+        return 1;
+    case 0x60F:
+        return 2;
+    case 0x63F:
+        return 3;
+    default:
+        return 4;
+    }
+}
+
+void fn_7100AA1740() {
+    for (AkUInt32 i = 0; i < 5; ++i) {
+        for (AkUInt32 j = 0; j < 5; ++j) {
+            s_mixRoutines[i][j][0] = fn_7100AA2500;
+            s_mixRoutines[i][j][1] = fn_7100AA1EA0;
+        }
+    }
+    s_mixRoutines[0][0][0] = fn_7100AA2A40;
+    s_mixRoutines[0][0][1] = fn_7100AA3320;
+    s_mixRoutines[1][1][0] = fn_7100AA2C60;
+    s_mixRoutines[1][1][1] = fn_7100AA2B00;
+    s_mixRoutines[2][2][0] = fn_7100AA2D60;
+    s_mixRoutines[1][2][0] = fn_7100AA2FA0;
+    s_mixRoutines[3][3][0] = fn_7100AA31E0;
+    s_mixRoutines[2][3][0] = fn_7100AA30E0;
+    s_mixRoutines[1][3][0] = fn_7100AA2E60;
+}
+
+void fn_7100AA1810(AkAudioBuffer* in_pSrc, AkAudioBuffer* io_pDst, bool in_bFlag) {
+    s_mixRoutines[MixLayoutIndex(in_pSrc->channelConfig.uChannelMask)]
+                 [MixLayoutIndex(io_pDst->channelConfig.uChannelMask)][in_bFlag](in_pSrc, io_pDst);
 }

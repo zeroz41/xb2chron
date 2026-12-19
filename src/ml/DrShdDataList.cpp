@@ -377,7 +377,7 @@ void DrShdLgtTileBasedDr::stockPntList(DrLightObjPnt* light) {
         entry->color[0] = light->m_color.r;
         entry->color[1] = light->m_color.g;
         entry->color[2] = light->m_color.b;
-        entry->param2 = light->m_lightParam2;
+        entry->lightParam2 = light->m_lightParam2;
         entry->invSize = 1.0f / light->m_size;
         entry->zero = 0.0f;
         entry->rate = (light->m_bLightFlag << 31) | (static_cast<int>(light->m_lightRate * 255.0f) & 0x7FFFFFFF);
@@ -571,8 +571,8 @@ void DrShdMdoDecRes::setVertexParam(DrShdFetchMan* fetchMan, int num, const MdsM
 DrShdMdoDecShdObj::~DrShdMdoDecShdObj() { m_shdList.release(); }
 
 void DrShdMdoDecShdObj::changeMemShader(const unsigned char* shdData, const unsigned char*, const MdsMatTechnique*) {
-    m_shdList.m_pPac = reinterpret_cast<const grlib::CGLibShdPacHeader*>(shdData);
     const grlib::CGLibShdPacHeader* head = reinterpret_cast<const grlib::CGLibShdPacHeader*>(shdData);
+    m_shdList.m_pPac = head;
     unsigned int bufSize = head->m_bufSize;
     unsigned int alignSize = bufSize + (-bufSize & 0xFFF);
     m_shdList.m_memPool.setupBuffer(const_cast<unsigned char*>(shdData) + head->m_bufOfs, alignSize);

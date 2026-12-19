@@ -49,6 +49,7 @@
 #include "nn/time.h"
 #include "nn/account.h"
 #include "nn/diag.h"
+#include "nn/aoc.h"
 
 #include "classes/ml/CacheDraw/DRLINE.h"
 #include "classes/ml/CacheDraw/DRLINE_PNT.h"
@@ -85,6 +86,7 @@
 #include "classes/ml/DebDrawCmd.h"
 #include "grlib/CGLibVtxVertex.h"
 #include "grlib/CGLibVtlMemPool.h"
+#include "mm/VAL64.h"
 #include "mm/Col4.h"
 #include "classes/ml/CacheDraw/DFONT32.h"
 #include "classes/ml/CacheDraw/DFONT64.h"
@@ -1588,8 +1590,8 @@ static mm::Vec3 s_cylinderT[16];
 static mm::Vec3 s_cylinderB[16];
 
 DebDraw::DebDraw()
-    : m_flags(0), pad_01c(1.0f), pad_020(-1), pad_024(0), pad_028(0), pad_140(0), m_lineWidth(1), pad_148(0), pad_14c(0.0f),
-      pad_150(0), m_zComp(true), m_zWrite(true), pad_170(-1), pad_178(nullptr), pad_1f8(-1), pad_200(0),
+    : m_flags(0), pad_01c(1.0f), pad_020(-1), pad_024(0), pad_028(0), m_vertexCount(0), m_lineWidth(1), pad_148(0), m_z2D(0.0f),
+      pad_150(0), m_zComp(true), m_zWrite(true), m_primType(-1), pad_178(nullptr), pad_1f8(-1), pad_200(0),
       pad_208(nullptr), m_cache(nullptr), m_cacheOnRender(false) {
     s_debDraw = this;
     m_cache = new (MlMem::getProductMem(), nullptr, 0) CacheDraw(MlMem::getDebugMem(), 0x20000);
@@ -1690,7 +1692,7 @@ void DebDraw::setCol(float r, float g, float b, float a) {
 DebDrawCmd::DebDrawCmd()
     : pad_219(false), pad_21c(mm::Col4::white), pad_230(mm::Vec3::unitY), pad_240(mm::Col4::white),
       pad_250(mm::Col4::white), pad_260(mm::Col4::white), pad_270(false), m_vtx(nullptr), m_pool(nullptr),
-      m_poolMem(nullptr), pad_2d8(0), m_cur(nullptr) {
+      m_poolMem(nullptr), m_drawOfs(0), m_cur(nullptr) {
     WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false);
 }
 
@@ -1702,7 +1704,7 @@ unsigned int DebDrawCmd::thInitialize(void* p, void*) {
     cmd->m_pool->setupBuffer(cmd->m_poolMem, cmd->m_size);
     cmd->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtxVertex();
     cmd->m_vtx->createMemVertexBuff(cmd->m_pool, 0, cmd->m_size, sizeof(VERTEX));
-    cmd->pad_2f0 = false;
+    cmd->m_secondHalfNext = false;
     return 0;
 }
 
@@ -1731,15 +1733,15 @@ unsigned int DebDrawCmd::thDestroy(void* p, void*) {
 }
 
 void DebDrawCmd::fastSetup() {
-    pad_156 = false;
-    if (pad_2f0) {
-        pad_2d8 = m_size / 2;
-        m_ofs = pad_2d8;
-        pad_2f0 = false;
+    m_blendSet = false;
+    if (m_secondHalfNext) {
+        m_drawOfs = m_size / 2;
+        m_ofs = m_drawOfs;
+        m_secondHalfNext = false;
     } else {
-        pad_2d8 = 0;
-        m_ofs = pad_2d8;
-        pad_2f0 = true;
+        m_drawOfs = 0;
+        m_ofs = m_drawOfs;
+        m_secondHalfNext = true;
     }
 }
 
@@ -1747,15 +1749,15 @@ void DebDrawCmd::end() {
     if (m_cache->end()) {
         return;
     }
-    if (pad_140 != 0 && pad_170 >= 0) {
-        if (!pad_156) {
+    if (m_vertexCount != 0 && m_primType >= 0) {
+        if (!m_blendSet) {
             grlib::CGLibColorCtl::setBlendControl(GrlBlendFunc(5), GrlBlendFunc(6), GrlBlendCombine(1), GrlLogicType(3));
-            pad_156 = true;
+            m_blendSet = true;
         }
-        unsigned int start = pad_2d8;
+        unsigned int start = m_drawOfs;
         if (m_ofs != start) {
             m_pool->fn_71008D8D10(start, m_ofs - start);
-            pad_2d8 = m_ofs;
+            m_drawOfs = m_ofs;
         }
         unsigned int mode = grlib::CGLibCtlShader::getDecShader()->getDeclarationOfs("DEBUG_MODE");
         unsigned int flags = m_flags;
@@ -1779,8 +1781,8 @@ void DebDrawCmd::end() {
             unsigned int loc = grlib::CGLibCtlShader::getDecShader()->getCurrentShader().getTextureLocation("tex");
             grlib::CGLibCtlTexture::setTexture(*m_tex, *grlib::CGLibCtlShader::getSampler(grlib::GrlUtilSampler(0)), loc);
         }
-        grlib::CGLibCtlVertex::renderVertex(GrlPrimitiveType(pad_170), pad_140);
-        pad_140 = 0;
+        grlib::CGLibCtlVertex::renderVertex(GrlPrimitiveType(m_primType), m_vertexCount);
+        m_vertexCount = 0;
     }
     m_flags &= ~0x200;
 }
@@ -1804,20 +1806,20 @@ void DebDrawCmd::add(const mm::Vec3& p0, const mm::Vec3& p1) {
             putVtx(*q0, m_col);
             putVtx(*q1, m_col);
         }
-        pad_140 += 2;
+        m_vertexCount += 2;
     }
 }
 
 void DebDrawCmd::add(const mm::Pnt<int>& p0, const mm::Pnt<int>& p1) {
-    putVtx(p0.x, p0.y, pad_14c, m_col);
-    putVtx(p1.x, p1.y, pad_14c, m_col);
-    pad_140 += 2;
+    putVtx(p0.x, p0.y, m_z2D, m_col);
+    putVtx(p1.x, p1.y, m_z2D, m_col);
+    m_vertexCount += 2;
 }
 
 void DebDrawCmd::add(int x0, int y0, int x1, int y1) {
-    putVtx(x0, y0, pad_14c, m_col);
-    putVtx(x1, y1, pad_14c, m_col);
-    pad_140 += 2;
+    putVtx(x0, y0, m_z2D, m_col);
+    putVtx(x1, y1, m_z2D, m_col);
+    m_vertexCount += 2;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p) {
@@ -1827,12 +1829,12 @@ void DebDrawCmd::add(const mm::Vec3& p) {
     mm::Vec3 tmp;
     const mm::Vec3* q = transform(&p, tmp);
     putVtx(*q, m_col);
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Pnt<int>& p) {
-    putVtx(p.x, p.y, pad_14c, m_col);
-    pad_140++;
+    putVtx(p.x, p.y, m_z2D, m_col);
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(float x, float y, float z) {
@@ -1841,41 +1843,41 @@ void DebDrawCmd::add(float x, float y, float z) {
 
 void DebDrawCmd::add(int x, int y, int z) {
     putVtx(x, y, z, m_col);
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(int x, int y) {
-    putVtx(x, y, pad_14c, m_col);
-    pad_140++;
+    putVtx(x, y, m_z2D, m_col);
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p, const mm::Col4& col) {
     mm::Vec3 tmp;
     const mm::Vec3* q = transform(&p, tmp);
     putVtx(*q, col);
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p, const mm::Col3& col) {
     mm::Vec3 tmp;
     const mm::Vec3* q = transform(&p, tmp);
     putVtx(*q, mm::Col4(col.r, col.g, col.b, m_col.a));
-    pad_140++;
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(int x, int y, const mm::Col4& col) {
-    putVtx(x, y, pad_14c, col);
-    pad_140++;
+    putVtx(x, y, m_z2D, col);
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(int x, int y, const mm::Col3& col) {
-    putVtx(x, y, pad_14c, mm::Col4(col.r, col.g, col.b, m_col.a));
-    pad_140++;
+    putVtx(x, y, m_z2D, mm::Col4(col.r, col.g, col.b, m_col.a));
+    m_vertexCount++;
 }
 
 void DebDrawCmd::add(const mm::Vec3& p, const mm::Vec3& uv, const mm::Col4& col) {
     putVtx(p, col, uv.x, uv.y);
-    pad_140++;
+    m_vertexCount++;
 }
 
 // tells the DevFontLayer serving it that it is done (wkUpdate then sends event 0)
@@ -2396,12 +2398,12 @@ void DevGraphNx::entrySasakiFont(const char* name) {
     s_sasakiFontName = name;
 }
 
-bool pad_detail::g_IsQuitRequired;
-nn::os::ThreadType pad_detail::g_thread;
-nn::os::TimerEventType pad_detail::g_TimerEvent;
-alignas(0x1000) unsigned char pad_detail::g_ThreadStack1[0x2000];
-
 namespace pad_detail {
+bool g_IsQuitRequired;
+nn::os::ThreadType g_thread;
+nn::os::TimerEventType g_TimerEvent;
+alignas(0x1000) unsigned char g_ThreadStack1[0x2000];
+
 // the lock around the vibration node update (the thread function and initializeVibration share it; the names are
 // not the original's)
 static CriticalSection& getVibrationSection() {
@@ -2746,6 +2748,43 @@ bool DevPadNx::Impl::fn_7100B91A50(unsigned int id) {
     return false;
 }
 
+void DevPadNx::Impl::fn_7100B91B80(PadData& pad) {
+    int i = 0;
+    for (const VibFile& file : m_players) {
+        VibEntry& entry = pad.m_vibEntries[i];
+        if (entry.m_player.IsPlayable()) {
+            if (entry.m_player.IsPlaying()) {
+                entry.m_player.Stop();
+            }
+            entry.m_player.UnsetVibrationFileAddress();
+        }
+        if (file.m_data != nullptr) {
+            entry.m_player.SetVibrationFileAddress(file.m_data, file.m_size);
+            entry.m_loop = entry.m_player.IsLoop();
+            entry.m_connect.Connect(&entry.m_player, &pad.m_vibMixer);
+        }
+        i++;
+    }
+    pad.m_vibConnect0.Connect(&pad.m_vibMixer, &pad.m_vibTarget0);
+    pad.m_vibConnect1.Connect(&pad.m_vibMixer, &pad.m_vibTarget1);
+    nn::hid::VibrationMixMode mode = nn::hid::VibrationMixMode_AmplitudeSum;
+    pad.m_vibMixer.SetMixMode(mode);
+}
+
+// Not identical (about 220 words: the original schedules the ten pad clears differently and clears the unnamed int at
+// 0xD4EB8 twice); kept as the only function that emits PadData's constructor and RatePlayer's table (3 identical)
+DevPadNx::Impl::Impl()
+    : m_stateId(0), m_padCount(0), m_userSelect(-1), m_userSelectController(-1), m_selectPadId(-1),
+      m_connectPadCount(0), m_handheldGain(1.0f) {
+    for (PadData& pad : m_pads) {
+        clearPad(pad);
+    }
+    for (PadData& pad : pad_59998) {
+        clearPad(pad);
+    }
+    m_state.set(this, &Impl::stateInitialize);
+}
+
 DevPadNx::~DevPadNx() {}
 
 int DevPadNx::fn_7100B92430() const {
@@ -2866,19 +2905,56 @@ nn::account::UserHandle DevFileNxTh::m_appuser;
 int DevFileNxTh::m_AocListupBuffer[16];
 void* DevFileNxTh::m_mountAoc[16];
 
-void DevFileNxTh::initializeSave() {
-    nn::account::Uid uid = {};
-    if (nn::account::OpenPreselectedUser(&m_appuser).IsSuccess()) {
-        m_validuser = true;
-        NN_ASSERT(nn::account::GetUserId(&uid, m_appuser).IsSuccess());
+// Proposed name, not the original's: the symbols leave it unnamed (lbl_71011D8ED8; 2.0.0 keeps it unnamed too). The
+// ROM mount's cache initializeSDK allocates (reached without the GOT, so file-static)
+static void* s_romCache;
+
+void DevFileNxTh::initializeSDK() {
+    m_mountSave = false;
+    {
+        unsigned long cacheSize = 0;
+        nn::fs::QueryMountRomCacheSize(&cacheSize);
+        s_romCache = malloc(cacheSize);
+        nn::fs::MountRom("rom", s_romCache, cacheSize);
+        m_mountRom = true;
     }
-    if (uid._data[0] == 0 && uid._data[1] == 0) {
+    memset(m_mountAoc, 0, sizeof(m_mountAoc));
+    int count = nn::aoc::ListAddOnContent(m_AocListupBuffer, 0, 16);
+    m_AocListupBuffer[count] = 0;
+    mm::mtl::FixStr<16> name;
+    void** cache = m_mountAoc;
+    for (int* index = m_AocListupBuffer; *index > 0; ++index, ++cache) {
+        unsigned long cacheSize;
+        if (nn::fs::QueryMountAddOnContentCacheSize(&cacheSize, *index).IsSuccess()) {
+            *cache = malloc(cacheSize);
+            name.format("aoc%d", *index);
+            if (nn::fs::MountAddOnContent(name.m_str, *index, *cache, cacheSize).IsSuccess()) {
+                continue;
+            }
+        }
+        if (*cache != nullptr) {
+            free(*cache);
+            *cache = nullptr;
+        }
+    }
+}
+
+void DevFileNxTh::initializeSave() {
+    // Switch 2 takes the user from fn_7100BC2350 (no preselected-user open, no log) and grows an existing save of the
+    // first listed user to the largest size. Not identical: 2 words (the original stores the user to the stack
+    // before testing it; replaces the Switch 1 body)
+    nn::account::Uid uid = fn_7100BC2350();
+    if (!uid) {
         uid = nn::account::Uid();
         int count = 0;
         if (nn::account::ListAllUsers(&count, &uid, 1).IsFailure() || count == 0) {
-#line 465 "D:/Monolithsoft/BF2/prog/libs/monolib_mm/proj/windows/../../source\\device/nx/th_dev_file_nx.cpp"
-            NN_LOG("error: user account not exist!!\n");
             return;
+        }
+        if (nn::fs::IsSaveDataExisting(uid)) {
+            long size;
+            long journalSize;
+            nn::fs::GetSaveDataSizeMax(&size, &journalSize);
+            nn::fs::ExtendSaveData(uid, size, journalSize);
         }
     }
     if (!nn::fs::IsSaveDataExisting(uid)) {
@@ -2888,7 +2964,7 @@ void DevFileNxTh::initializeSave() {
     }
     nn::Result result = nn::fs::MountSaveData("save", uid);
     if (result.IsFailure()) {
-        nn::diag::detail::AbortImpl("", "", "", 0, &result, "");
+        nn::diag::detail::AbortImpl(&result);
     }
     m_mountSave = true;
 }
@@ -2900,9 +2976,7 @@ void DevFileNxTh::finalizeSDK() {
     if (m_mountRom) {
         nn::fs::Unmount("rom");
     }
-    if (m_validuser) {
-        nn::account::CloseUser(m_appuser);
-    }
+    fn_7100BC23B0();
     for (int i = 0; i < 16; i++) {
         mm::mtl::FixStr<16> name;
         if (m_mountAoc[i] != nullptr) {
@@ -2921,7 +2995,7 @@ MemoryAutoReleaser::~MemoryAutoReleaser() {
 }
 
 DevFileNxTh::DevFileNxTh(mtl::ALLOC_HANDLE handle)
-    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0) Impl()) {
+    : m_alloc(handle), m_state(0), m_impl(new (handle, nullptr, 0) Impl()) {
     __atomic_store_n(&m_impl->m_threadCount, 0, __ATOMIC_SEQ_CST);
     __atomic_store_n(&m_impl->m_quit, false, __ATOMIC_SEQ_CST);
 }
@@ -2929,7 +3003,7 @@ DevFileNxTh::DevFileNxTh(mtl::ALLOC_HANDLE handle)
 DevFileNxTh::~DevFileNxTh() {}
 
 bool DevFileNxTh::initialize() {
-    if (pad_18 == 0) {
+    if (m_state == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
             m_impl->m_params[i].m_owner = this;
             // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
@@ -2940,7 +3014,7 @@ bool DevFileNxTh::initialize() {
                 thread->resume();
             }
         }
-        pad_18 = 1;
+        m_state = 1;
     }
     return true;
 }
@@ -2957,7 +3031,7 @@ unsigned int DevFileNxTh::thFileLoader(void* arg) {
 }
 
 bool DevFileNxTh::finalize() {
-    switch (pad_18) {
+    switch (m_state) {
     case 1:
         __atomic_store_n(&m_impl->m_quit, true, __ATOMIC_SEQ_CST);
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
@@ -2965,11 +3039,11 @@ bool DevFileNxTh::finalize() {
                 m_impl->m_params[i].m_thread->setSignalEvent(true);
             }
         }
-        pad_18 = 2;
+        m_state = 2;
         break;
     case 2:
         if (__atomic_load_n(&m_impl->m_threadCount, __ATOMIC_SEQ_CST) == 0) {
-            pad_18 = 3;
+            m_state = 3;
         }
         break;
     case 3:
@@ -2978,10 +3052,10 @@ bool DevFileNxTh::finalize() {
                 m_impl->m_params[i].m_thread->release();
             }
         }
-        pad_18 = 4;
+        m_state = 4;
         break;
     }
-    return pad_18 == 4;
+    return m_state == 4;
 }
 
 // Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)
@@ -3386,11 +3460,19 @@ bool DevFileTh::isInitialized() {
     return false;
 }
 
+void* DevFileUtilNx::fn_7100B98350(void*, unsigned long size) {
+    void* ptr = mtl::MemManager::allocate(WorkRoot::getMemTMP(), size, 4, "no name", 0);
+    if (size != 0 && ptr != nullptr) {
+        memset(ptr, 0, size);
+    }
+    return ptr;
+}
+
 void* DevFileUtilNx::zlibAlloc(void*, unsigned int items, unsigned int size) {
     unsigned int total = items * size;
     void* ptr = mtl::MemManager::allocate(WorkRoot::getMemTMP(), total, 4, "no name", 0);
-    if (size != 0 && ptr != nullptr) {
-        memset(ptr, 0, size);
+    if (total != 0 && ptr != nullptr) {
+        memset(ptr, 0, total);
     }
     return ptr;
 }
@@ -3445,7 +3527,7 @@ void DevFileArchiveNx::Param::finalize() {
 }
 
 DevFileArchiveNx::DevFileArchiveNx(mtl::ALLOC_HANDLE handle)
-    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0) Param()) {
+    : m_alloc(handle), m_state(0), m_impl(new (handle, nullptr, 0) Param()) {
     __atomic_store_n(&m_impl->m_threadCount, 0, __ATOMIC_SEQ_CST);
     __atomic_store_n(&m_impl->m_quit, false, __ATOMIC_SEQ_CST);
 }
@@ -3455,7 +3537,7 @@ DevFileArchiveNx::~DevFileArchiveNx() {
 }
 
 bool DevFileArchiveNx::initialize() {
-    if (pad_18 == 0) {
+    if (m_state == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
             // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
             Thread* thread = Thread::create("", false, thFileLoader, &m_impl->m_params[i], 0x10000,
@@ -3466,7 +3548,7 @@ bool DevFileArchiveNx::initialize() {
                 thread->resume();
             }
         }
-        pad_18 = 1;
+        m_state = 1;
     }
     return true;
 }
@@ -3483,7 +3565,7 @@ unsigned int DevFileArchiveNx::thFileLoader(void* arg) {
 }
 
 bool DevFileArchiveNx::finalize() {
-    switch (pad_18) {
+    switch (m_state) {
     case 1:
         __atomic_store_n(&m_impl->m_quit, true, __ATOMIC_SEQ_CST);
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
@@ -3491,11 +3573,11 @@ bool DevFileArchiveNx::finalize() {
                 m_impl->m_params[i].m_thread->setSignalEvent(true);
             }
         }
-        pad_18 = 2;
+        m_state = 2;
         break;
     case 2:
         if (__atomic_load_n(&m_impl->m_threadCount, __ATOMIC_SEQ_CST) == 0) {
-            pad_18 = 3;
+            m_state = 3;
         }
         break;
     case 3:
@@ -3504,10 +3586,10 @@ bool DevFileArchiveNx::finalize() {
                 m_impl->m_params[i].m_thread->release();
             }
         }
-        pad_18 = 4;
+        m_state = 4;
         break;
     }
-    return pad_18 == 4;
+    return m_state == 4;
 }
 
 // Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)
@@ -3658,7 +3740,7 @@ bool DevFileArchiveNx::rfOpen(FileHandleTh* handle, const char* path) {
     param.m_busy = false;
     param.pad_10E = false;
     param.m_closePending = false;
-    param.m_archiveOffset = result.m_entry.pad_0;
+    param.m_archiveOffset = result.m_entry.m_offset;
     return true;
 }
 
@@ -4544,7 +4626,7 @@ bool FileResTh::loadBlock(mtl::ALLOC_HANDLE handle, const char* path, unsigned i
 bool FileResTh::loadBlock(mm::mtl::IAllocator* allocator, const char* path, unsigned int align) {
     release();
     DevFileParamTh param;
-    param.pad_10 = allocator;
+    param.m_allocator = allocator;
     param.m_path = path;
     param.m_align = align;
     param.m_offset = m_readOffset;
@@ -4583,7 +4665,7 @@ bool FileResTh::load(mtl::ALLOC_HANDLE handle, const char* path, unsigned int al
 bool FileResTh::load(mm::mtl::IAllocator* allocator, const char* path, unsigned int align, FILE_PRIO prio) {
     release();
     DevFileParamTh param;
-    param.pad_10 = allocator;
+    param.m_allocator = allocator;
     param.m_path = path;
     param.m_listener = this;
     param.m_align = align;

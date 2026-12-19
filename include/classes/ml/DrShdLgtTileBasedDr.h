@@ -43,7 +43,7 @@ public:
     // one point light in a view's pntLight buffer (0x30 bytes, stockPntList fills it; the names are not the original's)
     struct PntLightEntry {
         float color[3];     // 0x0
-        float param2;       // 0xC, DrLightObjPnt::m_lightParam2
+        float lightParam2;  // 0xC, DrLightObjPnt::m_lightParam2
         float pos[3];       // 0x10, in view space
         float size;         // 0x1C
         float invSize;      // 0x20

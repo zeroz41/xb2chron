@@ -44,7 +44,7 @@ public:
     const void* m_timeSection;
     const void* m_timeData;
     int m_reserve2;              // 0x10
-    int m_hour;                  // 0x14, DrEnvironmentObjLgt::update copies DrMan's +0x1CAC
+    float m_hour;                // 0x14, DrEnvironmentObjLgt::update copies DrMan::m_hour (a float: stored from s0)
     float m_blendRate;        // 0x18, setWeatherNum stores 1 / m_weatherFrame
     float m_blendRate2;       // 0x1C, setWeatherNum stores the same value
     float m_weatherFrame;     // 0x20, setWeatherNum counts it down by DrMan's frame step
@@ -86,7 +86,7 @@ public:
         m_texBufNum = 0;
         m_time.m_timeData = nullptr;
         m_time.m_reserve2 = 0;
-        m_time.m_hour = 0;
+        m_time.m_hour = 0.0f;
         m_time.m_timeSection = nullptr;
         m_time.m_blendRate = 0.06f;
         m_time.m_blendRate2 = 0.2f;

@@ -611,18 +611,18 @@ void RenderGrObj::draw_common_atr_strip(float* pOut, emitter::ParticleObj* pPart
 void RenderGrObj::draw_common_uconst(float* pOut, emitter::EmitterObj* pEmitter) {
     emitter::EmitterArg* pData = pEmitter->m_pData;
     if (pData != nullptr) {
-        float param = pData->m_constParam;
+        float constParam = pData->m_constParam;
         float depth = pData->m_drawDepth;
         if (pEmitter->m_drawLayer == 0xFF) {
             depth = -3.0f;
         }
-        float param2 = pData->m_constParam2;
+        float constParam2 = pData->m_constParam2;
         float value = pData->m_uconst14;
         float fade = pEmitter->calc_fade();
         pOut[0] = m_screenParam[0];
         pOut[1] = m_screenParam[1];
         pOut[2] = m_screenParam[2];
-        pOut[3] = param;
+        pOut[3] = constParam;
         pOut[4] = 0.0f;
         pOut[5] = 0.0f;
         pOut[6] = 0.0f;
@@ -631,7 +631,7 @@ void RenderGrObj::draw_common_uconst(float* pOut, emitter::EmitterObj* pEmitter)
         pOut[9] = 0.0f;
         pOut[10] = 0.0f;
         pOut[11] = 0.0f;
-        pOut[12] = param2;
+        pOut[12] = constParam2;
         pOut[13] = depth;
         pOut[14] = value;
         pOut[15] = fade;

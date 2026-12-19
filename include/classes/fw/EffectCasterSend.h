@@ -76,6 +76,9 @@ template <>
 inline threadval<fw::EffectCasterSend::SendValue>::threadval() {
     initialize(0x10);
 }
+// the copy (VALUE table slot 0, 0x71001754E0) copies only as many points as dst holds, then the rest of the value
+template <>
+void threadval<fw::EffectCasterSend::SendValue>::VALUE::fn_7100BBFCE0(VALUE* dst) const;
 }  // namespace ml
 
 #endif

@@ -327,7 +327,7 @@ GF_SCOM_HANDLE* SCOM_DESTROY_GAME_OBJ::create(GF_OBJ_HANDLE* handle, float time,
 bool SCOM_CREATE_PARTY_OBJ::exec(fw::UpdateInfo const&) {
     GfGameParty::recalcHierarchy();
     PartyLeaderInfo leader;
-    leader.pad_4 = false;
+    leader.m_hasTransform = false;
     leader.pad_0 = m_info.pad_C;
     GfGameUnit::createParty(leader);
     GfGameParty::getHandleByHierarchy(1);
@@ -1358,10 +1358,10 @@ GF_SCOM_HANDLE* SCOM_ITEM_USE::create(unsigned int a0, unsigned int a1) {
     return GfReqSmallCom::addRequest(request);
 }
 
-GF_SCOM_HANDLE* SCOM_ACCESS_TARGET::create(GF_OBJ_HANDLE* a0) {
+GF_SCOM_HANDLE* SCOM_ACCESS_TARGET::create(GF_OBJ_HANDLE* handle) {
 #line 2202
     SCOM_ACCESS_TARGET* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACCESS_TARGET(SCOM_TYPE(46));
-    request->m_target = a0;
+    request->m_target = handle;
     return GfReqSmallCom::addRequest(request);
 }
 

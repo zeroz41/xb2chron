@@ -1,6 +1,8 @@
 #include "unit_7100A276B0.h"
 #include "AkAudiolib/Common/TUnk_A28B20.h"
 #include "AkAudiolib/Common/TUnk_E5B198.h"
+#include "AkAudiolib/Common/AkHashTable.h"
+#include "unit_7100ABA820.h"
 
 TUnk_E5B138::TUnk_E5B138() {
     m_pOwner = nullptr;
@@ -148,4 +150,145 @@ void TUnk_A28B20::fn_7100A28BA0() {
         m_pCues = nullptr;
     }
     m_uCount = 0;
+}
+
+AkChannelConfig TUnk_A29DC0::fn_7100A29DC0() {
+    return m_pTarget->m_channelConfig;
+}
+
+TUnk_A2AB10* TUnk_A29DC0::fn_7100A2A380() {
+    return &m_pTarget->m_output;
+}
+
+TUnk_E5F358* TUnk_A29DC0::fn_7100A2A390() {
+    return m_pTarget;
+}
+
+TUnk_E601B8* TUnk_A29DC0::fn_7100A2A3A0() {
+    return m_pOwner->fn_7100ABA7F0();
+}
+
+TUnk_E60148* TUnk_A29DC0::fn_7100A2A3B0() {
+    return m_pOwner;
+}
+
+AkUInt64 g_uNextEntryID;
+
+void fn_7100A29540() {
+    __atomic_store_n(&g_uNextEntryID, 0, __ATOMIC_SEQ_CST);
+}
+
+AkUInt64 fn_7100A29550() {
+    return (__atomic_fetch_add(&g_uNextEntryID, 1, __ATOMIC_SEQ_CST) + 1) & 0xFFFFFFFFFFFFFFULL;
+}
+
+void TUnk_A29570::fn_7100A29700(TUnk_A29570& io_src) {
+    m_key = io_src.m_key;
+    m_uID = io_src.m_uID;
+    m_uKeyIndex = io_src.m_uKeyIndex;
+    m_pFrame = io_src.m_pFrame;
+    io_src.m_pFrame = 0;
+    m_uStamp = io_src.m_uStamp;
+    m_uCounter = io_src.m_uCounter;
+    m_params = io_src.m_params;
+    m_gain = io_src.m_gain;
+    m_uFlags = io_src.m_uFlags;
+    m_uPriority = io_src.m_uPriority;
+    m_items.Transfer(io_src.m_items);
+    m_owned.Transfer(io_src.m_owned);
+    m_config = io_src.m_config;
+    m_uState = io_src.m_uState;
+    m_bActive = io_src.m_bActive;
+    m_bPending = io_src.m_bPending;
+    m_filter.fn_7100AAF910(io_src.m_filter);
+    m_matrices.fn_7100A2A6A0();
+    m_matrices.m_pBuffer = io_src.m_matrices.m_pBuffer;
+    m_matrices.m_uSize = io_src.m_matrices.m_uSize;
+    m_matrices.m_pFirst = io_src.m_matrices.m_pFirst;
+    m_matrices.m_pSecond = io_src.m_matrices.m_pSecond;
+    io_src.m_matrices.m_pBuffer = 0;
+    io_src.m_matrices.m_uSize = 0;
+    io_src.m_matrices.m_pFirst = 0;
+    io_src.m_matrices.m_pSecond = 0;
+}
+
+TUnk_A29DC0::TUnk_A29DC0(TUnk_E5F250* in_pOwner, TUnk_E5F358* in_pTarget, AkUInt64 in_uArg, AkUInt32 in_uState,
+                         bool in_bFlag)
+    : m_pOwner(in_pOwner), m_pTarget(in_pTarget), m_uArg(in_uArg), m_pUserData(0), m_uValueA(0), m_uValueB(0),
+      m_fLevel(1.0f), m_fMinA(-4096.0f), m_fMinB(-4096.0f), m_uState(in_uState), m_bFlagA(in_bFlag),
+      m_bFlagB(in_bFlag), m_bFlagC(false) {
+    if (in_pTarget->m_output.m_pDevice) {
+        m_gameObjID = in_pTarget->m_output.fn_7100A2A940();
+    } else {
+        m_gameObjID = in_pOwner->fn_7100ACEA20();
+    }
+    fn_7100A2AB50(&m_entryIndex, &g_pool6PluginAlloc, 2, 4, 4);
+    fn_7100A29980(0, 0);
+    in_pTarget->fn_7100AC0010(this);
+}
+
+void TUnk_A29CC0List::fn_7100A29CC0() {
+    if (m_pItems) {
+        for (Iterator it = Begin(), itEnd = End(); it.pItem != itEnd.pItem; ++it.pItem) {
+            it.pItem->~TUnk_A29570();
+        }
+        m_uLength = 0;
+        if (static_cast<void*>(m_pItems) != m_buffer) {
+            fn_710096C3B0(0, m_pItems);
+        }
+        m_pItems = 0;
+        m_uReserved = 0;
+    }
+}
+
+TUnk_A29DC0* TUnk_A29DC0::fn_7100A2A2D0(TUnk_A29DC0** io_ppList, TUnk_E5F250* in_pOwner, TUnk_E5F358* in_pTarget,
+                                        AkUInt64 in_uArg, AkUInt32 in_uState, bool in_bFlag) {
+    TUnk_A29DC0* pInput = static_cast<TUnk_A29DC0*>(fn_710096C380(5, sizeof(TUnk_A29DC0), 16));
+    if (pInput) {
+        ::new (pInput) TUnk_A29DC0(in_pOwner, in_pTarget, in_uArg, in_uState, in_bFlag);
+        if (*io_ppList == 0) {
+            *io_ppList = pInput;
+            pInput->m_pNext = 0;
+        } else {
+            pInput->m_pNext = *io_ppList;
+            *io_ppList = pInput;
+        }
+    }
+    return pInput;
+}
+
+TUnk_A29CC0List::Iterator TUnk_A29CC0List::fn_7100A2A3C0(Iterator& in_rIter) {
+    if (in_rIter.pItem < m_pItems + m_uLength - 1) {
+        in_rIter.pItem->fn_7100A29700(Last());
+    }
+    Last().~TUnk_A29570();
+    m_uLength--;
+    return in_rIter;
+}
+
+bool TUnk_A29CC0List::fn_7100A2A4A0(AkUInt32 in_uGrowBy) {
+    AkUInt32 ulNewReserve = m_uReserved + in_uGrowBy;
+    TUnk_A29570* pNewItems;
+    AkUInt32 cItems = m_uLength;
+    if (ulNewReserve <= 1) {
+        pNewItems = reinterpret_cast<TUnk_A29570*>(m_buffer);
+    } else {
+        pNewItems = static_cast<TUnk_A29570*>(fn_710096C380(0, sizeof(TUnk_A29570) * ulNewReserve, 8));
+        if (!pNewItems) {
+            return false;
+        }
+    }
+    if (m_pItems && m_pItems != pNewItems) {
+        for (AkUInt32 i = 0; i < cItems; ++i) {
+            ::new (pNewItems + i) TUnk_A29570;
+            pNewItems[i].fn_7100A29700(m_pItems[i]);
+            m_pItems[i].~TUnk_A29570();
+        }
+        if (static_cast<void*>(m_pItems) != m_buffer) {
+            fn_710096C3B0(0, m_pItems);
+        }
+    }
+    m_pItems = pNewItems;
+    m_uReserved = ulNewReserve;
+    return true;
 }

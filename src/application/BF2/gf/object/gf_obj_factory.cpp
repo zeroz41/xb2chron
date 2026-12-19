@@ -212,16 +212,16 @@ void fn_71006051C0(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
     } else {
         DataParamAcc acc(handle);
         if (param.isAllWeapon()) {
-            unsigned int weapon = param.pad_90;
+            unsigned int weapon = param.m_weaponId;
             if (weapon == 0) {
-                unsigned int type = param.pad_1a4;
+                unsigned int type = param.m_weaponType;
                 if (type == 0) {
                     type = GfDataBlade::getBladeWpnType(acc.getBlade(-1, false));
                     if (type == 0) {
-                        if (!param.pad_98.empty()) {
+                        if (!param.m_weapons.empty()) {
                             GfObjSetup* setup = GfObjUtil::getObjSetup(handle);
-                            setup->m_allWeaponBlade = param.pad_98.begin()->m_bladeId;
-                            type = param.pad_98.begin()->m_weaponId;
+                            setup->m_allWeaponBlade = param.m_weapons.begin()->m_bladeId;
+                            type = param.m_weapons.begin()->m_weaponId;
                         } else {
                             type = 0;
                         }
@@ -231,14 +231,14 @@ void fn_71006051C0(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
                 weapon = 0;
                 for (unsigned int i = item->getPcWpnStart(); i < item->getPcWpnEnd(); i++) {
                     if (type == item->getPcWpnWpnType(i)) {
-                        param.pad_90 = i;
+                        param.m_weaponId = i;
                         weapon = i;
                         break;
                     }
                 }
             }
             unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
-            GfAppendUtil::setupActViewer(GFATTACH(0), handle, weapon, driver, param.pad_98.begin()->m_bladeId);
+            GfAppendUtil::setupActViewer(GFATTACH(0), handle, weapon, driver, param.m_weapons.begin()->m_bladeId);
         } else {
             int type = param.m_createType;
             if (type == GF_CREATE_TYPE_CHAIN_ATTACK || isPartyCreateType(type)) {
@@ -275,9 +275,9 @@ void fn_7100605B00(GF_OBJ_HANDLE* handle, unsigned int weapon) {
             }
         }
     }
-    for (unsigned int i = 0; i < setup->m_param.pad_98.size(); i++) {
-        if (setup->m_param.pad_98[i].m_weaponId == type) {
-            blade = setup->m_param.pad_98[i].m_bladeId;
+    for (unsigned int i = 0; i < setup->m_param.m_weapons.size(); i++) {
+        if (setup->m_param.m_weapons[i].m_weaponId == type) {
+            blade = setup->m_param.m_weapons[i].m_bladeId;
         }
     }
     if (GfDataDriver::isIra(setup->m_bdatId)) {
@@ -316,7 +316,7 @@ void fn_7100605D90(GF_OBJ_HANDLE* handle) {
             weapon = acc.getEquipWeapon(-1, false);
         }
         GfInitParamWeapon param;
-        unsigned int value = setup->pad_18;
+        unsigned int value = setup->m_viewCam;
         param.m_createType = GF_CREATE_TYPE_CHAIN_ATTACK;
         param.m_objId = weapon;
         param.m_driverHandle = handle;
@@ -353,7 +353,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
     unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
     param.m_createType = GF_CREATE_TYPE_10;
     param.m_objId = driver;
-    param.pad_90 = weapon;
+    param.m_weaponId = weapon;
     param.m_isAllWeapon = true;
     fn_71006051C0(param, handle);
     if (id != 0) {
@@ -368,7 +368,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
             DataParamAcc driverAcc(handle);
             unsigned int equip = driverAcc.getEquipWeapon(-1, false);
             GfInitParamWeapon weaponParam;
-            unsigned int value = driverSetup->pad_18;
+            unsigned int value = driverSetup->m_viewCam;
             weaponParam.m_createType = GF_CREATE_TYPE_UI;
             weaponParam.m_objId = equip;
             weaponParam.m_parentHandle = handle;
@@ -468,7 +468,7 @@ GF_OBJ_HANDLE* GfObjFactory::createNpc(const GfInitParamNpc& param) {
     }
     setup->pad_68 = getRaceType(GfDataNpc::getRace(param.m_objId));
     GfObjUtil::addDebugName(handle);
-    fn_7100608300(handle, param.pad_a0[0], param.pad_a0[1], param.pad_a0[2], param.pad_a0[3]);
+    fn_7100608300(handle, param.m_mount[0], param.m_mount[1], param.m_mount[2], param.m_mount[3]);
     manager->callGfObjListener(IGfObjListener::OBJEVT(1), handle);
     return handle;
 }
@@ -626,14 +626,14 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkNpc(const CBdatWrapper& bdat, int row) {
     GfInitParamNpc param;
     param.m_objId = npcId;
     param.m_bdat = &fp;
-    param.pad_a0[0] = Bdat::getValCheck(bdat.m_fp, "MountPoint", row, 2);
-    param.pad_a0[1] = Bdat::getValCheck(bdat.m_fp, "MountObject", row, 2);
+    param.m_mount[0] = Bdat::getValCheck(bdat.m_fp, "MountPoint", row, 2);
+    param.m_mount[1] = Bdat::getValCheck(bdat.m_fp, "MountObject", row, 2);
     if (GfGameManager::isGameTypeIra()) {
-        param.pad_a0[2] = Bdat::getValCheck(bdat.m_fp, "MountPoint2", row, 2);
-        param.pad_a0[3] = Bdat::getValCheck(bdat.m_fp, "MountObject2", row, 2);
+        param.m_mount[2] = Bdat::getValCheck(bdat.m_fp, "MountPoint2", row, 2);
+        param.m_mount[3] = Bdat::getValCheck(bdat.m_fp, "MountObject2", row, 2);
     }
     param.pad_90 = true;
-    param.pad_98 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
     GF_OBJ_HANDLE* handle = createNpc(param);
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
@@ -704,7 +704,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkEnemy(int id, signed char a, unsigned shor
     param.m_bdat = &fp;
     param.pad_ac = static_cast<int>(level) < 1 ? 1 : (level > 999 ? 999 : level);
     param.m_initialPos = pos;
-    param.pad_70 = rot;
+    param.m_initialRot = rot;
     param.m_hasTransform = true;
     if (GfGameManager::isGameTypeIra() && GfGameManager::isScenarioGame() && GfGameManager::isClearGame() &&
         param.m_arrangeId == 0x5A8) {
@@ -797,7 +797,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkBlade(const CBdatWrapper& bdat, int row, i
         GfInitParamNpc param;
         param.m_objId = index;
         param.pad_90 = true;
-        param.pad_98 = const_cast<char*>(GfDataBlade::getDebugName(index));
+        param.m_name = const_cast<char*>(GfDataBlade::getDebugName(index));
         return createNpc(param);
     }
     CBdatWrapper fp(GfDataNpc::getRscBdatFp(index));
@@ -805,7 +805,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkBlade(const CBdatWrapper& bdat, int row, i
     param.m_objId = index;
     param.m_bdat = &fp;
     param.pad_90 = true;
-    param.pad_98 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
     GF_OBJ_HANDLE* handle = createNpc(param);
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
@@ -846,18 +846,18 @@ GF_OBJ_HANDLE* GfObjFactory::createFieldObj(const GfInitParamFobj& param) {
 void fn_710060ACC0(GfAppendHandles& handles, GfInitParamWeapon& param, GfAppendInfo& info) {
     if (param.m_rightOnly) {
         if (static_cast<unsigned int>(info.m_appends[info.m_list].size()) != 0) {
-            param.pad_98 = *info.m_appends[info.m_list][0];
+            param.m_append = *info.m_appends[info.m_list][0];
             GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
             (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[0] = handle;
         }
     } else if (!param.m_leftOnly) {
         for (unsigned int i = 0; i < static_cast<unsigned int>(info.m_appends[info.m_list].size()); i++) {
-            param.pad_98 = *info.m_appends[info.m_list][i];
+            param.m_append = *info.m_appends[info.m_list][i];
             GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
             (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[i] = handle;
         }
     } else if (static_cast<unsigned int>(info.m_appends[info.m_list].size()) > 1) {
-        param.pad_98 = *info.m_appends[info.m_list][1];
+        param.m_append = *info.m_appends[info.m_list][1];
         GF_OBJ_HANDLE* handle = fn_710060B460(param, param.m_driverHandle, param.pad_30);
         (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[1] = handle;
     }
@@ -902,7 +902,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
     }
     GfAppendHandles* handles = GfMountManager::getAppendHandles(param.m_parentHandle, GFATTACH(param.m_attach));
     if (handles == nullptr) {
-        handles = &param.pad_130;
+        handles = &param.m_handles;
     } else {
         GF_OBJ_HANDLE* const* objs = handles->getObjHandles();
         for (int i = 0; i < 10; i++) {
@@ -925,7 +925,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
 
 GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, unsigned int id, GF_OBJ_HANDLE* owner,
                                                       GF_OBJ_HANDLE* blade) {
-    if (param.pad_1e8) {
+    if (param.m_noDriver) {
         GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH(param.m_attach), param.m_parentHandle, param.m_bladeId, blade);
     } else {
         GfAppendUtil::setupEnemyBlade(GFATTACH(param.m_attach), param.m_parentHandle, id, owner, blade);
@@ -935,7 +935,7 @@ GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, 
     GfAppendInfo* appendInfo = found == nullptr ? &info : found;
     GfAppendHandles* handles = GfMountManager::getAppendHandles(param.m_parentHandle, GFATTACH(param.m_attach));
     if (handles == nullptr) {
-        handles = &param.pad_130;
+        handles = &param.m_handles;
     } else {
         GF_OBJ_HANDLE* const* objs = handles->getObjHandles();
         for (int i = 0; i < 10; i++) {
@@ -945,7 +945,7 @@ GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, 
         }
     }
     for (unsigned int i = 0; i < static_cast<unsigned int>(appendInfo->m_appends[appendInfo->m_list].size()); i++) {
-        param.pad_98 = *appendInfo->m_appends[appendInfo->m_list][i];
+        param.m_append = *appendInfo->m_appends[appendInfo->m_list][i];
         GF_OBJ_HANDLE* handle = fn_710060B460(param, owner, blade);
         if (handles != nullptr) {
             (handles->m_useSecond ? handles->m_secondHandles : handles->m_handles)[i] = handle;
@@ -2235,10 +2235,10 @@ void fn_7100626980(GfObj* obj, unsigned int kind, float value) {
     if (GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         GfComEffectCaster::SetupInfo info;
         info.m_asset = acc.getAssetHandle();
-        info.pad_10 = caster->getLayer();
+        info.m_layer = caster->getLayer();
         info.m_viewnum = acc.getView();
         info.m_kind = kind;
-        info.pad_18 = value;
+        info.m_effectScale = value;
         caster->setup(info);
     }
 }

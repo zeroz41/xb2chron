@@ -124,7 +124,7 @@ void GfMenuObjTargetInfo::OtherListener::reciveEvent(const ui::EventData& event,
             {
                 short baseHeight;
                 ui::UIObjectAcc base(main.m_handle, "IMG_other_base");
-                base.getSize(true, baseWidth, baseHeight);
+                base.getSize(false, baseWidth, baseHeight);  // Switch 2: unscaled (Switch 1: scaled)
             }
             {
             ui::UIObjectAcc text(main.m_handle, "LAY_other_info_text");
@@ -133,15 +133,17 @@ void GfMenuObjTargetInfo::OtherListener::reciveEvent(const ui::EventData& event,
             text.updateLayoutSize();
             short activeWidth, activeHeight;
             short textWidth, textHeight;
-            text.getSize(true, textWidth, textHeight);
+            text.getSize(false, textWidth, textHeight);
             active.getSize(false, activeWidth, activeHeight);
+            // Switch 2 halves the width left over and the scales (Switch 1: 1.0)
             activeWidth -= baseWidth;
+            activeWidth *= 0.5f;
             float scale = (float)textWidth / (float)activeWidth;
             if (scale < 1.0f) {
                 scale = 1.0f;
             }
-            active.setScale(mm::Vec2(scale, 1.0f));
-            access.setScale(mm::Vec2(scale, 1.0f));
+            active.setScale(mm::Vec2(scale * 0.5f, 0.5f));
+            access.setScale(mm::Vec2(scale * 0.5f, 0.5f));
             ui::UIObjectAcc base(main.m_handle, "IMG_other_base");
             short width, height;
             base.getSize(true, width, height);
@@ -180,7 +182,7 @@ void GfMenuObjTargetInfo::SymbolListener::reciveEvent(const ui::EventData& event
             {
                 short baseHeight;
                 ui::UIObjectAcc base(main.m_handle, "IMG_symbol_base");
-                base.getSize(true, baseWidth, baseHeight);
+                base.getSize(false, baseWidth, baseHeight);  // Switch 2: unscaled (Switch 1: scaled)
             }
             {
             ui::UIObjectAcc text(main.m_handle, "TXT_symbol_name");
@@ -188,15 +190,17 @@ void GfMenuObjTargetInfo::SymbolListener::reciveEvent(const ui::EventData& event
             ui::UIObjectAcc access(main.m_handle, "IMG_symbol_access");
             short activeWidth, activeHeight;
             short textWidth, textHeight;
-            text.getSize(true, textWidth, textHeight);
+            text.getSize(false, textWidth, textHeight);
             active.getSize(false, activeWidth, activeHeight);
+            // Switch 2 halves the width left over and the scales (Switch 1: 1.0)
             activeWidth -= baseWidth;
+            activeWidth *= 0.5f;
             float scale = (float)textWidth / (float)activeWidth;
             if (scale < 1.0f) {
                 scale = 1.0f;
             }
-            active.setScale(mm::Vec2(scale, 1.0f));
-            access.setScale(mm::Vec2(scale, 1.0f));
+            active.setScale(mm::Vec2(scale * 0.5f, 0.5f));
+            access.setScale(mm::Vec2(scale * 0.5f, 0.5f));
             ui::UIObjectAcc base(main.m_handle, "IMG_symbol_base");
             short width, height;
             base.getSize(true, width, height);

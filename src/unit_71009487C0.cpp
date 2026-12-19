@@ -38,3 +38,17 @@ void TUnk_9487C0::fn_7100948A40(AK::IAkPluginMemAlloc* in_pAllocator) {
 }
 
 // fn_7100948AF0 (wip): 4 words, the original tests the bool before the feedback (the compiler hoists the fcmp here).
+
+// The parameter object's structors. The SDK has them at the top of AkDelayFXParams.cpp (with the rest of the class);
+// the current split ends this unit with them and their vtable (lbl_7100E53B50, emitted with the key function, the
+// destructor), so they live here until the boundary moves to 0x71009491D0.
+CAkDelayFXParams::CAkDelayFXParams() {}
+
+CAkDelayFXParams::~CAkDelayFXParams() {}
+
+CAkDelayFXParams::CAkDelayFXParams(const CAkDelayFXParams& in_rCopy) {
+    RTPC = in_rCopy.RTPC;
+    RTPC.bHasChanged = true;
+    NonRTPC = in_rCopy.NonRTPC;
+    NonRTPC.bHasChanged = true;
+}

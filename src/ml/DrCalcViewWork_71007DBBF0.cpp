@@ -105,6 +105,45 @@ DrCalcStmListObj::DrCalcStmListObj(const char* name, const unsigned char* data, 
 
 // the stream's info read again from data once the top header asked for it (2.0.0's setHeaderInfo: the same test and
 // clear, its flags 0x2000/0x6000 are Switch 2's 0x1000/0x3000)
+// Not identical (2 words: the scheduler places `ldr x0, [x19, #0xb8]` before the mask's `mov`; reordering the source
+// does not move it). Kept because it is the only emitter of the deleting destructor 0x71007DC3D0, which is identical.
+DrCalcStmListObj::~DrCalcStmListObj() {
+    {
+        DrCalcTexStreamMan* pMan = DrCalcTexStreamMan::get();
+        for (unsigned int i = m_heightBegin; i < m_heightEnd; i++) {
+            if (m_texObjs[i] != nullptr) {
+                pMan->fn_71007DA420(m_texObjs[i]);
+            }
+        }
+    }
+    m_pWorkTex->fn_71007DBB40();
+    m_flags &= ~0x4001C;
+    m_texMemSize = 0;
+    if (m_pWorkTex != nullptr) {
+        delete m_pWorkTex;
+        m_pWorkTex = nullptr;
+    }
+    {
+        DrCalcTexStreamMan* pMan = DrCalcTexStreamMan::get();
+        for (int i = 0; i < m_resNum; i++) {
+            if (m_texObjs[i] != nullptr) {
+                pMan->fn_71007DA420(m_texObjs[i]);
+            }
+        }
+    }
+    m_flags &= ~0x2;
+    m_filledSize = 0;
+    DrCalcTexStreamMan* pMan = DrCalcTexStreamMan::get();
+    pMan->fn_71007DA420(m_pAddMemObj);
+    pMan->fn_71007DA420(m_pMemObj);
+    pMan->fn_71007DAF40(this);
+    m_entryNum = 0;
+    if (m_pWork != nullptr) {
+        mtl::MemManager::deallocate(m_pWork, 0, 0);
+        m_pWork = nullptr;
+    }
+}
+
 void DrCalcStmListObj::setHeaderInfo(const unsigned char* data) {
     if (m_flags & FLAG_KEEPMEM) {
         setupInfo(data, true);
@@ -361,6 +400,90 @@ bool DrCalcStmListObj::fn_71007DDB40() {
     return false;
 }
 
+// Switch 2: the stream level lowered to 0 first, the read state instead of FLAG_READ / FLAG_READERR, no header magic
+// test, the manager's read gate and request (0x71007DDBB0: Switch 1's and 2.0.0's texstm_stmchk_topWait at the same
+// place in the file, the same states around it)
+bool DrCalcStmListObj::texstm_stmchk_topWait() {
+    m_stateNo = 1;
+    m_idleFrame[0] = 0;
+    m_idleFrame[1] = 0;
+    DrCalcTexStreamMan* pMan = DrCalcTexStreamMan::get();
+    pMan->fn_71007DA7F0(0);
+    if (m_readState == READ_WAIT) {
+        DrMan::get()->setAllMiddelTexStmChk(true);
+    } else if (!(m_flags & FLAG_KEEPMEM)) {
+        m_readState = READ_NONE;
+        end();
+    } else if (m_readState == READ_ERROR) {
+        m_readState = READ_NONE;
+        pMan->fn_71007DA420(m_pMemObj);
+        m_func = &DrCalcStmListObj::fn_71007DDB40;
+    } else {
+        if (pMan->fn_71007DA7E0()) {
+            return false;
+        }
+        if (!pMan->fn_71007DAD70(false)) {
+            return false;
+        }
+        DrCalcTexStmObj* pObj = m_pMemObj;
+        const unsigned int* pHead = static_cast<const unsigned int*>(pObj->m_pMem);
+        unsigned int size = pHead[2];
+        unsigned int readSize;
+        if (size > 0x1000) {
+            unsigned int align = DrCalcTexStreamMan::MEM_4K_ALIGNMENT;
+            readSize = (align - size % align) % align + size;
+            pObj = pMan->fn_71007DA0F0(readSize);
+            if (pObj == nullptr) {
+                pMan->callOptimization(readSize);
+                return false;
+            }
+            pMan->fn_71007DA420(m_pMemObj);
+            m_pMemObj = pObj;
+        } else {
+            readSize = 0x1000;
+        }
+        DevFileParamTh param;
+        param.m_offset = pHead[3];
+        param.m_readSize = pHead[2];
+        param.m_buffer = pObj->m_pMem;
+        param.m_size = readSize;
+        param.m_prio = FILE_PRIO(10);
+        param.m_path = m_name.m_str;
+        if (!pMan->fn_71007DAE50(this, param)) {
+            return false;
+        }
+        m_pMemObj->m_flags |= 0x24;
+        m_func = &DrCalcStmListObj::texstm_stmchk_topLast;
+        m_readState = READ_WAIT;
+        DrMan::get()->setAllMiddelTexStmChk(true);
+    }
+    return false;
+}
+
+// Switch 2: the stream level lowered to 0 first, the read state instead of FLAG_READ / FLAG_READERR, FLAG_HEADER
+// instead of 0x4000 (0x71007DDDA0: Switch 1's and 2.0.0's texstm_stmchk_topLast at the same place in the file, with
+// the same branches and targets)
+bool DrCalcStmListObj::texstm_stmchk_topLast() {
+    m_stateNo = 2;
+    m_idleFrame[0] = 0;
+    m_idleFrame[1] = 0;
+    DrCalcTexStreamMan* pMan = DrCalcTexStreamMan::get();
+    pMan->fn_71007DA7F0(0);
+    if (m_readState == READ_WAIT) {
+        DrMan::get()->setAllMiddelTexStmChk(true);
+    } else if (!(m_flags & FLAG_KEEPMEM)) {
+        end();
+    } else if (m_readState == READ_ERROR) {
+        m_readState = READ_NONE;
+        DrCalcTexStreamMan::get()->fn_71007DA420(m_pMemObj);
+        m_func = &DrCalcStmListObj::fn_71007DDB40;
+    } else {
+        m_func = &DrCalcStmListObj::fn_71007DDE90;
+        m_flags |= FLAG_HEADER;
+    }
+    return false;
+}
+
 bool DrCalcStmListObj::fn_71007DDE90() {
     m_stateNo = 3;
     end();
@@ -388,7 +511,8 @@ bool DrCalcStmListObj::texstm_defReadWait() {
     DrCalcTexStmObj* pObj = m_pAddMemObj;
     m_filledSize = pObj->m_size;
     pObj->m_flags &= ~0x24;
-    if (!(m_flags & 0x400) || m_pAddMemObj->m_size < DrCalcTexStreamMan::MEM_LARGE_SIZE) {
+    unsigned int size = m_pAddMemObj->m_size;
+    if (!(m_flags & 0x400) || DrCalcTexStreamMan::MEM_LARGE_SIZE > size) {
         int num = 0;
         if (m_flags & 0x40) {
             m_texObjs[0] = m_pAddMemObj;
@@ -529,5 +653,47 @@ bool DrCalcStmListObj::fn_71007DE5F0() {
     m_stateNo = 10;
     return errWait(DrCalcTexStreamMan::get(), &DrCalcStmListObj::texstm_deTexCheck);
 }
+
+bool DrCalcStmListObj::fn_71007DEC50() {
+    m_stateNo = 15;
+    m_idleFrame[0] = 0;
+    m_idleFrame[1] = 0;
+    DrCalcTexStreamMan::get()->fn_71007DA7F0(1);
+    bool ready = static_cast<DrCalcStmShareWork*>(m_pWorkTex)->fn_71007DF0C0((m_flags >> 19) & 1);
+    if (!ready) {
+        DrMan::get()->setAllMiddelTexStmChk(true);
+        return ready;
+    }
+    m_texMemSize = 0;
+    m_flags &= ~0x40004;
+    m_flags |= 4;
+    m_func = &DrCalcStmListObj::fn_71007DECF0;
+    m_readMemSize = 1800;
+    return ready;
+}
+
+// Switch 2: the stream level lowered to 2 first, m_readMemSize where Switch 1 cleared its 0x90, the next state
+// fn_71007DE660 (0x71007DEA50: 2.0.0's texstm_defHeightWait at the same place in the file, state 12)
+bool DrCalcStmListObj::texstm_defHeightWait() {
+    m_stateNo = 12;
+    m_idleFrame[0] = 0;
+    m_idleFrame[1] = 0;
+    DrCalcTexStreamMan* pMan = DrCalcTexStreamMan::get();
+    pMan->fn_71007DA7F0(2);
+    if (++m_heightWait >= 2) {
+        m_heightWait = 3;
+        DrCalcTexStreamMan::get()->fn_71007DA420(m_pAddMemObj);
+    }
+    if (m_readState != READ_WAIT && m_heightWait >= 2) {
+        m_heightWait = 0;
+        m_texObjs[m_heightIdx]->m_flags &= ~0xA4;
+        m_texObjs[m_heightIdx]->m_flags |= 0x310;
+        m_func = &DrCalcStmListObj::fn_71007DE660;
+        m_readMemSize = 0;
+        return true;
+    }
+    return false;
+}
+
 
 }

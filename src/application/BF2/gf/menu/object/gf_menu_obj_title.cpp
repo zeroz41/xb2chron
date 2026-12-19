@@ -446,6 +446,91 @@ void GfMenuObjTitle::moveCursor(unsigned int handle, int index) {
     }
 }
 
+bool GfMenuObjTitle::seqSelectDifficulity(float deltaTime) {
+    if (!m_confirmOpen) {
+        GfMenuObjCommonText::SubMenuOption option;
+        option.m_index = 0;
+        option.m_openParam3 = 1;
+        m_idList->clear();
+        m_idList->addContents(MenuID{5, 0});
+        m_idList->addContents(MenuID{6, 0});
+        bool hard = false;
+        if (GfMenuObjUtil::isValidExpansion(3)) {
+            if (m_index == 5) {
+                m_idList->addContents(MenuID{7, 0});
+            }
+        } else if (m_index == 5) {
+            bool found = false;
+            for (unsigned int i = 0; i < GfMenuObjOption::getDifficultyMax(); i++) {
+                if (GfMenuObjOption::getDifficultyFromIndex(i) == 2) {
+                    found = true;
+                }
+            }
+            if (found) {
+                m_idList->addContents(MenuID{7, 0});
+                hard = true;
+            }
+        }
+        option.m_openParam2 = 2;
+        option.m_openParam4 = hard ? 0x20 : 0x40;
+        // the list's entries for the option's difficulty (0: 6, 1: 5, 2: 7; 7 only when it was added); a table in
+        // the unit's .rodata (lbl_7100C31FB4, 6 bytes + padding), the name is not the original's
+        static const unsigned short s_difficultyIds[] = {6, 5, 7};
+        unsigned char difficulty = GfGameUtilSaveData::getValidOptionData()->m_soundUi.m_keyD;
+        unsigned short current = 6;
+        if (difficulty < 3) {
+            current = s_difficultyIds[difficulty];
+            if (difficulty == 2 && !hard) {
+                current = 6;
+            }
+        }
+        for (unsigned int i = 0; i < m_idList->getSize(); i++) {
+            if (m_idList->getContents(i).m_id == current) {
+                option.m_index = i;
+                break;
+            }
+        }
+        m_callContext->reset();
+        GfMenuObjCommonText::openSubMenu(m_callContext, m_idList, option);
+        m_confirmOpen = true;
+        return false;
+    }
+    if (!m_callContext->isTerm()) {
+        return false;
+    }
+    bool decided = false;
+    {
+        GfMenuCallContext::GfMenuResult result;
+        if (!m_callContext->m_results.empty() && m_callContext->popResult(result) && result.m_value == 0) {
+            unsigned short id = m_idList->getContents(result.m_id).m_id;
+            SDataOption* data = GfGameUtilSaveData::getValidOptionData();
+            switch (id) {
+            case 5:
+                GfDataBtlDif::setOptionGameDifficult(data->m_soundUi, static_cast<GFDIFF>(1));
+                break;
+            case 6:
+                GfDataBtlDif::setOptionGameDifficult(data->m_soundUi, static_cast<GFDIFF>(0));
+                break;
+            case 7:
+                GfDataBtlDif::setOptionGameDifficult(data->m_soundUi, static_cast<GFDIFF>(2));
+                break;
+            }
+            decided = true;
+        }
+    }
+    if (decided) {
+        ui::UIObjectAcc acc(m_handle, "LAY_main");
+        m_seq.addJob(&GfMenuObjTitle::seqTipsDifficulity);
+    } else {
+        ui::UIObjectAcc acc(m_handle, "LAY_main");
+        ui::EventData event;
+        event.m_type = 0x101;
+        GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
+    }
+    m_confirmOpen = false;
+    return true;
+}
+
 bool GfMenuObjTitle::seqAocError(float deltaTime) {
     if (!m_confirmOpen) {
         GfMenuManager::openCommonWindow(0x11B);
@@ -776,7 +861,7 @@ void GfMenuObjTitle::AnnounceListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjTitle::seqTipsDifficulity() {
+bool GfMenuObjTitle::seqTipsDifficulity(float deltaTime) {
     if (!m_confirmOpen) {
         GfMenuManager::openCommonWindow(0x10A);
         m_confirmOpen = true;

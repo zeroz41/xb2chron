@@ -488,6 +488,25 @@ NvmshResMemMan::~NvmshResMemMan() {
     }
 }
 
+// the twin of ml::DrCalcTexStreamMan::clearMemObj: a block taken off the used list leaves it unlinked
+void NvmshResMemMan::clearMemObj(NvmshResMemObj* obj) {
+    NvmshResMemObj* prev = obj->m_prev;
+    obj->m_flags = 0;
+    if (prev != nullptr && !(prev->m_flags & 1)) {
+        prev->m_size = prev->m_size + obj->m_size;
+        m_usedList.remove(obj);
+        m_freeList.pushBack(obj);
+        obj = prev;
+    }
+    NvmshResMemObj* next = obj->m_next;
+    if (next != nullptr && !(next->m_flags & 1)) {
+        obj->m_size += next->m_size;
+        m_usedList.remove(next);
+        next->m_flags = 0;
+        m_freeList.pushBack(next);
+    }
+}
+
 NvmshResObj::NvmshResObj() : m_valid(0), m_res(nullptr), m_head(nullptr) {
     for (int i = 0; i < 8; i++) {
         m_blocks[i] = nullptr;
@@ -498,8 +517,8 @@ NvmshResObj::~NvmshResObj() {}
 
 NvmshAccUtil::NvmshAccUtil() : m_manager(mm::mtl::PtrSingleton<NvmshManager>::sys()), m_flag(false) {}
 
-bool NvmshAccUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float param0, float param1, int param2) {
-    return testNaviColiRange(out, pos, 0.01f, param0, param1, param2);
+bool NvmshAccUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float up, float down, int layer) {
+    return testNaviColiRange(out, pos, 0.01f, up, down, layer);
 }
 
 NvmshUtilColi::NvmshUtilColi() {

@@ -4,17 +4,12 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_7100ACAA40.h"
 #include "unit_7100A02D00.h"  // TUnk_A04380
+#include "unit_7100A5A300.h"  // TUnk_BufferPosInfo
 
 class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
+class TUnk_9EB7D0;  // a loaded bank's slot (unit_71009CF7B0.h)
 
-// Position information of a pipeline buffer (inferred Wwise AkBufferPosInformation; the names are not the
-// original's).
-struct TUnk_BufferPosInfo {
-    AkUInt32 m_uStartPos;
-    AkReal32 m_fLastRate;
-    AkUInt32 m_uFileEnd;
-    AkUInt32 m_uSampleRate;
-};
+// TUnk_BufferPosInfo: unit_7100A5A300.h (the position repository keeps one per source).
 
 // The data at TUnk_E5FD28::m_pAnalysis (the names are not the original's).
 struct TUnk_AnalysisPoint {
@@ -23,7 +18,11 @@ struct TUnk_AnalysisPoint {
 } __attribute__((packed));
 
 struct TUnk_AnalysisData {
-    AkUInt8 pad_0[0x8];
+    // +0x0, +0x4: gains TUnk_E5F870::fn_7100ACA7C0 multiplies its make-up gain by: the first only when the voice's
+    // m_bNormalizeLoudness is set, the second always (inferred the SDK's AnalysisData fLoudnessNormalizationGain and
+    // fDownmixNormalizationGain; the names are not the original's).
+    AkReal32 m_fLoudnessGain;
+    AkReal32 m_fDownmixGain;
     AkUInt32 m_uNumPoints;
     AkReal32 m_fOffset;
     TUnk_AnalysisPoint m_aPoints[1];
@@ -91,8 +90,12 @@ public:
     virtual AkUInt32 fn_7100ACD4A0();
     virtual AkReal32 fn_7100AAE050() = 0;  // slot 17
     virtual AKRESULT fn_7100AADEC0() = 0;  // slot 18
-    virtual bool fn_7100993BB0() { return false; }
-    virtual bool fn_7100993BC0() { return false; }
+    // Slot 19: whether the source uses media of the loaded bank in_pSlot (TUnk_E5F870::fn_7100ACA400 asks both sources
+    // after its effects' TUnk_E5EBB8::fn_7100AA0480 with the same slot); no source overrides it.
+    virtual bool fn_7100993BB0(TUnk_9EB7D0* in_pSlot) { return false; }
+    // Slot 20: whether the source uses in_pData (moving to it when in_bRelocate; TUnk_E5F870::fn_7100ACA500 asks both
+    // sources after its effects' TUnk_E5EBB8::fn_7100AA0540 with the same arguments); no source overrides it.
+    virtual bool fn_7100993BC0(const AkUInt8* in_pData, bool in_bRelocate) { return false; }
     virtual void fn_7100ACD5F0();
     virtual bool fn_7100993BD0() { return false; }
     // Slot 23: 4 when in_pOther's slot 22 answers true, else 1.
@@ -109,7 +112,9 @@ public:
     virtual AkUInt32 fn_7100993C20() { return 0; }
     virtual AkUInt32 fn_7100993C30() { return fn_7100993C20() == 1; }
     virtual AkUInt32 fn_7100993C60() { return 3; }
-    virtual void fn_7100993C70() {}
+    // Slot 33: TUnk_E5F870::fn_7100ACA140 passes whether a next source is queued to the first source and false to
+    // the second; TUnk_E5E160's override (fn_7100A84F50) hands the flag on (bit 0 of w1; role unproven).
+    virtual void fn_7100993C70(bool in_bHasNext) {}
     // Slot 34 fills the position information (current sample, rate 1.0, total samples, sample rate).
     virtual void fn_7100AAE550(TUnk_BufferPosInfo& out_info) = 0;
 

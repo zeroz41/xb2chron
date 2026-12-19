@@ -767,7 +767,7 @@ void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
             }
         }
         if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
-            driver->pad_70 = property->m_setupKind;
+            driver->m_setupKind = property->m_setupKind;
         }
     } else if (acc.getType() == 4) {
         GfObjSetupBlade* blade = nullptr;
@@ -780,7 +780,7 @@ void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
             }
         }
         if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
-            blade->pad_74 = property->m_setupKind;
+            blade->m_setupKind = property->m_setupKind;
         }
     }
 }
@@ -1221,7 +1221,7 @@ void GfObjUtil::setDeadParticle(GF_OBJ_HANDLE* handle, bool on, unsigned int par
     ml::ScnObjModel* model = acc.getScnModel();
     if (particle != 0 && model != nullptr) {
         ml::MdlVtxParticle params;
-        memcpy(&params, fw::EffectManager::sys()->m_particleParams[particle], 0x30);
+        memcpy(&params, fw::EffectManager::sys()->m_particleParams[particle], sizeof(params));
         params.m_alpha = alpha;
         ml::ScnObjAccMdlParticle access(acc.getScnModel());
         access.setParams(params);

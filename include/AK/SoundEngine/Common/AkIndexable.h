@@ -62,4 +62,49 @@ public:
 // True while the object still has references (the count is read under the entry's write lock).
 bool fn_7100A1F340(TUnk_A1F340* in_pItem, AkUInt32 in_uIndex);
 
+// A counted pointer to an indexable: Attach takes over a reference already raised and releases the one it held, an
+// assignment raises the new one's count first; Release (and the destructor) releases it and clears the pointer (the
+// SDK's CAkSmartPtr role, inferred; fn_7100A0B060 returns one, TUnk_A06E20Item holds two). Role name, not the
+// original's.
+template <class T>
+class AkIndexablePtr {
+public:
+    AkIndexablePtr() : m_pT(0) {}
+    ~AkIndexablePtr() { Release(); }
+    AkIndexablePtr& operator=(const AkIndexablePtr& in_ptr) {
+        Assign(in_ptr.m_pT);
+        return *this;
+    }
+    void Assign(T* in_pT) {
+        if (in_pT) {
+            in_pT->AddRef();
+        }
+        Attach(in_pT);
+    }
+    void Attach(T* in_pT) {
+        T* pOld = m_pT;
+        m_pT = in_pT;
+        if (pOld) {
+            pOld->Release();
+        }
+    }
+    // Hands the pointer over and clears it (no count change; the device's fn_7100A3B5A0 takes its argument's this way).
+    T* Detach() {
+        T* pT = m_pT;
+        m_pT = 0;
+        return pT;
+    }
+    void Release() {
+        if (m_pT) {
+            m_pT->Release();
+            m_pT = 0;
+        }
+    }
+    T* operator->() const { return m_pT; }
+    operator T*() const { return m_pT; }
+
+private:
+    T* m_pT;
+};
+
 #endif

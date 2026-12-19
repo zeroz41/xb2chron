@@ -48,14 +48,16 @@ public:
     // reqPopEnemy's per-kind halves (out of line in the original: _ZNK3gmk8GmkGrave11reqPopEnemyINS_8GmkEnemyEEEbv)
     template <class T> bool reqPopEnemy() const;
     virtual void onGobEvent(gf::IGfObjListener::OBJEVT, gf::GF_OBJ_HANDLE*);  // slot 8
-    // 2.0.0's symbols name them; update calls them (pop: m_gob unset, pad_48 set, the interest position inside the
-    // row's ene_disp_r/h; depop: m_gob set and pad_48 clear or outside ene_release_r/h)
+    // 2.0.0's symbols name them; update calls them (pop: m_gob unset, m_suppressed set, the interest position inside the
+    // row's ene_disp_r/h; depop: m_gob set and m_suppressed clear or outside ene_release_r/h)
     virtual void onPlayerAccessed(gf::GF_OBJ_HANDLE*) {}  // slot 9
     // the row (as in the sibling gimmicks; the name is not the original's)
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(35);
-    unsigned char pad_48 = 0;  // (0x49..0x4f: a hole, not stored or copied)
+    // update: GfDataEnemy::getEnemySuppress of the row's window argument is nonzero (role, not the original's name;
+    // 0x49..0x4f: a hole, not stored or copied)
+    unsigned char m_suppressed = 0;
     // its game object (dispose clears its user data, destroys it and stores -1; the name is not the original's)
     gf::GF_OBJ_HANDLE* m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     // 0x58: an access (Vector<GmkGrave>::resize inlines GmkAcc's constructor here; the name is not the original's)

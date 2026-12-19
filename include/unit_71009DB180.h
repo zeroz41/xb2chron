@@ -51,7 +51,8 @@ public:
     AkUInt32 fn_71009CACB0(AkUInt32 in_uValue) override;  // slot 4: in_uValue
     bool fn_71009CACE0() override;                        // slot 6: whether events are queued
     // Slot 7: looks the node m_uArg up in the engine's node index (m_pNode, a reference held); whether it is there.
-    // Not written (the index's inlined reader lock).
+    // Not written: g_pIndex->m_items[0].fn_71009E04C0<TUnk_A4BE10>(m_uArg) gives 40 words, the original tests the
+    // item for null after the unlock where ours carries a flag (as the copy 0x71009E0600).
     bool fn_71009CA980() override;
     TUnk_E57CC8* fn_71009C9E50() override;                // slot 8: m_pMgr
     // Slot 9: stops once (unregisters the playing id, forgets the manager).
@@ -96,6 +97,13 @@ struct TUnk_1CA618Queue {
         m_pEnd = m_pBase + in_uSize;
         return AK_Success;
     }
+    // Gives the ring back to pool 0x10.
+    void Term() {
+        if (m_pBase) {
+            fn_710096C3B0(0x10, m_pBase);
+            m_pBase = 0;
+        }
+    }
 
     AkUInt8* m_pRead;   // +0x0: the next message to perform (atomic)
     AkUInt8* m_pWrite;  // +0x8: where the next message goes (atomic)
@@ -107,7 +115,10 @@ struct TUnk_1CA618Queue {
 // An item of the audio manager's pending-action lists (0x18 bytes). The names are not the original's.
 struct TUnk_1CA618PendingItem {
     TUnk_1CA618PendingItem* m_pNext;  // +0x0
-    AkUInt8 pad_8[0x8];
+    // +0x8: the order key: the action's due tick in m_pending (fn_71009E2300), its target's id in m_pausedPending
+    // (fn_71009E2040)
+    AkUInt32 m_uKey;
+    AkUInt8 pad_C[0x4];
     AkActionPending* m_pPending;       // +0x10: the pending action (fn_71009E36E0 reads its action)
 };
 
@@ -133,6 +144,128 @@ struct TUnk_1CA618PendingList {
         }
         pLast->m_pNext = 0;
         return AK_Success;
+    }
+
+    // Unlinks in_pItem (in_pPrev is the item before it) and puts it on the free list (inferred CAkList2::RemoveItem).
+    void RemoveItem(TUnk_1CA618PendingItem* in_pItem, TUnk_1CA618PendingItem* in_pPrev) {
+        if (in_pItem == m_pFirst) {
+            m_pFirst = in_pItem->m_pNext;
+        } else {
+            in_pPrev->m_pNext = in_pItem->m_pNext;
+        }
+        if (in_pItem == m_pLast) {
+            m_pLast = in_pPrev;
+        }
+        in_pItem->m_pNext = m_pFree;
+        m_pFree = in_pItem;
+        --m_uLength;
+    }
+
+    // Lists in_pPending at in_uKey, after the items of keys no greater; the item comes from the free list, else from
+    // pool 0 (kept on the free list afterwards): AK_Success, or AK_InsufficientMemory (inferred the SDK's
+    // CAkMultiKeyList::Insert over CAkList2's kept items).
+    AKRESULT Insert(AkUInt32 in_uKey, AkActionPending* in_pPending) {
+        if (!m_pFree) {
+            TUnk_1CA618PendingItem* pNew =
+                static_cast<TUnk_1CA618PendingItem*>(fn_710096C370(0, sizeof(TUnk_1CA618PendingItem)));
+            if (!pNew) {
+                return AK_InsufficientMemory;
+            }
+            pNew->m_pNext = m_pFree;
+            m_pFree = pNew;
+        }
+        m_pFree->m_uKey = in_uKey;
+        m_pFree->m_pPending = in_pPending;
+        TUnk_1CA618PendingItem* pItem = m_pFirst;
+        if (!pItem) {
+            m_pLast = m_pFree;
+            m_pFree = m_pFree->m_pNext;
+            m_pLast->m_pNext = 0;
+            m_pFirst = m_pLast;
+        } else {
+            TUnk_1CA618PendingItem* pNew;
+            if (in_uKey < pItem->m_uKey) {
+                pNew = m_pFree;
+                m_pFirst = pNew;
+            } else {
+                TUnk_1CA618PendingItem* pPrev;
+                do {
+                    pPrev = pItem;
+                    pItem = pItem->m_pNext;
+                } while (pItem && pItem->m_uKey <= in_uKey);
+                pNew = m_pFree;
+                if (!pItem) {
+                    m_pLast = pNew;
+                }
+                pPrev->m_pNext = pNew;
+            }
+            m_pFree = m_pFree->m_pNext;
+            pNew->m_pNext = pItem;
+        }
+        ++m_uLength;
+        return AK_Success;
+    }
+
+    // An item with the one before it (inferred CAkList2::IteratorEx).
+    struct IteratorEx {
+        IteratorEx& operator++() {
+            pPrevItem = pItem;
+            pItem = pItem->m_pNext;
+            return *this;
+        }
+
+        TUnk_1CA618PendingItem* pItem;
+        TUnk_1CA618PendingItem* pPrevItem;
+    };
+    IteratorEx BeginEx() {
+        IteratorEx it;
+        it.pItem = m_pFirst;
+        it.pPrevItem = 0;
+        return it;
+    }
+    // Removes the iterator's item; the iterator returned is at the next one.
+    IteratorEx Erase(const IteratorEx& in_rIter) {
+        IteratorEx returnedIt;
+        returnedIt.pItem = in_rIter.pItem->m_pNext;
+        returnedIt.pPrevItem = in_rIter.pPrevItem;
+        RemoveItem(in_rIter.pItem, in_rIter.pPrevItem);
+        return returnedIt;
+    }
+    // Moves every item to the free list (inferred CAkList2::RemoveAll).
+    void RemoveAll() {
+        while (m_pFirst) {
+            TUnk_1CA618PendingItem* pItem = m_pFirst;
+            m_pFirst = pItem->m_pNext;
+            if (m_pLast == pItem) {
+                m_pLast = 0;
+            }
+            pItem->m_pNext = m_pFree;
+            m_pFree = pItem;
+            --m_uLength;
+        }
+    }
+    bool InPool(TUnk_1CA618PendingItem* in_pItem) {
+        return in_pItem >= m_pPool && in_pItem < m_pPool + m_uPoolSize;
+    }
+    // Empties the list and gives back the items taken outside the pool, then the pool (inferred CAkList2::Term).
+    void Term() {
+        RemoveAll();
+        TUnk_1CA618PendingItem* pItem = m_pFree;
+        while (pItem) {
+            TUnk_1CA618PendingItem* pNext = pItem->m_pNext;
+            if (!InPool(pItem)) {
+                fn_710096C3B0(0, pItem);
+            }
+            pItem = pNext;
+        }
+        if (m_pPool) {
+            fn_710096C3B0(0, m_pPool);
+            m_pPool = 0;
+        }
+        m_pFirst = 0;
+        m_pLast = 0;
+        m_pFree = 0;
+        m_uPoolSize = 0;
     }
 
     TUnk_1CA618PendingItem* m_pFirst;  // +0x0
@@ -299,7 +432,7 @@ public:
     void fn_71009E1280(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     void fn_71009E1560(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
     void fn_71009E18C0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
-    void fn_71009E1BE0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
+    AKRESULT fn_71009E1BE0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     // On all pending actions but the excepted objects' (fn_71009E2760 pause, fn_71009E2BA0 stop, fn_71009E3240
     // resume).
     void fn_71009E2760(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
@@ -326,6 +459,40 @@ public:
     void fn_71009E36E0(TUnk_ContinueItem* in_pFadeBack);
     // Posts the main output's settings (message type 55; fn_71009EE920 passes the init settings' copy at +0x24).
     void fn_71009E3E90(const TUnk_A22960* in_pSettings);
+    // Moves a paused pending action back to m_pending (its due tick moved on by the time it was paused), in due-tick
+    // order; flushes the action when no list item can be had (inferred TransferToPending; not written).
+    void fn_71009E2300(AkActionPending* in_pPending);
+    // Queues in_pPending to run in_uFrameOffset samples on (in_bFlag: bit 0 tested; 0x270 bytes, not written; callers
+    // fn_7100ADD800 and seven more; lead: the SDK's EnqueueOrExecuteAction, inferred).
+    void fn_71009DF360(AkActionPending* in_pPending, AkUInt32 in_uFrameOffset, bool in_bFlag);
+    // Resumes the paused pending actions of in_playingID: those paused once more than resumed only count down
+    // (inferred ResumePausedPendingItems).
+    void fn_71009E0D20(AkUInt32 in_playingID);
+    // Ends every paused (fn_71009DC7C0) / waiting (fn_71009DC8E0) pending action without running it (the term
+    // fn_71009DC320 calls both; inferred RemoveAllPausedPendingAction / RemoveAllPendingAction).
+    void fn_71009DC7C0();
+    void fn_71009DC8E0();
+    // Gives back what the queued messages still hold (fn_71009DC500, not written; inferred the queue's flush), ends
+    // the pending actions, then frees the queue and both lists (fn_71009DC320; inferred Term).
+    void fn_71009DC500();
+    void fn_71009DC320();
+    // Lists in_pPending as paused under its target's id with in_uPauseCount pauses still to resume, noting the paused
+    // tick; flushes the action when no list item can be had (inferred InsertAsPaused).
+    void fn_71009E2040(AkUInt32 in_uElementID, AkActionPending* in_pPending, AkUInt32 in_uPauseCount);
+    // Pauses the pending actions of in_playingID (fn_71009E0BE0) / of in_pAction (fn_71009E2200): paused ones count
+    // one more pause, waiting ones move to m_pausedPending (inferred PausePending; actions of type 0x1820 are left
+    // alone by playing id).
+    void fn_71009E0BE0(AkUInt32 in_playingID);
+    void fn_71009E2200(TUnk_E58508* in_pAction);
+    // The reverse for the pending actions of in_pAction: one pause less each (TUnk_9CD990::fn_71009CEA00 and
+    // fn_71009CE380 call it; inferred ResumePausedPending, the name is not the original's).
+    void fn_71009E30C0(TUnk_E58508* in_pAction);
+    // Pauses one pending action: a waiting one moves to m_pausedPending, a paused one counts one more pause (a
+    // play-and-continue action passes on its own pause count); AK_Success (inferred PausePending of one action).
+    AKRESULT fn_71009E3D80(AkActionPending* in_pPending);
+    // Whether in_pAction's target is in_pNode or under it: a bus (slot 2 answers 4) is searched along the target's
+    // output busses, any other node along its parents (inferred the SDK's IsElementOf).
+    bool fn_71009E1F00(TUnk_A4BE10* in_pNode, TUnk_E58508* in_pAction);
     // Wakes the audio thread (the sink context's slot 16 fn_7100A3ADE0, inlined; inferred the SDK's
     // CAkAudioMgr::WakeupEventsConsumer).
     void WakeupEventsConsumer() { m_audioThread.fn_7100ACFFC0(); }

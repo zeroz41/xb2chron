@@ -27,11 +27,6 @@ static GfMenuWorldMapAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuWorldMapAdapter::update_CurrentDisp, {3, 0, 0}},
 };
 
-// a map and the zone it belongs to (GfDataDevelop's); the names are not the original's
-struct MapZone {
-    unsigned int m_mapId;
-    unsigned int m_zoneId;
-};
 static const MapZone s_mapZones[] = {
     {3, 1}, {6, 2}, {9, 3}, {10, 4}, {14, 5}, {12, 6}, {13, 7},
 };

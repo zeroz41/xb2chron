@@ -65,9 +65,9 @@ void GfTrinityAttack::startAttack() {
     param.m_objId = bladeId;
     param.m_layer = 4;
     param.m_fadeIn = false;
-    param.pad_20 = partyId;
+    param.m_partyId = partyId;
     param.pad_a0 = 3;
-    param.pad_50 = 0.0f;
+    param.m_alphaNormal = 0.0f;
     param.m_parentHandle = GfGameManager::getPartyLeaderDriver();
     m_blade = GfObjFactory::createBlade(param);
     GF_OBJ_HANDLE* driver = GfGameManager::getPartyLeaderDriver();
