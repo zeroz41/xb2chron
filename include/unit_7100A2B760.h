@@ -429,6 +429,10 @@ public:
 
     // Whether the modulator applies (false for kind 0, else property 1, true when unset). Callers: fn_7100A32660.
     bool fn_7100A2CC60();
+    // Tells m_listB's listeners (slot 0: its id as a group of type 4, in_pKey, the old and the new value) that a
+    // context's value went from in_fOld to in_fNew (the Notify pass inlined; unit_7100A2B760, not written). The one
+    // caller, TUnk_E5B720::fn_7100A330E0, passes the context's key and its values in s0/s1.
+    void fn_7100A2C380(TUnk_SwitchRtpcKey* in_pKey, AkReal32 in_fOld, AkReal32 in_fNew);
     // The value of the context kept for the key (its m_fValue; the key is narrowed to the level that answered), 0 and
     // false when there is none (fn_7100A2C460; the switch manager's fn_7100A15060 passes its key copy).
     bool fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue);

@@ -110,27 +110,161 @@ AKRESULT TUnk_986F70::fn_7100989100(AK::IWriteBytes* in_pWriter) {
     return AK_Success;
 }
 
+void TUnk_986F70::fn_7100988DA0() {
+    TUnk_988FC0Ref ref = fn_7100988EF0();
+    m_blocks.AddLast(TUnk_WalkerBlock(ref.m_block));
+    fn_71009878E0();
+}
+
+void TUnk_986F70::fn_7100988FB0() { fn_71009878E0(); }
+
+TUnk_PlaylistInfo* TUnk_986F70::fn_7100986740(TUnk_E56578* in_pNode) {
+    AkUInt32 uKey = in_pNode->m_uPlaylistItemID;
+    TUnk_WalkerInfo* pKept = m_infos.Exists(uKey);
+    if (pKept) {
+        return pKept->m_pInfo;
+    }
+    TUnk_PlaylistInfo* pInfo;
+    TUnk_PlaylistInfo* pTrackInfo = m_pTrack->fn_710097ABE0(uKey);
+    if (pTrackInfo) {
+        pInfo = pTrackInfo->fn_7100A610B0(in_pNode->childCount());
+    } else {
+        pInfo = fn_7100986900(in_pNode);
+    }
+    if (!pInfo) {
+        return 0;
+    }
+    TUnk_WalkerInfo kept;
+    kept.m_pInfo = pInfo;
+    kept.m_uCount = in_pNode->childCount();
+    if (!m_infos.Set(uKey, kept)) {
+        pInfo->fn_7100A60260();
+        return 0;
+    }
+    return pInfo;
+}
+
+// Not identical (sole emitter of AkNodeArray<TUnk_WalkerLevel>::GrowArray(), fn_7100989D60, which is): 3 instructions
+// differ: the original compares iMin with iMax before the random block's subtraction (ours folds them into subs) and
+// tests the info for null again before destroying it on the failure path.
+AKRESULT TUnk_986F70::fn_7100987420(TUnk_E56578* in_pNode) {
+    TUnk_WalkerLevel level;
+    level.m_eKind = in_pNode->m_eMode;
+    level.m_pNode = in_pNode;
+    AkInt16 iLoop = in_pNode->m_loop.m_iLoop;
+    level.m_uFlags = (iLoop == 0) ? 3 : 1;
+    if (iLoop != 0 && (in_pNode->m_loop.m_iLoopMin != 0 || in_pNode->m_loop.m_iLoopMax != 0)) {
+        AkInt16 iMin = AkMax(1, iLoop + in_pNode->m_loop.m_iLoopMin);
+        AkInt16 iMax = iLoop + in_pNode->m_loop.m_iLoopMax;
+        if (iMin != iMax) {
+            AkInt32 iRandom = AkRandomNext();
+            iLoop = iRandom % (iMax - iMin + 1) + iMin;
+        }
+    }
+    level.m_uLoop = iLoop;
+    // Modes 1 and 3 keep their info in m_infos.
+    bool bKept = (level.m_eKind & ~2u) == 1;
+    if (bKept) {
+        level.m_pInfo = fn_7100986740(in_pNode);
+        level.m_uFlags = 3;
+    } else {
+        level.m_pInfo = fn_7100986900(in_pNode);
+    }
+    if (level.m_pInfo) {
+        if (m_levels.AddLast(level)) {
+            return AK_Success;
+        }
+    }
+    if (!bKept && level.m_pInfo) {
+        level.m_pInfo->fn_7100A60260();
+    }
+    return AK_Fail;
+}
+
+TUnk_988FC0Ref TUnk_986F70::fn_7100988FC0() {
+    TUnk_988FC0Ref ref;
+    ref.m_block.m_pBlock = 0;
+    ref.m_block.m_uSize = 0;
+    ref.m_block.m_pool = -1;
+    if (m_blocks.m_length != 0) {
+        const TUnk_CtxBlock& first = m_blocks.Begin()->m_block;
+        ref.m_block.m_pBlock = first.m_pBlock;
+        ref.m_block.m_uSize = first.m_uSize;
+        ref.m_block.m_pool = first.m_pool;
+        if (ref.m_block.m_pBlock) {
+            ++*ref.m_block.m_pBlock;
+        }
+        m_blocks.Erase(0);
+        TUnk_986F70 walker;
+        walker.m_pTrack = m_pTrack;
+        walker.fn_71009872D0(ref.m_block);
+        for (AkStateMap<AkUInt32, TUnk_WalkerInfo>::Iterator it = walker.m_infos.Begin(); it != walker.m_infos.End(); ++it) {
+            if (!walker.m_pTrack->fn_710097AC40((*it).key, (*it).item.m_pInfo, (*it).item.m_uCount)) {
+                break;
+            }
+        }
+        walker.fn_71009875C0();
+    }
+    return ref;
+}
+
 bool TUnk_986F70::fn_7100989290(const TUnk_CtxBlock& in_block) {
     TUnk_E5A270 reader(in_block.m_pBlock, in_block.m_uSize);
     return fn_71009892F0(&reader) == AK_Success;
 }
 
+AKRESULT TUnk_986F70::fn_7100989420(AK::IReadBytes* in_pReader) {
+    AKRESULT eResult = AK_Fail;
+    AkUInt16 uCount;
+    if (in_pReader->Read<AkUInt16>(uCount)) {
+        for (AkUInt32 i = 0; i < uCount; ++i) {
+            AkUInt32 uKey;
+            AkUInt8 eMode;
+            AkUInt16 uItems;
+            if (!in_pReader->Read<AkUInt32>(uKey)) {
+                return AK_Fail;
+            }
+            if (!in_pReader->Read<AkUInt8>(eMode)) {
+                return AK_Fail;
+            }
+            if (!in_pReader->Read<AkUInt16>(uItems)) {
+                return AK_Fail;
+            }
+            TUnk_PlaylistInfo* pInfo = fn_7100986E80(eMode, uItems, 0);
+            if (!pInfo) {
+                return AK_Fail;
+            }
+            TUnk_WalkerInfo kept;
+            kept.m_pInfo = pInfo;
+            kept.m_uCount = uItems;
+            if (!m_infos.Set(uKey, kept)) {
+                return AK_Fail;
+            }
+            if (pInfo->fn_7100A61190(in_pReader, uItems) != AK_Success) {
+                return AK_Fail;
+            }
+        }
+        eResult = AK_Success;
+    }
+    return eResult;
+}
+
 AKRESULT TUnk_986F70::fn_7100989620(AK::IWriteBytes* in_pWriter) {
     AKRESULT eResult = AK_Fail;
     if (in_pWriter->Write<AkUInt16>(m_infos.m_length)) {
-        for (TUnk_WalkerInfo* it = m_infos.Begin(); it != m_infos.End(); ++it) {
-            AkUInt32 uKey = (*it).m_uKey;
-            AkUInt32 eMode = (*it).m_pInfo->fn_7100A60A50();
+        for (AkStateMap<AkUInt32, TUnk_WalkerInfo>::Iterator it = m_infos.Begin(); it != m_infos.End(); ++it) {
+            AkUInt32 uKey = (*it).key;
+            AkUInt32 eMode = (*it).item.m_pInfo->fn_7100A60A50();
             if (!in_pWriter->Write<AkUInt32>(uKey)) {
                 return AK_Fail;
             }
             if (!in_pWriter->Write<AkUInt8>(eMode != 0 ? 1 : 3)) {
                 return AK_Fail;
             }
-            if (!in_pWriter->Write<AkUInt16>((*it).m_uCount)) {
+            if (!in_pWriter->Write<AkUInt16>((*it).item.m_uCount)) {
                 return AK_Fail;
             }
-            if ((*it).m_pInfo->fn_7100A61100(in_pWriter, (*it).m_uCount) != AK_Success) {
+            if ((*it).item.m_pInfo->fn_7100A61100(in_pWriter, (*it).item.m_uCount) != AK_Success) {
                 return AK_Fail;
             }
         }

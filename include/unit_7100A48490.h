@@ -141,6 +141,16 @@ struct AkNodeArray {
         m_length--;
         return in_rIter;
     }
+    // By index: destroys the item, the later ones move down (the SDK's AkArray::Erase(unsigned int) form: the playlist
+    // walker's fn_7100988FC0 drops its first block so; the length compare comes from the index, not the item pointer).
+    void Erase(AkUInt32 in_uIndex) {
+        T* pItem = m_items + in_uIndex;
+        pItem->~T();
+        if (in_uIndex + 1 < m_length) {
+            AKPLATFORM::AkMemMove(pItem, pItem + 1, (m_length - in_uIndex - 1) * sizeof(T));
+        }
+        --m_length;
+    }
     // Removes the item by moving the last one into its place (the SDK's AkArray::EraseSwap role); the iterator stays.
     Iterator EraseSwap(Iterator& in_rIter) {
         if (in_rIter.pItem < m_items + m_length - 1) {

@@ -7,12 +7,12 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A13620.h"
 #include "unit_7100A2B760.h"  // TUnk_E5B5A0List
+#include "unit_71009F6DB0.h"  // TUnk_A6B620
 
 // Wwise (Audiokinetic) 2024.1 switch watchers of unit_7100A31FE0 with no symbols or RTTI: known by their tables only
 // (lbl_7100E5B720 and its three derived tables, all made by the factory fn_7100A322C0 from a kind 0, 1 or 2). The
 // names are not the original's.
 
-struct TUnk_E5B720Entry;   // what the +0x90 array holds (fn_7100A6B5C0 adds to it; not recovered)
 struct TUnk_E5B780Params;  // unit_7100A35800.h
 class TUnk_E5BE80;         // the voice (unit_7100979E10.h)
 class TUnk_9CD6A0;         // a note's voices (unit_71009CCCF0.h)
@@ -59,20 +59,37 @@ private:
 // pure; a pure slot is named after its first overrider (lbl_7100E5B780's).
 class TUnk_E5B720 : public TUnk_E5ACA8 {
 public:
+    // Watches in_pNode (a reference) from scope in_eState: the key widened to that scope (fn_7100A2C8D0) becomes its
+    // own unless it already watches groups, then it takes an entry for each of the modulator's m_rtpcs and registers
+    // the group of each new one.
+    TUnk_E5B720(TUnk_A1F340* in_pNode, AkInt32 in_eState, const TUnk_SwitchRtpcKey& in_key);
     // Inline: the derived classes' deleting destructors (fn_7100A33DA0, fn_7100A33EB0, fn_7100A34010) have the body
     // inlined; its one copy (fn_7100A33F70) is slot 2 of all four tables.
     virtual ~TUnk_E5B720() {
         m_pNode->Release();
         m_entries.term();
     }
-    // Slot 1: fn_7100A32F00 (not written).
+    // Slot 1: fn_7100A32F00 (not written; the key function: it emits lbl_7100E5B720 and the D0 trap fn_7100A32540).
+    // For each m_entries entry of in_arg's group it converts *in_pValue (a float) through the item's +0x18 curve (a
+    // TUnk_9DA4A0::Curve, fn_71009779E0) with a two-value cache at +0x30/+0x38 and hands the result to slot 4 with the
+    // item's m_uValue; TUnk_A6AAE0Item is 0x40 bytes (fn_7100A6AF80 allocates it) but its header comes before Curve's.
     void fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pKey, const AkUInt32* in_pOldValue,
                        const AkUInt32* in_pValue) override;
     // Slot 4: sets the parameter in_paramID to in_fValue; whether it is one of the class's (types unproven).
     virtual bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) = 0;
-    // Slot 5: in state 3 or below the end, takes the point's values and counts in_uFrames (fn_7100A33E40; inline in
-    // the original: its one copy follows the deleting destructors; not written).
-    virtual void fn_7100A33E40(AkUInt32 in_uFrames);
+    // Slot 5: in state 3 or below the end, takes the point's values and counts in_uFrames (fn_7100A33E40; inline: its
+    // one copy follows the deleting destructors).
+    virtual void fn_7100A33E40(AkUInt32 in_uFrames) {
+        if (IsRunning()) {
+            if (m_pPoint) {
+                if (m_pPoint->m_iValue != -1) {
+                    m_iPointValue = m_pPoint->m_iValue;
+                }
+                m_fOutput = m_pPoint->m_value.m_fValue;
+            }
+            m_uElapsed += in_uFrames;
+        }
+    }
     virtual TUnk_E5B720Target* fn_7100A33E90() = 0;  // slot 6: &m_target in all three
     virtual TUnk_E5B720Target* fn_7100A33EA0() = 0;  // slot 7: &m_target in all three
     virtual void fn_7100A33370() = 0;                 // slot 8: sets m_uFrames
@@ -88,7 +105,9 @@ public:
     // Sets the state at +0xC0 to 3, unregisters its switch groups (fn_7100A16EE0) and clears +0x98; TUnk_A35840's
     // fn_7100A35500 calls it on each context it drops before fn_7100A32560 (0x30 bytes, not written; role unproven).
     void fn_7100A330A0();
-    // Called on every listed context at the end of TUnk_A35840::fn_7100A35840 (0x144 bytes, not written).
+    // Called on every listed context at the end of TUnk_A35840::fn_7100A35840: unless finished, tells the subscribers
+    // and the modulator's listeners (fn_7100A2C380) that m_fValue moves to the point's value, then takes it (role
+    // unproven).
     void fn_7100A330E0();
     // Takes its parameters from the modulator (its slot 7 fills slot 7's target), the release start from them, then
     // runs slots 8 and 9 (fn_7100A2C4C0 calls it; role unproven).
@@ -106,7 +125,9 @@ public:
     void fn_7100A32830(const TUnk_9FA500Record& in_rec, TUnk_A4BE10* in_pNode);
     // Adds in_pNode to m_nodes once, with a reference (role unproven).
     void fn_7100A32B20(TUnk_A4BE10* in_pNode);
-    // State 1 of fn_7100A32660 (0x174 bytes, not written).
+    // State 1 of fn_7100A32660: with a note, stops its voices that follow this context and runs the audio manager's
+    // fn_71009E24C0 (kind 3) on its actions for each node; without one, stops each node's pending actions and the
+    // node for the key's game object and playing id (role unproven).
     void fn_7100A32D80();
     // Drops the reference on each node from the last one (the SDK's CAkIndexable::Release role; inline in
     // fn_7100A32560 and fn_7100A32740; role name).
@@ -147,7 +168,8 @@ public:
     AkNodeGrowArray<TUnk_A4BE10*> m_nodes;
 
 public:
-    AkNodeArray<TUnk_E5B720Entry*> m_entries;  // +0x90 (role unproven)
+    // +0x90: an entry per modulator item it registered a group for (the constructor's fn_7100A6B5C0; role unproven)
+    TUnk_A6B620 m_entries;
 
     // +0xA0: the note whose voices it follows (counted: fn_71009CD910 / fn_71009CD930; fn_7100A32830 takes the
     // trigger's; role unproven)
@@ -235,6 +257,9 @@ struct TUnk_E5B780Osc {
 // to 7 (inferred: the SDK's LFO modulator context; the names are not the original's).
 class TUnk_E5B780 : public TUnk_E5B720 {
 public:
+    // Inline (in the factory fn_7100A322C0): the oscillator state and m_bDirty cleared.
+    TUnk_E5B780(TUnk_A1F340* in_pNode, AkInt32 in_eState, const TUnk_SwitchRtpcKey& in_key)
+        : TUnk_E5B720(in_pNode, in_eState, in_key), m_osc(), m_bDirty(false) {}
     // Fills its job item out_pParams for TUnk_A35840::fn_7100A35C90 (0x24C bytes in unit_7100A35800, not written).
     void fn_7100A37350(TUnk_E5B780Params* out_pParams);
     // Declared first: the key function while slots 4 and 8 are not written (they differ in instruction order only).
@@ -267,6 +292,9 @@ public:
 // 10 to 15 (inferred: the SDK's envelope modulator context; the names are not the original's).
 class TUnk_E5B7E0 : public TUnk_E5B720 {
 public:
+    // Inline (in the factory fn_7100A322C0).
+    TUnk_E5B7E0(TUnk_A1F340* in_pNode, AkInt32 in_eState, const TUnk_SwitchRtpcKey& in_key)
+        : TUnk_E5B720(in_pNode, in_eState, in_key) {}
     // Declared first: the key function while slots 4 and 8 are not written.
     void fn_7100A33610() override;                                         // fn_7100A33D60
     bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) override;  // fn_7100A333C0
@@ -286,8 +314,22 @@ public:
 // own.
 class TUnk_E5B840 : public TUnk_E5B720 {
 public:
+    // Inline (in the factory fn_7100A322C0): m_bFlag cleared.
+    TUnk_E5B840(TUnk_A1F340* in_pNode, AkInt32 in_eState, const TUnk_SwitchRtpcKey& in_key)
+        : TUnk_E5B720(in_pNode, in_eState, in_key), m_bFlag(false) {}
     bool fn_7100A33230(AkUInt32 in_paramID, AkReal32 in_fValue) override;  // fn_7100A335E0
-    void fn_7100A33E40(AkUInt32 in_uFrames) override;                       // fn_7100A340B0 (not written)
+    // Slot 5 (fn_7100A340B0; inline: its one copy follows the deleting destructor): while m_iDelay runs down, the
+    // base counts no frames; then in_uFrames scaled by m_fValue (rounded), none on the first call (m_bFlag).
+    void fn_7100A33E40(AkUInt32 in_uFrames) override {
+        AkUInt32 uFrames = 0;
+        if (m_iDelay > 0 && (m_iDelay -= in_uFrames) > 0) {
+        } else if (!m_bFlag) {
+            m_bFlag = true;
+        } else {
+            uFrames = (AkUInt32)(m_fValue * (AkReal32)in_uFrames + 0.5f);
+        }
+        TUnk_E5B720::fn_7100A33E40(uFrames);
+    }
     TUnk_E5B720Target* fn_7100A33E90() override { return &m_target; }      // fn_7100A34180
     TUnk_E5B720Target* fn_7100A33EA0() override { return &m_target; }      // fn_7100A34190
     void fn_7100A33370() override;                                         // fn_7100A33D40
@@ -298,12 +340,13 @@ public:
     AkUInt32 m_uDuration;
     AkUInt32 m_uLoops;
     AkReal32 m_fValue;  // +0x100: parameter 0x13 (role unproven)
-
-private:
-    AkUInt8 pad_104[0x4];
-
-public:
+    // +0x104: slot 5 counts it down by the frames and counts none while it stays above 0 (role unproven)
+    AkInt32 m_iDelay;
     bool m_bFlag;  // +0x108: the factory clears it (role unproven)
 };
+
+// Makes the context of kind in_eKind (0 TUnk_E5B780, 1 TUnk_E5B7E0, 2 TUnk_E5B840, from pool 0; null for another kind
+// or without memory) for in_pNode (TUnk_E5B5A0::fn_7100A2C9B0 calls it with its m_eKind; role unproven).
+TUnk_E5B720* fn_7100A322C0(AkUInt32 in_eKind, TUnk_A1F340* in_pNode, AkInt32 in_eState, const TUnk_SwitchRtpcKey& in_key);
 
 #endif

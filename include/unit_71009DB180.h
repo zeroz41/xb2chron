@@ -536,6 +536,9 @@ public:
     // alone by playing id).
     void fn_71009E0BE0(AkUInt32 in_playingID);
     void fn_71009E2200(TUnk_E58508* in_pAction);
+    // On the pending actions of in_pAction for in_pNode, by in_eKind (2 and 3 walk the pending list; 1 always; not
+    // written). TUnk_E5B720::fn_7100A32D80 passes kind 3 for each node of a note's actions (role unproven).
+    AKRESULT fn_71009E24C0(TUnk_E58508* in_pAction, TUnk_A4BE10* in_pNode, AkUInt32 in_eKind);
     // The reverse for the pending actions of in_pAction: one pause less each (TUnk_9CD990::fn_71009CEA00 and
     // fn_71009CE380 call it; inferred ResumePausedPending, the name is not the original's).
     void fn_71009E30C0(TUnk_E58508* in_pAction);
