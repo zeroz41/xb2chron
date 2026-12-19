@@ -931,14 +931,15 @@ struct TUnk_1CBAC8List {
 struct TUnk_A4ACF0Params {
     // The callers' stores: everything 0 but the forward flags (1) and m_bAllowKick.
     TUnk_A4ACF0Params()
-        : m_pGameObj(0), m_pLimiters(0), m_pFromNode(0), m_pVoice(0), m_uKickArg(0), m_uForwardFlags(1),
+        : m_pGameObj(0), m_pLimiters(0), m_pFromNode(0), m_pVoice(0), m_fPriority(0), m_uForwardFlags(1),
           m_uNumKicked(0), m_bMaxConsidered(false), m_bAllowKick(true) {}
 
     TUnk_A70410* m_pGameObj;       // +0x0: the voice's game object (the bodies key their counts on it)
     TUnk_1CBAC8List* m_pLimiters;  // +0x8: the voice's limiters (fn_7100A524C0 adds to it; null from slot 38's caller)
     TUnk_A4BE10* m_pFromNode;      // +0x10: the node that hands the record on (null from the voice)
     TUnk_E5BE80* m_pVoice;         // +0x18 (role unproven)
-    AkUInt32 m_uKickArg;           // +0x20: fn_7100A94040's first argument (role unproven)
+    // +0x20: fn_7100A94040's first argument; TUnk_1CBA30::fn_7100A933F0 stores the new voice's priority (a float).
+    AkReal32 m_fPriority;
     // +0x24: bit 0: hand the record to the output bus too (each node clears it for the bus; role unproven).
     AkUInt16 m_uForwardFlags;
     AkUInt16 m_uNumKicked;  // +0x26: fn_7100A522A0 / fn_7100A524C0 count up after fn_7100A94040 (role unproven)
@@ -1622,6 +1623,10 @@ public:
     void fn_7100A4B890(AkReal32 in_fPriority, TUnk_E5BE80* in_pVoice);
     // Removes a voice (the voice's fn_7100A45F40 calls it for each of its limiters).
     void fn_7100A4B700(TUnk_E5BE80* in_pVoice);
+    // With a most set (m_uMaxVoices), walks the voices past it and makes them virtual or stops them (the voices'
+    // fn_7100A45B40; fn_7100A94BA0 calls it for each limiter of TUnk_1CBA30::s_limiters every frame; not written,
+    // role inferred).
+    void fn_7100A4BC60();
 
     // +0x0: its voices, sorted by their priority key (+0x308..+0x313 of the voice; fn_7100A4B700's binary search);
     // the constructor empties it. Role name, not the original's.

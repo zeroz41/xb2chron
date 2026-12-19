@@ -666,6 +666,21 @@ void TUnk_E61558::fn_7100B64990(AkUInt32 size) {
     m_cachingBufferSize = bufferSize > 0x800 ? bufferSize : 0x800;
 }
 
+// B67680 (TUnk_E613F8::fn_7100B67680, inferred UpdateTaskStatus): the final status test is `orr w8, w8, #2; cmp w8, #2`
+// in the original; it matches only with compiler rule no_setcc_or_and_not_fold (LLVM 21+ folds (X|C)!=C to (X&~C)!=0).
+void TUnk_E613F8::fn_7100B67680(AKRESULT result) {
+    if (result == AK_Success) {
+        if (m_isFirstTransfer == true) {
+            m_position = m_position + m_bufferSize;
+            fn_7100B66DD0(TUnk_StmStatusCompleted, AK_Success);
+        }
+    } else {
+        fn_7100B66DD0(result == AK_Cancelled ? TUnk_StmStatusCancelled : TUnk_StmStatusError, result);
+    }
+    if (m_status != TUnk_StmStatusIdle && m_status != TUnk_StmStatusPending)
+        m_device->fn_7100B6BDD0(this);
+}
+
 void TUnk_E61558::fn_7100B67770() {
     AkAutoLock<CAkLock> lock(m_lockStatus);
     fn_7100B68530(AK_Fail);

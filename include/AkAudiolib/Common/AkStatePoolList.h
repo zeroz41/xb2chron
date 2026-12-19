@@ -67,6 +67,20 @@ struct AkStatePoolList {
             FreeItem(pItem);
         }
     }
+    // Takes the first item out and frees it; AK_Fail when the list is empty (inferred the SDK's CAkList2::RemoveFirst;
+    // the voice renderer's command loop, TUnk_1CBA30::fn_7100A947E0, inlines it).
+    AKRESULT RemoveFirst() {
+        ListItem* pItem = m_pFirst;
+        if (!pItem) {
+            return AK_Fail;
+        }
+        m_pFirst = pItem->pNextItem;
+        if (m_pLast == pItem) {
+            m_pLast = 0;
+        }
+        FreeItem(pItem);
+        return AK_Success;
+    }
     // Out of line in the original (fn_7100A897E0, fn_7100A89920).
     void Term();
     // The end of Term(): frees the extra items of the free list and the pool block (role name).

@@ -1290,7 +1290,9 @@ public:
     AkUInt8 m_bWaitBuffering : 1;
     AkUInt8 m_eOffsetState : 2;   // 1 once the offsets are set (the name is not the original's)
     AkUInt8 m_bOffsetsStale : 1;  // +0x306 bit 0: cleared when the offsets are set (the name is not the original's)
-    AkUInt8 pad_306_1 : 1;
+    // +0x306 bit 1: TUnk_1CBA30::fn_7100A933F0 lets the nodes kick other voices for this one only while it is clear
+    // (role unproven; the name is not the original's).
+    AkUInt8 m_bNoKick : 1;
     // +0x306 bit 2: fn_7100A45F40 counts each limiter's m_uCountedVoices down when set (role unproven; the name is not
     // the original's).
     AkUInt8 m_bCountedInLimiters : 1;
