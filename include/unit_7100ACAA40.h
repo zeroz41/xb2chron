@@ -64,8 +64,9 @@ public:
         }
         return nullptr;
     }
-    // Sets the input (inferred Connect). Body fn_7100ACADC0.
-    virtual void fn_7100ACD490(TUnk_ACADC0* in_pInput) { m_pInput = in_pInput; }
+    // Sets the input (inferred Connect). Body fn_7100ACADC0, out of line: TUnk_E5F870::fn_7100AC86E0 calls it
+    // directly on its pass-through node.
+    virtual void fn_7100ACD490(TUnk_ACADC0* in_pInput);
 
     void fn_7100ACADD0();  // clears the input (inferred Disconnect)
 

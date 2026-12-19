@@ -9,6 +9,7 @@
 #include "unit_7100A6FA10.h"  // g_fVolumeThreshold, g_fVolumeThresholdDB
 #include "unit_7100A70AE0.h"  // fn_7100A7B080
 #include "unit_7100ACD620.h"  // fn_7100AD0670
+#include "unit_71009D4A80.h"  // TUnk_E58100, TUnk_D9B00Out
 #include "AK/Tools/Common/AkMath.h"  // AkClamp, IsValidFloatInput, dBToLin, FastdBToLin
 #include <float.h>  // FLT_MAX
 #include <string.h>
@@ -192,6 +193,15 @@ const TUnk_E5E928Params* TUnk_E57D28::fn_71009D0CD0(AkUInt32 in_id) {
     return fn_7100A96BA0(in_id);
 }
 
+AKRESULT TUnk_E57D28::fn_71009D0CE0(const TUnk_D9B00Out& in_pair, AkReal32& out_fAzimuth, AkReal32& out_fElevation) {
+    TUnk_E58100* pListener = TUnk_E58100::fn_71009D4E50(in_pair.m_listenerID);
+    if (!pListener) {
+        return AK_Fail;
+    }
+    pListener->fn_71009D94C0(in_pair, out_fAzimuth, out_fElevation);
+    return AK_Success;
+}
+
 // A standard configuration with one pair of surround speakers has it read as the side pair: back left / right (mask
 // 0x30) dropped for side left / right (0x600). Inferred the SDK's BackToSideChannels; the name is not the original's.
 static AkChannelConfig ReadBackPairAsSide(AkChannelConfig in_config) {
@@ -255,6 +265,35 @@ AK::IAkGlobalPluginContext* fn_71009D2040() {
 
 void fn_71009D11F0(AkUInt64 in_uSeed) {
     g_akRandomSeed = in_uSeed;
+}
+
+// The stores' order is the one that merges and pairs them as the original does (+0x80 with +0x84, +0x98 with +0xA0).
+void fn_71009D1490(TUnk_1CA690& out_settings) {
+    out_settings.pfnAssertHook = NULL;
+    out_settings.uMaxNumPaths = 255;
+    out_settings.uMsgQueueSize = 0x40000;
+    out_settings.bBankMgrFlag = false;
+    out_settings.uNumRefillsInVoice = 1;
+    out_settings.uNumSamplesPerFrame = 512;
+    out_settings.uMonitorQueuePoolSize = 0x100000;
+    out_settings.uCpuMonitorQueueMaxSize = 0x800000;
+    out_settings.bUseSoundBankMgrThread = true;
+    out_settings.bUseAudioThread = true;
+    out_settings.uMaxHardwareTimeoutMs = 1000;
+    out_settings.BGMCallback = NULL;
+    out_settings.BGMCallbackCookie = NULL;
+    out_settings.szPluginDLLPath = NULL;
+    out_settings.fGameUnitsToMeters = 1.0f;
+    out_settings.eFloorPlane = 0;
+    out_settings.uBankReadBufferSize = 0x8000;
+    out_settings.fDebugOutOfRangeLimit = 16.0f;
+    out_settings.bOfflineRendering = false;
+    out_settings.bDebugOutOfRangeCheckEnabled = false;
+    out_settings.fnProfilerPushTimer = NULL;
+    out_settings.fnProfilerPopTimer = NULL;
+    out_settings.fnProfilerPostMarker = NULL;
+    fn_7100AD0300(out_settings.settingsMainOutput);
+    fn_7100A21190(out_settings.settingsJobManager);
 }
 
 void fn_71009D1FF0(TUnk_1CB120& out_settings) {
@@ -382,6 +421,28 @@ void fn_71009D33D0(AkUInt32 in_bankID, const void* in_pInMemoryBankPtr, AKRESULT
                    TUnk_9D33D0SyncCaller* in_pCookie) {
     in_pCookie->m_eResult = in_eLoadResult;
     nn::os::SignalEvent(&in_pCookie->m_hEvent);
+}
+
+int fn_71009D2FC0(unsigned int eventId, unsigned long gameObject, int positionMs, bool seekToNearestMarker,
+                  unsigned int playingId) {
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    TUnk_E5A598* pEvent = g_pIndex->m_items[2].fn_71009E04C0<TUnk_E5A598>(eventId);
+    if (pEvent) {
+        AkUInt16 uSize = fn_71009DC0F0();
+        TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(40, uSize);
+        pItem->seekOnEvent.gameObjID = gameObject;
+        pItem->seekOnEvent.pEvent = pEvent;
+        pItem->seekOnEvent.eventID = eventId;
+        pItem->seekOnEvent.playingID = playingId;
+        pItem->seekOnEvent.bIsPercent = false;
+        pItem->seekOnEvent.iPosition = positionMs;
+        pItem->seekOnEvent.bSeekToNearestMarker = seekToNearestMarker;
+        g_pAudioMgr->FinishQueueWrite();
+        return AK_Success;
+    }
+    return AK_IDNotFound;
 }
 
 int fn_71009D3180(const char* eventName, unsigned long gameObject, int positionMs, bool seekToNearestMarker,

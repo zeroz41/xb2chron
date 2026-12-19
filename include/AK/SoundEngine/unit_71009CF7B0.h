@@ -21,6 +21,13 @@ int fn_71009D33E0(const char* name, unsigned int& bankId, int bankType);
 // when it finishes (inferred AK::SoundEngine::LoadBank, the asynchronous form; fw::SoundLibrary::fn_710072CC40)
 int fn_71009D35C0(const char* name, void (*callback)(unsigned int, const void*, int, void*), void* cookie,
                   unsigned int& bankId, int bankType);
+// starts loading a bank by its id; the callback as fn_71009D35C0's (inferred AK::SoundEngine::LoadBank by id, the
+// asynchronous form; caller fn_710072D640)
+int fn_71009D3780(unsigned int bankId, void (*callback)(unsigned int, const void*, int, void*), void* cookie,
+                  int bankType);
+// unloads a bank by its id and memory at once (inferred AK::SoundEngine::UnloadBank, the synchronous form: the bank
+// manager's sync caller and the default bank callback; callers fn_710072D640, fw::SoundLibrary::fn_710072E1C0)
+int fn_71009D3820(unsigned int bankId, const void* memory, int bankType);
 // starts unloading a bank by its id (and memory, null for a file bank); the callback as fn_71009D35C0's (inferred
 // AK::SoundEngine::UnloadBank, the asynchronous form; fw::SoundLibrary::fn_710072D040)
 int fn_71009D3920(unsigned int bankId, const void* memory, void (*callback)(unsigned int, const void*, int, void*),

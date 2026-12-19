@@ -239,7 +239,7 @@ void TUnk_A56450::fn_7100A57000(AkUInt32 in_playingID) {
     m_lock.Unlock();
 }
 
-void TUnk_A56450::fn_7100A57760(AkUInt32 in_playingID) {
+void TUnk_A56450::fn_7100A57760(AkUInt32 in_playingID, AkUInt32 /*in_nodeID*/) {
     m_lock.Lock();
     TUnk_A567A0* pItem = Exists(in_playingID);
     if (pItem && pItem->m_pfnCallback && (pItem->m_uRegisteredNotif & 0x20)) {

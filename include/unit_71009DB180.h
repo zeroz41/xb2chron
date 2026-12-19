@@ -405,6 +405,18 @@ struct TUnk_1CA618MsgPluginCustomData {
     void* pData;            // +0x1C
     AkUInt32 uSizeInBytes;  // +0x24
 };
+// Type 40: seeks an event's sounds on a game object (inferred SeekOnEvent with a position in milliseconds; the event
+// keeps the reference its lookup took).
+class TUnk_E5A598;  // unit_7100A02D00.h
+struct TUnk_1CA618MsgSeekOnEvent {
+    AkUInt64 gameObjID;              // +0x4
+    TUnk_E5A598* pEvent;             // +0xC
+    AkUInt32 eventID;                // +0x14
+    AkInt32 iPosition;               // +0x18
+    AkUInt32 playingID;              // +0x1C
+    AkUInt16 bIsPercent;             // +0x20
+    AkUInt16 bSeekToNearestMarker;   // +0x22
+};
 struct TUnk_1CA618Msg {
     AkUInt16 uSize;  // +0x0
     AkUInt16 uType;  // +0x2
@@ -423,6 +435,7 @@ struct TUnk_1CA618Msg {
         TUnk_1CA618MsgPluginCustomData pluginCustomData;
         TUnk_1CA618MsgUnloadSlot unloadSlot;
         TUnk_1CA618MsgOutputSettings outputSettings;
+        TUnk_1CA618MsgSeekOnEvent seekOnEvent;
     };
 };
 #pragma pack(pop)

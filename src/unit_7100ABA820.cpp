@@ -360,6 +360,30 @@ AkInt32 TUnk_E5F870::fn_7100ACEA10(AkReal32 in_fDistance) {
     return pVoice->fn_7100A45320(in_fDistance);
 }
 
+void TUnk_E5F870::fn_7100AC88A0(AkUInt32 in_uID) {
+    if (in_uID == (AkUInt32)-1 || m_eReleaseState == 0) {
+        return;
+    }
+    bool bExists;
+    TUnk_A4AA70Result fxDesc;
+    fxDesc.m_pObject = 0;
+    TUnk_E5BE80* pCtx = m_pSource->m_pCtx;
+    pCtx->m_pNode->fn_7100A4AA70(in_uID, fxDesc, pCtx->m_rtpcKey.GameObj());
+    AkUInt8 uKey = (AkUInt8)in_uID;
+    OutputEntry* pEntry;
+    if (fxDesc.m_pObject) {
+        pEntry = m_outputs.Set(uKey, &bExists);
+    } else {
+        pEntry = m_outputs.Exists(uKey);
+    }
+    if (pEntry) {
+        fn_7100AC89C0(pEntry - m_outputs.m_pItems, fxDesc);
+    }
+    if (fxDesc.m_pObject) {
+        fxDesc.m_pObject->Release();
+    }
+}
+
 void TUnk_E5F870::fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue) {
     OutputEntry* pEntry = m_outputs.Exists((AkUInt8)in_uID);
     if (pEntry && pEntry->m_pOutput) {
@@ -386,6 +410,53 @@ void TUnk_E5F870::fn_7100AC86C0() {
 
 void TUnk_E5F870::fn_7100AC86D0() {
     fn_7100AB8000();
+}
+
+// Hands the voice over to its next source: the first node of the chain takes it as its input, the labels of the
+// pending markers become the voice's own (the old source's buffers go away), the old source is stopped and deleted
+// (inferred the SDK's CAkVPLSrcCbxNode::SwitchToNextSrc).
+void TUnk_E5F870::fn_7100AC86E0() {
+    if (m_pPitchNode) {
+        m_pPitchNode->fn_7100ACB950(m_pNextSource);
+    } else {
+        bool bConnected = false;
+        for (AkUInt32 i = 0; i < m_outputs.m_uLength; ++i) {
+            TUnk_E5FA68* pNode = m_outputs.m_pItems[i].m_pOutput;
+            if (pNode) {
+                pNode->fn_7100ACD490(m_pNextSource);
+                bConnected = true;
+                break;
+            }
+        }
+        if (!bConnected) {
+            m_passThrough.fn_7100ACD490(m_pNextSource);
+        }
+    }
+    for (AkInt32 i = 0; i < (AkInt32)m_markers.m_uLength; ++i) {
+        TUnk_A56450::MarkerNotification& notif = m_markers.m_pItems[i];
+        if (notif.marker.strLabel && !notif.bLabelOwned) {
+            // The size goes through a second reference to the marker (the original keeps two address registers).
+            TUnk_A56450::Marker& marker = m_markers.m_pItems[i].marker;
+            char* pLabel = static_cast<char*>(fn_710096C370(5, marker.dwLabelSize));
+            if (pLabel) {
+                memcpy(pLabel, notif.marker.strLabel, marker.dwLabelSize);
+                m_markers.m_pItems[i].bLabelOwned = true;
+            } else {
+                marker.dwLabelSize = 0;
+            }
+            notif.marker.strLabel = pLabel;
+        }
+    }
+    m_pSource->fn_7100ACD170(0);
+    if (m_pSource) {
+        AkDelete(5, m_pSource);
+    }
+    m_pSource = m_pNextSource;
+    m_pCtx = m_pSource->m_pCtx;
+    m_pNextSource = 0;
+    m_pSource->fn_7100ACD1F0();
+    m_voiceNode.m_pCtx = m_pSource->m_pCtx;
+    m_voiceNode.m_pCtx->m_bNoKick = false;
 }
 
 void TUnk_E5F870::fn_7100AC76B0() {
@@ -482,6 +553,64 @@ void TUnk_E5F870::fn_7100AC5570() {
     }
     m_pSource->fn_7100ACD1F0();
     m_eReleaseState = 1;
+}
+
+TUnk_AC3DC0* TUnk_AC3DC0Item::fn_7100AC23E0() {
+    TUnk_AC3DC0* pMeter = m_pMeter;
+    AkUInt8 eFlags = m_eMeteringFlags;
+    if (pMeter) {
+        if (eFlags == pMeter->m_eMeteringFlags) {
+            // The meter's layout is read before the item's (the original's load order).
+            AkUInt32 uMeterConfig = pMeter->m_channelConfig.Serialize();
+            if (m_channelConfig.Serialize() == uMeterConfig) {
+                return pMeter;
+            }
+        }
+        AkDelete(5, pMeter);
+        eFlags = m_eMeteringFlags;
+        m_pMeter = 0;
+    }
+    if (!eFlags) {
+        return 0;
+    }
+    m_pMeter = AkNew(5, TUnk_AC3DC0(m_channelConfig));
+    if (m_pMeter) {
+        if (m_pMeter->fn_7100AC3F00(g_uSampleRate, m_eMeteringFlags) == AK_Success) {
+            return m_pMeter;
+        }
+        if (m_pMeter) {
+            AkDelete(5, m_pMeter);
+        }
+    }
+    m_pMeter = 0;
+    return 0;
+}
+
+AKRESULT TUnk_E5F870::fn_7100AC55F0(TUnk_E5BE80* in_pCtx) {
+    AKRESULT eResult = m_pSource->fn_7100ACD560();
+    if (eResult == AK_FormatNotReady) {
+        if ((AkInt32)in_pCtx->m_uSeekPosition >= 0 || m_pSource->m_bWaitBuffering) {
+            return AK_FormatNotReady;
+        }
+    } else if (eResult == AK_Success) {
+        // The voice must not seek past what one frame plus the refills cover at its rate (rounded).
+        AkReal32 fRate = in_pCtx->GetRate();
+        AkInt32 iSeekPosition = in_pCtx->m_uSeekPosition;
+        AkReal32 fLookAhead = fRate * (AkReal32)((1 + g_initSettings.uNumRefillsInVoice) * (AkUInt16)g_uNumSamplesPerFrame);
+        AkInt32 iLookAhead = (AkInt32)(fLookAhead + (fLookAhead > 0.0f ? 0.5f : -0.5f));
+        if (iSeekPosition >= iLookAhead) {
+            return AK_FormatNotReady;
+        }
+        if (iSeekPosition >= 0 || m_pSource->m_bWaitBuffering) {
+            return AK_Success;
+        }
+    } else {
+        return AK_Fail;
+    }
+    m_bStarved = true;
+    TUnk_E5BE80* pVoice = static_cast<TUnk_E5BE80*>(m_pCtx);
+    g_pPlayingIdRegistry->fn_7100A57760(pVoice->GetPlayingID(), pVoice->fn_71009FAC30());
+    return eResult;
 }
 
 void TUnk_E5F870::fn_7100AC5730() {
@@ -733,6 +862,19 @@ void TUnk_E5F358::fn_7100ABCA60(bool in_bValue) {
         m_pCtx->m_fStoppedValue = 101.0f;
 }
 
+void TUnk_E5F358::fn_7100ABCC80() {
+    for (AkUInt32 i = 0; i < m_entries.m_uLength; ++i) {
+        TUnk_E5F358Key key = m_entries.m_pItems[i].m_key;
+        TUnk_ABBAA0* pEffect = m_entries.m_pItems[i].m_pEffect;
+        if (!key.m_bFlag && pEffect && pEffect->fn_7100ABC140(key.m_uIndex, this)) {
+            m_bSwitchChanged = true;
+        }
+    }
+    if (m_bSwitchChanged && m_pCtx) {
+        m_pCtx->m_fStoppedValue = 101.0f;
+    }
+}
+
 void TUnk_E5F358::fn_7100ABCAB0(AkUInt8 in_uIndex, bool in_bValue) {
     fn_7100ABCAC0(in_uIndex, in_bValue);
 }
@@ -822,6 +964,22 @@ AKRESULT TUnk_ABBAA0::fn_7100ABC0D0() {
         m_bMediaReady = true;
     }
     return eResult;
+}
+
+bool TUnk_ABBAA0::fn_7100ABC140(AkUInt32 in_uIndex, TUnk_E5F358* in_pNode) {
+    AkUInt16 uOldBypass = m_uBypass;
+    TUnk_A4AA70Result fxDesc;
+    fxDesc.m_pObject = 0;
+    in_pNode->m_output.fn_7100A2AA60(in_uIndex, fxDesc);
+    AkUInt16 uNewBypass = fxDesc.m_pObject ? fxDesc.m_uValue : 0;
+    m_uBypass = uNewBypass;
+    if (uNewBypass) {
+        fn_7100ABB440();
+    }
+    if (fxDesc.m_pObject) {
+        fxDesc.m_pObject->Release();
+    }
+    return (uOldBypass != 0) ^ (uNewBypass != 0);
 }
 
 TUnk_ABBAA0Item::~TUnk_ABBAA0Item() {

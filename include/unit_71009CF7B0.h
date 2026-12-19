@@ -10,6 +10,8 @@
 #include "unit_7100A5A300.h"  // TUnk_A5B150
 #include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_ThreadProperties
 #include "nn/os.h"  // nn::os::EventType
+#include "unit_7100A227E0.h"  // TUnk_A22960 (the output settings)
+#include "AkAudiolib/Common/AkHashTable.h"  // TUnk_1CAD68 (the job pool settings)
 
 // Wwise (Audiokinetic) data of unit_71009CF7B0 with no symbols.
 
@@ -66,27 +68,33 @@ extern TUnk_E602B8* g_pPlatformContext;
 
 // The engine's init settings (0xB0 bytes; inferred AkInitSettings): only the fields read so far.
 struct TUnk_1CA690 {
-    AkUInt8 pad_0[0xC];
+    // +0x0: cleared by default (fn_71009D1490; inferred pfnAssertHook)
+    void (*pfnAssertHook)(const char* in_pszExpression, const char* in_pszFileName, int in_lineNumber);
+    AkUInt32 uMaxNumPaths;  // +0x8: 255 by default (inferred)
     // +0xC: the bytes of the audio manager's message queue (fn_71009DC1E0 allocates them; inferred uCommandQueueSize)
     AkUInt32 uMsgQueueSize;
     bool bBankMgrFlag;  // +0x10: what the bank manager's game-sync member keeps (role unproven)
-    AkUInt8 pad_11[0x7];
+    // +0x14: the extra frames a voice buffers ahead (TUnk_E5F870::fn_7100AC55F0 waits for one frame plus this many;
+    // inferred uNumRefillsInVoice); 1 by default
+    AkUInt32 uNumRefillsInVoice;
     // +0x18: the samples of one audio frame (fn_7100AD0310 hands it to the buffer settings fn_7100A6D590; inferred
     // uNumSamplesPerFrame)
     AkUInt32 uNumSamplesPerFrame;
-    AkUInt8 pad_1C[0x14];
-    // +0x30: the main output's speaker setup (fn_7100AD0370 acquires device notifications for a configuration type
-    // above 3 or an invalid one; inferred settingsMainOutput.channelConfig)
-    AkChannelConfig mainOutputChannelConfig;
-    AkUInt8 pad_34[0x2C];
+    AkUInt32 uMonitorQueuePoolSize;    // +0x1C: 1 MB by default (inferred)
+    AkUInt32 uCpuMonitorQueueMaxSize;  // +0x20: 8 MB by default (inferred)
+    // +0x24: the main output's settings (fn_7100AD0300 gives their defaults; inferred settingsMainOutput). Its channel
+    // configuration (+0x30): fn_7100AD0370 acquires device notifications for a configuration type above 3 or an
+    // invalid one.
+    TUnk_A22960 settingsMainOutput;
+    // +0x38: the job pool's settings (fn_7100A21190 gives their defaults; inferred settingsJobManager)
+    TUnk_1CAD68 settingsJobManager;
     // +0x60: how long the audio manager waits without buffers before resetting the output (its starvation check
     // compares the elapsed milliseconds; inferred uMaxHardwareTimeoutMs)
     AkUInt32 uMaxHardwareTimeoutMs;
-    AkUInt8 pad_64[0x1];
+    bool bUseSoundBankMgrThread;  // +0x64: set by default (inferred)
     // +0x65: the engine performs on its own audio thread (fn_71009DCA00 wakes it, else performs in the caller;
     // fn_71009E3800 stops it; inferred bUseLEngineThread)
     bool bUseAudioThread;
-    AkUInt8 pad_66[0x2];
     // +0x68: called with the new state when the background music is muted or unmuted, with +0x70 (fn_7100A02340 /
     // fn_7100A02420; inferred BGMCallback and BGMCallbackCookie)
     void (*BGMCallback)(bool in_bBackgroundMusicMuted, void* in_pCookie);
@@ -94,14 +102,21 @@ struct TUnk_1CA690 {
     // +0x78: the plug-in folder (the lower engine's init fn_7100A0CA80 replaces it with a pool-0 copy ending in '/',
     // which its term fn_7100A0D1F0 gives back; inferred szPluginDLLPath)
     char* szPluginDLLPath;
-    AkUInt8 pad_80[0x4];
+    AkUInt32 eFloorPlane;  // +0x80: 0 by default (inferred)
     // +0x84: the game units in one meter (the spatial-audio code divides distances by it: fn_7100AFBA60 turns a
     // distance into centimetres with it, fn_7100AFB940 scales a log10 term; inferred fGameUnitsToMeters)
     AkReal32 fGameUnitsToMeters;
     // +0x88: the least bytes of each half of the bank reader's read buffer (TUnk_9F8B00 allocates twice the larger
     // of it and the stream's block size; inferred uBankReadBufferSize)
     AkUInt32 uBankReadBufferSize;
-    AkUInt8 pad_8C[0x24];
+    AkReal32 fDebugOutOfRangeLimit;       // +0x8C: 16 by default (inferred)
+    bool bDebugOutOfRangeCheckEnabled;    // +0x90: read by fn_71009D1520 (inferred)
+    bool bOfflineRendering;               // +0x91: read by fn_71009D1520 (inferred)
+    // +0x98..+0xB0: three pointers cleared by default and read nowhere found (inferred: the SDK's profiler hooks
+    // fnProfilerPushTimer, fnProfilerPopTimer, fnProfilerPostMarker)
+    void* fnProfilerPushTimer;
+    void* fnProfilerPopTimer;
+    void* fnProfilerPostMarker;
 };
 
 // The engine's platform init settings (0xF8 bytes; inferred AkPlatformInitSettings): only the fields read so far.
@@ -179,7 +194,7 @@ public:
                                AkReal32* out_pVolumes);
     virtual AKRESULT fn_71009D0A20(void* in_pArg1, AkUInt64 in_uArg2, AkUInt64 in_uArg3, void* in_pArg4);
     virtual const TUnk_E5E928Params* fn_71009D0CD0(AkUInt32 in_id);
-    virtual AKRESULT fn_71009D0CE0(void* in_pArg1, void* in_pArg2, void* in_pArg3);
+    virtual AKRESULT fn_71009D0CE0(const TUnk_D9B00Out& in_pair, AkReal32& out_fAzimuth, AkReal32& out_fElevation);
     virtual const TUnk_1CB120* fn_71009CF6F0() const;
     virtual const TUnk_1CA690* fn_71009CF700() const;
     virtual AKRESULT fn_71009CFCD0(TUnk_9CFCD0& out_audioSettings) const;
@@ -207,7 +222,9 @@ public:
     // ComputeSpeakerVolumesDirect).
     virtual void fn_71009D0D50(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
                                AkReal32 in_fCenterPerc, AkReal32* out_pVolumes);
-    virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4);
+    virtual AKRESULT fn_71009D0DC0(AkUInt32 in_rtpcID, AkReal32 in_value, AkUInt64 in_gameObjectID,
+                                   AkInt32 in_uValueChangeDuration, AkInt32 in_eFadeCurve,
+                                   bool in_bBypassInternalValueInterpolation);
     virtual void* fn_71009D0F40();
     virtual void fn_71009D0F50();
 };
@@ -1483,10 +1500,18 @@ struct TUnk_9D33D0SyncCaller {
     AKRESULT m_eResult;            // +0x0
     nn::os::EventType m_hEvent;    // +0x8
 };
+// The bank callback the synchronous bank calls pass (lbl_71011CAA30; the engine's init fn_71009D1520 sets it; proposed
+// name g_pDefaultBankCallback, not the original's).
+extern TUnk_9F0040NotifyFunc g_pDefaultBankCallback;
 // The bank callback of the synchronous calls: stores the result and signals the caller (inferred the SDK's
 // DefaultBankCallbackFunc).
 void fn_71009D33D0(AkUInt32 in_bankID, const void* in_pInMemoryBankPtr, AKRESULT in_eLoadResult,
                    TUnk_9D33D0SyncCaller* in_pCookie);
+
+// The default init settings (the output's and the job pool's from fn_7100AD0300 / fn_7100A21190; fn_71009D1200 inlines
+// it without settings; inferred AK::SoundEngine::GetDefaultInitSettings, fn_710072EA60 calls it before the engine's
+// init).
+void fn_71009D1490(TUnk_1CA690& out_settings);
 
 // The default platform init settings (fn_7100AD0220 fills them; inferred
 // AK::SoundEngine::GetDefaultPlatformInitSettings; fn_710072EA60 calls it before the engine's init).

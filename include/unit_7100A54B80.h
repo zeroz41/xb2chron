@@ -242,7 +242,8 @@ public:
     // Calls the client back with type 0x80 when it asked for it and has a callback.
     void fn_7100A57000(AkUInt32 in_playingID);
     // Calls the client back with type 0x20 when it has a callback and asked for it (inferred NotifyStarvation).
-    void fn_7100A57760(AkUInt32 in_playingID);
+    // in_nodeID is the voice's node (TUnk_9FA300::fn_71009FAC30; TUnk_E5F870::fn_7100AC55F0 passes it); unused here.
+    void fn_7100A57760(AkUInt32 in_playingID, AkUInt32 in_nodeID);
     // Calls the client back with type 0x40 when it asked for it and has a callback; returns the client's choice
     // through io_uSelection and io_uItemDone (inferred NotifyMusicPlaylistSelect).
     void fn_7100A57100(AkUInt32 in_playingID, AkUInt32 in_playlistID, AkUInt32 in_uNumPlaylistItems,

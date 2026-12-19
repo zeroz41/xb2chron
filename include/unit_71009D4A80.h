@@ -42,7 +42,10 @@ struct TUnk_D9B00Out {
     AkReal32 m_fListenerAngle;
     AkUInt8 pad_3C[0x24];
     AkReal32 m_fScaling;       // +0x60: the scaling fn_71009D9730 applied
-    AkUInt8 pad_64[0x14];
+    AkUInt8 pad_64[0xC];
+    // +0x70: the listener's game object id (TUnk_E57D28::fn_71009D0CE0 looks its listener component up by it;
+    // inferred m_uListenerID)
+    AkUInt64 m_listenerID;
 };
 
 // A listener's state as TUnk_9FA300::fn_71009FAD60 hands it out: the transform, a scaling and a flag (inferred: the

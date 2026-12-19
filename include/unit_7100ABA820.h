@@ -510,6 +510,9 @@ public:
     // fn_7100AC88A0 adds or removes the entry of in_uID (an id of -1 is ignored); fn_7100AC9320 sets in_uValue on
     // the entry of in_uID's output.
     void fn_7100AC88A0(AkUInt32 in_uID);
+    // fn_7100AC89C0 (1464 bytes; not written): builds or rebuilds the effect node of output entry in_uIndex from
+    // io_fxDesc (it makes TUnk_E5FB18 / TUnk_E5FBC8 / TUnk_E5FC78 nodes; role unproven).
+    void fn_7100AC89C0(AkUInt32 in_uIndex, TUnk_A4AA70Result& io_fxDesc);
     void fn_7100AC9320(AkUInt32 in_uID, AkUInt16 in_uValue);
     // fn_7100AC93A0: adds in_uDelta to that value instead (no caller found; role unproven).
     void fn_7100AC93A0(AkUInt32 in_uID, AkUInt16 in_uDelta);
@@ -578,8 +581,16 @@ public:
     // not written; role unproven).
     void fn_7100AC8380();
     // The lower engine's fn_7100A9B2C0 asks it whether the voice can start for in_pCtx: AK_FormatNotReady (63) while
-    // its first source waits, 1 to start, else 2 (320 bytes; not written; role unproven).
+    // its first source waits, 1 to start, else 2; a start before the voice's seek position reports it starved
+    // (g_pPlayingIdRegistry's fn_7100A57760; role unproven).
     AKRESULT fn_7100AC55F0(TUnk_E5BE80* in_pCtx);
+    // Hands the voice over to m_pNextSource (fn_7100AC7D00 calls it; inferred the SDK's
+    // CAkVPLSrcCbxNode::SwitchToNextSrc).
+    void fn_7100AC86E0();
+    // What the voice does with io_state when its current source ended (fn_7100AC7AC0, TUnk_E5F9F8::fn_7100ACAFE0):
+    // AK_NoMoreData until the next source can take over, then AK_DataReady / AK_DataNeeded (not written; role
+    // unproven).
+    AKRESULT fn_7100AC7D00(TUnk_ACD4B0State& io_state);
 
     // +0x68: the next voice of the list g_lengineVoicesNotConnected (inferred: the SDK's AkListBare item link
     // pNextItem; fn_7100A9B2C0 and fn_7100A22760 unlink through it).
@@ -613,10 +624,10 @@ public:
     AkUInt32 m_eVirtualQueueBehavior;
     AkUInt32 m_eBelowThresholdBehavior;
 
-private:
-    AkUInt8 pad_108_0 : 1;
-
 public:
+    // +0x108 bit 0: fn_7100AC55F0 sets it when it reports the voice starved (inferred; the name is not the
+    // original's).
+    AkUInt8 m_bStarved : 1;
     // +0x108 bit 1: fn_7100AC7780 sets it once it has built the voice's nodes, fn_7100AC91A0 clears it when it
     // releases them; fn_7100ACA140 sends nothing without it (role inferred; the name is not the original's).
     AkUInt8 m_bNodesBuilt : 1;
@@ -637,6 +648,11 @@ public:
     AkReal32 m_fLastMakeUpGainDB;
     AkReal32 m_fMakeUpGain;
 };
+
+// The voice's m_outputs Set has its one copy in unit_7100ACAA40 (fn_7100ACAA40, explicitly instantiated there);
+// fn_7100AC88A0 calls it out of line.
+extern template TUnk_E5F870::OutputEntry* LEngineKeyArray<TUnk_E5F870::OutputEntry, AkUInt8>::Set(AkUInt8 in_key,
+                                                                                                    bool* out_pbExists);
 
 // table lbl_7100E5F2C0+0x10 (abstract: slot 14 is pure; D2 fn_7100ABAEA0, D0 fn_7100ABAEE0): a mixing node over
 // TUnk_E5F250 with an output handle at +0x68 (destroyed by fn_7100A2A770). The name is not the original's.
@@ -919,9 +935,9 @@ public:
     // fn_7100ABB190 (not written): terms and frees input in_uIndex (its plug-in +0xA0, its context +0xA8, then the
     // input itself, pool 5) and moves the last input into its place; clears m_bCanProcessObjects.
     void fn_7100ABB190(AkUInt32 in_uIndex);
-    // fn_7100ABC140 (not written): what TUnk_E5F358's fn_7100ABCC80 asks each effect of its unflagged entries with
+    // fn_7100ABC140: what TUnk_E5F358's fn_7100ABCC80 asks each effect of its unflagged entries with
     // the entry's index and the node; true when the node has to be marked (role unproven).
-    bool fn_7100ABC140(AkUInt8 in_uIndex, TUnk_E5F358* in_pNode);
+    bool fn_7100ABC140(AkUInt32 in_uIndex, TUnk_E5F358* in_pNode);
     // fn_7100ABC0D0: once, fills the first input's context media from its parameters object (m_bMediaReady on
     // AK_Success); AK_Success when already done or without inputs or context (fn_7100ABBB40 calls it).
     AKRESULT fn_7100ABC0D0();
@@ -1058,15 +1074,55 @@ struct TUnk_E5F358List {
 // (roles inferred from fn_7100AC3F00; class/field names are not the original's).
 class TUnk_AC3DC0 {
 public:
+    // Inline in TUnk_AC3DC0Item::fn_7100AC23E0 (0x50 bytes from pool 5): nothing allocated, no flags yet.
+    TUnk_AC3DC0(AkChannelConfig in_channelConfig)
+        : m_pfPeak(0), m_pfTruePeak(0), m_pfMaxPeak(0), m_fKPower(0), m_channelConfig(in_channelConfig),
+          m_pTruePeakHistory(0), m_pfAmbisonicBuf(0), m_pKFilterState1(0), m_pKFilterState2(0), m_eMeteringFlags(0) {}
     ~TUnk_AC3DC0();  // fn_7100AC3DC0
+    // fn_7100AC3F00 (1416 bytes; not written): allocates the buffers in_eMeteringFlags asks for at in_uSampleRate and
+    // stores the flags at +0x48; AK_Success when all were allocated (role inferred).
+    AKRESULT fn_7100AC3F00(AkUInt32 in_uSampleRate, AkUInt8 in_eMeteringFlags);
     AkReal32* m_pfPeak;            // +0x0
     AkReal32* m_pfTruePeak;        // +0x8
     AkReal32* m_pfMaxPeak;         // +0x10
-    AkUInt8 pad_18[0x10];
+    // +0x18: fn_7100AC44A0 stores the K-weighted power it measures here (role inferred; the name is not the
+    // original's)
+    AkReal32 m_fKPower;
+
+private:
+    AkUInt8 pad_1C[4];
+
+public:
+    // +0x20: the channel layout it meters (fn_7100AC3F00 sizes the buffers by its channel count; the name is not the
+    // original's)
+    AkChannelConfig m_channelConfig;
+
+private:
+    AkUInt8 pad_24[4];
+
+public:
     void* m_pTruePeakHistory;      // +0x28
     AkReal32* m_pfAmbisonicBuf;    // +0x30
     void* m_pKFilterState1;        // +0x38
     void* m_pKFilterState2;        // +0x40
+    // +0x48: what it meters (fn_7100AC3F00's flags: bit 0 peak, bit 2 ...; lead: the SDK's AkMeteringFlags; the name is
+    // not the original's)
+    AkUInt8 m_eMeteringFlags;
+
+private:
+    AkUInt8 pad_49[7];
+};
+
+// A 16-byte value of the meter table at +0x100 of the mixing node (made zeroed by fn_7100AC1520): what to meter and
+// the meter made for it (lead: the SDK's bus metering context holder). The name is not the original's.
+struct TUnk_AC3DC0Item {
+    // fn_7100AC23E0: the meter for m_eMeteringFlags and m_channelConfig, made again (pool 5) when either changed;
+    // null without flags or when the meter cannot allocate (fn_7100AC1520 calls it; role inferred).
+    TUnk_AC3DC0* fn_7100AC23E0();
+
+    AkUInt8 m_eMeteringFlags;         // +0x0
+    AkChannelConfig m_channelConfig;  // +0x4
+    TUnk_AC3DC0* m_pMeter;            // +0x8
 };
 
 // The owner of a TUnk_E5F358's TUnk_AC3DC0 (inline in its destructor). The name is not the original's.

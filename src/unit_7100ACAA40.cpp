@@ -8,6 +8,10 @@
 template TUnk_E5F870::OutputEntry* LEngineKeyArray<TUnk_E5F870::OutputEntry, AkUInt8>::Set(AkUInt8 in_key,
                                                                                              bool* out_pbExists);
 
+void TUnk_ACADC0::fn_7100ACD490(TUnk_ACADC0* in_pInput) {
+    m_pInput = in_pInput;
+}
+
 void TUnk_ACADC0::fn_7100ACADD0() {
     m_pInput = nullptr;
 }

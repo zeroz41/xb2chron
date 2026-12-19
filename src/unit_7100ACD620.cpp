@@ -325,7 +325,7 @@ bool g_bOutputDeviceEventAcquired;
 inline TUnk_E602B8::TUnk_E602B8()
     : m_uChannelCount(nn::audio::GetActiveAudioDeviceChannelCountForOutput()), m_bNotified(false) {
     nn::audio::GetActiveAudioDeviceName(&m_deviceName);
-    AkChannelConfig config = g_initSettings.mainOutputChannelConfig;
+    AkChannelConfig config = g_initSettings.settingsMainOutput.m_channelConfig;
     AkUInt32 uType = config.eConfigType;
     if ((uType > 3 || (config.uNumChannels == 0 && uType != 3)) &&
         g_platformInitSettings.bOutputDeviceNotification == true) {

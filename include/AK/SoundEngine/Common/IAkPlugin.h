@@ -65,6 +65,7 @@ enum AKRESULT {
     // The node slot 37 answer the voice count passes up (TUnk_E59980::fn_7100A4ACF0 keeps an earlier failure over it);
     // the SDK's name for 80 (inferred).
     AK_MustBeVirtualized = 80,
+    AK_InvalidBankType = 100,  // a bank call's type other than 0, 30 or 31 (fn_71009D3780, fn_71009D3920)
     AK_NotInitialized = 102,  // the sound engine's calls before it runs (fn_71009CFCD0, fn_71009D2000)
     AK_FilePermissionError = 104,
     AK_FilePathTooLong = 108,
@@ -229,6 +230,7 @@ struct TUnk_1CB120;  // the platform init settings (lbl_71011CB120, 0xF8 bytes; 
 struct TUnk_E5E928Params;  // an index-12 object's parameters (unit_7100A96280.h; inferred AkAcousticTexture)
 class TUnk_A03900;  // a capture file (unit_7100A03900.h)
 struct TUnk_1CA690;  // the init settings (lbl_71011CA690, 0xB0 bytes; inferred AkInitSettings)
+struct TUnk_D9B00Out;  // an emitter-listener pair (unit_71009D4A80.h; inferred AkEmitterListenerPair)
 
 // The engine's audio settings as the global context's slot fn_71009CFCD0 fills them (inferred SDK AkAudioSettings:
 // frames per buffer, then the sample rate). The name is not the original's.
@@ -589,7 +591,8 @@ public:
                                AkReal32* out_pVolumes) = 0;  // ComputeAmbisonicsEncoding (sin/cos of both angles in the callee)
     virtual AKRESULT fn_71009D0A20(void* in_pArg1, AkUInt64 in_uArg2, AkUInt64 in_uArg3, void* in_pArg4) = 0;
     virtual const TUnk_E5E928Params* fn_71009D0CD0(AkUInt32 in_id) = 0;  // GetAcousticTexture (inferred)
-    virtual AKRESULT fn_71009D0CE0(void* in_pArg1, void* in_pArg2, void* in_pArg3) = 0;
+    // The pair's azimuth and elevation in its listener's frame (inferred ComputeSphericalCoordinates).
+    virtual AKRESULT fn_71009D0CE0(const TUnk_D9B00Out& in_pair, AkReal32& out_fAzimuth, AkReal32& out_fElevation) = 0;
     virtual const TUnk_1CB120* fn_71009CF6F0() const = 0;  // GetPlatformInitSettings
     virtual const TUnk_1CA690* fn_71009CF700() const = 0;  // GetInitSettings
     virtual AKRESULT fn_71009CFCD0(TUnk_9CFCD0& out_audioSettings) const = 0;  // GetAudioSettings
@@ -619,7 +622,11 @@ public:
     virtual AkUInt32 fn_71009D0A00() const = 0;  // the frames per buffer
     virtual void fn_71009D0D50(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
                                AkReal32* out_pVolumes) = 0;  // ComputeSpeakerVolumesDirect
-    virtual void fn_71009D0DC0(AkUInt32 in_uArg1, void* in_pArg2, AkUInt32 in_uArg3, void* in_pArg4) = 0;
+    // A game parameter's value for a game object (inferred SetRTPCValue: the same arguments as fn_71009CF980, applied
+    // at once through the switch manager instead of queued).
+    virtual AKRESULT fn_71009D0DC0(AkUInt32 in_rtpcID, AkReal32 in_value, AkUInt64 in_gameObjectID,
+                                   AkInt32 in_uValueChangeDuration, AkInt32 in_eFadeCurve,
+                                   bool in_bBypassInternalValueInterpolation) = 0;
     virtual void* fn_71009D0F40() = 0;
     virtual void fn_71009D0F50() = 0;
 };

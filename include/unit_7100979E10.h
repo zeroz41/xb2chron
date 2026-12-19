@@ -1158,6 +1158,9 @@ public:
 
     // The voice's playing id (m_userParams.m_uC; inferred the SDK's CAkPBI::GetPlayingID; the name is not the original's).
     AkUInt32 GetPlayingID() const { return m_userParams.m_uC; }
+    // The voice's rate (m_fRate; TUnk_E5F870::fn_7100AC55F0 scales its look-ahead frames by it; the name is not the
+    // original's).
+    AkReal32 GetRate() const { return m_fRate; }
 
 private:
     AkUInt8 pad_274[0x4];
