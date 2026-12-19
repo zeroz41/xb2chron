@@ -33,9 +33,51 @@ public:
     AKRESULT fn_7100AAEE20(AkUInt8* in_pBuffer, bool in_bPrefetch) override;  // fn_7100992F10
     AKRESULT fn_7100AAF4C0(AkUInt32 in_uSourceOffset, AkUInt32& out_uOffset) override;  // fn_71009933A0
 
+    // The handle's read callback (lbl_7100E56E40's first entry): copies up to in_nBytes from the read cursor,
+    // fetching the next stream buffer when the cursor is empty; OP_EREAD at the end or without data.
+    static int fn_7100991F40(TUnk_E56E60* in_pStream, unsigned char* out_pData, int in_nBytes);
     // The handle's tell and close callbacks.
     static AkUInt64 fn_7100992030(TUnk_E56E60* in_pStream);
     static int fn_7100992040(TUnk_E56E60* in_pStream);
+    // Opens the handle over the stream's data (with fn_7100992F60 as its seek when it opens) and moves to the voice's
+    // source offset; slot 13's step between starting the stream and fn_7100992BB0 (not written).
+    AKRESULT fn_7100992D40();
+    // The handle's seek callback (fn_7100992D40 sets it as the handle's seek, marking the handle seekable): the
+    // read offset for a zero move from the current position, else fn_71009934D0.
+    static int fn_7100992F60(TUnk_E56E60* in_pStream, opus_int64 in_offset, int in_whence);
+    // Moves the read position by in_offset from in_whence (SEEK_SET adds m_uDataStart; not written; only
+    // fn_7100992F60 calls it).
+    int fn_71009934D0(opus_int64 in_offset, int in_whence);
+
+    // Runs the handle's pending seek (m_uPendingSeek), feeding it stream buffers while it answers OP_EREAD (inline in
+    // slots 37 and 41; the name is not the original's).
+    AKRESULT SeekPending() {
+        AKRESULT eResult = AK_Success;
+        for (;;) {
+            int iResult = fn_71009B5820(m_pHandle, m_uPendingSeek);
+            if (iResult != OP_EREAD) {
+                eResult = AK_Fail;
+                if (iResult == 0) {
+                    m_uPendingSeek = -1;
+                    eResult = AK_Success;
+                }
+                return eResult;
+            }
+            m_bEndReached = false;
+            if (!m_bSkipRelease) {
+                m_pStream->fn_7100B68DB0();
+            } else {
+                m_bSkipRelease = false;
+            }
+            AKRESULT eRead = fn_7100AAED30();
+            if (eRead != AK_DataReady) {
+                if (eRead != AK_NoDataReady) {
+                    eResult = eRead;
+                }
+                return eResult;
+            }
+        }
+    }
 
     OggOpusFile* m_pHandle;  // +0xA0 (the name is not the original's)
     // +0xA8: a position for fn_71009B5820 on the handle, -1 for none; set to the base's +0x40 when looping (the

@@ -48,9 +48,156 @@ struct TUnk_MemBlock;
 struct TUnk_LowLevelTransfer;
 struct TUnk_StmMemView;
 
+// The I/O memory's free blocks, linked through their m_nextFree (inferred AkListBare with count and last policies;
+// the policies' members come first, as in TUnk_StmMemViewList). The names are not the original's.
+struct TUnk_MemBlockList {
+    AkUInt32 m_count = 0;
+    TUnk_MemBlock* m_last = nullptr;
+    TUnk_MemBlock* m_first = nullptr;
+
+    // appends a block (defined after TUnk_MemBlock)
+    void addLast(TUnk_MemBlock* block);
+    // takes the first block out (defined after TUnk_MemBlock)
+    void removeFirst();
+    // empties the list without freeing its blocks (inferred Term)
+    void term() {
+        m_count = 0;
+        m_last = nullptr;
+        m_first = nullptr;
+    }
+};
+
+// An array of blocks in pool 7 (items, length, reserved; inferred AkArray<AkMemBlock*> with a pool-7 allocator).
+// The names are not the original's.
+struct TUnk_MemBlockArray {
+    // grows the reserve by growBy: realloc when there are items, else a new array (inferred AkArray::GrowArray)
+    bool growArray(AkUInt32 growBy) {
+        AkUInt32 newReserve = m_reserved + growBy;
+        TUnk_MemBlock** newItems;
+        size_t count = m_length;
+        if (m_items) {
+            newItems = static_cast<TUnk_MemBlock**>(fn_710096C390(7, m_items, sizeof(TUnk_MemBlock*) * newReserve));
+            if (!newItems)
+                return false;
+        } else {
+            newItems = static_cast<TUnk_MemBlock**>(fn_710096C370(7, sizeof(TUnk_MemBlock*) * newReserve));
+            if (!newItems)
+                return false;
+            if (m_items && m_items != newItems) {
+                for (size_t i = 0; i < count; ++i) {
+                    AkPlacementNew(newItems + i) TUnk_MemBlock*;
+                    newItems[i] = m_items[i];
+                }
+                fn_710096C3B0(7, m_items);
+            }
+        }
+        m_items = newItems;
+        m_reserved = newReserve;
+        return true;
+    }
+    // makes room for count items (inferred AkArray::Reserve)
+    AKRESULT reserve(AkUInt32 count) {
+        if (count <= m_reserved)
+            return AK_Success;
+        return growArray(count - m_reserved) ? AK_Success : AK_InsufficientMemory;
+    }
+    // takes the item at index out, moving the later ones down (inferred AkArray::Erase; defined in
+    // unit_7100B66060.cpp)
+    void erase(AkUInt32 index);
+    // frees the items (inferred AkArray::Term)
+    void term() {
+        if (m_items) {
+            m_length = 0;
+            fn_710096C3B0(7, m_items);
+            m_items = nullptr;
+            m_reserved = 0;
+        }
+    }
+
+    TUnk_MemBlock** m_items = nullptr;
+    AkUInt32 m_length = 0;
+    AkUInt32 m_reserved = 0;
+};
+
+// A free chunk of the I/O memory's heap: its link only, written into the chunk itself. The name is not the original's.
+struct TUnk_HeapChunk {
+    TUnk_HeapChunk() : m_next(nullptr) {}
+
+    TUnk_HeapChunk* m_next;
+};
+
+// A list of free heap chunks of one size class (count, last, first; inferred AkListBare with count and last
+// policies). The names are not the original's.
+struct TUnk_HeapChunkList {
+    AkUInt32 m_count = 0;
+    TUnk_HeapChunk* m_last = nullptr;
+    TUnk_HeapChunk* m_first = nullptr;
+
+    void addFirst(TUnk_HeapChunk* chunk) {
+        if (m_first == nullptr) {
+            m_first = chunk;
+            m_last = chunk;
+            chunk->m_next = nullptr;
+        } else {
+            chunk->m_next = m_first;
+            m_first = chunk;
+        }
+        m_count++;
+    }
+};
+
+// The I/O memory's heap (at +0x38 of TUnk_E617B8, 0x320 bytes): power-of-two size classes of the block size, from
+// the alignment up (a buddy allocator, by its init fn_7100B69EE0 and free fn_7100B6AFA0). No vtable, no symbols;
+// the names are not the original's.
+class TUnk_B69EE0 {
+public:
+    // sets the heap up over in_memory, or memory it allocates (pool in_poolAttributes | 8) when that is null; every
+    // block goes in the largest size class. 31 (AK_InvalidParameter) for a block size that is not a power of two, an
+    // alignment with more than one bit, more than 32 size classes or less memory than a block; 52 when the
+    // allocation fails (fn_7100B69EE0; inferred Init)
+    AKRESULT fn_7100B69EE0(AkUInt32 size, AkUInt32 blockSize, AkUInt32 alignment, AkUInt32 poolAttributes,
+                           void* memory);
+    // gives the memory at offset (size bytes) back, merging free neighbours (fn_7100B6AFA0, unit_7100B6A800's
+    // range; inferred Free)
+    void fn_7100B6AFA0(AkUInt32 offset, AkUInt32 size);
+    // memory for size bytes (a multiple of the alignment), null when no chunk is free (fn_7100B6AE60,
+    // unit_7100B6A800's range; inferred Alloc)
+    AkUInt8* fn_7100B6AE60(AkUInt32 size);
+    // memory for size bytes, null for 0 or more than a block (inferred)
+    AkUInt8* alloc(AkUInt32 size) {
+        if (size == 0 || size > m_blockSize)
+            return nullptr;
+        return fn_7100B6AE60(size);
+    }
+    // frees the memory the heap allocated itself (inferred Term)
+    void term() {
+        if (m_memory && m_poolId != -1) {
+            fn_710096C3B0(m_poolId, m_memory);
+            m_memory = nullptr;
+        }
+    }
+    // the bits a size class index of x takes: log2 of x rounded up (0 for 1)
+    static AkUInt32 log2Ceil(AkUInt32 x) {
+        AkUInt32 bits = 0;
+        for (AkUInt32 n = x - 1; n != 0; n >>= 1)
+            bits++;
+        return bits;
+    }
+    // where a block's data sits in the heap's memory
+    AkUInt32 offsetOf(const AkUInt8* data) const { return data - m_memory; }
+
+    TUnk_HeapChunkList m_sizeClasses[32];
+    AkUInt8* m_memory = nullptr;  // +0x300
+    AkUInt32 m_size = 0;          // +0x308: the memory size, a multiple of the block size
+    AkUInt32 m_blockSize = 0;     // +0x30C
+    AkUInt32 m_alignment = 0;     // +0x310
+    AkUInt32 m_alignmentShift = 0;  // +0x314: log2 of the alignment (rounded up)
+    AkUInt32 m_sizeClassCount = 0;  // +0x318
+    AkInt32 m_poolId = -1;          // +0x31C: -1 when the memory is the caller's
+};
+
 // The device's I/O memory: its blocks and their lists (vtable lbl_7100E617B8: its destructors only; 0x368 bytes,
-// the device holds it at +0x2A8; constructor fn_7100B69AF0; inferred CAkIOMemMgr). Not laid out yet; the names are
-// not the original's.
+// the device holds it at +0x2A8; constructor fn_7100B69AF0; inferred CAkIOMemMgr). The names are not the original's.
 class TUnk_E617F8;
 
 class TUnk_E617B8 {
@@ -66,8 +213,9 @@ public:
     // frees what fn_7100B69CC0 set up (fn_7100B6A0A0, unit_7100B66060's range; the device's fn_7100B65140 calls it
     // after stopping the I/O thread; inferred Term)
     void fn_7100B6A0A0();
-    // gives a block back (its last user is gone) (inferred ReleaseBlock)
-    void fn_7100B6A1B0(TUnk_MemBlock* block);
+    // drops a reference to a block; the last one gives it back: a cached block to the free list, any other one is
+    // destroyed. Returns the references left (inferred ReleaseBlock)
+    AkUInt32 fn_7100B6A1B0(TUnk_MemBlock* block);
     // a new block (pool 7, 0x30 bytes) over the data of a block whose transfer is still running; null when out of
     // memory (inferred CloneTempBlock)
     void fn_7100B6ADC0(TUnk_MemBlock* block, TUnk_MemBlock*& clone);
@@ -90,11 +238,24 @@ public:
     void fn_7100B6A880(TUnk_MemBlock* block, TUnk_LowLevelTransfer* transfer, AkInt64 cacheId, AkUInt64 position,
                        AkUInt32 size);
 
-    AkUInt8 pad_8[0x350];
+    // destroys a block nobody holds: its memory back to the heap, the block to pool 7
+    void destroyBlock(TUnk_MemBlock* block);
+    // a new block of allocSize bytes from the heap, holding size bytes; null when out of memory
+    TUnk_MemBlock* newBlock(AkUInt32 size, AkUInt32 allocSize);
+
+    TUnk_MemBlockList m_freeBlocks;  // +0x8
+    // +0x20: grows by a cached block's available size when it goes back to the free list (role unproven)
+    AkUInt32 m_cachedSize = 0;
+    // +0x24: shrinks by a block's buffer size when the block is destroyed (role unproven)
+    AkUInt32 m_allocatedSize = 0;
+    // +0x28: the blocks holding cached file data, sorted by cache id, position and data (inferred AkArray
+    // m_arTaggedBlocks: items, length, reserved)
+    TUnk_MemBlockArray m_taggedBlocks;
+    TUnk_B69EE0 m_heap;  // +0x38
     // +0x358: set by fn_7100B69CC0; the automatic streams look the cache up only when it is set (role inferred, the
     // name is not the original's)
-    bool m_cachingEnabled;
-    AkUInt8 pad_359[0xF];
+    bool m_cachingEnabled = false;
+    TUnk_E617F8* m_ioThread;  // +0x360: fn_7100B69CC0's second argument
 };
 
 struct TUnk_DeviceSettings;
@@ -537,6 +698,10 @@ public:
     // count as transferred, then its block goes back to the I/O memory and the view is freed (pool 7), under the
     // device's m_lockScheduling (inferred AddMemView)
     void fn_7100B67530(TUnk_StmMemView* view, bool storeData);
+    // a transfer ended with result: on success (with m_isFirstTransfer) the position moves past the buffer and the
+    // stream completes; else it is cancelled (AK_Cancelled) or in error. A finished stream signals the device
+    // (TUnk_DeferredStm<TUnk_E613F8>::fn_7100B64700 calls it; inferred UpdateTaskStatus)
+    void fn_7100B67680(AKRESULT result);
 
     AkUInt64 m_position = 0;     // +0x90: the block-aligned position of the next transfer
     void* m_buffer = nullptr;    // +0x98
@@ -575,20 +740,23 @@ struct TUnk_AutoStmBufSettings {
 // Only what the streams read is laid out; the names are not the original's.
 struct TUnk_MemBlock {
     // a block over in_data: nothing held yet, no cached file (fn_7100B6ADC0 makes a clone with it; 0x30 bytes)
-    TUnk_MemBlock(void* in_data)
+    TUnk_MemBlock(AkUInt8* in_data)
         : m_position(0), m_data(in_data), m_transfer(nullptr), m_availableSize(0), m_allocSize(0), m_cacheId(-1),
           m_refCount(0) {}
 
     AkUInt64 m_position;
-    void* m_data;
-    TUnk_LowLevelTransfer* m_transfer;  // +0x10: the transfer filling it, null when none
+    AkUInt8* m_data;
+    union {
+        TUnk_LowLevelTransfer* m_transfer;  // +0x10: the transfer filling it, null when none
+        TUnk_MemBlock* m_nextFree;          // its link in TUnk_E617B8's free list (no transfer then)
+    };
     AkUInt32 m_availableSize;
     // +0x1C: the block's buffer size (fn_7100B630B0 hands it to the low-level transfer as its buffer size; role
     // inferred, the name is not the original's)
     AkUInt32 m_allocSize;
     // +0x20: the cached file's id, -1 for none (a new block's; fn_7100B6B540 gives the block back to the I/O memory's
     // cache only with one; inferred uCacheID)
-    AkInt64 m_cacheId;
+    AkUInt64 m_cacheId;  // unsigned: fn_7100B6A500's search compares it with b.lo/b.hi
     AkUInt16 m_refCount;  // +0x28: 0 in a new block (role unproven; inferred uRefCount)
 };
 
@@ -607,6 +775,26 @@ struct TUnk_StmMemView {
     AkUInt64 startPosition() const { return m_block->m_position + m_offset; }
     AkUInt64 endPosition() const { return m_block->m_position + m_block->m_availableSize; }
 };
+
+inline void TUnk_MemBlockList::addLast(TUnk_MemBlock* block) {
+    block->m_nextFree = nullptr;
+    if (m_first == nullptr)
+        m_first = block;
+    else
+        m_last->m_nextFree = block;
+    m_last = block;
+    m_count++;
+}
+
+inline void TUnk_MemBlockList::removeFirst() {
+    TUnk_MemBlock* first = m_first;
+    TUnk_MemBlock* next = first->m_nextFree;
+    if (next == nullptr)
+        m_last = nullptr;
+    m_first = next;
+    first->m_nextFree = nullptr;
+    m_count--;
+}
 
 inline void TUnk_E61320::destroyView(TUnk_StmMemView* view) {
     TUnk_MemBlock* block = view->m_block;

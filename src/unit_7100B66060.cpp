@@ -608,7 +608,7 @@ void* TUnk_E61558::fn_7100B689E0(AkUInt32& size) {
     m_virtualBufferingSize -= bufferingSizeOf(view);
     fn_7100B68340();
     AkUInt64 skipped = m_position - m_nextReadPosition;
-    void* buffer = static_cast<char*>(view->m_block->m_data) + view->m_offset + skipped;
+    void* buffer = view->m_block->m_data + view->m_offset + skipped;
     size -= skipped;
     m_position = m_nextReadPosition = view->endPosition();
     return buffer;
@@ -852,3 +852,73 @@ AKRESULT TUnk_E61558::fn_7100B68DB0() {
 TUnk_E617B8::~TUnk_E617B8() {
     ;
 }
+
+TUnk_E617B8::TUnk_E617B8() {}
+
+AKRESULT TUnk_E617B8::fn_7100B69CC0(const TUnk_DeviceSettings& settings, TUnk_E617F8* ioThread) {
+    m_ioThread = ioThread;
+    AkUInt32 blockCount = settings.m_ioMemorySize / settings.m_granularity;
+    AkUInt32 size = blockCount * settings.m_granularity;
+    m_cachedSize = 0;
+    m_allocatedSize = 0;
+    if (size) {
+        AkUInt32 alignment = 512;
+        while (alignment < settings.m_ioMemoryAlignment)
+            alignment <<= 1;
+        AkUInt32 blockSize = alignment;
+        while (blockSize < settings.m_granularity)
+            blockSize <<= 1;
+        AKRESULT result =
+            m_heap.fn_7100B69EE0(size, blockSize, alignment, settings.m_poolAttributes, settings.m_ioMemory);
+        if (result != AK_Success)
+            return result;
+    }
+    if (m_taggedBlocks.reserve(blockCount) != AK_Success)
+        return AK_InsufficientMemory;
+    m_cachingEnabled = settings.m_useStreamCache;
+    return AK_Success;
+}
+
+inline void TUnk_E617B8::destroyBlock(TUnk_MemBlock* block) {
+    m_allocatedSize -= block->m_allocSize;
+    m_heap.fn_7100B6AFA0(m_heap.offsetOf(block->m_data), block->m_allocSize);
+    fn_710096C3B0(7, block);
+}
+
+void TUnk_E617B8::fn_7100B6A0A0() {
+    if (m_cachingEnabled) {
+        m_freeBlocks.term();
+        m_cachedSize = 0;
+        for (TUnk_MemBlock** it = m_taggedBlocks.m_items; it != m_taggedBlocks.m_items + m_taggedBlocks.m_length; ++it) {
+            (*it)->m_cacheId = -1;
+            TUnk_MemBlock* block = *it;
+            if (block->m_refCount == 0) {
+                destroyBlock(block);
+                m_ioThread->fn_7100B6BC80();
+            }
+        }
+        m_taggedBlocks.m_length = 0;
+    }
+    m_freeBlocks.term();
+    m_taggedBlocks.term();
+    m_heap.term();
+    m_ioThread = nullptr;
+}
+
+// noinline: the original calls it from the streams above (destroyView); the I/O memory is likely its own TU from
+// fn_7100B69AF0 on (its members continue in unit_7100B6A800), where the streams cannot inline it
+__attribute__((noinline)) AkUInt32 TUnk_E617B8::fn_7100B6A1B0(TUnk_MemBlock* block) {
+    AkUInt16 refCount = --block->m_refCount;
+    if (refCount == 0) {
+        if (block->m_cacheId != -1) {
+            m_cachedSize += block->m_availableSize;
+            block->m_transfer = nullptr;
+            m_freeBlocks.addLast(block);
+        } else {
+            destroyBlock(block);
+        }
+        m_ioThread->fn_7100B6BC80();
+    }
+    return refCount;
+}
+

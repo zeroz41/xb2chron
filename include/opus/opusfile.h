@@ -183,6 +183,8 @@ OggOpusFile* fn_71009B4C20(const unsigned char* _data, size_t _size, int* _error
 void fn_71009B4CC0(OggOpusFile* _of);  // inferred op_free
 // inferred op_fetch_and_process_page
 int fn_71009B4D00(OggOpusFile* _of, ogg_page* _og, opus_int64 _page_offset, int _spanp, int _ignore_holes);
+// inferred op_pcm_seek: OP_EREAD when the stream has no data yet (not written)
+int fn_71009B5820(OggOpusFile* _of, ogg_int64_t _pcm_offset);
 void fn_71009B69C0(OggOpusFile* _of);  // inferred op_update_gain
 int fn_71009B6D80(OggOpusFile* _of);   // inferred op_init_buffer
 // a Wwise variant of op_open_callbacks: keeps the reader when op_open1 fails to read (OP_EREAD)

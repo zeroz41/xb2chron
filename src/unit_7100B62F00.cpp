@@ -18,7 +18,7 @@ TUnk_DeferredTransfer* TUnk_E60C78::fn_7100B62F00(TUnk_E60CD0* stream, TUnk_MemB
         } else {
             memBlock = block;
         }
-        void* buffer = static_cast<AkUInt8*>(memBlock->m_data) + offset;
+        void* buffer = memBlock->m_data + offset;
         TUnk_LowLevelTransfer* free = m_freeTransfers.m_first;
         m_freeTransfers.removeFirst();
         AkUInt64 fileOffset = 0;

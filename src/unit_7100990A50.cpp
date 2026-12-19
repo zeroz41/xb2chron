@@ -2,6 +2,7 @@
 #include "unit_71009AF7A0.h"
 #include "unit_710096A780.h"
 #include "unit_7100993CA0.h"
+#include "unit_7100979E10.h"
 
 TUnk_E56E60::TUnk_E56E60(TUnk_E5BE80* in_pCtx)
     : TUnk_E5F058(in_pCtx), m_pHandle(0), m_uPendingSeek(-1), m_uDataStart(0), m_bNotReady(true), m_pBuffer(0),
@@ -217,4 +218,39 @@ AKRESULT TUnk_E56E60::fn_7100AAEE20(AkUInt8* in_pBuffer, bool in_bPrefetch) {
         m_bEndReached = true;
     }
     return AK_Success;
+}
+
+int TUnk_E56E60::fn_7100992F60(TUnk_E56E60* in_pStream, opus_int64 in_offset, int in_whence) {
+    if (in_offset == 0 && in_whence == SEEK_CUR) {
+        return in_pStream->m_uReadOffset;
+    }
+    return in_pStream->fn_71009934D0(in_offset, in_whence);
+}
+
+AKRESULT TUnk_E56E60::fn_7100AAE600(bool in_bEnd) {
+    if (m_uLoopCount != 1 && !in_bEnd) {
+        m_uPendingSeek = m_uLoopStart;
+        SeekPending();
+    }
+    return TUnk_E5F058::fn_7100AAE600(in_bEnd);
+}
+
+AKRESULT TUnk_E56E60::fn_7100AAF4C0(AkUInt32 in_uSourceOffset, AkUInt32& out_uOffset) {
+    AkUInt32 uOffset = AkMin(m_uTotalSamples, in_uSourceOffset);
+    out_uOffset = uOffset;
+    if (in_uSourceOffset >= m_uTotalSamples) {
+        return AK_NoMoreData;
+    }
+    m_uPendingSeek = uOffset;
+    m_uStreamLoopCount = m_uLoopCount;
+    if (m_bNotReady) {
+        return AK_Success;
+    }
+    m_pStream->fn_7100B68600();
+    return SeekPending();
+}
+
+AkReal32 TUnk_E5FD28::fn_7100993B60() {
+    // slot 1 of the voice's parameter values (inferred the pitch: the resampler takes it)
+    return m_pCtx->m_params.m_fValues[1];
 }
