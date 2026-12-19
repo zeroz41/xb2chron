@@ -2,6 +2,7 @@
 #define GF_GFQUESTREWARD_H
 
 #include "mm/mtl/FixStr.h"
+#include "mm/mtl/FixedArray.h"
 
 namespace gf {
 // a quest's rewards, as GfQuestManager::getRewardItem fills them: twelve texts with their numbers (the names are not
@@ -28,7 +29,9 @@ struct GfQuestReward {
         };
     };
 
-    Param m_items[12];
+    // a FixedArray: Switch 2's getReward clears it with FixedArray<Param, 12>::assign, out of line at 0x710037DE40
+    // (two arguments, the array and the value; twelve unrolled FixStr copies)
+    mm::mtl::FixedArray<Param, 12> m_items;
     // 0x360: the blade item 5's trust goes to (GfQuestUtil::execReward passes it to SCOM_ADD_TRUST::create; the
     // original's stack copies are 0x368 bytes). The name is not the original's.
     unsigned short m_trustBlade;

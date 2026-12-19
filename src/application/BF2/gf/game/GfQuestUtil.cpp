@@ -9,10 +9,13 @@
 #include "gf/GfDataItem.h"
 #include "gf/GfDataEnemy.h"
 #include "gf/GfItemUtil.h"
+#include "gf/GfDataMap.h"
 #include "classes/gf/GfBdatChrEnParam.h"
 #include "classes/gf/GfBdatRsc.h"
 #include "classes/gf/GfGameFlag.h"
 #include "classes/gf/GfGameManager.h"
+#include "classes/gf/GfBdatMsg.h"
+#include "classes/gf/GfPlayComTalk.h"
 #include "gf/GfDataBlade.h"
 #include "gf/GfQuestReward.h"
 #include "mm/mtl/FixStr.h"
@@ -60,6 +63,93 @@ bool GfQuestUtil::isEnemyGroup(unsigned int group, unsigned int enemy) {
         }
     }
     return false;
+}
+
+bool GfQuestUtil::getMsgQuestTaskLog(GfQuestTaskLogResult& result, const QuestTaskParam& param) {
+    QuestListAcc* acc = QuestListAcc::get();
+    QuestID parent;
+    QuestID quest = param.m_questId;
+    if (!quest.empty()) {
+        parent = GfDataQuest::getListPRTQuestID(quest);
+        if (parent.empty()) {
+            parent = quest;
+            quest = GfQuestInfo::getProgressQuest(quest);
+        }
+    }
+    if (quest.empty()) {
+        if (parent.empty()) {
+            return false;
+        }
+        // no quest in progress: the parent's first child
+        unsigned short id = parent.m_id;
+        unsigned short achieveId = parent.m_achieveId;
+        QuestID next(id + 1);
+        if (achieveId != 0) {
+            next.m_achieveId = achieveId;
+        }
+        quest = next;
+    }
+    QuestTaskParam task(quest, param.m_task, TASK_STATE(0));
+    if (task.m_purposeId == 0 || GfQuestInfo::getTaskHide(task) == 1) {
+        return false;
+    }
+    result.m_param = task.m_taskType;
+    result.m_complete = GfQuestInfo::isCompleteTask(task) || GfPlayComTalk::getQuestTargetNpc(task.m_task) != 0;
+    result.m_type = task.m_questId.m_id;
+    result.m_type2 = task.m_questId.m_achieveId;
+    unsigned int limit;
+    unsigned int count;
+    unsigned int item;
+    unsigned int category;
+    if (GfQuestTask::getTaskCount(task, limit, count, item, category)) {
+        result.m_count = limit;
+        result.m_dispCount = result.m_complete ? limit : count;
+        result.m_count2 = item;
+        result.m_count3 = category;
+    } else if (GfGameManager::isGameTypeIra()) {
+        // each quest its own case (the original's switch has no shared case blocks: no range or bit tests)
+        unsigned int& total = result.m_count;
+        unsigned int& met = result.m_dispCount;
+        switch (task.m_questId.m_id) {
+        case 0x7E6:
+            fn_710037DD70(task, total, met);
+            break;
+        case 0x7F1:
+            fn_710037DA10(task, total, met);
+            total = 4;
+            break;
+        case 0x7F2:
+            fn_710037DA10(task, total, met);
+            break;
+        case 0x7F3:
+            fn_710037DA10(task, total, met);
+            break;
+        case 0x82E:
+            fn_710037DD70(task, total, met);
+            break;
+        case 0x83A:
+            fn_710037DA10(task, total, met);
+            break;
+        case 0x8EE:
+            fn_710037DD70(task, total, met);
+            break;
+        case 0x8F1:
+            fn_710037DD70(task, total, met);
+            break;
+        case 0x8F4:
+            fn_710037DD70(task, total, met);
+            break;
+        case 0x8F7:
+            fn_710037DD70(task, total, met);
+            break;
+        case 0x8FA:
+            fn_710037DD70(task, total, met);
+            break;
+        }
+    }
+    result.m_log = acc->getTaskTaskLog(task.m_purposeId, task.m_task);
+    result.m_fp = GfBdatMsg::getFpQuest(quest);
+    return result.m_log != 0;
 }
 
 QuestID GfQuestUtil::getCurrentTBoxWithEvent(GF_OBJ_HANDLE* handle) {
@@ -259,6 +349,75 @@ unsigned int GfQuestUtil::getMsgQuestResult(QuestID id) {
     return 0;
 }
 
+// the quest reward row's rewards as texts and numbers (the items' names; with skipPrecious, no precious items); false
+// for row 0
+bool GfQuestUtil::getReward(GfQuestReward& reward, unsigned int id, bool skipPrecious) {
+    reward.m_items.assign(GfQuestReward::Param());
+    reward.m_trustBlade = 0;
+    if (id == 0) {
+        return false;
+    }
+    QuestListAcc* acc = QuestListAcc::get();
+    unsigned int gold = acc->getRewardGold(id);
+    if (gold != 0) {
+        reward.m_items[0].m_text = "GOLD";
+        reward.m_items[0].m_value = gold;
+    }
+    unsigned int coin = acc->getRewardCoin(id);
+    if (coin != 0) {
+        reward.m_items[1].m_text = "COIN";
+        reward.m_items[1].m_value = coin;
+    }
+    unsigned int sp = acc->getRewardSp(id);
+    if (sp != 0) {
+        reward.m_items[2].m_text = "SP";
+        reward.m_items[2].m_value = sp;
+    }
+    unsigned int exp = acc->getRewardEXP(id);
+    if (exp != 0) {
+        reward.m_items[3].m_text = "EXP";
+        reward.m_items[3].m_value = exp;
+    }
+    unsigned short developZone = acc->getRewardDevelopZone(id);
+    unsigned short zone = GfDataMap::getZoneIdForDevelopPoint(developZone);
+    unsigned short develop = acc->getRewardDevelopPoint(id);
+    if (develop != 0) {
+        reward.m_items[4].m_text = "DEVELOP";
+        reward.m_items[4].m_low = develop;
+        reward.m_items[4].m_high = zone;
+    }
+    unsigned short trust = acc->getRewardTrustPoint(id);
+    if (trust != 0) {
+        reward.m_items[5].m_text = "TRUST";
+        reward.m_items[5].m_low = trust;
+    }
+    unsigned short mercenaries = acc->getRewardMercenariesPoint(id);
+    if (mercenaries != 0) {
+        reward.m_items[7].m_text = "MERCE";
+        reward.m_items[7].m_low = mercenaries;
+    }
+    unsigned short category = acc->getRewardIdeaCategory(id);
+    unsigned short idea = acc->getRewardIdeaValue(id);
+    if (idea != 0) {
+        reward.m_items[6].m_text = "IDEA";
+        reward.m_items[6].m_low = idea;
+        reward.m_items[6].m_high = category;
+    }
+    for (unsigned int i = 0; i < 4; i++) {
+        unsigned short item = acc->getRewardItemID(id, i);
+        unsigned short number = acc->getRewardItemNumber(id, i);
+        if (skipPrecious && GfItemUtil::isPrecious(item)) {
+            continue;
+        }
+        if (number != 0) {
+            reward.m_items[8 + i].m_text = GfDataItem::getName(item);
+            reward.m_items[8 + i].m_low = item;
+            reward.m_items[8 + i].m_high = number;
+        }
+    }
+    return true;
+}
+
 bool GfQuestUtil::isReduceHpObj(GF_OBJ_HANDLE* handle) {
     QuestID id = GfQuestManager::getProgressCurrentQuest(QTYPE(0));
     if (id.empty()) {
@@ -415,6 +574,96 @@ bool GfQuestUtil::getNeedCharacterByQuestTask(mm::mtl::FixedVector<unsigned shor
         }
     }
     return characters.size() != 0;
+}
+
+// the end check of the quest gimmick row (getGimmickStart..getGimmickEnd) whose id column for
+// the gimmick's type holds the id; 0 for an unlisted type or id
+int GfQuestUtil::getGimmickTaskEndCheck(gmk::GmkType type, unsigned int gimmickId) {
+    if (gimmickId == 0) {
+        return 0;
+    }
+    QuestListAcc* acc = QuestListAcc::get();
+    unsigned int start = acc->getGimmickStart();
+    if (start == 0) {
+        return 0;
+    }
+    unsigned int end = acc->getGimmickEnd();
+    if (start >= end) {
+        return 0;
+    }
+    switch (type) {
+    case 9:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickTboxPopID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x1C:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickCollectionPopID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x1F:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickSalvagePointID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x21:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickMapGimmickID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x25:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickJumpGimmickID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x26:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickWarpGimmickID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x29:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickDoorGimmickID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x2A:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickElevatorGimmickID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x3A:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickEnemyWaveID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    case 0x3E:
+        for (unsigned int i = start; i < end; i++) {
+            if (acc->getGimmickCampPopID(i) == gimmickId) {
+                return acc->getGimmickEndCheck(i);
+            }
+        }
+        break;
+    }
+    return 0;
 }
 
 unsigned short GfQuestUtil::getBladeID(QuestID id) {

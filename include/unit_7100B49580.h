@@ -194,6 +194,43 @@ struct SpatialHybridArray {
         in_src.m_length = 0;
         in_src.m_reserved = 0;
     }
+
+    // Grows the reserve by in_uGrowBy items, moving out of the inside buffer when it no longer fits (the SDK's
+    // AkArray::GrowArray role; the SpatialPathNode instance is out of line in TUnk_E60558's unit, fn_7100AF7620).
+    bool GrowArray(AkUInt32 in_uGrowBy);
+
+    // Sets the length to in_uiSize, building the new items (the SDK's AkArray::Resize role; inlined in
+    // TUnk_E60BB0::fn_7100B54700).
+    bool Resize(AkUInt32 in_uiSize) {
+        AkUInt32 cItems = m_length;
+        if (in_uiSize < cItems) {
+            m_length = in_uiSize;
+            return true;
+        }
+        if (in_uiSize > m_reserved) {
+            if (!GrowArray(in_uiSize - m_reserved)) {
+                return false;
+            }
+        }
+        for (size_t i = cItems; i < in_uiSize; ++i) {
+            AkPlacementNew(m_items + i) T;
+        }
+        m_length = in_uiSize;
+        return true;
+    }
+
+    // Copies in_src's items in (bitwise), keeping room for one more (role inferred from fn_7100B54700).
+    bool Copy(const SpatialHybridArray& in_src) {
+        AkUInt32 uLength = in_src.m_length;
+        if (uLength + 1 > m_reserved && !GrowArray(uLength + 1 - m_reserved)) {
+            return false;
+        }
+        if (!Resize(uLength)) {
+            return false;
+        }
+        memcpy(m_items, in_src.m_items, uLength * sizeof(T));  // a size_t size (AkMemCpy takes an AkUInt32)
+        return true;
+    }
 };
 
 // A growable array whose blocks come from pool Pool (the SDK's AkArray reads like this: items, length, reserved).
@@ -246,7 +283,12 @@ struct SpatialPathSurface {
 // One point of a path, 0x28 bytes: fn_7100B49580 hashes the id of its edge (or else of its surface) and the 64-bit
 // key it points at (role names, not the original's).
 struct SpatialPathNode {
-    SpatialPathNode() : m_point(), m_pSurface(0), m_pEdge(0) {}
+    // The point is zeroed member by member (fn_7100AF7620 and fn_7100B54700 store X/Y as one word, then Z).
+    SpatialPathNode() : m_pSurface(0), m_pEdge(0) {
+        m_point.X = 0.0f;
+        m_point.Y = 0.0f;
+        m_point.Z = 0.0f;
+    }
 
     // The image of in_point: mirrored across the surface's plane (true), or the edge's bend point between in_to and
     // in_from (role inferred from the code).
@@ -267,8 +309,7 @@ class TUnk_E60BB0 {
 public:
     TUnk_E60BB0()
         : m_origin(),
-          m_uOriginKey(0),
-          m_uOriginIndex(0),
+          m_direction(),
           m_fLengthA(0.0),
           m_fLengthB(0.0),
           m_uFlags(0),
@@ -293,10 +334,14 @@ public:
 
     AkUInt32 fn_7100B49580();  // the FNV-1 hash of the path (cached in m_uHash)
     void fn_7100B496C0();      // drops a count; the last one destroys the path and gives it back to its pool
+    // Copies in_rOther's origin, lengths, flags and nodes (the hash is recomputed later; the count and pool stay);
+    // false when the nodes do not fit (role inferred from the code; five tracer functions call it).
+    bool fn_7100B54700(const TUnk_E60BB0& in_rOther);
 
     SpatialVec3d m_origin;      // +0x8 (role unproven; the name is not the original's)
-    AkUInt64 m_uOriginKey;      // +0x20 (role unproven; the name is not the original's)
-    AkUInt32 m_uOriginIndex;    // +0x28 (role unproven; the name is not the original's)
+    // +0x20: three floats (fn_7100B4BDF0 stores in_from - m_origin there as floats; fn_7100B54700 copies it as one
+    // 12-byte block) (role unproven; the name is not the original's)
+    SpatialVec3f m_direction;
     SpatialHybridArray<SpatialPathNode, 8, 11> m_nodes;  // +0x30 (the name is not the original's)
     double m_fLengthA;          // +0x180 (role unproven; the name is not the original's)
     double m_fLengthB;          // +0x188 (role unproven; the name is not the original's)
@@ -320,7 +365,11 @@ struct SpatialCandidateBody {
 };
 
 struct SpatialCandidateTail {
-    SpatialCandidateTail() : m_uState(0), m_fLimit(1.0f), m_uTail(0) {}
+    // m_uTail is set first: the unrolled copy loop of fn_7100B543C0 stores it before m_uState / m_fLimit.
+    SpatialCandidateTail() : m_uTail(0) {
+        m_uState = 0;
+        m_fLimit = 1.0f;
+    }
     AkUInt64 m_uArray[8];        // +0x0..+0x40 (+0xF0..+0x130)
     AkUInt32 m_uState;           // +0x40 (+0x130)
     AkReal32 m_fLimit;           // +0x44 (+0x134: 1.0f)
@@ -354,6 +403,8 @@ struct AkPoolArrayAligned {
     AkUInt32 m_uLength;
     AkUInt32 m_uReserved;
 
+    // Grows the reserve by in_uGrowBy items: realloc of an existing block, else a new 16-byte aligned block (the
+    // SDK's AkArray::GrowArray role, inferred; the name is not the original's).
     bool fn_7100B543C0(AkUInt32 in_uGrowBy);
     inline T* AddLast() {
         AkUInt32 cItems = m_uLength;

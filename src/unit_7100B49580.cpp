@@ -68,6 +68,9 @@ void SpatialQueueItem::operator=(const SpatialQueueItem& in_rOther) {
     m_uValue = in_rOther.m_uValue;
 }
 
+// The queue's AddLast, out of line (fn_7100B49BC0; TUnk_E608A0::fn_7100B403A0 appends through it).
+template SpatialQueueItem* AkPoolArray<SpatialQueueItem, 9>::AddLast();
+
 SpatialQueueItem* SpatialItemQueue::fn_7100B49DA0() {
     if (m_items.m_uLength == 0)
         return 0;
@@ -119,6 +122,36 @@ SpatialItemProcessor::SpatialItemProcessor(AkUInt32 in_uValue, AkUInt32 in_uFirs
 SpatialItemProcessor::~SpatialItemProcessor() {}
 
 SpatialTraceScratch::~SpatialTraceScratch() {}
+
+template <typename T, int TPool>
+bool AkPoolArrayAligned<T, TPool>::fn_7100B543C0(AkUInt32 in_uGrowBy) {
+    AkUInt32 uNewReserve = m_uReserved + in_uGrowBy;
+    size_t uNewSize = sizeof(T) * uNewReserve;
+    T* pNewItems;
+    if (m_pItems) {
+        pNewItems = static_cast<T*>(fn_710096C3A0(TPool, m_pItems, uNewSize, 16));
+        if (!pNewItems) {
+            return false;
+        }
+    } else {
+        size_t cItems = m_uLength;
+        pNewItems = static_cast<T*>(fn_710096C380(TPool, uNewSize, 16));
+        if (!pNewItems) {
+            return false;
+        }
+        if (m_pItems && m_pItems != pNewItems) {
+            for (size_t i = 0; i < cItems; ++i) {
+                AkPlacementNew(pNewItems + i) T;
+                pNewItems[i] = m_pItems[i];
+                m_pItems[i].~T();
+            }
+            fn_710096C3B0(TPool, m_pItems);
+        }
+    }
+    m_pItems = pNewItems;
+    m_uReserved = uNewReserve;
+    return true;
+}
 
 template <typename T, int TPool>
 void AkPoolArrayAligned<T, TPool>::fn_7100B4CEF0(const T& in_rItem) {
