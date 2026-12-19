@@ -78,6 +78,13 @@ class TUnk_ADCB20 {
 public:
     ~TUnk_ADCB20();
 
+    // Empties m_second and resets the paths before a trace (inline in TUnk_E609D8's and TUnk_E60A40's slot 2, which
+    // load the item once for both; the name is not the original's).
+    void ResetPaths() {
+        m_second.RemoveAll();
+        m_shapePaths.Reset();
+    }
+
     // +0x0: the shape the paths lead to (the tasks' slot 3 look it up with SpatialManager::fn_7100B16820)
     AkUInt64 m_key;
     // +0x8: the paths to that shape (as SpatialShapePaths::m_paths; its array at +0x38 is the destructor's first term)
@@ -86,6 +93,13 @@ public:
     SpatialPathPoolRef m_poolRef;       // +0x58
     SpatialPathSet m_paths;             // +0x60
     SpatialTaskSlot m_slot;             // +0x100
+    AkUInt8 pad_110[0x4];
+    // +0x114: how far the paths reach past the shape (SpatialItemProcessor::fn_7100B4F250 adds it to the shape's
+    // extent; fn_7100B3FB20 drops the paths when the emitter is at least this far) (role unproven; not the original's)
+    AkReal32 m_fRange;
+    // +0x118: m_fRange as of the last trace (TUnk_E609D8's / TUnk_E60A40's slot 2 copy it after tracing) (role
+    // unproven; not the original's)
+    AkReal32 m_fTracedRange;
 };
 
 // A pool-11 object a SpatialNodeOwner's m_entries lists, kept sorted by its two shape ids (role name, not the

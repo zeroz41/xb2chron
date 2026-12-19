@@ -306,7 +306,10 @@ struct AkNodePool4HybridArray {
         }
         return bFound;
     }
-    ~AkNodePool4HybridArray() {
+    // No destructor, as the SDK's AkArray: its users call Term() (fn_7100A3F880 returns without one when the new array
+    // cannot grow, fn_7100A3F260 leaves its empty local to fn_7100A3EA80).
+    // Empties it and gives a block back (the SDK's AkArray::Term role).
+    void Term() {
         if (m_items) {
             m_length = 0;
             if (static_cast<void*>(m_items) != m_buffer) {
@@ -316,6 +319,30 @@ struct AkNodePool4HybridArray {
             m_reserved = 0;
         }
     }
+    // Takes in_src's items (copying its buffer when they are there) and leaves in_src empty (the SDK's
+    // AkArray::Transfer over the hybrid allocator, inferred; fn_7100A3F880 inlines it). The buffer holds one item
+    // (Alloc hands it out below N bytes), so one item is copied.
+    void Transfer(AkNodePool4HybridArray& in_src) {
+        Term();
+        if (static_cast<void*>(in_src.m_items) == in_src.m_buffer) {
+            AKPLATFORM::AkMemCpy(m_buffer, in_src.m_buffer, sizeof(T));
+            m_items = reinterpret_cast<T*>(m_buffer);
+        } else {
+            m_items = in_src.m_items;
+        }
+        m_length = in_src.m_length;
+        m_reserved = in_src.m_reserved;
+        in_src.m_items = 0;
+        in_src.m_length = 0;
+        in_src.m_reserved = 0;
+    }
+};
+
+// The array above emptied by its destructor, for locals (inferred: the SDK's AkAutoTermListenerSet over its listener
+// set; TUnk_E58128::fn_71009D9A60 / fn_71009D9B00 give the block back on every return). Role name, not the original's.
+template <typename T, AkUInt32 N>
+struct AkNodePool4HybridArrayAutoTerm : public AkNodePool4HybridArray<T, N> {
+    ~AkNodePool4HybridArrayAutoTerm() { this->Term(); }
 };
 
 // Adds the ids of in_ids to g_listenerChangedIDs (a sorted union through a new block: fn_71009DA000 sizes it; called

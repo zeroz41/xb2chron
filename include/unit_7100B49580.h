@@ -18,6 +18,8 @@ class TUnk_E60BB0;            // the 0x1A8-byte traced path (below), counted; an
 class TUnk_A70410;            // unit_71009F6DB0: the game object an item holds at +0x10 (counted at +0x60)
 class SpatialManager;        // unit_7100AD42F0: what the tasks' slot 2 is handed
 class TUnk_E606A0;            // unit_7100B28E90: the emitter-side spatial component
+class TUnk_E60678;            // unit_7100B28E90: the spatial component TUnk_E60A40 refreshes
+class TUnk_ADCB20;            // TUnk_E60558.h: an emitter's m_children item
 class TUnk_B3D790;     // what fn_7100B4DC40 takes as its fourth argument; TUnk_E606A0::fn_7100B3D790 and
                               // fn_7100B4E150 pass null (role unknown; the name is not the original's)
 
@@ -435,6 +437,19 @@ public:
     // slot 2 calls it with the shapes in either order; roles unproven).
     AkReal32 fn_7100B4F450(SpatialNodeShape* in_pFrom, SpatialNodeShape* in_pTo, SpatialNodeOwner* in_pOwner,
                            TUnk_E604D8* io_pPaths);
+    // Traces the paths from in_pEmitter's position to in_pShape for in_pOwner into io_pChild's paths (0xBC bytes, not
+    // written; TUnk_E609D8's slot 2 calls it after fn_7100B3F920 found a way; roles unproven).
+    AkReal32 fn_7100B4F250(TUnk_E606A0* in_pEmitter, TUnk_ADCB20* io_pChild, SpatialNodeShape* in_pShape,
+                           SpatialNodeOwner* in_pOwner);
+    // Traces the paths from in_pShape to in_pSubject's record in_uIndex for in_pOwner into io_pChild's paths (0x13C
+    // bytes, not written; TUnk_E60A40's slot 2 calls it after fn_7100B3FB20 found a way; roles unproven).
+    AkReal32 fn_7100B4F310(SpatialNodeShape* in_pShape, TUnk_ADCB20* io_pChild, SpatialNodeOwner* in_pOwner,
+                           TUnk_E60678* in_pSubject, AkUInt32 in_uIndex);
+    // Traces the paths from in_pEmitter to in_pSubject's record in_uIndex (0x13C bytes, not written; TUnk_E60838's slot
+    // 2 calls it for every position the record refresh kept; roles unproven).
+    AkReal32 fn_7100B4ECB0(TUnk_E606A0* in_pEmitter, TUnk_E60678* in_pSubject, AkUInt32 in_uIndex);
+    // As fn_7100B4ECB0 for TUnk_E607D0's slot 2 (0x13C bytes, not written; roles unproven).
+    AkReal32 fn_7100B4EFD0(TUnk_E606A0* in_pEmitter, TUnk_E60678* in_pSubject, AkUInt32 in_uIndex);
     // Traces the paths of in_pComp from its position with in_pSampler's rays; holds them 3 rounds when it found any.
     AkReal32 fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78* in_pSampler);
     void fn_7100B4DC40(const SpatialVec3d& in_from, SpatialPathSet* io_pPaths, TUnk_B3D790* in_pFilter,

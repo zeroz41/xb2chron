@@ -10,6 +10,7 @@
 #include "unit_7100A66EA0.h"
 #include "unit_7100A9FDC0.h"  // TUnk_AA0020 (that header includes this one at its end)
 #include "unit_7100A0C9D0.h"  // TUnk_E5AA88
+#include "unit_7100A227E0.h"  // TUnk_A22960
 
 // Wwise (Audiokinetic) voice pipeline nodes that unit_7100ABA820 builds (their bodies are in unit_7100ACAA40). No
 // symbols, no RTTI; the names are not the original's.
@@ -346,6 +347,14 @@ struct TUnk_A3FA40 {
     // fn_7100A3B7E0 (unit_7100A3AE50, 0x56C bytes, not written): fn_7100A40360 calls it on every device with false
     // and keeps the first result other than AK_Success (argument type and role unproven).
     AKRESULT fn_7100A3B7E0(bool in_bArg);
+    // fn_7100A3CB80 (unit_7100A3BD60): starts the device (fn_7100A3B7E0(true) when rendering offline, else
+    // fn_7100A3CCA0); on success reports it to g_pfnDeviceStatusCallback (event 0) and refreshes the audio manager's
+    // tick, AK_Success; otherwise terminates every effect slot's context and stops the device (fn_7100A3B7E0 with
+    // whether the result was 0x5A), AK_Fail (role unproven).
+    AKRESULT fn_7100A3CB80();
+    // fn_7100A3CCA0 (unit_7100A3BD60, 0x680 bytes, not written): fn_7100A3CB80's start when not rendering offline
+    // (role unproven).
+    AKRESULT fn_7100A3CCA0();
     // fn_7100A3B5A0 (unit_7100A3AE50): takes io_pEffectSet's reference into m_pEffectSet, copies its current list's
     // flag into m_bFlag, sets every listed effect slot (m_uKey from the entry's m_index, m_bEnabled from its m_value)
     // and rebuilds it through fn_7100A3D840, then drops the unused slots (fn_7100A3B7E0 and fn_7100A3CCA0 call it;
@@ -395,7 +404,10 @@ struct TUnk_A3FA40 {
     AkUInt32 m_uDevicePluginID;
     AkUInt8 pad_24[0x2C];
     AkUInt32 m_uValue;  // +0x50 (role unproven)
-    AkUInt8 pad_54[0x14];
+    // +0x54: the settings the device was made with (its constructor fn_7100A3AE90 copies them; the status callback
+    // gets their share set and device id; the name is not the original's)
+    TUnk_A22960 m_settings;
+    AkUInt8 pad_64[4];
     // +0x68: the device's output capture (fn_7100A3BD60 replaces it; fn_7100A400A0 writes a label into its file; the
     // name is not the original's)
     TUnk_E5BE48* m_pCapture;

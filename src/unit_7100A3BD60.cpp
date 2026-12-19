@@ -68,6 +68,38 @@ TUnk_A3FA40* fn_7100A3F360() {
     return 0;
 }
 
+AKRESULT fn_7100A3F260(const TUnk_A22960& in_settings) {
+    AkNodePool4HybridArray<AkUInt64, 0x10> listeners;  // declared first: the original's frame has it above settings
+    TUnk_A22960 settings = in_settings;
+    // As in fn_7100A3F600: the device id from in_settings, the share set from the copy.
+    bool bDefault = in_settings.m_uDeviceID == 0 || settings.m_uShareSetID == 0;
+    if (bDefault) {
+        fn_7100A3E000(settings.m_uShareSetID, settings.m_uDeviceID);
+    }
+    AkUInt64 deviceID = ((AkUInt64)settings.m_uDeviceID << 32) | settings.m_uShareSetID;
+    TUnk_A3FA40* pPrimary = fn_7100A3F360();
+    if (pPrimary) {
+        if (pPrimary->GetOutputDeviceID() == deviceID && pPrimary->m_eDeviceState != 0 &&
+            pPrimary->m_uDevicePluginID != 0xB50007) {
+            return AK_Success;
+        }
+        fn_7100A3F3A0(0, pPrimary->m_eDeviceState != 0 && pPrimary->m_uDevicePluginID != 0xB50007);
+    }
+    return fn_7100A3EA80(deviceID, settings, listeners, true, bDefault);
+}
+
+AKRESULT fn_7100A3F600(const TUnk_A22960& in_settings, AkNodePool4HybridArray<AkUInt64, 0x10>& io_listeners) {
+    TUnk_A22960 settings = in_settings;
+    // The device id from in_settings, the share set from the copy: the original reloads only the device id.
+    bool bDefault = in_settings.m_uDeviceID == 0 || settings.m_uShareSetID == 0;
+    AKRESULT eResult = fn_7100A3EA80(((AkUInt64)settings.m_uDeviceID << 32) | settings.m_uShareSetID, settings,
+                                     io_listeners, false, bDefault);
+    if (eResult == AK_PartialSuccess) {
+        eResult = AK_Success;
+    }
+    return eResult;
+}
+
 TUnk_A3FA40* fn_7100A3FC40(AkUInt64 in_deviceID) {
     AkUInt32 uDeviceID = (AkUInt32)(in_deviceID >> 32);
     AkUInt32 uShareSet = (AkUInt32)in_deviceID;
@@ -143,6 +175,97 @@ void fn_7100A400A0(const char* in_pszLabel, AkUInt32 in_uSize) {
         if (pDevice->m_pCapture && pDevice->m_pCapture->m_pCaptureFile) {
             pDevice->m_pCapture->m_pCaptureFile->fn_7100A03E10(pszLabel, in_uSize);
         }
+    }
+}
+
+void TUnk_A3FA40::fn_7100A3BD60(const char* in_pszFile) {
+    if (!in_pszFile) {
+        return;
+    }
+    TUnk_E5BE48* pOld = m_pCapture;
+    if (pOld) {
+        TUnk_E5BE10* pPrev = 0;
+        for (TUnk_E5BE10* pItem = m_pCapturesFirst; pItem; pPrev = pItem, pItem = pItem->m_pNextItem) {
+            if (pOld == pItem) {
+                if (pOld == m_pCapturesFirst) {
+                    m_pCapturesFirst = pItem->m_pNextItem;
+                } else {
+                    pPrev->m_pNextItem = pItem->m_pNextItem;
+                }
+                if (m_pCapturesLast == pOld) {
+                    m_pCapturesLast = pPrev;
+                }
+                AkDelete(5, pItem);
+                break;
+            }
+        }
+        m_pCapture = 0;
+    }
+    TUnk_E5BE48* pCapture = AkNew(5, TUnk_E5BE48(in_pszFile, this));
+    m_pCapture = pCapture;
+    if (pCapture) {
+        pCapture->m_pNextItem = 0;
+        if (m_pCapturesFirst) {
+            m_pCapturesLast->m_pNextItem = pCapture;
+        } else {
+            m_pCapturesFirst = pCapture;
+        }
+        m_pCapturesLast = pCapture;
+    }
+}
+
+AKRESULT TUnk_A3FA40::fn_7100A3CB80() {
+    AKRESULT eResult;
+    if (g_bOfflineRendering) {
+        eResult = fn_7100A3B7E0(true);
+    } else {
+        eResult = fn_7100A3CCA0();
+    }
+    if (eResult == AK_Success) {
+        if (g_pfnDeviceStatusCallback) {
+            g_pfnDeviceStatusCallback(fn_71009D2040(), m_settings.m_uShareSetID, m_settings.m_uDeviceID, 0, AK_Success);
+        }
+        g_pAudioMgr->fn_71009DC2F0();
+        return AK_Success;
+    }
+    for (AkUInt32 i = 0; i < m_effects.m_uLength; ++i) {
+        if (m_effects.m_pItems[i].m_pContext) {
+            m_effects.m_pItems[i].m_pContext->fn_7100A126C0();
+        }
+    }
+    if (eResult == 0x5A) {
+        fn_7100A3B7E0(true);
+    } else {
+        fn_7100A3B7E0(false);
+    }
+    return AK_Fail;
+}
+
+void fn_7100A3FFA0() {
+    for (TUnk_A3FA40* pDevice = g_outputDevices.m_pFirst; pDevice; pDevice = pDevice->m_pNextItem) {
+        TUnk_E5BE48* pOld = pDevice->m_pCapture;
+        if (pOld) {
+            TUnk_E5BE10* pPrev = 0;
+            for (TUnk_E5BE10* pItem = pDevice->m_pCapturesFirst; pItem; pPrev = pItem, pItem = pItem->m_pNextItem) {
+                if (pOld == pItem) {
+                    if (pOld == pDevice->m_pCapturesFirst) {
+                        pDevice->m_pCapturesFirst = pItem->m_pNextItem;
+                    } else {
+                        pPrev->m_pNextItem = pItem->m_pNextItem;
+                    }
+                    if (pDevice->m_pCapturesLast == pOld) {
+                        pDevice->m_pCapturesLast = pPrev;
+                    }
+                    AkDelete(5, pItem);
+                    break;
+                }
+            }
+            pDevice->m_pCapture = 0;
+        }
+    }
+    if (g_pszCaptureFile) {
+        fn_710096C3B0(0, g_pszCaptureFile);
+        g_pszCaptureFile = 0;
     }
 }
 

@@ -650,7 +650,9 @@ public:
 
     // The names below are not the original's (roles unproven).
     TUnk_ADCB20* m_pChild;    // +0x20: as TUnk_E609D8's
-    TUnk_E606A0* m_pEmitter;  // +0x28: as TUnk_E609D8's (slot 3 marks its game object's positions)
+    // +0x28: the component whose record m_uIndex the paths lead to (slot 2 calls its fn_7100B3CFA0 / fn_7100B3CE60 /
+    // fn_7100B3CC80; fn_7100B3FB20 reads its m_secondArray; slot 3 marks its game object's positions)
+    TUnk_E60678* m_pSubject;
     AkUInt32 m_uIndex;        // +0x30: handed to fn_7100B3FB20 (role unproven)
     AkUInt8 pad_34[0x4];
 };
@@ -659,7 +661,7 @@ public:
 // bytes, not written yet: whether they are members of a class is not known; roles unproven).
 bool fn_7100B3F920(TUnk_E606A0* in_pEmitter, SpatialNodeOwner* in_pOwner, TUnk_ADCB20* io_pChild,
                    SpatialNodeShape* in_pShape, SpatialManager* in_pManager);
-bool fn_7100B3FB20(TUnk_E606A0* in_pEmitter, AkUInt32 in_uIndex, SpatialNodeOwner* in_pOwner,
+bool fn_7100B3FB20(TUnk_E60678* in_pSubject, AkUInt32 in_uIndex, SpatialNodeOwner* in_pOwner,
                    TUnk_ADCB20* io_pChild, SpatialNodeShape* in_pShape, SpatialManager* in_pManager);
 
 // Traces the paths between two shapes into io_pPaths (TUnk_E60AA8's slots 2 and 3 run it; 0x190 bytes, not written

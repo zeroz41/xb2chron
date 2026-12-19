@@ -94,7 +94,7 @@ AkUInt8 TUnk_E58128::fn_71009D9A50() { return m_pCtx->m_positioning.m_eKind; }
 
 AkUInt32 TUnk_E58128::fn_71009D9A60() {
     bool bExists;
-    AkNodePool4HybridArray<AkUInt64, 0x10> listeners;
+    AkNodePool4HybridArrayAutoTerm<AkUInt64, 0x10> listeners;
     AkUInt64 uListenerID = m_pConnection->m_gameObjID;
     AkUInt64* pKey = listeners.fn_71009D9E80(uListenerID, bExists);
     if (!pKey) {
@@ -106,7 +106,7 @@ AkUInt32 TUnk_E58128::fn_71009D9A60() {
 
 AKRESULT TUnk_E58128::fn_71009D9B00(AkUInt32 in_uIndex, TUnk_D9B00Out& out_rPair) {
     bool bExists;
-    AkNodePool4HybridArray<AkUInt64, 0x10> listeners;
+    AkNodePool4HybridArrayAutoTerm<AkUInt64, 0x10> listeners;
     AkUInt64 uListenerID = m_pConnection->m_gameObjID;
     AkUInt64* pKey = listeners.fn_71009D9E80(uListenerID, bExists);
     if (!pKey) {

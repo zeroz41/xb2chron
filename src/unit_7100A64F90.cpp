@@ -110,6 +110,7 @@ void TUnk_A659C0::fn_7100A659C0() {
 // The +0x40 array is termed first, then the members' destructors run.
 TUnk_E5D3F0::~TUnk_E5D3F0() {
     m_aux.term();
+    m_ids.Term();
 }
 
 AKRESULT TUnk_E5D3F0::fn_7100A666F0(AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs, AkUInt32 in_uNumPairs) {

@@ -121,6 +121,20 @@ struct TUnk_1CB458 {
 };
 extern TUnk_1CB458 g_outputDevices;  // lbl_71011CB458 (proposed name)
 
+// lbl_71011CB230: the capture file name fn_7100A3FD40 keeps (pool 0; a digit is put before its extension per device);
+// fn_7100A3FFA0 gives it back (proposed name, role inferred).
+extern char* g_pszCaptureFile;
+// Stops the output capture: every device's capture leaves its capture list and is deleted (pool 5), then the capture
+// file name is given back (lead: the SDK's StopOutputCapture; role inferred).
+void fn_7100A3FFA0();
+
+// The device status callback's type (inferred the SDK's AkDeviceStatusCallbackFunc: the global plug-in context, the
+// device's share set and device id, the event (0 when a device started) and the result).
+typedef void (*AkDeviceStatusCallbackFunc)(AK::IAkGlobalPluginContext* in_pContext, AkUInt32 in_idShareSet,
+                                           AkUInt32 in_idDevice, AkUInt32 in_eEvent, AKRESULT in_eResult);
+// lbl_71011CB490: the device status callback (fn_7100A3CB80, fn_7100A3EA80 call it when set; proposed name).
+extern AkDeviceStatusCallbackFunc g_pfnDeviceStatusCallback;
+
 // Writes a copy of the label in_pszLabel (in_uSize characters, made zero-terminated) into the capture file of every
 // device that captures (TUnk_A03900::fn_7100A03E10; TUnk_1CA618::fn_71009DD060 calls it; role unproven).
 void fn_7100A400A0(const char* in_pszLabel, AkUInt32 in_uSize);
@@ -156,6 +170,30 @@ bool fn_7100A40400();
 // The first device of g_outputDevices whose m_bPrimary is set, or null (fn_71009F1580 and fn_7100A9AE20 call it;
 // role unproven).
 TUnk_A3FA40* fn_7100A3F360();
+
+struct TUnk_A22960;  // unit_7100A227E0.h: an output's settings (inferred AkOutputSettings)
+template <typename T, AkUInt32 N>
+struct AkNodePool4HybridArray;  // unit_7100A64F90.h
+
+// fn_7100A3EA80 (0x2E4 bytes, not written): makes a device (0x300 bytes, pool 0, constructor fn_7100A3AE90 with
+// io_settings, in_deviceID and both flags), adds it to g_outputDevices and takes io_listeners' items into its +0x30
+// array; AK_PartialSuccess when a device of that id is there already, AK_InsufficientMemory without memory (lead: the
+// SDK's AddOutputDevice; role unproven).
+AKRESULT fn_7100A3EA80(AkUInt64 in_deviceID, TUnk_A22960& io_settings, AkNodePool4HybridArray<AkUInt64, 0x10>& io_listeners,
+                       bool in_bPrimary, bool in_bDefault);
+// fn_7100A3F3A0 (0x254 bytes, not written): removes the output device in_deviceID (0: the primary one; TUnk_1CA618's
+// message handler passes true; role unproven).
+AKRESULT fn_7100A3F3A0(AkUInt64 in_deviceID, bool in_bArg);
+// fn_7100A3F880: makes io_set the sorted union of io_set and in_other (counts the ids both hold, sizes a new array,
+// merges into it and transfers it; fn_7100A3EA80 adds a new device's listeners to lbl_71011CB470 with it; role
+// inferred).
+void fn_7100A3F880(AkNodePool4HybridArray<AkUInt64, 0x10>& io_set, const AkNodePool4HybridArray<AkUInt64, 0x10>& in_other);
+// Adds an output device for in_settings with io_listeners (the message handler TUnk_1CA618::fn_71009DD060; a device
+// that is there already counts as success; lead: the SDK's AddOutput; role unproven).
+AKRESULT fn_7100A3F600(const TUnk_A22960& in_settings, AkNodePool4HybridArray<AkUInt64, 0x10>& io_listeners);
+// Replaces the primary output device by one for in_settings unless it is that device already and running on a sink
+// other than the dummy one (plug-in 0xB50007); lead: the SDK's ReplaceOutput of the main device (role unproven).
+AKRESULT fn_7100A3F260(const TUnk_A22960& in_settings);
 // Counts an output request (g_uOutputRequests) and wakes the audio manager's thread, unless rendering offline
 // (role unproven).
 void fn_7100A404A0();
