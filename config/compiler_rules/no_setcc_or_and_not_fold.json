@@ -1,0 +1,78 @@
+{
+ "about": [
+  "build.clang_patches rule `no-setcc-or-and-not-fold`: an equality compare of an `or` with one of its own operands",
+  "(`(X | C) == C`, `(X | Y) != Y`) stays `orr w8, w0, #0x2`, `cmp w8, #2`, as LLVM 19 and 20 left it, not",
+  "`tst w0, #0xfffffffd` (or `bics wzr, w0, w1`). LLVM 21 added TargetLowering::foldSetCCWithOr",
+  "(llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp), called from SimplifySetCC: `(X | Y) ==/!= Y` -> `(X & ~Y) ==/!= 0`",
+  "when the target has an and-not compare (AArch64: any scalar). The SelectionDAG builder lowers a switch whose two cases",
+  "differ by one bit (`if (t == 0 || t == 2)`, which SimplifyCFG turns into such a switch) to `(t | 2) == 2`, so this",
+  "fold decides how such tests look; with it gone, AArch64RedundantCopyElimination also drops the `mov w8, #2` of a store",
+  "of the case value behind the compare (`cmp w8, #2`, `b.ne`, `str w8, [x22]`), as the game does. The 19.1.7",
+  "backend keeps `orr`/`cmp` from the same bitcode. The original has 28 `orr #C` + `cmp #C` (C = 1, 2, 4, 0x10) in 18",
+  "functions and 47 `orr` + `cmp` with one of the `orr`'s registers. No option reaches the fold, so the rule is a byte",
+  "patch: the branch on hasAndNotCompare's result always goes where a target without an and-not compare goes",
+  "(SDValue(), SimplifySetCC carries on with its remainder folds), so the fold never happens. foldSetCCWithAnd's",
+  "`(X & Y) == Y` -> `(~X & Y) == 0` (older than LLVM 19, the game has 280 `bics wzr`) is left as it is.",
+  "It follows `no-uitofp-trunc-nuw-fold` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use, no-usubsat-one-lowering,",
+  "no-coalescer-terminal-rule, shift-pair-mask-for-loads, no-rev16-any-extend, no-csel-one-csinc,",
+  "pow2-switch-unreachable-default, no-ctpop-pow2-unfold, v1-mispredict-penalty-10, no-nsw-signed-cmn,",
+  "no-cheaper-cmp-imm-adjust, strict-call-attrs-sink, no-select-opt-add-sub, no-sub-borrow-sbc, no-uitofp-trunc-nuw-fold,",
+  "in that order) made from the official release. It checks each edit's `old` bytes first and the result against",
+  "`patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the instruction (virtual address)",
+  "it changes. A macOS copy's ad hoc code signature gets the changed page's hash after the edits",
+  "(build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `ctor-evaluation-stops-at-invariant-start` and `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn` and `no-cheaper-cmp-imm-adjust` and `strict-call-attrs-sink` and `no-select-opt-add-sub` and `no-sub-borrow-sbc` and `no-uitofp-trunc-nuw-fold`",
+   "sha256": "0de39e1c1999999e9b3e5d6b66d143ce852c068cfca3f81b9ae3484f3f600d0a",
+   "patched_sha256": "cb2fd9c2efd1ce21a1586b49a7f3a9065092781542b0e6f354ff18150f157b23",
+   "edits": [
+    {
+     "offset": "0xbf3fdd5",
+     "old": "0f847ba6ffff",
+     "new": "90e97ba6ffff",
+     "why": "0xbf3fdd5 `nop; jmp` instead of `je 0xbf3a456` after `call *0x178(%rax)` (TargetLowering::hasAndNotCompare(X)) in the fold `(X | Y) ==/!= Y -> (X & ~Y) ==/!= 0` of TargetLowering::foldSetCCWithOr (llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp), inlined into TargetLowering::SimplifySetCC at 0xbf3910a (reached from the ISD::OR check `cmpl $0xc0,0x18(%rbx)` at 0xbf3a399 after foldSetCCWithAnd): it always goes to the join a target without an and-not compare takes (0xbf3a456, the remainder-fold check `cmp $0x40` on the opcode), as LLVM 19 and 20 had no such fold"
+    },
+    {
+     "offset": "0xcf24bff",
+     "old": "0f84559c01ff",
+     "new": "90e9559c01ff",
+     "why": "0xcf24bff `nop; jmp` instead of `je 0xbf3e85a` after `call *0x178(%rax)` (hasAndNotCompare(X), after the SETEQ/SETNE checks `cmp $0x11`/`cmp $0x16` and the ISD::OR check `cmpl $0xc0,0x18(%rbx)` at 0xcf24b70) in the second copy of the fold `(X | Y) ==/!= Y -> (X & ~Y) ==/!= 0` of TargetLowering::foldSetCCWithOr (llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp), inlined into TargetLowering::SimplifySetCC (cold part SimplifySetCC.cold.0 at 0xcf22200): it always goes to the join a target without an and-not compare takes (0xbf3e85a, the remainder-fold check), as LLVM 19 and 20 had no such fold"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `ctor-evaluation-stops-at-invariant-start` and `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn` and `no-cheaper-cmp-imm-adjust` and `strict-call-attrs-sink` and `no-select-opt-add-sub` and `no-sub-borrow-sbc` and `no-uitofp-trunc-nuw-fold`",
+   "sha256": "4c7aa3a59a1acbc4544058118feb0f77246026a5dbe7e52036334a9060fa116b",
+   "patched_sha256": "748d4f9b385f974011a4fff913eb0227cf591c7fff652dd049f4e1ca3f6384c0",
+   "edits": [
+    {
+     "offset": "0x2f86d4f",
+     "old": "0f84a6a9ffff",
+     "new": "90e9a6a9ffff",
+     "why": "0x142f8794f `nop; jmp` instead of `je 0x142f822fb` after `call qword ptr [rax + 0x170]` (hasAndNotCompare(X); no symbols: the block is reached from `cmp dword ptr [r14 + 0x20], 0xc0` (ISD::OR) at 0x142f822ed after the isScalarInteger and SETEQ/SETNE (0x11/0x16) checks, and the call is followed by isNullConstant (0x143072920) and getNOT) in the fold `(X | Y) ==/!= Y -> (X & ~Y) ==/!= 0` of TargetLowering::foldSetCCWithOr (llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp), inlined into TargetLowering::SimplifySetCC: it always goes to the join a target without an and-not compare takes (0x142f822fb, the remainder-fold check `cmp ecx, 0x40` on the opcode), as LLVM 19 and 20 had no such fold"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `ctor-evaluation-stops-at-invariant-start` and `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10` and `no-nsw-signed-cmn` and `no-cheaper-cmp-imm-adjust` and `strict-call-attrs-sink` and `no-select-opt-add-sub` and `no-sub-borrow-sbc` and `no-uitofp-trunc-nuw-fold`",
+   "sha256": "f1cbc982a2ce0a5ce759913a70f1a31e145bb8b309cb207c7ba774d481e63258",
+   "patched_sha256": "733ad80918f875f26a461006b162e4e99c59a5fac377b84c9960c2bc15d2a83a",
+   "edits": [
+    {
+     "offset": "0x12772a0",
+     "old": "e0aeff34",
+     "new": "77fdff17",
+     "why": "0x1012772a0 `b 0x10127687c` instead of `cbz w0, 0x10127687c` after `blr x8` on `ldr x8, [x8, #0x178]` (hasAndNotCompare(X), reached from `cmp w8, #0xc0` (ISD::OR) at 0x101276874; followed by isNullConstant and getNOT) in the fold `(X | Y) ==/!= Y -> (X & ~Y) ==/!= 0` of TargetLowering::foldSetCCWithOr (llvm/lib/CodeGen/SelectionDAG/TargetLowering.cpp), inlined into TargetLowering::SimplifySetCC at 0x101272560: it always goes to the join a target without an and-not compare takes (0x10127687c, the remainder-fold check `cmp w9, #0x40` on the opcode), as LLVM 19 and 20 had no such fold"
+    }
+   ]
+  }
+ ]
+}
