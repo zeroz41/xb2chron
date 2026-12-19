@@ -721,3 +721,42 @@ AKRESULT TUnk_E5BE80::fn_7100A430F0(const TUnk_CtxTransition& in_trans, bool in_
     }
     return eResult;
 }
+
+// The reason test is `orr #2; cmp #2` (compiler rule no_setcc_or_and_not_fold).
+void TUnk_E5BE80::fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) {
+    if (m_bWasStopped) {
+        return;
+    }
+    m_bWasStopped = true;
+    switch (in_eReason) {
+    case 0:
+    case 2:
+        if (m_pPlayStopTransition) {
+            g_pTransitionManager->fn_7100A91EC0(m_pPlayStopTransition, this);
+            m_pPlayStopTransition = NULL;
+        }
+        if (m_pPauseResumeTransition) {
+            g_pTransitionManager->fn_7100A91EC0(m_pPauseResumeTransition, this);
+            m_pPauseResumeTransition = NULL;
+        }
+        if (m_pPath) {
+            if (m_pPath->m_eMode & 2) {
+                TUnk_A1EFB0Ref* pState = m_pNode->fn_7100A537C0();
+                if (pState->m_pShared) {
+                    pState->m_pShared->Release();
+                }
+                pState->m_pShared = NULL;
+                pState->m_uIndex = 0;
+            }
+            g_pTickedArray->fn_7100A55E00(m_pPath, this);
+            m_pPath = NULL;
+            m_uPathOwnerID = 0;
+        }
+        if (m_bPaused && m_uPendingOffset == 0) {
+            m_uPendingOffset = 0xFFFFFFFF;
+        }
+        m_bCommand3Seen = false;
+        m_bNotifyEndPending = true;
+        break;
+    }
+}

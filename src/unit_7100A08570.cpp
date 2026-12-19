@@ -7,6 +7,32 @@ void TUnk_A085A0::fn_7100A08570(TUnk_A70410* in_pGameObj) {
     }
 }
 
+// The state test is `orr #2; cmp #2` (compiler rule no_setcc_or_and_not_fold).
+AKRESULT TUnk_A085A0::fn_7100A08740(AkInt32 in_transitionDuration, AkUInt32 in_eFadeCurve) {
+    if ((m_eState == 0 || m_eState == 2) && m_uPauseCount == 0) {
+        AkInt32 msDelay = 0;
+        m_eState = 1;
+        for (;;) {
+            void* pCustomInfo = 0;
+            AkUInt32 audioNodeID = fn_7100A085A0(msDelay, pCustomInfo);
+            TUnk_9D02E0* pExternalSrcs = m_queuedItem.m_pExternalSrcs;
+            if (m_pExternalSrcs) {
+                m_pExternalSrcs->fn_71009D02E0();
+            }
+            if (pExternalSrcs) {
+                ++pExternalSrcs->m_iRef;
+            }
+            m_pExternalSrcs = pExternalSrcs;
+            if (audioNodeID == 0 ||
+                fn_7100A08840(audioNodeID, msDelay, in_transitionDuration, in_eFadeCurve) == AK_Success) {
+                break;
+            }
+            g_pPlayingIdRegistry->fn_7100A56DA0(m_playingID, audioNodeID, pCustomInfo);
+        }
+    }
+    return AK_Success;
+}
+
 AKRESULT TUnk_A085A0::fn_7100A08BF0(AkInt32 in_transitionDuration, AkUInt32 in_eFadeCurve) {
     m_uBreakTime = 0;
     fn_7100A08C20(false, in_transitionDuration, in_eFadeCurve);

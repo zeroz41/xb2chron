@@ -68,7 +68,7 @@ bool TUnk_E5B5A0::fn_7100A2CC60() {
 }
 
 bool TUnk_E5B5A0::fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue) {
-    TUnk_E5B720** ppCtx = m_ctxs.Get(io_key);
+    TUnk_E5B720Ptr* ppCtx = m_ctxs.Get(io_key);
     if (ppCtx && *ppCtx) {
         out_fValue = (*ppCtx)->m_fValue;
         return true;
@@ -79,7 +79,7 @@ bool TUnk_E5B5A0::fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue
 
 AKRESULT TUnk_E5B5A0::fn_7100A2BF40(TUnk_SwitchAware* in_pSubscriber) {
     TUnk_SwitchRtpcKey key = *in_pSubscriber->fn_710097F0C0();
-    TUnk_E5B720** ppCtx = m_ctxs.Get(key);
+    TUnk_E5B720Ptr* ppCtx = m_ctxs.Get(key);
     if (ppCtx && *ppCtx) {
         return (*ppCtx)->m_subscribers.Add(in_pSubscriber);
     }
@@ -88,7 +88,7 @@ AKRESULT TUnk_E5B5A0::fn_7100A2BF40(TUnk_SwitchAware* in_pSubscriber) {
 
 AKRESULT TUnk_E5B5A0::fn_7100A2C220(TUnk_SwitchAware* in_pSubscriber) {
     TUnk_SwitchRtpcKey key = *in_pSubscriber->fn_710097F0C0();
-    TUnk_E5B720** ppCtx = m_ctxs.Get(key);
+    TUnk_E5B720Ptr* ppCtx = m_ctxs.Get(key);
     if (ppCtx && *ppCtx) {
         (*ppCtx)->m_subscribers.Remove(in_pSubscriber);
     } else {
@@ -98,8 +98,8 @@ AKRESULT TUnk_E5B5A0::fn_7100A2C220(TUnk_SwitchAware* in_pSubscriber) {
 }
 
 void TUnk_E5B5A0::fn_7100A2CDE0(TUnk_E5B720* in_pCtx) {
-    TUnk_E5B720** ppParent = 0;
-    TUnk_E5B720** ppCtx = m_ctxs.GetExact(in_pCtx->m_rtpcKey, &ppParent, 0);
+    TUnk_E5B720Ptr* ppParent = 0;
+    TUnk_E5B720Ptr* ppCtx = m_ctxs.GetExact(in_pCtx->m_rtpcKey, &ppParent, 0);
     if (ppCtx && *ppCtx) {
         TUnk_E5B720* pCtx = *ppCtx;
         TUnk_E5B5A0List<TUnk_SwitchAware>* pList = (ppParent && *ppParent) ? &(*ppParent)->m_subscribers : &m_listA;
@@ -155,8 +155,8 @@ AKRESULT TUnk_E5B5A0::fn_7100A2C4C0(const TUnk_A34460Subscriber& in_subscriber, 
     fn_7100A2C8D0(eScope, key);
 
     bool bExists = false;
-    TUnk_E5B720** ppParent = 0;
-    TUnk_E5B720** ppCtx = m_ctxs.Set(key, &bExists, &ppParent);
+    TUnk_E5B720Ptr* ppParent = 0;
+    TUnk_E5B720Ptr* ppCtx = m_ctxs.Set(key, &bExists, &ppParent);
     if (!ppCtx) {
         m_ctxs.Unset(key);
         return AK_InsufficientMemory;

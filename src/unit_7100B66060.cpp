@@ -681,6 +681,15 @@ void TUnk_E613F8::fn_7100B67680(AKRESULT result) {
         m_device->fn_7100B6BDD0(this);
 }
 
+// B67770 (slot 3, inferred Kill): the stream fails (status error, AK_Fail); a finished stream signals the device.
+// The status test is `orr #2; cmp #2` (compiler rule no_setcc_or_and_not_fold), as in fn_7100B67680.
+void TUnk_E613F8::fn_7100B67770() {
+    AkAutoLock<CAkLock> lock(m_lockStatus);
+    fn_7100B66DD0(TUnk_StmStatusError, AK_Fail);
+    if (m_status != TUnk_StmStatusIdle && m_status != TUnk_StmStatusPending)
+        m_device->fn_7100B6BDD0(this);
+}
+
 void TUnk_E61558::fn_7100B67770() {
     AkAutoLock<CAkLock> lock(m_lockStatus);
     fn_7100B68530(AK_Fail);

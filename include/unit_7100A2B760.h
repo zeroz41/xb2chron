@@ -297,12 +297,31 @@ struct TUnk_E5B5A0Node : TUnk_E5B5A0NodeKey<TKey> {
     AkNodeSortedKeyArray<TChild, typename TChild::KeyType> m_children;
 };
 
-typedef TUnk_E5B5A0LastNode<AkUInt8, TUnk_E5B720*, void*> TUnk_E5B5A0NoteNode;
-typedef TUnk_E5B5A0Node<AkUInt8, TUnk_E5B720*, TUnk_E5B5A0NoteNode> TUnk_E5B5A0ChannelNode;
-typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0ChannelNode> TUnk_E5B5A0TargetNode;
-typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720*, TUnk_E5B5A0TargetNode> TUnk_E5B5A0PlayingNode;
-typedef TUnk_E5B5A0Node<TUnk_A70410*, TUnk_E5B720*, TUnk_E5B5A0PlayingNode> TUnk_E5B5A0ObjectNode;
-typedef TUnk_E5B5A0Node<AkUInt64, TUnk_E5B720*, TUnk_E5B5A0ObjectNode> TUnk_E5B5A0Tree;
+// The modulator tree's value: a context pointer that starts null. A new node of this tree has its value zeroed
+// (the sorted Set and GrowArray instances fn_7100A2F700..fn_7100A30B80), where the u16 tree's (unit_7100A17480,
+// same templates) is left as it is; copies are plain, the context's count is kept by its users (fn_7100A2C4C0,
+// fn_7100A2CDE0). Lead, inferred: the SDK's CAkSmartPtr<CAkModulatorCtx> role. Role name, not the original's.
+class TUnk_E5B720Ptr {
+public:
+    TUnk_E5B720Ptr() : m_pCtx(0) {}
+    TUnk_E5B720Ptr(TUnk_E5B720* in_pCtx) : m_pCtx(in_pCtx) {}
+    // Also from a non-const reference, as the nodes' own assignment takes one (their children arrays hand their
+    // items over): the node copy then keeps the value and flag as one block copy, as the GrowArray instances do.
+    TUnk_E5B720Ptr& operator=(TUnk_E5B720Ptr&) = default;
+    TUnk_E5B720Ptr& operator=(const TUnk_E5B720Ptr&) = default;
+    TUnk_E5B720* operator->() const { return m_pCtx; }
+    operator TUnk_E5B720*() const { return m_pCtx; }
+
+private:
+    TUnk_E5B720* m_pCtx;
+};
+
+typedef TUnk_E5B5A0LastNode<AkUInt8, TUnk_E5B720Ptr, void*> TUnk_E5B5A0NoteNode;
+typedef TUnk_E5B5A0Node<AkUInt8, TUnk_E5B720Ptr, TUnk_E5B5A0NoteNode> TUnk_E5B5A0ChannelNode;
+typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720Ptr, TUnk_E5B5A0ChannelNode> TUnk_E5B5A0TargetNode;
+typedef TUnk_E5B5A0Node<AkUInt32, TUnk_E5B720Ptr, TUnk_E5B5A0TargetNode> TUnk_E5B5A0PlayingNode;
+typedef TUnk_E5B5A0Node<TUnk_A70410*, TUnk_E5B720Ptr, TUnk_E5B5A0PlayingNode> TUnk_E5B5A0ObjectNode;
+typedef TUnk_E5B5A0Node<AkUInt64, TUnk_E5B720Ptr, TUnk_E5B5A0ObjectNode> TUnk_E5B5A0Tree;
 
 // A property block (pool 0): a count byte, that many property ids, then (from the next 4-byte boundary) one value of
 // type T per id (lead: the SDK's AkPropBundle). Role names, not the original's.
