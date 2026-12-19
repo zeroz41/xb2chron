@@ -239,6 +239,9 @@ public:
         // inferred CAkConversionTable::Set): AK_Success when they changed, AK_PartialSuccess when equal (TUnk_E5B138
         // keeps its ranges then), else a failure.
         AKRESULT fn_7100984B20(Point* in_pPoints, AkUInt32 in_uNumPoints, AkUInt8 in_eScaling);
+        // Reworks the points' values in place with pi / 2 and pi constants (unit_71009827E0, not written; TUnk_A0DB30's
+        // fn_7100A0DD00 runs it after dropping scaling 2; role unproven).
+        void fn_7100984CE0();
         // The curve's value at in_fValue, starting the point search at io_uIndex and leaving the found point there
         // (unit_71009743E0, 0x2F0 bytes, not written; 22 callers; inferred CAkConversionTable::Convert).
         void fn_71009779E0(AkReal32 in_fValue, AkUInt32& io_uIndex, AkReal32& out_fValue);

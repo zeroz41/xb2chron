@@ -38,12 +38,14 @@ struct TUnk_A567A0 {
     TUnk_A567A0* m_pNextItem;           // 0x68: next entry of the bucket (the name is not the original's)
 };
 
-struct TUnk_A567A0Sources;  // a counted object a posted event may carry (counter at +0; inferred external sources)
+// The counted object a posted event may carry (counter at +0; inferred external sources): the pending actions the
+// event makes take it into their m_source.m_pData (TUnk_1CA618::fn_71009DF1A0) and release it with fn_71009D02E0.
+struct TUnk_9D02E0;
 
 // The custom parameters of a posted event (0x18 bytes; fn_7100A567A0 copies them into the entry at +0x38, counting
 // the object; inferred AkCustomParamType). The names are not the original's.
 struct TUnk_A567A0Params {
-    TUnk_A567A0Sources* pSources;  // +0x00 (role inferred)
+    TUnk_9D02E0* pSources;         // +0x00 (role inferred)
     AkUInt64 uCustomParam;         // +0x08 (role inferred)
     AkUInt32 uReserved;            // +0x10 (role unproven)
 };

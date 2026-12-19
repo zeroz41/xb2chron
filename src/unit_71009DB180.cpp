@@ -125,7 +125,7 @@ AkUInt16 fn_71009DC100() { return 0x10; }
 AkUInt16 fn_71009DC110() { return 0x28; }
 
 TUnk_1CA618::TUnk_1CA618()
-    : m_uBufferTick(0), m_uPerformCount(0), m_iLastTick(0), m_iThisTick(0), m_uCallsWithoutBuffers(0), m_iPendingWriters(0),
+    : m_uBufferTick(0), m_iPerformCount(0), m_iLastTick(0), m_iThisTick(0), m_uCallsWithoutBuffers(0), m_iPendingWriters(0),
       m_fFractionalBuffers(0), m_bState(false), m_handlers() {}
 
 TUnk_1CA618::~TUnk_1CA618() {
@@ -301,6 +301,25 @@ inline AkJobResult TUnk_1CA618::BeginPerform(bool in_bFlag) {
         }
     }
     return fn_71009DEEF0();
+}
+
+AKRESULT TUnk_1CA618::fn_71009DCA00(bool in_bAllowSyncRender, bool in_bFlag) {
+    bool bHasMessages = HasMessages();
+    if (bHasMessages) {
+        // The end-of-list marker (type 0, 4 bytes).
+        fn_71009DCB40(0, 4);
+        FinishQueueWrite();
+        AkSpinWaitForZero(&m_iPendingWriters);
+        AkMemoryBarrier();
+        AkAtomicInc32(&m_iPerformCount);
+    }
+    bool bSync = in_bAllowSyncRender && !g_initSettings.bUseAudioThread;
+    if (g_bOfflineRendering || bSync) {
+        fn_71009DCE90(in_bFlag);
+    } else if (bHasMessages) {
+        WakeupEventsConsumer();
+    }
+    return AK_Success;
 }
 
 void TUnk_1CA618::fn_71009DCE90(bool in_bFlag) {
@@ -566,6 +585,226 @@ void TUnk_1CA618::fn_71009E2200(TUnk_E58508* in_pAction) {
             ++it;
         }
     }
+}
+
+void TUnk_1CA618::fn_71009DF1A0(TUnk_E5A598* in_pEvent, TUnk_A70410* in_pGameObj, AkUInt64 in_gameObjID,
+                                AkUInt32 in_playingID, AkUInt32 in_targetPlayingID,
+                                const TUnk_A567A0Params& in_customParams, AkUInt32 in_uFrameOffset, bool in_bFlag) {
+    for (TUnk_E58508* pAction = in_pEvent->m_pFirstItem; pAction; pAction = pAction->m_pNextEventAction) {
+        AkActionPending* pPending = 0;
+        if (!(pAction->m_eActionType & 1)) {
+            pPending = AkNew(0, AkActionPending(0));
+        } else if (in_pGameObj && in_pGameObj->m_pPositions) {
+            pPending = AkNew(0, AkActionPending(in_pGameObj));
+        }
+        if (pPending) {
+            pPending->m_playingID = in_targetPlayingID;
+            pPending->m_pAction = pAction;
+            pPending->m_source.m_uC = in_playingID;
+            pPending->m_source.m_uA = in_customParams.uCustomParam;
+            pPending->m_source.m_uB = in_customParams.uReserved;
+            TUnk_9D02E0* pSources = in_customParams.pSources;
+            if (pPending->m_source.m_pData) {
+                pPending->m_source.m_pData->fn_71009D02E0();
+            }
+            if (pSources) {
+                ++pSources->m_iRef;
+            }
+            pPending->m_source.m_pData = pSources;
+            g_pAudioMgr->fn_71009DF360(pPending, in_uFrameOffset, in_bFlag);
+        }
+    }
+}
+
+AKRESULT TUnk_1CA618::fn_71009DFE60(AkUInt32 in_actionID, AkUInt32 in_playingID) {
+    TUnk_1CA618PendingList::IteratorEx it = m_pausedPending.BeginEx();
+    while (it.pItem) {
+        AkActionPending* pPending = it.pItem->m_pPending;
+        if (pPending->m_pAction->m_key == in_actionID &&
+            (in_playingID == 0 || pPending->m_source.m_uC == in_playingID)) {
+            if (pPending->m_uPauseCount == 0) {
+                fn_71009E2300(pPending);
+                it = m_pausedPending.Erase(it);
+                continue;
+            }
+            --pPending->m_uPauseCount;
+        }
+        ++it;
+    }
+    return AK_Success;
+}
+
+// Whether a pending action is of in_pGameObj (any when null) and in_playingID (any when 0).
+static inline bool CheckObjAndPlayingID(TUnk_A70410* in_pGameObj, TUnk_A70410* in_pActual, AkUInt32 in_playingID,
+                                        AkUInt32 in_actualID) {
+    if (!in_pGameObj || in_pGameObj == in_pActual) {
+        if (!in_playingID || in_playingID == in_actualID) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void TUnk_1CA618::fn_71009E2760(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+                                AkUInt32 in_playingID) {
+    for (TUnk_1CA618PendingItem* pItem = m_pausedPending.m_pFirst; pItem; pItem = pItem->m_pNext) {
+        AkActionPending* pPending = pItem->m_pPending;
+        TUnk_E58508* pAction = pPending->m_pAction;
+        if (((pAction->m_eActionType & 0xFF00) != 0x300 || in_bFlag) &&
+            CheckObjAndPlayingID(in_pGameObj, pPending->m_pGameObj, in_playingID, pPending->m_source.m_uC) &&
+            !fn_71009E29E0(pAction, in_pExceptList) && pAction->m_eActionType != 0x1820) {
+            ++pPending->m_uPauseCount;
+        }
+    }
+    TUnk_1CA618PendingList::IteratorEx it = m_pending.BeginEx();
+    while (it.pItem) {
+        AkActionPending* pPending = it.pItem->m_pPending;
+        TUnk_E58508* pAction = pPending->m_pAction;
+        if (((pAction->m_eActionType & 0xFF00) != 0x300 || in_bFlag) &&
+            CheckObjAndPlayingID(in_pGameObj, pPending->m_pGameObj, in_playingID, pPending->m_source.m_uC) &&
+            !fn_71009E29E0(pAction, in_pExceptList) && pAction->m_eActionType != 0x1820) {
+            fn_71009E2040(pAction->m_ulElementID, pPending, 0);
+            it = m_pending.Erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+AKRESULT TUnk_1CA618::fn_71009E2BA0(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList,
+                                AkUInt32 in_playingID) {
+    TUnk_1CA618PendingList::IteratorEx it = m_pending.BeginEx();
+    while (it.pItem) {
+        AkActionPending* pPending = it.pItem->m_pPending;
+        if (CheckObjAndPlayingID(in_pGameObj, pPending->m_pGameObj, in_playingID, pPending->m_source.m_uC) &&
+            !fn_71009E29E0(pPending->m_pAction, in_pExceptList) && pPending->m_pAction->m_eActionType != 0x1820) {
+            abortPendingAction(pPending);
+            it = m_pending.Erase(it);
+            deletePendingAction(pPending);
+        } else {
+            ++it;
+        }
+    }
+    it = m_pausedPending.BeginEx();
+    while (it.pItem) {
+        AkActionPending* pPending = it.pItem->m_pPending;
+        if (CheckObjAndPlayingID(in_pGameObj, pPending->m_pGameObj, in_playingID, pPending->m_source.m_uC) &&
+            !fn_71009E29E0(pPending->m_pAction, in_pExceptList) && pPending->m_pAction->m_eActionType != 0x1820) {
+            abortPendingAction(pPending);
+            it = m_pausedPending.Erase(it);
+            deletePendingAction(pPending);
+        } else {
+            ++it;
+        }
+    }
+    return AK_Success;
+}
+
+void TUnk_1CA618::fn_71009E3240(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+                                AkUInt32 in_playingID) {
+    TUnk_1CA618PendingList::IteratorEx it = m_pausedPending.BeginEx();
+    while (it.pItem) {
+        AkActionPending* pPending = it.pItem->m_pPending;
+        if (CheckObjAndPlayingID(in_pGameObj, pPending->m_pGameObj, in_playingID, pPending->m_source.m_uC) &&
+            !fn_71009E29E0(pPending->m_pAction, in_pExceptList)) {
+            if (in_bFlag || pPending->m_uPauseCount == 0) {
+                fn_71009E2300(pPending);
+                it = m_pausedPending.Erase(it);
+                continue;
+            }
+            --pPending->m_uPauseCount;
+        }
+        ++it;
+    }
+    g_pAudioMgr->fn_71009E3540(in_pGameObj, in_pExceptList, in_bFlag, in_playingID);
+}
+
+AKRESULT TUnk_1CA618::fn_71009E1280(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID) {
+    TUnk_1CA618PendingList::IteratorEx it = m_pending.BeginEx();
+    while (it.pItem) {
+        AkActionPending* pPending = it.pItem->m_pPending;
+        TUnk_E58508* pAction = pPending->m_pAction;
+        if (CheckObjAndPlayingID(in_pGameObj, pPending->m_pGameObj, in_playingID, pPending->m_source.m_uC) &&
+            pAction->m_eActionType != 0x1820 && (!in_pNode || fn_71009E1F00(in_pNode, pAction))) {
+            abortPendingAction(pPending);
+            it = m_pending.Erase(it);
+            deletePendingAction(pPending);
+        } else {
+            ++it;
+        }
+    }
+    it = m_pausedPending.BeginEx();
+    while (it.pItem) {
+        AkActionPending* pPending = it.pItem->m_pPending;
+        TUnk_E58508* pAction = pPending->m_pAction;
+        if (CheckObjAndPlayingID(in_pGameObj, pPending->m_pGameObj, in_playingID, pPending->m_source.m_uC) &&
+            pAction->m_eActionType != 0x1820 && (!in_pNode || fn_71009E1F00(in_pNode, pAction))) {
+            abortPendingAction(pPending);
+            it = m_pausedPending.Erase(it);
+            deletePendingAction(pPending);
+        } else {
+            ++it;
+        }
+    }
+    return AK_Success;
+}
+
+void TUnk_1CA618::fn_71009E3540(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+                                AkUInt32 in_playingID) {
+    for (TUnk_1CA618PendingItem* pItem = m_pending.m_pFirst; pItem; pItem = pItem->m_pNext) {
+        AkActionPending* pPending = pItem->m_pPending;
+        if ((!in_pGameObj || pPending->m_pGameObj == in_pGameObj) &&
+            (!in_playingID || pPending->m_source.m_uC == in_playingID)) {
+            TUnk_E58508* pAction = pPending->m_pAction;
+            if (!fn_71009E29E0(pAction, in_pExceptList) && pAction->m_eActionType == 0x503) {
+                static_cast<TUnk_E58418*>(pAction)->fn_71009E5310();
+            }
+        }
+    }
+}
+
+bool TUnk_1CA618::fn_71009E29E0(TUnk_E58508* in_pAction, AkNodeArray<AkNodeObjectKey>* in_pExceptList) {
+    if (!in_pExceptList || !in_pAction->m_ulElementID) {
+        return false;
+    }
+    bool bCheckedBus = false;
+    TUnk_A4BE10* pNode = in_pAction->fn_71009E6540();
+    TUnk_A4BE10* pBus = 0;
+    TUnk_A4BE10* pNodeIt = pNode;
+    while (pNodeIt) {
+        for (AkNodeObjectKey* it = in_pExceptList->Begin(); it != in_pExceptList->End(); ++it) {
+            AkNodeObjectKey key;
+            key.m_id = pNodeIt->m_key;
+            key.m_bIsBus = pNodeIt->fn_7100A083C0() == 4;
+            if (*it == key) {
+                pNode->Release();
+                return true;
+            }
+        }
+        if (!bCheckedBus) {
+            pBus = pNodeIt->m_pOutputBus;
+            if (pBus) {
+                bCheckedBus = true;
+            }
+        }
+        pNodeIt = pNodeIt->fn_7100975EB0();
+    }
+    while (pBus) {
+        for (AkNodeObjectKey* it = in_pExceptList->Begin(); it != in_pExceptList->End(); ++it) {
+            AkNodeObjectKey key;
+            key.m_id = pBus->m_key;
+            key.m_bIsBus = pBus->fn_7100A083C0() == 4;
+            if (*it == key) {
+                pNode->Release();
+                return true;
+            }
+        }
+        pBus = pBus->m_pOutputBus;
+    }
+    if (pNode) {
+        pNode->Release();
+    }
+    return false;
 }
 
 AKRESULT TUnk_1CA618::fn_71009E3D80(AkActionPending* in_pPending) {

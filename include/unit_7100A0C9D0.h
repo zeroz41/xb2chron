@@ -3,6 +3,7 @@
 
 #include "unit_7100A02D00.h"
 #include "unit_7100A13620.h"
+#include "unit_71009F6DB0.h"  // TUnk_9DA4A0::Curve
 
 class TUnk_9FA300;  // unit_71009F7060.h: the voice
 class TUnk_A39CA0;  // unit_7100A39CA0.h
@@ -77,6 +78,13 @@ public:
                                       bool in_bSubscribe);
     // With parameters: fn_7100A10A20 with no voice and a key of all wildcards (fn_7100A3CCA0 calls it).
     void fn_7100A10D40();
+    // Records a change of parameter in_id in m_params (added when missing, 1.0 for kind 3, else 0; kinds 2 and 4 add
+    // the difference of the two values) and passes it on (0x350 bytes, not written; grows m_params with
+    // fn_7100A12F80, m_items with fn_7100A13180). TUnk_E5ABD0::fn_7100A13520 passes 2, the group, its key masked to
+    // 16 bits (the caller masks: the id is 32 bits here) and its values;
+    // fn_7100A11440 its own. Roles unproven.
+    void fn_7100A116C0(AkUInt32 in_uSource, AkUInt32 in_groupID, AkUInt32 in_id, AkUInt8 in_eKind, AkReal32 in_fOld,
+                       AkReal32 in_fNew);
 
     AK::IAkPluginParam* m_pParam;           // +0x50: its clone of the parameters (pool 6 allocator)
     TUnk_E5A620* m_pFx;                     // +0x58: whose parameters (reference held, in its users' list)
@@ -118,6 +126,10 @@ public:
 // (fn_7100A988F0) fn_7100A0D1F0 (gives back both registries' blocks and the owned copy of the path; AK_Success).
 // Roles unproven (inferred the SDK's CAkEffectsMgr::Init / Term).
 AKRESULT fn_7100A0CA80();
+// Registers each plug-in of the list in_pList (codecs with fn_7100A0CDC0, the others with fn_7100A0D140) and runs a
+// registered one's callback with AkGlobalCallbackLocation_Register and a stack TUnk_E57D28 context; AK_Success
+// (fn_7100A0CA80 passes g_pAKPluginList; inferred the SDK's CAkEffectsMgr::RegisterPluginList).
+AKRESULT fn_7100A0CF20(AK::PluginRegistration* in_pList);
 AKRESULT fn_7100A0D1F0();
 // Whether g_initSettings.szPluginDLLPath is fn_7100A0CA80's pool-0 copy (lbl_71011CAD08; proposed name, not the
 // original's).
@@ -149,5 +161,25 @@ void fn_7100A0D7F0(AkUInt32 in_codecKey, IAkFileCodec* in_pCodec);
 // effect and source contexts' init (fn_7100ABBB40, fn_7100ACD8C0, ...) stop on a nonzero answer. The results are
 // monitor error codes (0 = no error), not AKRESULTs (inferred); their names are not recovered.
 AkUInt32 fn_7100A0D950(AkUInt32 in_pluginKey, AkPluginType in_eType, const AkPluginInfo& in_info);
+
+// The engine's 4 x 3 curve table (0x130 bytes from pool 16, held in lbl_71011CA650): the engine init fn_71009D1520
+// builds it (zeroed, each curve unset) and runs fn_7100A0DB30, the term fn_71009D1AC0 runs fn_7100A0DB40 before
+// giving it back; fn_71009EF730 reads each enabled flag and curve from bank data, fn_7100A58860 reads them. Named
+// after its init; the name is not the original's (lead, inferred: the SDK's obstruction / occlusion curves).
+class TUnk_A0DB30 {
+public:
+    // Clears every enabled flag; AK_Success.
+    AKRESULT fn_7100A0DB30();
+    // Unsets every curve; AK_Success.
+    AKRESULT fn_7100A0DB40();
+    // Sets curve [in_uGroup][in_uCurve] from bank data. The first curve of a group, once set, gets scaling 4 when it
+    // had none, or loses scaling 2 with 1.0 added to each point's value (then fn_7100984CE0). AK_PartialSuccess (equal
+    // points) counts as AK_Success.
+    AKRESULT fn_7100A0DD00(AkUInt32 in_uGroup, AkUInt32 in_uCurve, AkUInt32 in_uNumPoints,
+                           TUnk_9DA4A0::Point* in_pPoints, AkUInt8 in_eScaling);
+
+    bool m_bEnabled[4][3];  // +0x0: whether the bank gave the curve (role name, not the original's)
+    TUnk_9DA4A0::Curve m_curves[4][3];  // +0x10
+};
 
 #endif

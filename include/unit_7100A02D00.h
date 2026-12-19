@@ -285,6 +285,9 @@ public:
 
 // One parameter entry of TUnk_E5A620 (8 bytes, read by fn_7100A0ECC0: an id, a flag and a value).
 struct TUnk_E5A620Entry {
+    // Zeroes the fields (the array grow fn_7100A12F80 builds each new item so before copying the old one over).
+    TUnk_E5A620Entry() : m_id(0), m_bOn(0), m_fValue(0.0f) {}
+
     AkUInt16 m_id;     // +0x0
     // +0x2 (the name is not the original's). A byte, not a bool: fn_7100A0FB40 tests it with cbz, a bool load
     // gives cmp #1.
@@ -315,8 +318,9 @@ public:
     // replace m_pParam (terminated). m_paramPluginID takes the id even when nothing was made; a failed init's result
     // comes back (the parameters terminated). Inferred the SDK's CAkFxBase::SetFX; TUnk_1CA618::fn_71009DD060 calls it.
     AKRESULT fn_7100A0F400(AkUInt32 in_pluginID, const void* in_pParamBlock, AkUInt32 in_uParamBlockSize);
-    // Sets the flag of entry in_id in the +0x60 array, adding it if it is missing (0x134 bytes; not written).
-    void fn_7100A0FA00(AkUInt16 in_id, bool in_bOn);
+    // Sets the flag byte of entry in_id in m_entries; a missing entry is added for a nonzero flag (its value 1.0 for
+    // flag 3, else 0). The flag is a byte, not a bool (tst #0xff, compared with 3).
+    void fn_7100A0FA00(AkUInt16 in_id, AkUInt8 in_bOn);
     // Passes every set entry's value to each user (0x7C bytes; not written).
     void fn_7100A0FB40();
     // Fills a plug-in's media array from m_mediaIDs (the bank manager's media for each id; 63 passes through as a
@@ -520,6 +524,9 @@ public:
     virtual void fn_7100A103C0();
     // The current list: the +0xB0 member's object's, else the +0xA0 member's block's, else null.
     TUnk_A0B8D0* fn_7100A10460();
+    // The parameters the +0xB0 member's entry in_index names, a reference raised (TUnk_A0B8D0Entry::fn_7100A0B060),
+    // else empty (fn_7100A3D360 calls it).
+    AkIndexablePtr<TUnk_E5A620> fn_7100A10490(AkUInt8 in_index);
     // The id of the +0xB0 member's entry in_index, else 0.
     AkUInt32 fn_7100A104E0(AkUInt8 in_index);
     // Copies entry in_index of the +0xA0 block (or an empty one) into the +0xB0 member's object.
@@ -597,6 +604,12 @@ public:
     // Reads the event's bank data: its id (skipped), a variable-size count, then that many action ids, each appended
     // with fn_7100A0DF20 (the bank reader fn_71009F0760; inferred the SDK's CAkEvent::SetInitialValues).
     AKRESULT fn_7100A0E0A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize);
+    // Runs the target node's slot 19 (fn_7100A4B310, as active) for each 0x403-type action, the node referenced for
+    // the call (TUnk_E5E3F8::fn_7100A8ABC0 passes its lists, the game object and the changed group's value; lead,
+    // inferred: the SDK's GatherSounds over an event's play actions).
+    AKRESULT fn_7100A0E140(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,
+                           AkNodeArray<TUnk_SwitchArg>& io_gameSyncs, TUnk_A70410* in_pGameObj,
+                           AkUInt32 in_uUpdateGameSync, AkUInt32 in_uNewGameSyncValue);
 
     TUnk_E58508* m_pFirstItem;  // +0x18: the first action (the name is not the original's)
 };

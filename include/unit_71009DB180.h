@@ -80,6 +80,29 @@ inline void AkPerformanceCounter(AkInt64* out_piTime) {
     *out_piTime = nn::os::GetSystemTick().GetInt64Value();
 }
 
+// Waits for *in_pVal to drop to 0: spins (yield hint) for g_fFreqRatio * 0.01 ticks, then sleeps in steps
+// (fn_7100AD01F0) until it does (inferred the SDK's AkSpinWaitForZero; the RenderAudio fn_71009DCA00 and the queue
+// reservation fn_71009DCB40 wait for the message writers with it).
+inline void AkSpinWaitForZero(volatile AkInt32* in_pVal) {
+    if (AkAtomicLoad32(in_pVal) == 0) {
+        return;
+    }
+    AkInt64 iEndSpinTime;
+    AkPerformanceCounter(&iEndSpinTime);
+    iEndSpinTime += (AkInt64)(g_fFreqRatio * 0.01);
+    while (AkAtomicLoad32(in_pVal) != 0) {
+        __builtin_arm_yield();
+        AkInt64 iCurrentTime;
+        AkPerformanceCounter(&iCurrentTime);
+        if (iCurrentTime > iEndSpinTime) {
+            break;
+        }
+    }
+    while (AkAtomicLoad32(in_pVal) != 0) {
+        fn_7100AD01F0();
+    }
+}
+
 // The audio manager's queue of messages from the sound-engine API (a ring of bytes; inferred the SDK's message queue in
 // CAkAudioMgr). Its constructor clears the pointers only. The names are not the original's.
 struct TUnk_1CA618Queue {
@@ -440,7 +463,7 @@ public:
     void fn_71009E3800();  // stops the audio thread, or else ends the performing in this thread (inferred StopThread)
     // On the pending actions of a node (fn_71009E1280 stop, fn_71009E1560 pause, fn_71009E18C0 resume,
     // fn_71009E1BE0 break).
-    void fn_71009E1280(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
+    AKRESULT fn_71009E1280(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
     void fn_71009E1560(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
     void fn_71009E18C0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, bool in_bFlag, AkUInt32 in_playingID);
     AKRESULT fn_71009E1BE0(TUnk_A4BE10* in_pNode, TUnk_A70410* in_pGameObj, AkUInt32 in_playingID);
@@ -448,15 +471,26 @@ public:
     // resume).
     void fn_71009E2760(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
                        AkUInt32 in_playingID);
-    void fn_71009E2BA0(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList,
+    AKRESULT fn_71009E2BA0(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList,
                        AkUInt32 in_playingID);
     void fn_71009E3240(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
                        AkUInt32 in_playingID);
+    // Every running pending action of in_pGameObj (any when null) and in_playingID (any when 0) that is a play and
+    // continue (0x503) and not an exception resumes its transitions (fn_71009E3240 ends with it; inferred
+    // ResumeNotPausedPendingAction; in_bFlag unused).
+    void fn_71009E3540(TUnk_A70410* in_pGameObj, AkNodeArray<AkNodeObjectKey>* in_pExceptList, bool in_bFlag,
+                       AkUInt32 in_playingID);
+    // Whether in_pAction's target, one of its parents or of the first output bus up the chain and that bus's own
+    // output buses is in in_pExceptList (key: the node's id and whether it is a bus); false for no list or no target
+    // (inferred IsAnException; `this` unused).
+    bool fn_71009E29E0(TUnk_E58508* in_pAction, AkNodeArray<AkNodeObjectKey>* in_pExceptList);
     // m_uBufferTick (the "CAkLEngine::SoftwarePerformEpilogue" job notes it on a sink starvation; inferred the SDK's
     // CAkAudioMgr::GetBufferTick).
     AkUInt32 GetBufferTick() const { return m_uBufferTick; }
     // Renders: wakes the audio thread, or performs in the caller (inferred RenderAudio; in_bFlag role unproven).
     AKRESULT fn_71009DCA00(bool in_bAllowSyncRender, bool in_bFlag);
+    // Whether the queue holds messages (read and write positions differ; inferred the SDK's message queue IsEmpty).
+    bool HasMessages() { return AkAtomicLoadPtr(&m_queue.m_pRead) != AkAtomicLoadPtr(&m_queue.m_pWrite); }
     // Reserves a message of in_uType and in_uSize bytes in the queue (size and type stored) and raises
     // m_iPendingWriters; FinishQueueWrite drops it again (inferred ReserveQueue).
     TUnk_1CA618Msg* fn_71009DCB40(AkUInt16 in_uType, AkUInt32 in_uSize);
@@ -476,6 +510,13 @@ public:
     // Queues in_pPending to run in_uFrameOffset samples on (in_bFlag: bit 0 tested; 0x270 bytes, not written; callers
     // fn_7100ADD800 and seven more; lead: the SDK's EnqueueOrExecuteAction, inferred).
     void fn_71009DF360(AkActionPending* in_pPending, AkUInt32 in_uFrameOffset, bool in_bFlag);
+    // Runs the actions of in_pEvent: a pending action per action (global ones without a game object; game-object ones
+    // only for an object with a position component) carrying the playing ids and the custom parameters, queued with
+    // g_pAudioMgr->fn_71009DF360 (inferred ExecuteEvent; static: the original takes the event first and reaches the
+    // manager through g_pAudioMgr; in_gameObjID unused). Callers: TUnk_E57D28::fn_71009CFDE0 and three more.
+    static void fn_71009DF1A0(TUnk_E5A598* in_pEvent, TUnk_A70410* in_pGameObj, AkUInt64 in_gameObjID,
+                              AkUInt32 in_playingID, AkUInt32 in_targetPlayingID,
+                              const TUnk_A567A0Params& in_customParams, AkUInt32 in_uFrameOffset, bool in_bFlag);
     // Resumes the paused pending actions of in_playingID: those paused once more than resumed only count down
     // (inferred ResumePausedPendingItems).
     void fn_71009E0D20(AkUInt32 in_playingID);
@@ -498,6 +539,9 @@ public:
     // The reverse for the pending actions of in_pAction: one pause less each (TUnk_9CD990::fn_71009CEA00 and
     // fn_71009CE380 call it; inferred ResumePausedPending, the name is not the original's).
     void fn_71009E30C0(TUnk_E58508* in_pAction);
+    // The same for the paused pending actions of the action in_actionID (and of in_playingID, unless 0): AK_Success
+    // (fn_71009DF5E0 calls it; inferred ResumePausedPendingItems, the name is not the original's).
+    AKRESULT fn_71009DFE60(AkUInt32 in_actionID, AkUInt32 in_playingID);
     // Pauses one pending action: a waiting one moves to m_pausedPending, a paused one counts one more pause (a
     // play-and-continue action passes on its own pause count); AK_Success (inferred PausePending of one action).
     AKRESULT fn_71009E3D80(AkActionPending* in_pPending);
@@ -517,7 +561,7 @@ private:
     AkUInt32 m_uBufferTick;                   // +0x88: compared with the pending actions' ticks (role inferred)
     // +0x8C: atomically counted by fn_71009DCA00 (role unproven). Volatile (the SDK's AkAtomic32 role): the
     // constructor stores it alone.
-    volatile AkUInt32 m_uPerformCount;
+    volatile AkInt32 m_iPerformCount;
     TUnk_ACFFA0 m_audioThread;                // +0x90
     AkInt64 m_iLastTick;                      // +0xC0: the system tick of the last buffer (role inferred)
     AkInt64 m_iThisTick;                      // +0xC8: fn_71009DED20 counts the buffers due since m_iLastTick

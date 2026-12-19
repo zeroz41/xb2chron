@@ -38,6 +38,23 @@ AKRESULT fn_7100A0CDC0(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const Ak
     return AK_Success;
 }
 
+AKRESULT fn_7100A0CF20(AK::PluginRegistration* in_pList) {
+    for (AK::PluginRegistration* pReg = in_pList; pReg; pReg = pReg->pNext) {
+        AKRESULT eResult;
+        if (pReg->m_eType == AkPluginTypeCodec) {
+            eResult = fn_7100A0CDC0(pReg->m_ulCompanyID, pReg->m_ulPluginID, pReg->m_CodecDescriptor);
+        } else {
+            eResult = fn_7100A0D140(pReg->m_eType, pReg->m_ulCompanyID, pReg->m_ulPluginID, pReg->m_pCreateFunc,
+                                    pReg->m_pCreateParamFunc, pReg->m_pGetDeviceListFunc);
+        }
+        if (eResult == AK_Success && pReg->m_pRegisterCallback) {
+            TUnk_E57D28 context;
+            pReg->m_pRegisterCallback(&context, AkGlobalCallbackLocation_Register, pReg->m_pRegisterCallbackCookie);
+        }
+    }
+    return AK_Success;
+}
+
 // Registers a plug-in's factories under its key (type, company << 4, id << 16); a key already listed keeps its
 // record (inferred the SDK's CAkEffectsMgr::RegisterPlugin). The map's Set stays out of line (fn_7100A0D2A0).
 AKRESULT fn_7100A0D140(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
@@ -191,6 +208,14 @@ void TUnk_E5A830::fn_7100A10380(AkUInt32 in_index, const TUnk_A70410* in_pGameOb
 
 TUnk_A0B8D0* TUnk_E5A830::fn_7100A10460() {
     return currentList();
+}
+
+AkIndexablePtr<TUnk_E5A620> TUnk_E5A830::fn_7100A10490(AkUInt8 in_index) {
+    TUnk_A0B8D0Entry* pEntry = m_targets.fn_7100A6D080(in_index, 0);
+    if (pEntry) {
+        return pEntry->fn_7100A0B060();
+    }
+    return AkIndexablePtr<TUnk_E5A620>();
 }
 
 AkUInt32 TUnk_E5A830::fn_7100A104E0(AkUInt8 in_index) {
@@ -507,6 +532,14 @@ bool TUnk_E5ABD0::fn_7100A13410() {
     return m_pBlock != 0;
 }
 
+// Its own slot, also in TUnk_E5A620's table: the users' list it walks is the holder's.
+void TUnk_E5ABD0::fn_7100A13520(AkUInt32 in_key, AkUInt32 in_keyHigh, AkUInt32 in_groupID, bool in_bEnded,
+                                AkReal32 in_fOld, AkReal32 in_fNew) {
+    for (TUnk_E5AA88* pUser = static_cast<TUnk_E5A620*>(this)->m_pFirstUser; pUser; pUser = pUser->m_pNextUser) {
+        pUser->fn_7100A116C0(2, in_groupID, in_key & 0xFFFF, in_keyHigh, in_fOld, in_fNew);
+    }
+}
+
 void TUnk_E5ABD0::fn_7100A13480() {
     AkNodeArray<TUnk_A13410Entry>* pEntries = fn_7100A12E40();
     TUnk_A13410* pBlock = fn_7100A12E80();
@@ -515,6 +548,35 @@ void TUnk_E5ABD0::fn_7100A13480() {
             static_cast<TUnk_E5A620*>(this)->fn_7100A0FA00(it->m_id, it->m_bOn);
         }
     }
+}
+
+AKRESULT TUnk_A0DB30::fn_7100A0DB30() {
+    for (AkUInt32 i = 0; i < 4; ++i) {
+        for (AkUInt32 j = 0; j < 3; ++j) {
+            m_bEnabled[i][j] = false;
+        }
+    }
+    return AK_Success;
+}
+
+AKRESULT TUnk_A0DB30::fn_7100A0DD00(AkUInt32 in_uGroup, AkUInt32 in_uCurve, AkUInt32 in_uNumPoints,
+                                    TUnk_9DA4A0::Point* in_pPoints, AkUInt8 in_eScaling) {
+    TUnk_9DA4A0::Curve& rCurve = m_curves[in_uGroup][in_uCurve];
+    AKRESULT eResult = rCurve.fn_7100984B20(in_pPoints, in_uNumPoints, in_eScaling);
+    if (in_uCurve == 0 && eResult == AK_Success) {
+        if (rCurve.m_eScaling == 0) {
+            rCurve.m_eScaling = 4;
+        } else if (rCurve.m_eScaling == 2) {
+            for (AkUInt32 i = 0; i < rCurve.m_uNumPoints; ++i) {
+                rCurve.m_pPoints[i].m_fTo += 1.0f;
+            }
+            rCurve.m_eScaling = 0;
+            rCurve.fn_7100984CE0();
+        }
+    } else if (eResult == AK_PartialSuccess) {
+        return AK_Success;
+    }
+    return eResult;
 }
 
 TUnk_E5A598::TUnk_E5A598() : m_pFirstItem(0) {}
@@ -550,6 +612,22 @@ AKRESULT TUnk_E5A598::fn_7100A0E0A0(AkUInt8* in_pData, AkUInt32 in_ulDataSize) {
     return AK_Success;
 }
 
+AKRESULT TUnk_E5A598::fn_7100A0E140(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,
+                                    AkNodeArray<TUnk_SwitchArg>& io_gameSyncs, TUnk_A70410* in_pGameObj,
+                                    AkUInt32 in_uUpdateGameSync, AkUInt32 in_uNewGameSyncValue) {
+    for (TUnk_E58508* pAction = m_pFirstItem; pAction; pAction = pAction->m_pNextEventAction) {
+        if (pAction->m_eActionType == 0x403) {
+            TUnk_A4BE10* pNode = pAction->fn_71009E6540();
+            if (pNode) {
+                pNode->fn_7100A4B310(io_active, io_inactive, io_gameSyncs, true, in_pGameObj, in_uUpdateGameSync,
+                                     in_uNewGameSyncValue);
+                pNode->Release();
+            }
+        }
+    }
+    return AK_Success;
+}
+
 AkUInt32 TUnk_E5A598::fn_7100A083C0() {
     return 0;
 }
@@ -564,6 +642,28 @@ void TUnk_E5A598::fn_7100A083E0() {
 
 void TUnk_E5A598::fn_7100A08420() {
     fn_7100A1F340(this, 2);
+}
+
+// Not identical (2 words: the reloads of m_items / m_length after the store come out in the other order); kept as
+// the sole emitter of AkNodeArray<TUnk_E5A620Entry>::GrowArray() (fn_7100A12F80, identical). Out of line: the original
+// calls it from TUnk_E5ABD0::fn_7100A13480 (another SDK source file there).
+__attribute__((noinline)) void TUnk_E5A620::fn_7100A0FA00(AkUInt16 in_id, AkUInt8 in_bOn) {
+    TUnk_E5A620Entry* it = m_entries.Begin();
+    for (; it != m_entries.End(); ++it) {
+        if (it->m_id == in_id) {
+            break;
+        }
+    }
+    if (it != m_entries.End()) {
+        it->m_bOn = in_bOn;
+    }
+    if (it == m_entries.End() && in_bOn) {
+        TUnk_E5A620Entry entry;
+        entry.m_id = in_id;
+        entry.m_bOn = in_bOn;
+        entry.m_fValue = in_bOn == 3 ? 1.0f : 0.0f;
+        m_entries.AddLast(entry);
+    }
 }
 
 void TUnk_E5A620::fn_7100A0FB40() {
