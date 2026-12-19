@@ -1055,7 +1055,7 @@ public:
     // fn_7100A51290 gives); a node without its own effects asks the node slot 8 answers. Answers the node (x0 kept;
     // the type is not proven). TUnk_A2AB10::fn_7100A2AA60 passes the handle's game object. Lead (inferred, not
     // applied): the SDK's GetFX.
-    virtual TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result, const void* in_pGameObj) = 0;
+    virtual TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result, TUnk_A70410* in_pGameObj) = 0;
     // Slot 65: m_childIndex's fn_7100A6D000 for in_pGameObj, or the one of the node slot 8 answers.
     virtual TUnk_A0B8D0* fn_7100A4A9F0(const void* in_pGameObj) = 0;
     // Slot 66: data id in_uDataIndex of effect in_uIndex (-1 when there is none) for in_pGameObj. Lead (inferred, not
@@ -1280,7 +1280,7 @@ public:
     void fn_7100A485C0() override;
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: TUnk_E55600 handles id 0x3D
     TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result,
-                               const void* in_pGameObj) override;  // slot 64
+                               TUnk_A70410* in_pGameObj) override;  // slot 64
     TUnk_A0B8D0* fn_7100A4A9F0(const void* in_pGameObj) override;
     void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
                        const void* in_pGameObj) override;

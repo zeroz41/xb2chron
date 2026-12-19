@@ -234,6 +234,9 @@ typedef AkJobResult (*AkEngineJobFunc)();
 // fn_71009D3B80). The name is not the original's.
 class TUnk_E57FB8 : public TUnk_E57D28 {
 public:
+    TUnk_E57FB8(AkEngineJobFunc in_pCallback, void* in_pCookie)
+        : m_pCallback(in_pCallback), m_pCookie(in_pCookie), m_pNextItem(NULL) {}
+
     AkEngineJobFunc m_pCallback;
     void* m_pCookie;
     TUnk_E57FB8* m_pNextItem;
@@ -264,6 +267,16 @@ extern TUnk_1CA740 g_aGlobalCallbacks[15];
 // One location's list of the engine's own callbacks (0x18 bytes, laid out as TUnk_1CA740). The name is not the
 // original's.
 struct TUnk_1CA8A8 {
+    void AddLast(TUnk_E57FB8* in_pItem) {
+        if (m_pFirst == NULL) {
+            m_pFirst = in_pItem;
+        } else {
+            m_pLast->m_pNextItem = in_pItem;
+        }
+        m_pLast = in_pItem;
+        ++m_ulNumListItems;
+    }
+
     AkUInt32 m_ulNumListItems;
     TUnk_E57FB8* m_pLast;
     TUnk_E57FB8* m_pFirst;
@@ -271,6 +284,9 @@ struct TUnk_1CA8A8 {
 // The engine's own callbacks, one list per location bit (lbl_71011CA8A8, 0x168 bytes = 15 lists; fn_71009D1060 and
 // fn_71009D1AC0 read them; proposed name, not the original's).
 extern TUnk_1CA8A8 g_aEngineCallbacks[15];
+// Adds in_pCallback to every valid location bit of g_aEngineCallbacks (allocations from pool 0x10; checked against
+// lbl_7100C44790); 31 for no callback, a mask past bit 14, or an invalid bit, 52 on allocation failure.
+AKRESULT fn_71009D3B80(AkEngineJobFunc in_pCallback, AkUInt32 in_eLocation, void* in_pCookie);
 // Removes in_pCallback from every location list of the mask in io_pLists (fn_71009D3CC0, 0x148 bytes, not written:
 // the same steps as fn_71009CF840 over g_aGlobalCallbacks, with a byte table lbl_7100C44790 check); 31 for an empty
 // mask or one past bit 14.
@@ -1087,7 +1103,7 @@ public:
     // Slot 6: stores the target's key (id at +0x30, bus flag at +0x36 bit 6; lead: SetElementID).
     virtual void fn_71009E5AB0(AkNodeObjectKey in_key);
     virtual void fn_71009E5AE0();
-    virtual void fn_71009E5D80();
+    virtual AKRESULT fn_71009E5D80(AkUInt8 in_id, AkInt32 in_iValue, AkInt32 in_iMin = 0, AkInt32 in_iMax = 0);
     // Slot 9: runs the action (lead: Execute), named after TUnk_E5A180's.
     virtual AKRESULT fn_7100A02DD0(AkActionPending* in_pAction) = 0;
     // Slot 10: reads the action's parameters from a bank stream (lead: SetActionParams); AK_Success here.
@@ -1429,11 +1445,22 @@ void fn_71009D3E20(AKRESULT (*in_pHook)(const TUnk_9EE920Section&, TUnk_9EB7D0*,
 void fn_71009D3E30(void (*in_pHook)(void*));                                    // sets g_pMsg26Hook
 void fn_71009D3E40(void (*in_pHook)(void*, void*, void*));                      // sets g_pMsg27Hook
 
-// The priority of whoever last set the voice limits (lbl_7100E9002C / lbl_7100E90030, 3 after the engine's init
-// fn_71009D1200; the bank reader fn_71009EF140 sets them with 2): a set from a lower priority value wins, a higher one
-// is ignored. Proposed names, not the original's.
+// The priority of whoever last set the volume threshold (lbl_7100E90028) and voice limits (lbl_7100E9002C /
+// lbl_7100E90030, 3 after the engine's init fn_71009D1200; the bank reader fn_71009EF140 sets them with 2): a set
+// from a lower priority value wins, a higher one is ignored. Proposed names, not the original's.
+extern AkInt32 g_iVolumeThresholdPriority;
 extern AkInt32 g_iMaxVoicesPriority;
 extern AkInt32 g_iMaxDangerousVoicesPriority;
+// Sets the engine's volume threshold in dB (clamped to [-96.3, 0.0]); 31 for out of range (inferred the SDK's
+// SetVolumeThreshold).
+AKRESULT fn_71009D2990(AkInt32 in_iPriority, AkReal32 in_fThresholdDB);
+// Enumerates audio devices for a plug-in company/ID or share set (inferred AK::SoundEngine::GetDeviceList).
+struct AkDeviceDescription;
+AKRESULT fn_71009D3F60(AkUInt32 in_uCompanyID, AkUInt32 in_uPluginID, AkUInt32& io_maxNumDevices,
+                       AkDeviceDescription* out_deviceDescriptions);
+AKRESULT fn_71009D40E0(AkUInt32 in_audioDeviceShareSetID, AkUInt32& io_maxNumDevices,
+                       AkDeviceDescription* out_deviceDescriptions);
+
 // Sets the most voices of the global limiter; 31 (AK_InvalidParameter) for 0 (inferred the SDK's
 // SetMaxNumVoicesLimit with a priority).
 AKRESULT fn_71009D2AC0(AkUInt16 in_uMaxVoices, AkInt32 in_iPriority);

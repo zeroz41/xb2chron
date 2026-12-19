@@ -372,6 +372,16 @@ struct TUnk_1CA618MsgUnloadSlot {
 struct TUnk_1CA618MsgOutputSettings {
     TUnk_A22960 settings;  // +0x4
 };
+// Type 53: sends plug-in custom game data to a bus (inferred SendPluginCustomGameData; the buffer was copied from pool 5).
+struct TUnk_1CA618MsgPluginCustomData {
+    AkUInt32 busID;         // +0x4
+    AkUInt64 busObjectID;   // +0x8
+    AkPluginType eType;     // +0x10
+    AkUInt32 uCompanyID;    // +0x14
+    AkUInt32 uPluginID;     // +0x18
+    void* pData;            // +0x1C
+    AkUInt32 uSizeInBytes;  // +0x24
+};
 struct TUnk_1CA618Msg {
     AkUInt16 uSize;  // +0x0
     AkUInt16 uType;  // +0x2
@@ -387,6 +397,7 @@ struct TUnk_1CA618Msg {
         TUnk_1CA618MsgOutputVolume outputVolume;
         TUnk_1CA618MsgRtpc rtpc;
         TUnk_1CA618MsgRtpcTransition rtpcTransition;
+        TUnk_1CA618MsgPluginCustomData pluginCustomData;
         TUnk_1CA618MsgUnloadSlot unloadSlot;
         TUnk_1CA618MsgOutputSettings outputSettings;
     };

@@ -628,6 +628,7 @@ public:
     // object tracker) the tracker's flags with the voice tracker's slot 6 or its level and key, else its key flags
     // (callers fn_7100AA1030, fn_7100AB8DA0; role from the body; not written: block-layout near miss).
     bool fn_71009FD4D0();
+    bool fn_71009F9F80(TUnk_A445A0Params* in_pParams);
     // The attenuation when m_bScaleDistance is set (cached at +0x188, else looked up by the id at +0x16C under the
     // engine's lock; unit_71009CF7B0), else NULL.
     TUnk_9DA4A0* fn_71009DA4A0();

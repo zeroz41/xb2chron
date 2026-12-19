@@ -1,9 +1,9 @@
+#include "unit_71009CF7B0.h"
+#include "unit_71009F6DB0.h"
 #include "unit_71009F7060.h"
 #include "unit_7100A64F90.h"  // TUnk_E5D3F0 (TUnk_A70410::m_pPositions)
 #include "unit_7100A54B80.h"
-#include "unit_71009F6DB0.h"
 #include "unit_7100A6FA10.h"
-#include "unit_71009CF7B0.h"
 #include "unit_71009F3A30.h"
 #include "unit_7100A987D0.h"
 #include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_E614D0
@@ -11,6 +11,9 @@
 #include "AK/SoundEngine/Common/AkBankReadHelpers.h"
 #include "unit_71009D4A80.h"  // TUnk_E58100 (fn_71009FAE20)
 #include "classes/TUnk_E59930.h"
+#include "AK/Tools/Common/AkMath.h"
+#include "unit_7100A02D00.h"
+#include "unit_71009DB180.h"
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -335,6 +338,18 @@ bool TUnk_9FA300::fn_71009FACF0() {
     return false;
 }
 
+bool TUnk_9FA300::fn_71009F9F80(TUnk_A445A0Params* in_pParams) {
+    if (!m_bCacheValid) {
+        fn_7100A445A0(in_pParams);
+    } else {
+        fn_7100A45020();
+        if (m_bBit4) {
+            fn_7100A43D40();
+        }
+    }
+    return (AK::FastdBToLin(m_params.m_fValues[0]) * m_params.m_fFadeRatio) <= g_fVolumeThreshold;
+}
+
 AKRESULT TUnk_9FA300::fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord) {
     TUnk_A66440& positions = m_rtpcKey.GameObj()->m_pPositions->m_set;
     if (in_uIndex < positions.m_uNumPositions) {
@@ -641,6 +656,65 @@ AkReal32 TUnk_E59980::fn_71009FE9E0(AkUInt32 in_uList) {
 
 void TUnk_E59980::fn_7100A00A50() {}
 
+void TUnk_E59980::fn_7100A00A60(AkUInt32 in_uKey) {
+    TUnk_E5A348* pFadeA = NULL;
+    for (AkStatePoolList<TUnk_E59980KeyedFade>::ListItem* pItem = m_fadesA.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        if (pItem->Item.m_uKey == in_uKey) {
+            pFadeA = &pItem->Item.m_fade;
+            break;
+        }
+    }
+    if (pFadeA) {
+        pFadeA->m_bActive = false;
+        if (g_pTransitionManager) {
+            if (pFadeA->m_pTransition) {
+                g_pTransitionManager->fn_7100A91FA0(pFadeA->m_pTransition, 0, pFadeA->m_fValue, 0, 4, 1);
+            } else {
+                pFadeA->fn_7100A43E80(0, pFadeA->m_fValue, true);
+            }
+        }
+    }
+    TUnk_E5A348* pFadeB = NULL;
+    for (AkStatePoolList<TUnk_E59980KeyedFade>::ListItem* pItem = m_fadesB.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        if (pItem->Item.m_uKey == in_uKey) {
+            pFadeB = &pItem->Item.m_fade;
+            break;
+        }
+    }
+    if (pFadeB) {
+        pFadeB->m_bActive = false;
+        if (g_pTransitionManager) {
+            if (pFadeB->m_pTransition) {
+                g_pTransitionManager->fn_7100A91FA0(pFadeB->m_pTransition, 4, pFadeB->m_fValue, 0, 4, 1);
+            } else {
+                pFadeB->fn_7100A43E80(4, pFadeB->m_fValue, true);
+            }
+        }
+    }
+}
+
+void TUnk_E59980::fn_7100A00BC0() {
+    for (AkStatePoolList<TUnk_E59980Entry>::ListItem* pItem = m_entries.m_pFirst; pItem; pItem = pItem->pNextItem) {
+        AkIndexablePtr<TUnk_A1F340> pTarget;
+        pTarget.Attach(g_pIndex->m_items[1].fn_71009E04C0<TUnk_A1F340>(pItem->Item.m_uBusID));
+        if (pTarget) {
+            TUnk_E59980* pBus = static_cast<TUnk_E59980*>(static_cast<TUnk_A1F340*>(pTarget));
+            switch (m_uState) {
+            case 0:
+                pBus->fn_7100A00900(m_key, pItem->Item.m_iTimeB, pItem->Item.m_eCurve, pItem->Item.m_uList);
+                break;
+            case 1:
+                pBus->fn_7100A006E0(m_key, pItem->Item.m_fTargetValue, pItem->Item.m_iTimeA, pItem->Item.m_eCurve,
+                                    pItem->Item.m_uList);
+                break;
+            case 2:
+                pBus->fn_7100A00A60(m_key);
+                break;
+            }
+        }
+    }
+}
+
 void TUnk_E59980::fn_7100A01190() {
     if (m_uState == 2) {
         m_uState = 0;
@@ -675,6 +749,28 @@ AKRESULT TUnk_E59980::fn_7100A4ACF0(TUnk_A4ACF0Params& io_params, bool in_bNewIn
     return eResult;
 }
 
+AKRESULT TUnk_E59980::fn_7100A00DC0() {
+    TUnk_E5A180* pAction = AkNew(1, TUnk_E5A180(0x1820));
+    if (!pAction) {
+        return AK_Fail;
+    }
+    AKRESULT eResult = AK_Fail;
+    if (pAction->fn_71009E5D80(0x3A, m_uReserved, 0, 0) == AK_Success) {
+        AkNodeObjectKey key;
+        key.m_id = m_key;
+        key.m_bIsBus = true;
+        pAction->fn_71009E5AB0(key);
+        AkActionPending* pPending = AkNew(0, AkActionPending(0));
+        if (pPending) {
+            pPending->m_pAction = pAction;
+            g_pAudioMgr->fn_71009DF360(pPending, 0, false);
+            eResult = AK_Success;
+        }
+    }
+    pAction->Release();
+    return eResult;
+}
+
 void TUnk_E59980::fn_7100A4AE90(TUnk_A4ACF0Params& io_params) {
     fn_7100A52EC0(true, io_params.m_pFromNode);
     fn_7100A52470();
@@ -706,6 +802,21 @@ bool TUnk_E59980::fn_7100A01160(TUnk_A4BE10* in_pBus) {
     return false;
 }
 
+void TUnk_E59980::fn_7100A01540() {
+    AkAutoLock<CAkLock> lock(s_lock);
+    if (!m_bPending) {
+        if (s_pendingBuses.AddLast(this)) {
+            m_bPending = 1;
+            if (s_bBGMMuted) {
+                TUnk_A43A80Arg item;
+                item.m_pBus = this;
+                item.m_eKind = 0x71;
+                fn_7100976540(0.0f, &item, true);
+            }
+        }
+    }
+}
+
 bool TUnk_E59980::fn_7100A01D20(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids) {
     for (TUnk_A4BE10* pBus = this; pBus; pBus = pBus->m_pOutputBus) {
         if (pBus->fn_7100A88260(in_id, io_ids)) {
@@ -728,6 +839,66 @@ void TUnk_E59980::fn_7100A011B0(AkChannelConfig in_channelConfig) {
     }
 }
 
+AKRESULT TUnk_E59980::fn_71009FFFE0(TUnk_A4BE10* in_pChild) {
+    AkUInt32 uType = in_pChild->fn_7100A083C0();
+    if (in_pChild->m_pOutputBus) {
+        return AK_ChildAlreadyHasAParent;
+    }
+    AkUInt32 key = in_pChild->m_key;
+    if (uType != 4) {
+        return m_children.Exists(key) ? AK_AlreadyConnected : AK_Success;
+    } else {
+        if (m_busChildren.Exists(key)) {
+            return AK_AlreadyConnected;
+        }
+        return m_key == key ? AK_CannotAddItseflAsAChild : AK_Success;
+    }
+}
+
+AKRESULT TUnk_E59980::fn_7100A4CB50(TUnk_A4BE10* in_pChild) {
+    TUnk_A4BE10* pOldBus = in_pChild->m_pOutputBus;
+    if (pOldBus) {
+        if (pOldBus == this) {
+            return AK_Success;
+        }
+        pOldBus->fn_7100A4CB70(in_pChild);
+    }
+    AKRESULT eResult = fn_71009FFFE0(in_pChild);
+    if (eResult != AK_Success) {
+        return eResult;
+    }
+    AkUInt32 uType = in_pChild->fn_7100A083C0();
+    AkUInt32 uKey = in_pChild->m_key;
+    TUnk_A4BE10** ppSlot;
+    if (uType != 4) {
+        bool bUnused;
+        ppSlot = m_children.fn_71009780C0(uKey, bUnused);
+    } else {
+        bool bUnused;
+        ppSlot = m_busChildren.fn_71009780C0(uKey, bUnused);
+    }
+    if (!ppSlot) {
+        return AK_InsufficientMemory;
+    }
+    *ppSlot = in_pChild;
+    in_pChild->fn_7100A4C530(this);
+    AddRef();
+    return AK_Success;
+}
+
+void TUnk_E59980::fn_7100A4CB70(TUnk_A4BE10* in_pChild) {
+    if (in_pChild->m_pOutputBus == this) {
+        in_pChild->fn_7100A4C530(NULL);
+        if (in_pChild->fn_7100A083C0() == 4) {
+            m_busChildren.Unset(in_pChild->m_key);
+        } else {
+            m_children.Unset(in_pChild->m_key);
+        }
+        fn_7100A4CBA0(in_pChild);
+        Release();
+    }
+}
+
 TUnk_A0B8D0* TUnk_E59980::fn_7100A4A9F0(const void* in_pGameObj) {
     return m_childIndex.fn_7100A6D000(in_pGameObj);
 }
@@ -740,6 +911,30 @@ void TUnk_E59980::fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve
     if (pEntry) {
         fn_7100A4D670(pEntry, 0.0f, in_eFadeCurve, in_transitionTime);
     }
+}
+
+// Slot 64: entry in_uIndex's plug-in parameters for in_pGameObj (the reference moves into out_result) with the
+// root's slot value for it; an empty result when there is none (as the root's slot 66 finds the entry).
+TUnk_A4BE10* TUnk_E59980::fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result,
+                                         TUnk_A70410* in_pGameObj) {
+    TUnk_A0B8D0Entry* pEntry = m_childIndex.fn_7100A6D080(in_uIndex, in_pGameObj);
+    AkIndexablePtr<TUnk_E5A620> pParams = pEntry ? pEntry->fn_7100A0B060() : AkIndexablePtr<TUnk_E5A620>();
+    if (pParams) {
+        TUnk_A1F340* pOld = out_result.m_pObject;
+        out_result.m_pObject = pParams.Detach();
+        if (pOld) {
+            pOld->Release();
+        }
+        out_result.m_uValue = fn_7100A51290(in_uIndex, in_pGameObj);
+    } else {
+        TUnk_A1F340* pOld = out_result.m_pObject;
+        out_result.m_pObject = 0;
+        if (pOld) {
+            pOld->Release();
+        }
+        out_result.m_uValue = 0;
+    }
+    return this;
 }
 
 // Slot 66: the id at in_uDataIndex of the media ids of the plug-in parameters that entry in_uIndex names for
@@ -830,6 +1025,29 @@ TUnk_E59980::TUnk_E59980()
     : m_uReserved(0), m_channelConfig(), m_fMinVolumeDB(-96.3f), m_iBusId(-1), m_uState(0), m_bBit3(0), m_bBit4(1), m_bBit5(1), m_bPending(0) {
     // The property bits this node class takes (cf. TUnk_9FA300's fn_71009FD660).
     m_props.m_uMask |= 0x0103FFF807FF1F00ull;
+}
+
+void TUnk_E59980::fn_71009FE0A0() {
+    AkAutoLock<CAkLock> lock(s_lock);
+    if (m_bPending) {
+        s_pendingBuses.RemoveSwap(this);
+        m_bPending = 0;
+        TUnk_A43A80Arg item;
+        item.m_pBus = this;
+        item.m_eKind = 0x71;
+        AkReal32 fMuteRatio = 1.0f;
+        TUnk_A6C680* pGlobal = m_childIndex.m_pTarget;
+        if (pGlobal) {
+            TUnk_A6C680Value* pValue = pGlobal->m_values.FindProp(7);
+            if (pValue) {
+                fMuteRatio = pValue->m_fValue;
+            }
+        }
+        fn_7100976540(fMuteRatio, &item, true);
+        if (s_pendingBuses.m_length == 0) {
+            s_pendingBuses.term();
+        }
+    }
 }
 
 TUnk_E59980::~TUnk_E59980() {

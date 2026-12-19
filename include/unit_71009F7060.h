@@ -124,9 +124,14 @@ public:
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_children;  // +0xD0 (role name)
 };
 
-// An item of TUnk_E59980's list at +0x110 (0x18 bytes, items of 0x20; contents not recovered).
+// An item of TUnk_E59980's list at +0x110 (0x18 bytes, items of 0x20; role names, not the original's).
 struct TUnk_E59980Entry {
-    AkUInt8 pad_0[0x18];
+    AkUInt32 m_uBusID;        // +0x0 (role unproven)
+    AkReal32 m_fTargetValue;  // +0x4 (role unproven)
+    AkInt32 m_iTimeA;         // +0x8 (role unproven)
+    AkInt32 m_iTimeB;         // +0xC (role unproven)
+    AkUInt32 m_eCurve;        // +0x10 (role unproven)
+    AkUInt32 m_uList;         // +0x14 (role unproven)
 };
 
 // An item of TUnk_E59980's fade lists at +0x138 / +0x160 (0x28 bytes, items of 0x30): a key and its fade (role names,
@@ -151,8 +156,9 @@ public:
     void fn_7100A4C490(TUnk_A4BE10* in_pParent) override;  // slot 7 (fn_7100A01D00): empty
     // Slot 11 (fn_7100A00100): takes in_pChild from its old output bus (slot 13 there; nothing to do when it is this
     // bus), then as TUnk_E59D90's, but files a bus (type 4) in m_busChildren and makes this its output bus (slot 9);
-    // AK_InsufficientMemory without memory (not written: register/frame near-miss, see the lane notes).
+    // AK_InsufficientMemory without memory.
     AKRESULT fn_7100A4CB50(TUnk_A4BE10* in_pChild) override;
+    void fn_7100A4CB70(TUnk_A4BE10* in_pChild) override;  // slot 13 (fn_7100A00200)
     // Slot 14 (fn_7100A003C0): as TUnk_E59D90's, in m_busChildren for a bus key.
     void fn_7100A4CB80(AkNodeObjectKey in_id) override;
     // Slot 23 (fn_71009FE680, not written: the two-array walk near-miss is in lane s1's wip): hands it to every child,
@@ -191,7 +197,7 @@ public:
     void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53 (fn_7100A02040)
     void fn_7100A4AF80(AkUInt16 in_uMax) override;  // slot 57 (fn_7100A00B90)
     TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result,
-                               const void* in_pGameObj) override;           // slot 64 (fn_7100A01D80)
+                               TUnk_A70410* in_pGameObj) override;           // slot 64 (fn_7100A01D80)
     TUnk_A0B8D0* fn_7100A4A9F0(const void* in_pGameObj) override;  // slot 65 (fn_7100A01D70)
     void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
                        const void* in_pGameObj) override;                   // slot 66 (fn_7100A01E90)
@@ -200,7 +206,7 @@ public:
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
     AKRESULT fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) override;  // slot 75 (fn_7100A01C40)
     AkUInt32 fn_7100A029A0() override;  // slot 87 (fn_71009F8AB0): both child arrays' counts
-    AKRESULT fn_71009FFFE0(TUnk_A4BE10* in_pChild) override;  // slot 88 (not written)
+    AKRESULT fn_71009FFFE0(TUnk_A4BE10* in_pChild) override;  // slot 88
     // Slots 83..85 (fn_71009FF330 / F370 / F3B0): property 0x1D sets m_bBit4, 0x1B/0x1C m_bBit5 (85 takes a mask of
     // ids); 84/85 then run the root's, 83 only for the other ids.
     void fn_7100A4F200(AkUInt32 in_id, AkNodeParamTarget* io_pTarget, AkReal32 in_fValue,
@@ -219,16 +225,21 @@ public:
     void fn_7100A08420() override { fn_7100A1F340(this, 1); }  // slot 92: back to index 1
 
     // Under s_lock: takes the bus out of s_pendingBuses when bit 6 of +0x18C says it is listed there and runs slot
-    // 26 on it, then terms the array once it is empty (not written).
+    // 26 on it, then terms the array once it is empty.
     void fn_71009FE0A0();
+    void fn_7100A01540();
     static TUnk_E59980* fn_71009FE520();  // a new one from pool 2 (fn_71009F5EA0 calls it)
     // Whether the bus has no output bus (a top bus; TUnk_1CA618::fn_71009DD060 calls it; role unproven).
     bool fn_71009FE770() const;
     // The sum of the fade values in m_fadesA (in_uList 0) or m_fadesB (otherwise; compared as a word, not a bool), at
     // least m_fMinVolumeDB (TUnk_E5A348's slot fn_7100A084A0 calls it; role unproven).
     AkReal32 fn_71009FE9E0(AkUInt32 in_uList);
-    // Bus work run when m_uState is 2 (0x1FC bytes; not written).
+    // Bus work run when m_uState is 2 (0x1FC bytes).
     void fn_7100A00BC0();
+    void fn_7100A006E0(AkUInt32 in_uKey, AkReal32 in_fTargetValue, AkInt32 in_transitionTime, AkUInt32 in_eFadeCurve,
+                       AkUInt32 in_uList);
+    void fn_7100A00900(AkUInt32 in_uKey, AkInt32 in_transitionTime, AkUInt32 in_eFadeCurve, AkUInt32 in_uList);
+    void fn_7100A00A60(AkUInt32 in_uKey);
     // Slot 38's check when the bus has m_uReserved and entries: a 0x38-byte message object (pool 1, TUnk_E5A180) with
     // m_uReserved, the bus's key...; AK_Success makes m_uState 2 (not written).
     AKRESULT fn_7100A00DC0();

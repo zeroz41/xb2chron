@@ -6,9 +6,16 @@
 #include "unit_7100A89490.h"  // g_pExternalStateHandler
 #include "unit_7100A96280.h"  // the index-12 object's parameters by id
 #include "unit_7100A924E0.h"  // the voice limits (TUnk_1CBA30)
+#include "unit_7100A6FA10.h"  // g_fVolumeThreshold, g_fVolumeThresholdDB
 #include "unit_7100A70AE0.h"  // fn_7100A7B080
-#include "AK/Tools/Common/AkMath.h"  // AkClamp, IsValidFloatInput
+#include "unit_7100ACD620.h"  // fn_7100AD0670
+#include "AK/Tools/Common/AkMath.h"  // AkClamp, IsValidFloatInput, dBToLin, FastdBToLin
 #include <float.h>  // FLT_MAX
+#include <string.h>
+
+static const bool s_aValidEngineCallbackLocations[15] = {
+    false, true, true, true, true, true, true, false, false, false, false, false, false, false, false,
+};
 
 // Wwise (Audiokinetic) sound engine API: the global plug-in context and its global callbacks. The inferred SDK file is
 // AkAudioLib.cpp (the sound engine's public functions, AK::SoundEngine); the unit carries no __FILE__ string of its
@@ -77,6 +84,37 @@ AKRESULT TUnk_E57D28::fn_71009CF820(AkGlobalCallbackFunc in_pCallback, AkUInt32 
 
 AK::IAkPluginMemAlloc* TUnk_E57D28::fn_71009CF970() {
     return &g_pool2PluginAlloc;
+}
+
+AKRESULT TUnk_E57D28::fn_71009CFBA0(AkUInt32 in_busID, AkUInt64 in_busObjectID, AkPluginType in_eType,
+                                    AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const void* in_pData,
+                                    AkUInt32 in_uSizeInBytes) {
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    void* pCopy = NULL;
+    TUnk_1CA618Msg* pItem;
+    if (in_uSizeInBytes != 0) {
+        pCopy = fn_710096C370(5, in_uSizeInBytes);
+        if (!pCopy) {
+            return AK_InsufficientMemory;
+        }
+        AkUInt16 uSize = fn_71009DC110();
+        pItem = g_pAudioMgr->fn_71009DCB40(53, uSize);
+        memcpy(pCopy, in_pData, in_uSizeInBytes);
+    } else {
+        AkUInt16 uSize = fn_71009DC110();
+        pItem = g_pAudioMgr->fn_71009DCB40(53, uSize);
+    }
+    pItem->pluginCustomData.busID = in_busID;
+    pItem->pluginCustomData.busObjectID = in_busObjectID;
+    pItem->pluginCustomData.eType = in_eType;
+    pItem->pluginCustomData.uCompanyID = in_ulCompanyID;
+    pItem->pluginCustomData.uPluginID = in_ulPluginID;
+    pItem->pluginCustomData.pData = pCopy;
+    pItem->pluginCustomData.uSizeInBytes = in_uSizeInBytes;
+    g_pAudioMgr->FinishQueueWrite();
+    return AK_Success;
 }
 
 AKRESULT TUnk_E57D28::fn_71009CFCD0(TUnk_9CFCD0& out_audioSettings) const {
@@ -269,6 +307,20 @@ AKRESULT fn_71009D2830(AkUInt32 in_stateGroup, AkUInt32 in_state, bool in_bSkipT
     return AK_Success;
 }
 
+AKRESULT fn_71009D2990(AkInt32 in_iPriority, AkReal32 in_fThresholdDB) {
+    if (in_fThresholdDB < -96.3f || in_fThresholdDB > 0.0f) {
+        return AK_InvalidParameter;
+    }
+    if (g_iVolumeThresholdPriority >= in_iPriority) {
+        g_iVolumeThresholdPriority = in_iPriority;
+        AkReal32 fLin = AK::dBToLin(in_fThresholdDB);
+        AkReal32 fFast = AK::FastdBToLin(in_fThresholdDB);
+        g_fVolumeThreshold = fmaxf(fLin, fFast);
+        g_fVolumeThresholdDB = in_fThresholdDB;
+    }
+    return AK_Success;
+}
+
 AKRESULT fn_71009D2AC0(AkUInt16 in_uMaxVoices, AkInt32 in_iPriority) {
     if (in_uMaxVoices == 0) {
         return AK_InvalidParameter;
@@ -361,6 +413,29 @@ void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID)
     g_pExternalStateHandler = in_pHandler;
 }
 
+AKRESULT fn_71009D3B80(AkEngineJobFunc in_pCallback, AkUInt32 in_eLocation, void* in_pCookie) {
+    TUnk_A1F540 lock;
+    if (!in_pCallback || (in_eLocation >> 15) != 0) {
+        return AK_InvalidParameter;
+    }
+    if (in_eLocation == 0) {
+        return AK_Success;
+    }
+    do {
+        AkUInt32 uBit = __builtin_ctz(in_eLocation);
+        if (!s_aValidEngineCallbackLocations[uBit]) {
+            return AK_InvalidParameter;
+        }
+        TUnk_E57FB8* pItem = new (0x10) TUnk_E57FB8(in_pCallback, in_pCookie);
+        if (!pItem) {
+            return AK_InsufficientMemory;
+        }
+        g_aEngineCallbacks[uBit].AddLast(pItem);
+        in_eLocation &= ~(1 << uBit);
+    } while (in_eLocation);
+    return AK_Success;
+}
+
 AKRESULT fn_71009D3CA0(AkEngineJobFunc in_pCallback, AkUInt32 in_eLocation) {
     return fn_71009D3CC0(g_aEngineCallbacks, in_pCallback, in_eLocation);
 }
@@ -402,6 +477,60 @@ void fn_71009D3ED0(int action, unsigned int playingId, int transitionMs, int cur
     pItem->playingIDAction.uTransitionDuration = transitionMs;
     pItem->playingIDAction.eFadeCurve = curve;
     g_pAudioMgr->FinishQueueWrite();
+}
+
+AKRESULT fn_71009D3F60(AkUInt32 in_uCompanyID, AkUInt32 in_uPluginID, AkUInt32& io_maxNumDevices,
+                       AkDeviceDescription* out_deviceDescriptions) {
+    if (in_uCompanyID == 0 && in_uPluginID >= 0xAE && in_uPluginID <= 0xB4) {
+        AKRESULT eResult = fn_7100AD0670(in_uPluginID, io_maxNumDevices, out_deviceDescriptions);
+        if (eResult == AK_Success) {
+            return AK_Success;
+        }
+        io_maxNumDevices = 0;
+        return eResult;
+    }
+    if (in_uCompanyID == 0 && in_uPluginID == 0xB5) {
+        io_maxNumDevices = 0;
+        return AK_NotImplemented;
+    }
+    AkUInt32 uPluginKey = ((in_uPluginID << 16) + (in_uCompanyID << 4)) | AkPluginTypeSink;
+    if (g_registeredPlugins.FindEx(uPluginKey) == g_registeredPlugins.End().pItem &&
+        g_registeredCodecs.FindEx(uPluginKey) == g_registeredCodecs.End().pItem) {
+        io_maxNumDevices = 0;
+        return static_cast<AKRESULT>(88);
+    }
+    PluginFactoryRecord* pRecord = fn_7100A0D900(uPluginKey);
+    if (!pRecord) {
+        io_maxNumDevices = 0;
+        return static_cast<AKRESULT>(88);
+    }
+    if (!pRecord->pGetDeviceListFunc) {
+        io_maxNumDevices = 0;
+        return AK_NotImplemented;
+    }
+    AKRESULT eResult = pRecord->pGetDeviceListFunc(io_maxNumDevices, out_deviceDescriptions);
+    if (eResult == AK_Success) {
+        return AK_Success;
+    }
+    io_maxNumDevices = 0;
+    return eResult;
+}
+
+AKRESULT fn_71009D40E0(AkUInt32 in_audioDeviceShareSetID, AkUInt32& io_maxNumDevices,
+                       AkDeviceDescription* out_deviceDescriptions) {
+    if (!g_bInitialized) {
+        return AK_NotInitialized;
+    }
+    if (!in_audioDeviceShareSetID) {
+        return AK_InvalidID;
+    }
+    TUnk_E5A830* pDevice = g_pIndex->m_items[11].fn_71009E04C0<TUnk_E5A830>(in_audioDeviceShareSetID);
+    if (!pDevice) {
+        return AK_IDNotFound;
+    }
+    AkUInt32 uPluginID = pDevice->m_paramPluginID;
+    pDevice->Release();
+    return fn_71009D3F60((uPluginID >> 4) & 0xFFF, uPluginID >> 16, io_maxNumDevices, out_deviceDescriptions);
 }
 
 AKRESULT fn_71009D42C0(const char* in_pszName) {
