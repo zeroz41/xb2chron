@@ -5421,6 +5421,62 @@ bool DebDraw::getScreenPos(mm::Vec3& out, const mm::Vec3& pos) {
     return true;
 }
 
+void DebDraw::renderArrowAxis(const mm::Mat44& mtx, int size, bool cube) {
+    mm::Vec3 origin = mtx.getTrans();
+    mm::Vec3 screen0;
+    mm::Vec3 screen1;
+    if (!getScreenPos(screen0, origin)) {
+        return;
+    }
+    {
+        // each tip is assigned, not initialised: the original stores x, y and z of the sum
+        mm::Vec3 tip;
+        tip = mulDir(m_cameraMtx, mm::Vec3::unitX) + origin;
+        if (!getScreenPos(screen1, tip)) {
+            return;
+        }
+    }
+    screen0.z = 0.0f;
+    screen1.z = 0.0f;
+    float length = (screen0 - screen1).length();
+    if (length < 1e-6f) {
+        return;
+    }
+    float scale = size / length;
+    mm::Col4 prev = m_col;
+    setCol(mm::Col3::red, 1.0f);
+    if (cube) {
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(scale, 0.0f, 0.0f)) + origin;
+        renderCubeArrow(origin, tip);
+    } else {
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(scale, 0.0f, 0.0f)) + origin;
+        renderArrow(origin, tip);
+    }
+    setCol(mm::Col3::green, 1.0f);
+    if (cube) {
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, scale, 0.0f)) + origin;
+        renderCubeArrow(origin, tip);
+    } else {
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, scale, 0.0f)) + origin;
+        renderArrow(origin, tip);
+    }
+    setCol(mm::Col3::blue, 1.0f);
+    if (cube) {
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, 0.0f, scale)) + origin;
+        renderCubeArrow(origin, tip);
+    } else {
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, 0.0f, scale)) + origin;
+        renderArrow(origin, tip);
+    }
+    setCol(prev);
+}
+
 void DebDraw::renderArrowAxisX(const mm::Mat44& mtx, int size, const mm::Col4* col, bool cube) {
     mm::Vec3 origin = mtx.getTrans();
     mm::Vec3 screen0;
@@ -5428,8 +5484,13 @@ void DebDraw::renderArrowAxisX(const mm::Mat44& mtx, int size, const mm::Col4* c
     if (!getScreenPos(screen0, origin)) {
         return;
     }
-    if (!getScreenPos(screen1, mulDir(pad_080, mm::Vec3::unitX) + origin)) {
-        return;
+    {
+        // each tip is assigned, not initialised: the original stores x, y and z of the sum
+        mm::Vec3 tip;
+        tip = mulDir(m_cameraMtx, mm::Vec3::unitX) + origin;
+        if (!getScreenPos(screen1, tip)) {
+            return;
+        }
     }
     screen0.z = 0.0f;
     screen1.z = 0.0f;
@@ -5441,9 +5502,13 @@ void DebDraw::renderArrowAxisX(const mm::Mat44& mtx, int size, const mm::Col4* c
         setCol(mm::Col3::red, 1.0f);
     }
     if (cube) {
-        renderCubeArrow(origin, mulDir(mtx, mm::Vec3(scale, 0.0f, 0.0f)) + origin);
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(scale, 0.0f, 0.0f)) + origin;
+        renderCubeArrow(origin, tip);
     } else {
-        renderArrow(origin, mulDir(mtx, mm::Vec3(scale, 0.0f, 0.0f)) + origin);
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(scale, 0.0f, 0.0f)) + origin;
+        renderArrow(origin, tip);
     }
     setCol(prev);
 }
@@ -5455,8 +5520,13 @@ void DebDraw::renderArrowAxisY(const mm::Mat44& mtx, int size, const mm::Col4* c
     if (!getScreenPos(screen0, origin)) {
         return;
     }
-    if (!getScreenPos(screen1, mulDir(pad_080, mm::Vec3::unitX) + origin)) {
-        return;
+    {
+        // each tip is assigned, not initialised: the original stores x, y and z of the sum
+        mm::Vec3 tip;
+        tip = mulDir(m_cameraMtx, mm::Vec3::unitX) + origin;
+        if (!getScreenPos(screen1, tip)) {
+            return;
+        }
     }
     screen0.z = 0.0f;
     screen1.z = 0.0f;
@@ -5468,9 +5538,13 @@ void DebDraw::renderArrowAxisY(const mm::Mat44& mtx, int size, const mm::Col4* c
         setCol(mm::Col3::green, 1.0f);
     }
     if (cube) {
-        renderCubeArrow(origin, mulDir(mtx, mm::Vec3(0.0f, scale, 0.0f)) + origin);
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, scale, 0.0f)) + origin;
+        renderCubeArrow(origin, tip);
     } else {
-        renderArrow(origin, mulDir(mtx, mm::Vec3(0.0f, scale, 0.0f)) + origin);
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, scale, 0.0f)) + origin;
+        renderArrow(origin, tip);
     }
     setCol(prev);
 }
@@ -5482,8 +5556,13 @@ void DebDraw::renderArrowAxisZ(const mm::Mat44& mtx, int size, const mm::Col4* c
     if (!getScreenPos(screen0, origin)) {
         return;
     }
-    if (!getScreenPos(screen1, mulDir(pad_080, mm::Vec3::unitX) + origin)) {
-        return;
+    {
+        // each tip is assigned, not initialised: the original stores x, y and z of the sum
+        mm::Vec3 tip;
+        tip = mulDir(m_cameraMtx, mm::Vec3::unitX) + origin;
+        if (!getScreenPos(screen1, tip)) {
+            return;
+        }
     }
     screen0.z = 0.0f;
     screen1.z = 0.0f;
@@ -5498,9 +5577,13 @@ void DebDraw::renderArrowAxisZ(const mm::Mat44& mtx, int size, const mm::Col4* c
         setCol(mm::Col3::blue, 1.0f);
     }
     if (cube) {
-        renderCubeArrow(origin, mulDir(mtx, mm::Vec3(0.0f, 0.0f, scale)) + origin);
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, 0.0f, scale)) + origin;
+        renderCubeArrow(origin, tip);
     } else {
-        renderArrow(origin, mulDir(mtx, mm::Vec3(0.0f, 0.0f, scale)) + origin);
+        mm::Vec3 tip;
+        tip = mulDir(mtx, mm::Vec3(0.0f, 0.0f, scale)) + origin;
+        renderArrow(origin, tip);
     }
     setCol(prev);
 }

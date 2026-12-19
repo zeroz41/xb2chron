@@ -287,9 +287,10 @@ unsigned int DrResMdoAlpTbl::create(unsigned char* work, const unsigned char* da
         obj->m_alpha[i] = 1.0f;
     }
     unsigned int bitNum = obj->m_num / 32 + ((obj->m_num & 0x1F) != 0 ? 1 : 0);
-    obj->m_bits = reinterpret_cast<unsigned int*>(alpha + alphaNum);
+    unsigned long alphaSize = alphaNum * sizeof(float);
+    obj->m_bits = reinterpret_cast<unsigned int*>(work + sizeof(DrResMdoAlpTbl) + alphaSize);
     memset(obj->m_bits, 0, bitNum * sizeof(unsigned int));
-    return alphaNum * sizeof(float) + bitNum * sizeof(unsigned int) + sizeof(DrResMdoAlpTbl);
+    return alphaSize + bitNum * sizeof(unsigned int) + sizeof(DrResMdoAlpTbl);
 }
 
 void DrResMdoAlpTbl::release(DrResMdoAlpTbl*& obj) {

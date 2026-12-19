@@ -82,9 +82,8 @@ public:
         unsigned short flags;  // 0x0
         unsigned char index;   // 0x2
         unsigned char pad_3[0x1];
-        // 0x4: the node frame range (bit-fields: updateSwitch reads both with one 32-bit load)
-        unsigned int startFrame : 16;
-        unsigned int endFrame : 16;
+        unsigned short startFrame;  // 0x4: the node frame range
+        unsigned short endFrame;    // 0x6
         unsigned char pad_8[0x1C];
     };
 

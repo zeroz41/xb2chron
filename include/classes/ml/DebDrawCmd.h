@@ -92,12 +92,11 @@ public:
 
     // p relative to pad_160 through the matrix (the name is not the original's)
     void transform(const mm::Vec3& p, mm::Vec3& out) const {
-        float x = p.x - pad_160.x;
-        float y = p.y - pad_160.y;
-        float z = p.z - pad_160.z;
-        float tx = x * m_mtx.m[0][0] + y * m_mtx.m[1][0] + z * m_mtx.m[2][0] + m_mtx.m[3][0];
-        float ty = x * m_mtx.m[0][1] + y * m_mtx.m[1][1] + z * m_mtx.m[2][1] + m_mtx.m[3][1];
-        float tz = x * m_mtx.m[0][2] + y * m_mtx.m[1][2] + z * m_mtx.m[2][2] + m_mtx.m[3][2];
+        // one vector subtraction on Switch 2 (ldr q, fsub v.4s; the products take its lanes by element)
+        mm::Vec3 d = p - pad_160;
+        float tx = d.x * m_mtx.m[0][0] + d.y * m_mtx.m[1][0] + d.z * m_mtx.m[2][0] + m_mtx.m[3][0];
+        float ty = d.x * m_mtx.m[0][1] + d.y * m_mtx.m[1][1] + d.z * m_mtx.m[2][1] + m_mtx.m[3][1];
+        float tz = d.x * m_mtx.m[0][2] + d.y * m_mtx.m[1][2] + d.z * m_mtx.m[2][2] + m_mtx.m[3][2];
         out.y = ty;
         out.z = tz;
         out.x = tx;

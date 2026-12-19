@@ -111,6 +111,9 @@ public:
     bool getScreenPos(mm::Vec3& out, const mm::Vec3& pos);
     // named by the symbols: an arrow (or cube arrow) of size pixels along mtx's x, y or z axis from its
     // translation, red, green or blue unless col is given (the parameter names are not the original's)
+    // named by the symbols: the three axis arrows of mtx in red, green and blue, nothing when its x axis is shorter
+    // than 1e-6 pixels on screen (the parameter names are not the original's)
+    void renderArrowAxis(const mm::Mat44& mtx, int size, bool cube);
     void renderArrowAxisX(const mm::Mat44& mtx, int size, const mm::Col4* col, bool cube);
     void renderArrowAxisY(const mm::Mat44& mtx, int size, const mm::Col4* col, bool cube);
     void renderArrowAxisZ(const mm::Mat44& mtx, int size, const mm::Col4* col, bool cube);
@@ -124,7 +127,9 @@ public:
     int pad_028;
     mm::Vec3 m_pos;                       // 0x30 zero from the constructor (the name is not the original's)
     mm::Mat44 pad_040;                    // 0x40 identity from clear
-    mm::Mat44 pad_080;                    // 0x80 identity from clear
+    // 0x80 identity from clear; setPerspective copies its matrix parameter here (its translation goes to m_pos);
+    // the axis arrows measure its x axis on screen (the name is not the original's)
+    mm::Mat44 m_cameraMtx;
     mm::Mat44 m_mtx;                      // 0xC0 identity from the constructor (the name is not the original's)
     mm::Mat44 pad_100;                    // 0x100 getScreenPos projects the view-space point with it
     // the vertices put since the last draw: the adds count them, DebDrawCmd::end draws them (renderVertex's count)
