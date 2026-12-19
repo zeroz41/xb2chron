@@ -3,6 +3,8 @@
 #include "unit_7100979E10.h"
 #include "unit_7100A02D00.h"
 #include "unit_7100A6FA10.h"
+#include "classes/TUnk_1CA628.h"
+#include "AK/SoundEngine/unit_7100B66060.h"
 
 #include <math.h>
 
@@ -177,6 +179,34 @@ bool TUnk_E5E048::fn_7100A71D90() {
         return true;
     }
     return fn_7100A71DC0();
+}
+
+bool TUnk_E5E048::fn_7100A71DC0() {
+    if (m_bFlagC) {
+        AkReal32 fMax = 0.0f;
+        for (TUnk_E5DFD8* pObj = m_objs.m_pFirst; pObj; pObj = pObj->m_pNext) {
+            fMax = fmaxf(pObj->fn_7100A70740(), fMax);
+        }
+        if (fMax < m_fMaxDistance) {
+            m_uShrunk = 1;
+            m_fPeakDistance = fmaxf(m_fPeakDistance, m_fMaxDistance);
+        }
+        m_fMaxDistance = fMax;
+        m_bFlagC = false;
+    }
+    if (m_uShrunk && m_groups.m_uLength) {
+        for (TUnk_A70AE0* it = m_groups.m_pItems; it != m_groups.m_pItems + m_groups.m_uLength; ++it) {
+            if (it->fn_7100A70AE0()) {
+                // -1 (no game object) is looked up as -4 (the reverse of fn_7100AD7A10's mapping)
+                TUnk_A70410* pObj =
+                    g_pObjectRegistry->fn_7100A67720(it->m_uKey == (AkUInt64)-1 ? (AkUInt64)-4 : it->m_uKey);
+                if (pObj && pObj->m_pTracked && (AkInt32)pObj->m_pTracked->m_uRefCount > 0) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
 }
 
 TUnk_A72340::TUnk_A72340(TUnk_E5E048* in_pTracker) : m_pTracker(in_pTracker), m_uFirstKey(-1), m_uOwnerKey(-1) {
@@ -438,6 +468,38 @@ TUnk_A95170** TUnk_A836A0::fn_7100A836A0(TUnk_A82990PluginKey in_key) {
 }
 
 // The codec-driven source node (0x7100A840E0..).
+
+void TUnk_E5E160::fn_7100A84890() {
+    if (m_pCtx->m_uRegisteredNotif & 0x400000) {
+        AkUInt32 uAvailable;
+        TUnk_AutoStmHeuristics heuristics;
+        TUnk_1CA660Params params;
+        TUnk_E61678* pStream = m_stream.m_pStream;
+        if (pStream) {
+            AkUInt32 uBytesLeft = m_stream.m_uBytesLeft;
+            AKRESULT eRes = pStream->fn_7100B690C0(uAvailable);
+            params.m_iPosition = 0;
+            if (eRes == AK_Fail) {
+                params.m_uKind = 2;
+                g_pFrameTicked->fn_7100A5AC40(m_pCtx->GetPlayingID(), this, params);
+            } else {
+                pStream->fn_7100B67FE0(heuristics);
+                AkUInt32 uTotalBytes = uBytesLeft + uAvailable;
+                params.m_iPosition = (AkUInt32)(uTotalBytes / heuristics.m_throughput);
+                AkUInt32 uKind = AK_NoMoreData;
+                if (eRes != AK_NoMoreData && uTotalBytes < pStream->fn_7100B649A0()) {
+                    uKind = 1;
+                }
+                params.m_uKind = uKind;
+                g_pFrameTicked->fn_7100A5AC40(m_pCtx->GetPlayingID(), this, params);
+            }
+        } else {
+            params.m_iPosition = 0;
+            params.m_uKind = 1;
+            g_pFrameTicked->fn_7100A5AC40(m_pCtx->GetPlayingID(), this, params);
+        }
+    }
+}
 
 void TUnk_E5E160::fn_7100AADEB0() {
     if (m_pCodec) {

@@ -306,6 +306,34 @@ TUnk_E60148* TUnk_E5F358::fn_7100AC3D30() {
     return this;
 }
 
+TUnk_AC3DC0::~TUnk_AC3DC0() {
+    if (m_pfPeak) {
+        fn_710096C3B0(5, m_pfPeak);
+        m_pfPeak = 0;
+    }
+    if (m_pfMaxPeak) {
+        fn_710096C3B0(5, m_pfMaxPeak);
+        m_pfMaxPeak = 0;
+    }
+    if (m_pfTruePeak) {
+        fn_710096C3B0(5, m_pfTruePeak);
+        m_pfTruePeak = 0;
+    }
+    if (m_pfAmbisonicBuf) {
+        fn_710096C3B0(5, m_pfAmbisonicBuf);
+        m_pfAmbisonicBuf = 0;
+    }
+    if (m_pTruePeakHistory) {
+        fn_710096C3B0(5, m_pTruePeakHistory);
+    }
+    if (m_pKFilterState1) {
+        fn_710096C3B0(5, m_pKFilterState1);
+    }
+    if (m_pKFilterState2) {
+        fn_710096C3B0(5, m_pKFilterState2);
+    }
+}
+
 TUnk_E601B8* TUnk_E5F870::fn_7100ABA7F0() {
     return this;
 }
@@ -358,6 +386,80 @@ void TUnk_E5F870::fn_7100AC86C0() {
 
 void TUnk_E5F870::fn_7100AC86D0() {
     fn_7100AB8000();
+}
+
+void TUnk_E5F870::fn_7100AC76B0() {
+    if (m_eVirtualQueueBehavior == 0 && m_eBelowThresholdBehavior == 2) {
+        if (m_pCtx) {
+            TUnk_E5BE80* pVoice = static_cast<TUnk_E5BE80*>(m_pCtx);
+            pVoice->m_uFrameOffset = 0;
+            pVoice->m_eOffsetState = 0;
+            pVoice->m_bOffsetsStale = 0;
+        }
+        return;
+    }
+    if (m_pSource && m_pSource->m_bIOReady) {
+        TUnk_ACADC0* pNode = &m_passThrough;
+        pNode->fn_7100AAE5A0();
+        if (pNode->fn_7100ACD470() != AK_Success) {
+            if (m_pSource) {
+                m_pSource->fn_7100ACD340();
+            }
+            m_eReleaseState = 2;
+            m_state.m_uStopCode = 0x11;
+        }
+    }
+}
+
+void TUnk_E5F870::fn_7100AC7EA0(TUnk_E5F870State* io_pState) {
+    TUnk_E5FD28* pSource = m_pSource;
+    TUnk_E5BE80* pVoice = pSource->m_pCtx;
+    if ((pVoice->m_uRegisteredNotif & 0x100000) && io_pState->m_posInfo.m_uStartPos != 0xFFFFFFFF) {
+        g_pFrameTicked->fn_7100A5A800(pVoice->GetPlayingID(), io_pState->m_posInfo, pSource);
+    }
+    AkUInt32 uDuration = pVoice->fn_7100A099C0();
+    if (uDuration != 0xFFFFFFFF) {
+        if (uDuration < io_pState->m_uValidFrames) {
+            io_pState->m_uValidFrames = uDuration;
+        }
+        m_eReleaseState = 2;
+    }
+}
+
+void TUnk_E5F870::fn_7100AC91A0() {
+    if (m_pPitchNode) {
+        m_pPitchNode->fn_7100ACB8E0();
+        if (m_pPitchNode) {
+            AkDelete(5, m_pPitchNode);
+        }
+        m_pPitchNode = 0;
+    }
+    for (AkUInt32 i = 0; i < m_outputs.m_uLength; ++i) {
+        OutputEntry& entry = m_outputs.m_pItems[i];
+        if (entry.m_pOutput) {
+            entry.m_pOutput->fn_7100ACC030();
+            if (entry.m_pOutput) {
+                AkDelete(5, entry.m_pOutput);
+            }
+            entry.m_pOutput = 0;
+        }
+    }
+    m_outputs.m_uLength = 0;
+    m_passThrough.m_state.fn_7100AAF8E0();
+    m_passThrough.fn_7100ACADD0();
+    m_bNodesBuilt = 0;
+    if (m_markers.m_pItems) {
+        for (AkInt32 i = 0; i < (AkInt32)m_markers.m_uLength; ++i) {
+            if (m_markers.m_pItems[i].bLabelOwned == 1) {
+                fn_710096C3B0(5, const_cast<char*>(m_markers.m_pItems[i].marker.strLabel));
+                m_markers.m_pItems[i].marker.strLabel = 0;
+            }
+        }
+        fn_710096C3B0(5, m_markers.m_pItems);
+        m_markers.m_pItems = 0;
+    }
+    m_markers.m_uLength = 0;
+    m_markers.m_uReserved = 0;
 }
 
 TUnk_E5FB18::TUnk_E5FB18() {}
@@ -622,8 +724,37 @@ AkChannelConfig TUnk_E5F358::fn_7100ABCFC0() {
     return config;
 }
 
+void TUnk_E5F358::fn_7100ABCA60(bool in_bValue) {
+    AkUInt16 uValue = in_bValue;
+    if (in_bValue != (m_uAllEntriesSwitch != 0))
+        m_bSwitchChanged = true;
+    m_uAllEntriesSwitch = uValue;
+    if (m_bSwitchChanged && m_pCtx)
+        m_pCtx->m_fStoppedValue = 101.0f;
+}
+
 void TUnk_E5F358::fn_7100ABCAB0(AkUInt8 in_uIndex, bool in_bValue) {
     fn_7100ABCAC0(in_uIndex, in_bValue);
+}
+
+void TUnk_E5F358::fn_7100ABCAC0(AkUInt8 in_uIndex, AkUInt16 in_uValue) {
+    TUnk_E5F358Key key = {in_uIndex, false};
+    TUnk_E5F358Item* pEntry = (in_uValue != 0) ? m_entries.fn_7100ABC2E0(key) : m_entries.Exists(key);
+    if (!pEntry)
+        return;
+    TUnk_ABBAA0* pEffect = pEntry->m_pEffect;
+    if ((in_uValue == 0) != (pEffect->m_uBypass == 0)) {
+        m_bSwitchChanged = true;
+    }
+    pEffect->m_uBypass = in_uValue;
+    if (m_bSwitchChanged) {
+        if (m_pCtx) {
+            m_pCtx->m_fStoppedValue = 101.0f;
+        }
+        if (in_uValue != 0) {
+            pEffect->fn_7100ABB440();
+        }
+    }
 }
 
 TUnk_E5F358::~TUnk_E5F358() {

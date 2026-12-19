@@ -449,17 +449,18 @@ struct TUnk_A3FA40 {
 struct TUnk_E5F870State {
     // +0x0: tested non-null before the +0xB8 node's fn_7100ACEDB0 runs (role unproven; the name is not the original's)
     void* m_pData;
-    AkUInt8 pad_8[4];
+    AkChannelConfig m_channelConfig;  // +0x8
     // +0xC: 0x11 when the voice node stops its source (fn_7100AC5570, fn_7100AC5730, fn_7100AC57B0; role unproven, the
     // name is not the original's)
     AkUInt32 m_uStopCode;
-    AkUInt8 pad_10[0x4];
+    AkUInt16 m_uMaxFrames;    // +0x10
+    AkUInt16 m_uValidFrames;  // +0x12
     // +0x14 / +0x18: the voice's markers to notify, m_markers' first index and count (TUnk_E5F870::fn_7100ACA220
     // notifies and drops them, then clears both; the names are not the original's).
     AkUInt32 m_uFirstMarker;
     AkUInt32 m_uNumMarkers;
-    AkUInt8 pad_1C[0x10];
-    AkUInt32 m_eState;  // +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
+    TUnk_BufferPosInfo m_posInfo;  // +0x1C (inferred AkBufferPosInformation)
+    AkUInt32 m_eState;  // +0x2C / +0x13C of the voice: the voice-graph jobs process the voices in state 0x2B (role unproven)
 };
 
 // table lbl_7100E5F860+0x10 (D2 fn_7100AC53B0, D0 fn_7100AC5440; second base TUnk_E601B8 at +0x60, sub-table +0x98;
@@ -533,6 +534,8 @@ public:
     void fn_7100AC5570();
     void fn_7100AC5730();
     void fn_7100AC57B0();
+    void fn_7100AC76B0();
+    void fn_7100AC7EA0(TUnk_E5F870State* io_pState);
     // Whether one of the two sources plays in_pVoice and answers true to fn_7100AAE5D0 (the voice's fn_7100A458A0 asks
     // it about its m_pSourceNode; role unproven).
     bool fn_7100ACA600(TUnk_E5BE80* in_pVoice);
@@ -587,8 +590,13 @@ public:
     // frees the owned labels and the array (pool 5) (role inferred; the name is not the original's).
     LEngineArray<TUnk_A56450::MarkerNotification, 5> m_markers;
 
+public:
+    // +0x100 / +0x104: virtual queue and below-threshold behaviors from TUnk_E5BE80::fn_7100A44150 (roles inferred;
+    // the names are not the original's).
+    AkUInt32 m_eVirtualQueueBehavior;
+    AkUInt32 m_eBelowThresholdBehavior;
+
 private:
-    AkUInt8 pad_100[0x8];
     AkUInt8 pad_108_0 : 1;
 
 public:
@@ -1023,11 +1031,19 @@ struct TUnk_E5F358List {
     AkUInt32 m_uReserved;
 };
 
-// What a TUnk_E5F358 owns at +0xF8 (pool 5): fn_7100AC3DC0, its destructor, frees its seven pool-5 blocks (+0x0,
-// +0x10, +0x8, +0x30, +0x28, +0x38, +0x40). The name is not the original's.
+// What a TUnk_E5F358 owns at +0xF8 (pool 5): meter analysis buffers freed in fn_7100AC3DC0
+// (roles inferred from fn_7100AC3F00; class/field names are not the original's).
 class TUnk_AC3DC0 {
 public:
-    ~TUnk_AC3DC0();  // fn_7100AC3DC0 (not written)
+    ~TUnk_AC3DC0();  // fn_7100AC3DC0
+    AkReal32* m_pfPeak;            // +0x0
+    AkReal32* m_pfTruePeak;        // +0x8
+    AkReal32* m_pfMaxPeak;         // +0x10
+    AkUInt8 pad_18[0x10];
+    void* m_pTruePeakHistory;      // +0x28
+    AkReal32* m_pfAmbisonicBuf;    // +0x30
+    void* m_pKFilterState1;        // +0x38
+    void* m_pKFilterState2;        // +0x40
 };
 
 // The owner of a TUnk_E5F358's TUnk_AC3DC0 (inline in its destructor). The name is not the original's.
