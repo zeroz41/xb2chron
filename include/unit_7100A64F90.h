@@ -106,6 +106,13 @@ struct TUnk_A66440Item {
     AkNodeArray<AkUInt64> m_values;   // +0x8 (item type unproven)
 };
 
+// A listener's two values per position (8 bytes: fn_7100A66440 copies in_uNumPairs of them into the listener's
+// item; TUnk_E5D3F0::fn_7100A66240 takes one pair as two floats). Role names, not the original's.
+struct TUnk_A66440Pair {
+    AkReal32 m_fValue0;  // +0x0
+    AkReal32 m_fValue1;  // +0x4
+};
+
 // TUnk_E5D3F0's set at +0x20 (0x1B bytes used): the game object's positions, a pool-5 block holding m_uNumPositions
 // entries (TUnk_9FA300::fn_71009FAD10 copies one out, the listener component follows the first), an array of keyed
 // items, the multi-position kind in three bits (role names, not the original's).
@@ -148,8 +155,12 @@ struct TUnk_A66440 {
             m_pEmitters[i].m_uInputChannels = in_pPositions[i].m_uInputChannels;
         }
     }
-    // Rebuilds the set (fn_7100A66440; also reached from fn_7100A66240 with fn_7100A66820 / fn_7100A66AE0).
-    void fn_7100A66440();
+    // Rebuilds the set (AK_Success; fn_7100A66440; also reached from fn_7100A66240 with fn_7100A66820 / fn_7100A66AE0).
+    // Drops the items whose key in_listeners does not hold (each item's array given back, the later items moved
+    // down; fn_7100A68480 in unit_7100A66EA0, not written; callers the registry's listener setters; role unproven).
+    void fn_7100A68480(const TUnk_A65590& in_listeners);
+    // Its arguments: the listener id (the key of the item fn_7100A66820 finds), the pairs and their count.
+    AKRESULT fn_7100A66440(AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs, AkUInt32 in_uNumPairs);
 
     TUnk_A70410PositionEntry* m_pEmitters;     // +0x0
     AkNodeGrowArray<TUnk_A66440Item> m_items;  // +0x8
@@ -325,8 +336,11 @@ public:
     // SetPosition role).
     void fn_7100A65E20(const TUnk_A70410PositionEntry* in_pPositions, AkUInt32 in_uNumPositions,
                        AkUInt8 in_eMultiPositionType);
+    // Takes a listener's two values (fn_7100A66240, body unwritten: reaches m_set's fn_7100A66820 / fn_7100A66AE0;
+    // caller the registry's fn_7100A69380; role unproven).
+    AKRESULT fn_7100A66240(AkUInt64 in_listenerId, AkReal32 in_fValue0, AkReal32 in_fValue1);
     // Marks the set dirty and rebuilds it (fn_7100A666F0, called by unit_7100A66EA0's fn_7100A695A0).
-    void fn_7100A666F0();
+    AKRESULT fn_7100A666F0(AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs, AkUInt32 in_uNumPairs);
     // Adds in_id to m_ids (sorted, no duplicates): AK_Success, or AK_Fail when it cannot grow (fn_7100A66710).
     AKRESULT fn_7100A66710(AkUInt64 in_id);
     // Removes in_id from m_ids: AK_Success, or AK_Fail when it is not there (fn_7100A66760).

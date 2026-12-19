@@ -52,6 +52,8 @@ struct TUnk_A70410PositionEntry {
 class TUnk_E5D3F0;
 // What TUnk_A70410::m_pOtherComponent points to (the listeners component, classes/TUnk_E59930.h).
 class TUnk_E59930;
+// What TUnk_A70410::m_pListener points to (the listener component, unit_71009D4A80.h).
+class TUnk_E58100;
 
 // What TUnk_A70410::fn_7100A65590 hands out: a set whose +0x10 array holds 64-bit listener ids (the source plug-in
 // node's +0x30 slot 7 copies them out). The names are not the original's.
@@ -141,6 +143,17 @@ public:
         return pComp;
     }
 
+    // The component in io_pSlot, made first (CreateComponent) when the slot is empty; null when it cannot be made
+    // (inline in the registry's setters, unit_7100A66EA0; inferred: the SDK's GetComponent-or-create role).
+    template <typename T>
+    T* GetOrCreateComponent(T*& io_pSlot) {
+        T* pComp = io_pSlot;
+        if (!pComp) {
+            pComp = CreateComponent(io_pSlot);
+        }
+        return pComp;
+    }
+
     // Slot 0 of its table: the MIDI context's release calls it before giving the object back to pool 4.
     virtual ~TUnk_A70410();
 
@@ -180,7 +193,10 @@ public:
     // +0x18: slot 2, the component of table 0x7100E5E978 (unit_7100A96F30); TUnk_E60678's slot 2 (fn_7100B3BFC0)
     // builds it when null and its destructor (fn_7100B3C200) resets it (role unproven; the name is not the original's).
     TUnk_E5E978* m_pLinkedComp;
-    SpatialComponentBase* m_pMidComponents[2];  // +0x20, +0x28: slots 3, 4 (no reader seen yet)
+    // +0x20: slot 3, the listener component (TUnk_E58100; the registry's fn_7100A68CC0 makes it from pool 4 when
+    // null; TUnk_E58100::fn_71009D4E50 reads it). The name is not the original's.
+    TUnk_E58100* m_pListener;
+    SpatialComponentBase* m_pMidComponent;  // +0x28: slot 4 (no reader seen yet)
     // +0x30: slot 5, the keyed-values component of table 0x7100E5D488 (unit_7100A66EA0): the registry's
     // fn_7100A69700 builds it when null (role name, not the original's).
     TUnk_E5D488* m_pKeyedValues;

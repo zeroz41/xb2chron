@@ -15,6 +15,9 @@ public:
     AKRESULT fn_710095E9E0(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_uDelayLineLength);
     void fn_710095EA50(AK::IAkPluginMemAlloc* in_pAllocator);
     void fn_710095EAA0();
+    // Process: swaps the buffer with the delay line four frames at a time (wrapping at the end); the harmonizer's
+    // fn_71009605C0 calls it. It follows Reset in the binary (the split puts it in AkPhaseVocoderClassic.cpp).
+    void fn_710095EAE0(AkReal32* io_pfBuffer, AkUInt32 in_uNumFrames);
 
     AkUInt32 uDelayLineLength;  // 0x00
     AkReal32* pfDelay;          // 0x08

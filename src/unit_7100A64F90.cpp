@@ -112,9 +112,9 @@ TUnk_E5D3F0::~TUnk_E5D3F0() {
     m_aux.term();
 }
 
-void TUnk_E5D3F0::fn_7100A666F0() {
+AKRESULT TUnk_E5D3F0::fn_7100A666F0(AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs, AkUInt32 in_uNumPairs) {
     m_bFlag = true;
-    m_set.fn_7100A66440();
+    return m_set.fn_7100A66440(in_listenerId, in_pPairs, in_uNumPairs);
 }
 
 AKRESULT TUnk_E5D3F0::fn_7100A66710(AkUInt64 in_id) {

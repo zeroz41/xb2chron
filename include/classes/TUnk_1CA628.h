@@ -9,8 +9,16 @@
 #include "unit_7100A48490.h"         // AkNodeArray
 #include "unit_7100A64F90.h"         // TUnk_A659C0, AkNodePool4HybridArray
 #include "unit_7100A66EA0.h"
+#include "unit_7100B49580.h"         // SpatialHybridArray
 
 struct TUnk_E5D488Value;  // classes/TUnk_E5D488.h
+
+// An entry of the listener list fn_7100A68AE0 takes (16 bytes; the id first, ~0 for none: the entries with an id get
+// a listener component; the rest goes to TUnk_E59930's fn_7100A05980, not written). Role names, not the original's.
+struct TUnk_A68AE0Listener {
+    AkUInt64 m_id;               // +0x0
+    AkUInt8 pad_8[0x8];          // +0x8
+};
 class TUnk_A70410;
 
 // An entry of the registry's hash (0x18 bytes; chained from the bucket, fn_7100A67720 reads the key and the object).
@@ -27,6 +35,22 @@ struct TUnk_1CA628Hash {
     TUnk_1CA628Hash() : m_uCount(0) {}
     // Gives the buckets back (the registry's destructor runs it after the lock's).
     ~TUnk_1CA628Hash() { m_buckets.term(); }
+
+    // Gives every entry back (pool 0), empties the buckets and the count, then the buckets (inlined into the
+    // registry's fn_7100A67220; inferred the SDK's AkHashList::Term).
+    void Term() {
+        for (AkUInt32 i = 0; i < m_buckets.m_length; ++i) {
+            TUnk_1CA628Item* pItem = m_buckets.m_items[i];
+            while (pItem) {
+                TUnk_1CA628Item* pNextItem = pItem->m_pNextItem;
+                fn_710096C3B0(0, pItem);
+                pItem = pNextItem;
+            }
+            m_buckets.m_items[i] = 0;
+        }
+        m_uCount = 0;
+        m_buckets.term();
+    }
 
     // Where the object registered with the id is kept, or null (inlined into fn_7100A67720 and fn_7100A69C80; inferred
     // the SDK's AkHashList::Exists).
@@ -132,6 +156,70 @@ public:
     // fn_7100A138A0 / fn_7100A138C0 tail-call them with the object; bodies in unit_7100A66EA0, not written).
     void fn_7100A67C20(TUnk_A70410* in_pObj);
     void fn_7100A67D20(TUnk_A70410* in_pObj);
+    // Makes the listener component of the game object registered with in_id when it has none (under the read lock;
+    // callers: the registry's per-listener setters; inferred: the SDK's CreateComponent<CAkListener> role).
+    void fn_7100A68CC0(AkUInt64 in_id);
+    // The game object registered with in_id gets fn_7100A69380; AK_Fail when none is (under the read lock; caller
+    // fn_71009DD060's command switch; role unproven).
+    AKRESULT fn_7100A69240(AkUInt64 in_id, AkUInt64 in_listenerId, AkReal32 in_fValue0, AkReal32 in_fValue1);
+    // Makes in_listenerId's listener component (fn_7100A68CC0), then hands the values to in_pObj's positions
+    // component (made first when missing; TUnk_E5D3F0::fn_7100A66240); AK_Fail when it cannot be made (role unproven).
+    AKRESULT fn_7100A69380(TUnk_A70410* in_pObj, AkUInt64 in_listenerId, AkReal32 in_fValue0, AkReal32 in_fValue1);
+    // As fn_7100A69240 / fn_7100A69380 with in_uNumPairs value pairs (TUnk_E5D3F0::fn_7100A666F0; role unproven).
+    AKRESULT fn_7100A69460(AkUInt64 in_id, AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs,
+                           AkUInt32 in_uNumPairs);
+    AKRESULT fn_7100A695A0(TUnk_A70410* in_pObj, AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs,
+                           AkUInt32 in_uNumPairs);
+    // The game object registered with in_id: the positions (fn_7100A65E20) when in_uFlags has bit 0 and it has a
+    // positions component, the listener's transform from the first one (fn_71009D4C00) when bit 1 is set and it has
+    // a listener component and there is one; AK_Success, AK_Fail when none is registered (under the read lock;
+    // inferred: the SDK's SetPosition role with AkSetPositionFlags).
+    AKRESULT fn_7100A67E00(AkUInt64 in_id, const TUnk_A70410PositionEntry* in_pPositions, AkUInt32 in_uNumPositions,
+                           AkUInt8 in_eMultiPositionType, AkUInt8 in_uFlags);
+    // The game object registered with in_id: in_fScaling goes to its positions component (marked dirty) and its
+    // listener component (fn_71009D4CA0); AK_Success when one took it, else AK_Fail (under the read lock; inferred:
+    // the SDK's SetScalingFactor role).
+    AKRESULT fn_7100A690C0(AkUInt64 in_id, AkReal32 in_fScaling);
+    // in_pObj's listeners component (made first when missing) takes the in_uNumListeners entries (fn_7100A05980),
+    // the ids get listener components when in_bMakeListeners, then its positions component (made first when missing)
+    // is marked dirty and its set refreshed (fn_7100A68480). Body not written: the inline TUnk_E59930 construction
+    // clears m_bActive / m_bCurrent where the header's constructor sets them (role unproven).
+    void fn_7100A68AE0(TUnk_A70410* in_pObj, const TUnk_A68AE0Listener* in_pListeners, AkUInt32 in_uNumListeners,
+                       bool in_bMakeListeners);
+    // fn_7100A68AE0 for the game object registered with in_id, listeners made (under the read lock; caller
+    // fn_71009DD060's command switch; inferred: the SDK's SetListeners role).
+    void fn_7100A68980(AkUInt64 in_id, const TUnk_A68AE0Listener* in_pListeners, AkUInt32 in_uNumListeners);
+    // The game object registered with in_id (when there is one and it has a listeners component): the listeners
+    // component drops its own list (fn_7100A06150), the lower engine is told (fn_7100A9A6F0(false)), then the
+    // positions component (made first when missing) is marked dirty and its set follows the listener ids
+    // (fn_7100A68480) (under the read lock; inferred: the SDK's ResetListenersToDefault role).
+    void fn_7100A687C0(AkUInt64 in_id);
+    // in_id's listener component (made first when missing) follows the game object registered with in_followedId
+    // (TUnk_E58100::fn_71009D4FD0), or nothing (fn_71009D4D90) for ~0 or itself; AK_Fail when either is not
+    // registered or the component cannot be made (under the read lock; role unproven).
+    AKRESULT fn_7100A67F80(AkUInt64 in_id, AkUInt64 in_followedId);
+    // The listener ids of the game object registered with in_id (operation 0 sets them, 1 adds, 2 removes; its
+    // listeners component made first when missing; 0 and 1 make the ids' listener components), the lower engine is
+    // told (fn_7100A9A6F0(false)) and the positions component's set follows (under the read lock; inferred: the
+    // SDK's SetListeners / AddListener / RemoveListener roles).
+    void fn_7100A681A0(AkUInt64 in_id, const SpatialHybridArray<AkUInt64, 2, 4>& in_ids, AkUInt32 in_eOperation);
+    // The same on the shared listeners component (TUnk_E59930::GetShared): every listed positions component whose
+    // game object has no active listeners component of its own follows it (inferred: the SDK's
+    // SetDefaultListeners / AddDefaultListener / RemoveDefaultListener roles).
+    void fn_7100A685E0(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids, AkUInt32 in_eOperation);
+    // Under the write lock: unregisters every game object but the transport one (id ~1) and those whose id
+    // in_pExcept holds (sorted ids; null for none). Body not written (an iterator erase loop; caller also
+    // fn_71009DD060; the parameter's type is unproven: a sorted 64-bit id array at +0x10/+0x18).
+    void fn_7100A67340(const SpatialHybridArray<AkUInt64, 2, 4>* in_pExcept);
+    // Under the write lock: takes the game object registered with in_id out (its entry given back to pool 0, the
+    // object's registry reference released; inferred: the SDK's UnregisterObject role).
+    void fn_7100A675E0(AkUInt64 in_id);
+    // Unregisters every game object, then the transport one (~1), empties the hash, the list and g_objectSet, under
+    // the write lock (inferred: the SDK's CAkRegistryMgr::Term).
+    void fn_7100A67220();
+    // Adds the node's key (id, bus flag) to m_list unless it is there (twin of TUnk_E5D3C8::fn_7100A65B00; callers
+    // fn_7100A51460, fn_7100A6C940; role unproven).
+    void fn_7100A69A20(TUnk_A4BE10* in_pNode);
     // Sets in_value for in_key on in_pObj's keyed-values component, made (pool 4) and attached on first use; AK_Fail
     // without an object or when the component or its array cannot be made (role unproven).
     AKRESULT fn_7100A69700(TUnk_A70410* in_pObj, AkUInt32 in_key, const TUnk_E5D488Value& in_value);

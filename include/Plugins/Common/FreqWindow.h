@@ -2,6 +2,7 @@
 #define PLUGINS_COMMON_FREQWINDOW_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_7100951D60.h"
 
 // One frequency-domain window of the phase vocoders (0x10 bytes): the class of
 // "D:/wwise/SDK/source/SoundEngine/Plugins/Common/FreqWindow.cpp" (the string its allocator fn_710095F930 passes);
@@ -22,6 +23,11 @@ public:
     // Converts the window's own bins (Cartesian to polar: magnitude and atan2 phase), fn_710095FA00 on m_pBins.
     void fn_710095F9E0();
     void fn_710095FA00(FreqWindowBin* io_pBins);
+    // Forward FFT of in_pIn into the window's bins (fn_7100953E00 with the vocoder's FFT state and scratch), then
+    // marks the window ready and Cartesian. AkResamplingPhaseVocoder's Execute fn_710095F060 calls it; it passes the
+    // frame count in in_uNumFrames, which the transform does not use.
+    void fn_710095FD80(const AkFFTComplex* in_pIn, AkUInt32 in_uNumFrames, const AkFFTState* in_pFFTState,
+                       AkFFTComplex* io_pScratch);
 
     FreqWindowBin* m_pBins;  // 0x00: m_uSize bins
     AkUInt32 m_uSize;        // 0x08

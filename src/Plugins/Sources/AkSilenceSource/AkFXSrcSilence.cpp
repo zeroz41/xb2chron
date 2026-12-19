@@ -1,6 +1,24 @@
 #include "Plugins/Sources/AkSilenceSource/AkFXSrcSilence.h"
 
 #include "AK/SoundEngine/Common/AkBankReadHelpers.h"
+#include "Plugins/Effects/Common/AllpassFilter.h"
+
+#include <string.h>
+
+// AllpassFilter's Term and Reset follow its Init in the binary; the split puts them in this unit (split lead, see
+// AllpassFilter.h).
+void AllpassFilter::fn_71009C88A0(AK::IAkPluginMemAlloc* in_pAllocator) {
+    if (pfDelay) {
+        in_pAllocator->Free(pfDelay);
+        pfDelay = NULL;
+    }
+    uDelayLineLength = 0;
+}
+
+void AllpassFilter::fn_71009C88F0() {
+    if (pfDelay)
+        memset(pfDelay, 0, uDelayLineLength * sizeof(AkReal32) * 2);
+}
 
 // AK_PLUGIN_NEW's __FILE__; the line numbers passed with it are the original's __LINE__.
 static const char s_file[] = "D:/wwise/SDK/source/SoundEngine/Plugins/Sources/AkSilenceSource/AkFXSrcSilence.cpp";

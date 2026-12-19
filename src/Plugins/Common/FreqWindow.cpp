@@ -24,3 +24,11 @@ void FreqWindow::fn_710095F990(AK::IAkPluginMemAlloc* in_pAllocator) {
 }
 
 void FreqWindow::fn_710095F9E0() { fn_710095FA00(m_pBins); }
+
+void FreqWindow::fn_710095FD80(const AkFFTComplex* in_pIn, AkUInt32 in_uNumFrames, const AkFFTState* in_pFFTState,
+                               AkFFTComplex* io_pScratch) {
+    // The bins are the FFT's complex values (same 8-byte layout).
+    fn_7100953E00(in_pIn, reinterpret_cast<AkFFTComplex*>(m_pBins), io_pScratch, in_pFFTState);
+    m_bReady = true;
+    m_bPolar = false;
+}

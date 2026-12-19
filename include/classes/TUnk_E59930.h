@@ -62,9 +62,11 @@ public:
 // is not the original's.
 class TUnk_E59930 : public SpatialListedComponent<TUnk_E59930> {
 public:
-    TUnk_E59930() {
-        m_bActive = true;
-        m_bCurrent = true;
+    // Both flags take in_bShared: GetShared's one stores 1, 1; a game object's (TUnk_A70410::CreateComponent, inline
+    // in the registry's fn_7100A681A0 / fn_7100A68AE0) stores 0, 0 (one halfword store each). Role name.
+    TUnk_E59930(bool in_bShared = false) {
+        m_bActive = in_bShared;
+        m_bCurrent = in_bShared;
     }
     virtual ~TUnk_E59930() { fn_7100A05280(); }
     // Ends the five arrays, then sets m_bCurrent to whether it is the one kept at lbl_71011CACD0 (fn_7100A05280,
@@ -75,7 +77,7 @@ public:
     // from pool 4). Role name, not the original's.
     static TUnk_E59930* GetShared() {
         if (!s_pShared) {
-            s_pShared = AkNew(4, TUnk_E59930());
+            s_pShared = AkNew(4, TUnk_E59930(true));
         }
         return s_pShared;
     }
@@ -90,6 +92,10 @@ public:
     // Marks it active, takes in_ids into m_listsA (fn_7100A04DE0) and rebuilds (fn_7100A054E0) when that failed or it
     // was not active (callers fn_7100A681A0, fn_7100A685E0; role names, not the original's).
     void fn_7100A05DC0(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids);
+    // Add / remove in_ids (the registry's listener operations 1 and 2; fn_7100A05E20, fn_7100A06000 in
+    // unit_7100A03900, not written; callers fn_7100A681A0, fn_7100A685E0; role unproven).
+    void fn_7100A05E20(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids);
+    void fn_7100A06000(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids);
     // Marks it inactive, empties m_listsA's two lists and rebuilds (fn_7100A054E0; caller fn_7100A687C0).
     void fn_7100A06150();
 

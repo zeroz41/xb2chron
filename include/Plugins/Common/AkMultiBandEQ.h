@@ -49,10 +49,19 @@ public:
     AkUInt32 uProcessFlags;  // 0x0C: fn_710094DDB0 sets bits 0..2 from the channel count and its last argument
 };
 
+// Runs one band's biquads over in_uNumFrames frames of each channel in io_ppfChannels (the filter's coefficients,
+// the memory's per-channel state and channel count); fn_710094E1E0 is its only caller. Not written.
+void fn_710094EC80(AkReal32** io_ppfChannels, AkUInt32 in_uNumFrames, AkMultiBandEQFilter* in_pFilter,
+                   AkMultiBandEQFilterMemory* io_pMemory);
+
 // One band (0x20 bytes).
 struct AkMultiBandEQBand {
+    // Init: sizes and allocates the filter memory and the coefficients for in_uNumChannels channels (the SDK's
+    // BiquadFilterSimd.h inlines, "../../Common\\BiquadFilterSimd.h" lines 915 and 796); in_bOption is or'ed into the
+    // process flags (AkMultiBandEQ's Init passes false; the harmonizer's voice setup passes its own).
+    AKRESULT fn_710094DDB0(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_uNumChannels, bool in_bOption);
     // Runs the band's biquads over io_pfBuffer's in_uNumFrames frames per channel, channels in_uMaxFrames apart
-    // (fn_710094E1E0, not written: a stack array of channel pointers; role read from fn_710094E140).
+    // (a stack array of channel pointers handed to fn_710094EC80; role read from fn_710094E140).
     void fn_710094E1E0(AkReal32* io_pfBuffer, AkUInt32 in_uNumFrames, AkUInt32 in_uMaxFrames);
     void Term(AK::IAkPluginMemAlloc* in_pAllocator) {
         Memory.Term(in_pAllocator);
@@ -113,6 +122,9 @@ class AkDistortionRectifier {
 public:
     AkDistortionRectifier();
     void fn_7100950150(AkReal32 in_fRectification, bool in_bInit);
+    // Process: per channel, clamps the samples below by the ramped level (mode 1) or also subtracts the ramped amount
+    // times the negative samples (other modes); mode 0 only advances the ramps.
+    void fn_71009501C0(AkAudioBuffer* io_pBuffer);
 
     AkReal32 fLevel;        // 0x00: min(amount, 50) / 50 - 1
     AkReal32 fPrevLevel;    // 0x04

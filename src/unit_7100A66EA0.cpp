@@ -8,6 +8,8 @@
 #include "classes/TUnk_E5D488.h"
 #include "unit_71009D4A80.h"  // TUnk_E58100
 #include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "classes/TUnk_E59930.h"
+#include "unit_7100A987D0.h"  // fn_7100A9A6F0
 
 // No caller and no data pointer reaches it (declared in unit_7100A66EA0.h).
 void fn_7100A66EA0() {}
@@ -23,7 +25,6 @@ AKRESULT TUnk_1CA628::fn_7100A66F80() {
     m_lock.UnlockWrite();
     return eResult;
 }
-
 
 TUnk_A70410* TUnk_1CA628::fn_7100A67720(AkUInt64 in_id) {
     m_lock.LockRead();
@@ -118,3 +119,210 @@ AKRESULT TUnk_1CA628::fn_7100A69700(TUnk_A70410* in_pObj, AkUInt32 in_key, const
     }
     return pComp->m_values.Set(in_key, in_value) ? AK_Success : AK_Fail;
 }
+
+void TUnk_1CA628::fn_7100A68CC0(AkUInt64 in_id) {
+    m_lock.LockRead();
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    if (ppObj) {
+        TUnk_A70410* pObj = *ppObj;
+        pObj->GetOrCreateComponent(pObj->m_pListener);
+    }
+    m_lock.UnlockRead();
+}
+
+AKRESULT TUnk_1CA628::fn_7100A69240(AkUInt64 in_id, AkUInt64 in_listenerId, AkReal32 in_fValue0,
+                                    AkReal32 in_fValue1) {
+    m_lock.LockRead();
+    AKRESULT eResult;
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    if (ppObj) {
+        eResult = fn_7100A69380(*ppObj, in_listenerId, in_fValue0, in_fValue1);
+    } else {
+        eResult = AK_Fail;
+    }
+    m_lock.UnlockRead();
+    return eResult;
+}
+
+AKRESULT TUnk_1CA628::fn_7100A69380(TUnk_A70410* in_pObj, AkUInt64 in_listenerId, AkReal32 in_fValue0,
+                                    AkReal32 in_fValue1) {
+    fn_7100A68CC0(in_listenerId);
+    TUnk_E5D3F0* pPositions = in_pObj->GetOrCreateComponent(in_pObj->m_pPositions);
+    if (!pPositions) {
+        return AK_Fail;
+    }
+    return pPositions->fn_7100A66240(in_listenerId, in_fValue0, in_fValue1);
+}
+
+void TUnk_1CA628::fn_7100A69A20(TUnk_A4BE10* in_pNode) {
+    AkNodeObjectKey key;
+    key.m_id = in_pNode->m_key;
+    key.m_bIsBus = in_pNode->fn_7100A083C0() == 4;
+    for (TUnk_A659C0Node* it = m_list.m_pFirst; it; it = it->m_pNext) {
+        if (it->m_key == key) {
+            return;
+        }
+    }
+    AkNodeObjectKey* pKey = m_list.AddLast();
+    if (pKey) {
+        *pKey = key;
+    }
+}
+
+AKRESULT TUnk_1CA628::fn_7100A69460(AkUInt64 in_id, AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs,
+                                    AkUInt32 in_uNumPairs) {
+    m_lock.LockRead();
+    AKRESULT eResult;
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    if (ppObj) {
+        eResult = fn_7100A695A0(*ppObj, in_listenerId, in_pPairs, in_uNumPairs);
+    } else {
+        eResult = AK_Fail;
+    }
+    m_lock.UnlockRead();
+    return eResult;
+}
+
+AKRESULT TUnk_1CA628::fn_7100A695A0(TUnk_A70410* in_pObj, AkUInt64 in_listenerId, const TUnk_A66440Pair* in_pPairs,
+                                    AkUInt32 in_uNumPairs) {
+    fn_7100A68CC0(in_listenerId);
+    TUnk_E5D3F0* pPositions = in_pObj->GetOrCreateComponent(in_pObj->m_pPositions);
+    if (!pPositions) {
+        return AK_Fail;
+    }
+    return pPositions->fn_7100A666F0(in_listenerId, in_pPairs, in_uNumPairs);
+}
+
+AKRESULT TUnk_1CA628::fn_7100A67E00(AkUInt64 in_id, const TUnk_A70410PositionEntry* in_pPositions,
+                                    AkUInt32 in_uNumPositions, AkUInt8 in_eMultiPositionType, AkUInt8 in_uFlags) {
+    m_lock.LockRead();
+    AKRESULT eResult = AK_Fail;
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    if (ppObj) {
+        if ((in_uFlags & 1) && (*ppObj)->m_pPositions) {
+            (*ppObj)->m_pPositions->fn_7100A65E20(in_pPositions, in_uNumPositions, in_eMultiPositionType);
+        }
+        if (in_uNumPositions && (in_uFlags & 2) && (*ppObj)->m_pListener) {
+            (*ppObj)->m_pListener->fn_71009D4C00(in_pPositions->m_transform);
+        }
+        eResult = AK_Success;
+    }
+    m_lock.UnlockRead();
+    return eResult;
+}
+
+AKRESULT TUnk_1CA628::fn_7100A690C0(AkUInt64 in_id, AkReal32 in_fScaling) {
+    m_lock.LockRead();
+    AKRESULT eResult = AK_Fail;
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    if (ppObj) {
+        // The object is read through ppObj for each component: the flag's byte store may alias it.
+        if (TUnk_E5D3F0* pPositions = (*ppObj)->m_pPositions) {
+            pPositions->m_fScaling = in_fScaling;
+            pPositions->m_bFlag = true;
+            eResult = AK_Success;
+        }
+        if (TUnk_E58100* pListener = (*ppObj)->m_pListener) {
+            pListener->fn_71009D4CA0(in_fScaling);
+            eResult = AK_Success;
+        }
+    }
+    m_lock.UnlockRead();
+    return eResult;
+}
+
+void TUnk_1CA628::fn_7100A68980(AkUInt64 in_id, const TUnk_A68AE0Listener* in_pListeners, AkUInt32 in_uNumListeners) {
+    m_lock.LockRead();
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    if (ppObj) {
+        fn_7100A68AE0(*ppObj, in_pListeners, in_uNumListeners, true);
+    }
+    m_lock.UnlockRead();
+}
+
+AKRESULT TUnk_1CA628::fn_7100A67F80(AkUInt64 in_id, AkUInt64 in_followedId) {
+    m_lock.LockRead();
+    AKRESULT eResult = AK_Fail;
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    if (ppObj) {
+        TUnk_A70410* pObj = *ppObj;
+        TUnk_E58100* pListener = pObj->GetOrCreateComponent(pObj->m_pListener);
+        if (pListener) {
+            if (in_followedId == ~(AkUInt64)0 || in_followedId == in_id) {
+                pListener->fn_71009D4D90();
+                eResult = AK_Success;
+            } else {
+                TUnk_A70410** ppFollowed = m_objects.Exists(in_followedId);
+                if (ppFollowed) {
+                    pListener->fn_71009D4FD0(*ppFollowed);
+                    eResult = AK_Success;
+                }
+            }
+        }
+    }
+    m_lock.UnlockRead();
+    return eResult;
+}
+
+void TUnk_1CA628::fn_7100A687C0(AkUInt64 in_id) {
+    m_lock.LockRead();
+    TUnk_A70410** ppObj = m_objects.Exists(in_id);
+    TUnk_A70410* pObj = ppObj ? *ppObj : 0;
+    if (pObj) {
+        TUnk_E59930* pListeners = pObj->m_pOtherComponent;
+        if (pListeners) {
+            pListeners->fn_7100A06150();
+            fn_7100A9A6F0(false);
+            TUnk_E5D3F0* pPositions = (*ppObj)->GetOrCreateComponent((*ppObj)->m_pPositions);
+            if (pPositions) {
+                pPositions->m_bFlag = true;
+                pPositions->m_set.fn_7100A68480(pListeners->m_listC);
+            }
+        }
+    }
+    m_lock.UnlockRead();
+}
+
+void TUnk_1CA628::fn_7100A685E0(const SpatialHybridArray<AkUInt64, 2, 4>& in_ids, AkUInt32 in_eOperation) {
+    if (in_eOperation != 2) {
+        for (AkUInt64* it = in_ids.Begin(); it != in_ids.End(); ++it) {
+            fn_7100A68CC0(*it);
+        }
+    }
+    TUnk_E59930* pShared = TUnk_E59930::GetShared();
+    if (!pShared) {
+        return;
+    }
+    switch (in_eOperation) {
+    case 0:
+        pShared->fn_7100A05DC0(in_ids);
+        break;
+    case 1:
+        pShared->fn_7100A05E20(in_ids);
+        break;
+    case 2:
+        pShared->fn_7100A06000(in_ids);
+        break;
+    }
+    fn_7100A9A6F0(false);
+    for (SpatialListedComponent<TUnk_E5D3F0>* pItem = SpatialListedComponent<TUnk_E5D3F0>::s_list.m_pLast; pItem;
+         pItem = pItem->m_pPrev) {
+        TUnk_E5D3F0* pPositions = static_cast<TUnk_E5D3F0*>(pItem);
+        TUnk_E59930* pListeners = pPositions->m_pGameObj->m_pOtherComponent;
+        if (!pListeners || !pListeners->m_bActive) {
+            pPositions->m_bFlag = true;
+            pPositions->m_set.fn_7100A68480(pShared->m_listC);
+        }
+    }
+}
+
+void TUnk_1CA628::fn_7100A67220() {
+    m_lock.fn_710096A5E0();
+    fn_7100A67340(0);
+    fn_7100A675E0(~(AkUInt64)1);
+    m_objects.Term();
+    m_list.fn_7100A659C0();
+    g_objectSet.m_buckets.term();
+    m_lock.UnlockWrite();
+}
+

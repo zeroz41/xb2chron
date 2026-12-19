@@ -148,7 +148,7 @@ void fn_71009D4A80() {}
 
 TUnk_E58100* TUnk_E58100::fn_71009D4E50(AkUInt64 in_id) {
     TUnk_A70410* pObj = g_pObjectRegistry->fn_7100A67720(in_id);
-    return pObj ? static_cast<TUnk_E58100*>(pObj->m_pMidComponents[0]) : 0;
+    return pObj ? pObj->m_pListener : 0;
 }
 
 void fn_71009D4E80() {

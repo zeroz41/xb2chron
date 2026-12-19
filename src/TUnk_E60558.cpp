@@ -449,7 +449,7 @@ bool SpatialNodeOwner::fn_7100B01C40(SpatialVisitContext* io_pCtx) {
 }
 
 AkUInt64 TUnk_E606A0::fn_7100B07D70() {
-    TUnk_A70410* pFollowed = static_cast<TUnk_E58100*>(m_pGameObj->m_pMidComponents[0])->fn_71009D5120();
+    TUnk_A70410* pFollowed = m_pGameObj->m_pListener->fn_71009D5120();
     if (pFollowed) {
         TUnk_E5E048* pTracker = pFollowed->m_pTracker;
         if (pTracker) {

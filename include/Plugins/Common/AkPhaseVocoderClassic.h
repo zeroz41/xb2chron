@@ -3,9 +3,15 @@
 
 #include "Plugins/Common/AkResamplingPhaseVocoder.h"
 
-// One channel's analysis/synthesis state (0x60 bytes: an output buffer set up by fn_7100951CD0 and three FreqWindows at
-// 0x30/0x40/0x50). Not declared yet.
-struct AkPhaseVocoderChannel;
+#include "Plugins/Common/FreqWindow.h"
+
+// One channel's analysis/synthesis state (0x60 bytes: the output buffer and bins set up by fn_7100951CD0 and three
+// FreqWindows; Init sets all three up with the FFT size, Reset clears their ready flags). The name is not the
+// original's.
+struct AkPhaseVocoderChannel {
+    AkPhaseVocoderChannelBins m_Bins;  // 0x00
+    FreqWindow m_FreqWindows[3];       // 0x30
+};
 
 // The phase vocoder the harmonizer runs per voice (0x50 bytes): the class of
 // "D:/wwise/SDK/source/SoundEngine/Plugins/Common/AkPhaseVocoderClassic.cpp" (the string its Init fn_710095ED20

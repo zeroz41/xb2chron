@@ -14,9 +14,12 @@ class AkResamplingPhaseVocoder : public AkPhaseVocoder {
 public:
     AkResamplingPhaseVocoder() : m_pInputBuffers(NULL) {}
 
+    // Init: AkPhaseVocoder's Init, then one input ring buffer per channel (FFT size + a quarter).
     AKRESULT fn_710095F540(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_uNumChannels, AkUInt32 in_uSampleRate,
                            AkUInt32 in_uFFTSize, AkUInt32 in_uOption);
+    // Term: frees the input ring buffers, then AkPhaseVocoder's Term.
     void fn_710095F680(AK::IAkPluginMemAlloc* in_pAllocator);
+    // Reset: AkPhaseVocoder's Reset and every input ring buffer's.
     void fn_710095F720(AkUInt32 in_uInitialFrames);
 
     TUnk_95F7A0* m_pInputBuffers;  // 0x38: one per channel (0x28 bytes each; reset by fn_710095F720)
