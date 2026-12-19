@@ -176,7 +176,7 @@ public:
     void fn_7100A4AE90(TUnk_A4ACF0Params& io_params) override;  // slot 38
     // Slot 39: counts the bus's users (both kinds), then the output bus's; never the parent's (fn_7100A010C0).
     bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;
-    void fn_7100A52140(bool in_bBoth) override;  // slot 40 (fn_7100A01110): the reverse
+    void fn_7100A52140(AkUInt16 in_uForwardFlags) override;  // slot 40 (fn_7100A01110): the reverse
     // Slot 46 (fn_71009FF1C0, not written): the modulator manager for the bus when its +0x50 block says so, then the
     // output bus's slot 46 (with the bus's id) when in_scope.m_bBusCheck is set or the output bus passes its tests.
     void fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A4CE90Scope& in_scope,

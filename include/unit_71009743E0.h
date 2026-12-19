@@ -98,13 +98,40 @@ struct TUnk_97A5F0Params {
     TUnk_CtxTransition* m_pTransition;  // +0x18
     TUnk_E57C70Source m_userParams;     // +0x20
 
+    // Hands the play's initial sound parameters over for in_pNode (0x1D8 bytes in unit_7100A40B70, not written; the
+    // layer and switch containers' slot 87 run it first; lead, inferred: the SDK's
+    // AkPBIParams::PopulateInitialSoundParams).
+    void fn_7100A45D60(TUnk_A4BE10* in_pNode);
+    // m_pNote's +0x98 for a MIDI play (m_midiEvent's type set), else 0 (0x20 bytes in unit_7100A40B70, not written;
+    // the layer context's fn_7100A229A0 stores it as its trigger's m_uTargetKey; role unproven).
+    AkUInt32 fn_7100A45D40();
+
 private:
-    unsigned char pad_38[0x50];
+    unsigned char pad_38[0x48];
 
 public:
+    AkUInt32 m_uMarked;         // +0x80: the layer context copies it into its m_uMarked (role unproven)
+    AkUInt32 m_uSeekPosition;   // +0x84: the layer context's trigger takes it as m_uSeekPosition (role unproven)
     // +0x88: the continuation parameters of a continuous play (fn_7100A39F00, fn_7100A3A390; lead, inferred:
     // AkPBIParams::pContinuousParams; role name)
     TUnk_A3A390Params* m_pContParams;
+
+private:
+    unsigned char pad_90[0x4];
+
+public:
+    // +0x94: the MIDI target the layer context keys on when m_midiEvent has a type (and keeps in m_uParamValue; role
+    // unproven)
+    AkUInt32 m_uMidiTargetID;
+    TUnk_E5BE80Event m_midiEvent;  // +0x98: the MIDI event of the play (0 type for none; role unproven)
+    TUnk_9CD6A0* m_pNote;          // +0xA8: the layer context's trigger takes it as m_pNote (role unproven)
+
+private:
+    unsigned char pad_B0[0x240];
+
+public:
+    // +0x2F0: bit 1 becomes the layer context's trigger kind (role unproven)
+    AkUInt8 m_uPlayFlags;
 };
 
 // The fade a context starts with (12 bytes: time, curve kind, offset; fn_7100973D70 reads all three). Role names, not

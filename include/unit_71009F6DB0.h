@@ -290,10 +290,23 @@ class TUnk_A55350;
 // Its first byte is a MIDI status (0x80/0x90, the voice's constructor tests it; inferred the SDK's AkMidiEventEx).
 // The names are not the original's.
 struct TUnk_E5BE80Event {
+    // A note-off, note-on or note-aftertouch status (0x80, 0x90, 0xA0; inferred: the SDK's
+    // AkMidiEventEx::IsNoteEvent).
+    bool IsNoteEvent() const { return m_byType == 0x80 || m_byType == 0x90 || m_byType == 0xA0; }
+    // The note (0xFF unless a note event) and the channel (inferred: the SDK's AkMidiEventEx::GetNoteAndChannel).
+    void GetNoteAndChannel(AkUInt8& out_byNote, AkUInt8& out_byChan) const {
+        out_byNote = IsNoteEvent() ? m_byNote : 0xFF;
+        out_byChan = m_byChan;
+    }
+
     AkUInt8 m_byType;  // +0x0: the MIDI status (0 for none)
     AkUInt8 m_byChan;  // +0x1: the channel (0xFF for none; TUnk_9FA500Record's constructor sets both)
     AkUInt8 pad_2[0x2];
-    AkUInt32 m_uB;
+    // +0x4: the note of a note event (the layer context reads this byte alone; role unproven)
+    AkUInt8 m_byNote;
+    // +0x5: the velocity of a note event (fn_71009CE810 takes a note-on only with one; role unproven)
+    AkUInt8 m_byVelocity;
+    AkUInt8 pad_6[0x2];
     AkUInt32 m_uC;
 };
 
@@ -301,10 +314,12 @@ struct TUnk_E5BE80Event {
 // of it; inferred the SDK's AkModulatorTriggerParams). The node root's slot 46 takes one (TUnk_E56BF8's slots 7 and
 // 14 build it with the constructor below). The names are not the original's.
 struct TUnk_9FA500Record {
-    // The defaults TUnk_E56BF8's slots 7/14 store (0xFF00 into the event's first two bytes, zeroes elsewhere).
+    // The defaults TUnk_E56BF8's slots 7/14 store (0xFF00 into the event's first two bytes, zeroes elsewhere). The
+    // kind starts at 1: the layer context's fn_7100A229A0 stores 1 there before its own value (its record escapes
+    // in a loop, so the store stays).
     TUnk_9FA500Record()
         : m_pGameObj(nullptr), m_pNote(nullptr), m_uTargetKey(0), m_uTargetNodeID(0), m_playingID(0),
-          m_uSeekPosition(0), m_eKind(0) {
+          m_uSeekPosition(0), m_eKind(1) {
         m_event.m_byType = 0;
         m_event.m_byChan = 0xFF;
         m_pVoice = nullptr;  // in the body: the callers store +0x28 before +0x38

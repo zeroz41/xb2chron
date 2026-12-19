@@ -83,6 +83,13 @@ public:
     AkUInt8 m_bHeld : 1;      // +0x38 bit 3: cleared by the constructor (role unproven)
 };
 
+struct TUnk_97A5F0Params;  // unit_71009743E0.h
+// Plays in_pNode for in_rParams (0xD8 bytes between TUnk_9CD990's members, not written; free: its first argument is
+// the node, not a note): a note-on with a velocity first goes to the node's fn_7100A49B60, then fn_7100A4B0A0 and,
+// when that answers AK_Success, the node's slot 87 (3 counts as AK_Success). The layer context's fn_7100A237C0 ends in
+// it. Role unproven.
+AKRESULT fn_71009CE810(TUnk_A4BE10* in_pNode, TUnk_97A5F0Params& in_rParams);
+
 // The play position of a TUnk_E57D08 (fn_71009CF380 reads it, fn_71009CF3C0 seeks back to it). The names are not the
 // original's.
 struct TUnk_E57D08Position {

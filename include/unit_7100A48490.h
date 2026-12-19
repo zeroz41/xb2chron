@@ -997,7 +997,10 @@ public:
     // Slot 39: fn_7100A520F0's counting (both kinds when bit 0 of in_uForwardFlags is set), then the same on the output
     // bus (flags 1) and the parent (bit 0 taken off when the bus had it); true when every fn_7100A4D000 succeeded.
     virtual bool fn_7100A52050(AkUInt16 in_uForwardFlags);
-    virtual void fn_7100A52140(bool in_bBoth);  // slot 40: slot 39's reverse (fn_7100A52220, then the output bus)
+    // Slot 40: slot 39's reverse (fn_7100A52220, then the output bus). Flags as slot 39's: the base body tests bit 0
+    // and clears it for the parent (and w, #0xfffffffe), and the layer container's overrider forwards the register
+    // without a bool mask.
+    virtual void fn_7100A52140(AkUInt16 in_uForwardFlags);
     // Slots 41 and 42 take the walker TUnk_E5CD48 (its fn_7100A5DD10 calls them on a node with itself, before and after
     // the parents, and goes on while they answer AK_Success): 41 forwards to the +0xA0 member, 42 answers AK_Success.
     virtual AKRESULT fn_7100A4CE60(TUnk_E5CD48* in_pWalker);

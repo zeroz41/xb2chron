@@ -65,7 +65,8 @@ public:
     void fn_7100A28200(TUnk_E5ACF8* in_pOwner);
     // Whether the group's value for in_pKey lies outside all of the child's ranges (false without a group, a curve or
     // ranges).
-    bool fn_7100A28220(AkUInt32 in_childID, TUnk_SwitchRtpcKey* in_pKey);
+    // By value: the layer context's fn_7100A237C0 copies its key to the stack for every call.
+    bool fn_7100A28220(AkUInt32 in_childID, TUnk_SwitchRtpcKey in_key);
     TUnk_A28420* fn_7100A28340(AkUInt32 in_childID);
     // The child id at in_uIndex; its curve entry in *out_ppEntry when given.
     AkUInt32 fn_7100A28400(AkUInt32 in_uIndex, TUnk_A28420** out_ppEntry);

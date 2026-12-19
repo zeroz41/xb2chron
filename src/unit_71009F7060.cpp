@@ -568,10 +568,10 @@ bool TUnk_E59980::fn_7100A52050(AkUInt16 in_uForwardFlags) {
     return bResult;
 }
 
-void TUnk_E59980::fn_7100A52140(bool in_bBoth) {
+void TUnk_E59980::fn_7100A52140(AkUInt16 in_uForwardFlags) {
     fn_7100A52220(true);
     if (m_pOutputBus) {
-        m_pOutputBus->fn_7100A52140(true);
+        m_pOutputBus->fn_7100A52140(1);
     }
 }
 
