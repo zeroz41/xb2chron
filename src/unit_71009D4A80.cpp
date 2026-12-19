@@ -6,6 +6,8 @@
 #include "AK/Tools/Common/AkMath.h"
 #include "unit_71009CF7B0.h"  // g_pObjectRegistry
 #include "classes/TUnk_1CA628.h"
+#include "classes/TUnk_E59930.h"  // TUnk_E59930::s_pShared
+#include "unit_71009DA7F0.h"         // TUnk_E581E0 (the MIDI manager)
 
 AKRESULT TUnk_E58100::fn_71009DA480(AkUInt64 in_id) {
     TUnk_E5D3F0* pPositions = m_pGameObj->m_pPositions;
@@ -14,6 +16,27 @@ AKRESULT TUnk_E58100::fn_71009DA480(AkUInt64 in_id) {
         fn_71009D4CA0(pPositions->m_fScaling);
     }
     return AK_Success;
+}
+
+TUnk_E58100::TUnk_E58100() : m_pBlock(0), m_uAuxA(0), m_uAuxB(0), m_uAuxC(0), m_pFollowed(0) {
+    m_listener.m_transform.m_orientationFront[0] = 0.0f;
+    m_listener.m_transform.m_orientationFront[1] = 0.0f;
+    m_listener.m_transform.m_orientationFront[2] = 1.0f;
+    m_listener.m_transform.m_orientationTop[0] = 0.0f;
+    m_listener.m_transform.m_orientationTop[1] = 1.0f;
+    m_listener.m_transform.m_orientationTop[2] = 0.0f;
+    m_listener.m_transform.m_position.X = 0.0;
+    m_listener.m_transform.m_position.Y = 0.0;
+    m_listener.m_transform.m_position.Z = 0.0;
+    m_matrix[0][0] = 1.0f;
+    m_matrix[0][1] = 0.0f;
+    m_matrix[0][2] = 0.0f;
+    m_matrix[1][0] = 0.0f;
+    m_matrix[1][1] = 1.0f;
+    m_matrix[1][2] = 0.0f;
+    m_matrix[2][0] = 0.0f;
+    m_matrix[2][1] = 0.0f;
+    m_matrix[2][2] = 1.0f;
 }
 
 TUnk_E58100::~TUnk_E58100() {
@@ -32,6 +55,14 @@ AKRESULT TUnk_E58100::fn_71009D4CA0(AkReal32 in_fScaling) {
 }
 
 void TUnk_E58100::fn_71009D4D90() { fn_71009D4FD0(0); }
+
+void fn_71009D4DD0() {
+    g_listenerChangedIDs.Term();
+    if (TUnk_E59930::s_pShared) {
+        AkDelete(4, TUnk_E59930::s_pShared);
+        TUnk_E59930::s_pShared = 0;
+    }
+}
 
 void TUnk_E58100::fn_71009D4FD0(TUnk_A70410* in_pObj) {
     if (m_pFollowed != in_pObj) {
@@ -64,6 +95,21 @@ TUnk_9FAD10Pos TUnk_E58100::fn_71009D50F0() {
 }
 
 TUnk_A70410* TUnk_E58100::fn_71009D5120() { return m_pFollowed; }
+
+AkReal32 TUnk_E58100::fn_71009D5130() {
+    if (m_pFollowed) {
+        TUnk_9FAD10Pos pos = m_listener.m_transform.m_position;
+        TUnk_A66440& positions = m_pFollowed->m_pPositions->m_set;
+        if (positions.m_uNumPositions) {
+            pos = positions.m_pEmitters[0].m_transform.m_position;
+        }
+        double dX = pos.X - m_listener.m_transform.m_position.X;
+        double dY = pos.Y - m_listener.m_transform.m_position.Y;
+        double dZ = pos.Z - m_listener.m_transform.m_position.Z;
+        return (AkReal32)sqrt(dX * dX + dY * dY + dZ * dZ);
+    }
+    return 0.0f;
+}
 
 TUnk_E601B8* TUnk_E58128::fn_71009D9960() { return m_pConnection->fn_7100A2A3A0(); }
 
@@ -211,4 +257,70 @@ bool AkNodePool4HybridArray<T, N>::GrowArray(AkUInt32 in_uGrowBy) {
     m_items = pNewItems;
     m_reserved = uNewReserve;
     return true;
+}
+
+// The SDK's AkSortedKeyArray::Set over AddNoSetKey (inferred): an existing item is handed back as it is; a new one
+// gets the key.
+template <typename T, AkUInt32 N>
+T* AkNodePool4HybridArray<T, N>::fn_71009DA1E0(T in_key, bool& out_bExists) {
+    T* pItem = BinarySearchAdd(in_key, out_bExists);
+    if (out_bExists) {
+        return pItem;
+    }
+    if (pItem) {
+        pItem = Insert((AkUInt32)(pItem - m_items));
+    } else {
+        pItem = AddLast();
+    }
+    if (pItem) {
+        *pItem = in_key;
+    }
+    return pItem;
+}
+
+TUnk_9DA4A0* TUnk_9FA300::fn_71009DA4A0() {
+    if (!m_positioning.m_bScaleDistance) {
+        return 0;
+    }
+    if (m_positioning.m_pAttenuation) {
+        return m_positioning.m_pAttenuation;
+    }
+    AkUInt32 attenuationID = m_positioning.m_attenuationID;
+    if (!attenuationID) {
+        return 0;
+    }
+    TUnk_9DA4A0* pAttenuation = g_pIndex->m_items[5].fn_71009E04C0<TUnk_9DA4A0>(attenuationID);
+    m_positioning.m_pAttenuation = pAttenuation;
+    return pAttenuation;
+}
+
+TUnk_E581E0* TUnk_E581E0::fn_71009DA630() {
+    if (!g_pMidiDeviceMgr) {
+        AkNew(0, TUnk_E581E0());
+        if (!g_pMidiDeviceMgr) {
+            return 0;
+        }
+        fn_71009CF7F0(fn_71009DA6C0, 0x10, 0, (AkPluginType)8, 0, 0x322);
+    }
+    return g_pMidiDeviceMgr;
+}
+
+void TUnk_E581E0::fn_71009DA6C0(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation,
+                                void* in_pCookie) {
+    TUnk_E581E0* pMgr = g_pMidiDeviceMgr;
+    if (pMgr) {
+        pMgr->m_uFrameBase = ((AkUInt64)g_pAudioMgr->GetBufferTick() + 1) * (AkUInt16)g_uNumSamplesPerFrame;
+        pMgr->fn_71009DAD60(in_pContext->fn_71009CF710());
+    }
+}
+
+void TUnk_E581E0::fn_71009DA740() {
+    fn_71009CF840(fn_71009DA6C0, 0x10);
+    TUnk_E57C70* pNext = m_pFirstCtx;
+    while (pNext) {
+        TUnk_E58200* pCtx = static_cast<TUnk_E58200*>(pNext);
+        pNext = pCtx->m_pNextCtx;
+        RemoveCtx(pCtx);
+    }
+    AkDelete(0, this);
 }

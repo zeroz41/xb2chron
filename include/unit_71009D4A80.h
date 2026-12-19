@@ -21,6 +21,10 @@ extern AkNodePool4HybridArray<AkUInt64, 0x10> g_listenerChangedIDs;
 // role unproven).
 void fn_71009D4E80();
 
+// Empties lbl_71011CAA90 (giving its block back) and deletes the shared TUnk_E59930 (lbl_71011CACD0), clearing it
+// (no code reference found; inferred a term step of the listener side, role unproven).
+void fn_71009D4DD0();
+
 // An empty function at the start of the unit (no code or data reference; role unknown).
 void fn_71009D4A80();
 
@@ -31,7 +35,12 @@ class TUnk_E5D3F0;
 struct TUnk_D9B00Out {
     TUnk_9FAD10Out m_emitter;  // +0x0: the emitter's transform (fn_7100B0F8A0 writes front, top, position doubles)
     AkReal32 m_fDistance;      // +0x30: fn_71009D9730 divides it by the scaling
-    AkUInt8 pad_34[0x2C];
+    // +0x34 / +0x38: the fast arc cosines fn_71009D9770 stores, of the emitter's front against the direction to the
+    // listener and of the listener's front against the direction to the emitter (inferred fEmitterAngle /
+    // fListenerAngle)
+    AkReal32 m_fEmitterAngle;
+    AkReal32 m_fListenerAngle;
+    AkUInt8 pad_3C[0x24];
     AkReal32 m_fScaling;       // +0x60: the scaling fn_71009D9730 applied
     AkUInt8 pad_64[0x14];
 };
@@ -79,6 +88,14 @@ public:
     // Scales out_pair's distance by the listener's scaling, times in_pEmitter's when the emitter is another game
     // object, and keeps that scaling in the pair (fn_7100B0F8A0, for an emitter flagged at +0xBA).
     void fn_71009D9730(TUnk_E5D3F0* in_pEmitter, TUnk_D9B00Out& io_pair, AkReal32 in_fDistance);
+    // Fills io_pair's distance (to the followed object's first position when it follows one), its two angles and its
+    // scaling (fn_71009D9730) from the pair's emitter transform (callers fn_71009FB400, fn_7100A971C0, fn_7100B0F8A0;
+    // inferred the SDK's listener ray computation; not written: wip near miss in lane v163).
+    void fn_71009D9770(TUnk_E5D3F0* in_pEmitter, TUnk_D9B00Out& io_pair);
+    // The azimuth and elevation of in_pair's emitter in the listener's rotation rows (0, 0 at no distance; the distance
+    // from its own position when it follows an object); callers TUnk_E57D28::fn_71009D0CE0 (the global plug-in
+    // context), fn_7100A977A0. Inferred the SDK's listener-relative spherical coordinates (not written: lane v163 wip).
+    void fn_71009D94C0(const TUnk_D9B00Out& in_pair, AkReal32& out_fAzimuth, AkReal32& out_fElevation);
 
     // The rows of the rotation (side = top x front, top, front).
     void UpdateMatrix(const TUnk_9FAD10Out& in_transform) {

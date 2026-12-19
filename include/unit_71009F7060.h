@@ -213,7 +213,7 @@ public:
     TUnk_A0B8D0* fn_7100A4A9F0(const void* in_pGameObj) override;  // slot 65 (fn_7100A01D70)
     void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
                        const void* in_pGameObj) override;                   // slot 66 (fn_7100A01E90)
-    void fn_7100A4A3E0() override;  // slot 73
+    AKRESULT fn_7100A4A3E0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) override;  // slot 73 (fn_7100A012F0)
     // slot 74 (fn_7100A01BF0): the child list, then the mask bits 48/49
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
     AKRESULT fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) override;  // slot 75 (fn_7100A01C40)

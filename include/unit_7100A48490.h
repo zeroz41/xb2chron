@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/AkIndexable.h"
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/Common/AkBankReadHelpers.h"  // AK::ReadBankData (AkNodePropBlock::ReadBundle)
 #include "unit_710096A780.h"
 
 #include <new>
@@ -698,6 +699,31 @@ struct AkNodePropBlock {
         }
         return AK_Fail;
     }
+    // Replaces the bundle at io_pBundle (pool T_POOL; T-sized values) with the one read at io_pData: a count byte, the
+    // ids, then the values (they start at the next 4-byte boundary); frees it for a count of 0. AK_Fail without memory
+    // (it reads like the SDK's AkPropBundle::SetInitialParams; inferred). Static: TUnk_E5C258's range bundle is a bare
+    // pointer.
+    template <class T, int T_POOL>
+    static AKRESULT ReadBundle(AkUInt8*& io_pBundle, AkUInt8*& io_pData) {
+        AkUInt32 cProps = AK::ReadBankData<AkUInt8>(io_pData);
+        if (cProps) {
+            AkUInt32 uValuesOffset = (cProps & ~3) + 4;
+            AkUInt32 uSize = uValuesOffset + cProps * sizeof(T);
+            AkUInt8* pProps = static_cast<AkUInt8*>(fn_710096C390(T_POOL, io_pBundle, uSize));
+            if (!pProps)
+                return AK_Fail;
+            pProps[0] = (AkUInt8)cProps;
+            memcpy(pProps + 1, io_pData, cProps);
+            io_pData += cProps;
+            memcpy(pProps + uValuesOffset, io_pData, cProps * sizeof(T));
+            io_pData += cProps * sizeof(T);
+            io_pBundle = pProps;
+        } else if (io_pBundle) {
+            fn_710096C3B0(T_POOL, io_pBundle);
+            io_pBundle = 0;
+        }
+        return AK_Success;
+    }
     ~AkNodePropBlock() {
         if (m_pData) {
             fn_710096C3B0(0, m_pData);
@@ -1146,7 +1172,10 @@ public:
     virtual bool fn_7100977080(AkUInt32 in_id) { return true; }
     // Slot 72: slot 28 when the node's mask has one of the bits (fn_7100977110); the bus runs it always.
     virtual void fn_7100977110(AkUInt32 in_id, TUnk_A70410* in_pGameObj, AkReal32 in_fValue);
-    virtual void fn_7100A4A3E0() = 0;
+    // Slot 73: reads the node's property values and its ranged values (two bundles: a count, the ids, then the values)
+    // from the bank data (the bus's fn_7100A012F0 hands io_ulDataSize on to its readers). AK_Success, or AK_Fail when a
+    // bundle cannot be made. Lead, inferred: the SDK's SetInitialParams.
+    virtual AKRESULT fn_7100A4A3E0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) = 0;
     // Slot 74: reads the child list from the bank data (fn_7100A0B320 for the bus; in_bFlag is the node's).
     virtual AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) = 0;
     // Slot 75: reads the node's effect entries from its bank data (a count, then index, id, flag per entry; the bus's
@@ -1290,6 +1319,12 @@ public:
     void fn_7100A4C710();
     // m_bInherited of the first node up the parents that has m_bOverrideInherited set (or of the top node).
     bool fn_7100A530C0();
+    // Property 0x42 (the defaults' when unset) of the first node up the parents that has m_bOverrideInherited set
+    // (or of the top node): 2 answers 1, else 2 when fn_7100A530C0 answers true, else 0 (callers fn_7100A09E00,
+    // TUnk_E5BE80's constructor, fn_7100A6E690; role from the body).
+    AkUInt32 fn_7100A49800();
+    // Whether property 0x42 of that same node is 1 (caller fn_7100A6E690).
+    bool fn_7100A49A80();
     // TUnk_E5E320::fn_7100A88260 on this node, then (unless in_bBusChecked) on the output bus and its output buses
     // (TUnk_E59980::fn_7100A01D20), then the same on the parent (slot 8) with the bus marked checked once it was:
     // true when one answers true (inferred the SDK's CAkParameterNodeBase::GetStateSyncTypes; fn_710097D760 calls it
@@ -1368,7 +1403,7 @@ public:
                        const void* in_pGameObj) override;
     bool fn_7100976FC0(AkUInt32 in_id) override;  // slot 70
     bool fn_7100977080(AkUInt32 in_id) override;
-    void fn_7100A4A3E0() override;  // slot 73
+    AKRESULT fn_7100A4A3E0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) override;  // slot 73
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
     AKRESULT fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) override;
     AKRESULT fn_7100A4A890(AkUInt8*& io_pData) override;  // slot 77

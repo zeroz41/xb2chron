@@ -27,6 +27,18 @@ public:
     // Slot 1 (fn_71009DB170): nothing to do.
     void fn_71009CCF80(TUnk_9CB180List* io_pList, TUnk_9CB180Item* in_pItem) override;
 
+    // Makes the instance from pool 0 when there is none and registers fn_71009DA6C0 as global callback 0x10 (plug-in
+    // type 8, id 0x322); the instance, null when it could not be made (fn_71009DA630, unit_71009D4A80; the sound
+    // engine's init fn_71009D1520 calls it; inferred the SDK's CAkMidiDeviceMgr::Create).
+    static TUnk_E581E0* fn_71009DA630();
+    // The global callback: m_uFrameBase from the audio manager's buffer tick, then fn_71009DAD60 over the context's
+    // slot 3 (GetMaxBufferLength) frames (fn_71009DA6C0, unit_71009D4A80; inferred the SDK's GlobalCallback).
+    static void fn_71009DA6C0(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation,
+                              void* in_pCookie);
+    // Unregisters the callback, drops every context (RemoveCtx) and deletes the instance to pool 0 (fn_71009DA740,
+    // unit_71009D4A80; inferred the SDK's CAkMidiDeviceMgr::Destroy).
+    void fn_71009DA740();
+
     // Advances the contexts by in_uFrames (their due events played), dropping the ones that can go (fn_71009DAD60;
     // inferred the SDK's NextFrame; does nothing without the instance).
     void fn_71009DAD60(AkUInt32 in_uFrames);

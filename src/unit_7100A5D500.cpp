@@ -59,6 +59,30 @@ AKRESULT TUnk_E5CD48::fn_7100A5DD10(TUnk_A4BE10* in_pNode) {
     return eResult;
 }
 
+AKRESULT TUnk_E5CD48::fn_7100A5DE00(AkUInt32 in_uKey, AkUInt32 in_id) {
+    m_uFlags = 14;
+    m_uKey = m_pEntry->m_uValue;
+    if (!m_uKey) {
+        return AK_Fail;
+    }
+    {
+        bool bFound = false;
+        TUnk_E5CDA0 key(in_uKey);
+        m_pChild = m_pEntry->m_children.fn_7100A5EDC0(key, &bFound);
+    }
+    if (!m_pChild) {
+        return AK_InsufficientMemory;
+    }
+    TUnk_A1F540 lock;
+    TUnk_A1F340* pItem = g_pIndex->m_items[0].fn_71009E04C0<TUnk_A1F340>(in_id);
+    if (!pItem) {
+        return AK_IDNotFound;
+    }
+    AKRESULT eResult = static_cast<TUnk_A4BE10*>(pItem)->fn_7100A4CE80(this, in_uKey);
+    pItem->Release();
+    return eResult;
+}
+
 AKRESULT TUnk_E5CD48::fn_7100A5E250(TUnk_A4BE10* in_pNode) {
     AkUInt32 uFlags = m_uFlags;
     m_uFlags = uFlags & ~1;

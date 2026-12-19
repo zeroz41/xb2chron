@@ -160,6 +160,10 @@ public:
     // m_uFlags, the parent (slot 8) the same way without bit 1, then, with bit 1, the node's slot 42 without bit 0.
     // m_uKey and m_uFlags are put back before it returns the last answer (role from the body).
     AKRESULT fn_7100A5DD10(TUnk_A4BE10* in_pNode);
+    // Called by fn_7100A5D0A0 (walker made on an entry): m_uFlags 14, m_uKey the entry's value (AK_Fail when 0),
+    // m_pChild the entry's child of in_uKey (made when missing; AK_InsufficientMemory when it cannot be), then, under
+    // the engine's lock, slot 43 of the node of id in_id with this walker and in_uKey (AK_IDNotFound without one).
+    AKRESULT fn_7100A5DE00(AkUInt32 in_uKey, AkUInt32 in_id);
     // Slot 5's step (fn_7100A5E780): makes m_pEntry the entry of {in_iGroupType, in_uGroupID, m_uKey} in the current
     // level's table (m_pChild's, else m_pRoot's): AK_Success when it was there; a new one is also listed with m_pRoot
     // in the owner's third table under (type << 32) | id (AK_Fail when that list had it already).

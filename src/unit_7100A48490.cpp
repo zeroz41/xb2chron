@@ -1,6 +1,7 @@
 #include "unit_7100A48490.h"
 #include "unit_71009F6DB0.h"  // TUnk_E5BF98 (base of TUnk_E5C650)
 #include "unit_7100979E10.h"  // g_uLEngineSyncCount
+#include "unit_7100A02D00.h"  // TUnk_A6C680 (the child index's objects)
 
 // Wwise (Audiokinetic) 2024.1 sound engine: the node level TUnk_E5C258 (and, later in the unit, the node root
 // TUnk_A4BE10). No symbols, RTTI or donor: names are placeholders.
@@ -37,6 +38,48 @@ void TUnk_E5C258::fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve
 void TUnk_E5C258::fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
     fn_7100A51460(NULL, in_eFadeCurve, in_transitionTime);
     fn_7100A49360(in_eFadeCurve, in_transitionTime);
+}
+
+void TUnk_E5C258::fn_7100A49360(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) {
+    TUnk_A6C5A0Map* pMap = m_childIndex.m_pMap;
+    if (pMap) {
+        for (AkNodeArray<TUnk_A6C5A0Item>::Iterator it = pMap->BeginIt(); it != pMap->EndIt(); ++it) {
+            TUnk_A6C680* pObject = (*it).m_pObject;
+            TUnk_A6C680Value* pValue = pObject->m_values.FindProp(7);
+            if (pValue && pValue->m_fValue != 1.0f) {
+                fn_7100A51460(pObject->m_pGameObj, in_eFadeCurve, in_transitionTime);
+            }
+        }
+    }
+}
+
+AkUInt32 TUnk_A4BE10::fn_7100A49800() {
+    TUnk_A4BE10* pNode = this;
+    while (pNode->fn_7100975EB0() && !pNode->m_bOverrideInherited) {
+        pNode = pNode->fn_7100975EB0();
+    }
+    AkInt32 iValue = g_akPropDefaults[0x42].iValue;
+    AkInt32* pValue = pNode->m_props.FindProp<AkInt32>(0x42);
+    if (pValue) {
+        iValue = *pValue;
+    }
+    if (iValue == 2) {
+        return 1;
+    }
+    return fn_7100A530C0() ? 2 : 0;
+}
+
+bool TUnk_A4BE10::fn_7100A49A80() {
+    TUnk_A4BE10* pNode = this;
+    while (pNode->fn_7100975EB0() && !pNode->m_bOverrideInherited) {
+        pNode = pNode->fn_7100975EB0();
+    }
+    AkInt32 iValue = g_akPropDefaults[0x42].iValue;
+    AkInt32* pValue = pNode->m_props.FindProp<AkInt32>(0x42);
+    if (pValue) {
+        iValue = *pValue;
+    }
+    return iValue == 1;
 }
 
 AKRESULT TUnk_E5C258::fn_7100A4ACF0(TUnk_A4ACF0Params& io_params, bool in_bNewInstance, bool in_bSwitchingBus) {
@@ -113,12 +156,63 @@ AkUInt32 TUnk_E5C258::fn_7100A4A820(AkUInt32& out_uMode) {
     return pNode->m_uVirtualQueueMode;
 }
 
+AKRESULT TUnk_E5C258::fn_7100A4A3E0(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) {
+    if (AkNodePropBlock::ReadBundle<AkUInt32, 0>(m_props.m_pData, io_pData) != AK_Success) {
+        return AK_Fail;
+    }
+    return AkNodePropBlock::ReadBundle<AkUInt64, 2>(m_pPropBundle, io_pData);
+}
+
+AKRESULT TUnk_E5C258::fn_7100A4A720(AkUInt8*& io_pData, AkUInt32& io_ulDataSize) {
+    // Bit 54 of the property mask: the first byte (role unproven).
+    bool bFlag = AK::ReadBankData<AkUInt8>(io_pData) != 0;
+    m_props.m_uMask = (m_props.m_uMask & ~(1ull << 54)) | ((AkUInt64)bFlag << 54);
+    AkUInt32 uNumFx = AK::ReadBankData<AkUInt8>(io_pData);
+    if (uNumFx) {
+        AKRESULT eResult = fn_7100A4D780(uNumFx, 0);
+        if (eResult != AK_Success) {
+            return eResult;
+        }
+        for (AkUInt32 i = 0; i < uNumFx; ++i) {
+            AkUInt8 uIndex = AK::ReadBankData<AkUInt8>(io_pData);
+            AkUInt32 id = AK::ReadBankData<AkUInt32>(io_pData);
+            bool bEntryFlag = AK::ReadBankData<AkUInt8>(io_pData) != 0;
+            if (id) {
+                eResult = fn_7100A4D850(uIndex, id, bEntryFlag, 0);
+                if (eResult != AK_Success) {
+                    return eResult;
+                }
+            }
+        }
+    }
+    return AK_Success;
+}
+
 TUnk_A0B8D0* TUnk_E5C258::fn_7100A4A9F0(const void* in_pGameObj) {
     // Bits 48..49 of the property mask: the node has its own entry (role unproven); otherwise the parent's answers.
     if (!(m_props.m_uMask & 0x0003000000000000ull) && fn_7100975EB0()) {
         return fn_7100975EB0()->fn_7100A4A9F0(in_pGameObj);
     }
     return m_childIndex.fn_7100A6D000(in_pGameObj);
+}
+
+// Slot 66: the bus's body (TUnk_E59980::fn_7100A4ABE0) for a node with its own entry (bits 48..49 of the property
+// mask, as slot 65), else the parent's answer.
+void TUnk_E5C258::fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
+                                const void* in_pGameObj) {
+    if (!(m_props.m_uMask & 0x0003000000000000ull) && fn_7100975EB0()) {
+        fn_7100975EB0()->fn_7100A4ABE0(in_uIndex, in_uDataIndex, out_uDataID, in_pGameObj);
+        return;
+    }
+    out_uDataID = (AkUInt32)-1;
+    TUnk_A0B8D0Entry* pEntry = m_childIndex.fn_7100A6D080(in_uIndex, in_pGameObj);
+    if (pEntry) {
+        AkIndexablePtr<TUnk_E5A620> pParams = pEntry->fn_7100A0B060();
+        if (pParams) {
+            out_uDataID =
+                in_uDataIndex < pParams->m_mediaIDs.m_length ? pParams->m_mediaIDs.m_items[in_uDataIndex] : (AkUInt32)-1;
+        }
+    }
 }
 
 void TUnk_E5C258::fn_7100A4AF80(AkUInt16 in_uMax) {

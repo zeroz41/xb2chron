@@ -488,7 +488,8 @@ struct TUnk_A6C680 final : public TUnk_E5C0D8 {
     // fn_7100A6C460 (0x138 bytes; not written).
     void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
 
-    unsigned char pad_8[0x10];
+    TUnk_A4BE10* m_pNode;        // +0x8: the node it serves (role name)
+    TUnk_A70410* m_pGameObj;     // +0x10: its key, a game object (role name; fn_7100A49360 hands it to slot 52)
     TUnk_A6C680Values m_values;  // +0x18
     TUnk_A0B8D0 m_list;          // +0x20
 };
