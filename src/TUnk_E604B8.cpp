@@ -18,23 +18,43 @@ TUnk_AEDA30::TUnk_AEDA30() : m_pTransform(0), m_pSource(0), m_halfWidth(0.0f), m
     }
 }
 
-TUnk_AEE500* SpatialNodeShape::fn_7100AEE500(unsigned int in_uSide) {
-    return &m_sideItems[in_uSide];
+bool SpatialNodeShape::fn_7100AEE2F0(AkUInt32 in_uSide, AkUInt32 in_uFirst, AkUInt32 in_uSecond,
+                                     SpatialManager* in_pManager) {
+    bool bDone = m_pathSets[in_uSide].fn_7100B49870();
+    if (bDone) {
+        if (in_uSide < m_owners.m_length) {
+            m_owners.m_items[in_uSide]->fn_7100B08D80(m_id);
+        }
+        // the task takes the shape id as an AkUInt64 (m_id is unsigned long long): converted in the argument list, so
+        // the temporary comes after the slot's address (a local made before the call changes the registers)
+        if (!m_sideTasks[in_uSide].fn_7100ADB1E0<TUnk_E60B10>(in_pManager, static_cast<AkUInt64>(m_id), in_uSide,
+                                                                in_uFirst, in_uSecond)) {
+            TUnk_E60B10* pTask = static_cast<TUnk_E60B10*>(m_sideTasks[in_uSide].m_task);
+            if (pTask) {
+                pTask->fn_7100B40E40(in_uFirst, in_uSecond);
+            }
+        }
+    }
+    return bDone;
 }
 
-AkUInt64* SpatialNodeShape::fn_7100AEE510(AkUInt64 in_id) {
+SpatialTaskSlot* SpatialNodeShape::fn_7100AEE500(unsigned int in_uSide) {
+    return &m_sideTasks[in_uSide];
+}
+
+TUnk_AEECA0* SpatialNodeShape::fn_7100AEE510(AkUInt64 in_id) {
     bool bExists;
     return m_linkedIDs.fn_7100AEECA0(in_id, bExists);
 }
 
 void SpatialNodeShape::fn_7100AEE540(AkUInt64 in_id) {
-    SpatialPodArray<AkUInt64, 9>::Iterator it = m_linkedIDs.FindEx(in_id);
+    SpatialPodArray<TUnk_AEECA0, 9>::Iterator it = m_linkedIDs.FindEx(in_id);
     if (it != m_linkedIDs.End()) {
         m_linkedIDs.Erase(it);
     }
 }
 
-SpatialPodArray<AkUInt64, 9>* SpatialNodeShape::fn_7100AEE5E0() {
+SpatialPodArray<TUnk_AEECA0, 9>* SpatialNodeShape::fn_7100AEE5E0() {
     return &m_linkedIDs;
 }
 
@@ -77,12 +97,6 @@ bool SpatialNodeShape::fn_7100AEEC30(const TUnk_B29510* in_pItem, AkUInt32& out_
     }
     return false;
 }
-
-// fn_7100AEE2F0 (not written yet) starts a shape side's task through SpatialTaskSlot::fn_7100ADB1E0: the instance
-// (fn_7100AEE3C0) is spelled out here until its caller is.
-template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60B10>(SpatialManager* in_pManager, const AkUInt64& in_shapeID,
-                                                          const AkUInt32& in_uSide, const AkUInt32& in_uFirst,
-                                                          const AkUInt32& in_uSecond);
 
 void TUnk_E604B8::fn_7100AEF610() {
     if (!m_bFixedId) {

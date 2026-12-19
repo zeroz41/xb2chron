@@ -1,5 +1,6 @@
 #include "unit_7100A70AE0.h"
 
+#include "AkAudiolib/Common/AkVBAP.h"
 #include "unit_7100979E10.h"
 #include "unit_7100A02D00.h"
 #include "unit_7100A6FA10.h"
@@ -412,11 +413,56 @@ void fn_7100A769F0() {
     }
 }
 
+TUnk_A95170* TUnk_A82990::fn_7100A7A1E0(AkChannelConfig in_config, AkUInt32 in_uPannerKey) {
+    AkAutoLock<CAkLock> lock(m_lockA);
+    TUnk_A82990PluginKey key;
+    key.config = in_config;
+    key.uPannerKey = in_uPannerKey;
+    TUnk_A95170** ppPlugin = m_plugins.Exists(key);
+    if (ppPlugin) {
+        return *ppPlugin;
+    }
+    if (in_config.eConfigType != 0) {
+        return fn_7100A83140(in_config);
+    }
+    return 0;
+}
+
+TUnk_A37780Vector<AKSIMD_V4F32>* TUnk_A82990::fn_7100A7AD40(AkUInt32 in_uCount, bool in_bFlag) {
+    AkAutoLock<CAkLock> lock(m_lockB);
+    TUnk_A82990ListKey key;
+    key.uCount = in_uCount;
+    key.bFlag = in_bFlag;
+    TUnk_A37780Vector<AKSIMD_V4F32>* pItems = m_lists.Exists(key);
+    if (pItems) {
+        return pItems;
+    }
+    return fn_7100A83280(key);
+}
+
 void fn_7100A7B080(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkUInt32 in_uPannerKey,
                    AkReal32* out_pVolumes, AkReal32 in_fCenterPerc) {
     fn_7100A7B0C0(0, in_inputConfig, in_outputConfig, in_uPannerKey, out_pVolumes, 0, 0.0f, 0.0f, 0.0f, in_fCenterPerc);
 }
 
+void fn_7100A7DAE0(AkReal32* out_pVolumes, AkUInt32 in_uChannelMask, AkReal32 in_fX, AkReal32 in_fY) {
+    AkReal32 fLeft = 1.0f - in_fX;
+    AkReal32 fDepth = in_fY * (4.0f / 3.0f);
+    AkReal32 fFront = fmaxf(fDepth - 1.0f / 3.0f, 0.0f);
+    out_pVolumes[0] = sqrtf(fFront * fLeft);
+    out_pVolumes[1] = sqrtf(fFront * in_fX);
+    AkUInt32 uCenter = 0;
+    if (in_uChannelMask & 0x4) {  // AK_SPEAKER_FRONT_CENTER: silent
+        uCenter = 1;
+        out_pVolumes[2] = 0.0f;
+    }
+    AkReal32 fBack = fmaxf(1.0f - fDepth, 0.0f);
+    AkReal32 fSide = 1.0f - (fFront + fBack);
+    out_pVolumes[uCenter + 2] = sqrtf(fBack * fLeft);
+    out_pVolumes[uCenter + 3] = sqrtf(fBack * in_fX);
+    out_pVolumes[uCenter + 4] = sqrtf(fSide * fLeft);
+    out_pVolumes[uCenter + 5] = sqrtf(fSide * in_fX);
+}
 
 
 void fn_7100A81700(AkUInt32 in_uConfig, AkReal32* out_pAngles, AkReal32* out_pHeightAngle) {
@@ -426,9 +472,27 @@ void fn_7100A81700(AkUInt32 in_uConfig, AkReal32* out_pAngles, AkReal32* out_pHe
     *out_pHeightAngle = 45.0f;
 }
 
+AKRESULT TUnk_A82990::fn_7100A81A00(AkChannelConfig in_outputConfig) {
+    if (in_outputConfig.eConfigType != 1) {
+        return AK_Success;
+    }
+    AkChannelConfig config = in_outputConfig;
+    config.RemoveLFE();
+    if (config.uNumChannels < 2) {
+        return AK_Success;
+    }
+    AKRESULT eResult = PreparePanning(config);
+    // The front center speaker (bit 2): panning without it is prepared too.
+    if ((in_outputConfig.uChannelMask & 0x4) && eResult == AK_Success) {
+        config.RemoveCenter();
+        eResult = PreparePanning(config);
+    }
+    return eResult;
+}
+
 // The output device's block (0x7100A82990..).
 
-TUnk_A82990::TUnk_A82990() : m_ePanningRule(0), m_uCount(0), m_pBlock(0), m_fHeightAngle(0), m_uNumAngles(0) {}
+TUnk_A82990::TUnk_A82990() : m_ePanningRule(0), m_fStepScale(0), m_pBlock(0), m_fHeightAngle(0), m_uNumAngles(0) {}
 
 void TUnk_A82990::fn_7100A82A10() {
     if (m_pBlock) {
@@ -436,6 +500,27 @@ void TUnk_A82990::fn_7100A82A10() {
         m_pBlock = 0;
     }
     fn_7100A82A60();
+}
+
+void TUnk_A82990::fn_7100A82A60() {
+    for (TUnk_A82990PluginEntry* it = m_plugins.m_pItems; it != m_plugins.m_pItems + m_plugins.m_uLength; ++it) {
+        TUnk_A95170* pPlugin = it->pPlugin;
+        if (it->key.IsPlanar()) {
+            fn_710096C3B0(0, pPlugin);
+        } else {
+            pPlugin->fn_7100A95E50(&g_pool2PluginAlloc);
+            AkPluginDelete(&g_pool2PluginAlloc, pPlugin);
+        }
+    }
+    m_plugins.Term();
+    for (TUnk_A82990MemEntry* it = m_blocks.m_pItems; it != m_blocks.m_pItems + m_blocks.m_uLength; ++it) {
+        fn_710096C3B0(0, it->m_pVolumes);
+    }
+    m_blocks.Term();
+    for (TUnk_A82990ListEntry* it = m_lists.m_pItems; it != m_lists.m_pItems + m_lists.m_uLength; ++it) {
+        it->items.term();
+    }
+    m_lists.Term();
 }
 
 // Radians to degrees: 180 over the float pi (0x42652EE0).
@@ -455,6 +540,18 @@ void TUnk_A82990::fn_7100A82C10(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumA
     out_fHeightAngle = m_fHeightAngle * kRadToDeg;
 }
 
+TUnk_A37780Vector<AKSIMD_V4F32>* TUnk_A82990::fn_7100A83280(TUnk_A82990ListKey in_key) {
+    TUnk_A37780Vector<AKSIMD_V4F32>* pItems = m_lists.fn_7100A83A80(in_key);
+    if (pItems) {
+        if (fn_7100A76500(in_key, pItems, m_fStepScale) == AK_Success) {
+            return pItems;
+        }
+        m_lists.Unset(in_key);
+        pItems = 0;
+    }
+    return pItems;
+}
+
 TUnk_A95170** TUnk_A836A0::fn_7100A836A0(TUnk_A82990PluginKey in_key) {
     TUnk_A95170** ppSlot = Exists(in_key);
     if (!ppSlot) {
@@ -465,6 +562,18 @@ TUnk_A95170** TUnk_A836A0::fn_7100A836A0(TUnk_A82990PluginKey in_key) {
         }
     }
     return ppSlot;
+}
+
+TUnk_A37780Vector<AKSIMD_V4F32>* TUnk_A83A80::fn_7100A83A80(TUnk_A82990ListKey in_key) {
+    TUnk_A37780Vector<AKSIMD_V4F32>* pItems = Exists(in_key);
+    if (!pItems) {
+        TUnk_A82990ListEntry* pEntry = AddLast();
+        if (pEntry) {
+            pEntry->key = in_key;
+            pItems = &pEntry->items;
+        }
+    }
+    return pItems;
 }
 
 // The codec-driven source node (0x7100A840E0..).

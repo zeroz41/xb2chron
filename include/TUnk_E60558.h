@@ -10,52 +10,8 @@
 // names are not the original's) and the functions stay fn_<addr>. Inferred (SDK, unproven): the code walks rooms and
 // portals (SpatialNodeOwner / SpatialNodeShape) for paths and image sources.
 
-// SpatialPathA and TUnk_E604D8 are declared in source/SpatialAudio/Common/AkGeometrySet.h so SpatialNodeShape can hold them.
-
-// Two SpatialVec3d (role name, not the original's): SpatialPathB::fn_7100AFF050 copies them as one 0x30-byte struct.
-struct SpatialVec3dPair {
-    SpatialVec3d m_first;
-    SpatialVec3d m_second;
-};
-
-// A path record of 0x268 bytes that starts with a SpatialPathA (role name, not the original's; inferred: the SDK's
-// reflection/image-source path info). Its default state (fn_7100AFE960's AddLast) is all zero but m_firstKeys /
-// m_secondKeys (-1) and the inherited 100.0f; m_ends is left as it is.
-struct SpatialPathB : public SpatialPathA {
-    // Takes in_other's values and moves its array over (in_other's array is left empty).
-    void fn_7100AFF050(SpatialPathB& in_other);
-    // Starts the path at in_from with no length or weight, order in_uOrder and the default limit.
-    void fn_7100AF7C70(SpatialVec3d in_from, unsigned int in_uOrder);
-    // The first of m_secondKeys[0..m_uPointCount) that is not -1, else -1.
-    unsigned long long fn_7100AF8800() const;
-    // The first of m_secondKeys from m_uPointCount - 1 on that is not -1 (the scan goes up: see the definition).
-    unsigned long long fn_7100AF8840() const;
-    void fn_7100AF96F0(TUnk_E5E048* in_pListenerTracker, TUnk_E5E048* in_pEmitterTracker);
-    // m_ends is left as it is (TUnk_E60518::fn_7100AFE960's AddLast).
-    SpatialPathB() : m_fWeight(0), m_uFirstKeyCount(0), m_uOrder(0) {
-        for (int i = 0; i < 8; ++i) {
-            m_fPointValues[i] = 0;
-            m_firstKeys[i] = (unsigned long long)-1;
-            m_secondKeys[i] = (unsigned long long)-1;
-        }
-        m_array.m_items = 0;
-        m_array.m_length = 0;
-        m_array.m_reserved = 0;
-    }
-    ~SpatialPathB() { m_array.Term(); }
-
-    float m_fPointValues[8];                // +0x138 (role unproven; the name is not the original's)
-    unsigned long long m_firstKeys[8];      // +0x158: -1 by default (role unproven; the name is not the original's)
-    unsigned long long m_secondKeys[8];     // +0x198: -1 by default (role unproven; the name is not the original's)
-    SpatialVec3dPair m_ends;                // +0x1D8: not set by the default state (role unproven; not the original's)
-    float m_fWeight;                        // +0x208 (role unproven; the name is not the original's)
-    // +0x20C: how many of m_firstKeys fn_7100AFA600 set (role unproven; the name is not the original's)
-    unsigned int m_uFirstKeyCount;
-    unsigned int m_uOrder;                  // +0x210: fn_7100AF7C70's second argument (role unproven; not the original's)
-    unsigned char pad_214[0x4];
-    // +0x218 (item type unproven; the name is not the original's)
-    SpatialHybridArray<unsigned long long, 8, 11> m_array;
-};
+// SpatialPathA, TUnk_E604D8, SpatialPathB and TUnk_E60518 are declared in source/SpatialAudio/Common/AkGeometrySet.h so
+// SpatialNodeShape can hold them (its two TUnk_E60518 at +0xA0).
 
 // A sort key of a distance and an id (no table; named after its constructor, the field names are roles, not the
 // original's): fn_7100AF9D20 keeps its items sorted by m_uDistance, then m_id.
@@ -136,56 +92,6 @@ inline TUnk_E604D8* SpatialOwnerEntries::Exists(unsigned long long in_firstID, u
     }
     return 0;
 }
-
-// table 0x7100E60518 (no RTTI, no destructor slots; set up by fn_7100B14800): the same list of SpatialPathB.
-// The values a TUnk_E60518 holds before its paths (role name, not the original's; TUnk_E604D8 has the same fields at
-// the same offsets, unproven as a shared base there). A base of its own: TUnk_E60518::Transfer copies them as one
-// 0x24-byte block (8, 8, 8, 8 and 4 bytes, without the tail padding), which is how a base subobject is assigned.
-struct SpatialPathListState {
-    SpatialPathListState()
-        : m_uValues(), m_uState(0), m_bPending(false), m_bDirect(false), m_bDirectChanged(false), m_bReserved(false) {}
-
-    AkUInt64 m_uValues[3];  // +0x8 in TUnk_E60518 (role unknown)
-    AkUInt64 m_uState;      // +0x20 (role unproven)
-    bool m_bPending;        // +0x28 (role unproven)
-    bool m_bDirect;  // +0x29: as TUnk_E604D8's (fn_7100AFA120 keeps the first path) (role unproven; not the original's)
-    bool m_bDirectChanged;  // +0x2A (role unproven)
-    bool m_bReserved;       // +0x2B (role unproven)
-};
-
-class TUnk_E60518 : public SpatialPathListState {
-public:
-    // Inline where a TUnk_B3D920 is built (its pool array's GrowArray fn_7100B3DBA0 and Resize fn_7100B3C580): every
-    // value 0, no paths.
-    TUnk_E60518() : m_paths() {}
-    virtual SpatialPathB* fn_7100AFE960();  // appends a default path (AddLast role)
-    virtual unsigned int fn_7100AFEA70();   // the path count
-    virtual void fn_7100AFEA80();           // destroys every path (the block stays)
-    virtual SpatialPathB* fn_7100AFACE0();  // inserts a default path first (0x22C bytes, not written yet)
-    virtual SpatialPathB* fn_7100AFAF10();  // the paths
-    virtual void fn_7100AFAF20();           // removes the first path (assigns the others down, destroys the last)
-
-    // Drops every path but the direct one when m_bDirect, else every path.
-    void fn_7100AFA120();
-    // Sets each path's first keys to in_key: only the first when its m_fSpread is 0.001 or more, else one per point.
-    void fn_7100AFA600(unsigned long long in_key);
-    void fn_7100AFA6E0(TUnk_E5E048* in_pListenerTracker, TUnk_E5E048* in_pEmitterTracker);
-    // Destroys every path and gives the block back (inline in TUnk_B3D920::fn_7100B3D9E0, which holds one at +0x20;
-    // role name, not the original's).
-    void Term() { m_paths.Term(); }
-    // Takes in_rOther's values and paths (its paths are left empty; inline in TUnk_B3D920's assignment fn_7100B3DCE0;
-    // the SDK's Transfer role, inferred).
-    inline void Transfer(TUnk_E60518& in_rOther) {
-        static_cast<SpatialPathListState&>(*this) = in_rOther;
-        m_paths.Transfer(in_rOther.m_paths);
-    }
-
-
-private:
-    // +0x30: pool 9 (fn_7100AFEEC0 frees the old block there; TUnk_B3D920::fn_7100B3D9E0 terms it; the name is not the
-    // original's)
-    SpatialPodArray<SpatialPathB, 9> m_paths;
-};
 
 // A game object a SpatialVisitContext has visited, kept sorted by m_key (role name, not the original's): the object
 // with the reference fn_7100B01C40 added, and its id (m_pObj->m_id).

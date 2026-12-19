@@ -6,6 +6,7 @@
 #include "unit_7100A31FE0.h"  // TUnk_E5B720
 #include "unit_7100A39CA0.h"  // TUnk_A39CA0Shared (members defined in this unit)
 #include "unit_710096A780.h"  // AkDelete
+#include "AkAudiolib/Common/TUnk_A37780Vector.h"
 
 // Wwise (Audiokinetic) 2024.1 sound engine code of unit_7100A35800. No symbols or RTTI: the names are not the
 // original's. Lead (inferred, not applied): the SDK's modulator engine and modulator data (AkModulatorMgr.cpp); the
@@ -107,81 +108,6 @@ struct TUnk_A35840List {
     AkUInt32 m_ulNumListItems;  // +0x0
     T* m_pLast;                 // +0x8
     T* m_pFirst;                // +0x10
-};
-
-// Growable array with 16-byte aligned blocks from pool 0 (AkNodeArray's members over fn_710096C380 / fn_710096C3A0;
-// inferred the SDK's AkArray with its aligned SIMD allocator). Named after its instance fn_7100A37780; the name is not
-// the original's.
-template <typename T>
-struct TUnk_A37780Vector {
-    T* m_items;
-    AkUInt32 m_length;
-    AkUInt32 m_reserved;
-
-    TUnk_A37780Vector() : m_items(0), m_length(0), m_reserved(0) {}
-
-    bool GrowArray(AkUInt32 in_uGrowBy) {
-        AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
-        size_t cbNewSize = sizeof(T) * uNewReserve;
-        T* pNewItems;
-        if (m_items) {
-            pNewItems = static_cast<T*>(fn_710096C3A0(0, m_items, cbNewSize, 16));
-            if (!pNewItems) {
-                return false;
-            }
-        } else {
-            AkUInt32 cItems = m_length;
-            pNewItems = static_cast<T*>(fn_710096C380(0, cbNewSize, 16));
-            if (!pNewItems) {
-                return false;
-            }
-            if (m_items && m_items != pNewItems) {
-                for (AkUInt32 i = 0; i < cItems; ++i) {
-                    AkPlacementNew(pNewItems + i) T;
-                    pNewItems[i] = m_items[i];
-                }
-                fn_710096C3B0(0, m_items);
-            }
-        }
-        m_items = pNewItems;
-        m_reserved = uNewReserve;
-        return true;
-    }
-    // By half the reserve, at least one item.
-    bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
-    AKRESULT Reserve(AkUInt32 in_uReserve) {
-        if (in_uReserve > m_reserved && !GrowArray(in_uReserve - m_reserved)) {
-            return AK_InsufficientMemory;
-        }
-        return AK_Success;
-    }
-    // A default-built item at the end, null when the array cannot grow.
-    T* AddLast() {
-        AkUInt32 cItems = m_length;
-        if (cItems >= m_reserved && !GrowArray()) {
-            return 0;
-        }
-        if (cItems < m_reserved) {
-            T* pEnd = m_items + m_length++;
-            AkPlacementNew(pEnd) T;
-            return pEnd;
-        }
-        return 0;
-    }
-    void removeAll() {
-        for (T *it = m_items, *end = m_items + m_length; it != end; ++it) {
-            it->~T();
-        }
-        m_length = 0;
-    }
-    void term() {
-        if (m_items) {
-            removeAll();
-            fn_710096C3B0(0, m_items);
-            m_items = 0;
-            m_reserved = 0;
-        }
-    }
 };
 
 // What a context hands its job node each frame (0x18 bytes; copied from TUnk_E5B720's fields of the same names; the

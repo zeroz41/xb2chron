@@ -208,15 +208,7 @@ SpatialNodeOwner* SpatialNodeShape::fn_7100AEC6A0(unsigned long long in_rootKey)
 }
 
 int SpatialNodeShape::fn_7100AEC9F0(SpatialNodeOwner* in_pOwner) {
-    SpatialNodeOwner* pFirst = GetFirstOwner();
-    SpatialNodeOwner* pSecond = GetSecondOwner();
-    if (pFirst && pFirst->fn_7100B01120() == in_pOwner->fn_7100B01120()) {
-        return 0;
-    }
-    if (pSecond && pSecond->fn_7100B01120() == in_pOwner->fn_7100B01120()) {
-        return 1;
-    }
-    return 0;
+    return GetOwnerSide(in_pOwner);
 }
 
 void SpatialNodeShape::fn_7100AECAA0(SpatialNodeOwner*& out_pFirst, SpatialNodeOwner*& out_pSecond) {
@@ -288,8 +280,8 @@ bool SpatialNodeShape::fn_7100AED600(SpatialVec3d in_point) const {
 }
 
 void SpatialNodeShape::fn_7100AED6A0() {
-    m_pathSetA.Reset();
-    m_pathSetB.Reset();
+    m_pathSets[0].Reset();
+    m_pathSets[1].Reset();
 }
 
 bool TUnk_E605B8_Item::fn_7100AE3790(const SpatialVec3d& in_point) {

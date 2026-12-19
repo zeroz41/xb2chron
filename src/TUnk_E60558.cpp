@@ -82,7 +82,7 @@ float SpatialNodeOwner::fn_7100B07A60(unsigned long long in_key) {
 // instance (fn_7100B08B30) is spelled out here until its caller is.
 template bool SpatialTaskSlot::fn_7100ADB1E0<TUnk_E60AA8>(SpatialManager* in_pManager, const SpatialShapeIDs& in_ids,
                                                           const AkUInt64& in_ownerKey, TUnk_E604D8* const& in_pPaths,
-                                                          TUnk_AEE500* const& in_pSideItem);
+                                                          SpatialTaskSlot* const& in_pSideItem);
 
 void SpatialNodeOwner::fn_7100B08D80(unsigned long long in_shapeID) {
     for (SpatialOwnerEntry** it = m_entries.m_entries.m_items;
@@ -166,11 +166,7 @@ unsigned int TUnk_E60518::fn_7100AFEA70() {
 }
 
 void TUnk_E60518::fn_7100AFEA80() {
-    SpatialPathB* pEnd = m_paths.m_items + m_paths.m_length;
-    for (SpatialPathB* it = m_paths.m_items; it != pEnd; ++it) {
-        it->~SpatialPathB();
-    }
-    m_paths.m_length = 0;
+    RemoveAll();
 }
 
 SpatialPathB* TUnk_E60518::fn_7100AFAF10() {

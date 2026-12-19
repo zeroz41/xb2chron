@@ -11,6 +11,8 @@
 #include "unit_7100A867D0.h"
 #include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
 #include "AK/Tools/Common/AkLock.h"  // CAkLock (TUnk_A82990)
+#include "AkAudiolib/Common/TUnk_A37780Vector.h"  // TUnk_A82990ListEntry::items
+#include <arm_neon.h>  // float32x4_t (AKSIMD_V4F32)
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A70AE0 with no symbols, no RTTI. The names are not the original's.
 // The unit holds several library files (placement leads in the lane notes): the game-object tracker and its
@@ -869,8 +871,83 @@ struct TUnk_A836A0 : public AkPoolArray<TUnk_A82990PluginEntry, 0> {
         TUnk_A82990PluginEntry* it = FindEx(in_key);
         return it != m_pItems + m_uLength ? &it->pPlugin : 0;
     }
+    // Removes the entry keyed in_key if there is one (the SDK's AkKeyArray::Unset role; fn_7100A83140).
+    void Unset(TUnk_A82990PluginKey in_key) {
+        TUnk_A82990PluginEntry* it = FindEx(in_key);
+        if (it != m_pItems + m_uLength) {
+            Erase(it);
+        }
+    }
 };
-struct TUnk_A82990ListEntry;    // 0x18: a pool-0 array at +0x8 that fn_7100A82A60 gives back
+// One NEON vector (the SDK's AkSimd.h name for float32x4_t, inferred): fn_7100A76820 (the items' Resize) moves
+// them with q-register copies; fn_7100A76500 fills one per step with (-sin a, 0, cos a, 0).
+typedef float32x4_t AKSIMD_V4F32;
+// The key of TUnk_A82990::m_lists (32 bits, passed by value): a count in the low 31 bits (fn_7100A76500 divides pi by
+// it) and a flag in bit 31 (fn_7100A76500 tests it). Role names, not the original's.
+struct TUnk_A82990ListKey {
+    bool operator==(const TUnk_A82990ListKey& in_other) const {
+        return uCount == in_other.uCount && bFlag == in_other.bFlag;
+    }
+
+    AkUInt32 uCount : 31;
+    AkUInt32 bFlag : 1;
+};
+// An item of TUnk_A82990::m_lists (0x18 bytes): a key and a 16-byte aligned pool-0 array fn_7100A76500 fills
+// (fn_7100A76820 resizes it, fn_7100A82A60 gives it back). Role names, not the original's.
+struct TUnk_A82990ListEntry {
+    // Takes in_rSource's key and items, leaving its items empty (the SDK's transfer move: GrowArray moves the entries
+    // to the new block with it, fn_7100A83A80, and Erase moves the following ones down, fn_7100A83280).
+    void operator=(TUnk_A82990ListEntry& in_rSource) {
+        key = in_rSource.key;
+        items.Transfer(in_rSource.items);
+    }
+
+    TUnk_A82990ListKey key;                    // +0x0
+    TUnk_A37780Vector<AKSIMD_V4F32> items;  // +0x8
+};
+// The entries own their items' block: the array moves them by assignment into a new block.
+template <>
+struct AkPoolArrayReallocMove<TUnk_A82990ListEntry> {
+    enum { value = 0 };
+};
+// TUnk_A82990::m_lists (named after its Set, fn_7100A83A80; the name is not the original's).
+struct TUnk_A83A80 : public AkPoolArray<TUnk_A82990ListEntry, 0> {
+    // The items of the entry keyed in_key, else a new entry's from AddLast with that key; null when the array cannot
+    // grow (the SDK's AkKeyArray::Set role).
+    TUnk_A37780Vector<AKSIMD_V4F32>* fn_7100A83A80(TUnk_A82990ListKey in_key);
+
+    // The entry keyed in_key, else End() (the SDK's AkKeyArray::FindEx role).
+    TUnk_A82990ListEntry* FindEx(TUnk_A82990ListKey in_key) const {
+        TUnk_A82990ListEntry* it = m_pItems;
+        for (TUnk_A82990ListEntry* itEnd = m_pItems + m_uLength; it != itEnd; ++it) {
+            if (it->key == in_key) {
+                break;
+            }
+        }
+        return it;
+    }
+    // The items keyed in_key, else null (the SDK's AkKeyArray::Exists role).
+    TUnk_A37780Vector<AKSIMD_V4F32>* Exists(TUnk_A82990ListKey in_key) const {
+        TUnk_A82990ListEntry* it = FindEx(in_key);
+        return it != m_pItems + m_uLength ? &it->items : 0;
+    }
+    // Removes in_pItem, moving the following entries down by Transfer (the SDK's AkArray::Erase role). By reference
+    // like the SDK's iterator: by value the bounds compare the other way round (cmp last, item).
+    void Erase(TUnk_A82990ListEntry* const& in_pItem) {
+        TUnk_A82990ListEntry* pItemLast = m_pItems + m_uLength - 1;
+        for (TUnk_A82990ListEntry* pItem = in_pItem; pItem < pItemLast; ++pItem) {
+            *pItem = pItem[1];
+        }
+        --m_uLength;
+    }
+    // Removes the entry keyed in_key if there is one (the SDK's AkKeyArray::Unset role).
+    void Unset(TUnk_A82990ListKey in_key) {
+        TUnk_A82990ListEntry* it = FindEx(in_key);
+        if (it != m_pItems + m_uLength) {
+            Erase(it);
+        }
+    }
+};
 // An item of TUnk_A82990::m_blocks (0x18 bytes): fn_7100A805C0 stores its first three arguments and a pool-0 block of
 // speaker volumes it copies out again (fn_7100A82A60 gives the block back); built with the keys zeroed
 // (fn_7100A83F40 grows the array). Role names, not the original's.
@@ -887,7 +964,7 @@ public:
     TUnk_A82990();  // fn_7100A82990
     // Gives m_pBlock back to pool 0, then empties the arrays (fn_7100A82A60).
     void fn_7100A82A10();
-    // Destroys m_plugins' plug-ins and gives the three arrays back (not written).
+    // Destroys m_plugins' plug-ins and gives the three arrays back (planar ones are pool-0 blocks).
     void fn_7100A82A60();
     // The mixing nodes' mixer-context slots (TUnk_E5F358, unit_7100ABA820) call these on their output device's block
     // (bodies not written; roles from the SDK's IAkMixerPluginContext slot order, leads only):
@@ -904,11 +981,35 @@ public:
     AKRESULT fn_7100A833C0(AkUInt8 in_uKey, const void* in_pLayout, AkUInt32 in_uPannerKey);
     void fn_7100A83920(AkUInt8 in_uKey, AkUInt32 in_uPannerKey);
     // fn_7100A81A00: readies the panning for in_outputConfig; TUnk_E5F358's 3D positioning slots pan only on
-    // AK_Success (lead: the SDK's pan cache update; not written).
+    // AK_Success (lead: the SDK's pan cache update): a standard configuration without its LFE, then also without its
+    // center speaker.
     AKRESULT fn_7100A81A00(AkChannelConfig in_outputConfig);
+    // fn_7100A7A1E0: under m_lockA, the plug-in of m_plugins keyed {in_config, in_uPannerKey}; else, for a configuration
+    // with a type, fn_7100A83140's (caller fn_7100A77D40; roles unproven).
+    TUnk_A95170* fn_7100A7A1E0(AkChannelConfig in_config, AkUInt32 in_uPannerKey);
+    // fn_7100A83140: makes m_plugins' entry {in_config, 0} from m_pBlock (null without one) and returns its plug-in;
+    // drops the entry when none was made (not written; roles unproven).
+    TUnk_A95170* fn_7100A83140(AkChannelConfig in_config);
+    // AK_Success when m_plugins has the entry {in_config, 0} or fn_7100A83140 makes one, else AK_Fail (inline in
+    // fn_7100A81A00, twice; role name, not the original's).
+    AKRESULT PreparePanning(AkChannelConfig in_config) {
+        TUnk_A82990PluginKey key;
+        key.config = in_config;
+        key.uPannerKey = 0;
+        if (m_plugins.Exists(key)) {
+            return AK_Success;
+        }
+        return fn_7100A83140(in_config) ? AK_Success : AK_Fail;
+    }
+    // fn_7100A7AD40: under m_lockB, the items of m_lists keyed {in_uCount, in_bFlag}, else fn_7100A83280's (caller
+    // fn_7100A77D40; roles unproven).
+    TUnk_A37780Vector<AKSIMD_V4F32>* fn_7100A7AD40(AkUInt32 in_uCount, bool in_bFlag);
+    // fn_7100A83280: m_lists' entry keyed in_key filled by fn_7100A76500 (with the +0x78 float); drops the entry and
+    // returns null when that fails (not written; roles unproven).
+    TUnk_A37780Vector<AKSIMD_V4F32>* fn_7100A83280(TUnk_A82990ListKey in_key);
 
     TUnk_A836A0 m_plugins;                             // +0x0 (role unproven)
-    AkPoolArray<TUnk_A82990ListEntry, 0> m_lists;      // +0x10 (role unproven)
+    TUnk_A83A80 m_lists;                               // +0x10 (role unproven)
     AkPoolArray<TUnk_A82990MemEntry, 0> m_blocks;      // +0x20 (role unproven)
     // +0x30: a byte fn_7100A22920 stores unmasked (then it refreshes every listener); the sink context TUnk_E5BCB0's
     // slot 19 (fn_7100A3AE40) hands it out (the device's +0x138). Lead: the SDK's per-device panning rule (role
@@ -916,7 +1017,8 @@ public:
     AkUInt8 m_ePanningRule;
     CAkLock m_lockA;                                   // +0x38 (role unproven)
     CAkLock m_lockB;                                   // +0x58 (role unproven)
-    AkUInt32 m_uCount;                                 // +0x78 (role unproven)
+    // +0x78: fn_7100A83280 hands it to fn_7100A76500, which scales its step count by it (role unproven).
+    AkReal32 m_fStepScale;
     // +0x80: from pool 0: the speaker angles in radians (fn_7100A82C10 hands out up to three in degrees; role from
     // that reader).
     AkReal32* m_pBlock;
@@ -938,9 +1040,17 @@ void fn_7100A7B0C0(AkUInt32 in_ePannerType, AkChannelConfig in_inputConfig, AkCh
 // fn_7100A7B080: fn_7100A7B0C0 without a panner and at the origin (lead: the direct speaker volumes).
 void fn_7100A7B080(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkUInt32 in_uPannerKey,
                    AkReal32* out_pVolumes, AkReal32 in_fCenterPerc);
+// fn_7100A7DAE0: equal-power gains of a position in the unit square over front left/right (share max(4/3 y - 1/3, 0)),
+// then (after a silent center when in_uChannelMask has the front center speaker) the back pair (share
+// max(1 - 4/3 y, 0)) and the side pair (the rest); the caller is fn_7100A7C300 (roles unproven).
+void fn_7100A7DAE0(AkReal32* out_pVolumes, AkUInt32 in_uChannelMask, AkReal32 in_fX, AkReal32 in_fY);
 // fn_7100A7DB90: equal-power gains of a position in the unit square over front left/right, then the back pair (after a
 // silent center when in_uChannelMask has the front center speaker); the caller is fn_7100A7C300 (roles unproven).
 void fn_7100A7DB90(AkReal32* out_pVolumes, AkUInt32 in_uChannelMask, AkReal32 in_fX, AkReal32 in_fY);
+// fn_7100A7DBF0: equal-power gains of a position over front left/right (two thirds of the front share, split by x)
+// and center (one third), the back pair (share max(1 - 10/7 y, 0)) and the side pair (the rest); the front share is
+// max(8/7 y - 1/7, 0) (caller fn_7100A7C300; roles unproven; not written).
+void fn_7100A7DBF0(AkReal32* out_pVolumes, AkReal32 in_fX, AkReal32 in_fY);
 // fn_7100A7DCB0: equal-power gains of a position over front left/right/center (two thirds / one third of the front
 // share) and the back pair; the back share is 1 - 1.2 y below y = 0.5, else 0.8 (1 - y) (caller fn_7100A7C300;
 // roles unproven).
@@ -962,6 +1072,16 @@ void fn_7100A77D40(const TUnk_A77D40Transform& in_emitter, AkReal32 in_fCenterPe
                    TUnk_A82990* in_pPanner);
 // fn_7100A76BC0: 31 for an objects output configuration (type 3); reads in_pSource's +0x44 / +0x45 bytes and its
 // first 0x48 bytes (type not recovered). The sink context's slot 18 (fn_7100A40630) passes key 0.
+// fn_7100A75E00 / fn_7100A76220: build *io_ppPlugin from the speaker angles in_pfAngles for in_config, a planar
+// layout (fn_7100A75E00: a pool-0 block of 16 bytes per channel) or one with height speakers (fn_7100A76220, with the
+// height angle); caller TUnk_A82990::fn_7100A83140 (not written; roles unproven).
+void fn_7100A75E00(AkChannelConfig in_config, const AkReal32* in_pfAngles, TUnk_A95170** io_ppPlugin);
+void fn_7100A76220(AkChannelConfig in_config, const AkReal32* in_pfAngles, TUnk_A95170** io_ppPlugin,
+                   AkReal32 in_fHeightAngle);
+// fn_7100A76500: fills io_pItems with (in_key.uCount-dependent) rotation steps, in_fStepScale scaling their number
+// (fn_7100A76820 sizes the array); AK_Success when it could (caller TUnk_A82990::fn_7100A83280; roles unproven).
+AKRESULT fn_7100A76500(TUnk_A82990ListKey in_key, TUnk_A37780Vector<AKSIMD_V4F32>* io_pItems,
+                       AkReal32 in_fStepScale);
 AKRESULT fn_7100A76BC0(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
                        AkUInt32 in_uPannerKey, TUnk_A82990* in_pPanner, AkReal32* out_pVolumes);
 

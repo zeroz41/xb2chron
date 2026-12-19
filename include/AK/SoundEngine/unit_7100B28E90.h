@@ -23,33 +23,11 @@
 // SpatialListedComponent<TUnk_E60678>, its D0 inlines the D2 body.
 
 class TUnk_E60718;
-struct TUnk_AEE500;  // AkGeometrySet.h: the side item a TUnk_E60AA8 keeps
 class SpatialManager;  // unit_7100AD42F0.h: the slot-3 argument of the tasks
 class SpatialNodeOwner;        // AkGeometrySet.h: the owners TUnk_B3D500::m_owners holds
 struct SpatialVisitContext;    // AkGeometrySet.h
 
-// The slot a task is scheduled through (fn_7100B3E0F0 fills it in; the task points back at it through m_slot).
-// m_value is set through the task's slot 5. (role name, not the original's)
-struct SpatialTaskSlot {
-    SpatialTaskSlot() : m_task(0), m_value(0) {}
-
-    TUnk_E60718* m_task;
-    AkUInt32 m_value;  // (role unproven; not the original's name)
-
-    void fn_7100B3E0C0();                   // marks the task 4 (cancelled, inferred) and detaches it
-    void fn_7100B3E0F0(TUnk_E60718* task);  // m_task = task
-
-    // Builds a T (pool 9) from in_args into this slot and queues it on in_pManager (SpatialManager::fn_7100B3F550)
-    // with its slot-6 priority plus ten times the manager's m_iTaskBias when m_value is set (priority 0 when the task's
-    // flag bit 0 is set); deletes it again when it cannot be queued. With a task already in the slot it only makes a
-    // waiting one (state 2) scheduled again. Answers whether a task was queued. Defined in unit_7100AD42F0.h (needs
-    // the manager). Its instances: fn_7100ADB1E0 (TUnk_E60970), fn_7100ADC2B0 (TUnk_E60838), fn_7100ADC3F0
-    // (TUnk_E607D0), fn_7100ADC530 (TUnk_E608A0), fn_7100ADC670 (TUnk_E60908), fn_7100AEE3C0
-    // (TUnk_E60B10), fn_7100B08B30 (TUnk_E60AA8); one template is inferred from their identical code. Roles read
-    // from its code; the name is not the original's.
-    template <class T, class... A>
-    bool fn_7100ADB1E0(SpatialManager* in_pManager, const A&... in_args);
-};
+// SpatialTaskSlot: in AkGeometrySet.h (SpatialNodeShape holds one per side).
 
 // An entry of TUnk_B3D500::m_objects (0x10 bytes; role name, not the original's): a counted game object.
 struct SpatialGameObjEntry {
@@ -709,7 +687,7 @@ class TUnk_E60AA8 : public TUnk_E60718 {
 public:
     // fn_7100B08B30 (SpatialTaskSlot's template) builds it from the owner entry's two shape ids, the owner's key, the
     // entry's paths and a side item of the first shape (arguments by value: all are loaded before the stores).
-    TUnk_E60AA8(SpatialShapeIDs in_ids, AkUInt64 in_ownerKey, TUnk_E604D8* in_pPaths, TUnk_AEE500* in_pSideItem)
+    TUnk_E60AA8(SpatialShapeIDs in_ids, AkUInt64 in_ownerKey, TUnk_E604D8* in_pPaths, SpatialTaskSlot* in_pSideItem)
         : m_firstShapeID(in_ids.m_firstID), m_secondShapeID(in_ids.m_secondID), m_ownerKey(in_ownerKey),
           m_pPaths(in_pPaths), m_pSideItem(in_pSideItem) {}
     // declared first: this file defines it, so the table is emitted here
@@ -727,7 +705,7 @@ public:
     TUnk_E604D8* m_pPaths;     // +0x38: the paths between the two shapes
     // +0x40: SpatialNodeShape::fn_7100AEE500's item for the owner's side of the first shape (fn_7100B08940; role
     // unproven)
-    TUnk_AEE500* m_pSideItem;
+    SpatialTaskSlot* m_pSideItem;
 };
 
 // table 0x7100E60B10, 0x38 bytes.
