@@ -6,6 +6,7 @@
 #include "unit_7100A48490.h"
 #include "unit_7100A89490.h"
 #include "unit_7100A06DD0.h"
+#include "unit_7100A5D500.h"  // TUnk_E5CD48Visitor (slot 42)
 
 // Wwise (Audiokinetic) 2024.1 node classes of unit_71009F7060 (no symbols or RTTI): known by their tables only, the
 // names are placeholders (TUnk_<table>) and the member names roles, none is the original's.
@@ -13,8 +14,7 @@
 // table 0x7100E59D90 (D2 fn_7100A02710, D0 fn_7100A029B0 traps: abstract; 0xE8 bytes): a node level directly under the
 // node root, beside TUnk_E5C258, with a child array at +0xD0. Adds slots 87 (the child count) and 88 (pure). Its
 // destructor is inline (TUnk_E59980's has it inlined; its own copy comes out with the table at the end of the unit).
-// It overrides the root's slots 11..14, 16, 18, 19 and 42 (42 not written: the walker's slot 2 is called through the
-// table, so the parameter's type is a non-final base of TUnk_E5CD48); 70 and 71 are the root's.
+// It overrides the root's slots 11..14, 16, 18, 19 and 42; 70 and 71 are the root's.
 class TUnk_E59D90 : public TUnk_A4BE10 {
 public:
     TUnk_E59D90() {}
@@ -115,6 +115,18 @@ public:
             (*it)->fn_7100A4B310(io_active, io_inactive, io_gameSyncs, in_bIsActive, in_pGameObj, in_uUpdateGameSync,
                                  in_uNewGameSyncValue);
         }
+    }
+    // Slot 42 (fn_71009F8A00, also in TUnk_E59980's and TUnk_E59408's tables): the walker's slot 2 on each child,
+    // stopping at the first answer other than AK_Success.
+    AKRESULT fn_7100A4CE70(TUnk_E5CD48Visitor* in_pWalker) override {
+        TUnk_A4BE10** it = m_children.m_items;
+        while (it != m_children.m_items + m_children.m_length) {
+            AKRESULT eResult = in_pWalker->fn_7100A5E250(*it++);
+            if (eResult != AK_Success) {
+                return eResult;
+            }
+        }
+        return AK_Success;
     }
     virtual AkUInt32 fn_7100A029A0() { return m_children.m_length; }  // slot 87
     // Slot 88: whether in_pChild may be added (AK_Success; slot 11 adds it only then; named after TUnk_E59980's

@@ -126,7 +126,7 @@ public:
     virtual AKRESULT fn_7100A5E250(TUnk_A4BE10* in_pNode) = 0;
     virtual AKRESULT fn_7100A5E290(TUnk_A4BE10* in_pNode) = 0;
     virtual AKRESULT fn_7100A5E2E0(AkUInt32 in_id) = 0;
-    virtual void fn_7100A5E460() = 0;
+    virtual AKRESULT fn_7100A5E460(AkInt32 in_iGroupType, AkUInt32 in_uGroupID, AkUInt32 in_uKey, AkUInt32 in_uNodeID) = 0;
     virtual bool fn_7100A5F1E0() = 0;
 };
 
@@ -149,7 +149,10 @@ public:
     AKRESULT fn_7100A5E290(TUnk_A4BE10* in_pNode) override;
     // Slot 4: slot 2 on the node of id in_id (the engine index's node entry; AK_IDNotFound without one).
     AKRESULT fn_7100A5E2E0(AkUInt32 in_id) override;
-    void fn_7100A5E460() override;
+    // Slot 5: fn_7100A5E780(in_iGroupType, in_uGroupID) first, then works on the node in_uNodeID under in_uKey (0x320
+    // bytes, not written). TUnk_E55600's slots 42/43 pass their first argument's type != 2, its group, then a key and
+    // node of its tree's one level (w1..w4 at their calls; AK_Success = go on).
+    AKRESULT fn_7100A5E460(AkInt32 in_iGroupType, AkUInt32 in_uGroupID, AkUInt32 in_uKey, AkUInt32 in_uNodeID) override;
     bool fn_7100A5F1E0() override;  // the owner's flag at +0x8
     virtual ~TUnk_E5CD48();
 

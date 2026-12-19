@@ -1076,7 +1076,9 @@ public:
     // 42 answers AK_Success.
     virtual AKRESULT fn_7100A4CE60(TUnk_E5CD48Visitor* in_pWalker);
     virtual AKRESULT fn_7100A4CE70(TUnk_E5CD48Visitor* in_pWalker);
-    virtual AkUInt32 fn_7100A4CE80();  // 2
+    // Slot 43: AK_Fail (2) here. TUnk_E55600's override (fn_710097E580) takes the walker and an id (x1, w2) and runs the
+    // walker's slot 5 on the decision tree's node of that key, so the slot takes them too.
+    virtual AKRESULT fn_7100A4CE80(TUnk_E5CD48Visitor* in_pWalker, AkUInt32 in_uKey);
     // Slots 44/45: slot 7 (fn_7100A4C490) runs them before and after it changes the parent; empty in every known
     // table.
     virtual void fn_7100A4CC40(TUnk_A4C490Change* io_pChange);
@@ -1292,6 +1294,9 @@ public:
     // true when one answers true (inferred the SDK's CAkParameterNodeBase::GetStateSyncTypes; fn_710097D760 calls it
     // with false).
     bool fn_7100A51F40(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids, bool in_bBusChecked);
+    // fn_7100A51F40's first two steps (this node, then its output bus), without the parents: true when one answers
+    // true (unit_71009827E0, not written; TUnk_E551D8::fn_710097D760 asks each child; role from the body).
+    bool fn_7100984100(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids);
     // Property 0x41 (60 when unset) of the first node up the parents that has m_bOverrideProp41 set (or of the top
     // node) into out_value; that node's m_bProp41Flag.
     bool fn_7100A53000(AkInt32& out_value);

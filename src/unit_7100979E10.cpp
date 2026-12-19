@@ -1,6 +1,7 @@
 #include "unit_7100979E10.h"
 #include "AK/SoundEngine/unit_710098CF00.h"  // TUnk_E56BF8
 #include "unit_710097EF80.h"  // TUnk_97EF00
+#include "unit_7100A5D500.h"  // TUnk_E5CD48Visitor
 
 #include "AK/SoundEngine/Common/AkBankReadHelpers.h"
 
@@ -329,6 +330,18 @@ AkInt32 TUnk_E551D8::fn_710097D600(AkInt32 in_iPosition) {
     return in_iPosition;
 }
 
+bool TUnk_E551D8::fn_710097D760(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids) {
+    for (TUnk_A4BE10** it = m_children.m_items; it != m_children.m_items + m_children.m_length; ++it) {
+        if ((*it)->fn_7100984100(in_id, io_ids)) {
+            return true;
+        }
+    }
+    return fn_7100A51F40(in_id, io_ids, false);
+}
+
+// fn_710097D840: out of line, called by fn_710097C680 (the segment's item list; not written yet).
+template bool AkNodeArray<AkNodeOwnedBlockItem>::GrowArray(AkUInt32 in_uGrowBy);
+
 AkUInt32 TUnk_E551D8::fn_7100A083C0() {
     return 3;
 }
@@ -437,6 +450,24 @@ void TUnk_E55600::fn_710097E280(TUnk_E55BC0* in_pCtx) {
         m_contexts.EraseSwap(it);
         in_pCtx->fn_7100973740();
     }
+}
+
+AKRESULT TUnk_E55600::fn_7100A4CE80(TUnk_E5CD48Visitor* in_pWalker, AkUInt32 in_uKey) {
+    AkStateMap<AkUInt32, AkUInt32> nodes;
+    if (!m_aux.fn_7100A07E20(nodes)) {
+        return AK_InsufficientMemory;
+    }
+    TUnk_SwitchArg arg = firstArgument();
+    AkInt32 iGroupType = arg.m_eGroupType != 2;
+    AKRESULT eResult = AK_Success;
+    for (AkStateMap<AkUInt32, AkUInt32>::Iterator it = nodes.Begin(); it != nodes.End(); ++it) {
+        if ((*it).key == in_uKey) {
+            eResult = in_pWalker->fn_7100A5E460(iGroupType, arg.m_groupID, in_uKey, (*it).item);
+            break;
+        }
+    }
+    nodes.Term();
+    return eResult;
 }
 
 AkUInt32 TUnk_E55600::fn_7100A083C0() {

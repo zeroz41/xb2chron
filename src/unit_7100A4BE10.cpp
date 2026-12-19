@@ -268,8 +268,8 @@ AKRESULT TUnk_A4BE10::fn_7100A4CE70(TUnk_E5CD48Visitor* in_pWalker) {
     return AK_Success;
 }
 
-AkUInt32 TUnk_A4BE10::fn_7100A4CE80() {
-    return 2;
+AKRESULT TUnk_A4BE10::fn_7100A4CE80(TUnk_E5CD48Visitor* in_pWalker, AkUInt32 in_uKey) {
+    return AK_Fail;
 }
 
 void TUnk_A4BE10::fn_7100A4CE90(const TUnk_9FA500Record& in_params, const TUnk_A4CE90Scope& in_scope,

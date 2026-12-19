@@ -284,9 +284,10 @@ private:
 // its exit (fn_710097D3E0 hands the names of the items between the first and the last to the user cue callback;
 // inferred: the SDK's AkMusicMarkerWwise). Role names, not the original's.
 struct AkNodeOwnedBlockItem {
-    AkUInt32 m_id;         // the name is not the original's
-    AkUInt32 m_uPosition;  // fn_710097D390/D3A0/D3C0 measure between items with it (the name is not the original's)
-    char* m_pszName;       // the name is not the original's
+    // Built zeroed (fn_710097C680's AddLast and the GrowArray copy, fn_710097D840, store 16 zero bytes first).
+    AkUInt32 m_id = 0;         // the name is not the original's
+    AkUInt32 m_uPosition = 0;  // fn_710097D390/D3A0/D3C0 measure between items with it (the name is not the original's)
+    char* m_pszName = 0;       // the name is not the original's
 
     ~AkNodeOwnedBlockItem() {
         if (m_pszName) {
@@ -319,6 +320,9 @@ public:
     // The position (from the first item's) of the item but the last closest to in_iPosition, in_iPosition when there
     // is none (fn_710098D8F0 and fn_710098DAE0 call it; role unproven).
     AkInt32 fn_710097D600(AkInt32 in_iPosition);
+    // fn_7100984100 on each child until one answers true, else fn_7100A51F40 on this node (caller fn_71009731E0;
+    // placed with this class by its address among the segment's code; role from the body).
+    bool fn_710097D760(AkUInt32 in_id, AkNodeArray<AkUInt32>& io_ids);
     // The bars, beats and grid lines of the node's timing that start in the range (clipped to 0 and to the item
     // span; fn_7100971D80 calls it; inferred: the SDK's GetNumMusicGridInRange).
     void fn_710097D4C0(AkInt32 in_iStartTime, AkUInt32 in_uRangeSize, AkUInt32& out_uNumBars, AkUInt32& out_uNumBeats,
@@ -454,6 +458,18 @@ public:
     // same, then has each context rebuild its monitors (0x27C bytes, not written: 9 words in the lane's wip; inferred
     // the SDK's SetArguments).
     AKRESULT fn_710097DC40(AkUInt32* in_pGroups, AkUInt8* in_pGroupTypes, AkUInt32 in_uDepth);
+    // Slot 42 (fn_710097E3A0, not written: 5 words of register choice apart): with the walker's slot 6 and a one-level
+    // tree, the walker's slot 4 (key 0) or slot 5 (with firstArgument()'s group) on each node of the tree, else its slot 2
+    // on each child (TUnk_E54528's, inlined).
+    // The first switch argument, {0, 8} without one (slots 42/43 copy it as one 8-byte value: a by-value return).
+    TUnk_SwitchArg firstArgument() const {
+        if (m_pArguments && m_uArgumentCount) {
+            return m_pArguments[0];
+        }
+        return TUnk_SwitchArg();
+    }
+    // Slot 43 (fn_710097E580): the walker's slot 5 on the tree's node of key in_uKey (AK_Success without one).
+    AKRESULT fn_7100A4CE80(TUnk_E5CD48Visitor* in_pWalker, AkUInt32 in_uKey) override;
     // Slot 92 (fn_710097E060, not written): a TUnk_E55BC0 context, kept in m_contexts.
     TUnk_E54930* fn_710097A540(TUnk_E565A0* in_pParent, TUnk_A70410* in_pGameObj,
                                TUnk_E57C70Source& in_rUserParams) override;
