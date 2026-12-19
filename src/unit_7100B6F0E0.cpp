@@ -2,6 +2,7 @@
 #include "unit_7100B6F0E0.h"
 #include <algorithm>
 #include <new>
+#include <string.h>
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_7100B6EB00.h"
 
@@ -49,6 +50,16 @@ alignas(TUnk_MallocHeap) static unsigned char s_mallocHeapStorage[sizeof(TUnk_Ma
 static TUnk_MallocHeap* s_pMallocHeap;
 TUnk_MallocSizeClassTable g_mallocSizeClasses;
 
+// Takes a lock, trying 2001 times before it waits
+static void lockSpinning(nn::os::Mutex& io_mutex) {
+    for (int i = 0; i < 2001; i++) {
+        if (io_mutex.TryLock()) {
+            return;
+        }
+    }
+    io_mutex.Lock();
+}
+
 static TUnk_MallocHeap& mallocHeap() {
     return *reinterpret_cast<TUnk_MallocHeap*>(s_mallocHeapStorage);
 }
@@ -57,6 +68,21 @@ void fn_7100B78ED0(unsigned long in_size, bool in_tagged, bool in_option) {
     TUnk_MallocHeap* heap = new (s_mallocHeapStorage) TUnk_MallocHeap;
     s_pMallocHeap = heap;
     heap->fn_7100B78F80(in_size, in_tagged, in_option);
+}
+
+void TUnk_MallocHeap::fn_7100B78F80(unsigned long in_size, bool in_tagged, bool in_option) {
+    g_mallocSizeClasses = fn_7100B7A780();
+    nn::os::IsVirtualAddressMemoryEnabled();
+    m_option = in_option;
+    m_tagged = in_tagged;
+    if (fn_7100B7BDA0(&m_region.m_base, in_size)) {
+        __atomic_store_n(&m_region.m_used, 0, __ATOMIC_SEQ_CST);
+        m_region.m_size = in_size;
+    }
+    m_small.fn_7100B7A520(&m_region);
+    m_large.init(&m_region);
+    m_capacity = fn_7100B7BE90();
+    __atomic_store_n(&m_inUse, 0, __ATOMIC_SEQ_CST);
 }
 
 void fn_7100B79170(int in_kind, void (*in_pCallback)()) {
@@ -153,19 +179,27 @@ bool TUnk_E61B80::fn_7100B79EB0(unsigned long in_address) {
     return true;
 }
 
+void TUnk_E61B60::fn_7100B7A520(TUnk_MallocRegion* io_pRegion) {
+    m_head = io_pRegion->take(0x100020000, 0x10000);
+    m_pPageMap = reinterpret_cast<unsigned short*>(m_head.allocate(0x20000));
+    m_pageArea = io_pRegion->take(0x180000, 0x10000);
+    m_pageCount = 0;
+    m_pPages = reinterpret_cast<TUnk_MallocPage*>(m_pageArea.m_base);
+    memset(m_pPageMap, 0, 0x20000);
+    __atomic_store_n(&m_committedBytes, 0, __ATOMIC_SEQ_CST);
+    for (int i = 0; i < 22; i++) {
+        m_bins[i].m_lanes[0].m_pPage = nullptr;
+        m_bins[i].m_lanes[1].m_pPage = nullptr;
+        m_bins[i].m_pFreed = nullptr;
+    }
+    for (int i = 0; i < 4; i++) {
+        m_pFreePages[i] = nullptr;
+    }
+}
+
 TUnk_E61B80::~TUnk_E61B80() {}
 
 TUnk_E61B60::~TUnk_E61B60() {}
-
-// Takes a lock, trying 2001 times before it waits
-static void lockSpinning(nn::os::Mutex& io_mutex) {
-    for (int i = 0; i < 2001; i++) {
-        if (io_mutex.TryLock()) {
-            return;
-        }
-    }
-    io_mutex.Lock();
-}
 
 unsigned long TUnk_E61B60::fn_7100B7B6A0() {
     unsigned long returned = 0;
@@ -193,8 +227,7 @@ unsigned long TUnk_E61B60::fn_7100B7B6A0() {
         unsigned int pageCount = g_mallocSizeClasses.m_classes[page->m_classIndex].m_pageCount;
         lockSpinning(m_pageMutex);
         TUnk_MallocPage* first = m_pFreePages[pageCount - 1];
-        page->m_state = 2;
-        page->m_flag = 0;
+        page->m_flags = 2;
         page->m_pNext = first;
         m_pFreePages[pageCount - 1] = page;
         m_pageMutex.Unlock();

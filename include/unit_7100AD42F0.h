@@ -1020,24 +1020,11 @@ public:
     SpatialPairArray* m_pArray;   // +0x10
 };
 
-// A rotation as a quaternion: the scalar part first (fn_7100ADF6D0 computes W*W - (X*X + Y*Y + Z*Z); role name,
-// not the original's; inferred: the SDK's AkQuaternion).
-struct SpatialQuat {
-    AkReal32 W;
-    AkReal32 X;
-    AkReal32 Y;
-    AkReal32 Z;
-};
-// A placement: rotation, 64-bit position and per-axis scale (role names, not the original's; read by the helpers of
-// TUnk_ADF580 and fn_7100B00860; the transform subobject at +0x10 is passed to fn_7100B00860).
+// What precedes a placement (SpatialTransform, AkGeometrySet.h) in a placed object (role names, not the original's;
+// read by the helpers of TUnk_ADF580 and fn_7100B00860; the transform subobject at +0x10 is passed to fn_7100B00860).
 struct SpatialTransformHeader {
     AkUInt8 pad_0[0x8];
     TUnk_B1F1B0* m_pGeometry;  // +0x8: checked by fn_7100B00830 (not the original's name)
-};
-struct SpatialTransform {
-    SpatialQuat m_rotation;
-    SpatialVec3d m_position;
-    SpatialVec3f m_scale;
 };
 struct SpatialScaledTransform : public SpatialTransformHeader, public SpatialTransform {};
 // A 16-byte value passed by value to fn_7100B4BDF0 / fn_7100B51460 (copied whole), whose second word is a placement;

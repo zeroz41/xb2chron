@@ -14,6 +14,8 @@ void fn_7100B7BE80(unsigned long in_base);  // frees an address region
 unsigned long fn_7100B7BE90();               // the probed size (0 until a probe failed after some pages)
 void fn_7100B7BEA0(unsigned long in_a, bool in_b);  // empty in Switch 2 (fn_7100B791E0 passes 0, true)
 bool fn_7100B7C4D0(unsigned long in_address, unsigned long in_size);  // returns pages, refilling the reserve
+// backs in_size bytes of pages at in_address (the small arena's page map and pages: fn_7100B7A520, fn_7100B7AEC0)
+bool fn_7100B7BEC0(unsigned long in_address, unsigned long in_size);
 void fn_7100B7C620(void (*in_pCallback)());  // installs the callback and makes the reserve region
 void fn_7100B7C760();  // clears the callback and releases the reserve region
 

@@ -248,6 +248,7 @@ Result AllocateAddressRegion(unsigned long* pOutAddress, unsigned long size);
 Result FreeAddressRegion(unsigned long address);
 Result AllocateMemoryPages(unsigned long address, unsigned long size);
 Result FreeMemoryPages(unsigned long address, unsigned long size);
+bool IsVirtualAddressMemoryEnabled();
 void InitializeMutex(MutexType* mutex, bool recursive, int lockLevel);
 void FinalizeMutex(MutexType* mutex);
 void LockMutex(MutexType* mutex);

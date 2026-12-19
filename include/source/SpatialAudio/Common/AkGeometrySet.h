@@ -1332,8 +1332,24 @@ struct SpatialEdgeFrame {
 // One side of a SpatialNodeShape (0x3B8 bytes; TUnk_<constructor>: no table, role unknown, the names are not the
 // original's). fn_7100AEDA30 builds it: four edges (TUnk_E604B8, their ids fixed), eight SpatialEdgeFrame from
 // +0x1A0, then pointers at +0x3A0 / +0x3A8 / +0x3B0.
-// The transform a side reads through +0x3A0 (not laid out yet; TUnk_<user>, the name is not the original's).
-struct TUnk_AEAD30Transform;
+// A rotation as a quaternion: the scalar part first (fn_7100ADF6D0 computes W*W - (X*X + Y*Y + Z*Z); role name,
+// not the original's; inferred: the SDK's AkQuaternion).
+struct SpatialQuat {
+    AkReal32 W;
+    AkReal32 X;
+    AkReal32 Y;
+    AkReal32 Z;
+};
+// A placement: rotation, 64-bit position and per-axis scale (role names, not the original's; read by the helpers of
+// TUnk_ADF580 and fn_7100B00860, and SpatialItemEntry::m_transform).
+struct SpatialTransform {
+    SpatialQuat m_rotation;
+    SpatialVec3d m_position;
+    SpatialVec3f m_scale;
+};
+
+struct SpatialItemEntry;
+struct SpatialNodeShape;
 struct TUnk_AEDA30 {
     // fn_7100AEDA30 (SpatialNodeShape::fn_7100AEDBD0 also rebuilds a detached side with it).
     TUnk_AEDA30();
@@ -1344,12 +1360,19 @@ struct TUnk_AEDA30 {
     // read from SpatialNodeShape::fn_7100AEBD50, which projects onto them).
     SpatialVec3d fn_7100AEAEB0();
     SpatialVec3d fn_7100AEB000();
+    // Attaches the side to in_pEntry for in_pShape (fn_7100AE1480); on success ids its edges from in_pShape's m_id
+    // with in_value and the edge index and hands them in_pShape's m_fEdgeValue, else detaches the side again
+    // (SpatialNodeShape::fn_7100AEDBD0 calls it; roles read from the code).
+    AKRESULT fn_7100AEABD0(SpatialNodeShape* in_pShape, AkUInt32 in_value, SpatialItemEntry* in_pEntry,
+                           const void* in_pSource);
 
     TUnk_E604B8 m_edges[4];           // +0x0 (role read from fn_7100AEAD30)
     SpatialEdgeFrame m_frames[8];     // +0x1A0: two per edge (fn_7100AEABD0; role unproven)
-    // +0x3A0: the transform fn_7100AEAD30 / fn_7100AEAEB0 apply (rotation floats +0x10, position doubles +0x20, scale
-    // floats +0x38); the side is unused while it is null (role read from the code, not the original's name)
-    const TUnk_AEAD30Transform* m_pTransform;
+    // +0x3A0: the item entry the side belongs to (fn_7100AEABD0 passes it as this to SpatialItemEntry::fn_7100AE1480 /
+    // fn_7100AE1BC0 / fn_7100AE1F80 and copies its m_geometryID to the edges); fn_7100AEAD30 / fn_7100AEAEB0 apply its
+    // transform (rotation floats +0x10, position doubles +0x20, scale floats +0x38); the side is unused while it is
+    // null (role read from the code, not the original's name)
+    SpatialItemEntry* m_pTransform;
     // +0x3A8: what the side belongs to (only compared: fn_7100AEEC30 against TUnk_B29510::m_pSource; type unknown,
     // role unproven, the name is not the original's)
     const void* m_pSource;
@@ -2063,21 +2086,54 @@ struct TUnk_AE1480Item {
     AkUInt32 m_key;                       // +0x18
 };
 
+// A point of SpatialItemEntry::m_points (fn_7100AE2EA0 fills the array) (0x18 bytes: three doubles it stores together;
+// built as three zeros when fn_7100AE9200 grows the array, unlike SpatialVec3d members, which constructors leave
+// alone: TUnk_E606A0::m_position). Named after that function; the names are not the original's.
+struct TUnk_AE9200Point {
+    TUnk_AE9200Point() : X(0.0), Y(0.0), Z(0.0) {}
+
+    double X;
+    double Y;
+    double Z;
+};
+
 struct SpatialItemEntry {
     void fn_7100AE0320();  // unit_7100ADFE40 (0x208 bytes, not written; fn_7100B2D340 runs it on every entry)
     // unit_7100ADFE40 (0x44C bytes, not written; fn_7100B2D420 runs it on every entry for a side with a transform)
     void fn_7100AE0A20(const TUnk_AEDA30* in_pSide);
     void fn_7100AE2160();  // unit_7100ADFE40 (0x174 bytes; fn_7100B2D840 runs it on the entries of an id)
+    // Adds in_pSide of in_pShape to the entry (m_shapeMap; TUnk_AEDA30::fn_7100AEABD0 detaches the side again unless
+    // it answers AK_Success); unit_7100ADFE40, not written.
+    AKRESULT fn_7100AE1480(SpatialNodeShape* in_pShape, TUnk_AEDA30* in_pSide);
+    // Removes in_pSide of in_pShape (TUnk_AEDA30::fn_7100AEABD0's detach, before fn_7100AE1F80); unit_7100ADFE40, not
+    // written.
+    void fn_7100AE1BC0(SpatialNodeShape* in_pShape, TUnk_AEDA30* in_pSide);
+    // The detach's second step: takes in_pSide out of the entry (fn_7100AE6620 / fn_7100AE7080 on its tree) and hands
+    // it to SpatialItemB8::fn_7100B2D420 and TUnk_ADE120::fn_7100ADE220; unit_7100ADFE40, not written.
+    void fn_7100AE1F80(TUnk_AEDA30* in_pSide);
+    // The mean direction from in_point to m_points, each weighted by 1 / max(distance, the point radius) and
+    // shortened inside that radius (out_dir), and 1 - |sum|^2 / (sum of weights)^2 as its spread (out_spread);
+    // false without points or weight (fn_7100B05720 calls it; roles read from its code, unit_7100ADFE40).
+    bool fn_7100AE3600(SpatialVec3d in_point, SpatialVec3f& out_dir, float& out_spread);
 
     unsigned long long m_key;  // the hash list key (the name is not the original's)
     // +0x8: the id fn_7100B2D220 / fn_7100B2D340 / fn_7100B2D840 select entries by: the SpatialManager::fn_7100B13DA0
     // id (message 9; inferred the geometry set the entry uses, the name is not the original's)
     unsigned long long m_geometryID;
-    unsigned char pad_10[0x50];
+    // +0x10: where the entry is placed (TUnk_AEDA30::fn_7100AEAD30 maps its side's points with it; the name is not
+    // the original's)
+    SpatialTransform m_transform;
+    unsigned char pad_48[0x18];
     TUnk_AE3D00<TUnk_AE1480Item> m_shapeMap;   // +0x60 (the name is not the original's)
     unsigned char pad_78[0x18];
     AkPoolArray<SpatialNodeShape*, 9> m_shapes;  // +0x90 (the name is not the original's)
-    unsigned char pad_A0[0x88];
+    unsigned char pad_A0[0x30];
+    // +0xD0: points fn_7100AE2EA0 adds and fn_7100AE3600 averages directions to (the name is not the original's)
+    AkPoolArray<TUnk_AE9200Point, 10> m_points;
+    // +0xE0: fn_7100AE3600 shares it over the points as the volume of one sphere per point (cbrtf of
+    // m_volume / count * 3 / (4 pi)); role unproven, the name is not the original's
+    double m_volume;
+    unsigned char pad_E8[0x40];
     bool m_bEnabled;  // +0x128: SpatialNodeOwner::fn_7100B01820 answers it (role unproven; not the original's name)
     unsigned char pad_129[0x7];
     SpatialItemEntry* m_pNextItem;  // +0x130: the hash list link (the name is not the original's)

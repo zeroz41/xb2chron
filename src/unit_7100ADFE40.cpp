@@ -297,6 +297,36 @@ bool TUnk_E605B8_Item::fn_7100AE3790(const SpatialVec3d& in_point) {
     return fn_7100AE37C0(in_point, bUnused);
 }
 
+AKRESULT TUnk_AEDA30::fn_7100AEABD0(SpatialNodeShape* in_pShape, AkUInt32 in_value, SpatialItemEntry* in_pEntry,
+                                    const void* in_pSource) {
+    m_pTransform = in_pEntry;
+    m_pSource = in_pSource;
+    AKRESULT res = in_pEntry->fn_7100AE1480(in_pShape, this);
+    if (res == AK_Success) {
+        for (AkUInt32 i = 0; i < 4; ++i) {
+            TUnk_E604B8& edge = m_edges[i];
+            edge.fn_7100AF0020(in_pShape->m_id, in_value, i);
+            AkUInt64 geometryID = m_pTransform->m_geometryID;
+            m_frames[i * 2].m_pEdge = &edge;
+            m_frames[i * 2 + 1].m_pEdge = &edge;
+            edge.m_geometryID = geometryID;
+        }
+        AkReal32 fEdgeValue = in_pShape->m_fEdgeValue;
+        for (AkUInt32 i = 0; i < 4; ++i) {
+            m_edges[i].m_fShapeValue = fEdgeValue;
+        }
+    } else if (m_pTransform) {
+        m_pTransform->fn_7100AE1BC0(in_pShape, this);
+        m_pTransform->fn_7100AE1F80(this);
+        for (AkUInt32 i = 0; i < 4; ++i) {
+            m_edges[i].m_geometryID = 0;
+        }
+        m_pTransform = NULL;
+        m_pSource = NULL;
+    }
+    return res;
+}
+
 void SpatialNodeShape::fn_7100AEB290(const TUnk_AEB290Params& in_params) {
     m_center = in_params.GetPosition();
     SpatialVec3f front = in_params.m_front;

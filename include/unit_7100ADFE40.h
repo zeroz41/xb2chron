@@ -4,6 +4,8 @@
 #include "source/SpatialAudio/Common/AkGeometrySet.h"
 #include "unit_7100B49580.h"  // TUnk_E60BB0 (SpatialPathSet::Reset)
 #include "unit_7100AD42F0.h"  // SpatialPairStore
+#include <float.h>  // FLT_EPSILON
+#include <cmath>    // cbrt(float)
 
 // Wwise (Audiokinetic) spatial-audio code between unit_7100ADA550 and TUnk_E604B8.cpp, with no symbols, RTTI or
 // donor: the SpatialNodeShape queries (fn_7100AEC640..fn_7100AECC90), the 0x7100E60618 box tree's out-of-line
@@ -21,17 +23,6 @@ public:
 private:
     AkUInt8 pad_0[0xA0];
     AkUInt64 m_ownerKey;  // +0xA0: a SpatialNodeOwner's m_key (role unproven)
-};
-
-// A point of the array fn_7100AE2EA0 fills at +0xD0 of its object (0x18 bytes: three doubles it stores together;
-// built as three zeros when fn_7100AE9200 grows the array, unlike SpatialVec3d members, which constructors leave
-// alone: TUnk_E606A0::m_position). Named after that function; the names are not the original's.
-struct TUnk_AE9200Point {
-    TUnk_AE9200Point() : X(0.0), Y(0.0), Z(0.0) {}
-
-    double X;
-    double Y;
-    double Z;
 };
 
 // An item of TUnk_AE22E0's id table (0x20 bytes): a pointer and a count stored for an id, the next item before the id
