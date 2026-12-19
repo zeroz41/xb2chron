@@ -311,8 +311,8 @@ public:
     bool fn_710098B880() override;  // slot 28
     void fn_710098B8C0(AkInt64 in_iTime) override;  // slot 29: fn_7100981420
     void fn_710098B4D0() override;  // slot 30: fn_710097FA40
-    AKRESULT fn_7100978600(AkInt32& io_iSeekTime) override;      // slot 31: fn_7100981E90
-    AKRESULT fn_7100978610(AkReal32& io_fSeekPercent) override;  // slot 32: fn_7100981F90 (wip: 2 words of scheduling)
+    AKRESULT fn_7100978600(AkInt32& io_iSeekTime, bool in_bSnap) override;      // slot 31: fn_7100981E90
+    AKRESULT fn_7100978610(AkReal32& io_fSeekPercent, bool in_bSnap) override;  // slot 32: fn_7100981F90 (wip: 2 words of scheduling)
 
     // The switch the node's decision tree picks for the monitors' values (fn_7100A07BB0 over a stack copy; not written).
     AkUInt32 fn_710097FB40();

@@ -13,11 +13,11 @@
 // The Opus decoder unit (codec ids 19 and 20, AKCODECID_AKOPUS / AKCODECID_AKOPUS_WEM in the SDK's AkTypes.h). Its
 // two codec descriptors hold these factories; each allocates (pool 5) and constructs one object.
 // Opus source decoder (0xC8 bytes, constructed by fn_7100992050 over the context); file and bank source factory.
-IAkSoftwareCodec* fn_7100990860(void* in_pCtx);
+IAkSoftwareCodec* fn_7100990860(TUnk_E5BE80* in_pCtx);
 // File codec object (8 bytes: vtable lbl_7100E56FC8 + 0x10 only).
 IAkFileCodec* fn_71009908A0();
 // The second codec's source decoder factory.
-IAkSoftwareCodec* fn_71009908E0(void* in_pCtx);
+IAkSoftwareCodec* fn_71009908E0(TUnk_E5BE80* in_pCtx);
 // The second codec's file codec object.
 IAkFileCodec* fn_7100990930();
 
@@ -72,10 +72,23 @@ public:
     AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
     TUnk_E54108* fn_710097EED0() override;                // slot 27: the node
     // Slot 33 (fn_710098DB80): the base's timing of the current item, over a window made with true.
+    // Slot 31 (fn_710098D8F0): to in_iSeekTime ms (no earlier than the segment's pre-entry), snapped to the segment's
+    // grid with the snapped time written back when asked; then fn_710098D9E0.
+    AKRESULT fn_7100978600(AkInt32& io_iSeekTime, bool in_bSnap) override;
+    // Slot 32 (fn_710098DAE0): to a fraction of the segment's duration, snapped likewise; then fn_710098D9E0.
+    AKRESULT fn_7100978610(AkReal32& io_fSeekPercent, bool in_bSnap) override;
     AKRESULT fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo) override;
     bool fn_710098DCB0() override;                         // slot 34: true
 
 private:
+    // Plays the segment from in_iPosition for in_pGameObj (not written: calls slot 23 with eight arguments, which the
+    // base declares without any); the offset it starts at goes to *out_pOffset. AK_Success when it plays.
+    AKRESULT fn_710098D7B0(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams, AkInt32 in_iPosition,
+                           AkInt32* out_pOffset);
+    // Restarts the context at in_iPosition (the tail of slots 31/32): stops the children and the chain, replays
+    // through fn_710098D7B0, else stops itself. AK_Fail once stopping.
+    AKRESULT fn_710098D9E0(AkInt32 in_iPosition);
+
     TUnk_E551D8* m_pNode;  // +0x90: referenced while the context lives (the name is not the original's)
 };
 

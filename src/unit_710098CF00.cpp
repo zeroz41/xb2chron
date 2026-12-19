@@ -3,6 +3,8 @@
 #include "ogg/ogg.h"
 #include "unit_7100971C80.h"  // TUnk_971F40 (m_pShared's time and speed)
 #include "unit_71009F6DB0.h"  // TUnk_9FA500Record (slot 46's parameters)
+#include "unit_7100971350.h"  // SamplesToMs
+#include "unit_7100990A50.h"  // TUnk_E56E60 (the Opus source)
 
 // lbl_7100E8FFA8 / lbl_7100E8FFC8; lbl_71011CA338 / lbl_71011CA3A8 (the names are not the original's).
 AkCodecDescriptor AkOpusCodecDescriptor = {fn_7100990860, fn_7100990860, fn_71009908A0, NULL};
@@ -83,6 +85,54 @@ TUnk_E568C8::~TUnk_E568C8() {
         m_pNode->fn_7100975C30();
         m_pNode->Release();
     }
+}
+
+AKRESULT TUnk_E568C8::fn_710098D740(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rUserParams) {
+    AKRESULT eResult = fn_7100978530(in_pGameObj, in_rUserParams);
+    if (eResult == AK_Success) {
+        AkInt32 iOffset;
+        eResult = fn_710098D7B0(in_pGameObj, in_rUserParams, -m_pNode->fn_710097D390(), &iOffset);
+        m_uOffset = iOffset;
+    }
+    return eResult;
+}
+
+AKRESULT TUnk_E568C8::fn_7100978600(AkInt32& io_iSeekTime, bool in_bSnap) {
+    AkInt32 iPosition = (AkInt32)((AkInt64)io_iSeekTime * g_uSampleRate / 1000);
+    if (iPosition < -(AkInt32)m_pNode->fn_710097D390()) {
+        iPosition = -(AkInt32)m_pNode->fn_710097D390();  // no earlier than the pre-entry (read again)
+    }
+    if (in_bSnap) {
+        iPosition = m_pNode->fn_710097D600(iPosition);
+        io_iSeekTime = SamplesToMs(iPosition);
+    }
+    return fn_710098D9E0(iPosition);
+}
+
+AKRESULT TUnk_E568C8::fn_710098D9E0(AkInt32 in_iPosition) {
+    if (state() & 0xE) {
+        return AK_Fail;
+    }
+    AddRef();
+    TUnk_E54098* pChild = m_pFirstChild;
+    while (pChild) {
+        TUnk_E54098* pNext = pChild->m_pNextSibling;
+        static_cast<TUnk_E53FC0*>(pChild)->fn_7100974030();
+        pChild = pNext;
+    }
+    fn_710098B040();
+    AkInt32 iOffset;
+    AKRESULT eResult = fn_710098D7B0(m_pShared->m_pGameObj, m_pShared->m_params, in_iPosition, &iOffset);
+    if (eResult == AK_Success) {
+        m_uOffset = m_pShared->m_iTime - globalOffset() + iOffset;
+    } else {
+        TUnk_CtxTransition trans;
+        trans.m_iTime = 0;
+        trans.m_eCurve = 4;
+        fn_7100973EC0(&trans, 0);
+    }
+    fn_7100973740();
+    return eResult;
 }
 
 AkUInt32 TUnk_E568C8::fn_710097EEE0(AkUInt32 in_uValue) {
@@ -340,6 +390,10 @@ void TUnk_E56D68::fn_710097F0E0(TUnk_SwitchArg in_arg, TUnk_SwitchRtpcKey* in_pK
     m_uSwitch = *in_pValue;
     fn_7100990400();
     m_pCtx->fn_710098C400(this);
+}
+
+IAkSoftwareCodec* fn_7100990860(TUnk_E5BE80* in_pCtx) {
+    return AkNew(5, TUnk_E56E60(in_pCtx));
 }
 
 IAkFileCodec* fn_71009908A0() {

@@ -83,7 +83,7 @@ __attribute__((noinline)) AKRESULT fn_7100A0D640(AK::IAkPluginMemAlloc* in_pAllo
     return AK_Success;
 }
 
-IAkSoftwareCodec* fn_7100A0D700(void* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in_codecKey) {
+IAkSoftwareCodec* fn_7100A0D700(TUnk_E5BE80* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in_codecKey) {
     AkCodecDescriptor* pDesc = g_registeredCodecs.Exists(in_codecKey);
     if (pDesc) {
         return (in_uSrcType == 1 ? pDesc->pFileSrcCreateFunc : pDesc->pBankSrcCreateFunc)(in_pCtx);

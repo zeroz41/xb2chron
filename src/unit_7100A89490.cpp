@@ -295,5 +295,24 @@ void fn_7100A8B220() {}
 
 TUnk_SwitchRtpcKey* TUnk_E5E3F8::fn_710097F0C0() { return &m_key; }
 
+AkUInt32* TUnk_PinnedIdArray::fn_7100A8C280(AkUInt32 in_uIndex) {
+    AkUInt32 cItems = m_length;
+    if (cItems >= m_reserved) {
+        if (!GrowArray()) {
+            return 0;
+        }
+    }
+    if (cItems < m_reserved) {
+        if (in_uIndex < m_length) {
+            AKPLATFORM::AkMemMove(m_items + in_uIndex + 1, m_items + in_uIndex,
+                                  (m_length - in_uIndex) * sizeof(AkUInt32));
+        }
+        ++m_length;
+        return m_items + in_uIndex;
+    }
+    return 0;
+}
+
+
 CAkLock TUnk_E5E3F8::s_lock;
 TUnk_SwitchWatcherList TUnk_E5E3F8::s_watchers;

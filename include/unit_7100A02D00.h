@@ -649,7 +649,7 @@ extern AkStateMap<AkUInt32, AkCodecDescriptor> g_registeredCodecs;
 PluginFactoryRecord* fn_7100A0D900(AkUInt32 in_pluginKey);
 // A source for a codec key: in_uSrcType 1 makes it with the file source factory, any other with the bank one; null
 // for an unknown codec (fn_7100A0D700).
-IAkSoftwareCodec* fn_7100A0D700(void* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in_codecKey);
+IAkSoftwareCodec* fn_7100A0D700(TUnk_E5BE80* in_pCtx, AkUInt32 in_uSrcType, AkUInt32 in_codecKey);
 // The codec's file / grain codec (third / fourth factory) for a codec key, or null when unknown or not set
 // (fn_7100A0D780 / fn_7100A0D840).
 IAkFileCodec* fn_7100A0D780(AkUInt32 in_codecKey);

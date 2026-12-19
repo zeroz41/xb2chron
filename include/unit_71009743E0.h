@@ -293,9 +293,10 @@ public:
     virtual void fn_710098B8C0(AkInt64 in_iTime) = 0;  // slot 29
     virtual void fn_710098B4D0() = 0;
     // Slots 31/32: a seek to a time in milliseconds / to a fraction of the duration (the switch context's overrides read
-    // the argument; lead, inferred: the SDK's SeekTimeAbsolute / SeekPercent). AK_Fail here.
-    virtual AKRESULT fn_7100978600(AkInt32& io_iSeekTime);
-    virtual AKRESULT fn_7100978610(AkReal32& io_fSeekPercent);
+    // the argument; lead, inferred: the SDK's SeekTimeAbsolute / SeekPercent). AK_Fail here. The flag snaps the
+    // position and writes it back (TUnk_E568C8's overrides read it: lead, inferred: the SDK's in_bSnapToCue).
+    virtual AKRESULT fn_7100978600(AkInt32& io_iSeekTime, bool in_bSnap);
+    virtual AKRESULT fn_7100978610(AkReal32& io_fSeekPercent, bool in_bSnap);
     // Slot 33: the segment timing of the playing window's current item at the shared time line's now (made relative to
     // the window and to the item), AK_Fail without an item (lead, inferred: the SDK's GetPlayingSegmentInfo).
     virtual AKRESULT fn_7100978620(TUnk_A56450::SegmentInfo* out_pInfo);

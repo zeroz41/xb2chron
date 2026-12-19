@@ -369,11 +369,11 @@ AkInt32 TUnk_E54930::fn_71009785C0() {
     return static_cast<AkInt32>(uSecond - uFirst);
 }
 
-AKRESULT TUnk_E54930::fn_7100978600(AkInt32& io_iSeekTime) {
+AKRESULT TUnk_E54930::fn_7100978600(AkInt32& io_iSeekTime, bool in_bSnap) {
     return AK_Fail;
 }
 
-AKRESULT TUnk_E54930::fn_7100978610(AkReal32& io_fSeekPercent) {
+AKRESULT TUnk_E54930::fn_7100978610(AkReal32& io_fSeekPercent, bool in_bSnap) {
     return AK_Fail;
 }
 

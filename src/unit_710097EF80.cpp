@@ -148,7 +148,7 @@ void TUnk_E55BC0::fn_710098B8C0(AkInt64 in_iTime) {
     fn_7100973740();
 }
 
-AKRESULT TUnk_E55BC0::fn_7100978600(AkInt32& io_iSeekTime) {
+AKRESULT TUnk_E55BC0::fn_7100978600(AkInt32& io_iSeekTime, bool in_bSnap) {
     TUnk_CtxSeek seekInfo;
     AkInt32 iSamples = (AkInt32)((AkInt64)io_iSeekTime * g_uSampleRate / 1000);
     seekInfo.m_iSeekSamples = iSamples > 0 ? iSamples : 0;

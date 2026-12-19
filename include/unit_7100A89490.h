@@ -185,28 +185,40 @@ struct TUnk_PinnedIdArray : AkNodeArray<AkUInt32> {
     AkForceInline bool GrowArray() { return AkNodeArray<AkUInt32>::GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
     // Room for one item at in_uIndex, the ones after it moved up (fn_7100A8C280, out of line; lead: AkArray::Insert).
     AkUInt32* fn_7100A8C280(AkUInt32 in_uIndex);
+    // The SDK's AkSortedKeyArray::BinarySearch form (the count halves; one less when the search goes up).
     AkUInt32* BinarySearch(AkUInt32 in_key, bool& out_bFound, AkUInt32& out_uIndex) {
-        AkUInt32 uTop = 0;
-        AkUInt32 uBottom = m_length;
-        while (uBottom > 0) {
-            AkUInt32 uThis = uBottom / 2;
-            AkInt32 iIndex = uTop + uThis;
-            AkUInt32 key = m_items[iIndex];
-            if (key == in_key) {
+        AkUInt32 uNumToSearch = m_length;
+        AkInt32 iBase = 0;
+        while (uNumToSearch > 0) {
+            AkInt32 iPivot = iBase + (uNumToSearch >> 1);
+            AkUInt32 pivotKey = m_items[iPivot];
+            if (pivotKey == in_key) {
                 out_bFound = true;
-                out_uIndex = iIndex;
-                return m_items + iIndex;
+                out_uIndex = iPivot;
+                return m_items + iPivot;
             }
-            if (key < in_key) {
-                uTop = iIndex + 1;
-                uBottom -= uThis + 1;
-            } else {
-                uBottom = uThis;
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
             }
+            uNumToSearch >>= 1;
         }
         out_bFound = false;
-        out_uIndex = uTop;
-        return m_items + uTop;
+        out_uIndex = iBase;
+        return m_items + iBase;
+    }
+    // Room for one item at the end (the base's AddLast with this array's growth); null when it cannot grow.
+    AkForceInline AkUInt32* AddLast() {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved) {
+            if (!GrowArray()) {
+                return 0;
+            }
+        }
+        if (cItems < m_reserved) {
+            return m_items + m_length++;
+        }
+        return 0;
     }
     bool Exists(AkUInt32 in_key) {
         bool bFound;

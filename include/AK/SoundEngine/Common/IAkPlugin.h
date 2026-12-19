@@ -431,10 +431,13 @@ typedef AKRESULT (*AkGetDeviceListCallback)(AkUInt32& io_maxNumDevices, AkDevice
 class IAkSoftwareCodec;
 class IAkFileCodec;
 class IAkGrainCodec;
+class TUnk_E5BE80;  // the voice (unit_7100979E10.h)
 // A codec's factories: a source decoder over a context (stream or bank source), then context-free file and grain
-// codec objects (the codecs' third and fourth entries allocate an object and take no argument).
-typedef IAkSoftwareCodec* (*AkCreateFileSourceCallback)(void* in_pCtx);
-typedef IAkSoftwareCodec* (*AkCreateBankSourceCallback)(void* in_pCtx);
+// codec objects (the codecs' third and fourth entries allocate an object and take no argument). The SDK passes the
+// context as void* (its factories cast it to the voice, CAkPBI, inferred); typed as the voice here, which every
+// factory builds its source over.
+typedef IAkSoftwareCodec* (*AkCreateFileSourceCallback)(TUnk_E5BE80* in_pCtx);
+typedef IAkSoftwareCodec* (*AkCreateBankSourceCallback)(TUnk_E5BE80* in_pCtx);
 typedef IAkFileCodec* (*AkCreateFileCodecCallback)();
 typedef IAkGrainCodec* (*AkCreateGrainCodecCallback)();
 
