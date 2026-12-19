@@ -466,7 +466,16 @@ public:
     void fn_7100B18E40(AkUInt64 in_id);  // message 14 (fn_7100AD7F40) for an id other than -1
     AKRESULT fn_7100B19090();            // message 14 for the id -1
     void fn_7100B19120();                // resets shape paths (called by fn_7100AD43A0)
-    void fn_7100B16B10(SpatialNodeShape* in_pShape, void* in_pArg);
+    // Fills io_pKeys with the keys of the owners whose m_treeB items overlap in_pOwner's box and rank above it
+    // (fn_7100B19220 calls it with in_pOwner's m_relatedKeys after emptying them; roles read from the code).
+    void fn_7100B16B10(SpatialNodeOwner* in_pOwner, AkPoolArray<AkUInt64, 9>* io_pKeys);
+    // The square root of the least fn_7100B18460(in_pos, owner, in_pOwner) over the owners keyed in in_keys that have
+    // a root, are not in_pOwner and whose m_fSpan is at least in_pOwner's; FLT_MAX's root when there is none
+    // (caller fn_7100B18720 with an owner's m_relatedKeys; roles read from the code).
+    AkReal32 fn_7100B18320(const SpatialVec3d& in_pos, SpatialNodeOwner* in_pOwner, const AkPoolArray<AkUInt64, 9>& in_keys);
+    // 0x248 bytes, not written: a squared distance from in_pos between in_pFrom and in_pTo (in_pTo may be null; walks
+    // the m_items chain; role unproven).
+    AkReal32 fn_7100B18460(const SpatialVec3d& in_pos, SpatialNodeOwner* in_pFrom, SpatialNodeOwner* in_pTo);
     // message 17 (fn_7100AD81C0): the id, the message's parameters and its buffer's block
     void fn_7100B153C0(AkUInt64 in_id, TUnk_B153C0* in_pParams, void* in_pData);
     // The value kept for the shapes in_idA and in_idB (in either order), 0 when there is none (caller fn_7100B091C0,

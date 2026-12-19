@@ -425,6 +425,17 @@ SpatialItemEntry* SpatialManager::fn_7100B186C0(AkUInt64 in_id) {
     return 0;
 }
 
+AKRESULT SpatialManager::fn_7100B19090() {
+    SpatialNodeOwner* pOwner = fn_7100B14B40((AkUInt64)-1);
+    if (!pOwner) {
+        return AK_Fail;
+    }
+    TUnk_B00700 params;
+    params.m_fTransmissionLoss = 0.0f;
+    pOwner->fn_7100B00700(params, (unsigned long long)-1, "Outdoors");
+    return AK_Success;
+}
+
 TUnk_B0EA20::TUnk_B0EA20()
     : m_uReserved(0), m_fTimeConstant(0.0f), m_fLastTime(0.0f), m_uCleared(0), m_uLastFrame(0), m_uSpare(0),
       m_bChanged(false), m_bFirst(true), m_bOwnTimeConstant(false) {}

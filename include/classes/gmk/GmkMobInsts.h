@@ -134,7 +134,8 @@ public:
     }
     // inline: how many objects it holds (as GmkMob::getGobInstNum; the name is inferred from it)
     unsigned int getGobInstNum() const { return m_gobInsts->size(); }
-    void createSquad(unsigned short squadId);
+    // inline in Switch 2: create (0x7100687420) holds its body (2.0.0 has it out of line, 0x71006FE650)
+    inline void createSquad(unsigned short squadId);
     void createGobInsts();
     void updatePopDepopCond(const UpdateInfo& info);
     void seqUpdatePopDepop(const UpdateInfo& info);

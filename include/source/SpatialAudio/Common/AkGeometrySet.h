@@ -485,6 +485,7 @@ struct SpatialBlockPool {
 // fn_7100B2CDE0 / fn_7100B2DFB0; their items not read yet). The member functions keep the fn_<addr> name of the
 // 0x7100E60598 instance; the inferred RTree name is in each comment.
 class TUnk_B10080;
+struct TUnk_B1E060;
 struct TUnk_E605F8_Item;
 struct TUnk_E60618_Item;
 
@@ -591,6 +592,10 @@ public:
     // Search (inferred): hands every leaf item whose box overlaps a_rect to a_query (fn_7100B10080); false once a
     // subtree search stopped. Defined in AkGeometrySet.cpp (the shape query is declared after the tree).
     bool fn_7100B11DC0(Node* a_node, const Box* a_rect, TUnk_B10080* a_query);
+    // The same search for SpatialManager::fn_7100B16B10's owner-key query (0x248 bytes, not written): leaf items whose
+    // m_fRoomPriority beats the query's, or ties it with a smaller owner box, have their owner key added to the
+    // query's key array (fn_7100B1E2C0). Roles read from the code.
+    bool fn_7100B1E060(Node* a_node, const Box* a_rect, TUnk_B1E060* a_query);
     // Overlap (inferred): whether the boxes overlap on every axis.
     static AkForceInline bool Overlap(const Box* a_rectA, const Box* a_rectB) {
         for (int index = 0; index < 3; ++index) {
@@ -1759,6 +1764,15 @@ struct TUnk_B116E0 : public SpatialPodArray<TUnk_B10080Item, 9> {
 };
 // What SpatialGraphNode::fn_7100B10E80 fills: the shapes near m_pos sorted by distance, the root key it was built
 // for and whether it is valid (no table; role names, not the original's).
+// What SpatialManager::fn_7100B16B10 hands to SpatialBoxTree<TUnk_E605B8_Item*>::fn_7100B1E060 (0x18 bytes on its
+// stack; roles read from both, the names are not the original's).
+struct TUnk_B1E060 {
+    AkPoolArray<AkUInt64, 9>* m_pKeys;  // +0x0: the owner's m_relatedKeys
+    float m_fVolume;                     // +0x8: the owner's half extents multiplied
+    float m_fRoomPriority;               // +0xC: the owner's m_fRoomPriority
+    SpatialManager* m_pManager;          // +0x10: looks the item's owner key up
+};
+
 class TUnk_B10080 {
 public:
     // Adds in_pShape with its squared distance to m_pos (from the shape's closest point fn_7100AEBC30); true.
@@ -1873,10 +1887,41 @@ public:
     bool m_bOwnTimeConstant;       // +0x2E
 };
 
+// What SpatialNodeOwner::fn_7100B00700 takes (0x3C bytes). Inferred: the SDK's AkRoomParams (Front (0,0,1), Up
+// (0,1,0), ReverbAuxBus, ReverbLevel 1, TransmissionLoss 1, RoomGameObj_AuxSendLevelToSelf, RoomGameObj_KeepRegistered,
+// GeometryID -1, RoomPriority 100), from SpatialManager::fn_7100B19090's defaults with the room name "Outdoors" (it
+// sets m_fTransmissionLoss to 0 after construction: the store order shows it). The field names follow those roles and
+// are not the original's.
+struct TUnk_B00700 {
+    TUnk_B00700()
+        : m_uAuxBus(0), m_fLevel(1.0f), m_fTransmissionLoss(1.0f), m_fSelfSendLevel(0.0f), m_bKeepRegistered(false),
+          m_geometryID((unsigned long long)-1), m_fPriority(100.0f) {
+        m_up.X = 0.0f;
+        m_up.Y = 1.0f;
+        m_up.Z = 0.0f;
+        m_front.X = 0.0f;
+        m_front.Y = 0.0f;
+        m_front.Z = 1.0f;
+    }
+
+    SpatialVec3f m_front;                // +0x0
+    SpatialVec3f m_up;                   // +0xC
+    unsigned int m_uAuxBus;              // +0x18: the owner's m_uQueryArg
+    float m_fLevel;                      // +0x1C
+    float m_fTransmissionLoss;           // +0x20: the owner's m_fPriority
+    float m_fSelfSendLevel;              // +0x24
+    bool m_bKeepRegistered;              // +0x28: handed to fn_7100B00470
+    unsigned long long m_geometryID;     // +0x30: the owner's m_itemID
+    float m_fPriority;                   // +0x38
+};
+
 // The object a SpatialGraphNode belongs to (role name, not the original's): kept in a hash list by m_key
 // (fn_7100B15380 finds it; next item at +0x80), its node at +0xB0.
 class SpatialNodeOwner {
 public:
+    // Takes over in_params, in_id and the name in_pName (TUnk_E60558.cpp's unit; roles read from its code and from
+    // fn_7100B19090's call).
+    void fn_7100B00700(const TUnk_B00700& in_params, unsigned long long in_id, const char* in_pName);
     // The key of its node's root owner (TUnk_E60558.cpp's unit; 8 bytes: a tail call to m_node.fn_7100B106A0()).
     unsigned long long fn_7100B01120();
     // in_fDefault adjusted for this owner (TUnk_E60558.cpp's unit, 0xB8 bytes, not written yet; the tasks' slot 2
@@ -1938,7 +1983,13 @@ public:
         return false;
     }
 
-    unsigned char pad_0[0x58];
+    // An oriented box laid out like SpatialNodeShape's first 0x48 bytes: fn_7100B00700 sets the axes from its
+    // parameters' front and up vectors, SpatialManager::fn_7100B16B10 hands all four to fn_7100B112F0 for its box
+    // (roles read from the code; the names are not the original's).
+    SpatialVec3d m_center;
+    SpatialVec3f m_axes[3];
+    SpatialVec3f m_halfExtents;
+    unsigned char pad_48[0x10];
     SpatialPodArray<SpatialNodeShape*, 9> m_shapes;  // read when its node has no children (role unproven)
     bool m_bActive;  // +0x68: fn_7100B01110 reads it, fn_7100B19220 clears it (role unproven; not the original's name)
     unsigned char pad_69[0x7];
@@ -1955,7 +2006,10 @@ public:
     // +0x108: the id of its SpatialManager item entry, -1 for none (fn_7100B01820; role unproven, not the original's
     // name)
     unsigned long long m_itemID;
-    unsigned char pad_110[0x4];
+    // +0x110: fn_7100B00700 copies its parameters' last float here (100 by default); SpatialManager::fn_7100B18320
+    // and fn_7100B14540 compare it between owners (role unproven; inferred: the SDK's RoomPriority; not the
+    // original's name)
+    float m_fRoomPriority;
     // +0x114: set by the same message as TUnk_E60678::m_iLimit (fn_7100ADA550; role unproven, not the original's name)
     int m_iLimit;
     float m_fSpan;  // +0x118: fn_7100B08850 takes the largest over a subtree (role unproven; not the original's name)
@@ -1964,7 +2018,10 @@ public:
     // spatial job fn_7100AD69B0 updates it (role name, not the original's)
     TUnk_B0EA20 m_blocks;
     // up to 0x1A8 bytes: the owners' block pool (fn_7100B1B3C0) steps by 0x1A8
-    unsigned char pad_190[0x18];
+    // +0x190: owner keys (fn_7100B19220 hands it to TUnk_B383E0::fn_7100B385E0 as its key array, empties it and
+    // refills it through fn_7100B16B10; SpatialManager::fn_7100B18320 walks it). Role unproven; not the original's name.
+    AkPoolArray<AkUInt64, 9> m_relatedKeys;
+    unsigned char pad_1A0[0x8];
 };
 
 // A 0xB8-byte object from pool 9 holding two SpatialBoxTree<TUnk_E605B8_Item*> and one
@@ -2143,6 +2200,19 @@ class TUnk_B1F1B0;
 
 class SpatialItemB8 {
 public:
+    // SpatialManager::fn_7100B16B10's search of m_treeB between in_min and in_max (inline there, its box a local
+    // of its own; inferred: RTree::Search(a_min, a_max, ...). Role name, not the original's).
+    void QueryOwnerKeys(const double in_min[3], const double in_max[3], TUnk_B1E060* io_pQuery) {
+        SpatialBox rect;
+        for (int axis = 0; axis < 3; ++axis) {
+            rect.m_min[axis] = in_min[axis];
+            rect.m_max[axis] = in_max[axis];
+        }
+        if (m_treeB.m_root) {
+            m_treeB.fn_7100B1E060(m_treeB.m_root, &rect, io_pQuery);
+        }
+    }
+
     // Walks the entries so that the current one can be erased (inferred AkHashListBare::IteratorEx; fn_7100B2D180
     // builds one on its stack for fn_7100B2CFA0).
     struct IteratorEx {

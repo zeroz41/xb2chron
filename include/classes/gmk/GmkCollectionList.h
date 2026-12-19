@@ -17,7 +17,9 @@ public:
     class BdatInfo {
     public:
         BdatInfo() : m_mapId(-1), m_repopTime(1) {}
-        bool create();
+        // the map's row and its repop time; false (row -1) when the map has none (inline in Switch 2: only
+        // GmkCollectionList::create has it)
+        inline bool create();
         int m_mapId;  // the map's row, -1 when it has none
         unsigned char m_repopTime;  // its "m_repoptime"
     };
@@ -25,7 +27,7 @@ public:
     explicit GmkCollectionList(unsigned int updateGmkNumPerFrame);
     virtual ~GmkCollectionList();  // slot 0
     virtual void create(gmk::IGmkList::CreateInfo const&);  // slot 9
-    BdatInfo m_bdatInfo;  // 0x228 (the name is not the original's)
+    BdatInfo m_bdatInfo;  // 0x218 (the name is not the original's)
 };
 }  // namespace gmk
 

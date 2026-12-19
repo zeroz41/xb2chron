@@ -1390,6 +1390,20 @@ GmkCollectionList::~GmkCollectionList() {
     dispose();
 }
 
+inline bool GmkCollectionList::BdatInfo::create() {
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_maplist);
+    if (fp != nullptr) {
+        int mapId = gf::GfGameManager::getMapID();
+        m_mapId = mapId;
+        if (mapId >= Bdat::getIdTop(fp) && Bdat::getIdTop(fp) + Bdat::getIdCount(fp) > m_mapId) {
+            m_repopTime = static_cast<unsigned char>(Bdat::getValCheck(fp, "m_repoptime", m_mapId, 1));
+            return true;
+        }
+    }
+    m_mapId = -1;
+    return false;
+}
+
 void GmkCollectionList::create(const IGmkList::CreateInfo& info) {
     if (m_bdatInfo.create()) {
         TGmkList::create(info);
@@ -8912,9 +8926,10 @@ bool GmkMob::PopXformFinder::findPosRot(mm::Vec3& pos, mm::Vec3& rot) const {
 void GmkMobInsts::create(const CreateInfo& info) {
     dispose();
     m_createInfo = info;
-    m_bdatInfo.create(m_createInfo.m_bdat, m_createInfo.m_bdatId, *m_createInfo.m_gmk);
+    m_bdatInfo.create(info.m_bdat, info.m_bdatId, *info.m_gmk);
 #line 513 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_mob/gmk_mob_impl.h"
-    m_gobInsts = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) mm::mtl::Vector<gf::GF_OBJ_HANDLE*>();
+    m_gobInsts = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+        mm::mtl::Vector<gf::GF_OBJ_HANDLE*>(gf::getAllocator(gf::ALLOCATOR(0)));
     createSquad(m_bdatInfo.m_squadId);
     m_seq = &GmkMobInsts::seqUpdatePopDepop;
 }
@@ -9003,8 +9018,7 @@ void GmkMobInsts::createSquad(unsigned short squadId) {
         info.m_gmkSetId = static_cast<const GmkSet*>(m_createInfo.m_gmk->m_list->getCreateInfo().m_param)->m_createInfo.m_bdatId;
         info.m_leaderIndx = squadId - 1;
 #line 716 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_mob/gmk_mob_impl.h"
-        GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSquad;
-        squad->create(info);
+        GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSquad(&info);
         m_squad = squad;
         squad->addRef();
     }
@@ -11108,8 +11122,8 @@ bool GmkWarp::BdatInfo::isDepopCondMatched(const mm::Vec3& pos) const {
 }
 
 GmkWarp::GmkWarp() {
-    m_firstHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-    m_secondHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    m_pointHandles[0] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    m_pointHandles[1] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     for (unsigned int i = 0; i < 2; i++) {
         m_iconEffects[i] = 0;
     }
@@ -11136,14 +11150,11 @@ void GmkWarp::dispose() {
 void GmkWarp::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
     AGmkBase::onGobEvent(evt, handle);
     if (evt == gf::IGfObjListener::OBJEVT(3)) {
-        gf::GF_OBJ_HANDLE** gob = nullptr;
-        if (m_firstHandle == handle) {
-            gob = &m_firstHandle;
-        } else if (m_secondHandle == handle) {
-            gob = &m_secondHandle;
-        }
-        if (gob != nullptr) {
-            *gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        for (unsigned int i = 0; i < 2; i++) {
+            if (m_pointHandles[i] == handle) {
+                m_pointHandles[i] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+                break;
+            }
         }
     }
 }
@@ -11176,14 +11187,14 @@ void GmkWarp::validateDisp() const {
         // the original calls getGmkType here and drops its answer
         getGmkType();
     }
-    if (m_firstHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(m_firstHandle);
+    if (m_pointHandles[0] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(m_pointHandles[0]);
         if (acc.m_obj != nullptr) {
             acc.setDisp(gf::OBJDISP(8), disp);
         }
     }
-    if (m_secondHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(m_secondHandle);
+    if (m_pointHandles[1] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(m_pointHandles[1]);
         if (acc.m_obj != nullptr) {
             acc.setDisp(gf::OBJDISP(8), disp);
         }
@@ -11270,21 +11281,21 @@ template void mm::mtl::Vector<mm::Vec3>::push_back(mm::Vec3 const&);
 namespace gmk {
 
 void GmkWarp::clearGobInsts() {
-    if (m_firstHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(m_firstHandle);
+    if (m_pointHandles[0] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(m_pointHandles[0]);
         if (acc.m_obj != nullptr) {
             acc.setUserData(gf::GfObjUserData(0), 0);
         }
-        gf::GfObjUtil::destroy(m_firstHandle);
-        m_firstHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        gf::GfObjUtil::destroy(m_pointHandles[0]);
+        m_pointHandles[0] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    if (m_secondHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(m_secondHandle);
+    if (m_pointHandles[1] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(m_pointHandles[1]);
         if (acc.m_obj != nullptr) {
             acc.setUserData(gf::GfObjUserData(0), 0);
         }
-        gf::GfObjUtil::destroy(m_secondHandle);
-        m_secondHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        gf::GfObjUtil::destroy(m_pointHandles[1]);
+        m_pointHandles[1] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
 }
 
@@ -12988,15 +12999,7 @@ void GmkPrecious::createMenuIcon() {
     if (gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return;
     }
-    unsigned short questId = getBdatInfo()->m_questId;
-    int icon;
-    {
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj == nullptr || acc.isDestroy() || acc.testFlag(17) || acc.getObj() == nullptr) {
-            return;
-        }
-        icon = getBdatIdOfQuestTargetIcon(gf::GfQuestTarget::getIconType(gob, gf::QuestID(questId)));
-    }
+    int icon = fn_7100669B50(gob, getBdatInfo()->m_questId);
     if (icon < 0) {
         return;
     }

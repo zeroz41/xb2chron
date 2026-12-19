@@ -43,7 +43,7 @@ public:
     virtual void onGobEvent(gf::IGfObjListener::OBJEVT, gf::GF_OBJ_HANDLE*);  // slot 8
     virtual void onPlayerAccessed(gf::GF_OBJ_HANDLE*) {}  // slot 9
     virtual void debugUpdateMmf();  // slot 10
-    // destroys the objects at both points (m_firstHandle, m_secondHandle) and sets them back to -1
+    // destroys the objects at both points (m_pointHandles) and sets them back to -1
     void clearGobInsts();
     // makes the icon effect of the point at index (0 or 1) in m_iconEffects
     void createIcon(unsigned int index);
@@ -64,12 +64,10 @@ public:
     const Point* getPoints() const { return reinterpret_cast<const Point*>(m_createInfo.m_data); }
     static const gmk::GmkType TYPE = gmk::GmkType(38);
     void* pad_48 = nullptr;  // fields: size from TGmkList::getInst's stride
-    // the object at the first point (inferred): GfFieldWarp::onFsSucceeded sends the player to the second point when
-    // the access came from it, to the first from any other (the name is not the original's)
-    gf::GF_OBJ_HANDLE* m_firstHandle;  // -1, set in the constructor body (Vector<T>::resize stores 0x50..0x67 after 0x6D)
-    // the object at the second point (inferred: clearGobInsts destroys it like m_firstHandle; the name is not the
-    // original's)
-    gf::GF_OBJ_HANDLE* m_secondHandle;  // -1, set in the constructor body
+    // the objects at the two points (inferred): GfFieldWarp::onFsSucceeded sends the player to the second point when
+    // the access came from the first, to the first from any other; onGobEvent looks both up by index (the name is not
+    // the original's)
+    gf::GF_OBJ_HANDLE* m_pointHandles[2];  // -1, set in the constructor body (Vector<T>::resize stores 0x50..0x67 after 0x6D)
     // the icon effect (fw::EffectManager handle) of each point: createIcon(index) makes m_iconEffects[index],
     // dispose removes both (the name is not the original's)
     unsigned int m_iconEffects[2];

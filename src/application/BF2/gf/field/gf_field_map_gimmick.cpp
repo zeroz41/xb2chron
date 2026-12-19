@@ -619,7 +619,7 @@ void GfFieldWarp::onFsSucceeded() {
             if (obj) {
                 MsgPcFieldNotifyWarp msg;
                 const gmk::GmkWarp::Point* points = gmk->getPoints();
-                bool second = m_handle == gmk->m_firstHandle;
+                bool second = m_handle == gmk->m_pointHandles[0];
                 const mm::Vec3NA& pos = second ? points[1].m_pos : points[0].m_pos;
                 msg.m_pos.x = pos.x;
                 msg.m_pos.y = pos.y;

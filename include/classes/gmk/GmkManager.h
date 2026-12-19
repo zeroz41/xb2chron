@@ -169,6 +169,9 @@ public:
 // a quest-target icon type's id in the icon sheet (< 0: none; the field locators then use 0x19f). A free
 // function among GmkManager's in the same unit (GmkElevator.cpp's range).
 int getBdatIdOfQuestTargetIcon(unsigned int iconType);
+// the icon id of a quest target object for the quest (getBdatIdOfQuestTargetIcon of its GfQuestTarget icon
+// type; -1 without a live object). Placeholder name: GmkPrecious::createMenuIcon is its only caller
+int fn_7100669B50(gf::GF_OBJ_HANDLE* gob, unsigned short questId);
 }  // namespace gmk
 
 #endif
