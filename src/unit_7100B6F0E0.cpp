@@ -1,5 +1,6 @@
 // Wwise's Vorbis decoder (the rest of it) and Switch 2's general allocator; see the header for the evidence.
 #include "unit_7100B6F0E0.h"
+#include <algorithm>
 #include <new>
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_7100B6EB00.h"
@@ -120,6 +121,38 @@ bool TUnk_E61B60::fn_7100B79EB0(unsigned long in_address) {
     return false;
 }
 
+inline TUnk_MallocLargeBlock* TUnk_E61B80::findBlock(unsigned long in_address) {
+    TUnk_MallocLargeBlock* end = m_blocks.end();
+    TUnk_MallocLargeBlock* begin = m_blocks.begin();
+    TUnk_MallocLargeBlock* it = end;
+    if (end - begin != 0) {
+        it = std::lower_bound(
+            begin, end, in_address,
+            [](const TUnk_MallocLargeBlock& block, unsigned long address) { return block.m_address < address; });
+    }
+    return it != end ? it : nullptr;
+}
+
+void TUnk_E61B80::fn_7100B79E50(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo) {
+    TUnk_MallocLargeBlock* block = findBlock(in_address);
+    TUnk_MallocLargeRef ref = {in_address, block};
+    fn_7100B7A380(&ref, out_pInfo);
+}
+
+bool TUnk_E61B80::fn_7100B79EB0(unsigned long in_address) {
+    TUnk_MallocLargeBlock* block = findBlock(in_address);
+    if (block->m_committed != 0) {
+        if (!fn_7100B7C4D0(block->m_address, block->m_committed)) {
+            return false;
+        }
+        block->m_committed = 0;
+        // subtracts the size it has just cleared (0): the original's atomic or-with-zero (ldset xzr)
+        __atomic_fetch_sub(&m_committedBytes, block->m_committed, __ATOMIC_RELAXED);
+    }
+    block->m_pNext = nullptr;
+    return true;
+}
+
 TUnk_E61B80::~TUnk_E61B80() {}
 
 TUnk_E61B60::~TUnk_E61B60() {}
@@ -203,6 +236,44 @@ unsigned long TUnk_E61B80::fn_7100B7B7E0() {
         bucket.m_mutex.Unlock();
     }
     return returned;
+}
+
+bool TUnk_E61B80::fn_7100B7B940(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo, bool in_alignToSlot) {
+    TUnk_MallocLargeBlock* block;
+    unsigned long addr = in_address;
+    if (!in_alignToSlot) {
+        block = findBlock(in_address);
+        if (block == nullptr) {
+            return false;
+        }
+    } else {
+        if (m_blocks.size() == 0) {
+            return false;
+        }
+        TUnk_MallocLargeBlock* end = m_blocks.end();
+        TUnk_MallocLargeBlock* begin = m_blocks.begin();
+        TUnk_MallocLargeBlock* it = std::upper_bound(
+            begin, end, in_address,
+            [](unsigned long address, const TUnk_MallocLargeBlock& b) { return address < b.m_address; });
+        if (it == begin) {
+            return false;
+        }
+        block = it - 1;
+        addr = block->m_address;
+        if (!(addr <= in_address && in_address < addr + block->m_classSize)) {
+            return false;
+        }
+    }
+    if (block->m_committed == 0) {
+        return false;
+    }
+    out_pInfo->m_address = reinterpret_cast<void*>(addr);
+    out_pInfo->m_start = reinterpret_cast<void*>(addr);
+    out_pInfo->m_usable = block->m_sizeAndClass & 0xFFFFFFFFFFFFFFUL;
+    out_pInfo->m_slotSize = block->m_committed;
+    out_pInfo->m_classSize = block->m_classSize;
+    out_pInfo->m_tag = block->m_pNext;
+    return true;
 }
 
 

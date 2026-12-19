@@ -162,6 +162,8 @@ struct SemaphoreType {
 };
 void InitializeSemaphore(SemaphoreType* semaphore, int initialCount, int maxCount);
 void FinalizeSemaphore(SemaphoreType* semaphore);
+void AcquireSemaphore(SemaphoreType* semaphore);
+void ReleaseSemaphore(SemaphoreType* semaphore, int count);
 void FinalizeEvent(EventType* event);
 void SignalEvent(EventType* event);
 void ClearEvent(EventType* event);

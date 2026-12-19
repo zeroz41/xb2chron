@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "AK/SoundEngine/unit_7100B66060.h"  // g_fFreqRatio
 #include "unit_71009691D0.h"
 #include "unit_710096C4C0.h"
 
@@ -46,7 +47,7 @@ void TUnk_1C5E70::fn_710096BA00() {
         m_pfFree(pPage, pPage->uSize, pPage->uFreeArg);
         pPage = pNext;
     }
-    nn::os::FinalizeSemaphore(&m_semaphore);
+    nn::os::FinalizeSemaphore(&m_lock.m_semaphore);
     memset(this, 0, sizeof(*this));
 }
 
@@ -59,6 +60,37 @@ void TUnk_1C5E70::fn_710096BA00() {
 TUnk_96C1C0 TUnk_1C5E70::fn_710096C1C0() {
     TUnk_96C1C0 stats = {};
     return stats;
+}
+
+void TUnk_96C200::fn_710096C200() {
+    AkInt32 expected = -1;
+    if (!__atomic_compare_exchange_n(&m_lCount, &expected, 0, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
+        if (m_pOwner == nn::os::GetCurrentThread()) {
+            m_pOwner = nn::os::GetCurrentThread();
+            m_lRecursion++;
+            __atomic_fetch_add(&m_lCount, 1, __ATOMIC_SEQ_CST);
+            return;
+        }
+        expected = -1;
+        if (!__atomic_compare_exchange_n(&m_lCount, &expected, 0, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
+            AkInt64 deadline = nn::os::GetSystemTick().GetInt64Value() + (AkInt64)(g_fFreqRatio * 0.01);
+            for (;;) {
+                expected = -1;
+                if (__atomic_compare_exchange_n(&m_lCount, &expected, 0, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {
+                    break;
+                }
+                __builtin_arm_yield();
+                if (nn::os::GetSystemTick().GetInt64Value() > deadline) {
+                    if (__atomic_fetch_add(&m_lCount, 1, __ATOMIC_SEQ_CST) != -1) {
+                        nn::os::AcquireSemaphore(&m_semaphore);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    m_pOwner = nn::os::GetCurrentThread();
+    m_lRecursion++;
 }
 
 AKRESULT fn_710096C2F0() {

@@ -109,6 +109,17 @@ struct TUnk_96BA60 {
     AkUInt32 uSizeFlags;          // +0x1C: the size of the span's blocks, low 3 bits flags (role inferred)
 };
 
+// Recursive semaphore-backed spinlock (0x38 bytes, at +0x19B8 of TUnk_1C5E70; role inferred). The name is not the
+// original's.
+struct TUnk_96C200 {
+    void fn_710096C200();
+
+    volatile AkInt32 m_lCount;           // +0x0
+    AkInt32 m_lRecursion;                // +0x4
+    nn::os::SemaphoreType m_semaphore;   // +0x8: initialized by fn_710096B890 (0, 0x7FFFFFFF)
+    nn::os::ThreadType* m_pOwner;        // +0x30
+};
+
 // A memory manager heap (0x2000 bytes; two in unit_71009691D0's .bss, lbl_71011C5E70 / lbl_71011C7E70; inferred the
 // SDK's TLSF-based heap). Its functions are unit_710096A780's; the names are not the original's.
 class TUnk_1C5E70 {
@@ -133,9 +144,9 @@ public:
     char* m_pSpanEnd;                         // +0x1890: its end (role inferred)
     unsigned char pad_1898[0x19A8 - 0x1898];  // +0x1898 (not mapped)
     AkUInt32 m_uPageSize;                     // +0x19A8: a span's header is at its page start
-    unsigned char pad_19AC[0x19C0 - 0x19AC];  // +0x19AC (not mapped)
-    nn::os::SemaphoreType m_semaphore;        // +0x19C0: initialized by fn_710096B890 (0, 0x7FFFFFFF)
-    unsigned char pad_19E8[0x2000 - 0x19E8];  // +0x19E8 (a copy of the settings at +0x19F0; not mapped)
+    unsigned char pad_19AC[0x19B8 - 0x19AC];  // +0x19AC (not mapped)
+    TUnk_96C200 m_lock;                       // +0x19B8
+    unsigned char pad_19F0[0x2000 - 0x19F0];  // +0x19F0 (a copy of the settings at +0x19F0; not mapped)
 };
 
 #endif
