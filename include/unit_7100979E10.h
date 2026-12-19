@@ -1424,6 +1424,38 @@ public:
 struct TUnk_CtxRuleChain {
     TUnk_CtxRuleChain() : m_pLast(0), m_pFirst(0) {}
 
+    // Links in_pItem between in_pPrev (the head without one) and in_pNext.
+    void Insert(TUnk_CtxRuleBase* in_pPrev, TUnk_CtxRuleBase* in_pNext, TUnk_CtxRuleBase* in_pItem) {
+        in_pItem->m_pNext = in_pNext;
+        if (in_pPrev) {
+            in_pPrev->m_pNext = in_pItem;
+        } else {
+            m_pFirst = in_pItem;
+        }
+    }
+
+    void AddLast(TUnk_CtxRuleBase* in_pItem) {
+        in_pItem->m_pNext = 0;
+        if (!m_pFirst) {
+            m_pFirst = in_pItem;
+        } else {
+            m_pLast->m_pNext = in_pItem;
+        }
+        m_pLast = in_pItem;
+    }
+
+    // Unlinks the first entry (the list must not be empty).
+    void RemoveFirst() {
+        TUnk_CtxRuleBase* pFirst = m_pFirst;
+        if (pFirst->m_pNext) {
+            m_pFirst = pFirst->m_pNext;
+        } else {
+            m_pLast = 0;
+            m_pFirst = 0;
+        }
+        pFirst->m_pNext = 0;
+    }
+
     TUnk_CtxRuleBase* m_pLast;   // +0x8 of the list
     TUnk_CtxRuleBase* m_pFirst;  // +0x10 of the list
 };
@@ -1432,11 +1464,15 @@ class TUnk_CtxRuleList : public TUnk_CtxRuleChain {
 public:
     TUnk_CtxRuleList();
     virtual ~TUnk_CtxRuleList();
-    void fn_710098CD80(TUnk_CtxRuleBase* in_pRule);  // adds an entry (unit_710098CD80, not written)
+    // Adds an entry before the first one with a later position (at the end without one).
+    void fn_710098CD80(TUnk_CtxRuleBase* in_pRule);
+    // Takes the first entry out when its position is at most in_iTime + in_iFrames: 45 with it in out_pRule, else
+    // 17 and null (TUnk_E56738::fn_710098BD00 and fn_710098F700 call it; roles inferred).
+    AKRESULT fn_710098CE20(AkInt32 in_iTime, AkInt32 in_iFrames, TUnk_CtxRuleBase*& out_pRule);
     // Removes and destroys (pool 0) the kind-1 entries that hold in_pChild (unit_710098CF00, not written).
     void fn_710098CF00(TUnk_E54098* in_pChild);
-    // Destroys (pool 0) every entry and empties the list (unit_710098CD80, not written; TUnk_E56738::fn_710098C400 and
-    // TUnk_E56BF8's slot 15 call it).
+    // Destroys (pool 0) every entry and empties the list (TUnk_E56738::fn_710098C400 and TUnk_E56BF8's slot 15 call
+    // it).
     void fn_710098CE80();
 };
 

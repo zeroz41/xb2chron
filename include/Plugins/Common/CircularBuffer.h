@@ -11,7 +11,7 @@
 // sit in DelayLineLight.cpp's split range (0x710095E830-0x710095E9DC): split lead, CircularBuffer.cpp ends at E9E0.
 class CircularBuffer {
 public:
-    // Init: keeps the length (in floats), clears the positions and allocates the buffer.
+    // Init: keeps the size, clears the positions and allocates in_uSize floats (AK_InsufficientMemory without them).
     AKRESULT fn_710095E7D0(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_uSize);
     void fn_710095E830(AK::IAkPluginMemAlloc* in_pAllocator);  // Term
     void fn_710095E880();                                      // Reset
@@ -32,6 +32,9 @@ public:
 class TUnk_95E470 : public CircularBuffer {
 public:
     AKRESULT fn_710095E470(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_uSize, AkUInt32 in_uValue);
+    // 0 while frames are held; else how far m_uReadPos is behind m_uWritePos - in_uFrames + m_uValue (wrapped at
+    // m_uSize). Called by fn_710095F060 (role unproven).
+    AkUInt32 fn_710095E430(AkUInt32 in_uFrames);
 
     AkUInt32 m_uValue;  // 0x18 (role unproven)
 };

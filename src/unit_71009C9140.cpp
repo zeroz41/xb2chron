@@ -4,6 +4,8 @@
 
 #include <string.h>
 
+#include "AK/Tools/NX/AkPlatformFuncs.h"
+
 CAkFXSrcSilence::CAkFXSrcSilence()
     : m_uSampleRate(0),
       m_uBytesPerSample(0),
@@ -41,6 +43,40 @@ AkReal32 CAkFXSrcSilence::GetDuration() const {
 AKRESULT CAkFXSrcSilence::StopLooping() {
     m_sNumLoops = 1;
     return AK_Success;
+}
+
+AKRESULT CAkFXSrcSilence::Seek(AkUInt32 in_uPosition) {
+    if (m_sNumLoops != 0) {
+        AkUInt32 uTotalBytes = (AkUInt32)(GetLoopDuration() * m_uSampleRate) * m_sNumLoops * m_uBytesPerSample;
+        AkUInt32 uPosition = in_uPosition * m_uBytesPerSample;
+        if (uPosition >= uTotalBytes) {
+            return AK_Fail;
+        }
+        m_uBytesProduced = uPosition;
+    }
+    return AK_Success;
+}
+
+AKRESULT CAkFXSrcSilence::TimeSkip(AkUInt32& io_uFrames) {
+    AkUInt32 uBytes = io_uFrames * m_uBytesPerSample;
+    AKRESULT eResult = AK_DataReady;
+    if (m_sNumLoops != 0) {
+        AkUInt32 uTotalBytes = m_sNumLoops * m_uBytesPerSample * (AkUInt32)(GetLoopDuration() * m_uSampleRate);
+        if (uTotalBytes > m_uBytesProduced) {
+            AkUInt32 uBytesLeft = uTotalBytes - m_uBytesProduced;
+            AkUInt32 uBytesToSkip = AkMin(uBytes, uBytesLeft);
+            m_uBytesProduced += uBytesToSkip;
+            if (uBytesLeft < uBytes) {
+                eResult = AK_NoMoreData;
+            }
+            uBytes = uBytesToSkip;
+        } else {
+            uBytes = 0;
+            eResult = AK_NoMoreData;
+        }
+    }
+    io_uFrames = (AkUInt16)(uBytes / m_uBytesPerSample);
+    return eResult;
 }
 
 void CAkFXSrcSilence::Execute(AkAudioBuffer* io_pBufferOut) {

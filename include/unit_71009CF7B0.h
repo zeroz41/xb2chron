@@ -503,6 +503,10 @@ struct TUnk_9F67C0Key {
 // CAkUsageSlot): an item of the bank list's chains. The names are not the original's.
 class TUnk_9EB7D0 {
 public:
+    // fn_71009EB7D0 (TUnk_9F3320::fn_71009ED660 news it from pool 0 with 0/1 counts): the load count (flag bit 0 when
+    // not 0) and the references, the prepare count's included (roles unproven).
+    TUnk_9EB7D0(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey, AkInt32 in_iLoadCount, AkInt32 in_iRefCount,
+                AkUInt32 in_uPrepareCount);
     // Drops a reference (all of them when in_bSkip is set) under the bank list's lock; at 0, unless still loading,
     // releases the media, leaves the list, releases the loaded objects (256 at a time under the engine's lock) and frees
     // itself.
@@ -530,8 +534,10 @@ public:
     AkUInt32 m_uIndexSize;
     TUnk_9F0040Notify m_unloadCallback;  // +0x38: fn_71009F3BA0 keeps the unload's callback here
     AkNodeArray<TUnk_A1F340*> m_loadedItems;  // +0x48: the objects the bank loaded (one reference each)
-    AkInt32 m_iLoadCount;              // +0x58: (role unproven) the slot stays while it is above 0
-    AkInt32 m_iRefCount;               // +0x5C (atomic)
+    // +0x58 / +0x5C are volatile (the SDK's AkAtomic32 role): the constructor (fn_71009EB7D0) stores them one by one, in
+    // order, after the key.
+    volatile AkInt32 m_iLoadCount;     // +0x58: (role unproven) the slot stays while it is above 0
+    volatile AkInt32 m_iRefCount;      // +0x5C (atomic)
     AkUInt8 m_bFlag0 : 1;              // +0x60 bit 0 (role unproven)
     AkUInt8 m_bOwnsMedia : 1;          // +0x60 bit 1: m_pMedia was allocated (pool 0)
     AkUInt8 m_bMediaPrepared : 1;      // +0x60 bit 2: the media references are taken (role unproven)
@@ -935,6 +941,10 @@ public:
                        bool in_bFlag5);
     // Whether the media of a source id is loaded (or flagged at +0x27 bit 6).
     bool fn_71009F3540(AkUInt32 in_uSourceId);
+    // Releases a slot's media under the lock (unit_71009EB7D0; callers TUnk_9EB7D0::fn_71009EB4A0, fn_71009EE560): pops
+    // each media id off the slot, unlinks and frees the entry's type 2 data items of that slot, drops a reference on
+    // the entry and, at 0, removes it from the bank manager's media table (role inferred from the body).
+    void fn_71009EB880(TUnk_9EB7D0* in_pSlot);
 
     TUnk_9F8B00 m_reader;                      // +0x8
     CAkLock m_lock;                            // +0x60

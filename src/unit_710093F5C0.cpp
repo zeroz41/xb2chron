@@ -8,9 +8,32 @@
 #include "skd/CollisionObj.h"
 #include "skd/DetectInfo.h"
 #include "skd/DetectJob.h"
+#include "skd/NodeArray.h"
 #include "skd/ResSolver.h"
 
 namespace skd {
+
+// The previous file's tail (DetectPlaneJob's file ends with it; the split starts this unit here).
+void addDetectPlaneJob(const PlaneCollObj* obj, const ResNodeCollision* collision, const NodeArray* nodes,
+                       const mm::Vec3& pos, DetectInfoBuffer* buffer, anm::JobQueue* queue) {
+    if (collision->m_groupMask & (1 << obj->m_pRes->m_group)) {
+        DetectInfo* info0;
+        if ((*nodes->m_pResNodes)[collision->m_node0].isFixed()) {
+            info0 = nullptr;
+        } else {
+            info0 = buffer->alloc();
+            info0->m_node = collision->m_node0;
+        }
+        DetectInfo* info1;
+        if ((*nodes->m_pResNodes)[collision->m_node1].isFixed()) {
+            info1 = nullptr;
+        } else {
+            info1 = buffer->alloc();
+            info1->m_node = collision->m_node1;
+        }
+        queue->push(DetectPlaneJob(obj, collision, pos, info0, info1));
+    }
+}
 
 const char* DetectSphereJob::_TYPE_NAME = "DetectSphereJob";
 
@@ -41,5 +64,26 @@ void executeDetectSphereJob(anm::Job& job) {
 }
 
 void registerDetectSphereJobExecuter(anm::JobQueue* queue) { queue->registerFunc(0, executeDetectSphereJob); }
+
+void addDetectSphereJob(const ShpereCollObj* obj, const ResNodeCollision* collision, const NodeArray* nodes,
+                        const mm::Vec3& pos, DetectInfoBuffer* buffer, anm::JobQueue* queue) {
+    if (collision->m_groupMask & (1 << obj->m_pRes->m_group)) {
+        DetectInfo* info0;
+        if ((*nodes->m_pResNodes)[collision->m_node0].isFixed()) {
+            info0 = nullptr;
+        } else {
+            info0 = buffer->alloc();
+            info0->m_node = collision->m_node0;
+        }
+        DetectInfo* info1;
+        if ((*nodes->m_pResNodes)[collision->m_node1].isFixed()) {
+            info1 = nullptr;
+        } else {
+            info1 = buffer->alloc();
+            info1->m_node = collision->m_node1;
+        }
+        queue->push(DetectSphereJob(obj, collision, pos, info0, info1));
+    }
+}
 
 }  // namespace skd
