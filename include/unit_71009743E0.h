@@ -262,6 +262,22 @@ struct TUnk_CtxValue {
 
 class TUnk_E54108;  // unit_7100979E10.h (the music node base slot 27 answers)
 
+// The cutoff slot 22 carries down a switch context's chain: the earliest time of a started chain item (16 bytes; role
+// names, not the original's; inferred the SDK's AkCutoffInfo).
+struct TUnk_CtxCutoff {
+    void Set(AkInt64 in_iTime) {
+        if (!m_bSet) {
+            m_iTime = in_iTime;
+            m_bSet = true;
+        } else if (in_iTime < m_iTime) {
+            m_iTime = in_iTime;
+        }
+    }
+
+    AkInt64 m_iTime;
+    bool m_bSet;
+};
+
 // table 0x7100E54930: a music context in a tree that shares one TUnk_971F40 (constructor fn_71009784A0, destructor
 // fn_71009784F0); 0x70 bytes. Slots 22..30 are pure (named after TUnk_E55A28's entries).
 class TUnk_E54930 : public TUnk_E53FC0 {
@@ -275,7 +291,9 @@ public:
     virtual bool fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB);  // slot 19
     virtual bool fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock);  // slot 20
     virtual TUnk_CtxValue* fn_7100978860(AkUInt32 in_key);                        // slot 21
-    virtual void fn_710098B140() = 0;
+    // Slot 22: the frame work for in_iTime over in_uFrames; the switch context hands io_cutoff (a copy per item) to its
+    // chain items (TUnk_97EF00::fn_710097EF80), which set it and call this slot of their context.
+    virtual void fn_710098B140(AkInt64 in_iTime, AkUInt32 in_uFrames, TUnk_CtxCutoff& io_cutoff) = 0;
     virtual void fn_710098B500() = 0;
     // Slots 24/25 fill a playing window (its constructor fn_7100989F80 calls slot 24 with false; slot 25 sets the time
     // left to the next chain item).

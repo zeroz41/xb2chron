@@ -133,8 +133,6 @@ bool TUnk_E5CD48::fn_7100A5F1E0() {
     return m_pOwner->m_bFlag;
 }
 
-TUnk_E5CDE0::~TUnk_E5CDE0() {}
-
 TUnk_E5CE20::TUnk_E5CE20(AkUInt16 in_uCount)
     : m_uTotalWeight(in_uCount * 50000), m_uRemainingWeight(in_uCount * 50000), m_uRemainingCount(in_uCount),
       m_uCount(in_uCount), m_pPlayedFlags(0), m_pBlockedFlags(0) {}
@@ -229,3 +227,55 @@ AKRESULT TUnk_E5CE68::fn_7100A61190(AK::IReadBytes* in_pBytes, AkUInt16 in_uCoun
 // fn_7100A5FDC0 for the TUnk_E5CE00 entries fn_7100A5F000 adds; those callers are not written yet).
 template TUnk_E5CDE0** AkNodeArray<TUnk_E5CDE0*>::Insert(AkUInt32 in_uIndex);
 template TUnk_E5CE00** AkNodeArray<TUnk_E5CE00*>::Insert(AkUInt32 in_uIndex);
+
+// Not identical (fn_7100A5EDC0 117 words, fn_7100A5F000 0x16C bytes for 0x1DC: the insert index and the key compare
+// below; see the notes). Kept as the only code that makes the entries: their tables' inline destructors are emitted
+// from it identical (TUnk_E5CDE0 D2 fn_7100A5FD20 / D0 fn_7100A5FD70, TUnk_E5CE00 D2 fn_7100A5FFC0 / D0 fn_7100A60060).
+template <typename T, typename T_KEY>
+T* TUnk_A5EDC0Table<T, T_KEY>::fn_7100A5EDC0(const T_KEY& in_key, bool* out_pbFound) {
+    *out_pbFound = false;
+    T** ppItem;
+    {
+        AkUInt32 uNumToSearch = this->m_length;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        bool bFound = false;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            const T_KEY& pivotKey = *this->m_items[iPivot];
+            if (pivotKey == in_key) {
+                bFound = true;
+                break;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        *out_pbFound = bFound;
+        ppItem = this->m_items + (bFound ? iPivot : iBase);
+    }
+    if (ppItem && *out_pbFound) {
+        return *ppItem;
+    }
+    T* pNew = AkNew(0, T());
+    if (!pNew) {
+        return 0;
+    }
+    static_cast<T_KEY&>(*pNew) = in_key;
+    AkUInt32 uIdx = ppItem ? (AkUInt32)(ppItem - this->m_items) : this->m_length;
+    T** ppSlot = this->Insert(uIdx);
+    if (!ppSlot) {
+        AkDelete(0, pNew);
+        return 0;
+    }
+    *ppSlot = pNew;
+    return pNew;
+}
+
+template TUnk_E5CDE0* TUnk_A5EDC0Table<TUnk_E5CDE0, TUnk_E5CDC0>::fn_7100A5EDC0(const TUnk_E5CDC0& in_key,
+                                                                                    bool* out_pbFound);
+template TUnk_E5CE00* TUnk_A5EDC0Table<TUnk_E5CE00, TUnk_E5CDA0>::fn_7100A5EDC0(const TUnk_E5CDA0& in_key,
+                                                                                    bool* out_pbFound);
+

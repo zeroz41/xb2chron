@@ -77,7 +77,8 @@ class TUnk_E5CE00;
 // a table of TUnk_E5CE00 entries. D2 fn_7100A5FD20 (out of line: the table is local), D0 fn_7100A5FD70.
 class TUnk_E5CDE0 : public TUnk_E5CDC0 {
 public:
-    virtual ~TUnk_E5CDE0();
+    // Inline: the D0 fn_7100A5FD70 has the D2's body inlined (an out-of-line D2 would be called through the D1 alias).
+    virtual ~TUnk_E5CDE0() {}
 
     TUnk_A5EDC0Table<TUnk_E5CE00, TUnk_E5CDA0> m_children;  // +0x18
 };

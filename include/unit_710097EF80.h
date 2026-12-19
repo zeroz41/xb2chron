@@ -249,20 +249,67 @@ public:
     explicit TUnk_97EF00(TUnk_E565A0* in_pCtx);
     ~TUnk_97EF00();
 
+    // The item's frame work for in_iTime over in_uFrames (fn_710097EF80, called by the switch context's slot 22): the
+    // pending start (m_bFlag0) or stop (m_bFlag1) when its time falls in the frame, then, for a playing context, the
+    // cutoff (m_iTime when started) and the context's slot 22.
+    void fn_710097EF80(AkInt64 in_iTime, AkUInt32 in_uFrames, TUnk_CtxCutoff& io_cutoff);
+
     TUnk_97EF00* m_pNext;              // +0x0
     AkCountedPtr<TUnk_E565A0> m_pCtx;  // +0x8
     AkInt64 m_iTime;                   // +0x10: zeroed by the constructor (role unproven)
     bool m_bStarted;                   // +0x18: cleared by the constructor (role unproven)
-
-private:
-    unsigned char pad_19[0x27];
-
-public:
+    AkInt64 m_iStartTime;              // +0x20: when the pending start fades in (role unproven)
+    TUnk_CtxFade m_fade;               // +0x28: the pending start's fade (role unproven)
+    AkInt64 m_iStopTime;               // +0x38: when the pending stop fades out (role unproven)
     TUnk_CtxTransition m_transition;  // +0x40: time 0, curve 4 from the constructor (role unproven)
     // +0x48: three flags the constructor clears (roles unproven).
     AkUInt8 m_bFlag0 : 1;
     AkUInt8 m_bFlag1 : 1;
     AkUInt8 m_bFlag2 : 1;
+};
+
+// A singly linked list of items that link through m_pNext and that keeps its last item (role name, not the
+// original's; inferred the SDK's AkListBare with the AkLastPolicyWithLast policy, whose m_pLast comes before m_pFirst:
+// the switch context keeps its last item at +0x90 and its first at +0x98).
+template <class T>
+struct AkListBareWithLast {
+    // An item with the one before it (inferred AkListBare::IteratorEx).
+    struct IteratorEx {
+        T* pItem;
+        T* pPrevItem;
+    };
+
+    IteratorEx BeginEx() {
+        IteratorEx it;
+        it.pItem = m_pFirst;
+        it.pPrevItem = 0;
+        return it;
+    }
+    // Removes the iterator's item; the iterator returned is at the next one.
+    IteratorEx Erase(const IteratorEx& in_rIter) {
+        IteratorEx returnedIt;
+        returnedIt.pItem = in_rIter.pItem->m_pNext;
+        returnedIt.pPrevItem = in_rIter.pPrevItem;
+        RemoveItem(in_rIter.pItem, in_rIter.pPrevItem);
+        return returnedIt;
+    }
+    void RemoveItem(T* in_pItem, T* in_pPrevItem) {
+        if (in_pItem == m_pFirst) {
+            m_pFirst = in_pItem->m_pNext;
+        } else {
+            in_pPrevItem->m_pNext = in_pItem->m_pNext;
+        }
+        if (in_pItem == m_pLast) {
+            m_pLast = in_pPrevItem;
+        }
+    }
+    void RemoveAll() {
+        m_pFirst = 0;
+        m_pLast = 0;
+    }
+
+    T* m_pLast;
+    T* m_pFirst;
 };
 
 // An item of TUnk_E55BC0's m_values (0x20 bytes).
@@ -302,7 +349,10 @@ public:
     bool fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 19
     bool fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock) override;  // slot 20 (fn_7100982220, not written)
     TUnk_CtxValue* fn_7100978860(AkUInt32 in_key) override;                        // slot 21
-    void fn_710098B140() override;  // slot 22: fn_7100980FE0 (not written)
+    // Slot 22 (fn_7100980FE0): the chain items starting in the frame become the active item (fn_7100981180); started or
+    // pending items do their frame work (fn_710097EF80, each with its own copy of io_cutoff); the rest but the active
+    // item are dropped; then the base's frame work.
+    void fn_710098B140(AkInt64 in_iTime, AkUInt32 in_uFrames, TUnk_CtxCutoff& io_cutoff) override;
     void fn_710098B500() override;  // slot 23: forwarded to the first chained context
     void fn_710098B2E0(TUnk_989F50* in_pWindow, bool in_bFlag) override;  // slot 24: fn_71009814E0 (not written)
     void fn_710098B430(TUnk_989F50* in_pWindow) override;  // slot 25: fn_7100981630 (not written)
@@ -319,6 +369,23 @@ public:
     // The chained context playing in_switchID (fn_71009818C0), else a new TUnk_E55A28 started under this one; 0 when
     // it cannot start (not written).
     TUnk_E565A0* fn_710097FC50(AkUInt32 in_switchID);
+    // Starts the context after its construction (fn_710097F470; called after the constructor by TUnk_E55600's slot 92,
+    // fn_710097E060): the base's fn_7100978530, the monitors (fn_710097F5A0), a count, then the first chain item
+    // (fn_710097F800; at the root its failure gives AK_Fail and the switch is resolved again).
+    AKRESULT fn_710097F470(TUnk_A70410* in_pGameObj, TUnk_E57C70Source& in_rParams);
+    // Rebuilds m_monitors for the node's decision tree depth and subscribes each to its switch group; AK_Success, or
+    // AK_InsufficientMemory when the array cannot grow (fn_710097F5A0, 0x244 bytes, not written: it needs the SDK
+    // Resize form that destroys the dropped items).
+    AKRESULT fn_710097F5A0();
+    // Moves the chain aside and chains a context for the current switch (switch 0 when in_bRoot is false) through slot
+    // 23; the old items are stopped and freed on success, put back on failure (AK_Fail) (fn_710097F800, not written).
+    AKRESULT fn_710097F800(bool in_bRoot);
+    // The transition rule from the segment in_pWindow plays to the one a window on in_pDestCtx starts with (the
+    // destination's parent node in *out_ppDestParent); past 64 nested lookups (*io_pDepth) the default rule
+    // (fn_7100981A50; fn_710097FD20 calls it). *out_pbDestFlag: the rule's first destination is not the segment and the
+    // parent node's type is 11 (role unproven).
+    const AkNodeTransitionRule* fn_7100981A50(TUnk_989F50* in_pWindow, TUnk_E54930* in_pDestCtx, AkUInt32* io_pDepth,
+                                              TUnk_E54108** out_ppDestParent, bool* out_pbDestFlag);
     // Chains io_ppCtx for in_switchID after the current item (4.8 KB; not written).
     void fn_710097FD20(AkUInt32 in_switchID, TUnk_CtxRequest* in_pRequest, TUnk_E565A0** io_ppCtx);
     // Sets the active item to in_pItem (slot 22 passes its list iterator's item, as TUnk_989F50::fn_710098AA30 takes
@@ -334,7 +401,7 @@ public:
                 return;
             }
         }
-        for (TUnk_97EF00* pItem = m_pFirstItem; pItem; pItem = pItem->m_pNext) {
+        for (TUnk_97EF00* pItem = m_chain.m_pFirst; pItem; pItem = pItem->m_pNext) {
             if (pItem->m_pCtx) {
                 pItem->m_pCtx->fn_710098B4D0();
             }
@@ -372,6 +439,9 @@ public:
     // The parent as the chain context the constructor took (the base keeps it as a TUnk_E53FC0; role name, not the
     // original's).
     TUnk_E565A0* parentCtx() const { return static_cast<TUnk_E565A0*>(m_pParent); }
+    // The parent as a switch context (how forwardToItems() and the monitor's slot 1 walk the parents; role name, not
+    // the original's).
+    TUnk_E55BC0* parentSwitchCtx() const { return static_cast<TUnk_E55BC0*>(m_pParent); }
     // The entry for in_key, else the end (inline; the SDK's AkKeyArray::FindEx role, inferred).
     AkNodeArray<TUnk_CtxValueEntry>::Iterator findEntry(AkUInt32 in_key) const {
         AkNodeArray<TUnk_CtxValueEntry>::Iterator it = m_values.BeginIt();
@@ -412,6 +482,33 @@ public:
         pEntry->m_key = in_key;
         return &pEntry->m_value;
     }
+    // setValue() with one exit for the found and the added entry (inline in slot 20, whose code joins both entry
+    // pointers before it sets the block; with setValue() slot 20 keeps a value pointer per case, and slot 19 needs
+    // setValue()'s early return). Role name, not the original's.
+    TUnk_CtxValue* findOrAddValue(AkUInt32 in_key) {
+        AkNodeArray<TUnk_CtxValueEntry>::Iterator it = findEntry(in_key);
+        TUnk_CtxValueEntry* pEntry;
+        if (it != m_values.EndIt()) {
+            pEntry = &*it;
+        } else {
+            AkUInt32 uLength = m_values.m_length;
+            if (uLength >= m_values.m_reserved &&
+                !m_values.GrowArray(m_values.m_reserved ? m_values.m_reserved + (m_values.m_reserved >> 1) : 1)) {
+                return 0;
+            }
+            if (uLength >= m_values.m_reserved) {
+                return 0;
+            }
+            AkUInt32 uIndex = m_values.m_length++;
+            pEntry = m_values.m_items + uIndex;
+            pEntry = AkPlacementNew(pEntry) TUnk_CtxValueEntry;
+            if (!pEntry) {
+                return 0;
+            }
+            pEntry->m_key = in_key;
+        }
+        return &pEntry->m_value;
+    }
 
 private:
     unsigned char pad_70[0x8];  // not written by the code seen
@@ -419,8 +516,7 @@ private:
 public:
     TUnk_E55600* m_pSwitchNode;               // +0x78: referenced while the context lives
     AkNodeArray<TUnk_E55D20> m_monitors;      // +0x80: one per switch argument of the node
-    TUnk_97EF00* m_pLastItem;                 // +0x90
-    TUnk_97EF00* m_pFirstItem;                // +0x98
+    AkListBareWithLast<TUnk_97EF00> m_chain;  // +0x90: the chained items (last at +0x90, first at +0x98)
     TUnk_97EF00* m_pActiveItem;               // +0xA0 (role unproven)
     AkUInt64 m_iPendingTime;                   // +0xA8: zeroed by slot 22 (role unproven)
     AkNodeArray<TUnk_CtxValueEntry> m_values;  // +0xB0

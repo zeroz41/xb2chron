@@ -263,13 +263,18 @@ public:
 
     // Empties the lists of the unit's default rule (lbl_71011CA2D8); called by fn_710096F600.
     static void fn_71009861E0();
-    // Fills the unit's default rule (lbl_71011CA2D8) once (unit_71009827E0, not written; fn_7100981A50 and
-    // fn_7100985F40 call it too).
-    static void fn_7100985D80();
+    // Fills the unit's default rule (lbl_71011CA2D8) once and returns it (unit_71009827E0, not written; fn_7100981A50
+    // and fn_7100985F40 call it too and use the answer: x0 is the rule when it returns).
+    static const AkNodeTransitionRule* fn_7100985D80();
     // The last rule whose source ids hold in_srcID and destination ids in_destID (a first id of -1 matches any),
     // else the first rule; the default rule when there is none (inferred: the SDK's
     // CAkMusicTransAware::GetTransitionRule).
     const AkNodeTransitionRule* fn_7100985C60(AkUInt32 in_srcID, AkUInt32 in_destID);
+    // The rule for a transition from in_srcID (under in_pSrcParent) to in_destID (under in_pDestParent), the owner
+    // node first (fn_7100985F40, unit_71009827E0, not written: the switch context's fn_7100981A50 passes its node twice;
+    // lead, inferred: the SDK's CAkMusicTransAware::GetTransitionRule with the owner and parent nodes).
+    const AkNodeTransitionRule* fn_7100985F40(TUnk_E54108* in_pOwner, AkUInt32 in_srcID, TUnk_E54108* in_pSrcParent,
+                                              AkUInt32 in_destID, TUnk_E54108* in_pDestParent);
 
 private:
     AkNodeOwnedArray<AkNodeTransitionRule> m_rules;  // +0x118 (the name is not the original's)
@@ -757,7 +762,7 @@ class TUnk_E565A0 : public TUnk_E54930 {
 public:
     explicit TUnk_E565A0(TUnk_E565A0* in_pParent);  // fn_710098AD80 (unit_710098AC20)
     virtual ~TUnk_E565A0();
-    void fn_710098B140() override;
+    void fn_710098B140(AkInt64 in_iTime, AkUInt32 in_uFrames, TUnk_CtxCutoff& io_cutoff) override;
     void fn_710098B500() override;
     void fn_710098B2E0(TUnk_989F50* in_pWindow, bool in_bFlag) override;
     void fn_710098B430(TUnk_989F50* in_pWindow) override;
