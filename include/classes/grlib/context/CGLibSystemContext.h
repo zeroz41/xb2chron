@@ -41,6 +41,60 @@ struct NdsrSmaaRatio {
     int m_num;
     int m_den;
 };
+// One pass of the SMAA library (0xB0 bytes): a program and what its description gives it. Named after its init; the
+// name is not the original's, nor are the member names.
+class TUnk_92897C {
+public:
+    // The 5 bytes a pass description points to; the first pass of a mode keeps its ratio there (fn_71009278A0)
+    struct Params {
+        unsigned char pad_0[2];    // 0x0 (roles unproven)
+        unsigned char m_ratioNum;  // 0x2
+        unsigned char m_ratioDen;  // 0x3
+        unsigned char pad_4[1];    // 0x4 (role unproven)
+    };
+    // What a pass is made from (0x28 bytes; fn_71009270C0 fills an array of them on the stack from the ndsr.pck
+    // data, three per mode: CPU addresses from the data's base, GPU addresses from its memory pool's)
+    struct Desc {
+        const Params* m_pParams;              // 0x00
+        NVNbufferAddress m_bufferAddress;     // 0x08: kept by the pass (role inferred: a GPU address)
+        unsigned long m_bufferSize;           // 0x10: in 16-byte units, kept by the pass (role inferred)
+        const void* m_pShaderControl;         // 0x18: the stage's control section (a CPU address)
+        NVNbufferAddress m_shaderData;        // 0x20: the stage's code (a GPU address)
+    };
+    // The init's argument, made from a Desc by fn_7100928820 (0x28 bytes)
+    struct Setup {
+        const Params* m_pParams;           // 0x00
+        NVNshaderData m_shader;            // 0x08: the program's one stage
+        NVNbufferAddress m_bufferAddress;  // 0x18
+        unsigned long m_bufferSize;        // 0x20
+    };
+
+    // init: sets the program up from setup's shader on device and keeps the rest of setup
+    void fn_710092897C(const Setup& setup, NVNdevice* device);
+    // term: finalizes the program and clears the rest (it lies at the start of the next split unit,
+    // intrusive_list_7100928A60, but is this TU's code)
+    void fn_7100928A60();
+
+    NVNprogram m_program;          // 0x00
+    NVNbufferAddress m_bufferAddress;  // 0xA0
+    unsigned short m_bufferSize;       // 0xA8
+    Params m_params;                   // 0xAA: *Setup::m_pParams
+    unsigned char pad_AF[0x1];
+};
+
+// The SMAA library's passes: three per mode, made by fn_71009270C0 (from 0x488 of the context; fn_7100927AA0 picks
+// pass mode * 3 + k). Named after that create function; the name is not the original's, nor are the member names.
+class TUnk_9270C0Passes {
+public:
+    // init: m_modeNum = in_passNum / 3, then each mode's three passes from descs
+    void fn_7100928820(NVNdevice* device, const TUnk_92897C::Desc* descs, unsigned long in_passNum);
+    // term: the passes' terms, then no modes
+    void fn_7100928920();
+
+    TUnk_92897C m_passes[30];  // 0x0000
+    unsigned long m_modeNum;   // 0x14A0
+};
+
 class NdsrSmaaContext {
 public:
     static unsigned int fn_7100927090();  // the context's size (0x1AD0)
@@ -50,21 +104,12 @@ public:
     // finalizes the context's NVN objects (memory pool, two samplers, handing their ids back through the
     // handler's slot 5); returns the memory it was made in, for the caller to free
     void* fn_71009277C0();
-    int fn_7100927890();  // the number of modes (+0x1928)
+    int fn_7100927890();  // the number of modes
     NdsrSmaaRatio fn_71009278A0(int mode);
 
-    // One mode (0x210 bytes): three 0xB0-byte passes (fn_7100927AA0 picks pass mode * 3 + k from +0x488); the
-    // ratio's two bytes lie in the first one
-    struct Mode {
-        unsigned char pad_0[0xAC];
-        unsigned char m_ratioNum;  // 0xAC
-        unsigned char m_ratioDen;  // 0xAD
-        unsigned char pad_AE[0x162];
-    };
     unsigned char pad_0[0x488];
-    Mode m_modes[10];          // 0x488
-    int m_modeNum;             // 0x1928
-    unsigned char pad_192C[0x194];  // two samplers and their ids, the memory pool
+    TUnk_9270C0Passes m_passes;     // 0x488
+    unsigned char pad_1930[0x190];  // two samplers and their ids, the memory pool
     NdsrSmaaDescriptorHandler* m_pHandler;  // 0x1AC0: gives the sampler ids back (fn_71009277C0)
     NVNdevice* m_pDevice;                   // 0x1AC8: the texture and image handles' device
 };

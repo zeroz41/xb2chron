@@ -12,13 +12,14 @@ unsigned int NdsrSmaaContext::fn_71009270A0() {
 }
 
 int NdsrSmaaContext::fn_7100927890() {
-    return m_modeNum;
+    return m_passes.m_modeNum;
 }
 
 NdsrSmaaRatio NdsrSmaaContext::fn_71009278A0(int mode) {
     NdsrSmaaRatio ratio;
-    ratio.m_num = m_modes[mode].m_ratioNum;
-    ratio.m_den = m_modes[mode].m_ratioDen;
+    // the first of the mode's three passes keeps its ratio
+    ratio.m_num = m_passes.m_passes[mode * 3].m_params.m_ratioNum;
+    ratio.m_den = m_passes.m_passes[mode * 3].m_params.m_ratioDen;
     return ratio;
 }
 

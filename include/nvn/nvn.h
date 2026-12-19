@@ -81,6 +81,9 @@ typedef struct NVNpolygonState { char reserved[4]; } NVNpolygonState;
 // (CGLibShader::setupProgram stores it, fn_71008E7090 clears it)
 typedef struct NVNprogram { char reserved[160]; } NVNprogram;
 typedef struct NVNshaderData { NVNbufferAddress data; const void* control; } NVNshaderData;
+// Switch 2: a program is set up from a builder (128 bytes: the SMAA library's fn_710092897C clears that much on the
+// stack before nvnProgramBuilderSetDefaults)
+typedef struct NVNprogramBuilder { char reserved[128]; } NVNprogramBuilder;
 // 12288 bytes in the Switch 2 SDK: grlib::CGLibDeviceObj::init (0x71008D9D40) keeps the queue at 0x3000 and the
 // video interface after it at 0x6000
 typedef struct NVNqueue { char reserved[12288]; } NVNqueue;

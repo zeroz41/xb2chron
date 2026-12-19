@@ -19,8 +19,8 @@ public:
     AkUInt32 fn_710095E9B0(AkUInt32 in_uNumFrames);
 
     AkUInt32 m_uSize;        // 0x00: in floats
-    AkUInt32 m_uWritePos;    // 0x04 (role unproven)
-    AkUInt32 m_uReadPos;     // 0x08
+    AkUInt32 m_uWritePos;    // 0x04: TUnk_95F7A0's push writes here and wraps it at m_uSize (role inferred)
+    AkUInt32 m_uReadPos;     // 0x08: fn_710095E8C0 reads from here (role inferred)
     AkUInt32 m_uFramesUsed;  // 0x0C
     AkReal32* m_pfBuffer;    // 0x10
 };
@@ -32,6 +32,24 @@ public:
     AKRESULT fn_710095E470(AK::IAkPluginMemAlloc* in_pAllocator, AkUInt32 in_uSize, AkUInt32 in_uValue);
 
     AkUInt32 m_uValue;  // 0x18 (role unproven)
+};
+
+// A CircularBuffer that resamples what it is given (0x28 bytes; inferred the SDK's resampling circular buffer of
+// Plugins/Common: one per channel in AkResamplingPhaseVocoder's m_pInputBuffers). Its push interpolates linearly
+// between the input frames at a fractional read index that advances by the resampling factor. The class name is not
+// the original's (named after its reset); member names are roles.
+class TUnk_95F7A0 : public CircularBuffer {
+public:
+    // Reset: clears the buffer and the interpolation state, then counts in_uInitialFrames silent frames as ready.
+    void fn_710095F7A0(AkUInt32 in_uInitialFrames);
+    // Push of the input frames into the buffer's own data (returns the input frames consumed).
+    AkUInt16 fn_710095F7F0(AkReal32* in_pfInput, AkUInt32 in_uNumFrames, AkReal32 in_fResamplingFactor);
+    // The push into a given data block (m_pfBuffer for fn_710095F7F0).
+    AkUInt16 fn_710095F800(AkReal32* in_pfInput, AkUInt32 in_uNumFrames, AkReal32 in_fResamplingFactor,
+                           AkReal32* io_pfData);
+
+    AkReal32 m_fPastValue;   // 0x18: the last input frame of the previous push (interpolated from at index < 0)
+    double m_dReadIndex;   // 0x20: the fractional input index of the next output frame
 };
 
 #endif

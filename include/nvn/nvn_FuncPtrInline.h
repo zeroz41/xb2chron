@@ -497,6 +497,24 @@ typedef NVNboolean (*PFNNVNPROGRAMSETSHADERSPROC)(NVNprogram* program, int count
 extern PFNNVNPROGRAMSETSHADERSPROC pfnc_nvnProgramSetShaders;
 static inline NVNboolean nvnProgramSetShaders(NVNprogram* program, int count, const NVNshaderData* stageData) { return pfnc_nvnProgramSetShaders(program, count, stageData); }
 
+// Switch 2 program builder entries (nvnLoadCProcs stores the procs it looks up by these names in these pointers:
+// lbl_71018F9D38, lbl_71018F9D40, lbl_71018F9D70, lbl_71018F9DB8); the return types are not proven (no caller uses one)
+typedef void (*PFNNVNPROGRAMBUILDERSETDEFAULTSPROC)(NVNprogramBuilder* builder);
+extern PFNNVNPROGRAMBUILDERSETDEFAULTSPROC pfnc_nvnProgramBuilderSetDefaults;
+static inline void nvnProgramBuilderSetDefaults(NVNprogramBuilder* builder) { pfnc_nvnProgramBuilderSetDefaults(builder); }
+
+typedef void (*PFNNVNPROGRAMBUILDERSETDEVICEPROC)(NVNprogramBuilder* builder, NVNdevice* device);
+extern PFNNVNPROGRAMBUILDERSETDEVICEPROC pfnc_nvnProgramBuilderSetDevice;
+static inline void nvnProgramBuilderSetDevice(NVNprogramBuilder* builder, NVNdevice* device) { pfnc_nvnProgramBuilderSetDevice(builder, device); }
+
+typedef void (*PFNNVNPROGRAMBUILDERSETSHADERSPROC)(NVNprogramBuilder* builder, int count, const NVNshaderData* stageData);
+extern PFNNVNPROGRAMBUILDERSETSHADERSPROC pfnc_nvnProgramBuilderSetShaders;
+static inline void nvnProgramBuilderSetShaders(NVNprogramBuilder* builder, int count, const NVNshaderData* stageData) { pfnc_nvnProgramBuilderSetShaders(builder, count, stageData); }
+
+typedef NVNboolean (*PFNNVNPROGRAMINITIALIZEFROMBUILDERPROC)(NVNprogram* program, const NVNprogramBuilder* builder);
+extern PFNNVNPROGRAMINITIALIZEFROMBUILDERPROC pfnc_nvnProgramInitializeFromBuilder;
+static inline NVNboolean nvnProgramInitializeFromBuilder(NVNprogram* program, const NVNprogramBuilder* builder) { return pfnc_nvnProgramInitializeFromBuilder(program, builder); }
+
 typedef void (*PFNNVNSAMPLERBUILDERSETDEFAULTSPROC)(NVNsamplerBuilder* builder);
 extern PFNNVNSAMPLERBUILDERSETDEFAULTSPROC pfnc_nvnSamplerBuilderSetDefaults;
 static inline void nvnSamplerBuilderSetDefaults(NVNsamplerBuilder* builder) { pfnc_nvnSamplerBuilderSetDefaults(builder); }

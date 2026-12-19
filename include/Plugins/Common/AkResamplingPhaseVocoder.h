@@ -3,9 +3,7 @@
 
 #include "Plugins/Common/AkPhaseVocoder.h"
 
-// One channel's input ring buffer (0x28 bytes; its Init fn_710095E7D0 allocates with
-// "D:/wwise/SDK/source/SoundEngine/Plugins/Common/CircularBuffer.cpp"). Not declared yet.
-class CircularBuffer;
+#include "Plugins/Common/CircularBuffer.h"
 
 // The resampling phase vocoder (0x40 bytes): the class of
 // "D:/wwise/SDK/source/SoundEngine/Plugins/Common/AkResamplingPhaseVocoder.cpp" (the string its Init fn_710095F540
@@ -21,7 +19,7 @@ public:
     void fn_710095F680(AK::IAkPluginMemAlloc* in_pAllocator);
     void fn_710095F720(AkUInt32 in_uInitialFrames);
 
-    CircularBuffer* m_pInputBuffers;  // 0x38: one per channel
+    TUnk_95F7A0* m_pInputBuffers;  // 0x38: one per channel (0x28 bytes each; reset by fn_710095F720)
 };
 
 #endif
