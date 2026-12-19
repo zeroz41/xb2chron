@@ -77,13 +77,8 @@ private:
 
 // The music context's base at +0x28 is the transition user TUnk_E5C0D8 (unit_7100A90F00.h).
 
-// A transition (8 bytes: time in milliseconds, curve kind 4 by default; lead, inferred: the SDK's TransParams): what
-// fn_7100973EC0 stops a context with (it reads both words only; the chain item builds one on its stack). Role names,
-// not the original's.
-struct TUnk_CtxTransition {
-    AkInt32 m_iTime;
-    AkUInt32 m_eCurve;
-};
+// TUnk_CtxTransition (the transition fn_7100973EC0 stops a context with) is in unit_7100A48490.h: the action
+// parameters hold one.
 
 // What a node's slot 87 (fn_71009F7400) plays with, laid out as far as read: the play-list track's fn_710097A5F0
 // starts its context for m_pGameObj with m_userParams, fading in over *m_pTransition; TUnk_E5ACF8's slot 87 reads the
@@ -358,5 +353,11 @@ TUnk_A4BE10* fn_7100978260(const AkNodeObjectKey& in_key);
 // *out_pResult; 3 (not handled) for other types. Lead, inferred: the SDK music engine's bank callback.
 AKRESULT fn_7100978870(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pSlot, AkUInt32* out_pResult,
                        TUnk_A1F340*& out_pObject);
+
+// The music engine's hooks for the audio manager's messages 26 / 27 (installed as g_pMsg26Hook / g_pMsg27Hook by
+// fn_710096F480; TUnk_1CA618::fn_71009DD060 calls them with the message's bank slot / data pointer, then false, false):
+// pass the item on to fn_7100970840 / fn_71009708C0 with in_bReload true (in_bArg2 is not used).
+void fn_7100979270(TUnk_9EB7D0* in_pSlot);
+void fn_7100979280(const AkUInt8* in_pData, bool in_bArg2, bool in_bArg3);
 
 #endif

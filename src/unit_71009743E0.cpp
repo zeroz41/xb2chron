@@ -3,6 +3,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100971C80.h"  // TUnk_971F40
 #include "unit_71009827E0.h"  // TUnk_E55D50 (the bank reader's chunk type 11)
+#include "unit_710096F2D0.h"  // fn_7100970840 / fn_71009708C0 (the music engine)
 
 // Wwise (Audiokinetic) 2024.1 interactive music: the child/music context bases and the music node base
 // (TUnk_E54108), plus the out-of-line copies of the node bases' inline members this unit emits. No symbols, RTTI or
@@ -55,11 +56,60 @@ void TUnk_E54108::fn_7100A4CC40(TUnk_A4C490Change* io_pChange) {}
 
 void TUnk_E54108::fn_7100A4CC50(TUnk_A4C490Change* io_pChange) {}
 
+AKRESULT TUnk_E54108::fn_7100A4CE60(TUnk_E5CD48Visitor* in_pWalker) {
+    AKRESULT eResult = TUnk_A4BE10::fn_7100A4CE60(in_pWalker);
+    if (eResult == AK_Success && m_pEntries) {
+        AkNodeEntryList* pList = m_pEntries;
+        // A while loop, the step before the result test: the original keeps the end test at the loop's top.
+        AkNodeListEntry* it = pList->m_items;
+        while (it != pList->m_items + pList->m_length) {
+            // Looked up as the indexable (the null test is on it, not on a cast node).
+            TUnk_A1F340* pItem = g_pIndex->m_items[0].fn_71009E04C0<TUnk_A1F340>(it->m_uNodeId);
+            if (!pItem) {
+                return AK_IDNotFound;
+            }
+            eResult = in_pWalker->fn_7100A5E290(static_cast<TUnk_A4BE10*>(pItem));
+            pItem->Release();
+            ++it;
+            if (eResult != AK_Success) {
+                return eResult;
+            }
+        }
+    }
+    return eResult;
+}
+
 const TUnk_NodeTiming* TUnk_E54108::fn_7100974E80() {
     if (m_bOwnTiming || !fn_7100975EB0()) {
         return &m_timing;
     }
     return static_cast<TUnk_E54108*>(fn_7100975EB0())->fn_7100974E80();
+}
+
+bool TUnk_E54108::fn_7100977330(AkNodeActionParams& io_params) {
+    AddRef();
+    bool bResult = RendererAction(io_params);
+    bool bChildren = false;
+    // The counts tested in line (IsInUse() merges the two tests into one ccmp).
+    if (m_pChildData && (m_pChildData->m_iActiveCount > 0 || m_pChildData->m_iUserCount > 0)) {
+        for (AkUInt32 i = m_children.m_length; i > 0; --i) {
+            TUnk_A4BE10* pChild = m_children[i - 1];
+            if (!io_params.m_bIsFromBus || !pChild->m_pOutputBus) {
+                if (pChild->fn_7100977330(io_params)) {
+                    bChildren = true;
+                }
+            }
+        }
+    }
+    Release();
+    return bResult || bChildren;
+}
+
+bool TUnk_E54108::fn_71009772D0(AkNodeActionParams& io_params) {
+    AddRef();
+    bool bResult = RendererAction(io_params);
+    Release();
+    return bResult;
 }
 
 void TUnk_E54108::fn_7100975180(TUnk_975C60Params& in_rParams) {
@@ -193,6 +243,17 @@ void TUnk_E54528::fn_7100A4B310(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArra
         (*it)->fn_7100A4B310(io_active, io_inactive, io_gameSyncs, in_bIsActive, in_pGameObj, in_uUpdateGameSync,
                              in_uNewGameSyncValue);
     }
+}
+
+AKRESULT TUnk_E54528::fn_7100A4CE70(TUnk_E5CD48Visitor* in_pWalker) {
+    // A while loop with the step in the call: the original keeps the end test at the loop's top (not rotated).
+    TUnk_A4BE10** it = m_children.m_items;
+    while (it != m_children.m_items + m_children.m_length) {
+        AKRESULT eResult = in_pWalker->fn_7100A5E250(*it++);
+        if (eResult != AK_Success)
+            return eResult;
+    }
+    return AK_Success;
 }
 
 void TUnk_975C60::fn_71009764A0(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode, AkUInt32 in_playingID) {
@@ -453,6 +514,14 @@ AKRESULT fn_7100978870(const TUnk_9EE920Section& in_rSection, TUnk_9EB7D0* in_pS
         return g_pBankManager->fn_71009F0760<TUnk_E54A90>(in_rSection, in_pSlot, out_pObject);
     }
     return AK_PartialSuccess;
+}
+
+void fn_7100979270(TUnk_9EB7D0* in_pSlot) {
+    fn_7100970840(in_pSlot, true);
+}
+
+void fn_7100979280(const AkUInt8* in_pData, bool in_bArg2, bool in_bArg3) {
+    fn_71009708C0(in_pData, true, in_bArg3);
 }
 
 void TUnk_A4BE10::fn_7100A12F10() {

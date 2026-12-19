@@ -28,12 +28,12 @@ AKRESULT TUnk_E58AA0::fn_71009E9890(AkUInt32 in_eType, TUnk_A70410* in_pGameObj,
     params.m_eType = in_eType;
     params.m_pGameObj = in_pGameObj;
     params.m_playingID = in_playingID;
-    params.m_eFadeCurve = m_eFadeCurve;
+    params.m_transParams.m_eCurve = m_eFadeCurve;
     params.m_bIsFromBus = false;
     params.m_bIsMasterCall = false;
     params.m_bIsMasterResume = false;
     params.m_bApplyToStateTransitions = false;
-    params.m_transitionTime = fn_71009E6000();
+    params.m_transParams.m_iTime = fn_71009E6000();
     fn_71009E97A0(params);
     pNode->fn_7100977330(params);
     pNode->Release();

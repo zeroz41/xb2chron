@@ -8,6 +8,7 @@
 #include "unit_71009743E0.h"
 #include "unit_7100A5D500.h"
 #include "unit_7100A54B80.h"
+#include "unit_710096F2D0.h"  // the music renderer calls of RendererAction
 #include "AkAudiolib/Common/AkKeyArray.h"  // AkStateMap
 
 // Wwise (Audiokinetic) sound-engine node classes with no symbols, RTTI or donor (neither Switch 1 nor the 2.0.0
@@ -141,11 +142,27 @@ public:
     // Sets the list at +0x110 to the in_uNumEntries items of in_pEntries (made on first use with room for them), or
     // gives it back for none (fn_7100974800 hands it the bank data's; inferred: the SDK's CAkMusicNode::SetStingers).
     AKRESULT fn_7100974BC0(const AkNodeListEntry* in_pEntries, AkUInt32 in_uNumEntries);
-    // Slot 21 (fn_7100974EE0, not written): the track and the segment hand kinds other than 4 to it.
+    // Slot 21 (fn_7100974EE0): RendererAction, then the slot on each child (from the last; with m_bIsFromBus only
+    // those without an output bus) while the node is in use, holding a reference meanwhile; the track and the segment
+    // hand kinds other than 4 to it.
     bool fn_7100977330(AkNodeActionParams& io_params) override;
-    // Slot 22 (fn_7100975080, not written): kinds 0..2 of io_params, holding a reference meanwhile; the segment hands
-    // kinds other than 4 to it.
+    // Slot 22 (fn_7100975080): RendererAction, holding a reference meanwhile; the segment hands kinds other than 4 to
+    // it.
     bool fn_71009772D0(AkNodeActionParams& io_params) override;
+    // Inline (slots 21 and 22 carry a copy): the music renderer's stop / pause / resume (fn_710096FE80, fn_7100970040,
+    // fn_71009701C0) of this node for io_params' kind 0 / 1 / 2, false for other kinds. Role name, not the original's.
+    bool RendererAction(AkNodeActionParams& io_params) {
+        switch (io_params.m_eType) {
+        case 0:
+            return fn_710096FE80(this, io_params.m_pGameObj, io_params.m_transParams, io_params.m_playingID);
+        case 1:
+            return fn_7100970040(this, io_params.m_pGameObj, io_params.m_transParams, io_params.m_playingID);
+        case 2:
+            return fn_71009701C0(this, io_params.m_pGameObj, io_params.m_transParams, io_params.m_bIsMasterResume,
+                                 io_params.m_playingID);
+        }
+        return false;
+    }
     void fn_7100A4CC40(TUnk_A4C490Change* io_pChange) override;  // slot 44: fn_71009745E0 (empty)
     void fn_7100A4CC50(TUnk_A4C490Change* io_pChange) override;  // slot 45: fn_71009745F0 (empty)
     void fn_71009772E0(AkUInt32 in_id) override;  // slot 29: fn_7100975870
@@ -163,7 +180,9 @@ public:
     // 0 (8 bytes, unit_71009743E0, between this class's members); TUnk_E55600's bank reader fn_710097DC40 calls it on
     // itself last and drops the answer (owner placed by address; role unproven).
     AkUInt32 fn_7100975C40();
-    AKRESULT fn_7100A4CE60(TUnk_E5CD48* in_pWalker) override;  // slot 41: fn_7100974600
+    // Slot 41 (fn_7100974600): the base's, then the walker's slot 3 on the node of each entry of m_pEntries (looked up
+    // in the index; AK_IDNotFound for a missing one), stopping at the first answer that is not AK_Success.
+    AKRESULT fn_7100A4CE60(TUnk_E5CD48Visitor* in_pWalker) override;
     void fn_7100A485C0() override;  // slot 58: fn_7100975680
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: fn_7100975860
     // Slots 87 and 91 stay pure here (the node classes below implement them; the deleting destructors fn_71009745B0..
@@ -202,6 +221,12 @@ private:
     AkNodeEntryList* m_pEntries;  // +0x110 (the name is not the original's)
 };
 
+// The pool-2 block of a transition rule (laid out only as far as read): TUnk_E56158's slot 41 walks the node of its
+// first word (inferred: the SDK's AkMusicTransitionObject, its segment id). Role names, not the original's.
+struct AkNodeTransObject {
+    AkUInt32 m_segmentID;  // +0x0
+};
+
 // An item of TUnk_E56158's list at +0x118: 0x60 bytes; two id lists and a pool-2 block at +0x50 (inferred: an
 // interactive-music transition rule, source and destination ids and its transition object). Role names, not the
 // original's.
@@ -209,7 +234,7 @@ struct AkNodeTransitionRule {
     AkNodeArray<AkUInt32> m_srcIDs;
     AkNodeArray<AkUInt32> m_destIDs;
     AkUInt8 pad_20[0x30];
-    void* m_pTransObj;
+    AkNodeTransObject* m_pTransObj;
     AkUInt8 pad_58[0x8];
 
     AkNodeTransitionRule() : m_pTransObj(0) {}
@@ -228,7 +253,9 @@ class TUnk_E56158 : public TUnk_E54108 {
 public:
     TUnk_E56158();
     virtual ~TUnk_E56158();
-    AKRESULT fn_7100A4CE60(TUnk_E5CD48* in_pWalker) override;  // slot 41: fn_7100986260
+    // Slot 41 (fn_7100986260): the music node's, then the walker's slot 3 on each rule's transition segment (looked up
+    // in the index; AK_IDNotFound for a missing one) while the answers are AK_Success.
+    AKRESULT fn_7100A4CE60(TUnk_E5CD48Visitor* in_pWalker) override;
 
     // Reads the base values from the bank data (unit_71009827E0, not written; the track's and the switch's readers call
     // it first with false and go on with the data after it).

@@ -184,11 +184,11 @@ bool TUnk_A4BE10::fn_7100A4CC90(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID,
     params.m_bIsMasterCall = false;
     params.m_bIsMasterResume = false;
     params.m_bApplyToStateTransitions = false;
-    params.m_eFadeCurve = in_eFadeCurve;
+    params.m_transParams.m_eCurve = in_eFadeCurve;
     // The kind before the ids here (not in the two siblings): the original stores it before them.
     params.m_eType = 0;
     params.m_playingID = in_playingID;
-    params.m_transitionTime = in_transitionTime;
+    params.m_transParams.m_iTime = in_transitionTime;
     return fn_7100977330(params);
 }
 
@@ -198,13 +198,13 @@ bool TUnk_A4BE10::fn_7100A4CCE0(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID,
     params.m_pGameObj = in_pGameObj;
     params.m_pTargetNode = 0;
     params.m_bApplyToDynamicSequence = false;
-    params.m_eFadeCurve = in_eFadeCurve;
+    params.m_transParams.m_eCurve = in_eFadeCurve;
     params.m_bIsFromBus = false;
     params.m_bIsMasterCall = false;
     params.m_bIsMasterResume = false;
     params.m_bApplyToStateTransitions = false;
     params.m_playingID = in_playingID;
-    params.m_transitionTime = in_transitionTime;
+    params.m_transParams.m_iTime = in_transitionTime;
     params.m_eType = 1;
     return fn_7100977330(params);
 }
@@ -215,13 +215,13 @@ bool TUnk_A4BE10::fn_7100A4CD30(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID,
     params.m_pGameObj = in_pGameObj;
     params.m_pTargetNode = 0;
     params.m_bApplyToDynamicSequence = false;
-    params.m_eFadeCurve = in_eFadeCurve;
+    params.m_transParams.m_eCurve = in_eFadeCurve;
     params.m_bIsFromBus = false;
     params.m_bIsMasterCall = false;
     params.m_bIsMasterResume = false;
     params.m_bApplyToStateTransitions = false;
     params.m_playingID = in_playingID;
-    params.m_transitionTime = in_transitionTime;
+    params.m_transParams.m_iTime = in_transitionTime;
     params.m_eType = 2;
     return fn_7100977330(params);
 }
@@ -260,11 +260,11 @@ AkNodeAndBus TUnk_A4BE10::fn_7100A4CE20() {
     return none;
 }
 
-AKRESULT TUnk_A4BE10::fn_7100A4CE60(TUnk_E5CD48* in_pWalker) {
+AKRESULT TUnk_A4BE10::fn_7100A4CE60(TUnk_E5CD48Visitor* in_pWalker) {
     return m_childList.fn_7100A0C220(in_pWalker);
 }
 
-AKRESULT TUnk_A4BE10::fn_7100A4CE70(TUnk_E5CD48* in_pWalker) {
+AKRESULT TUnk_A4BE10::fn_7100A4CE70(TUnk_E5CD48Visitor* in_pWalker) {
     return AK_Success;
 }
 

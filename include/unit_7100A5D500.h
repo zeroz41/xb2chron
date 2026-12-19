@@ -114,27 +114,42 @@ struct TUnk_A5ECE0Item {
     TUnk_E5CE00* m_pChild;  // +0x10: the walker's m_pChild
 };
 
+// What the node root's slots 41 and 42 and TUnk_A0B2C0::fn_7100A0C220 take: the walker's slots 0..6 (TUnk_E5CD48 is
+// the one known implementation; no table of its own). The overrides of slot 42 call its slots through the table
+// (blr, no direct call to TUnk_E5CD48's), so the parameter is not the final class. Named after that class; the name
+// is not the original's.
+class TUnk_E5CD48Visitor {
+public:
+    virtual void fn_7100A5E8C0() = 0;
+    virtual AKRESULT fn_7100A5ECE0(AkUInt32 in_uArg) = 0;
+    virtual AKRESULT fn_7100A5E250(TUnk_A4BE10* in_pNode) = 0;
+    virtual AKRESULT fn_7100A5E290(TUnk_A4BE10* in_pNode) = 0;
+    virtual AKRESULT fn_7100A5E2E0(AkUInt32 in_id) = 0;
+    virtual void fn_7100A5E460() = 0;
+    virtual bool fn_7100A5F1E0() = 0;
+};
+
 // table 0x7100E5CD48 (0x70 bytes): a walker over the TUnk_E5CDE0 / TUnk_E5CE00 tree (made on the stack by its
 // three users: one constructor per starting level). Slots 0..6, then the destructor (slot 7 fn_7100A5D950, D0
 // fn_7100A5D9D0). Field names are roles.
-class TUnk_E5CD48 final {  // final: its destructor stores no table pointer
+class TUnk_E5CD48 final : public TUnk_E5CD48Visitor {  // final: its destructor stores no table pointer
 public:
     TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_A5B640Item* in_pRoot, void* in_pCookie);  // fn_7100A5D8C0
     TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_A5C360Root* in_pRoot, void* in_pCookie);  // fn_7100A5D8F0
     TUnk_E5CD48(TUnk_A5B150* in_pOwner, TUnk_E5CDE0* in_pEntry, void* in_pCookie);     // fn_7100A5D920
-    virtual void fn_7100A5E8C0();
+    void fn_7100A5E8C0() override;
     // Slot 1: pushes {in_uArg, m_uKey, m_pEntry, m_pChild} on m_path (AK_Fail without an entry and a child,
     // AK_InsufficientMemory when it cannot grow: its GrowArray is out of line, fn_7100A5F960).
-    virtual AKRESULT fn_7100A5ECE0(AkUInt32 in_uArg);
+    AKRESULT fn_7100A5ECE0(AkUInt32 in_uArg) override;
     // Slot 2: fn_7100A5DD10 on in_pNode without bit 0 of m_uFlags (the parents are not walked).
-    virtual AKRESULT fn_7100A5E250(TUnk_A4BE10* in_pNode);
+    AKRESULT fn_7100A5E250(TUnk_A4BE10* in_pNode) override;
     // Slot 3: AK_Success unless bit 2 of m_uFlags is set; then fn_7100A5DD10 on in_pNode with m_uFlags 3 (parents
     // and slot 42).
-    virtual AKRESULT fn_7100A5E290(TUnk_A4BE10* in_pNode);
+    AKRESULT fn_7100A5E290(TUnk_A4BE10* in_pNode) override;
     // Slot 4: slot 2 on the node of id in_id (the engine index's node entry; AK_IDNotFound without one).
-    virtual AKRESULT fn_7100A5E2E0(AkUInt32 in_id);
-    virtual void fn_7100A5E460();
-    virtual bool fn_7100A5F1E0();  // the owner's flag at +0x8
+    AKRESULT fn_7100A5E2E0(AkUInt32 in_id) override;
+    void fn_7100A5E460() override;
+    bool fn_7100A5F1E0() override;  // the owner's flag at +0x8
     virtual ~TUnk_E5CD48();
 
     // Visits in_pNode: its slot 41 with the walker and m_uKey set to the node's key; on AK_Success, with bit 0 of

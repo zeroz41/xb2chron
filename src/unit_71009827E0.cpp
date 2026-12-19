@@ -32,6 +32,22 @@ const AkNodeTransitionRule* TUnk_E56158::fn_7100985C60(AkUInt32 in_srcID, AkUInt
     return m_rules.m_items;
 }
 
+AKRESULT TUnk_E56158::fn_7100A4CE60(TUnk_E5CD48Visitor* in_pWalker) {
+    AKRESULT eResult = TUnk_E54108::fn_7100A4CE60(in_pWalker);
+    for (AkUInt32 i = 0; i < m_rules.m_length && eResult == AK_Success; ++i) {
+        AkNodeTransObject* pTransObj = m_rules.m_items[i].m_pTransObj;
+        if (pTransObj) {
+            TUnk_A1F340* pItem = g_pIndex->m_items[0].fn_71009E04C0<TUnk_A1F340>(pTransObj->m_segmentID);
+            if (!pItem) {
+                return AK_IDNotFound;
+            }
+            eResult = in_pWalker->fn_7100A5E290(static_cast<TUnk_A4BE10*>(pItem));
+            pItem->Release();
+        }
+    }
+    return eResult;
+}
+
 void TUnk_E56158::fn_71009861E0() {
     s_defaultRule.m_srcIDs.term();
     s_defaultRule.m_destIDs.term();

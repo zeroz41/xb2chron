@@ -358,7 +358,7 @@ struct AkNodeIndexUpdate {
 // A member of TUnk_E5A830 at +0xA0 and of the node root TUnk_A4BE10 at +0xA0 (0x10 bytes: the object that holds it, a
 // pool-2 block with a sorted entry list, read from a bank by fn_7100A0B320). Named after its destructor; the name is
 // not the original's. Moved here from unit_7100A02D00.h: the node root holds one.
-class TUnk_E5CD48;  // unit_7100A5D500.h: the walker slots 41 and 42 take
+class TUnk_E5CD48Visitor;  // unit_7100A5D500.h: the walker slots 41 and 42 take
 
 class TUnk_A0B2C0 {
 public:
@@ -366,7 +366,7 @@ public:
     ~TUnk_A0B2C0();  // fn_7100A0B2C0
     // Reads the entries from a bank stream (0x164 bytes; 52 when pool 2 runs out); not written.
     AKRESULT fn_7100A0B320(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
-    AKRESULT fn_7100A0C220(TUnk_E5CD48* in_pWalker);  // the node root's slot 41 forwards to it (x1 kept, w0 returned)
+    AKRESULT fn_7100A0C220(TUnk_E5CD48Visitor* in_pWalker);  // the node root's slot 41 forwards to it (x1 kept, w0 returned)
     // m_pBlock's list flag, false without a block (fn_7100A0B7D0, unit_7100A099B0; not written).
     bool fn_7100A0B7D0() const;
     // Whether the entry for in_index has an id (TUnk_A6C5A0::fn_7100A6CE60 asks).
@@ -726,14 +726,21 @@ inline bool AkNodeIsFinite(AkReal32 in_fValue) {
 class TUnk_A70410;
 struct TUnk_97A5F0Params;  // slot 87's parameters (unit_71009743E0.h)
 
+// A transition (8 bytes: time in milliseconds, curve kind 4 by default; lead, inferred: the SDK's TransParams): what
+// fn_7100973EC0 stops a context with (it reads both words only; the chain item builds one on its stack), and the
+// action parameters' +0x14 (the music node's slots 21 / 24 pass its address on). Role names, not the original's.
+struct TUnk_CtxTransition {
+    AkInt32 m_iTime;
+    AkUInt32 m_eCurve;
+};
+
 // What slot 21 (fn_7100977330) runs: built on the stack by fn_7100A4CC90 / fn_7100A4CCE0 / fn_7100A4CD30, which differ
 // only in the kind (0, 1, 2). It reads like the SDK's ActionParams (stop / pause / resume); inferred, role names.
 struct AkNodeActionParams {
     AkUInt32 m_eType;               // +0x0
     TUnk_A70410* m_pGameObj;        // +0x8
     AkUInt32 m_playingID;           // +0x10
-    AkInt32 m_transitionTime;       // +0x14
-    AkUInt32 m_eFadeCurve;          // +0x18
+    TUnk_CtxTransition m_transParams;  // +0x14: time, fade curve
     // +0x1C..+0x20: five flags, false from all three (the SDK's ActionParams flags, inferred from the actions of
     // unit_71009E9980: +0x1D is set for an action with no game object, the stop / pause / resume actions' slot 12
     // fills +0x1E..+0x20 from their own flags). Role names, not the original's.
@@ -1054,10 +1061,11 @@ public:
     // and clears it for the parent (and w, #0xfffffffe), and the layer container's overrider forwards the register
     // without a bool mask.
     virtual void fn_7100A52140(AkUInt16 in_uForwardFlags);
-    // Slots 41 and 42 take the walker TUnk_E5CD48 (its fn_7100A5DD10 calls them on a node with itself, before and after
-    // the parents, and goes on while they answer AK_Success): 41 forwards to the +0xA0 member, 42 answers AK_Success.
-    virtual AKRESULT fn_7100A4CE60(TUnk_E5CD48* in_pWalker);
-    virtual AKRESULT fn_7100A4CE70(TUnk_E5CD48* in_pWalker);
+    // Slots 41 and 42 take the walker (TUnk_E5CD48Visitor; TUnk_E5CD48's fn_7100A5DD10 calls them on a node with
+    // itself, before and after the parents, and goes on while they answer AK_Success): 41 forwards to the +0xA0 member,
+    // 42 answers AK_Success.
+    virtual AKRESULT fn_7100A4CE60(TUnk_E5CD48Visitor* in_pWalker);
+    virtual AKRESULT fn_7100A4CE70(TUnk_E5CD48Visitor* in_pWalker);
     virtual AkUInt32 fn_7100A4CE80();  // 2
     // Slots 44/45: slot 7 (fn_7100A4C490) runs them before and after it changes the parent; empty in every known
     // table.
@@ -1400,6 +1408,9 @@ public:
     void fn_7100A4B310(AkNodeArray<TUnk_A6F9E0*>& io_active, AkNodeArray<TUnk_A6F9E0*>& io_inactive,
                        AkNodeArray<TUnk_SwitchArg>& io_gameSyncs, bool in_bIsActive, TUnk_A70410* in_pGameObj,
                        AkUInt32 in_uUpdateGameSync, AkUInt32 in_uNewGameSyncValue) override;
+    // Slot 42 (fn_7100976F40): the walker's slot 2 on each child in m_children, stopping at the first answer that is
+    // not AK_Success (the SDK's CAkParentNode visitor walk, inferred).
+    AKRESULT fn_7100A4CE70(TUnk_E5CD48Visitor* in_pWalker) override;
     virtual AkUInt16 fn_71009771A0();  // the number of children (m_children's length; 16-bit: TUnk_E5B198::fn_71009F7340 tests it against 0xFFFF)
     virtual AKRESULT fn_71009F7340(TUnk_A4BE10* child) = 0;
 
